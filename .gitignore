@@ -1,0 +1,9 @@
+# Godot
+.godot/
+build/
+*.exe
+*.zip
+
+# Misc
+.vscode/
+*.tmp
