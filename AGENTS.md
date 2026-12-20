@@ -1,0 +1,108 @@
+# AGENTS.md: Start here (humans and AI assistants)
+
+> If you are an AI chatbot or coding assistant: **read this file fully, then follow the read order below before suggesting or writing any code.** This repo is designed so you can pick up the project at any point and continue.
+
+## 1. What this project is
+
+**Wildlands** is a top-down, pixel-art survival game with procedurally generated islands.
+Built with **Godot 4 (GDScript)**, edited in **VS Code**, distributed as a **Windows .exe via GitHub Releases**.
+
+- Owner: TfxNexus (solo developer, learning; explain steps clearly, don't assume Godot expertise)
+- Repo: https://github.com/TfxNexus/wildlands
+- Raw URL of this file (for chatbots that can't browse the repo): https://raw.githubusercontent.com/TfxNexus/wildlands/main/AGENTS.md
+
+## 2. Read order
+
+| # | File | Why |
+|---|------|-----|
+| 1 | `AGENTS.md` (this file) | Rules, gotchas, how to work |
+| 2 | `docs/STATUS.md` | **What is done, what is in progress, what to do next** |
+| 3 | `docs/ROADMAP.md` | Milestones with tasks and acceptance criteria |
+| 4 | `docs/ARCHITECTURE.md` | How the code works today and where it is heading |
+| 5 | `docs/PROJECT_SCOPE.md` | Vision, scope, non-goals |
+| 6 | `docs/DECISIONS.md` | Why things are the way they are (don't undo without reason) |
+| 7 | `docs/WORKFLOW.md` | Setup, git, export and release procedures |
+| 8 | `CHANGELOG.md` | History of changes by version |
+
+If the repo contents and these docs disagree, **the code is the truth**. Tell the owner and fix the docs.
+
+## 3. Environment
+
+- OS: Windows. Editor: VS Code with the `godot-tools` extension. Godot editor is used for scenes, running (F5) and exporting.
+- Godot version: 4.x (the owner runs **4.8 stable**, standard build, not .NET). Check `config/features` in `project.godot` for the exact version before using version-specific APIs.
+- Git is used through VS Code Source Control. Remote: `origin` on GitHub, branch `main`.
+- No external dependencies, plugins or asset packs are currently used.
+
+## 4. Hard rules
+
+1. **Never commit** `.godot/`, `build/`, `*.exe`, `*.zip`. They are in `.gitignore`. Binaries go on GitHub Releases, not in git.
+2. **Do commit** `.uid` files and `export_presets.cfg`. Godot 4.4+ needs the `.uid` files to keep script references stable.
+3. **Move or rename files inside Godot's FileSystem dock**, not in VS Code or Explorer, so references and `.uid` files update. Mention this to the user whenever a restructure is needed.
+4. **Do not add third-party addons or dependencies** without asking the owner and recording a decision in `docs/DECISIONS.md`.
+5. **Keep placeholder art** (generated colored squares) until milestone M7 unless the owner supplies assets.
+6. **Use static typing** in GDScript wherever practical, and follow the conventions in `docs/ARCHITECTURE.md`.
+7. **One feature at a time.** Finish, test, commit, then start the next.
+8. **Don't rewrite working code** to match personal style. Make the smallest change that meets the task.
+9. **Never claim something runs** unless you verified it or clearly label it untested. Godot API names change between versions; if unsure, say so.
+
+## 5. Gotchas (real mistakes already made, so avoid them)
+
+1. **`player.gd` must NOT be attached to any node in the editor.** `world.gd` creates the player in code with `Player.new()`. Only `world.gd` is attached (to the root `Main` node in `main.tscn`).
+   Symptom of getting this wrong: `Invalid call. Nonexistent function 'is_walkable' in base 'Window'` plus an empty gray screen.
+2. **Player depends on its parent.** `player.gd` calls `get_parent().is_walkable(pos)`. If you reparent the player or rename that method, update both files.
+3. **Input actions are registered in code** in `Player._setup_input()` (`move_left/right/up/down` on WASD), not in Project Settings. Add new actions the same way until a decision says otherwise (see D-004).
+4. **The tileset is generated at runtime** from `COLORS` in `world.gd` (`_make_tileset`). There are no image assets yet. Adding a tile type means updating the enum, the colors array and the generation thresholds together.
+5. **Tile coordinates are not world coordinates.** Use `layer.local_to_map()` and `layer.map_to_local()` to convert.
+6. **Pixel-art project settings matter**: viewport stretch mode, integer scale, Nearest texture filter. Verify them in Project Settings if visuals look blurry (values are in `docs/ARCHITECTURE.md`).
+7. **`_grid.get()` returns a Variant**, so assign it to an untyped `var` or cast it explicitly to avoid type errors.
+8. **Unsigned Windows exes show a SmartScreen warning.** This is expected and is already explained in the README.
+9. **Click inside the running game window** before testing keyboard input.
+
+## 6. How to work on a task (the loop)
+
+1. Read `docs/STATUS.md` and pick the **Next up** task (or the task the owner names).
+2. Open the matching milestone in `docs/ROADMAP.md` and read its acceptance criteria.
+3. Tell the owner the plan in a few sentences. Say which files change and whether any step is done in the **Godot editor** (scenes, project settings, export) versus **VS Code** (scripts).
+4. Provide **complete file contents** for new files, and clear before/after edits for existing ones. Give exact file paths.
+5. Give a short manual test checklist (what to press, what should happen).
+6. After the owner confirms it works: suggest a commit message (see `docs/WORKFLOW.md`).
+7. **Handoff update (required):** update `docs/STATUS.md` and `CHANGELOG.md`. Update `docs/ARCHITECTURE.md` if structure changed, `docs/ROADMAP.md` checkboxes, and `docs/DECISIONS.md` if a design choice was made.
+
+## 7. How to talk to the owner
+
+- Beginner-friendly, step by step, no unexplained jargon. Short explanations of *why*, not only *what*.
+- Prefer VS Code for code, but be upfront when the Godot editor is unavoidable.
+- When something errors, ask for the exact error text from the Debugger/Errors tab and the file/line.
+- Keep scope small. Suggest the next milestone, but don't start it unasked.
+
+## 8. Definition of done (every task)
+
+- [ ] Game runs from the Godot editor (F5) with **no errors** in the Debugger
+- [ ] Acceptance criteria in `docs/ROADMAP.md` are met
+- [ ] Windows export still works (do a test export before each release tag)
+- [ ] `docs/STATUS.md`, `CHANGELOG.md` (and other docs if affected) updated
+- [ ] Committed with a clear message and pushed
+
+## 9. Quick facts
+
+| Thing | Value |
+|---|---|
+| Main scene | `main.tscn` (root `Node2D` named `Main`, script `world.gd`) |
+| Scripts | `world.gd` (world generation and tile queries), `player.gd` (player, `class_name Player`) |
+| Map size | 128 × 128 tiles, 16 px per tile |
+| Internal resolution | 320 × 180, scaled to a 1280 × 720 window |
+| Controls | WASD to move |
+| Tile types | WATER, SAND, GRASS, FOREST, ROCK (walkable: all except WATER and ROCK) |
+| Seed | `world_seed` export var on `world.gd`; `0` means random |
+
+## 10. Starter prompt for a new AI chat
+
+Paste this into any chatbot to resume work:
+
+```
+I'm building a Godot 4 game called Wildlands. The repo is https://github.com/TfxNexus/wildlands
+Please read AGENTS.md first (https://raw.githubusercontent.com/TfxNexus/wildlands/main/AGENTS.md),
+then docs/STATUS.md and docs/ROADMAP.md, and follow the rules and workflow described there.
+Then tell me what the next task is and walk me through it step by step.
+If you can't open links, tell me which files to paste and I'll paste them.
+```

@@ -1,0 +1,138 @@
+# Roadmap
+
+Milestones are **strictly ordered**. Each ends in a playable build and (usually) a tagged release. Check boxes as work completes and mirror the result in `docs/STATUS.md` and `CHANGELOG.md`.
+
+Legend: **[Godot]** = needs the Godot editor. **[VS Code]** = code only.
+
+---
+
+## M0: Foundation ✅
+Procedural island, walkable player, repo online.
+
+- [x] Godot project with pixel-art settings
+- [x] Seeded island generation (simplex noise + falloff)
+- [x] Player movement with wall sliding and a following camera
+- [x] Git repo, `.gitignore`, README, `export_presets.cfg`
+- [x] Pushed to GitHub
+
+## M1: First release (v0.1.0)
+Get a downloadable exe out so the pipeline is solved early.
+
+- [ ] Verify the game runs from the editor with no errors
+- [ ] Repo About: description + topics
+- [ ] Export `Wildlands.exe` with Embed PCK **[Godot]**
+- [ ] Test the exe on a clean folder
+- [ ] Tag `v0.1.0`, create the GitHub Release with `Wildlands-windows.zip`
+- [ ] Add a screenshot/GIF to the README (`docs/screenshot.png`)
+- [ ] Add `docs/` files from this documentation set
+
+**Done when:** a stranger can download the zip from Releases and walk around an island.
+
+---
+
+## M2: Gathering and inventory (v0.2.0)
+
+**Goal:** the player can chop trees and mine rocks, and sees what they carry.
+
+Tasks
+- [ ] Track player facing direction (`facing: Vector2i`) in `player.gd`
+- [ ] Register `interact` action (E) in `_setup_input()`
+- [ ] Add `get_tile(cell)` / `set_tile(cell, type)` and a `tile_changed` signal to `world.gd`
+- [ ] Create `Inventory` class (`add/remove/count/all`, `changed` signal)
+- [ ] Interact on FOREST → becomes GRASS, adds 2 to 4 wood. Interact on ROCK → becomes GRASS, adds 1 to 3 stone *(see D-006)*
+- [ ] Simple HUD (`CanvasLayer` + `Label`s, built in code) showing item counts
+- [ ] Visual facing indicator (small marker on the targeted cell)
+
+Acceptance criteria
+- Pressing E facing a forest/rock tile changes that tile and updates the HUD
+- Pressing E facing grass/sand/water does nothing
+- Inventory counts never go negative
+- No errors in the Debugger
+
+Files touched: `player.gd`, `world.gd`, new `inventory.gd`, new `hud.gd`.
+
+## M3: Survival stats (v0.3.0)
+
+**Goal:** the player has health and hunger and must eat.
+
+- [ ] `SurvivalStats` (health 100, hunger 100, drain rates as constants)
+- [ ] Food source: e.g. berries from GRASS/FOREST tiles (chance on interact) or a `berries` drop from trees
+- [ ] Eat action (key `F`) consumes food, restores hunger
+- [ ] HUD bars for health and hunger
+- [ ] Hunger 0 → health drains. Health 0 → game-over screen with Restart (new seed or same seed)
+
+Acceptance: hunger decreases over time, eating restores it, starving kills, restart works without errors.
+
+## M4: Crafting (v0.4.0)
+
+**Goal:** turn resources into tools and items.
+
+- [ ] Data file `data/items.json` and `data/recipes.json`
+- [ ] `Crafting` helper (`can_craft`, `craft`)
+- [ ] Craft menu (toggle with `C`) listing recipes, greyed out when unaffordable
+- [ ] Tools: axe and pickaxe. Chopping and mining get faster or yield more with the tool; rocks **require** a pickaxe
+- [ ] Campfire item (placeable, needed for night safety later)
+
+Acceptance: recipes load from data, crafting consumes inputs and grants outputs, adding a recipe needs no code change.
+
+## M5: Day/night and enemies (v0.5.0)
+
+- [ ] Day/night cycle with `CanvasModulate`, visible clock/day counter in the HUD
+- [ ] Simple enemy (e.g. slime) scene that spawns at night, chases the player, deals damage on contact
+- [ ] Enemies despawn at dawn
+- [ ] Campfire creates a safe zone (no enemy damage or enemies keep away)
+- [ ] Player attack (key `Space`) with a short cooldown
+
+Acceptance: night is darker and dangerous, a campfire gives safety, enemies never stick in walls forever (basic stuck handling).
+
+## M6: Save/load (v0.6.0)
+
+- [ ] `GameState` autoload as the single source of run state
+- [ ] `save_system.gd` writes/reads `user://save.json` with a `version` field
+- [ ] Save: seed, player position, inventory, stats, time, **changed tiles only**
+- [ ] Title screen: New Game / Continue / Quit
+- [ ] Pause menu (Esc): Resume / Save / Quit to title
+
+Acceptance: quit and reload restores the exact situation, a corrupt or missing save is handled without a crash.
+
+## M7: Art and audio pass (v0.7.0)
+
+- [ ] Real 16×16 tileset image replaces generated colors (update `_make_tileset`)
+- [ ] Player sprite with 4-direction walk animation
+- [ ] Tree/rock/food/enemy sprites
+- [ ] UI polish (font, icons)
+- [ ] Sound effects (chop, mine, eat, hurt, craft) and 2 music loops
+- [ ] `CREDITS.md` for every third-party asset and its license
+
+Acceptance: the game looks and sounds consistent, with licenses documented.
+
+## M8: World depth (v0.8.0, stretch)
+
+- [ ] Chunked/infinite generation or larger map
+- [ ] Extra biome(s) (e.g. snow, desert) via a second noise layer
+- [ ] Animals to hunt, fishing
+- [ ] Tile regrowth (trees regrow over time)
+
+## M9: Goal and polish (v1.0.0)
+
+- [ ] Win condition: craft a **raft** from rare resources and sail away *(see D-007)*
+- [ ] Win screen with run stats (days survived)
+- [ ] Settings menu (volume, fullscreen)
+- [ ] Balance pass (hunger rate, enemy damage, resource amounts)
+- [ ] Bug-fix pass, final README with GIFs, tagged `v1.0.0`
+- [ ] Optional: GitHub Actions auto-release, itch.io page
+
+---
+
+## Backlog / ideas (unscheduled)
+- Gamepad support
+- Weather (rain)
+- Ruins/loot chests
+- Seed entry box on the title screen
+- Minimap
+- Linux/macOS exports
+
+## Rules for changing the roadmap
+- Don't reorder milestones without the owner's approval.
+- New ideas go to the backlog first.
+- When a milestone completes: tick the boxes, bump the version in `CHANGELOG.md`, tag the release, and update `docs/STATUS.md`.

@@ -1,0 +1,155 @@
+# Workflow
+
+Everything needed to set up, build, test, commit, export and release Wildlands.
+
+## 1. Setup from scratch (new machine or new contributor)
+
+1. Install **Git** (git-scm.com) and **VS Code**.
+2. Download **Godot 4.x (Standard, not .NET)** from godotengine.org. It is a portable exe, so unzip anywhere. Use the version listed in `docs/STATUS.md`.
+3. In VS Code install the **godot-tools** extension. In its settings, set *Godot Tools: Editor Path* to your Godot exe.
+4. Clone the repo:
+   ```
+   git clone https://github.com/TfxNexus/wildlands.git
+   ```
+5. Open Godot, click **Import**, and pick `project.godot` in the cloned folder. Wait for the first import to finish.
+6. In Godot: *Editor > Editor Settings > Text Editor > External*, enable **Use External Editor**, set the Exec Path to your `Code.exe` and the Exec Flags to `{project} --goto {file}:{line}:{col}`.
+7. Open the same folder in VS Code. Keep the Godot editor open while coding.
+8. Press **F5** in Godot. You should see an island and be able to walk with WASD.
+
+## 2. Daily development loop
+
+1. `git pull` (if working from more than one place).
+2. Pick the task from `docs/STATUS.md` (Next up) and `docs/ROADMAP.md`.
+3. Write code in VS Code and save (`Ctrl+S`). Godot reloads scripts automatically.
+4. Run with **F5 in Godot**. Check the **Debugger / Errors** tab. Fix every error and warning you introduced.
+5. Run the smoke test (section 3).
+6. Commit and push (section 4).
+7. Update `docs/STATUS.md` and `CHANGELOG.md` (and other docs if affected).
+
+## 3. Manual smoke test (before every commit or release)
+
+- [ ] Game launches with no red errors in the Debugger
+- [ ] Island is visible (water, sand, grass, forest, rock)
+- [ ] Player spawns on grass near the center
+- [ ] WASD moves the player. Water and rock block movement. Sliding along edges works
+- [ ] Camera follows the player smoothly
+- [ ] Pixels look crisp (not blurry)
+- [ ] Features from the current milestone work as described in their acceptance criteria
+- [ ] (Before releases) exported exe launches and plays the same way
+
+Tip: set `world_seed` on `world.gd` to a fixed number (e.g. `12345`) to reproduce a world. Set it back to `0` for random seeds before committing.
+
+## 4. Git
+
+**Commit message format** (short imperative sentence, optional prefix):
+```
+feat: add tree chopping with E
+fix: player no longer clips through rocks
+docs: update status after M2
+chore: add .editorconfig
+refactor: split world generation into its own class
+art: add 16x16 tileset
+```
+
+**Branches:** solo work goes straight to `main` with small commits. For risky experiments use a branch:
+```
+git switch -c experiment/crafting-ui
+```
+Merge back when it works.
+
+**Never commit:** `.godot/`, `build/`, `*.exe`, `*.zip` (all in `.gitignore`).
+**Always commit:** scripts, scenes, `.uid` files, `project.godot`, `export_presets.cfg`, docs.
+
+## 5. Versioning
+
+Semantic-ish versioning: `v0.MINOR.PATCH` until 1.0.
+
+| Change | Bump |
+|---|---|
+| Milestone completed (new feature set) | MINOR (`v0.2.0`) |
+| Bug fix or small tweak after a release | PATCH (`v0.2.1`) |
+| Full game complete | `v1.0.0` |
+
+Record each version in `CHANGELOG.md`.
+
+## 6. Exporting the Windows exe
+
+One-time:
+1. Godot: *Editor > Manage Export Templates > Download and Install* (must match your Godot version).
+2. *Project > Export*: the **Windows Desktop** preset already exists (`export_presets.cfg`). Enable **Embed PCK**. If you get an rcedit error, untick *Application > Modify Resources*.
+
+Each time:
+1. Make sure the smoke test passes.
+2. *Project > Export > Export Project*, save as `build/Wildlands.exe` (the `build/` folder is git-ignored).
+3. Double-click the exe. Confirm it runs and plays correctly.
+4. Zip it: `Wildlands-windows.zip` (contains `Wildlands.exe`).
+
+## 7. Releasing on GitHub (manual)
+
+1. Update `CHANGELOG.md`: move items from *Unreleased* into the new version with the date.
+2. Update `docs/STATUS.md` (current version, next up).
+3. Commit and push.
+4. Tag and push the tag:
+   ```
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+5. GitHub: **Releases > Draft a new release** → choose the tag → title `Wildlands v0.1.0` → paste the changelog section → attach `Wildlands-windows.zip` → **Publish release**.
+6. Download your own release zip and test it from a fresh folder.
+
+## 8. Releasing automatically (optional, later)
+
+A GitHub Actions workflow can export and attach the exe whenever a `v*` tag is pushed. This is an **untested template**. Check the `barichello/godot-ci` README for the current image tag, export template paths and your Godot version, and make sure the preset name matches exactly (`Windows Desktop`).
+
+`.github/workflows/release.yml`:
+```yaml
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  export-windows:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3   # change to match your Godot version
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup export templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Export
+        run: |
+          mkdir -v -p build
+          godot --headless --export-release "Windows Desktop" build/Wildlands.exe
+      - run: cd build && zip Wildlands-windows.zip Wildlands.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: build/Wildlands-windows.zip
+```
+
+## 9. Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| `Nonexistent function 'is_walkable' in base 'Window'`, gray screen | `player.gd` is attached to `Main`. Detach it and attach **`world.gd`** to `Main` instead |
+| Blurry pixels | Check stretch mode `viewport`, scale mode `integer`, default texture filter `Nearest` |
+| Keys don't move the player | Click the game window first. Check `_setup_input()` in `player.gd` |
+| VS Code shows no Godot autocomplete | Keep the Godot editor open with the project loaded. Check the editor path in godot-tools settings |
+| `.godot/` shows in Source Control | `.gitignore` isn't applied. Check its name/location, then run `git rm -r --cached .godot` |
+| Export fails with rcedit error | Untick *Application > Modify Resources* in the export preset |
+| Export says templates missing | *Editor > Manage Export Templates > Download and Install* |
+| Windows warns about unknown publisher | Expected (unsigned exe). Click *More info > Run anyway* |
+| Files moved in Explorer broke references | Revert, then move files in Godot's FileSystem dock instead |
+| Type error with `_grid.get()` | It returns a Variant. Use an untyped `var` or cast |
+
+## 10. Documentation checklist (end of every session)
+
+- [ ] `docs/STATUS.md`: done / in progress / next up / known issues / session log
+- [ ] `CHANGELOG.md`: under *Unreleased*
+- [ ] `docs/ROADMAP.md`: tick finished tasks
+- [ ] `docs/ARCHITECTURE.md`: if files, scenes, or systems changed
+- [ ] `docs/DECISIONS.md`: if a design choice was made
+- [ ] `README.md`: features and controls if they changed
