@@ -5,6 +5,11 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- Gathering: press **E** facing a forest tile to chop it (2 to 4 wood) or a rock tile to mine it (1 to 3 stone). Harvested tiles become grass
+- `Inventory` class with a `changed` signal
+- On-screen HUD listing inventory counts
+- White outline marker showing which tile the player is facing
+- `world.gd`: `get_tile`, `set_tile`, `world_to_cell`, `target_cell`, `tile_changed` signal
 - Project documentation set: `AGENTS.md`, `docs/PROJECT_SCOPE.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/STATUS.md`, `docs/WORKFLOW.md`, `docs/DECISIONS.md`
 - Seeded procedural island generation (simplex noise with radial falloff)
 - Player movement (WASD) with wall sliding and a smoothed follow camera

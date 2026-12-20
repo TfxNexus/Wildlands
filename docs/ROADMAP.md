@@ -35,13 +35,17 @@ Get a downloadable exe out so the pipeline is solved early.
 **Goal:** the player can chop trees and mine rocks, and sees what they carry.
 
 Tasks
-- [ ] Track player facing direction (`facing: Vector2i`) in `player.gd`
-- [ ] Register `interact` action (E) in `_setup_input()`
-- [ ] Add `get_tile(cell)` / `set_tile(cell, type)` and a `tile_changed` signal to `world.gd`
-- [ ] Create `Inventory` class (`add/remove/count/all`, `changed` signal)
-- [ ] Interact on FOREST → becomes GRASS, adds 2 to 4 wood. Interact on ROCK → becomes GRASS, adds 1 to 3 stone *(see D-006)*
-- [ ] Simple HUD (`CanvasLayer` + `Label`s, built in code) showing item counts
-- [ ] Visual facing indicator (small marker on the targeted cell)
+- [x] Track player facing direction (`facing: Vector2i`) in `player.gd`
+- [x] Register `interact` action (E) in `_setup_input()`
+- [x] Add `get_tile(cell)` / `set_tile(cell, type)` and a `tile_changed` signal to `world.gd`
+- [x] Create `Inventory` class (`add/remove/count/all`, `changed` signal)
+- [x] Interact on FOREST → becomes GRASS, adds 2 to 4 wood. Interact on ROCK → becomes GRASS, adds 1 to 3 stone *(see D-006)*
+- [x] Simple HUD (`CanvasLayer` + `Label`s, built in code) showing item counts
+- [x] Visual facing indicator (small marker on the targeted cell)
+
+Owner confirmation
+- [ ] Playtested in the Godot editor and confirmed working by the owner
+- [ ] Committed and pushed
 
 Acceptance criteria
 - Pressing E facing a forest/rock tile changes that tile and updates the HUD
