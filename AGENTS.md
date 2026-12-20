@@ -68,6 +68,17 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 6. After the owner confirms it works: suggest a commit message (see `docs/WORKFLOW.md`).
 7. **Handoff update (required):** update `docs/STATUS.md` and `CHANGELOG.md`. Update `docs/ARCHITECTURE.md` if structure changed, `docs/ROADMAP.md` checkboxes, and `docs/DECISIONS.md` if a design choice was made.
 
+
+### Status line (required at the start of every response that does project work)
+
+Begin each such reply with one line so the owner always knows where they are:
+
+```
+📍 Milestone M2 (Gathering & inventory) · Task 4/7: HUD · Files: hud.gd, world.gd · Docs: STATUS.md
+```
+
+Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on the roadmap, say so (`Off-roadmap: bugfix`). If you're unsure which task applies, check `docs/STATUS.md` and ask.
+
 ## 7. How to talk to the owner
 
 - Beginner-friendly, step by step, no unexplained jargon. Short explanations of *why*, not only *what*.
@@ -88,10 +99,10 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 | Thing | Value |
 |---|---|
 | Main scene | `main.tscn` (root `Node2D` named `Main`, script `world.gd`) |
-| Scripts | `world.gd` (world generation and tile queries), `player.gd` (player, `class_name Player`) |
+| Scripts | `world.gd` (generation, tile queries/changes, interaction), `player.gd` (`Player`), `inventory.gd` (`Inventory`), `hud.gd` (`Hud`) |
 | Map size | 128 × 128 tiles, 16 px per tile |
 | Internal resolution | 320 × 180, scaled to a 1280 × 720 window |
-| Controls | WASD to move |
+| Controls | WASD to move, E to chop trees / mine rocks |
 | Tile types | WATER, SAND, GRASS, FOREST, ROCK (walkable: all except WATER and ROCK) |
 | Seed | `world_seed` export var on `world.gd`; `0` means random |
 

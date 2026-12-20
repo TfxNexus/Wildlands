@@ -12,8 +12,10 @@ wildlands/
 ├─ project.godot          Godot project settings
 ├─ export_presets.cfg     Windows export preset (committed)
 ├─ main.tscn              Main scene: root Node2D "Main" with world.gd attached
-├─ world.gd               World generation, tile queries, spawns the player
-├─ player.gd              class_name Player: movement + camera
+├─ world.gd               World generation, tile queries/changes, interaction, spawns player + HUD
+├─ player.gd              class_name Player: movement, facing, camera, interact signal
+├─ inventory.gd           class_name Inventory: item counts + changed signal
+├─ hud.gd                 class_name Hud: CanvasLayer showing inventory
 ├─ *.gd.uid               Godot script ids (commit these)
 ├─ icon.svg(.import)      Default Godot icon
 └─ docs/                  Project documentation
@@ -24,8 +26,10 @@ wildlands/
 ```
 Main (Node2D)                 script: world.gd
 ├─ TileMapLayer               created in code (layer)
-└─ Player (Node2D)            created in code (Player.new())
-   └─ Camera2D                created in Player._ready()
+├─ TargetMarker (Node2D)      outline on the tile the player is facing (inner class)
+├─ Player (Node2D)            created in code (Player.new())
+│  └─ Camera2D                created in Player._ready()
+└─ Hud (CanvasLayer)          created in code, shows inventory
 ```
 
 Everything below `Main` is built in code. There is nothing else in `main.tscn`.
@@ -42,7 +46,11 @@ Everything below `Main` is built in code. There is nothing else in `main.tscn`.
 | Export var | `world_seed: int` (`0` → random via `randi()`) |
 | State | `_grid: Dictionary` mapping `Vector2i` cell → tile type; `layer: TileMapLayer`; `player: Player` |
 
-**`_ready()`** → pick seed → build tileset → `_generate()` → add player → place the player at `_find_spawn()`.
+**`_ready()`** → pick seed → build tileset → `_generate()` → add marker and player → place the player at `_find_spawn()` → connect `player.interacted` → create the HUD and give it the inventory.
+
+**Signals/API (M2):** `signal tile_changed(cell, old_type, new_type)`, `world_to_cell(pos)`, `target_cell()` (player cell + facing), `get_tile(cell)` (outside map = WATER), `set_tile(cell, type)` (updates `_grid` and the `TileMapLayer`, emits `tile_changed`), and `inventory: Inventory`.
+
+**Interaction:** `_on_player_interacted()` looks at the target tile: FOREST → GRASS + 2 to 4 wood; ROCK → GRASS + 1 to 3 stone (see D-006). Rocks are only ever bordered by forest tiles, so reaching them means walking through forest (forest is walkable).
 
 **`_make_tileset()`** draws one 16×16 colored square per tile type into an `Image`, builds a `TileSetAtlasSource` from it and wraps it in a `TileSet`. This will be replaced by a real tileset image at milestone M7.
 
@@ -71,7 +79,8 @@ Everything below `Main` is built in code. There is nothing else in `main.tscn`.
 |---|---|
 | Class | `class_name Player extends Node2D` |
 | Speed | `SPEED = 80.0` px/s |
-| Input | `_setup_input()` registers `move_left/right/up/down` (A/D/W/S) in `InputMap` if missing |
+| Input | `_setup_input()` registers `move_left/right/up/down` (A/D/W/S) and `interact` (E) in `InputMap` if missing |
+| Facing | `facing: Vector2i`, updated from movement input (cardinal only). `interact` emits `signal interacted` (handled in `_unhandled_input`) |
 | Movement | `_physics_process`: gets a vector from `Input.get_vector`, then tests X and Y **separately** against `get_parent().is_walkable()`, so you slide along walls |
 | Camera | `Camera2D` with position smoothing, added in `_ready()` |
 | Visual | Placeholder white rectangle drawn in `_draw()` |
