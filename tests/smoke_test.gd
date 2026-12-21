@@ -1,0 +1,136 @@
+extends SceneTree
+## Automated smoke test. Run from the project folder (no window needed):
+##   godot --headless --path . -s tests/smoke_test.gd
+## Prints one line per check and "RESULT: PASS" or "RESULT: FAIL". Exit code 1 on failure.
+
+var _failures := 0
+
+
+func _check(name: String, ok: bool) -> void:
+	print(("  ok    " if ok else "  FAIL  ") + name)
+	if not ok:
+		_failures += 1
+
+
+func _initialize() -> void:
+	var w = load("res://main.tscn").instantiate()
+	w.world_seed = 12345
+	root.add_child(w)
+	await process_frame
+	await process_frame
+	var T = w.T
+
+	print("World")
+	_check("spawn is walkable", w.is_walkable(w.player.global_position))
+	_check("water blocks movement", not w.is_walkable(w.ground.map_to_local(Vector2i(0, 0))))
+	var counts := {}
+	for c in w._grid.keys():
+		counts[w._grid[c]] = int(counts.get(w._grid[c], 0)) + 1
+	for t in [T.WATER, T.SAND, T.GRASS, T.FOREST, T.ROCK, T.BUSH]:
+		_check("generated tile type %d exists" % t, counts.get(t, 0) > 0)
+	_check("same seed gives same tile at (64,64)", w.get_tile(Vector2i(64, 64)) == int(w._grid[Vector2i(64, 64)]))
+
+	print("Gathering")
+	var forest := _find(w, T.FOREST, [T.GRASS])
+	var rock := _find(w, T.ROCK, [T.GRASS, T.SAND, T.STONE_FLOOR, T.FOREST])
+	var bush := _find(w, T.BUSH, [T.GRASS, T.SAND])
+	_check("found test cells", forest.size() == 2 and rock.size() == 2 and bush.size() == 2)
+	_face(w, forest)
+	_check("forest blocks movement", not w.is_walkable(w.ground.map_to_local(forest[0])))
+	await process_frame
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_E
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await process_frame
+	await process_frame
+	var wood: int = w.inventory.count("wood")
+	_check("E chops forest: 2-4 wood", wood >= 2 and wood <= 4)
+	_check("chopped tile becomes grass and walkable", w.get_tile(forest[0]) == T.GRASS and w.is_walkable(w.ground.map_to_local(forest[0])))
+	_check("tree sprite removed", not w._objects.has(forest[0]))
+	_face(w, rock)
+	w._on_player_interacted()
+	_check("mining rock: 1-3 stone", w.inventory.count("stone") >= 1 and w.inventory.count("stone") <= 3)
+	_check("mined rock becomes walkable stone floor", w.get_tile(rock[0]) == T.STONE_FLOOR and w.is_walkable(w.ground.map_to_local(rock[0])))
+	_face(w, bush)
+	w._on_player_interacted()
+	_check("bush gives 2-4 berries", w.inventory.count("berries") >= 2 and w.inventory.count("berries") <= 4)
+	_check("picked bush is T.BUSH_PICKED", w.get_tile(bush[0]) == T.BUSH_PICKED)
+	var before: Dictionary = w.inventory.all()
+	w._on_player_interacted()
+	_check("picked bush gives nothing more", w.inventory.all() == before)
+	w._update_regrow(w.BUSH_REGROW_SECONDS + 1.0)
+	_check("bush regrows", w.get_tile(bush[0]) == T.BUSH)
+	_check("inventory remove can't go negative", not w.inventory.remove("wood", 999))
+
+	print("Survival")
+	var s: SurvivalStats = w.stats
+	s.health = 100.0
+	s.hunger = 100.0
+	s.tick(10.0)
+	_check("hunger drains", s.hunger < 100.0 and s.hunger > 90.0)
+	s.hunger = 50.0
+	s.health = 50.0
+	s.tick(5.0)
+	_check("no regen when hungry", s.health == 50.0)
+	s.hunger = 90.0
+	s.tick(5.0)
+	_check("regen when well fed", s.health > 50.0)
+	s.hunger = 50.0
+	var berries: int = w.inventory.count("berries")
+	w._on_player_ate()
+	_check("F eats a berry: hunger up, berry used", s.hunger > 50.0 and w.inventory.count("berries") == berries - 1)
+	s.hunger = 100.0
+	berries = w.inventory.count("berries")
+	w._on_player_ate()
+	_check("not eating when full", w.inventory.count("berries") == berries)
+	s.hunger = 0.0
+	s.health = 10.0
+	s.tick(1.0)
+	_check("starving hurts", s.health < 10.0)
+
+	print("HUD")
+	s.health = 100.0
+	s.hunger = 100.0
+	s.changed.emit()
+	_check("10 full hearts at full health", _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_FULL)) == 10)
+	s.health = 55.0
+	s.changed.emit()
+	_check("55 hp = 5 full + 1 half heart", _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_FULL)) == 5 and _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_HALF)) == 1)
+
+	print("Death")
+	s.damage(1000.0)
+	await process_frame
+	_check("dies at 0 health", s.is_dead and w._dead and w.player.dead)
+	_check("death screen shown", w._hud._death.visible)
+	var wood_now: int = w.inventory.count("wood")
+	_face(w, forest)
+	w._on_player_interacted()
+	_check("no gathering while dead", w.inventory.count("wood") == wood_now)
+
+	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
+	quit(1 if _failures > 0 else 0)
+
+
+## Finds a cell of `type` that has a neighbour from `stand_on`. Returns [cell, standing_cell] or [].
+func _find(w, type: int, stand_on: Array) -> Array:
+	for c in w._grid.keys():
+		if w._grid[c] != type:
+			continue
+		for d in w.DIRS4:
+			if w.get_tile(c + d) in stand_on:
+				return [c, c + d]
+	return []
+
+
+func _face(w, pair: Array) -> void:
+	w.player.position = w.ground.map_to_local(pair[1])
+	w.player.facing = pair[0] - pair[1]
+
+
+func _count_tex(rects: Array, tex: Texture2D) -> int:
+	var n := 0
+	for r in rects:
+		if r.texture == tex:
+			n += 1
+	return n
