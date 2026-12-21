@@ -1,0 +1,667 @@
+#!/usr/bin/env python3
+"""
+Generates all Wildlands pixel art into assets/art/.
+
+Usage (from the repo root):   python tools/generate_art.py
+Requires: Pillow  (pip install pillow)
+
+The PNGs are committed to the repo, so you only need to run this if you want to
+tweak the art. Everything is deterministic (fixed random seeds), so re-running
+produces identical files. To replace any asset with hand-made art, just overwrite
+the PNG with one of the same size/layout (see docs/ART_GUIDE.md).
+"""
+import math
+import os
+import random
+
+from PIL import Image
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "art")
+os.makedirs(OUT, exist_ok=True)
+T = 16  # tile size
+
+
+def hexc(h, a=255):
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+# ------------------------------------------------------------------ palette
+OUTLINE = hexc("1d1626")
+
+WATER_SHALLOW = [hexc("3d86d0"), hexc("2f72b8"), hexc("62a8e6"), hexc("c8ecf8")]  # base, dark, light, sparkle
+WATER_DEEP = [hexc("2a64a8"), hexc("215590"), hexc("3f7cc4"), hexc("8cc4ec")]
+FOAM = [hexc("f2fbff"), hexc("b9e3f6"), hexc("86c6ec")]
+
+SAND = [hexc("e9d59c"), hexc("d6bd7e"), hexc("f5e8bb"), hexc("bfa264")]  # base, shade, light, dark speck
+GRASS = [hexc("5ca83f"), hexc("4a9136"), hexc("7cc650"), hexc("3a7a2c")]  # base, dark, light, deep
+FOREST_FLOOR = [hexc("3f7d34"), hexc("326a2b"), hexc("559a41"), hexc("27561f")]
+STONE_FLOOR = [hexc("767a8c"), hexc("626678"), hexc("9095a8"), hexc("4d5062")]
+FLOWERS = [hexc("f7f3e1"), hexc("f4cf3a"), hexc("ee6f93"), hexc("7aaaf5")]
+FLOWER_CENTER = hexc("f0a020")
+
+TRUNK = [hexc("7a4e2b"), hexc("5c3a1f"), hexc("9a6a3c")]
+CANOPIES = [  # dark, mid, light, highlight
+    [hexc("245f2a"), hexc("34802f"), hexc("56a844"), hexc("86d060")],
+    [hexc("2f6a2a"), hexc("4a8c32"), hexc("73b046"), hexc("a4d868")],
+    [hexc("1f5a3a"), hexc("2f7a4a"), hexc("4a9c5e"), hexc("78c88a")],
+    [hexc("2a6030"), hexc("3c8238"), hexc("5eaa4a"), hexc("92d46c")],
+]
+BLOSSOM = [hexc("f4a8c4"), hexc("e4749c")]
+ROCK = [hexc("5a5e72"), hexc("7b8096"), hexc("9fa5ba"), hexc("c8cddc")]  # dark, mid, light, highlight
+MOSS = [hexc("4a8a36"), hexc("6cb048")]
+BUSH = [hexc("2c6a2c"), hexc("3f8a38"), hexc("62ac48")]
+BERRY = [hexc("c8283c"), hexc("f0586c"), hexc("ffd0d6")]
+WOOD = [hexc("8a5a2c"), hexc("b8803f"), hexc("e0aa66"), hexc("5e3a1c")]
+
+SKIN = [hexc("f2c795"), hexc("d99c6c")]
+HAIR = [hexc("6a4326"), hexc("8a5e36")]
+TUNIC = [hexc("3aa6a0"), hexc("2a7e86"), hexc("6cd0c0")]
+PANTS = [hexc("4c4c8e"), hexc("383872")]
+BOOT = [hexc("6a4326"), hexc("4a2c16")]
+BELT = hexc("3a2616")
+BUCKLE = hexc("f2c23a")
+
+SHADOW = (20, 16, 30, 70)
+
+
+# ------------------------------------------------------------------ helpers
+def new(w, h):
+    return Image.new("RGBA", (w, h), (0, 0, 0, 0))
+
+
+def put(img, x, y, c):
+    if 0 <= x < img.width and 0 <= y < img.height:
+        img.putpixel((x, y), c)
+
+
+def put_wrap(img, x, y, c):
+    img.putpixel((x % img.width, y % img.height), c)
+
+
+def rect(img, x0, y0, x1, y1, c):
+    """Inclusive rectangle."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            put(img, x, y, c)
+
+
+def disc(img, cx, cy, r, c):
+    for y in range(int(cy - r) - 1, int(cy + r) + 2):
+        for x in range(int(cx - r) - 1, int(cx + r) + 2):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r + 0.4:
+                put(img, x, y, c)
+
+
+def ellipse(img, cx, cy, rx, ry, c):
+    for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+        for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
+                put(img, x, y, c)
+
+
+def outline(img, color=OUTLINE):
+    """Returns a copy with a 1px outline around every opaque pixel."""
+    out = img.copy()
+    for y in range(img.height):
+        for x in range(img.width):
+            if img.getpixel((x, y))[3] > 200:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < img.width and 0 <= ny < img.height and img.getpixel((nx, ny))[3] > 200:
+                    out.putpixel((x, y), color)
+                    break
+    return out
+
+
+def composite(*layers):
+    base = new(layers[0].width, layers[0].height)
+    for l in layers:
+        base.alpha_composite(l)
+    return base
+
+
+def sheet(cols, rows, cell=T):
+    return new(cols * cell, rows * cell)
+
+
+def paste(dst, src, col, row, cell=T):
+    dst.alpha_composite(src, (col * cell, row * cell))
+
+
+# ------------------------------------------------------------------ terrain
+def water_tile(pal, frame, variant):
+    base, dark, light, sparkle = pal
+    img = new(T, T)
+    rect(img, 0, 0, T - 1, T - 1, base)
+    rng = random.Random(100 + variant)
+    # drifting ripple dashes (wrap so the tile tiles seamlessly)
+    dashes = [(rng.randrange(16), rng.randrange(16), rng.choice([3, 4, 5])) for _ in range(6)]
+    for i, (x, y, ln) in enumerate(dashes):
+        shift = (frame * (2 if i % 2 else -2)) % 16
+        col = light if i % 3 else dark
+        for k in range(ln):
+            put_wrap(img, x + k + shift, y, col)
+        if i % 2 == 0:
+            for k in range(ln - 2):
+                put_wrap(img, x + k + 1 + shift, y + 1, dark)
+    # a sparkle that blinks in a frame-dependent place
+    sx, sy = (rng.randrange(16), rng.randrange(16))
+    put_wrap(img, sx + frame * 5, sy + frame * 3, sparkle)
+    return img
+
+
+def sand_tile(v):
+    base, shade, light, dark = SAND
+    rng = random.Random(200 + v)
+    img = new(T, T)
+    rect(img, 0, 0, T - 1, T - 1, base)
+    for _ in range(14):
+        put(img, rng.randrange(T), rng.randrange(T), shade)
+    for _ in range(8):
+        put(img, rng.randrange(T), rng.randrange(T), light)
+    for _ in range(3):
+        put(img, rng.randrange(T), rng.randrange(T), dark)
+    # little wind ripples
+    for _ in range(2):
+        x, y = rng.randrange(2, 12), rng.randrange(1, 15)
+        for k in range(3):
+            put(img, x + k, y + (1 if k == 1 else 0), shade)
+    if v == 3:  # pebble
+        x, y = rng.randrange(3, 12), rng.randrange(3, 12)
+        put(img, x, y, dark); put(img, x + 1, y, dark); put(img, x, y + 1, shade); put(img, x + 1, y + 1, dark)
+        put(img, x, y - 1, light)
+    return img
+
+
+def grass_tile(v, flowers=False):
+    base, dark, light, deep = GRASS
+    rng = random.Random(300 + v + (50 if flowers else 0))
+    img = new(T, T)
+    rect(img, 0, 0, T - 1, T - 1, base)
+    for _ in range(26):
+        put(img, rng.randrange(T), rng.randrange(T), dark)
+    for _ in range(14):
+        put(img, rng.randrange(T), rng.randrange(T), light)
+    # grass tufts
+    for _ in range(3):
+        x, y = rng.randrange(1, 14), rng.randrange(3, 15)
+        put(img, x, y, deep); put(img, x + 2, y, deep)
+        put(img, x + 1, y - 1, light); put(img, x + 1, y, dark)
+        put(img, x, y - 1, dark) if rng.random() < 0.6 else None
+        put(img, x + 2, y - 2, light) if rng.random() < 0.5 else None
+    if flowers:
+        for _ in range(rng.choice([1, 2])):
+            x, y = rng.randrange(2, 13), rng.randrange(2, 13)
+            petal = rng.choice(FLOWERS)
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                put(img, x + dx, y + dy, petal)
+            put(img, x, y, FLOWER_CENTER)
+            put(img, x, y + 2, deep)
+    return img
+
+
+def forest_floor_tile(v):
+    base, dark, light, deep = FOREST_FLOOR
+    rng = random.Random(400 + v)
+    img = new(T, T)
+    rect(img, 0, 0, T - 1, T - 1, base)
+    for _ in range(30):
+        put(img, rng.randrange(T), rng.randrange(T), dark)
+    for _ in range(12):
+        put(img, rng.randrange(T), rng.randrange(T), light)
+    for _ in range(5):
+        put(img, rng.randrange(T), rng.randrange(T), deep)
+    for _ in range(2):  # fallen leaves / twigs
+        x, y = rng.randrange(1, 14), rng.randrange(1, 14)
+        put(img, x, y, TRUNK[0]); put(img, x + 1, y + 1, TRUNK[1])
+    return img
+
+
+def stone_floor_tile(v):
+    base, dark, light, deep = STONE_FLOOR
+    rng = random.Random(500 + v)
+    img = new(T, T)
+    rect(img, 0, 0, T - 1, T - 1, base)
+    for _ in range(24):
+        put(img, rng.randrange(T), rng.randrange(T), dark)
+    for _ in range(14):
+        put(img, rng.randrange(T), rng.randrange(T), light)
+    for _ in range(2):  # cracks
+        x, y = rng.randrange(2, 13), rng.randrange(2, 13)
+        for _ in range(rng.choice([4, 5, 6])):
+            put(img, x, y, deep)
+            x += rng.choice([1, 1, 0]); y += rng.choice([1, 0, 1])
+    return img
+
+
+def build_terrain():
+    img = sheet(8, 6)
+    for f in range(4):
+        paste(img, water_tile(WATER_SHALLOW, f, 0), f, 0)
+        paste(img, water_tile(WATER_DEEP, f, 1), f, 1)
+    for v in range(4):
+        paste(img, sand_tile(v), v, 2)
+        paste(img, forest_floor_tile(v), v, 4)
+        paste(img, stone_floor_tile(v), v, 5)
+    for v in range(5):
+        paste(img, grass_tile(v), v, 3)
+    for v in range(3):
+        paste(img, grass_tile(v + 10, flowers=True), 5 + v, 3)
+    img.save(os.path.join(OUT, "terrain.png"))
+    return img
+
+
+# ------------------------------------------------------------------ shore overlay (256 tiles)
+# index bits: 0=N 1=E 2=S 3=W (land on that side), 4=NE 5=SE 6=SW 7=NW (land only on that diagonal)
+def foam_side(side):
+    """Foam strip along one side of a water tile (land is on `side`)."""
+    img = new(T, T)
+    for d in range(4):  # d = distance from land
+        for k in range(T):
+            if d == 0:
+                c = FOAM[0] if (k % 5) != 2 else FOAM[1]
+            elif d == 1:
+                c = FOAM[1] if (k + 1) % 4 != 0 else None
+            elif d == 2:
+                c = (*FOAM[2][:3], 200) if k % 3 == 0 else None
+            else:
+                c = (*FOAM[2][:3], 110) if k % 6 == 1 else None
+            if c is None:
+                continue
+            x, y = {"N": (k, d), "S": (k, T - 1 - d), "W": (d, k), "E": (T - 1 - d, k)}[side]
+            put(img, x, y, c)
+    return img
+
+
+def foam_corner(corner):
+    img = new(T, T)
+    pts = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (2, 0, 1), (0, 2, 1), (1, 1, 1), (3, 0, 2), (0, 3, 2), (2, 1, 2), (1, 2, 2)]
+    for dx, dy, lvl in pts:
+        c = FOAM[lvl]
+        if lvl == 2:
+            c = (*c[:3], 190)
+        x = {"NE": T - 1 - dx, "SE": T - 1 - dx, "SW": dx, "NW": dx}[corner]
+        y = {"NE": dy, "NW": dy, "SE": T - 1 - dy, "SW": T - 1 - dy}[corner]
+        put(img, x, y, c)
+    return img
+
+
+def build_shore():
+    sides = ["N", "E", "S", "W"]
+    corners = ["NE", "SE", "SW", "NW"]
+    side_imgs = {s: foam_side(s) for s in sides}
+    corner_imgs = {c: foam_corner(c) for c in corners}
+    img = sheet(16, 16)
+    for idx in range(256):
+        tile = new(T, T)
+        for i, s in enumerate(sides):
+            if idx & (1 << i):
+                tile.alpha_composite(side_imgs[s])
+        for i, c in enumerate(corners):
+            if idx & (1 << (4 + i)):
+                tile.alpha_composite(corner_imgs[c])
+        paste(img, tile, idx % 16, idx // 16)
+    img.save(os.path.join(OUT, "shore.png"))
+    return img
+
+
+# ------------------------------------------------------------------ objects
+def tree(v):
+    pal = CANOPIES[v % 4]
+    dark, mid, light, hi = pal
+    rng = random.Random(600 + v)
+    body = new(T, T)
+    # trunk
+    rect(body, 6, 10, 9, 14, TRUNK[0])
+    rect(body, 9, 10, 9, 14, TRUNK[1])
+    rect(body, 6, 10, 6, 13, TRUNK[2])
+    rect(body, 5, 14, 10, 14, TRUNK[1])
+    # canopy layers (dark base -> light top-left)
+    jitter = lambda: rng.choice([-1, 0, 0, 1])
+    for cx, cy, r in [(8, 6, 5), (4, 8, 3.6), (12, 8, 3.6), (8, 9, 3.6)]:
+        disc(body, cx + jitter() * 0.5, cy, r, dark)
+    for cx, cy, r in [(7.2, 5.2, 4.2), (4, 7, 2.8), (11, 7, 2.8), (8, 8, 2.8)]:
+        disc(body, cx, cy, r, mid)
+    for cx, cy, r in [(6.2, 4, 3.0), (10, 5, 2.0), (4, 6, 1.6)]:
+        disc(body, cx, cy, r, light)
+    for cx, cy, r in [(5.5, 3.5, 1.3), (8.5, 3.2, 1.0)]:
+        disc(body, cx, cy, r, hi)
+    # leaf speckle texture inside canopy
+    for _ in range(22):
+        x, y = rng.randrange(2, 14), rng.randrange(1, 12)
+        if body.getpixel((x, y))[3] == 255 and body.getpixel((x, y)) in (mid, light, dark):
+            put(body, x, y, rng.choice([dark, light, mid]))
+    if v == 3:  # blossoms
+        for _ in range(7):
+            x, y = rng.randrange(3, 13), rng.randrange(2, 11)
+            if body.getpixel((x, y))[3] == 255:
+                put(body, x, y, rng.choice(BLOSSOM))
+    shadow = new(T, T)
+    ellipse(shadow, 8, 14, 6.5, 1.8, SHADOW)
+    return composite(shadow, outline(body, hexc("142818")), body)
+
+
+def boulder(v):
+    rng = random.Random(700 + v)
+    dark, mid, light, hi = ROCK
+    body = new(T, T)
+    shapes = [
+        [(8, 8.5, 5.6), (5, 10, 3.2), (11.5, 10, 3.4)],
+        [(7.5, 8, 5.0), (11, 9.5, 3.6), (4.5, 10.5, 2.8)],
+        [(8, 9, 5.8), (5, 7.5, 3.0)],
+        [(8.5, 8.5, 5.2), (5, 10, 3.4), (11.5, 7.5, 2.8)],
+    ][v % 4]
+    mask = new(T, T)
+    for cx, cy, r in shapes:
+        disc(mask, cx, cy, r, (255, 255, 255, 255))
+    lx, ly = 5.5, 4.5  # light source (top-left)
+    for y in range(T):
+        for x in range(T):
+            if mask.getpixel((x, y))[3] == 0:
+                continue
+            d = math.hypot(x - lx, y - ly)
+            t = d / 11.0
+            c = hi if t < 0.18 else light if t < 0.38 else mid if t < 0.62 else dark
+            # dither at the band edges for a hand-pixelled look
+            if (x + y) % 2 == 0 and abs(t - 0.38) < 0.04:
+                c = mid
+            put(body, x, y, c)
+    for _ in range(2):  # cracks
+        x, y = rng.randrange(5, 11), rng.randrange(6, 11)
+        for _ in range(rng.choice([3, 4])):
+            put(body, x, y, dark)
+            x += rng.choice([0, 1]); y += 1
+    if v == 3:  # moss patch
+        for _ in range(8):
+            x, y = rng.randrange(4, 12), rng.randrange(4, 8)
+            if body.getpixel((x, y))[3] == 255:
+                put(body, x, y, rng.choice(MOSS))
+    shadow = new(T, T)
+    ellipse(shadow, 8, 13.5, 7, 2, SHADOW)
+    return composite(shadow, outline(body, hexc("23232f")), body)
+
+
+def bush(v, berries):
+    rng = random.Random(800 + v)
+    dark, mid, light = BUSH
+    body = new(T, T)
+    for cx, cy, r in [(8, 9, 5.2), (4.5, 10, 3.2), (11.5, 10, 3.2)]:
+        disc(body, cx, cy, r, dark)
+    for cx, cy, r in [(7.5, 8, 4.2), (4.5, 9.5, 2.4), (11, 9, 2.6)]:
+        disc(body, cx, cy, r, mid)
+    for cx, cy, r in [(6.5, 6.8, 2.6), (10, 7.6, 1.6)]:
+        disc(body, cx, cy, r, light)
+    for _ in range(14):
+        x, y = rng.randrange(3, 13), rng.randrange(5, 14)
+        if body.getpixel((x, y))[3] == 255:
+            put(body, x, y, rng.choice([dark, light, mid]))
+    if berries:
+        spots = [(5, 8), (9, 6), (11, 10), (7, 11), (4, 11), (8, 9)]
+        for (x, y) in spots[: 5 + v]:
+            put(body, x, y, BERRY[0]); put(body, x + 1, y, BERRY[0])
+            put(body, x, y + 1, BERRY[0]); put(body, x + 1, y + 1, BERRY[0])
+            put(body, x, y, BERRY[1])
+    else:
+        for (x, y) in [(6, 9), (10, 8)]:  # bare twigs
+            put(body, x, y, TRUNK[1]); put(body, x + 1, y - 1, TRUNK[1])
+    shadow = new(T, T)
+    ellipse(shadow, 8, 14, 6.5, 1.6, SHADOW)
+    return composite(shadow, outline(body, hexc("17301c")), body)
+
+
+def build_objects():
+    img = sheet(4, 3)
+    for v in range(4):
+        paste(img, tree(v), v, 0)
+        paste(img, boulder(v), v, 1)
+    for v in range(2):
+        paste(img, bush(v, True), v, 2)
+        paste(img, bush(v, False), 2 + v, 2)
+    img.save(os.path.join(OUT, "objects.png"))
+    return img
+
+
+# ------------------------------------------------------------------ player
+def shaded(img, x0, y0, x1, y1, base, light=None, dark=None):
+    rect(img, x0, y0, x1, y1, base)
+    if dark is not None and y1 - y0 >= 1:
+        rect(img, x0, y1, x1, y1, dark)
+    if dark is not None and x1 - x0 >= 2:
+        rect(img, x1, y0, x1, y1, dark)
+    if light is not None:
+        put(img, x0, y0, light)
+        if x1 - x0 >= 3:
+            put(img, x0 + 1, y0, light)
+
+
+def player_frame(direction, frame):
+    body = new(T, T)
+    step = {0: 0, 1: -1, 2: 0, 3: 1}[frame]  # -1 = left foot lifted, 1 = right foot lifted
+    bob = -1 if frame in (1, 3) else 0
+    top = 1 + bob
+
+    if direction in ("down", "up"):
+        # legs + boots
+        lf = 1 if step == -1 else 0
+        rf = 1 if step == 1 else 0
+        shaded(body, 5, 12, 7, 13 - lf, PANTS[0], None, PANTS[1])
+        shaded(body, 8, 12, 10, 13 - rf, PANTS[0], None, PANTS[1])
+        rect(body, 5, 14 - lf, 7, 14 - lf, BOOT[0]); rect(body, 8, 14 - rf, 10, 14 - rf, BOOT[0])
+        put(body, 5, 14 - lf, BOOT[1]); put(body, 8, 14 - rf, BOOT[1])
+        # torso + arms
+        shaded(body, 5, top + 8, 10, top + 11, TUNIC[0], TUNIC[2], TUNIC[1])
+        rect(body, 5, top + 11, 10, top + 11, BELT)
+        put(body, 8 if direction == "down" else 7, top + 11, BUCKLE)
+        arm_l = 1 if step == 1 else 0
+        arm_r = 1 if step == -1 else 0
+        shaded(body, 4, top + 8 + arm_l, 4, top + 10 + arm_l, TUNIC[1])
+        shaded(body, 11, top + 8 + arm_r, 11, top + 10 + arm_r, TUNIC[1])
+        put(body, 4, top + 11 + arm_l, SKIN[0]); put(body, 11, top + 11 + arm_r, SKIN[0])
+        # head
+        if direction == "down":
+            rect(body, 5, top + 4, 10, top + 7, SKIN[0])
+            rect(body, 5, top + 7, 10, top + 7, SKIN[1])
+            rect(body, 4, top + 1, 11, top + 3, HAIR[0])
+            rect(body, 5, top, 10, top, HAIR[0])
+            rect(body, 4, top + 4, 4, top + 5, HAIR[0]); rect(body, 11, top + 4, 11, top + 5, HAIR[0])
+            put(body, 5, top + 1, HAIR[1]); put(body, 6, top + 1, HAIR[1]); put(body, 6, top, HAIR[1])
+            rect(body, 5, top + 3, 10, top + 3, HAIR[0])
+            put(body, 6, top + 5, hexc("2a1c33")); put(body, 9, top + 5, hexc("2a1c33"))
+            put(body, 7, top + 7, SKIN[1]); put(body, 8, top + 7, SKIN[1])
+        else:  # up: back of the head + a small pack
+            rect(body, 4, top + 1, 11, top + 7, HAIR[0])
+            rect(body, 5, top, 10, top, HAIR[0])
+            rect(body, 5, top + 7, 10, top + 7, HAIR[0])
+            put(body, 5, top + 1, HAIR[1]); put(body, 6, top + 1, HAIR[1]); put(body, 6, top, HAIR[1]); put(body, 5, top + 2, HAIR[1])
+            rect(body, 7, top + 3, 8, top + 4, HAIR[1])
+            shaded(body, 6, top + 8, 9, top + 10, WOOD[0], WOOD[2], WOOD[3])
+    else:  # side view, facing right
+        lf = 1 if step == -1 else 0
+        rf = 1 if step == 1 else 0
+        shaded(body, 5 + step, 12, 7 + step, 13 - lf, PANTS[0], None, PANTS[1])
+        shaded(body, 8 - step, 12, 10 - step, 13 - rf, PANTS[1], None, PANTS[1])
+        rect(body, 5 + step, 14 - lf, 8 + step, 14 - lf, BOOT[0])
+        rect(body, 8 - step, 14 - rf, 11 - step, 14 - rf, BOOT[0])
+        shaded(body, 5, top + 8, 10, top + 11, TUNIC[0], TUNIC[2], TUNIC[1])
+        rect(body, 5, top + 11, 10, top + 11, BELT); put(body, 9, top + 11, BUCKLE)
+        arm = step  # arm swings opposite to leg
+        shaded(body, 7 - arm, top + 8, 8 - arm, top + 10, TUNIC[1], TUNIC[2], TUNIC[1])
+        put(body, 8 - arm, top + 11, SKIN[0])
+        # head
+        rect(body, 5, top + 4, 10, top + 7, SKIN[0])
+        rect(body, 5, top + 7, 10, top + 7, SKIN[1])
+        put(body, 11, top + 6, SKIN[0])  # nose
+        rect(body, 4, top + 1, 10, top + 3, HAIR[0])
+        rect(body, 5, top, 9, top, HAIR[0])
+        rect(body, 4, top + 4, 6, top + 6, HAIR[0])
+        put(body, 5, top + 1, HAIR[1]); put(body, 6, top + 1, HAIR[1]); put(body, 6, top, HAIR[1])
+        put(body, 9, top + 5, hexc("2a1c33"))
+        rect(body, 9, top + 3, 10, top + 3, HAIR[0])
+    shadow = new(T, T)
+    ellipse(shadow, 8, 14.3, 5.2, 1.5, SHADOW)
+    return composite(shadow, outline(body), body)
+
+
+def build_player():
+    img = sheet(4, 3)
+    for row, d in enumerate(["down", "up", "side"]):
+        for f in range(4):
+            paste(img, player_frame(d, f), f, row)
+    img.save(os.path.join(OUT, "player.png"))
+    return img
+
+
+# ------------------------------------------------------------------ icons
+HEART_MASK = [
+    ".XXX...XXX.",
+    "XXXXX.XXXXX",
+    "XXXXXXXXXXX",
+    "XXXXXXXXXXX",
+    "XXXXXXXXXXX",
+    ".XXXXXXXXX.",
+    "..XXXXXXX..",
+    "...XXXXX...",
+    "....XXX....",
+    ".....X.....",
+]
+
+
+def heart(state):
+    """state: 'full' | 'half' | 'empty'"""
+    body = new(T, T)
+    ox, oy = 2, 2
+    for y, row in enumerate(HEART_MASK):
+        for x, ch in enumerate(row):
+            if ch != "X":
+                continue
+            filled = state == "full" or (state == "half" and x < 5.5)
+            if filled:
+                c = hexc("e0344c")
+                if y >= 6 or x >= 8:
+                    c = hexc("b82040")
+                if (x, y) in ((1, 1), (2, 1), (1, 2), (2, 0), (8, 1)):
+                    c = hexc("ff8aa0")
+            else:
+                c = hexc("4a3a56") if (y < 6 and x < 8) else hexc("3a2c46")
+            put(body, ox + x, oy + y, c)
+    return outline(body)
+
+
+DRUM_MASK = None
+
+
+def drumstick(state):
+    body = new(T, T)
+    def meat(img, full):
+        for cy, cx, r in ((6.0, 6.0, 4.4),):
+            for y in range(T):
+                for x in range(T):
+                    if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                        right = x >= 6
+                        if full or not right:
+                            c = hexc("c4682c")
+                            if (x - cx) + (y - cy) > 2.5:
+                                c = hexc("96431c")
+                            if (x - cx) + (y - cy) < -3.2:
+                                c = hexc("ee9a48")
+                        else:
+                            c = hexc("4a3a56")
+                        put(img, x, y, c)
+    full = state == "full"
+    if state == "empty":
+        for y in range(T):
+            for x in range(T):
+                if (x - 6) ** 2 + (y - 6) ** 2 <= 4.4 ** 2:
+                    put(body, x, y, hexc("4a3a56") if (x + y) < 11 else hexc("3a2c46"))
+    else:
+        meat(body, full)
+    bone = hexc("f4ecd8") if state != "empty" else hexc("5a4a66")
+    bone_d = hexc("c8bca0") if state != "empty" else hexc("463856")
+    for i in range(5):
+        put(body, 9 + i, 9 + i, bone)
+        put(body, 9 + i, 10 + i, bone_d) if 10 + i < 15 else None
+    for (x, y) in ((13, 12), (12, 13), (13, 13), (14, 13), (13, 14)):
+        put(body, x, y, bone)
+    put(body, 14, 14, bone_d)
+    return outline(body)
+
+
+def wood_icon():
+    body = new(T, T)
+    # two stacked logs
+    for oy, ox in ((8, 1), (3, 3)):
+        shaded(body, ox, oy, ox + 9, oy + 4, WOOD[0], WOOD[1], WOOD[3])
+        for k in range(0, 10, 3):
+            put(body, ox + k, oy + 2, WOOD[3])
+        ellipse(body, ox + 10, oy + 2, 2.2, 2.7, WOOD[2])
+        ellipse(body, ox + 10, oy + 2, 1.3, 1.7, WOOD[1])
+        put(body, ox + 10, oy + 2, WOOD[3])
+    return outline(body)
+
+
+def stone_icon():
+    body = new(T, T)
+    for cx, cy, r in ((5.5, 9.5, 3.8), (10.5, 8, 3.2)):
+        for y in range(T):
+            for x in range(T):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                    d = math.hypot(x - (cx - 1.4), y - (cy - 1.4)) / (r * 1.6)
+                    put(body, x, y, ROCK[3] if d < 0.2 else ROCK[2] if d < 0.45 else ROCK[1] if d < 0.75 else ROCK[0])
+    return outline(body, hexc("23232f"))
+
+
+def berries_icon():
+    body = new(T, T)
+    put(body, 7, 2, BUSH[1]); put(body, 8, 2, BUSH[1]); put(body, 9, 3, BUSH[2]); put(body, 6, 3, BUSH[0])
+    put(body, 7, 3, BUSH[0]); put(body, 8, 3, BUSH[1])
+    for cx, cy in ((5, 8), (10, 8), (7.5, 11.5)):
+        disc(body, cx, cy, 2.6, BERRY[0])
+        put(body, int(cx - 1), int(cy - 1), BERRY[1]); put(body, int(cx), int(cy - 1), BERRY[1])
+        put(body, int(cx - 1), int(cy - 2), BERRY[2])
+        put(body, int(cx + 1), int(cy + 1), hexc("96182c"))
+    return outline(body, hexc("3a1020"))
+
+
+def build_icons():
+    img = sheet(9, 1)
+    for i, ic in enumerate([
+        wood_icon(), stone_icon(), berries_icon(),
+        heart("full"), heart("half"), heart("empty"),
+        drumstick("full"), drumstick("half"), drumstick("empty"),
+    ]):
+        paste(img, ic, i, 0)
+    img.save(os.path.join(OUT, "icons.png"))
+    return img
+
+
+# ------------------------------------------------------------------ UI
+def round_box(w, h, fill, hi, lo, border):
+    img = new(w, h)
+    rect(img, 0, 0, w - 1, h - 1, border)
+    rect(img, 1, 1, w - 2, h - 2, fill)
+    rect(img, 1, 1, w - 2, 1, hi); rect(img, 1, 1, 1, h - 2, hi)
+    rect(img, 1, h - 2, w - 2, h - 2, lo); rect(img, w - 2, 1, w - 2, h - 2, lo)
+    for (x, y) in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        put(img, x, y, (0, 0, 0, 0))
+    for (x, y) in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)):
+        put(img, x, y, border)
+    return img
+
+
+def build_ui():
+    panel = round_box(16, 16, hexc("2a2238", 235), hexc("5a4c7a"), hexc("1c1628"), OUTLINE)
+    panel.save(os.path.join(OUT, "ui_panel.png"))
+    slot = round_box(22, 22, hexc("1a1424", 230), hexc("0f0b17"), hexc("3a3050"), OUTLINE)
+    slot.save(os.path.join(OUT, "ui_slot.png"))
+
+
+if __name__ == "__main__":
+    build_terrain()
+    build_shore()
+    build_objects()
+    build_player()
+    build_icons()
+    build_ui()
+    print("Art written to", os.path.abspath(OUT))

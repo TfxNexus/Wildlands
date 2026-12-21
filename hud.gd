@@ -1,32 +1,290 @@
 class_name Hud
 extends CanvasLayer
-## Minimal on-screen display. Built entirely in code.
+## Pixel-art HUD built entirely in code: hearts, hunger, item hotbar, hints, toasts, death screen.
 
-var _label := Label.new()
+const ICONS_PATH := "res://assets/art/icons.png"
+const PANEL_PATH := "res://assets/art/ui_panel.png"
+const SLOT_PATH := "res://assets/art/ui_slot.png"
+const FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"
+const ICON := 16
+const ICON_HEART_FULL := 3   # columns in icons.png (0-2 are items, see ItemDefs)
+const ICON_HEART_HALF := 4
+const ICON_HEART_EMPTY := 5
+const ICON_HUNGER_FULL := 6
+const ICON_HUNGER_HALF := 7
+const ICON_HUNGER_EMPTY := 8
+const ICON_COUNT := 10       # hearts / hunger icons per row (each = 10 points)
+const TEXT_COLOR := Color("f4efe6")
+const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
+
 var _inventory: Inventory
+var _stats: SurvivalStats
+var _icons: Texture2D = load(ICONS_PATH)
+var _icon_cache := {}
+var _root := Control.new()
+var _hearts: Array[TextureRect] = []
+var _hunger: Array[TextureRect] = []
+var _slots := {}  # item id -> {"icon": TextureRect, "count": Label}
+var _death := Control.new()
+var _toast := Label.new()
+var _toast_tween: Tween
+var _last_health_units := -1
+var _last_hunger_units := -1
 
 
 func _ready() -> void:
-	_label.position = Vector2(4, 4)
-	_label.add_theme_font_size_override("font_size", 10)
-	_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_label.add_theme_constant_override("outline_size", 3)
-	add_child(_label)
-	_refresh()
+	layer = 10
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.theme = _make_theme()
+	add_child(_root)
+	_build_vignette()
+	_build_stats_panel()
+	_build_hint_panel()
+	_build_hotbar()
+	_build_toast()
+	_build_death_screen()
 
 
-func setup(inventory: Inventory) -> void:
+func setup(inventory: Inventory, stats: SurvivalStats) -> void:
 	_inventory = inventory
-	_inventory.changed.connect(_refresh)
-	_refresh()
+	_stats = stats
+	_inventory.changed.connect(_refresh_inventory)
+	_stats.changed.connect(_refresh_stats)
+	_refresh_inventory()
+	_refresh_stats()
 
 
-func _refresh() -> void:
-	var lines: Array[String] = ["[E] Chop / Mine"]
-	if _inventory != null:
-		var items := _inventory.all()
-		var keys := items.keys()
-		keys.sort()
-		for id in keys:
-			lines.append("%s: %d" % [String(id).capitalize(), items[id]])
-	_label.text = "\n".join(lines)
+## Short floating message above the hotbar, e.g. "+3 Wood".
+func toast(text: String) -> void:
+	_toast.text = text
+	_toast.modulate.a = 1.0
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(0.9)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.5)
+
+
+func show_death() -> void:
+	_death.visible = true
+
+
+# --- Building the UI ----------------------------------------------------------
+
+func _make_theme() -> Theme:
+	var th := Theme.new()
+	var font := load(FONT_PATH) as FontFile
+	if font != null:
+		font = font.duplicate() as FontFile
+		font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+		font.hinting = TextServer.HINTING_NONE
+		font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		th.default_font = font
+	th.default_font_size = 8
+	return th
+
+
+func _icon(index: int) -> AtlasTexture:
+	if not _icon_cache.has(index):
+		var a := AtlasTexture.new()
+		a.atlas = _icons
+		a.region = Rect2(index * ICON, 0, ICON, ICON)
+		_icon_cache[index] = a
+	return _icon_cache[index]
+
+
+func _label(text: String, size: int = 8, color: Color = TEXT_COLOR) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_shadow_color", SHADOW_COLOR)
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _panel_style() -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(PANEL_PATH)
+	sb.texture_margin_left = 4
+	sb.texture_margin_right = 4
+	sb.texture_margin_top = 4
+	sb.texture_margin_bottom = 4
+	sb.content_margin_left = 5
+	sb.content_margin_right = 5
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	return sb
+
+
+func _panel() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _panel_style())
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+
+func _build_vignette() -> void:
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.5, 1.0])
+	grad.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0.03, 0.02, 0.09, 0.5)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 96
+	gt.height = 54
+	var v := TextureRect.new()
+	v.texture = gt
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	v.stretch_mode = TextureRect.STRETCH_SCALE
+	v.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(v)
+
+
+func _icon_row(into: Array[TextureRect]) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", -2)
+	for i in ICON_COUNT:
+		var tr := TextureRect.new()
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(tr)
+		into.append(tr)
+	return row
+
+
+func _build_stats_panel() -> void:
+	var p := _panel()
+	p.position = Vector2(4, 4)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", -2)
+	p.add_child(vb)
+	vb.add_child(_icon_row(_hearts))
+	vb.add_child(_icon_row(_hunger))
+	_root.add_child(p)
+
+
+func _build_hint_panel() -> void:
+	var p := _panel()
+	p.anchor_left = 1.0
+	p.anchor_right = 1.0
+	p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	p.offset_left = -4
+	p.offset_right = -4
+	p.offset_top = 4
+	p.add_child(_label("WASD Move\nE   Gather\nF   Eat", 8, Color("cfc4e0")))
+	_root.add_child(p)
+
+
+func _build_hotbar() -> void:
+	var p := _panel()
+	p.anchor_left = 0.5
+	p.anchor_right = 0.5
+	p.anchor_top = 1.0
+	p.anchor_bottom = 1.0
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.offset_top = -4
+	p.offset_bottom = -4
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	p.add_child(row)
+	for id in ItemDefs.ORDER:
+		var slot := Control.new()
+		slot.custom_minimum_size = Vector2(22, 22)
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var bg := TextureRect.new()
+		bg.texture = load(SLOT_PATH)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(bg)
+		var icon := TextureRect.new()
+		icon.texture = _icon(ItemDefs.icon_index(id))
+		icon.position = Vector2(3, 3)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(icon)
+		var count := _label("")
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		count.position = Vector2(-4, 14)
+		count.size = Vector2(26, 8)
+		slot.add_child(count)
+		row.add_child(slot)
+		_slots[id] = {"icon": icon, "count": count}
+	_root.add_child(p)
+
+
+func _build_toast() -> void:
+	_toast = _label("", 8, Color("ffe9a8"))
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.anchor_left = 0.0
+	_toast.anchor_right = 1.0
+	_toast.anchor_top = 1.0
+	_toast.anchor_bottom = 1.0
+	_toast.offset_top = -62
+	_toast.offset_bottom = -52
+	_toast.modulate.a = 0.0
+	_root.add_child(_toast)
+
+
+func _build_death_screen() -> void:
+	_death.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_death.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_death.visible = false
+	var tint := ColorRect.new()
+	tint.color = Color(0.28, 0.02, 0.05, 0.6)
+	tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_death.add_child(tint)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	vb.add_child(_label("YOU STARVED", 16, Color("ff6a7a")))
+	vb.add_child(_label("Press R to try again", 8))
+	for c in vb.get_children():
+		(c as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	center.add_child(vb)
+	_death.add_child(center)
+	_root.add_child(_death)
+
+
+# --- Refreshing ---------------------------------------------------------------
+
+func _refresh_inventory() -> void:
+	if _inventory == null:
+		return
+	for id in _slots:
+		var n := _inventory.count(id)
+		var slot: Dictionary = _slots[id]
+		(slot["icon"] as TextureRect).modulate = Color(1, 1, 1, 1.0 if n > 0 else 0.22)
+		(slot["count"] as Label).text = str(n) if n > 0 else ""
+
+
+func _refresh_stats() -> void:
+	if _stats == null:
+		return
+	# each icon = 10 points, each half icon = 5 points; any health above 0 shows at least a half heart
+	var h_units := int(ceil(_stats.health / 5.0))
+	var f_units := int(ceil(_stats.hunger / 5.0))
+	if h_units != _last_health_units:
+		_last_health_units = h_units
+		_fill(_hearts, h_units, ICON_HEART_FULL, ICON_HEART_HALF, ICON_HEART_EMPTY)
+	if f_units != _last_hunger_units:
+		_last_hunger_units = f_units
+		_fill(_hunger, f_units, ICON_HUNGER_FULL, ICON_HUNGER_HALF, ICON_HUNGER_EMPTY)
+
+
+func _fill(icons: Array[TextureRect], units: int, full: int, half: int, empty: int) -> void:
+	for i in icons.size():
+		var idx := empty
+		if units >= 2 * (i + 1):
+			idx = full
+		elif units == 2 * i + 1:
+			idx = half
+		icons[i].texture = _icon(idx)

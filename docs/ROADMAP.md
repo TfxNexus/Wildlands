@@ -55,15 +55,26 @@ Acceptance criteria
 
 Files touched: `player.gd`, `world.gd`, new `inventory.gd`, new `hud.gd`.
 
+## M2.5: Visual overhaul ✅ (pulled forward from M7)
+
+- [x] Generated pixel-art assets (`tools/generate_art.py`): terrain variants, animated water, foam shores, trees, boulders, bushes, player (4 directions × 4 frames), icons, UI panels
+- [x] Resolution 480×270 with pixel snapping; project renamed Wildlands
+- [x] Y-sorted objects, solid trees/rocks/bushes, stone floor after mining
+- [x] Pixel HUD (hearts, hunger, hotbar, hints, toasts, vignette) with Press Start 2P font
+- [x] `CREDITS.md`, `docs/ART_GUIDE.md`, README screenshot
+- [ ] Owner playtest in Godot 4.8 confirmed
+
 ## M3: Survival stats (v0.3.0)
 
 **Goal:** the player has health and hunger and must eat.
 
-- [ ] `SurvivalStats` (health 100, hunger 100, drain rates as constants)
-- [ ] Food source: e.g. berries from GRASS/FOREST tiles (chance on interact) or a `berries` drop from trees
-- [ ] Eat action (key `F`) consumes food, restores hunger
-- [ ] HUD bars for health and hunger
-- [ ] Hunger 0 → health drains. Health 0 → game-over screen with Restart (new seed or same seed)
+- [x] `SurvivalStats` (health 100, hunger 100, drain rates as constants)
+- [x] Food source: e.g. berries from GRASS/FOREST tiles (chance on interact) or a `berries` drop from trees
+- [x] Eat action (key `F`) consumes food, restores hunger
+- [x] HUD bars for health and hunger
+- [x] Hunger 0 → health drains. Health 0 → game-over screen with Restart (new seed or same seed)
+
+- [ ] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: hunger decreases over time, eating restores it, starving kills, restart works without errors.
 
@@ -101,12 +112,12 @@ Acceptance: quit and reload restores the exact situation, a corrupt or missing s
 
 ## M7: Art and audio pass (v0.7.0)
 
-- [ ] Real 16×16 tileset image replaces generated colors (update `_make_tileset`)
-- [ ] Player sprite with 4-direction walk animation
-- [ ] Tree/rock/food/enemy sprites
-- [ ] UI polish (font, icons)
+- [x] Real 16×16 tileset image replaces generated colors (done in M2.5, procedural art)
+- [x] Player sprite with 4-direction walk animation (done in M2.5)
+- [x] Tree/rock/food sprites (done in M2.5). [ ] Enemy sprites
+- [x] UI polish (font, icons) (done in M2.5)
 - [ ] Sound effects (chop, mine, eat, hurt, craft) and 2 music loops
-- [ ] `CREDITS.md` for every third-party asset and its license
+- [x] `CREDITS.md` for every third-party asset and its license (created; keep updated)
 
 Acceptance: the game looks and sounds consistent, with licenses documented.
 

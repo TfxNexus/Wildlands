@@ -7,32 +7,38 @@ Describes how the code works **today** (section 1 to 4) and the **target structu
 ```
 wildlands/
 ├─ AGENTS.md              AI/human entry point
-├─ CHANGELOG.md
-├─ README.md              Public-facing page
-├─ project.godot          Godot project settings
+├─ CHANGELOG.md  CREDITS.md  README.md
+├─ project.godot          480x270 viewport, pixel snapping
 ├─ export_presets.cfg     Windows export preset (committed)
 ├─ main.tscn              Main scene: root Node2D "Main" with world.gd attached
-├─ world.gd               World generation, tile queries/changes, interaction, spawns player + HUD
-├─ player.gd              class_name Player: movement, facing, camera, interact signal
+├─ world.gd               Generation, rendering, tile queries/changes, interaction, survival wiring
+├─ player.gd              class_name Player: movement, facing, animation, camera, signals
 ├─ inventory.gd           class_name Inventory: item counts + changed signal
-├─ hud.gd                 class_name Hud: CanvasLayer showing inventory
+├─ survival_stats.gd      class_name SurvivalStats: health/hunger rules
+├─ item_defs.gd           class_name ItemDefs: item names/icons/food values
+├─ tile_art.gd            class_name TileArt: builds TileSets from the PNGs
+├─ hud.gd                 class_name Hud: whole pixel-art HUD, built in code
+├─ assets/art/            terrain, shore, objects, player, icons, ui_panel, ui_slot (.png)
+├─ assets/fonts/          Press Start 2P + OFL license
+├─ tools/generate_art.py  Regenerates all PNGs (Pillow)
+├─ tests/smoke_test.gd    Headless automated test
 ├─ *.gd.uid               Godot script ids (commit these)
-├─ icon.svg(.import)      Default Godot icon
 └─ docs/                  Project documentation
 ```
 
 ## 2. Runtime scene tree
 
 ```
-Main (Node2D)                 script: world.gd
-├─ TileMapLayer               created in code (layer)
-├─ TargetMarker (Node2D)      outline on the tile the player is facing (inner class)
-├─ Player (Node2D)            created in code (Player.new())
-│  └─ Camera2D                created in Player._ready()
-└─ Hud (CanvasLayer)          created in code, shows inventory
+Main (Node2D, y_sort_enabled)           script: world.gd
+├─ TileMapLayer "ground"  z=-2          water (animated), sand, grass, forest floor, stone floor
+├─ TileMapLayer "shore"   z=-1          foam overlay on water cells next to land (pulses via tween)
+├─ Sprite2D × N                         one per tree / boulder / bush cell (y-sorted)
+├─ TargetMarker (Node2D)  z=10          outline on the facing tile
+├─ Player (Node2D)                      created in code; y-sorted with the sprites
+│  ├─ AnimatedSprite2D                  frames built from player.png
+│  └─ Camera2D
+└─ Hud (CanvasLayer, layer 10)          created in code
 ```
-
-Everything below `Main` is built in code. There is nothing else in `main.tscn`.
 
 ## 3. How the current code works
 
@@ -40,62 +46,46 @@ Everything below `Main` is built in code. There is nothing else in `main.tscn`.
 
 | Item | Details |
 |---|---|
-| Constants | `TILE = 16`, `MAP_W = 128`, `MAP_H = 128` |
-| Enum | `T { WATER, SAND, GRASS, FOREST, ROCK }`, whose integer values are also the atlas column of each tile |
-| Colors | `COLORS` array, same order as the enum |
-| Export var | `world_seed: int` (`0` → random via `randi()`) |
-| State | `_grid: Dictionary` mapping `Vector2i` cell → tile type; `layer: TileMapLayer`; `player: Player` |
+| Constants | `TILE = 16`, `MAP_W = MAP_H = 128`, `BUSH_CHANCE_PERCENT = 3`, `BUSH_REGROW_SECONDS = 45` |
+| Enum | `T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR }` (append only) |
+| Export var | `world_seed: int` (`0` means random via `randi()`) |
+| State | `_grid` (cell → T), `_depth` (water cell → distance to land, 1..3), `_objects` (cell → Sprite2D), `_regrow` (cell → seconds), `inventory`, `stats`, `player` |
 
-**`_ready()`** → pick seed → build tileset → `_generate()` → add marker and player → place the player at `_find_spawn()` → connect `player.interacted` → create the HUD and give it the inventory.
+**`_ready()`**: clear color = ocean → pick seed → build ground/shore layers from `TileArt` → `_generate()` → `_compute_water_depth()` → `_render_all()` → add marker, player, HUD → connect signals → start shore pulse tween.
 
-**Signals/API (M2):** `signal tile_changed(cell, old_type, new_type)`, `world_to_cell(pos)`, `target_cell()` (player cell + facing), `get_tile(cell)` (outside map = WATER), `set_tile(cell, type)` (updates `_grid` and the `TileMapLayer`, emits `tile_changed`), and `inventory: Inventory`.
+**`_generate()`**: `FastNoiseLite` simplex smooth, `frequency 0.03`, `4 octaves`, `h = noise + 0.3 - d²` (island falloff, `d` = distance from center / half map). Thresholds: `< -0.15` WATER, `< -0.05` SAND, `< 0.3` GRASS, `< 0.5` FOREST, otherwise ROCK. 3% of GRASS cells become BUSH.
 
-**Interaction:** `_on_player_interacted()` looks at the target tile: FOREST → GRASS + 2 to 4 wood; ROCK → GRASS + 1 to 3 stone (see D-006). Rocks are only ever bordered by forest tiles, so reaching them means walking through forest (forest is walkable).
+**Rendering:** `_render_cell(cell)` picks a ground tile (variant from `_cell_rand`, so the same seed always looks the same; water is shallow when `depth <= 2`, else deep) and calls `_set_object` (adds/removes the Sprite2D for trees, boulders, bushes). Sprites are positioned at the cell center + (0, 6) with `offset (0,-6)` so the y-sort point is the object's base. `_shore_mask(cell)` builds the 8-bit foam mask (bits 0-3 land N/E/S/W, bits 4-7 land only on the NE/SE/SW/NW diagonal) used as the index into `shore.png`.
 
-**`_make_tileset()`** draws one 16×16 colored square per tile type into an `Image`, builds a `TileSetAtlasSource` from it and wraps it in a `TileSet`. This will be replaced by a real tileset image at milestone M7.
+**API:** `world_to_cell`, `target_cell` (player cell + facing), `get_tile` (outside map = WATER), `set_tile` (updates data + visuals, emits `tile_changed`), `is_walkable` (only SAND, GRASS, STONE_FLOOR).
 
-**`_generate()`** (the island algorithm):
-1. `FastNoiseLite`: type `TYPE_SIMPLEX_SMOOTH`, `frequency = 0.03`, `fractal_octaves = 4`, seeded with `world_seed`.
-2. For each cell: `d = distance(cell, map_center) / (MAP_W / 2)` and `h = noise(x, y) + 0.3 - d * d`. The `d * d` term is the island falloff.
-3. Thresholds on `h`:
-
-| h | Tile |
-|---|---|
-| < -0.15 | WATER |
-| < -0.05 | SAND |
-| < 0.30 | GRASS |
-| < 0.50 | FOREST |
-| ≥ 0.50 | ROCK |
-
-4. Store in `_grid` and call `layer.set_cell(cell, 0, Vector2i(tile_type, 0))`.
-
-**`is_walkable(world_pos)`** converts a world position to a cell, looks it up in `_grid` (missing → WATER) and returns `false` for WATER and ROCK.
-
-**`_find_spawn()`** returns the world position of the GRASS cell closest to the map center.
+**Interaction (E):** FOREST → GRASS + 2-4 wood; ROCK → STONE_FLOOR + 1-3 stone; BUSH → BUSH_PICKED + 2-4 berries (regrows after 45 s). **Eat (F):** consumes the first food item in `ItemDefs.ORDER` order if hunger < max. **Death:** `stats.died` → `_dead = true`, player lies down, HUD shows the death screen, **R** reloads the scene (new random seed when `world_seed == 0`).
 
 ### player.gd
 
 | Item | Details |
 |---|---|
-| Class | `class_name Player extends Node2D` |
-| Speed | `SPEED = 80.0` px/s |
-| Input | `_setup_input()` registers `move_left/right/up/down` (A/D/W/S) and `interact` (E) in `InputMap` if missing |
-| Facing | `facing: Vector2i`, updated from movement input (cardinal only). `interact` emits `signal interacted` (handled in `_unhandled_input`) |
-| Movement | `_physics_process`: gets a vector from `Input.get_vector`, then tests X and Y **separately** against `get_parent().is_walkable()`, so you slide along walls |
-| Camera | `Camera2D` with position smoothing, added in `_ready()` |
-| Visual | Placeholder white rectangle drawn in `_draw()` |
+| Signals | `interacted`, `ate` |
+| Input | `_setup_input()` registers WASD, `interact` (E), `eat` (F), `restart` (R) in `InputMap` if missing |
+| Facing | `facing: Vector2i` (cardinal), drives animation (`idle_/walk_` + `down/up/side`, `flip_h` for left) |
+| Movement | `Input.get_vector`, X and Y tested separately against `get_parent().is_walkable()` so you slide along walls |
+| Death | `set_dead()` stops input/physics and lays the sprite down |
+
+### survival_stats.gd
+`health`, `hunger`, `tick(delta)`, `damage`, `heal`, `eat`, signals `changed` and `died`. Constants at the top (see D-014).
+
+### hud.gd
+Builds a vignette, a top-left panel (10 hearts, 10 hunger icons), a top-right hint panel, a bottom hotbar (one slot per `ItemDefs.ORDER` item, dimmed at 0), a toast label and a death overlay. `setup(inventory, stats)` connects `changed` signals. Icons come from `icons.png` (columns: 0 wood, 1 stone, 2 berries, 3-5 heart full/half/empty, 6-8 hunger full/half/empty).
 
 ### Project settings (pixel art)
 
-Expected values (verify in *Project > Project Settings*):
-
 | Setting | Value |
 |---|---|
-| Display > Window > Viewport Width/Height | 320 / 180 |
-| Display > Window > Window Width/Height Override | 1280 / 720 |
-| Display > Window > Stretch > Mode | `viewport` |
-| Display > Window > Stretch > Scale Mode | `integer` |
+| Display > Window > Viewport Width/Height | 480 / 270 |
+| Display > Window > Window Width/Height Override | 1440 / 810 |
+| Display > Window > Stretch > Mode / Scale Mode | `viewport` / `integer` |
 | Rendering > Textures > Default Texture Filter | `Nearest` |
+| Rendering > 2D > Snap 2D Transforms/Vertices to Pixel | on |
 
 ## 4. Conventions
 
@@ -152,7 +142,7 @@ res://
 - `world.gd` exposes `get_tile(cell)`, `set_tile(cell, type)` (updates both `_grid` and the `TileMapLayer`) and a `tile_changed(cell, old, new)` signal.
 - Gathering is implemented as converting a tile (see D-006): FOREST → GRASS yields wood, ROCK → GRASS yields stone.
 
-### Survival stats (M3)
+### Survival stats (M3, implemented)
 `SurvivalStats` has `health`, `hunger` and constants for drain rates. It ticks in `_process`. Hunger at 0 drains health. Health at 0 emits `died`.
 
 ### Crafting (M4)
@@ -171,7 +161,7 @@ Replace the fixed 128×128 generation with chunk generation (e.g. 32×32) around
 
 **Add a tile type**
 1. Add it to `enum T` in `world.gd` (append at the end to keep existing ids).
-2. Add a color to `COLORS` at the same index.
+2. Add art (a ground tile in `terrain.png` and/or an object sprite in `objects.png`, see `docs/ART_GUIDE.md`) and handle it in `_render_cell()` / `_set_object()`.
 3. Add a generation rule in `_generate()`.
 4. Decide walkability in `is_walkable()`.
 5. Update the table in section 3 of this file.
