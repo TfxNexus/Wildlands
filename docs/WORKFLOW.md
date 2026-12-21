@@ -26,12 +26,21 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
 6. Commit and push (section 4).
 7. Update `docs/STATUS.md` and `CHANGELOG.md` (and other docs if affected).
 
+## 3a. Automated tests and art
+
+- **Automated smoke test (34 checks, no window):**
+  ```
+  "C:\path\to\Godot_v4.x_win64_console.exe" --headless --path . -s tests/smoke_test.gd
+  ```
+  (Use the `_console.exe` build that comes in the Godot zip so you can see the output.) Expect `RESULT: PASS`. Add checks to `tests/smoke_test.gd` when you add features.
+- **Regenerate art** (only if you edit `tools/generate_art.py`): `pip install pillow`, then `python tools/generate_art.py`. Godot re-imports the PNGs automatically.
+
 ## 3. Manual smoke test (before every commit or release)
 
 - [ ] Game launches with no red errors in the Debugger
-- [ ] Island is visible (water, sand, grass, forest, rock)
+- [ ] Island is visible (animated water with foam shores, sand, grass, trees, rocks, bushes)
 - [ ] Player spawns on grass near the center
-- [ ] WASD moves the player. Water and rock block movement. Sliding along edges works
+- [ ] WASD moves the player. Water, trees, rocks and bushes block movement. Sliding along edges works
 - [ ] Camera follows the player smoothly
 - [ ] Pixels look crisp (not blurry)
 - [ ] Features from the current milestone work as described in their acceptance criteria
@@ -135,7 +144,8 @@ jobs:
 | Symptom | Cause / fix |
 |---|---|
 | `Nonexistent function 'is_walkable' in base 'Window'`, gray screen | `player.gd` is attached to `Main`. Detach it and attach **`world.gd`** to `Main` instead |
-| Blurry pixels | Check stretch mode `viewport`, scale mode `integer`, default texture filter `Nearest` |
+| Blurry pixels | Check stretch mode `viewport`, scale mode `integer`, default texture filter `Nearest`, pixel snapping on |
+| New PNGs/font don't show up | Click the Godot window so it re-imports. Commit the generated `.import` files |
 | Keys don't move the player | Click the game window first. Check `_setup_input()` in `player.gd` |
 | VS Code shows no Godot autocomplete | Keep the Godot editor open with the project loaded. Check the editor path in godot-tools settings |
 | `.godot/` shows in Source Control | `.gitignore` isn't applied. Check its name/location, then run `git rm -r --cached .godot` |

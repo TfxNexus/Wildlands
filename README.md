@@ -2,27 +2,38 @@
 
 A pixel-art survival game with procedurally generated islands, built with Godot 4.
 
+![Screenshot](docs/screenshot.png)
+
 ## Features
-- Seeded procedural island generation (simplex noise)
-- Top-down exploration with WASD movement
-- Chop trees for wood and mine rocks for stone
-- Inventory with an on-screen HUD
+- Seeded procedural island generation (simplex noise) with animated water and foamy shorelines
+- Pixel-art world: layered trees, boulders, berry bushes, flowers, a walking character
+- Chop trees for wood, mine rocks for stone, pick berries from bushes (they regrow)
+- Health and hunger: eat berries or starve
+- Pixel-art HUD with hearts, hunger, and an item hotbar
 
 ## Controls
 - **WASD**: move
-- **E**: chop the tree or mine the rock you're facing
+- **E**: chop the tree / mine the rock / pick the bush you're facing
+- **F**: eat a berry
+- **R**: restart after dying
 
 ## Download
 Grab the latest `.zip` from the [Releases](../../releases) page, unzip, and run `Wildlands.exe`.
 Windows may show a SmartScreen warning because the exe is unsigned. Click "More info" then "Run anyway".
 
 ## Roadmap
-- [x] Resource gathering (trees, rocks)
-- [x] Inventory
-- [ ] Crafting
-- [ ] Hunger and health
+- [x] Resource gathering and inventory
+- [x] Pixel-art visuals and HUD
+- [x] Hunger and health
+- [ ] Crafting (tools, campfire)
 - [ ] Day/night cycle and enemies
 - [ ] Save/load
+- [ ] Sound and music
+
+See [`docs/ROADMAP.md`](docs/ROADMAP.md) for details.
 
 ## Built with
 Godot 4, GDScript
+
+## Credits
+See [`CREDITS.md`](CREDITS.md). Contributors and AI assistants: start with [`AGENTS.md`](AGENTS.md).
