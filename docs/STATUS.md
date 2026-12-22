@@ -5,7 +5,7 @@
 - **Last updated:** 2026-12-22
 - **Updated by:** M9 (goal and polish) implementation pass
 - **Current released version:** `v0.1.0` (GitHub pre-release). Milestones since then are tagged but have no release. Next release: `v0.9.0`.
-- **Current milestone:** M9 done in code, **not yet run**. The owner confirmed everything up to M8 works.
+- **Current milestone:** M9 confirmed working by the owner. Only the `v0.9.0` release is left.
 - **Godot version in use:** 4.8 stable (standard). Code was tested headless on 4.3.
 
 ## Done
@@ -23,14 +23,13 @@
 
 ## In progress
 
-- M9 playtest
+- `v0.9.0` release
 
 ## Next up (do this first)
 
-1. Run `tests/smoke_test.gd`, then play a full run to the raft and note how long it takes and what feels unfair.
-2. Try Settings from the title and pause menus.
-3. Replace `docs/screenshot.png` (and add GIFs to the README if wanted).
-4. Export, then release `v0.9.0` (`docs/WORKFLOW.md` sections 6 and 7).
+1. Replace `docs/screenshot.png` with a current one.
+2. Export, tag `v0.9.0` and publish the release (`docs/WORKFLOW.md` sections 6 and 7).
+3. After the release: collect feedback, fix bugs as `v0.9.x`, pick from the roadmap backlog.
 
 ## Known issues / watch-outs
 
@@ -57,6 +56,7 @@
 
 | Date | Summary |
 |---|---|
+| 2026-12-22 | Owner confirmed M9 works (after the `RESIN_CHANCE` fix). |
 | 2026-12-22 | M9 raft ending, settings, balance. Not run in Godot. |
 | 2026-12-22 | M8 world depth, quieter audio. Not run in Godot. |
 | 2026-12-22 | M7 audio. Not run in Godot. Owner confirmed M6 works. |
