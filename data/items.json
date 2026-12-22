@@ -5,9 +5,14 @@
 		{"id": "berries", "name": "Berries", "icon": 2, "food": 12},
 		{"id": "meat", "name": "Meat", "icon": 12, "food": 25},
 		{"id": "fish", "name": "Fish", "icon": 13, "food": 20},
+		{"id": "fiber", "name": "Fiber", "icon": 15},
+		{"id": "resin", "name": "Resin", "icon": 16},
+		{"id": "hide", "name": "Hide", "icon": 17},
+		{"id": "rope", "name": "Rope", "icon": 18},
 		{"id": "pickaxe", "name": "Pickaxe", "icon": 10, "max": 1, "tool": "mine", "bonus": 1},
 		{"id": "axe", "name": "Axe", "icon": 9, "max": 1, "tool": "chop", "bonus": 2},
 		{"id": "rod", "name": "Rod", "icon": 14, "max": 1, "tool": "fish"},
-		{"id": "campfire", "name": "Campfire", "icon": 11}
+		{"id": "campfire", "name": "Campfire", "icon": 11},
+		{"id": "raft", "name": "Raft", "icon": 19, "max": 1}
 	]
 }

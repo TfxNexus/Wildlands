@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc menu: Resume / Save / Quit to title. Freezes the game while open.
+## Esc menu: Resume / Save / Settings / Quit to title. Freezes the game while open.
 ## UI only: the world does the saving and the scene change.
 
 signal save_requested
@@ -13,6 +13,7 @@ var is_open := false
 var _root := Control.new()
 var _menu := MenuList.new()
 var _status := Label.new()
+var _settings := SettingsPanel.new()
 
 
 func _ready() -> void:
@@ -39,9 +40,13 @@ func _ready() -> void:
 	box.add_child(_menu)
 	_menu.add_option("Resume", set_open.bind(false))
 	_menu.add_option("Save", func() -> void: save_requested.emit())
+	_menu.add_option("Settings", _show_settings.bind(true))
 	_menu.add_option("Quit to title", func() -> void: quit_requested.emit())
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_status)
+	box.add_child(_settings)
+	_settings.visible = false
+	_settings.closed.connect(_show_settings.bind(false))
 
 
 func set_open(value: bool) -> void:
@@ -50,9 +55,18 @@ func set_open(value: bool) -> void:
 	is_open = value
 	_root.visible = value
 	get_tree().paused = value
+	_show_settings(false)
 	if value:
 		_status.text = "Unsaved progress is lost on quit"
 		_menu.focus_first()
+
+
+func _show_settings(value: bool) -> void:
+	_settings.visible = value
+	_menu.visible = not value
+	_status.visible = not value
+	if is_open:
+		(_settings if value else _menu).focus_first()
 
 
 func show_status(text: String) -> void:
@@ -62,4 +76,7 @@ func show_status(text: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and (is_open or enabled):
 		get_viewport().set_input_as_handled()
-		set_open(not is_open)
+		if _settings.visible:
+			_show_settings(false)
+		else:
+			set_open(not is_open)

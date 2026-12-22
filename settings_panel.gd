@@ -1,0 +1,62 @@
+class_name SettingsPanel
+extends MenuList
+## Volume and fullscreen options, used by the title screen and the pause menu.
+## Enter/E/click steps a value up (wrapping round); A/D or left/right adjust it.
+
+signal closed
+
+var _music: Button
+var _effects: Button
+var _fullscreen: Button
+
+
+func _ready() -> void:
+	GameSettings.load_once()
+	_music = add_option("", func() -> void: _set_volume("music", (GameSettings.music + 1) % (GameSettings.STEPS + 1)))
+	_effects = add_option("", func() -> void: _set_volume("effects", (GameSettings.effects + 1) % (GameSettings.STEPS + 1)))
+	_fullscreen = add_option("", _toggle_fullscreen)
+	add_option("Back", func() -> void: closed.emit())
+	_refresh()
+
+
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or not is_visible_in_tree():
+		return
+	var step := 0
+	if key.physical_keycode in [KEY_A, KEY_LEFT]:
+		step = -1
+	elif key.physical_keycode in [KEY_D, KEY_RIGHT]:
+		step = 1
+	if step == 0:
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused == _music:
+		_set_volume("music", GameSettings.music + step)
+	elif focused == _effects:
+		_set_volume("effects", GameSettings.effects + step)
+	get_viewport().set_input_as_handled()
+
+
+func _set_volume(which: String, value: int) -> void:
+	value = clampi(value, 0, GameSettings.STEPS)
+	if which == "music":
+		GameSettings.music = value
+	else:
+		GameSettings.effects = value
+	GameSettings.apply_audio()
+	GameSettings.save()
+	_refresh()
+
+
+func _toggle_fullscreen() -> void:
+	GameSettings.fullscreen = not GameSettings.fullscreen
+	GameSettings.apply_display()
+	GameSettings.save()
+	_refresh()
+
+
+func _refresh() -> void:
+	_music.text = "Music %d%%" % (GameSettings.music * 10)
+	_effects.text = "Effects %d%%" % (GameSettings.effects * 10)
+	_fullscreen.text = "Fullscreen %s" % ("On" if GameSettings.fullscreen else "Off")

@@ -15,6 +15,7 @@ func _check(name: String, ok: bool) -> void:
 func _initialize() -> void:
 	SaveSystem.path = "user://smoke_test_save.json"  # never touch the real save
 	_delete_test_save()
+	GameSettings.path = "user://smoke_test_settings.cfg"
 	var w = load("res://main.tscn").instantiate()
 	w.world_seed = 12345
 	root.add_child(w)
@@ -296,6 +297,19 @@ func _initialize() -> void:
 	_delete_test_save()
 	s.health = 100.0
 
+	print("Settings")
+	GameSettings.music = 5
+	GameSettings.effects = 0
+	GameSettings.apply_audio()
+	GameSettings.save()
+	GameSettings.music = 10
+	GameSettings.effects = 10
+	GameSettings._loaded = false
+	GameSettings.load_once()
+	_check("volume is remembered", GameSettings.music == 5 and GameSettings.effects == 0)
+	_check("zero volume mutes effects", AudioServer.is_bus_mute(AudioServer.get_bus_index("Effects")))
+	DirAccess.remove_absolute(GameSettings.path)
+
 	print("Death")
 	s.damage(1000.0)
 	await process_frame
@@ -305,6 +319,36 @@ func _initialize() -> void:
 	_face(w, forest)
 	w._on_player_interacted()
 	_check("no gathering while dead", w.inventory.count("wood") == wood_now)
+
+	print("Winning")
+	w.queue_free()
+	await process_frame
+	var w3 = load("res://main.tscn").instantiate()
+	w3.world_seed = 12345
+	root.add_child(w3)
+	var sea: Array = []
+	for c in w3._grid.keys():
+		if w3._grid[c] != T.WATER or not w3._reaches_open_sea(c):
+			continue
+		for d in w3.DIRS4:
+			if w3.get_tile(c + d) == T.SAND:
+				sea = [c, c + d]
+		if sea.size() == 2:
+			break
+	_check("found a beach", sea.size() == 2)
+	var pond := _find(w3, T.GRASS, [T.GRASS])
+	for d in w3.DIRS4:
+		w3.set_tile(pond[0] + d, T.GRASS)
+	w3.set_tile(pond[0], T.WATER)
+	_check("an inland pond is not the sea", not w3._reaches_open_sea(pond[0]))
+	for part in [["wood", 40], ["rope", 5], ["resin", 6], ["hide", 4]]:
+		w3.inventory.add(part[0], part[1])
+	_check("raft can be crafted", Crafting.craft(_recipe("raft"), w3.inventory))
+	_face(w3, sea)
+	w3._on_player_placed()
+	_check("launching the raft wins", w3._won and w3.inventory.count("raft") == 0)
+	_check("win screen shows the days", w3._hud._death.visible and w3._hud._end_text.text.contains("Days survived: 1"))
+	_check("can't save after winning", not w3.save_game())
 
 	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(1 if _failures > 0 else 0)

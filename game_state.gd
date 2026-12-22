@@ -13,6 +13,9 @@ var time := DayNight.START_TIME
 var player_position := Vector2.ZERO
 var facing := Vector2i(0, 1)
 var enemies: Array = []  # [x, y, hp] per slime
+var play_seconds := 0.0  # run numbers for the win screen
+var slimes_slain := 0
+var rabbits_hunted := 0
 ## True after load_game(): the next world restores this state instead of starting fresh.
 var pending_load := false
 
@@ -28,6 +31,9 @@ func new_run() -> void:
 	player_position = Vector2.ZERO
 	facing = Vector2i(0, 1)
 	enemies = []
+	play_seconds = 0.0
+	slimes_slain = 0
+	rabbits_hunted = 0
 	pending_load = false
 
 
@@ -51,6 +57,9 @@ func save_game() -> bool:
 		"tiles": tiles,
 		"regrow": timers,
 		"enemies": enemies,
+		"play_seconds": play_seconds,
+		"slimes_slain": slimes_slain,
+		"rabbits_hunted": rabbits_hunted,
 	})
 
 
@@ -75,5 +84,8 @@ func load_game() -> String:
 	for row in data["regrow"]:
 		regrow[Vector2i(int(row[0]), int(row[1]))] = float(row[2])
 	enemies = data["enemies"]
+	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
+	slimes_slain = int(data.get("slimes_slain", 0))
+	rabbits_hunted = int(data.get("rabbits_hunted", 0))
 	pending_load = true
 	return ""

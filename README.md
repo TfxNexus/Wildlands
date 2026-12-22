@@ -4,7 +4,17 @@ A pixel-art survival game with procedurally generated islands, built with Godot 
 
 ![Screenshot](docs/screenshot.png)
 
+## Goal
+Build a raft and sail away. You need:
+- 40 wood
+- 5 rope (3 fiber each, from cacti in the southern desert)
+- 6 resin (from snowy trees in the north)
+- 4 hides (from rabbits)
+
+Craft it, face the sea and press **Q**.
+
 ## Features
+- A raft ending with a run summary, and volume and fullscreen settings
 - Seeded procedural island generation (simplex noise) with animated water and foamy shorelines
 - Pixel-art world: layered trees, boulders, berry bushes, flowers, a walking character
 - Chop trees for wood, mine rocks for stone, pick berries from bushes (they regrow)
@@ -21,7 +31,7 @@ A pixel-art survival game with procedurally generated islands, built with Godot 
 - **E**: chop the tree / mine the rock / pick the bush you're facing, or fish (with a rod)
 - **F**: eat (berries first, then meat, then fish)
 - **C**: open/close the crafting menu (**W/S** select, **E** craft)
-- **Q**: place a campfire on the tile you're facing
+- **Q**: place a campfire on the tile you're facing, or launch the raft
 - **Space**: attack
 - **Esc**: pause menu (resume, save, quit to title)
 - **R**: restart after dying

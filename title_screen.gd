@@ -1,5 +1,5 @@
 extends Control
-## First screen: New Game / Continue / Quit.
+## First screen: New Game / Continue / Settings / Quit.
 
 const GAME_SCENE := "res://main.tscn"
 const BACKGROUND := Color("215590")
@@ -7,6 +7,7 @@ const BACKGROUND := Color("215590")
 var _menu := MenuList.new()
 var _continue: Button
 var _message := Label.new()
+var _settings := SettingsPanel.new()
 
 
 func _ready() -> void:
@@ -31,9 +32,19 @@ func _ready() -> void:
 	box.add_child(_menu)
 	_menu.add_option("New Game", _on_new_game)
 	_continue = _menu.add_option("Continue", _on_continue)
+	_menu.add_option("Settings", _show_settings.bind(true))
 	_menu.add_option("Quit", func() -> void: get_tree().quit())
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_message)
+	box.add_child(_settings)
+	_settings.visible = false
+	_settings.closed.connect(_show_settings.bind(false))
+	var version := Label.new()
+	version.text = "v" + String(ProjectSettings.get_setting("application/config/version", ""))
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(version)
+	GameSettings.load_once()
+	GameSettings.apply_display()
 	var error: String = SaveSystem.read()["error"]
 	if error != "":
 		_continue.disabled = true
@@ -44,6 +55,19 @@ func _ready() -> void:
 	var audio := GameAudio.new()
 	add_child(audio)
 	audio.play_music("day")
+
+
+func _show_settings(value: bool) -> void:
+	_settings.visible = value
+	_menu.visible = not value
+	_message.visible = not value
+	(_settings if value else _menu).focus_first()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _settings.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_show_settings(false)
 
 
 func _on_new_game() -> void:
