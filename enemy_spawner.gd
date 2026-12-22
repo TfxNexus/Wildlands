@@ -3,6 +3,7 @@ extends Node
 ## Spawns slimes just off-screen while `active` (night), keeps the list, resolves player attacks.
 
 signal enemy_touched_player(amount: float)
+signal enemy_slain
 
 const MAX_ENEMIES := 6
 const SPAWN_INTERVAL := 3.0
@@ -87,6 +88,7 @@ func _add(pos: Vector2) -> Enemy:
 	e.position = pos
 	_world.add_child(e)
 	e.touched_player.connect(func(amount: float) -> void: enemy_touched_player.emit(amount))
+	e.died.connect(func() -> void: enemy_slain.emit())
 	_enemies.append(e)
 	return e
 

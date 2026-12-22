@@ -3,6 +3,8 @@
 		{"id": "pickaxe", "inputs": {"wood": 6}, "output": {"pickaxe": 1}},
 		{"id": "rod", "inputs": {"wood": 4}, "output": {"rod": 1}},
 		{"id": "axe", "inputs": {"wood": 3, "stone": 3}, "output": {"axe": 1}},
-		{"id": "campfire", "inputs": {"wood": 5, "stone": 3}, "output": {"campfire": 1}}
+		{"id": "campfire", "inputs": {"wood": 5, "stone": 3}, "output": {"campfire": 1}},
+		{"id": "rope", "inputs": {"fiber": 3}, "output": {"rope": 1}},
+		{"id": "raft", "inputs": {"wood": 40, "rope": 5, "resin": 6, "hide": 4}, "output": {"raft": 1}}
 	]
 }

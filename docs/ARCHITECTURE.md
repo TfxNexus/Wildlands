@@ -16,6 +16,8 @@ wildlands/
 ├─ pause_menu.gd          class_name PauseMenu: Esc menu, pauses the tree
 ├─ animal.gd, animal_spawner.gd   rabbits
 ├─ fishing.gd             class_name Fishing: one timed cast
+├─ game_settings.gd       class_name GameSettings: volume, fullscreen (user://settings.cfg)
+├─ settings_panel.gd      class_name SettingsPanel: the options list
 ├─ audio.gd               class_name GameAudio: sound effects and music
 ├─ assets/audio/          generated WAVs (tools/generate_audio.py)
 ├─ menu_list.gd           class_name MenuList: keyboard/mouse button column

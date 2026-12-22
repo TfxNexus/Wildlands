@@ -54,6 +54,9 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	if not _is_row(data.get("player"), 2) or not _is_row(data.get("facing"), 2):
 		return DAMAGED
+	for key in ["play_seconds", "slimes_slain", "rabbits_hunted"]:  # optional
+		if not _is_number(data.get(key, 0)):
+			return DAMAGED
 	var inventory: Variant = data.get("inventory")
 	if typeof(inventory) != TYPE_DICTIONARY:
 		return DAMAGED

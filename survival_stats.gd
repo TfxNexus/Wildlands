@@ -7,7 +7,7 @@ signal died
 
 const MAX_HEALTH := 100.0
 const MAX_HUNGER := 100.0
-const HUNGER_DRAIN := 0.35       # hunger lost per second
+const HUNGER_DRAIN := 0.30       # hunger lost per second
 const STARVE_DAMAGE := 2.0       # health lost per second at 0 hunger
 const REGEN_RATE := 0.8          # health gained per second while well fed
 const REGEN_MIN_HUNGER := 60.0   # hunger needed to regenerate

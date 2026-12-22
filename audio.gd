@@ -25,6 +25,8 @@ var _fade: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # music carries on in the pause menu
+	GameSettings.load_once()
+	GameSettings.apply_audio()  # also creates the Music and Effects buses
 	for sfx_name: String in SFX_NAMES:
 		_sfx[sfx_name] = load(DIR + sfx_name + ".wav")
 	for track: String in TRACK_NAMES:
@@ -32,6 +34,7 @@ func _ready() -> void:
 	for i in SFX_VOICES:
 		var voice := AudioStreamPlayer.new()
 		voice.volume_db = SFX_DB
+		voice.bus = "Effects"
 		add_child(voice)
 		_voices.append(voice)
 
@@ -72,6 +75,7 @@ func play_music(track: String) -> void:
 		_music = AudioStreamPlayer.new()
 		_music.stream = _tracks[track]
 		_music.volume_db = SILENT_DB
+		_music.bus = "Music"
 		add_child(_music)
 		_music.play()
 		_fade = create_tween()

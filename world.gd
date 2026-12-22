@@ -63,6 +63,7 @@ var _campfires := {}  # Vector2i -> PointLight2D
 var _light_texture: Texture2D
 var _objects_tex: Texture2D
 var _dead := false
+var _won := false
 
 
 func _ready() -> void:
@@ -130,6 +131,7 @@ func _ready() -> void:
 	add_child(_spawner)
 	_spawner.setup(self)
 	_spawner.enemy_touched_player.connect(_on_enemy_touched)
+	_spawner.enemy_slain.connect(func() -> void: GameState.slimes_slain += 1)
 	_spawner.active = _clock.is_night()
 	player.attacked.connect(_on_player_attacked)
 	_audio = GameAudio.new()
@@ -139,12 +141,14 @@ func _ready() -> void:
 	_animals = AnimalSpawner.new()
 	add_child(_animals)
 	_animals.setup(self)
-	_animals.animal_killed.connect(_gain.bind("meat", 1))
+	_animals.animal_killed.connect(_on_animal_killed)
 	_fishing = Fishing.new()
 	add_child(_fishing)
 	_fishing.finished.connect(_on_fishing_finished)
 	if restoring:
 		_restore_campfires_and_slimes()
+	if not restoring:
+		_hud.toast("Goal: build a raft and sail away", 4.0)
 	# gentle "lapping waves" pulse on the shoreline foam
 	var tw := create_tween().set_loops()
 	tw.tween_property(shore, "modulate:a", 0.6, 1.4).set_trans(Tween.TRANS_SINE)
@@ -152,8 +156,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _dead:
+	if _is_over():
 		return
+	GameState.play_seconds += delta
 	RenderingServer.set_default_clear_color(OCEAN_COLOR * _clock.color)  # the sea darkens too
 	_hud.set_time(_clock.day, _clock.clock_text(), _clock.is_night())
 	stats.tick(delta)
@@ -167,9 +172,9 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _dead and event.is_action_pressed("restart"):
+	if _is_over() and event.is_action_pressed("restart"):
 		get_tree().reload_current_scene()
-	elif _dead and event.is_action_pressed("ui_cancel"):
+	elif _is_over() and event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file(TITLE_SCENE)
 
 
@@ -382,16 +387,23 @@ func is_walkable(world_pos: Vector2) -> bool:
 # --- Interaction and survival -------------------------------------------------
 
 func _on_player_interacted() -> void:
-	if _dead:
+	if _is_over():
 		return
 	var cell := target_cell()
 	match get_tile(cell):
 		T.FOREST, T.SNOW_FOREST:
 			_cut(cell)
-			_gain("wood", randi_range(2, 4) + ItemDefs.tool_bonus("chop", inventory))
+			var wood := randi_range(2, 4) + ItemDefs.tool_bonus("chop", inventory)
+			if get_tile(cell) == T.SNOW and randf() < RESIN_CHANCE:
+				inventory.add("resin", 1)
+				_gain("wood", wood, " +1 Resin")
+			else:
+				_gain("wood", wood)
 		T.CACTUS:
 			_cut(cell)
-			_gain("berries", randi_range(1, 2))  # cactus fruit
+			var fiber := randi_range(1, 2)
+			inventory.add("fiber", fiber)
+			_gain("berries", randi_range(1, 2), " +%d Fiber" % fiber)  # cactus fruit and fibre
 		T.WATER:
 			if not ItemDefs.has_tool("fish", inventory):
 				_hud.toast("Need a fishing rod (C to craft)")
@@ -426,13 +438,19 @@ func _on_fishing_finished(caught: bool) -> void:
 	_gain("fish", 1)
 
 
-func _gain(item_id: String, amount: int) -> void:
+func _gain(item_id: String, amount: int, extra: String = "") -> void:
 	inventory.add(item_id, amount)
-	_hud.toast("+%d %s" % [amount, ItemDefs.display_name(item_id)])
+	_hud.toast("+%d %s%s" % [amount, ItemDefs.display_name(item_id), extra])
+
+
+func _on_animal_killed() -> void:
+	GameState.rabbits_hunted += 1
+	inventory.add("hide", 1)
+	_gain("meat", 1, " +1 Hide")
 
 
 func _on_player_ate() -> void:
-	if _dead or stats.hunger >= SurvivalStats.MAX_HUNGER:
+	if _is_over() or stats.hunger >= SurvivalStats.MAX_HUNGER:
 		return
 	for id in ItemDefs.food_ids():
 		if inventory.remove(id, 1):
@@ -445,7 +463,10 @@ func _on_player_ate() -> void:
 
 ## Q: places the first placeable item you carry (a campfire) on the tile you face.
 func _on_player_placed() -> void:
-	if _dead:
+	if _is_over():
+		return
+	if inventory.count("raft") > 0 and get_tile(target_cell()) == T.WATER:
+		_launch_raft(target_cell())
 		return
 	for id in ItemDefs.order():
 		if PLACE_TILE.has(id) and inventory.count(id) > 0:
@@ -457,7 +478,7 @@ func _on_player_placed() -> void:
 			set_tile(cell, int(PLACE_TILE[id]))
 			_hud.toast("Placed %s" % ItemDefs.display_name(id))
 			return
-	_hud.toast("Nothing to place")
+	_hud.toast("Face the sea to launch the raft" if inventory.count("raft") > 0 else "Nothing to place")
 
 
 ## Items can only be placed on open ground.
@@ -470,11 +491,14 @@ func _on_craft_menu_toggled(open: bool) -> void:
 
 
 func _on_craft_requested(recipe: Dictionary) -> void:
-	if _dead:
+	if _is_over():
 		return
 	if Crafting.craft(recipe, inventory):
 		_audio.play("craft")
-		_hud.toast("Crafted %s" % Crafting.display_name(recipe))
+		if Crafting.output_id(recipe) == "raft":
+			_hud.toast("Face the sea and press Q!", 4.0)
+		else:
+			_hud.toast("Crafted %s" % Crafting.display_name(recipe))
 	elif Crafting.is_capped(recipe, inventory):
 		_hud.toast("You already have a %s" % Crafting.display_name(recipe))
 	else:
@@ -533,7 +557,7 @@ func _on_dawn_started() -> void:
 
 
 func _on_enemy_touched(amount: float) -> void:
-	if _dead or in_safe_zone(player.global_position):
+	if _is_over() or in_safe_zone(player.global_position):
 		return
 	player.flash_hurt()
 	_audio.play("hurt")
@@ -541,7 +565,7 @@ func _on_enemy_touched(amount: float) -> void:
 
 
 func _on_player_attacked() -> void:
-	if _dead:
+	if _is_over():
 		return
 	_spawner.attack(player.global_position, player.facing, ATTACK_DAMAGE)
 	_animals.attack(player.global_position, player.facing, ATTACK_DAMAGE)
@@ -601,11 +625,56 @@ func _on_died() -> void:
 	_hud.show_death("YOU STARVED" if stats.hunger <= 0.0 else "YOU WERE SLAIN")
 
 
+# --- Winning ------------------------------------------------------------------
+
+func _is_over() -> bool:
+	return _dead or _won
+
+
+## True if this water connects to the edge of the map (so not an inland pond).
+func _reaches_open_sea(start: Vector2i) -> bool:
+	var queue: Array[Vector2i] = [start]
+	var seen := {start: true}
+	var i := 0
+	while i < queue.size():
+		var cell := queue[i]
+		i += 1
+		if cell.x <= 0 or cell.y <= 0 or cell.x >= MAP_W - 1 or cell.y >= MAP_H - 1:
+			return true
+		for d in DIRS4:
+			var next: Vector2i = cell + d
+			if not seen.has(next) and get_tile(next) == T.WATER:
+				seen[next] = true
+				queue.append(next)
+	return false
+
+
+func _launch_raft(cell: Vector2i) -> void:
+	if not _reaches_open_sea(cell):
+		_hud.toast("This water doesn't reach the sea")
+		return
+	inventory.remove("raft", 1)
+	_won = true
+	_clock.running = false
+	_spawner.active = false
+	_spawner.despawn_all()
+	_fishing.cancel()
+	_craft_menu.enabled = false
+	_craft_menu.set_open(false)
+	_pause_menu.enabled = false
+	player.locked = true
+	_marker.visible = false
+	_audio.play("craft")
+	var seconds := int(GameState.play_seconds)
+	_hud.show_win("Days survived: %d\nTime: %d:%02d\nSlimes slain: %d\nRabbits hunted: %d" % [
+		_clock.day, floori(seconds / 60.0), seconds % 60, GameState.slimes_slain, GameState.rabbits_hunted])
+
+
 # --- Save and load ------------------------------------------------------------
 
 ## Copies the clock, player and slimes into GameState and writes the file.
 func save_game() -> bool:
-	if _dead:
+	if _is_over():
 		return false
 	GameState.day = _clock.day
 	GameState.time = _clock.time

@@ -4,8 +4,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-22
+
+Covers everything since `v0.1.0`.
+
 ### Added
-- **M8 world depth (not yet run in Godot):** 192×192 island with snow and desert, regrowing trees, rabbits to hunt, fishing with a rod, meat and fish items
+- **M9 goal and polish:** raft ending and win screen with run stats, settings menu (music, effects, fullscreen), version on the title screen, fiber, resin, hide and rope
+- **M8 world depth (playtested by the owner):** 192×192 island with snow and desert, regrowing trees, rabbits to hunt, fishing with a rod, meat and fish items
 - **M7 audio (playtested by the owner):** sounds for chop, mine, eat, hurt and craft; day and night music loops with a cross-fade; `tools/generate_audio.py`, `GameAudio`
 - **M6 save/load (playtested by the owner):** title screen (New Game / Continue / Quit), pause menu on **Esc** (Resume / Save / Quit to title), one save slot at `user://save.json`
 - `GameState` autoload and `SaveSystem`; only changed tiles are stored. Damaged or other-version saves show a message instead of crashing
@@ -42,6 +47,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Repository setup: `.gitignore`, `.gitattributes`, `.editorconfig`, README
 
 ### Changed
+- Hunger drains a little more slowly
 - Sounds and music are quieter
 - Saves from before M8 cannot be loaded (the map changed)
 - The game now starts on `title.tscn`; inventory and stats are owned by `GameState`

@@ -411,6 +411,53 @@ def rod_icon():
     return outline(body, hexc("23232f"))
 
 
+def fiber_icon():
+    body = new(T, T)
+    for x, lean in ((4, -1), (7, 0), (10, 1)):
+        for k in range(11):
+            put(body, x + lean * (k // 4), 13 - k, hexc("8fbf4a"))
+            put(body, x + 1 + lean * (k // 4), 13 - k, hexc("5f8f32"))
+    rect(body, 4, 10, 11, 11, WOOD[2])
+    return outline(body)
+
+
+def resin_icon():
+    body = new(T, T)
+    disc(body, 8, 10, 3.8, hexc("d8861c"))
+    for k in range(5):
+        rect(body, 8 - k // 2, 3 + k, 8 + k // 2, 3 + k, hexc("d8861c"))
+    disc(body, 6.5, 9, 1.2, hexc("ffd070"))
+    return outline(body, hexc("4a2a08"))
+
+
+def hide_icon():
+    body = new(T, T)
+    rect(body, 4, 4, 11, 12, hexc("a3826a"))
+    for x, y in ((2, 3), (12, 3), (2, 11), (12, 11)):
+        rect(body, x, y, x + 1, y + 2, hexc("a3826a"))
+    rect(body, 6, 6, 9, 10, hexc("c9a889"))
+    return outline(body)
+
+
+def rope_icon():
+    body = new(T, T)
+    for cy in (6, 8, 10):
+        ellipse(body, 8, cy, 5.5, 3, hexc("b8925a"))
+        ellipse(body, 8, cy - 1, 5.5, 2.4, hexc("e0c08a"))
+    ellipse(body, 8, 5, 2.4, 1.2, hexc("7a5a30"))
+    return outline(body)
+
+
+def raft_icon():
+    body = new(T, T)
+    for x in (2, 5, 8, 11):
+        shaded(body, x, 9, x + 2, 13, WOOD[0], WOOD[2], WOOD[3])
+    rect(body, 7, 1, 7, 9, WOOD[3])
+    for k in range(6):
+        rect(body, 8, 2 + k, 8 + k, 2 + k, hexc("f4efe6"))
+    return outline(body)
+
+
 # ------------------------------------------------------------------ objects
 def tree(v):
     pal = CANOPIES[v % 4]
@@ -814,13 +861,14 @@ def campfire_icon():
 
 
 def build_icons():
-    img = sheet(15, 1)
+    img = sheet(20, 1)
     for i, ic in enumerate([
         wood_icon(), stone_icon(), berries_icon(),
         heart("full"), heart("half"), heart("empty"),
         drumstick("full"), drumstick("half"), drumstick("empty"),
         axe_icon(), pickaxe_icon(), campfire_icon(),
         meat_icon(), fish_icon(), rod_icon(),
+        fiber_icon(), resin_icon(), hide_icon(), rope_icon(), raft_icon(),
     ]):
         paste(img, ic, i, 0)
     img.save(os.path.join(OUT, "icons.png"))

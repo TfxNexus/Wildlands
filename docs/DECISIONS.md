@@ -126,6 +126,13 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ---
 
+## D-022: The raft ending, settings and first balance pass
+- **Status:** Proposed
+- **Decision:** Confirms D-007. The raft needs 40 wood, 5 rope (3 cactus fiber each), 6 resin (snowy trees, 70% chance) and 4 hides (rabbits), so a run has to visit both biomes. Launch with Q facing water that reaches the map edge. Settings (music, effects, fullscreen) live in `user://settings.cfg`. Hunger drain lowered from 0.35 to 0.30 per second (supersedes that number in D-014) to allow longer trips.
+- **Consequences:** Costs are estimates, aimed at a run of about 20 minutes or more; tune in `data/recipes.json`. Winning keeps the last save.
+
+---
+
 ## Template
 
 ```

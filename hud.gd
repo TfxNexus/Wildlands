@@ -27,6 +27,8 @@ var _hunger: Array[TextureRect] = []
 var _slots := {}  # item id -> {"icon": TextureRect, "count": Label}
 var _death := Control.new()
 var _death_title := Label.new()
+var _end_text := Label.new()
+var _end_tint := ColorRect.new()
 var _clock := Label.new()
 var _clock_night := false
 var _toast := Label.new()
@@ -60,18 +62,27 @@ func setup(inventory: Inventory, stats: SurvivalStats) -> void:
 
 
 ## Short floating message above the hotbar, e.g. "+3 Wood".
-func toast(text: String) -> void:
+func toast(text: String, seconds: float = 0.9) -> void:
 	_toast.text = text
 	_toast.modulate.a = 1.0
 	if _toast_tween:
 		_toast_tween.kill()
 	_toast_tween = create_tween()
-	_toast_tween.tween_interval(0.9)
+	_toast_tween.tween_interval(seconds)
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.5)
 
 
 func show_death(reason: String = "YOU STARVED") -> void:
 	_death_title.text = reason
+	_death.visible = true
+
+
+## The same overlay as the death screen, in sea colours, with the run's numbers.
+func show_win(summary: String) -> void:
+	_death_title.text = "YOU ESCAPED!"
+	_death_title.add_theme_color_override("font_color", Color("ffe9a8"))
+	_end_tint.color = Color(0.05, 0.2, 0.4, 0.75)
+	_end_text.text = summary + "\n\nR to play again\nEsc for title"
 	_death.visible = true
 
 
@@ -261,7 +272,7 @@ func _build_death_screen() -> void:
 	_death.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_death.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_death.visible = false
-	var tint := ColorRect.new()
+	var tint := _end_tint
 	tint.color = Color(0.28, 0.02, 0.05, 0.6)
 	tint.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -273,7 +284,8 @@ func _build_death_screen() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	_death_title = _label("YOU STARVED", 16, Color("ff6a7a"))
 	vb.add_child(_death_title)
-	vb.add_child(_label("R to try again\nEsc for title", 8))
+	_end_text = _label("R to try again\nEsc for title", 8)
+	vb.add_child(_end_text)
 	for c in vb.get_children():
 		(c as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(vb)
