@@ -6,26 +6,19 @@ const TITLE_SCENE := "res://title.tscn"
 const TILE := 16
 const MAP_W := 192
 const MAP_H := 192
-const CLIMATE_LIMIT := 0.35    # further north than this is snow, further south is desert
 const TREE_REGROW_SECONDS := 480.0  # two in-game days
 const RESIN_CHANCE := 0.7            # chance that a snowy tree also gives resin
 const REGROW_RETRY_SECONDS := 10.0  # when something is standing where a tree wants to grow
-const BUSH_CHANCE_PERCENT := 3
 const BUSH_REGROW_SECONDS := 45.0
 const OCEAN_COLOR := Color("215590")
 const CAMPFIRE_SAFE_RADIUS := 64.0   # px (4 tiles): no enemy damage, slimes keep out
-const LIGHT_TEXTURE_SIZE := 128
 const PLAYER_LIGHT_RADIUS := 44.0
 const ATTACK_DAMAGE := 1
 const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
-## Terrain/object types. Append new ones at the END so existing ids never change.
+## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
+## Append new ones at the END so existing ids never change.
 enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS }
-
-## Open ground: you can walk on it and place things on it.
-const OPEN_GROUND := [T.SAND, T.GRASS, T.STONE_FLOOR, T.SNOW, T.DESERT]
-## Tree-like tiles and the ground each leaves behind when cut. They grow back.
-const CLEARED := {T.FOREST: T.GRASS, T.SNOW_FOREST: T.SNOW, T.CACTUS: T.DESERT}
 
 ## Items that can be placed with Q, and the tile each one becomes.
 const PLACE_TILE := {"campfire": T.CAMPFIRE}
@@ -49,7 +42,7 @@ var stats: SurvivalStats  # owned by GameState
 var _grid := {}     # Vector2i -> T
 var _base := {}     # the map as generated, to work out which tiles changed
 var _depth := {}    # water Vector2i -> distance to land (1 = touching land)
-var _objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes)
+var _chunks: ChunkRenderer
 var _regrow := {}   # Vector2i -> seconds until a picked bush regrows
 var _marker := TargetMarker.new()
 var _hud: Hud
@@ -60,9 +53,7 @@ var _animals: AnimalSpawner
 var _fishing: Fishing
 var _clock: DayNight
 var _spawner: EnemySpawner
-var _campfires := {}  # Vector2i -> PointLight2D
-var _light_texture: Texture2D
-var _objects_tex: Texture2D
+var _lights: CampfireLights
 var _dead := false
 var _won := false
 
@@ -88,13 +79,11 @@ func _ready() -> void:
 	shore.z_index = -1
 	add_child(ground)
 	add_child(shore)
-	_objects_tex = TileArt.objects_texture()
-	_generate()
+	_grid = WorldGenerator.generate(world_seed, MAP_W, MAP_H)
 	_base = _grid.duplicate()
 	if restoring:
 		_apply_saved_tiles()
 	_compute_water_depth()
-	_render_all()
 	_marker.z_index = 10
 	add_child(_marker)
 	player.position = _find_spawn()
@@ -103,6 +92,8 @@ func _ready() -> void:
 		if is_walkable(GameState.player_position):
 			player.position = GameState.player_position
 	add_child(player)
+	_chunks = ChunkRenderer.new(self)
+	refresh_view()
 	player.interacted.connect(_on_player_interacted)
 	player.ate.connect(_on_player_ate)
 	player.placed.connect(_on_player_placed)
@@ -120,8 +111,9 @@ func _ready() -> void:
 	_craft_menu.setup(inventory)
 	_craft_menu.toggled.connect(_on_craft_menu_toggled)
 	_craft_menu.craft_requested.connect(_on_craft_requested)
-	_light_texture = _make_light_texture()
-	_add_player_light()
+	_lights = CampfireLights.new(self)
+	# a small glow so the night is dark but playable
+	player.add_child(_lights.make_light(PLAYER_LIGHT_RADIUS, 0.7, Color(1.0, 0.95, 0.85)))
 	_clock = DayNight.new()
 	add_child(_clock)
 	if restoring:
@@ -138,7 +130,7 @@ func _ready() -> void:
 	_audio = GameAudio.new()
 	add_child(_audio)
 	_audio.play_music("night" if _clock.is_night() else "day")
-	tile_changed.connect(_on_tile_changed)
+	tile_changed.connect(_lights.on_tile_changed)
 	_animals = AnimalSpawner.new()
 	add_child(_animals)
 	_animals.setup(self)
@@ -162,6 +154,7 @@ func _process(delta: float) -> void:
 	GameState.play_seconds += delta
 	RenderingServer.set_default_clear_color(OCEAN_COLOR * _clock.color)  # the sea darkens too
 	_hud.set_time(_clock.day, _clock.clock_text(), _clock.is_night())
+	refresh_view()
 	stats.tick(delta)
 	_update_regrow(delta)
 	if _fishing.active and (target_cell() != _fishing.cell or player.position.distance_to(_fishing.position) > 2.0):
@@ -177,49 +170,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().reload_current_scene()
 	elif _is_over() and event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file(TITLE_SCENE)
-
-
-# --- Generation ---------------------------------------------------------------
-
-func _generate() -> void:
-	var noise := FastNoiseLite.new()
-	noise.seed = world_seed
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.03
-	noise.fractal_octaves = 4
-	var center := Vector2(MAP_W / 2.0, MAP_H / 2.0)
-	var climate := FastNoiseLite.new()  # second layer: bends the biome borders
-	climate.seed = world_seed + 1
-	climate.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	climate.frequency = 0.025
-	for x in MAP_W:
-		for y in MAP_H:
-			var d := Vector2(x, y).distance_to(center) / (MAP_W / 2.0)
-			var h := noise.get_noise_2d(x, y) + 0.3 - d * d  # island falloff
-			var t := T.ROCK
-			if h < -0.15: t = T.WATER
-			elif h < -0.05: t = T.SAND
-			elif h < 0.3: t = T.GRASS
-			elif h < 0.5: t = T.FOREST
-			var temp := (y - center.y) / center.y + climate.get_noise_2d(x, y) * 0.35
-			var chance := _cell_rand(Vector2i(x, y), 7) % 100
-			if temp < -CLIMATE_LIMIT:
-				if t == T.GRASS: t = T.SNOW
-				elif t == T.FOREST: t = T.SNOW_FOREST
-			elif temp > CLIMATE_LIMIT:
-				if t == T.GRASS: t = T.CACTUS if chance < 3 else T.DESERT
-				elif t == T.FOREST: t = T.CACTUS if chance < 35 else T.DESERT
-			elif t == T.GRASS and chance < BUSH_CHANCE_PERCENT:
-				t = T.BUSH
-			_grid[Vector2i(x, y)] = t
-
-
-## Deterministic per-cell pseudo-random number (same seed + cell = same value).
-func _cell_rand(cell: Vector2i, salt: int) -> int:
-	var h: int = cell.x * 374761393 + cell.y * 668265263 + world_seed * 1274126177 + salt * 2246822519
-	h = (h ^ (h >> 13)) * 1274126177
-	h = h ^ (h >> 16)
-	return absi(h)
 
 
 func _compute_water_depth() -> void:
@@ -246,110 +196,6 @@ func _compute_water_depth() -> void:
 				queue.append(n)
 
 
-# --- Rendering ----------------------------------------------------------------
-
-func _render_all() -> void:
-	for cell in _grid.keys():
-		_render_cell(cell)
-		if _grid[cell] == T.WATER:
-			var mask := _shore_mask(cell)
-			if mask > 0:
-				shore.set_cell(cell, 0, Vector2i(mask & 15, mask >> 4))
-
-
-func _render_cell(cell: Vector2i) -> void:
-	var t := get_tile(cell)
-	var r := _cell_rand(cell, 1)
-	var coords := Vector2i.ZERO
-	match t:
-		T.WATER:
-			coords = Vector2i(0, 0 if int(_depth.get(cell, 99)) <= 2 else 1)
-		T.SAND:
-			coords = Vector2i(r % 4, 2)
-		T.FOREST:
-			coords = Vector2i(r % 4, 4)
-		T.ROCK, T.STONE_FLOOR, T.CAMPFIRE:
-			coords = Vector2i(r % 4, 5)
-		T.SNOW, T.SNOW_FOREST:
-			coords = Vector2i(r % 4, 6)
-		T.DESERT, T.CACTUS:
-			coords = Vector2i(r % 4, 7)
-		_:  # GRASS, BUSH, BUSH_PICKED
-			var g := _cell_rand(cell, 2)
-			if g % 100 < 10:
-				coords = Vector2i(5 + (g >> 8) % 3, 3)  # flowers
-			else:
-				coords = Vector2i((g >> 8) % 5, 3)
-	ground.set_cell(cell, 0, coords)
-	_set_object(cell, t)
-
-
-func _set_object(cell: Vector2i, t: int) -> void:
-	if _objects.has(cell):
-		var old: Sprite2D = _objects[cell]
-		old.hide()
-		old.queue_free()
-		_objects.erase(cell)
-	var r := _cell_rand(cell, 3)
-	var col := 0
-	var row := -1
-	match t:
-		T.FOREST:
-			row = 0
-			col = r % 4
-		T.ROCK:
-			row = 1
-			col = r % 4
-		T.BUSH:
-			row = 2
-			col = r % 2
-		T.BUSH_PICKED:
-			row = 2
-			col = 2 + r % 2
-		T.CAMPFIRE:
-			row = 3
-			col = r % 2
-		T.SNOW_FOREST:
-			row = 4
-			col = r % 4
-		T.CACTUS:
-			row = 5
-			col = r % 4
-	if row < 0:
-		return
-	var s := Sprite2D.new()
-	s.texture = _objects_tex
-	s.region_enabled = true
-	s.region_rect = Rect2(col * TILE, row * TILE, TILE, TILE)
-	s.position = ground.map_to_local(cell) + Vector2(0, 6)  # y-sort point near the base
-	s.offset = Vector2(0, -6)
-	add_child(s)
-	_objects[cell] = s
-
-
-func _is_land(cell: Vector2i) -> bool:
-	return _grid.has(cell) and _grid[cell] != T.WATER
-
-
-## 8-bit mask of land around a water cell (bit layout matches tools/generate_art.py):
-## bits 0-3 = land N, E, S, W; bits 4-7 = land only on the NE, SE, SW, NW diagonal.
-func _shore_mask(cell: Vector2i) -> int:
-	var n := _is_land(cell + Vector2i(0, -1))
-	var e := _is_land(cell + Vector2i(1, 0))
-	var s := _is_land(cell + Vector2i(0, 1))
-	var w := _is_land(cell + Vector2i(-1, 0))
-	var mask := 0
-	if n: mask |= 1
-	if e: mask |= 2
-	if s: mask |= 4
-	if w: mask |= 8
-	if _is_land(cell + Vector2i(1, -1)) and not n and not e: mask |= 16
-	if _is_land(cell + Vector2i(1, 1)) and not e and not s: mask |= 32
-	if _is_land(cell + Vector2i(-1, 1)) and not s and not w: mask |= 64
-	if _is_land(cell + Vector2i(-1, -1)) and not n and not w: mask |= 128
-	return mask
-
-
 # --- Tile queries and changes -------------------------------------------------
 
 func world_to_cell(world_pos: Vector2) -> Vector2i:
@@ -359,6 +205,16 @@ func world_to_cell(world_pos: Vector2) -> Vector2i:
 ## The cell the player is currently facing.
 func target_cell() -> Vector2i:
 	return world_to_cell(player.global_position) + player.facing
+
+
+## Draws the chunks around the player.
+func refresh_view() -> void:
+	_chunks.update_around(world_to_cell(player.position))
+
+
+## Distance from a water cell to land (1 to 3), or 99 for open sea.
+func water_depth(cell: Vector2i) -> int:
+	return int(_depth.get(cell, 99))
 
 
 ## Tile type at a cell. Cells outside the map count as WATER.
@@ -376,13 +232,13 @@ func set_tile(cell: Vector2i, type: int) -> void:
 		GameState.changed_tiles.erase(cell)
 	else:
 		GameState.changed_tiles[cell] = type
-	_render_cell(cell)
+	_chunks.refresh(cell)
 	tile_changed.emit(cell, old, type)
 
 
 ## Only open ground can be walked on. Water, trees, cacti, rocks and bushes block.
 func is_walkable(world_pos: Vector2) -> bool:
-	return get_tile(world_to_cell(world_pos)) in OPEN_GROUND
+	return TileDefs.is_walkable(get_tile(world_to_cell(world_pos)))
 
 
 # --- Interaction and survival -------------------------------------------------
@@ -427,7 +283,7 @@ func _on_player_interacted() -> void:
 ## Chops a tree or cactus and starts its regrow timer.
 func _cut(cell: Vector2i) -> void:
 	_regrow[cell] = TREE_REGROW_SECONDS
-	set_tile(cell, int(CLEARED[get_tile(cell)]))
+	set_tile(cell, TileDefs.cleared_to(get_tile(cell)))
 	_audio.play("chop")
 
 
@@ -484,7 +340,7 @@ func _on_player_placed() -> void:
 
 ## Items can only be placed on open ground.
 func _can_place_on(cell: Vector2i) -> bool:
-	return get_tile(cell) in OPEN_GROUND
+	return TileDefs.is_walkable(get_tile(cell))
 
 
 func _on_craft_menu_toggled(open: bool) -> void:
@@ -514,7 +370,7 @@ func _update_regrow(delta: float) -> void:
 		var original := int(_base.get(cell, T.WATER))  # what was generated here
 		if get_tile(cell) == T.BUSH_PICKED:
 			set_tile(cell, T.BUSH)
-		elif CLEARED.get(original, -1) == get_tile(cell):
+		elif TileDefs.cleared_to(original) == get_tile(cell):
 			if _is_occupied(cell):
 				_regrow[cell] = REGROW_RETRY_SECONDS
 				continue
@@ -538,10 +394,7 @@ func _is_occupied(cell: Vector2i) -> bool:
 
 ## True if a point is within a campfire's safe radius.
 func in_safe_zone(pos: Vector2) -> bool:
-	for cell in _campfires.keys():
-		if pos.distance_to(ground.map_to_local(cell)) <= CAMPFIRE_SAFE_RADIUS:
-			return true
-	return false
+	return _lights.covers(pos)
 
 
 func _on_night_started() -> void:
@@ -570,46 +423,6 @@ func _on_player_attacked() -> void:
 		return
 	_spawner.attack(player.global_position, player.facing, ATTACK_DAMAGE)
 	_animals.attack(player.global_position, player.facing, ATTACK_DAMAGE)
-
-
-## Campfires glow and make a safe zone; keep the light list in step with the tiles.
-func _on_tile_changed(cell: Vector2i, old_type: int, new_type: int) -> void:
-	if new_type == T.CAMPFIRE and not _campfires.has(cell):
-		var light := _make_light(CAMPFIRE_SAFE_RADIUS, 1.1, Color(1.0, 0.8, 0.5))
-		light.position = ground.map_to_local(cell)
-		add_child(light)
-		_campfires[cell] = light
-	elif old_type == T.CAMPFIRE and new_type != T.CAMPFIRE and _campfires.has(cell):
-		(_campfires[cell] as Node).queue_free()
-		_campfires.erase(cell)
-
-
-func _make_light_texture() -> Texture2D:
-	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	grad.colors = PackedColorArray([Color.WHITE, Color(0.4, 0.4, 0.4), Color.BLACK])
-	var gt := GradientTexture2D.new()
-	gt.gradient = grad
-	gt.fill = GradientTexture2D.FILL_RADIAL
-	gt.fill_from = Vector2(0.5, 0.5)
-	gt.fill_to = Vector2(1.0, 0.5)
-	gt.width = LIGHT_TEXTURE_SIZE
-	gt.height = LIGHT_TEXTURE_SIZE
-	return gt
-
-
-func _make_light(radius_px: float, energy: float, tint: Color) -> PointLight2D:
-	var l := PointLight2D.new()
-	l.texture = _light_texture
-	l.texture_scale = radius_px / (LIGHT_TEXTURE_SIZE / 2.0)
-	l.energy = energy
-	l.color = tint
-	return l
-
-
-## A small glow around the player so the night is dark but playable.
-func _add_player_light() -> void:
-	player.add_child(_make_light(PLAYER_LIGHT_RADIUS, 0.7, Color(1.0, 0.95, 0.85)))
 
 
 func _on_died() -> void:
@@ -702,14 +515,14 @@ func _on_quit_requested() -> void:
 func _apply_saved_tiles() -> void:
 	for cell: Vector2i in GameState.changed_tiles:
 		var type: int = GameState.changed_tiles[cell]
-		if _grid.has(cell) and type in T.values():
+		if _grid.has(cell) and TileDefs.exists(type):
 			_grid[cell] = type
 
 
 func _restore_campfires_and_slimes() -> void:
 	for cell: Vector2i in GameState.changed_tiles:
 		if get_tile(cell) == T.CAMPFIRE:
-			_on_tile_changed(cell, T.STONE_FLOOR, T.CAMPFIRE)
+			_lights.add(cell)
 	for row in GameState.enemies:
 		_spawner.restore(Vector2(row[0], row[1]), int(row[2]))
 

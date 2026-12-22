@@ -23,3 +23,10 @@ Defined at the top of `tools/generate_art.py`. Keep new art to the same palette 
 
 ## Free asset packs worth considering later
 Kenney (CC0), OpenGameArt (check each license), itch.io free packs. Record each pack's license in `CREDITS.md`.
+
+## Texture overhaul targets (M11, not built yet)
+- One light direction (top left), one shared palette with a ramp per biome
+- Autotile transitions between ground types
+- Trees up to 32×48, large rocks 32×32, anchored at the base for y-sorting
+- At least 4 variants of common objects, plus walk-over decoration
+- Changing sheet layouts means updating `tile_art.gd` and this table together

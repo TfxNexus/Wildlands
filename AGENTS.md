@@ -77,7 +77,7 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 Begin each such reply with one line so the owner always knows where they are:
 
 ```
-📍 Milestone M2 (Gathering & inventory) · Task 4/7: HUD · Files: hud.gd, world.gd · Docs: STATUS.md
+📍 Milestone M10 (Foundations) · Task 3/6: split world.gd · Files: world.gd · Docs: STATUS.md
 ```
 
 Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on the roadmap, say so (`Off-roadmap: bugfix`). If you're unsure which task applies, check `docs/STATUS.md` and ask.

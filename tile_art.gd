@@ -27,13 +27,10 @@ static func terrain_tileset() -> TileSet:
 		atlas.set_tile_animation_frames_count(c, WATER_FRAMES)
 		for f in WATER_FRAMES:
 			atlas.set_tile_animation_frame_duration(c, f, WATER_FRAME_SECONDS)
-	for x in 4:
-		atlas.create_tile(Vector2i(x, 2))
-		atlas.create_tile(Vector2i(x, 4))
-		atlas.create_tile(Vector2i(x, 5))
-		atlas.create_tile(Vector2i(x, 6))  # snow
-		atlas.create_tile(Vector2i(x, 7))  # desert
-	for x in 8:
+	for row in TileDefs.ground_rows():
+		for x in 4:
+			atlas.create_tile(Vector2i(x, row))
+	for x in 8:  # grass and flowers
 		atlas.create_tile(Vector2i(x, 3))
 	return _wrap(atlas)
 

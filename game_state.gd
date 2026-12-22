@@ -46,6 +46,7 @@ func save_game() -> bool:
 		timers.append([cell.x, cell.y, regrow[cell]])
 	return SaveSystem.write({
 		"version": SaveSystem.VERSION,
+		"world_gen": SaveSystem.WORLD_GEN,
 		"seed": world_seed,
 		"day": day,
 		"time": time,

@@ -142,3 +142,27 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Decision:** What we chose
 - **Consequences:** What it implies / trade-offs
 ```
+
+---
+
+## D-021: Open-ended survival after 1.0
+- **Status:** Proposed
+- **Decision:** No forced ending. The raft travels to new islands. Would supersede D-007.
+- **Consequences:** Needs renewable resources, rising difficulty and long-term goals.
+
+## D-022: Keep 16 px tiles, add detail with larger sprites
+- **Status:** Proposed
+- **Decision:** Keep the grid and resolution (D-003). Get detail from transitions, multi-tile objects and decoration.
+- **Consequences:** Existing logic stays. Moving to 32 px would mean redoing all art and camera framing.
+
+## D-023: Foundations before content
+- **Status:** Accepted
+- **Decision:** Refactor, chunking and save migration (M10) come before new content.
+- **Consequences:** One release with little visible change.
+
+---
+
+## D-024: Chunked drawing and versioned saves
+- **Status:** Accepted
+- **Decision:** Map data stays complete in memory; only drawing is chunked (16 tiles). Saves are upgraded one version at a time. `WORLD_GEN` tracks changes to generation.
+- **Consequences:** If generation changes, keep the old rules for old saves or reject them on purpose.

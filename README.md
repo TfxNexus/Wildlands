@@ -43,13 +43,12 @@ Grab the latest `.zip` from the [Releases](../../releases) page, unzip, and run 
 Windows may show a SmartScreen warning because the exe is unsigned. Click "More info" then "Run anyway".
 
 ## Roadmap
-- [x] Resource gathering and inventory
-- [x] Pixel-art visuals and HUD
-- [x] Hunger and health
-- [x] Crafting (tools, campfire)
-- [x] Day/night cycle and enemies
-- [x] Save/load
-- [x] Sound and music
+`v0.9.0` is out. Next on the way to 1.0:
+- [ ] Foundations for a bigger world
+- [ ] Texture overhaul and richer scenery
+- [ ] More biomes
+- [ ] More survival stats
+- [ ] Open-ended survival and shelter building
 
 See [`docs/ROADMAP.md`](docs/ROADMAP.md) for details.
 

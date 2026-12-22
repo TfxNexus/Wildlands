@@ -50,7 +50,7 @@ func _initialize() -> void:
 	var wood: int = w.inventory.count("wood")
 	_check("E chops forest: 2-4 wood", wood >= 2 and wood <= 4)
 	_check("chopped tile becomes grass and walkable", w.get_tile(forest[0]) == T.GRASS and w.is_walkable(w.ground.map_to_local(forest[0])))
-	_check("tree sprite removed", not w._objects.has(forest[0]))
+	_check("tree sprite removed", not w._chunks.objects.has(forest[0]))
 	_face(w, rock)
 	w._on_player_interacted()
 	_check("rock needs a pickaxe: nothing happens without one", w.get_tile(rock[0]) == T.ROCK and w.inventory.count("stone") == 0)
@@ -109,7 +109,7 @@ func _initialize() -> void:
 	w._on_player_placed()
 	_check("Q places the campfire", w.get_tile(spot[0]) == T.CAMPFIRE and w.inventory.count("campfire") == 0)
 	_check("campfire blocks movement", not w.is_walkable(w.ground.map_to_local(spot[0])))
-	_check("campfire has a sprite", w._objects.has(spot[0]))
+	_check("campfire has a sprite", w._chunks.objects.has(spot[0]))
 	w._on_player_placed()
 	_check("nothing to place with an empty inventory", w.get_tile(spot[0]) == T.CAMPFIRE)
 
@@ -245,6 +245,20 @@ func _initialize() -> void:
 	w._animals.attack(origin, Vector2i(0, 1), 1)
 	_check("hunting a rabbit gives meat", w.inventory.count("meat") == meat_before + 1)
 
+	print("Chunks")
+	var chunks: ChunkRenderer = w._chunks
+	w.player.position = w.ground.map_to_local(Vector2i(20, 20))
+	w.refresh_view()
+	var changed := Vector2i(150, 150)
+	w.set_tile(changed, T.FOREST)
+	_check("far cells are not drawn", not chunks.is_drawn(changed) and not chunks.objects.has(changed))
+	w.player.position = w.ground.map_to_local(changed)
+	w.refresh_view()
+	_check("changes appear when the chunk loads", chunks.objects.has(changed))
+	_check("old chunks are freed", not chunks.is_drawn(Vector2i(20, 20)) and w.ground.get_cell_source_id(Vector2i(20, 20)) == -1)
+	_check("loaded chunks stay bounded", chunks.loaded_count() <= 35)
+	_check("every tile in data matches the enum", T.keys().all(func(n: String) -> bool: return TileDefs.id_of(n) == T[n]))
+
 	print("Pause")
 	w._pause_menu.set_open(true)
 	_check("pause menu freezes the game", paused and w._pause_menu.is_open)
@@ -280,7 +294,7 @@ func _initialize() -> void:
 	_check("same position and facing", w2.player.position.is_equal_approx(w.player.position) and w2.player.facing == Vector2i(-1, 0))
 	_check("same day and time", w2._clock.day == 3 and is_equal_approx(w2._clock.time, 0.9))
 	_check("same bush timer", is_equal_approx(float(w2._regrow.get(bush[0], 0.0)), 12.5))
-	_check("campfire light and safe zone are back", w2._campfires.has(spot[0]) and w2.in_safe_zone(w2.ground.map_to_local(spot[1])))
+	_check("campfire light and safe zone are back", w2._lights.cells.has(spot[0]) and w2.in_safe_zone(w2.ground.map_to_local(spot[1])))
 	_check("slime is back with its hp", w2._spawner.count() == 1 and w2._spawner.enemies()[0].hp == 2)
 	w2.queue_free()
 	await process_frame
@@ -294,6 +308,16 @@ func _initialize() -> void:
 	_check("incomplete save is reported", gs.load_game() != "")
 	_write_test_save("{\"version\": 99}")
 	_check("other version is reported", gs.load_game() != "")
+	gs.new_run()
+	gs.world_seed = 12345
+	gs.inventory.add("wood", 7)
+	gs.save_game()
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path))
+	old["version"] = 2
+	old.erase("world_gen")
+	_write_test_save(JSON.stringify(old))
+	_check("version 2 save is upgraded and loads", gs.load_game() == "" and gs.inventory.count("wood") == 7)
+	gs.pending_load = false
 	_delete_test_save()
 	s.health = 100.0
 
@@ -407,6 +431,7 @@ func _recipe(id: String) -> Dictionary:
 func _face(w, pair: Array) -> void:
 	w.player.position = w.ground.map_to_local(pair[1])
 	w.player.facing = pair[0] - pair[1]
+	w.refresh_view()
 
 
 func _count_tex(rects: Array, tex: Texture2D) -> int:

@@ -6,6 +6,8 @@ A small, cozy-but-tense pixel-art survival game. You wash up on a procedurally g
 
 The project is also a **portfolio piece**: a complete, playable, downloadable game with a clean repo, documentation and tagged releases.
 
+> **1.0 update (proposed, see D-021):** the game moves to open-ended survival across detailed biomes. Where this file conflicts with `docs/ROADMAP.md`, the roadmap is the newer plan. In scope for 1.0: chunked world, richer art, more biomes and stats, shelter building, new islands.
+
 ## 2. Design pillars
 
 1. **Finishable.** A small complete game beats a huge unfinished one. Every milestone ends in a playable build.
@@ -51,7 +53,7 @@ Explore the island → Gather resources (wood, stone, food)
 
 - Multiplayer or networking
 - 3D, physics-heavy gameplay
-- Base building with free placement and complex logistics
+- Complex building logistics (simple shelter building is planned, M14)
 - Dialogue/quest systems, NPC trading
 - Mobile or console ports
 - Mod support
