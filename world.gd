@@ -46,6 +46,7 @@ var _marker := TargetMarker.new()
 var _hud: Hud
 var _craft_menu: CraftMenu
 var _pause_menu: PauseMenu
+var _audio: GameAudio
 var _clock: DayNight
 var _spawner: EnemySpawner
 var _campfires := {}  # Vector2i -> PointLight2D
@@ -121,6 +122,9 @@ func _ready() -> void:
 	_spawner.enemy_touched_player.connect(_on_enemy_touched)
 	_spawner.active = _clock.is_night()
 	player.attacked.connect(_on_player_attacked)
+	_audio = GameAudio.new()
+	add_child(_audio)
+	_audio.play_music("night" if _clock.is_night() else "day")
 	tile_changed.connect(_on_tile_changed)
 	if restoring:
 		_restore_campfires_and_slimes()
@@ -345,12 +349,14 @@ func _on_player_interacted() -> void:
 	match get_tile(cell):
 		T.FOREST:
 			set_tile(cell, T.GRASS)
+			_audio.play("chop")
 			_gain("wood", randi_range(2, 4) + ItemDefs.tool_bonus("chop", inventory))
 		T.ROCK:
 			if not ItemDefs.has_tool("mine", inventory):
 				_hud.toast("Need a pickaxe (C to craft)")
 				return
 			set_tile(cell, T.STONE_FLOOR)
+			_audio.play("mine")
 			_gain("stone", randi_range(1, 3) + ItemDefs.tool_bonus("mine", inventory))
 		T.BUSH:
 			set_tile(cell, T.BUSH_PICKED)
@@ -369,6 +375,7 @@ func _on_player_ate() -> void:
 	for id in ItemDefs.food_ids():
 		if inventory.remove(id, 1):
 			stats.eat(ItemDefs.food_value(id))
+			_audio.play("eat")
 			_hud.toast("Ate %s" % ItemDefs.display_name(id))
 			return
 	_hud.toast("Nothing to eat")
@@ -407,6 +414,7 @@ func _on_craft_requested(recipe: Dictionary) -> void:
 	if _dead:
 		return
 	if Crafting.craft(recipe, inventory):
+		_audio.play("craft")
 		_hud.toast("Crafted %s" % Crafting.display_name(recipe))
 	elif Crafting.is_capped(recipe, inventory):
 		_hud.toast("You already have a %s" % Crafting.display_name(recipe))
@@ -433,12 +441,14 @@ func in_safe_zone(pos: Vector2) -> bool:
 
 func _on_night_started() -> void:
 	_spawner.active = true
+	_audio.play_music("night")
 	_hud.toast("Night falls. Stay by a campfire!")
 
 
 func _on_dawn_started() -> void:
 	_spawner.active = false
 	_spawner.despawn_all()
+	_audio.play_music("day")
 	_hud.toast("Day %d begins" % _clock.day)
 
 
@@ -446,6 +456,7 @@ func _on_enemy_touched(amount: float) -> void:
 	if _dead or in_safe_zone(player.global_position):
 		return
 	player.flash_hurt()
+	_audio.play("hurt")
 	stats.damage(amount)
 
 
@@ -502,6 +513,7 @@ func _on_died() -> void:
 	_craft_menu.enabled = false
 	_craft_menu.set_open(false)
 	_pause_menu.enabled = false
+	_audio.play_music("")
 	player.set_dead()
 	_marker.visible = false
 	_hud.show_death("YOU STARVED" if stats.hunger <= 0.0 else "YOU WERE SLAIN")

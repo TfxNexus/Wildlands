@@ -14,6 +14,8 @@ wildlands/
 ├─ game_state.gd          Autoload GameState: the run's state, save/load conversion
 ├─ save_system.gd         class_name SaveSystem: reads/writes and checks user://save.json
 ├─ pause_menu.gd          class_name PauseMenu: Esc menu, pauses the tree
+├─ audio.gd               class_name GameAudio: sound effects and music
+├─ assets/audio/          generated WAVs (tools/generate_audio.py)
 ├─ menu_list.gd           class_name MenuList: keyboard/mouse button column
 ├─ main.tscn              Game scene: root Node2D "Main" with world.gd attached
 ├─ world.gd               Generation, rendering, tile queries/changes, interaction, survival wiring

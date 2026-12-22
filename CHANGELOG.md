@@ -5,7 +5,8 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 ## [Unreleased]
 
 ### Added
-- **M6 save/load (not yet run in Godot):** title screen (New Game / Continue / Quit), pause menu on **Esc** (Resume / Save / Quit to title), one save slot at `user://save.json`
+- **M7 audio (not yet run in Godot):** sounds for chop, mine, eat, hurt and craft; day and night music loops with a cross-fade; `tools/generate_audio.py`, `GameAudio`
+- **M6 save/load (playtested by the owner):** title screen (New Game / Continue / Quit), pause menu on **Esc** (Resume / Save / Quit to title), one save slot at `user://save.json`
 - `GameState` autoload and `SaveSystem`; only changed tiles are stored. Damaged or other-version saves show a message instead of crashing
 - Smoke test: Pause and Save/load sections (uses its own save file)
 - **M5 day/night and enemies:** `DayNight` (CanvasModulate tint, 4-minute day, night 18:43 to 06:00), HUD clock and day counter, toasts at nightfall and dawn
