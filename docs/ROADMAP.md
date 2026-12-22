@@ -93,11 +93,12 @@ Acceptance: recipes load from data, crafting consumes inputs and grants outputs,
 
 ## M5: Day/night and enemies (v0.5.0)
 
-- [ ] Day/night cycle with `CanvasModulate`, visible clock/day counter in the HUD
-- [ ] Simple enemy (e.g. slime) scene that spawns at night, chases the player, deals damage on contact
-- [ ] Enemies despawn at dawn
-- [ ] Campfire creates a safe zone (no enemy damage or enemies keep away)
-- [ ] Player attack (key `Space`) with a short cooldown
+- [x] Day/night cycle with `CanvasModulate`, visible clock/day counter in the HUD
+- [x] Simple enemy (slime) that spawns at night, chases the player, deals damage on contact
+- [x] Enemies despawn at dawn
+- [x] Campfire creates a safe zone (no enemy damage, and slimes keep out) *(see D-018)*
+- [x] Player attack (key `Space`) with a short cooldown
+- [ ] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: night is darker and dangerous, a campfire gives safety, enemies never stick in walls forever (basic stuck handling).
 
@@ -115,7 +116,7 @@ Acceptance: quit and reload restores the exact situation, a corrupt or missing s
 
 - [x] Real 16×16 tileset image replaces generated colors (done in M2.5, procedural art)
 - [x] Player sprite with 4-direction walk animation (done in M2.5)
-- [x] Tree/rock/food sprites (done in M2.5). [ ] Enemy sprites
+- [x] Tree/rock/food sprites (done in M2.5). [x] Enemy sprite (slime, done in M5)
 - [x] UI polish (font, icons) (done in M2.5)
 - [ ] Sound effects (chop, mine, eat, hurt, craft) and 2 music loops
 - [x] `CREDITS.md` for every third-party asset and its license (created; keep updated)

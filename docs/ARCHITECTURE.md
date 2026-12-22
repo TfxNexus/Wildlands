@@ -18,6 +18,9 @@ wildlands/
 ├─ item_defs.gd           class_name ItemDefs: reads data/items.json (names, icons, food, tools)
 ├─ crafting.gd            class_name Crafting: reads data/recipes.json, can_craft / craft
 ├─ craft_menu.gd          class_name CraftMenu: crafting window (C), UI only
+├─ day_night.gd           class_name DayNight (CanvasModulate): clock, day counter, night/dawn signals
+├─ enemy.gd               class_name Enemy: night slime (chase, contact damage, stuck handling)
+├─ enemy_spawner.gd       class_name EnemySpawner: spawns at night, tracks slimes, resolves attacks
 ├─ data/                  items.json, recipes.json (exported via include_filter)
 ├─ tile_art.gd            class_name TileArt: builds TileSets from the PNGs
 ├─ hud.gd                 class_name Hud: whole pixel-art HUD, built in code
@@ -39,7 +42,13 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 ├─ TargetMarker (Node2D)  z=10          outline on the facing tile
 ├─ Player (Node2D)                      created in code; y-sorted with the sprites
 │  ├─ AnimatedSprite2D                  frames built from player.png
+│  ├─ Swipe (Node2D)                    attack arc, shown for 0.12 s
+│  ├─ PointLight2D                      small light around the player
 │  └─ Camera2D
+├─ DayNight (CanvasModulate)            tints the world; world.gd reads its colour for the sea
+├─ EnemySpawner (Node)                  owns the Enemy nodes it adds under Main
+├─ Enemy × N (Node2D, y-sorted)         slimes at night
+├─ PointLight2D × campfires             one per placed campfire (safe zone + glow)
 ├─ Hud (CanvasLayer, layer 10)          created in code
 └─ CraftMenu (CanvasLayer, layer 11)    created in code, hidden until C
 ```
@@ -63,14 +72,14 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 
 **API:** `world_to_cell`, `target_cell` (player cell + facing), `get_tile` (outside map = WATER), `set_tile` (updates data + visuals, emits `tile_changed`), `is_walkable` (only SAND, GRASS, STONE_FLOOR).
 
-**Interaction (E):** FOREST → GRASS + 2-4 wood (+2 with an axe); ROCK → STONE_FLOOR + 1-3 stone (+1 with a pickaxe), **only with a pickaxe**; BUSH → BUSH_PICKED + 2-4 berries (regrows after 45 s). **Place (Q):** puts the first placeable item owned (`PLACE_TILE`, currently the campfire) on the faced SAND/GRASS/STONE_FLOOR tile. **Craft (C):** `CraftMenu` emits `craft_requested`, `world.gd` calls `Crafting.craft` and toasts the result; the player is `locked` while the menu is open. **Eat (F):** consumes the first food item in `ItemDefs.order()` order if hunger < max. **Death:** `stats.died` → `_dead = true`, player lies down, HUD shows the death screen, **R** reloads the scene (new random seed when `world_seed == 0`).
+**Interaction (E):** FOREST → GRASS + 2-4 wood (+2 with an axe); ROCK → STONE_FLOOR + 1-3 stone (+1 with a pickaxe), **only with a pickaxe**; BUSH → BUSH_PICKED + 2-4 berries (regrows after 45 s). **Night (M5):** `DayNight` emits `night_started` / `dawn_started`; the world switches `EnemySpawner.active` and shows toasts. Enemies reach the world through `is_walkable()`, `in_safe_zone()` and `player` (same coupling as the player). Campfire lights and the safe-zone list (`_campfires`) follow `tile_changed`. **Attack (Space):** `player.attacked` → `EnemySpawner.attack()`. **Place (Q):** puts the first placeable item owned (`PLACE_TILE`, currently the campfire) on the faced SAND/GRASS/STONE_FLOOR tile. **Craft (C):** `CraftMenu` emits `craft_requested`, `world.gd` calls `Crafting.craft` and toasts the result; the player is `locked` while the menu is open. **Eat (F):** consumes the first food item in `ItemDefs.order()` order if hunger < max. **Death:** `stats.died` → `_dead = true`, player lies down, HUD shows the death screen, **R** reloads the scene (new random seed when `world_seed == 0`).
 
 ### player.gd
 
 | Item | Details |
 |---|---|
-| Signals | `interacted`, `ate`, `placed` |
-| Input | `_setup_input()` registers WASD, `interact` (E), `eat` (F), `place` (Q), `craft` (C), `restart` (R) in `InputMap` if missing |
+| Signals | `interacted`, `ate`, `placed`, `attacked` |
+| Input | `_setup_input()` registers WASD, `interact` (E), `eat` (F), `place` (Q), `craft` (C), `attack` (Space), `restart` (R) in `InputMap` if missing |
 | Locking | `locked` (set while the craft menu is open) blocks movement and actions |
 | Facing | `facing: Vector2i` (cardinal), drives animation (`idle_/walk_` + `down/up/side`, `flip_h` for left) |
 | Movement | `Input.get_vector`, X and Y tested separately against `get_parent().is_walkable()` so you slide along walls |
@@ -153,7 +162,7 @@ res://
 ### Crafting (M4, implemented)
 Recipes are data (`data/recipes.json`): `{ "id": "axe", "inputs": {"wood": 3, "stone": 2}, "output": {"axe": 1} }`. `Crafting.can_craft(recipe, inventory)` and `Crafting.craft(...)` do the work. UI lists recipes.
 
-### Day/night (M5)
+### Day/night (M5, implemented)
 A `CanvasModulate` node whose color is interpolated from a time-of-day value. A day lasts a few real minutes (constant).
 
 ### Save/load (M6)
@@ -176,6 +185,7 @@ Replace the fixed 128×128 generation with chunk generation (e.g. 32×32) around
 **Add an item/recipe:** add an entry to `data/items.json` (plus an icon column) and `data/recipes.json`. No code change is needed, except for placeable items (add to `world.gd::PLACE_TILE` and a tile type).
 
 ## 8. Performance notes
+- `world.gd` is about 480 lines, over the 300-line guideline. Candidates to split out: generation (`world_generator.gd`) and campfire/light handling.
 - 128×128 = 16,384 cells: trivial. Setting cells individually at startup is fine.
 - Avoid per-frame full-map loops. Use dictionaries and signals.
 - If a larger or infinite map is introduced, generate and free by chunk.

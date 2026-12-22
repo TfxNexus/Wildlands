@@ -28,7 +28,7 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
 
 ## 3a. Automated tests and art
 
-- **Automated smoke test (about 48 checks, no window):**
+- **Automated smoke test (64 checks, no window):**
   ```
   "C:\path\to\Godot_v4.x_win64_console.exe" --headless --path . -s tests/smoke_test.gd
   ```

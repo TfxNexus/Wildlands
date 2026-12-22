@@ -1,0 +1,60 @@
+class_name DayNight
+extends CanvasModulate
+## Day/night clock. Tints the world (the HUD is on its own CanvasLayer, so it is not tinted).
+## time is 0..1 (0 = midnight, 0.25 = 06:00, 0.5 = noon). Night is 18:43 to 06:00.
+
+signal night_started
+signal dawn_started  ## also increases `day`
+
+const DAY_SECONDS := 240.0   # one full day/night cycle in real seconds
+const START_TIME := 0.30     # about 07:12, so the game starts in daylight
+const NIGHT_START := 0.78
+const NIGHT_END := 0.25
+const NIGHT_COLOR := Color(0.27, 0.31, 0.55)
+const DAWN_COLOR := Color(0.95, 0.72, 0.62)
+const DAY_COLOR := Color(1, 1, 1)
+const DUSK_COLOR := Color(1.0, 0.7, 0.52)
+
+var time := START_TIME
+var day := 1
+var running := true
+
+var _gradient := Gradient.new()
+
+
+func _ready() -> void:
+	_gradient.offsets = PackedFloat32Array([0.0, 0.18, 0.25, 0.32, 0.70, 0.78, 0.86, 1.0])
+	_gradient.colors = PackedColorArray([
+		NIGHT_COLOR, NIGHT_COLOR, DAWN_COLOR, DAY_COLOR, DAY_COLOR, DUSK_COLOR, NIGHT_COLOR, NIGHT_COLOR,
+	])
+	color = _gradient.sample(time)
+
+
+func _process(delta: float) -> void:
+	if running:
+		advance(delta)
+
+
+## Moves the clock forward by `seconds` of real time (also used by the tests).
+func advance(seconds: float) -> void:
+	var was_night := is_night()
+	time += seconds / DAY_SECONDS
+	if time >= 1.0:
+		time -= 1.0
+	var now_night := is_night()
+	if now_night and not was_night:
+		night_started.emit()
+	elif was_night and not now_night:
+		day += 1
+		dawn_started.emit()
+	color = _gradient.sample(time)
+
+
+func is_night() -> bool:
+	return time >= NIGHT_START or time < NIGHT_END
+
+
+## "HH:MM" for the HUD.
+func clock_text() -> String:
+	var minutes := int(time * 24.0 * 60.0)
+	return "%02d:%02d" % [floori(minutes / 60.0), minutes % 60]

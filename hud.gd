@@ -26,6 +26,9 @@ var _hearts: Array[TextureRect] = []
 var _hunger: Array[TextureRect] = []
 var _slots := {}  # item id -> {"icon": TextureRect, "count": Label}
 var _death := Control.new()
+var _death_title := Label.new()
+var _clock := Label.new()
+var _clock_night := false
 var _toast := Label.new()
 var _toast_tween: Tween
 var _last_health_units := -1
@@ -40,6 +43,7 @@ func _ready() -> void:
 	add_child(_root)
 	_build_vignette()
 	_build_stats_panel()
+	_build_clock()
 	_build_hint_panel()
 	_build_hotbar()
 	_build_toast()
@@ -66,8 +70,19 @@ func toast(text: String) -> void:
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.5)
 
 
-func show_death() -> void:
+func show_death(reason: String = "YOU STARVED") -> void:
+	_death_title.text = reason
 	_death.visible = true
+
+
+## Top-centre clock, e.g. "Day 2  19:30". Turns blue at night.
+func set_time(day: int, clock_text: String, night: bool) -> void:
+	var text := "Day %d  %s" % [day, clock_text]
+	if text != _clock.text:
+		_clock.text = text
+	if night != _clock_night:
+		_clock_night = night
+		_clock.add_theme_color_override("font_color", Color("9ab4ff") if night else TEXT_COLOR)
 
 
 # --- Building the UI ----------------------------------------------------------
@@ -170,6 +185,17 @@ func _build_stats_panel() -> void:
 	_root.add_child(p)
 
 
+func _build_clock() -> void:
+	var p := _panel()
+	p.anchor_left = 0.5
+	p.anchor_right = 0.5
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.offset_top = 4
+	_clock = _label("Day 1  00:00")
+	p.add_child(_clock)
+	_root.add_child(p)
+
+
 func _build_hint_panel() -> void:
 	var p := _panel()
 	p.anchor_left = 1.0
@@ -178,7 +204,7 @@ func _build_hint_panel() -> void:
 	p.offset_left = -4
 	p.offset_right = -4
 	p.offset_top = 4
-	p.add_child(_label("WASD Move\nE   Gather\nF   Eat\nC   Craft\nQ   Place", 8, Color("cfc4e0")))
+	p.add_child(_label("WASD Move\nE   Gather\nF   Eat\nC   Craft\nQ   Place\nSpc Attack", 8, Color("cfc4e0")))
 	_root.add_child(p)
 
 
@@ -245,7 +271,8 @@ func _build_death_screen() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
-	vb.add_child(_label("YOU STARVED", 16, Color("ff6a7a")))
+	_death_title = _label("YOU STARVED", 16, Color("ff6a7a"))
+	vb.add_child(_death_title)
 	vb.add_child(_label("Press R to try again", 8))
 	for c in vb.get_children():
 		(c as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

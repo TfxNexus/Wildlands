@@ -1,0 +1,98 @@
+class_name EnemySpawner
+extends Node
+## Spawns slimes just off-screen while `active` (night), keeps the list, resolves player attacks.
+
+signal enemy_touched_player(amount: float)
+
+const MAX_ENEMIES := 6
+const SPAWN_INTERVAL := 3.0
+const SPAWN_MIN_DIST := 140.0   # px from the player (the screen is 480 wide)
+const SPAWN_MAX_DIST := 190.0
+const SPAWN_TRIES := 12
+const FAR_DISTANCE := 360.0     # slimes this far from the player are removed
+const ATTACK_REACH := 12.0      # px in front of the player
+const ATTACK_RADIUS := 14.0
+
+## Turn on at night, off at dawn.
+var active := false
+
+var _world
+var _enemies: Array[Enemy] = []
+var _timer := 0.0
+
+
+func setup(world) -> void:
+	_world = world
+
+
+func _process(delta: float) -> void:
+	_prune()
+	if not active or _world.player.dead:
+		return
+	_timer += delta
+	if _timer >= SPAWN_INTERVAL:
+		_timer = 0.0
+		if _enemies.size() < MAX_ENEMIES:
+			_try_spawn()
+	for e in _enemies:
+		if e.global_position.distance_to(_world.player.global_position) > FAR_DISTANCE:
+			e.despawn()
+
+
+func count() -> int:
+	_prune()
+	return _enemies.size()
+
+
+func enemies() -> Array[Enemy]:
+	_prune()
+	return _enemies
+
+
+func _prune() -> void:
+	var alive: Array[Enemy] = []
+	for e in _enemies:
+		if is_instance_valid(e):
+			alive.append(e)
+	_enemies = alive
+
+
+## Tries a few random spots in a ring around the player. Needs open ground outside any safe zone.
+func _try_spawn() -> void:
+	var origin: Vector2 = _world.player.global_position
+	for i in SPAWN_TRIES:
+		var pos := origin + Vector2.from_angle(randf() * TAU) * randf_range(SPAWN_MIN_DIST, SPAWN_MAX_DIST)
+		var cell: Vector2i = _world.world_to_cell(pos)
+		if spawn_at(cell) != null:
+			return
+
+
+## Spawns a slime on a cell if it is walkable and not in a safe zone. Returns it, or null.
+func spawn_at(cell: Vector2i) -> Enemy:
+	var pos: Vector2 = _world.ground.map_to_local(cell)
+	if not _world.is_walkable(pos) or _world.in_safe_zone(pos):
+		return null
+	var e := Enemy.new()
+	e.setup(_world)
+	e.position = pos
+	_world.add_child(e)
+	e.touched_player.connect(func(amount: float) -> void: enemy_touched_player.emit(amount))
+	_enemies.append(e)
+	return e
+
+
+## Everything fades away (called at dawn).
+func despawn_all() -> void:
+	for e in enemies():
+		e.despawn()
+
+
+## Hits every slime in front of `origin`. Returns how many were hit.
+func attack(origin: Vector2, facing: Vector2i, damage: int) -> int:
+	var hits := 0
+	var center := origin + Vector2(facing) * ATTACK_REACH
+	for e in enemies():
+		if not e.is_dying() and e.global_position.distance_to(center) <= ATTACK_RADIUS:
+			e.hurt(damage, e.global_position - origin)
+			hits += 1
+	return hits

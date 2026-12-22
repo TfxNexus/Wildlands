@@ -8,6 +8,10 @@ const MAP_H := 128
 const BUSH_CHANCE_PERCENT := 3
 const BUSH_REGROW_SECONDS := 45.0
 const OCEAN_COLOR := Color("215590")
+const CAMPFIRE_SAFE_RADIUS := 64.0   # px (4 tiles): no enemy damage, slimes keep out
+const LIGHT_TEXTURE_SIZE := 128
+const PLAYER_LIGHT_RADIUS := 44.0
+const ATTACK_DAMAGE := 1
 const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 ## Terrain/object types. Append new ones at the END so existing ids never change.
@@ -39,6 +43,10 @@ var _regrow := {}   # Vector2i -> seconds until a picked bush regrows
 var _marker := TargetMarker.new()
 var _hud: Hud
 var _craft_menu: CraftMenu
+var _clock: DayNight
+var _spawner: EnemySpawner
+var _campfires := {}  # Vector2i -> PointLight2D
+var _light_texture: Texture2D
 var _objects_tex: Texture2D
 var _dead := false
 
@@ -74,6 +82,19 @@ func _ready() -> void:
 	_craft_menu.setup(inventory)
 	_craft_menu.toggled.connect(_on_craft_menu_toggled)
 	_craft_menu.craft_requested.connect(_on_craft_requested)
+	_light_texture = _make_light_texture()
+	_add_player_light()
+	_clock = DayNight.new()
+	add_child(_clock)
+	_clock.night_started.connect(_on_night_started)
+	_clock.dawn_started.connect(_on_dawn_started)
+	_spawner = EnemySpawner.new()
+	add_child(_spawner)
+	_spawner.setup(self)
+	_spawner.enemy_touched_player.connect(_on_enemy_touched)
+	_spawner.active = _clock.is_night()
+	player.attacked.connect(_on_player_attacked)
+	tile_changed.connect(_on_tile_changed)
 	# gentle "lapping waves" pulse on the shoreline foam
 	var tw := create_tween().set_loops()
 	tw.tween_property(shore, "modulate:a", 0.6, 1.4).set_trans(Tween.TRANS_SINE)
@@ -83,6 +104,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _dead:
 		return
+	RenderingServer.set_default_clear_color(OCEAN_COLOR * _clock.color)  # the sea darkens too
+	_hud.set_time(_clock.day, _clock.clock_text(), _clock.is_night())
 	stats.tick(delta)
 	_update_regrow(delta)
 	var cell := target_cell()
@@ -365,13 +388,87 @@ func _update_regrow(delta: float) -> void:
 				set_tile(cell, T.BUSH)
 
 
+## True if a point is within a campfire's safe radius.
+func in_safe_zone(pos: Vector2) -> bool:
+	for cell in _campfires.keys():
+		if pos.distance_to(ground.map_to_local(cell)) <= CAMPFIRE_SAFE_RADIUS:
+			return true
+	return false
+
+
+func _on_night_started() -> void:
+	_spawner.active = true
+	_hud.toast("Night falls. Stay by a campfire!")
+
+
+func _on_dawn_started() -> void:
+	_spawner.active = false
+	_spawner.despawn_all()
+	_hud.toast("Day %d begins" % _clock.day)
+
+
+func _on_enemy_touched(amount: float) -> void:
+	if _dead or in_safe_zone(player.global_position):
+		return
+	player.flash_hurt()
+	stats.damage(amount)
+
+
+func _on_player_attacked() -> void:
+	if _dead:
+		return
+	_spawner.attack(player.global_position, player.facing, ATTACK_DAMAGE)
+
+
+## Campfires glow and make a safe zone; keep the light list in step with the tiles.
+func _on_tile_changed(cell: Vector2i, old_type: int, new_type: int) -> void:
+	if new_type == T.CAMPFIRE and not _campfires.has(cell):
+		var light := _make_light(CAMPFIRE_SAFE_RADIUS, 1.1, Color(1.0, 0.8, 0.5))
+		light.position = ground.map_to_local(cell)
+		add_child(light)
+		_campfires[cell] = light
+	elif old_type == T.CAMPFIRE and new_type != T.CAMPFIRE and _campfires.has(cell):
+		(_campfires[cell] as Node).queue_free()
+		_campfires.erase(cell)
+
+
+func _make_light_texture() -> Texture2D:
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	grad.colors = PackedColorArray([Color.WHITE, Color(0.4, 0.4, 0.4), Color.BLACK])
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = LIGHT_TEXTURE_SIZE
+	gt.height = LIGHT_TEXTURE_SIZE
+	return gt
+
+
+func _make_light(radius_px: float, energy: float, tint: Color) -> PointLight2D:
+	var l := PointLight2D.new()
+	l.texture = _light_texture
+	l.texture_scale = radius_px / (LIGHT_TEXTURE_SIZE / 2.0)
+	l.energy = energy
+	l.color = tint
+	return l
+
+
+## A small glow around the player so the night is dark but playable.
+func _add_player_light() -> void:
+	player.add_child(_make_light(PLAYER_LIGHT_RADIUS, 0.7, Color(1.0, 0.95, 0.85)))
+
+
 func _on_died() -> void:
 	_dead = true
+	_clock.running = false
+	_spawner.active = false
 	_craft_menu.enabled = false
 	_craft_menu.set_open(false)
 	player.set_dead()
 	_marker.visible = false
-	_hud.show_death()
+	_hud.show_death("YOU STARVED" if stats.hunger <= 0.0 else "YOU WERE SLAIN")
 
 
 func _find_spawn() -> Vector2:
