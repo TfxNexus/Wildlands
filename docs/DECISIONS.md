@@ -119,6 +119,13 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ---
 
+## D-021: World depth
+- **Status:** Proposed
+- **Decision:** A larger island (192×192) rather than infinite chunks, so the raft ending still works. Snow in the north and desert in the south, with a second noise layer bending the borders; the spawn stays temperate. Trees and cacti regrow after 480 s of play, never on top of the player or a creature. Rabbits give meat; fishing needs a rod (4 wood) and standing still. Wildlife is not saved.
+- **Consequences:** The map changed, so `SaveSystem.VERSION` is 2 and version 1 saves cannot be loaded. Biomes are cosmetic plus resources: no temperature effects.
+
+---
+
 ## Template
 
 ```

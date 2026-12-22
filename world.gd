@@ -4,8 +4,11 @@ signal tile_changed(cell: Vector2i, old_type: int, new_type: int)
 
 const TITLE_SCENE := "res://title.tscn"
 const TILE := 16
-const MAP_W := 128
-const MAP_H := 128
+const MAP_W := 192
+const MAP_H := 192
+const CLIMATE_LIMIT := 0.35    # further north than this is snow, further south is desert
+const TREE_REGROW_SECONDS := 480.0  # two in-game days
+const REGROW_RETRY_SECONDS := 10.0  # when something is standing where a tree wants to grow
 const BUSH_CHANCE_PERCENT := 3
 const BUSH_REGROW_SECONDS := 45.0
 const OCEAN_COLOR := Color("215590")
@@ -16,7 +19,12 @@ const ATTACK_DAMAGE := 1
 const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 ## Terrain/object types. Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS }
+
+## Open ground: you can walk on it and place things on it.
+const OPEN_GROUND := [T.SAND, T.GRASS, T.STONE_FLOOR, T.SNOW, T.DESERT]
+## Tree-like tiles and the ground each leaves behind when cut. They grow back.
+const CLEARED := {T.FOREST: T.GRASS, T.SNOW_FOREST: T.SNOW, T.CACTUS: T.DESERT}
 
 ## Items that can be placed with Q, and the tile each one becomes.
 const PLACE_TILE := {"campfire": T.CAMPFIRE}
@@ -47,6 +55,8 @@ var _hud: Hud
 var _craft_menu: CraftMenu
 var _pause_menu: PauseMenu
 var _audio: GameAudio
+var _animals: AnimalSpawner
+var _fishing: Fishing
 var _clock: DayNight
 var _spawner: EnemySpawner
 var _campfires := {}  # Vector2i -> PointLight2D
@@ -126,6 +136,13 @@ func _ready() -> void:
 	add_child(_audio)
 	_audio.play_music("night" if _clock.is_night() else "day")
 	tile_changed.connect(_on_tile_changed)
+	_animals = AnimalSpawner.new()
+	add_child(_animals)
+	_animals.setup(self)
+	_animals.animal_killed.connect(_gain.bind("meat", 1))
+	_fishing = Fishing.new()
+	add_child(_fishing)
+	_fishing.finished.connect(_on_fishing_finished)
 	if restoring:
 		_restore_campfires_and_slimes()
 	# gentle "lapping waves" pulse on the shoreline foam
@@ -141,6 +158,9 @@ func _process(delta: float) -> void:
 	_hud.set_time(_clock.day, _clock.clock_text(), _clock.is_night())
 	stats.tick(delta)
 	_update_regrow(delta)
+	if _fishing.active and (target_cell() != _fishing.cell or player.position.distance_to(_fishing.position) > 2.0):
+		_fishing.cancel()
+		_hud.toast("Stopped fishing")
 	var cell := target_cell()
 	_marker.visible = _grid.has(cell)
 	_marker.position = ground.map_to_local(cell)
@@ -162,6 +182,10 @@ func _generate() -> void:
 	noise.frequency = 0.03
 	noise.fractal_octaves = 4
 	var center := Vector2(MAP_W / 2.0, MAP_H / 2.0)
+	var climate := FastNoiseLite.new()  # second layer: bends the biome borders
+	climate.seed = world_seed + 1
+	climate.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	climate.frequency = 0.025
 	for x in MAP_W:
 		for y in MAP_H:
 			var d := Vector2(x, y).distance_to(center) / (MAP_W / 2.0)
@@ -171,7 +195,15 @@ func _generate() -> void:
 			elif h < -0.05: t = T.SAND
 			elif h < 0.3: t = T.GRASS
 			elif h < 0.5: t = T.FOREST
-			if t == T.GRASS and _cell_rand(Vector2i(x, y), 7) % 100 < BUSH_CHANCE_PERCENT:
+			var temp := (y - center.y) / center.y + climate.get_noise_2d(x, y) * 0.35
+			var chance := _cell_rand(Vector2i(x, y), 7) % 100
+			if temp < -CLIMATE_LIMIT:
+				if t == T.GRASS: t = T.SNOW
+				elif t == T.FOREST: t = T.SNOW_FOREST
+			elif temp > CLIMATE_LIMIT:
+				if t == T.GRASS: t = T.CACTUS if chance < 3 else T.DESERT
+				elif t == T.FOREST: t = T.CACTUS if chance < 35 else T.DESERT
+			elif t == T.GRASS and chance < BUSH_CHANCE_PERCENT:
 				t = T.BUSH
 			_grid[Vector2i(x, y)] = t
 
@@ -232,6 +264,10 @@ func _render_cell(cell: Vector2i) -> void:
 			coords = Vector2i(r % 4, 4)
 		T.ROCK, T.STONE_FLOOR, T.CAMPFIRE:
 			coords = Vector2i(r % 4, 5)
+		T.SNOW, T.SNOW_FOREST:
+			coords = Vector2i(r % 4, 6)
+		T.DESERT, T.CACTUS:
+			coords = Vector2i(r % 4, 7)
 		_:  # GRASS, BUSH, BUSH_PICKED
 			var g := _cell_rand(cell, 2)
 			if g % 100 < 10:
@@ -267,6 +303,12 @@ func _set_object(cell: Vector2i, t: int) -> void:
 		T.CAMPFIRE:
 			row = 3
 			col = r % 2
+		T.SNOW_FOREST:
+			row = 4
+			col = r % 4
+		T.CACTUS:
+			row = 5
+			col = r % 4
 	if row < 0:
 		return
 	var s := Sprite2D.new()
@@ -332,12 +374,9 @@ func set_tile(cell: Vector2i, type: int) -> void:
 	tile_changed.emit(cell, old, type)
 
 
-## Only sand, grass and stone floor can be walked on. Water, trees, rocks and bushes block.
+## Only open ground can be walked on. Water, trees, cacti, rocks and bushes block.
 func is_walkable(world_pos: Vector2) -> bool:
-	match get_tile(world_to_cell(world_pos)):
-		T.SAND, T.GRASS, T.STONE_FLOOR:
-			return true
-	return false
+	return get_tile(world_to_cell(world_pos)) in OPEN_GROUND
 
 
 # --- Interaction and survival -------------------------------------------------
@@ -347,10 +386,18 @@ func _on_player_interacted() -> void:
 		return
 	var cell := target_cell()
 	match get_tile(cell):
-		T.FOREST:
-			set_tile(cell, T.GRASS)
-			_audio.play("chop")
+		T.FOREST, T.SNOW_FOREST:
+			_cut(cell)
 			_gain("wood", randi_range(2, 4) + ItemDefs.tool_bonus("chop", inventory))
+		T.CACTUS:
+			_cut(cell)
+			_gain("berries", randi_range(1, 2))  # cactus fruit
+		T.WATER:
+			if not ItemDefs.has_tool("fish", inventory):
+				_hud.toast("Need a fishing rod (C to craft)")
+			elif not _fishing.active:
+				_fishing.start(cell, player.position)
+				_hud.toast("Fishing... stand still")
 		T.ROCK:
 			if not ItemDefs.has_tool("mine", inventory):
 				_hud.toast("Need a pickaxe (C to craft)")
@@ -362,6 +409,21 @@ func _on_player_interacted() -> void:
 			set_tile(cell, T.BUSH_PICKED)
 			_regrow[cell] = BUSH_REGROW_SECONDS
 			_gain("berries", randi_range(2, 4))
+
+
+## Chops a tree or cactus and starts its regrow timer.
+func _cut(cell: Vector2i) -> void:
+	_regrow[cell] = TREE_REGROW_SECONDS
+	set_tile(cell, int(CLEARED[get_tile(cell)]))
+	_audio.play("chop")
+
+
+func _on_fishing_finished(caught: bool) -> void:
+	if not caught:
+		_hud.toast("It got away")
+		return
+	_audio.play("craft")
+	_gain("fish", 1)
 
 
 func _gain(item_id: String, amount: int) -> void:
@@ -400,10 +462,7 @@ func _on_player_placed() -> void:
 
 ## Items can only be placed on open ground.
 func _can_place_on(cell: Vector2i) -> bool:
-	match get_tile(cell):
-		T.SAND, T.GRASS, T.STONE_FLOOR:
-			return true
-	return false
+	return get_tile(cell) in OPEN_GROUND
 
 
 func _on_craft_menu_toggled(open: bool) -> void:
@@ -425,10 +484,31 @@ func _on_craft_requested(recipe: Dictionary) -> void:
 func _update_regrow(delta: float) -> void:
 	for cell in _regrow.keys():
 		_regrow[cell] -= delta
-		if _regrow[cell] <= 0.0:
-			_regrow.erase(cell)
-			if get_tile(cell) == T.BUSH_PICKED:
-				set_tile(cell, T.BUSH)
+		if _regrow[cell] > 0.0:
+			continue
+		var original := int(_base.get(cell, T.WATER))  # what was generated here
+		if get_tile(cell) == T.BUSH_PICKED:
+			set_tile(cell, T.BUSH)
+		elif CLEARED.get(original, -1) == get_tile(cell):
+			if _is_occupied(cell):
+				_regrow[cell] = REGROW_RETRY_SECONDS
+				continue
+			set_tile(cell, original)
+		_regrow.erase(cell)
+
+
+## True if the player or a creature is on or right next to a cell.
+func _is_occupied(cell: Vector2i) -> bool:
+	var pos := ground.map_to_local(cell)
+	if player.position.distance_to(pos) < TILE * 2:
+		return true
+	for slime in _spawner.enemies():
+		if slime.position.distance_to(pos) < TILE:
+			return true
+	for rabbit in _animals.animals():
+		if rabbit.position.distance_to(pos) < TILE:
+			return true
+	return false
 
 
 ## True if a point is within a campfire's safe radius.
@@ -464,6 +544,7 @@ func _on_player_attacked() -> void:
 	if _dead:
 		return
 	_spawner.attack(player.global_position, player.facing, ATTACK_DAMAGE)
+	_animals.attack(player.global_position, player.facing, ATTACK_DAMAGE)
 
 
 ## Campfires glow and make a safe zone; keep the light list in step with the tiles.
@@ -513,6 +594,7 @@ func _on_died() -> void:
 	_craft_menu.enabled = false
 	_craft_menu.set_open(false)
 	_pause_menu.enabled = false
+	_fishing.cancel()
 	_audio.play_music("")
 	player.set_dead()
 	_marker.visible = false

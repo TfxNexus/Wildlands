@@ -3,7 +3,7 @@ extends RefCounted
 ## Writes and reads the save file (JSON). A missing, damaged or unknown-version file is
 ## reported as an error message; it never crashes the game.
 
-const VERSION := 1  # bump if the format or world generation changes
+const VERSION := 2  # bump if the format or world generation changes
 
 ## A variable so the tests can use their own file and leave your real save alone.
 static var path := "user://save.json"

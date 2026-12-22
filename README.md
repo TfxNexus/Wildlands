@@ -12,13 +12,14 @@ A pixel-art survival game with procedurally generated islands, built with Godot 
 - Crafting: make a pickaxe, an axe and a campfire from a data-driven recipe list
 - Day/night cycle: slimes come out at night, so fight them or stay near a campfire
 - Sound effects and day/night music
+- Snow and desert regions, regrowing trees, rabbits and fishing
 - Save and continue from the title screen
 - Pixel-art HUD with hearts, hunger, and an item hotbar
 
 ## Controls
 - **WASD**: move
-- **E**: chop the tree / mine the rock / pick the bush you're facing
-- **F**: eat a berry
+- **E**: chop the tree / mine the rock / pick the bush you're facing, or fish (with a rod)
+- **F**: eat (berries first, then meat, then fish)
 - **C**: open/close the crafting menu (**W/S** select, **E** craft)
 - **Q**: place a campfire on the tile you're facing
 - **Space**: attack
