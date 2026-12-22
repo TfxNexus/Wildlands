@@ -5,12 +5,17 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- **M4 crafting:** data-driven items and recipes (`data/items.json`, `data/recipes.json`), `Crafting` helper, craft menu on **C** (W/S select, E craft, C or Esc close; unaffordable recipes are greyed out)
+- Axe (+2 wood per chop) and pickaxe (+1 stone per mine). Tools are carried in the inventory and craftable once each
+- Campfire: craftable, placed with **Q** on the tile you face. It is a solid object on a stone-floor base (`T.CAMPFIRE`)
+- New art from `tools/generate_art.py`: axe, pickaxe and campfire icons, campfire object (2 flame frames)
+- Smoke test: new Crafting and Campfire sections (now about 48 checks)
 - **Pixel-art overhaul:** generated 16px art (`tools/generate_art.py` → `assets/art/`): detailed terrain tiles with variants and flowers, animated shallow/deep water, foam shorelines, layered trees (4 types), shaded boulders, berry bushes, a 4-direction walking character, item/heart/hunger icons
 - Y-sorted world objects so the player walks behind and in front of trees
 - Pixel-art HUD: hearts and hunger icons, item hotbar with counts, hint panel, pickup toasts, vignette, death screen (Press Start 2P font, SIL OFL)
 - **M3 survival:** health and hunger (`SurvivalStats`), starvation damage, regeneration when well fed, eating berries with **F**, berry bushes that regrow, death + restart with **R**
 - `ItemDefs` (item data), `TileArt` (builds tilesets from the PNGs)
-- `tests/smoke_test.gd` automated headless test (34 checks)
+- `tests/smoke_test.gd` automated headless test (34 checks at the time; about 48 after M4)
 - `docs/ART_GUIDE.md`, `CREDITS.md`, README screenshot
 - Gathering: press **E** facing a forest tile to chop it (2 to 4 wood) or a rock tile to mine it (1 to 3 stone). Harvested tiles become grass
 - `Inventory` class with a `changed` signal
@@ -25,6 +30,9 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Repository setup: `.gitignore`, `.gitattributes`, `.editorconfig`, README
 
 ### Changed
+- **Rocks now require a pickaxe** (pressing E on a rock without one shows a hint). The pickaxe costs only wood so the game can't soft-lock
+- `ItemDefs` now reads `data/items.json` (`ItemDefs.ORDER` became `ItemDefs.order()`); `Hud._make_theme` became the static `Hud.make_theme`
+- Export preset now includes `data/*.json` (the default filter skips non-resource files)
 - Resolution is now 480×270 (window 1440×810) with pixel snapping; project renamed to Wildlands
 - Trees, rocks and bushes now block movement (chop or mine to get through). Mined rocks leave walkable stone floor
 - HUD rewritten (replaces the plain text label)

@@ -411,8 +411,32 @@ def bush(v, berries):
     return composite(shadow, outline(body, hexc("17301c")), body)
 
 
+def campfire(v):
+    body = new(T, T)
+    # ring of stones
+    for (x, y) in [(3, 11), (5, 12), (7, 12), (9, 12), (11, 11), (12, 9), (2, 9), (4, 13), (10, 13)]:
+        rect(body, x, y, x + 1, y + 1, ROCK[1]); put(body, x, y, ROCK[3])
+    # crossed logs
+    for k in range(7):
+        put(body, 4 + k, 11 - (k // 2), WOOD[0]); put(body, 4 + k, 12 - (k // 2), WOOD[3])
+        put(body, 11 - k, 11 - (k // 2), WOOD[1])
+    # flame (two flicker frames)
+    h = 6 if v == 0 else 7
+    flame = new(T, T)
+    ellipse(flame, 8, 9, 3.2, h / 2 + 1.5, hexc("e8501c"))
+    ellipse(flame, 8, 9.5, 2.2, h / 2 + 0.5, hexc("f8a21c"))
+    ellipse(flame, 8, 10, 1.2, h / 2 - 1, hexc("fff0a0"))
+    put(flame, 8, 9 - h // 2 - 1, hexc("e8501c"))
+    layer = composite(body, flame)
+    shadow = new(T, T)
+    ellipse(shadow, 8, 14, 7, 1.6, SHADOW)
+    return composite(shadow, outline(layer, hexc("1d1626")), layer)
+
+
 def build_objects():
-    img = sheet(4, 3)
+    img = sheet(4, 4)
+    for v in range(2):
+        paste(img, campfire(v), v, 3)
     for v in range(4):
         paste(img, tree(v), v, 0)
         paste(img, boulder(v), v, 1)
@@ -624,12 +648,43 @@ def berries_icon():
     return outline(body, hexc("3a1020"))
 
 
+def axe_icon():
+    body = new(T, T)
+    for k in range(10):  # handle, bottom-left to top-right
+        put(body, 3 + k, 13 - k, WOOD[0]); put(body, 4 + k, 13 - k, WOOD[1])
+    # steel head
+    for (x, y) in [(8, 2), (9, 2), (10, 2), (7, 3), (8, 3), (9, 3), (10, 3), (11, 3), (7, 4), (8, 4), (9, 4), (10, 5)]:
+        put(body, x, y, ROCK[2])
+    for (x, y) in [(7, 3), (7, 4), (8, 2)]:
+        put(body, x, y, ROCK[3])
+    for (x, y) in [(10, 3), (9, 4), (10, 5)]:
+        put(body, x, y, ROCK[1])
+    return outline(body, hexc("23232f"))
+
+
+def pickaxe_icon():
+    body = new(T, T)
+    for k in range(10):
+        put(body, 3 + k, 13 - k, WOOD[0]); put(body, 4 + k, 13 - k, WOOD[1])
+    # curved steel head across the top
+    for (x, y) in [(3, 5), (4, 4), (5, 3), (6, 3), (7, 3), (8, 3), (9, 3), (10, 3), (11, 4), (12, 5), (13, 7)]:
+        put(body, x, y, ROCK[2]); put(body, x, y + 1, ROCK[1])
+    for (x, y) in [(5, 3), (6, 3), (7, 3)]:
+        put(body, x, y, ROCK[3])
+    return outline(body, hexc("23232f"))
+
+
+def campfire_icon():
+    return campfire(0)
+
+
 def build_icons():
-    img = sheet(9, 1)
+    img = sheet(12, 1)
     for i, ic in enumerate([
         wood_icon(), stone_icon(), berries_icon(),
         heart("full"), heart("half"), heart("empty"),
         drumstick("full"), drumstick("half"), drumstick("empty"),
+        axe_icon(), pickaxe_icon(), campfire_icon(),
     ]):
         paste(img, ic, i, 0)
     img.save(os.path.join(OUT, "icons.png"))

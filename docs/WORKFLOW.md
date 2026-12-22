@@ -28,7 +28,7 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
 
 ## 3a. Automated tests and art
 
-- **Automated smoke test (34 checks, no window):**
+- **Automated smoke test (about 48 checks, no window):**
   ```
   "C:\path\to\Godot_v4.x_win64_console.exe" --headless --path . -s tests/smoke_test.gd
   ```
@@ -153,6 +153,7 @@ jobs:
 | Export says templates missing | *Editor > Manage Export Templates > Download and Install* |
 | Windows warns about unknown publisher | Expected (unsigned exe). Click *More info > Run anyway* |
 | Files moved in Explorer broke references | Revert, then move files in Godot's FileSystem dock instead |
+| Exported exe has no items/recipes | `data/*.json` not exported. Check `include_filter="data/*.json"` in the export preset |
 | Type error with `_grid.get()` | It returns a Variant. Use an untyped `var` or cast |
 
 ## 10. Documentation checklist (end of every session)

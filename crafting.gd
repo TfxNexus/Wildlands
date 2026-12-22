@@ -1,0 +1,72 @@
+class_name Crafting
+extends RefCounted
+## Data-driven crafting. Recipes live in res://data/recipes.json, for example:
+##   {"id": "axe", "inputs": {"wood": 3, "stone": 3}, "output": {"axe": 1}}
+## Add a recipe by adding an entry there. No code change is needed.
+
+const DATA_PATH := "res://data/recipes.json"
+
+static var _recipes: Array[Dictionary] = []
+static var _loaded := false
+
+
+static func recipes() -> Array[Dictionary]:
+	if not _loaded:
+		_loaded = true
+		var parsed: Variant = ItemDefs.load_json(DATA_PATH)
+		if typeof(parsed) == TYPE_DICTIONARY:
+			for entry in parsed.get("recipes", []):
+				if _is_valid(entry):
+					_recipes.append(entry)
+				else:
+					push_warning("Skipping bad recipe in " + DATA_PATH)
+	return _recipes
+
+
+static func _is_valid(entry: Variant) -> bool:
+	if typeof(entry) != TYPE_DICTIONARY:
+		return false
+	if typeof(entry.get("inputs")) != TYPE_DICTIONARY or typeof(entry.get("output")) != TYPE_DICTIONARY:
+		return false
+	return not entry["output"].is_empty()
+
+
+## Id of the first item the recipe produces.
+static func output_id(recipe: Dictionary) -> String:
+	var out: Dictionary = recipe["output"]
+	return String(out.keys()[0])
+
+
+static func display_name(recipe: Dictionary) -> String:
+	return ItemDefs.display_name(output_id(recipe))
+
+
+## True if crafting would push a limited item (e.g. a tool) over its carry limit.
+static func is_capped(recipe: Dictionary, inventory: Inventory) -> bool:
+	var out: Dictionary = recipe["output"]
+	for id in out:
+		var limit := ItemDefs.max_stack(String(id))
+		if limit > 0 and inventory.count(String(id)) + int(out[id]) > limit:
+			return true
+	return false
+
+
+static func can_craft(recipe: Dictionary, inventory: Inventory) -> bool:
+	var inputs: Dictionary = recipe["inputs"]
+	for id in inputs:
+		if inventory.count(String(id)) < int(inputs[id]):
+			return false
+	return not is_capped(recipe, inventory)
+
+
+## Consumes the inputs and adds the outputs. Returns false (and changes nothing) if it can't.
+static func craft(recipe: Dictionary, inventory: Inventory) -> bool:
+	if not can_craft(recipe, inventory):
+		return false
+	var inputs: Dictionary = recipe["inputs"]
+	for id in inputs:
+		inventory.remove(String(id), int(inputs[id]))
+	var out: Dictionary = recipe["output"]
+	for id in out:
+		inventory.add(String(id), int(out[id]))
+	return true

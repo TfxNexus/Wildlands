@@ -1,0 +1,7 @@
+{
+	"recipes": [
+		{"id": "pickaxe", "inputs": {"wood": 6}, "output": {"pickaxe": 1}},
+		{"id": "axe", "inputs": {"wood": 3, "stone": 3}, "output": {"axe": 1}},
+		{"id": "campfire", "inputs": {"wood": 5, "stone": 3}, "output": {"campfire": 1}}
+	]
+}

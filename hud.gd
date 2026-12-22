@@ -36,7 +36,7 @@ func _ready() -> void:
 	layer = 10
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.theme = _make_theme()
+	_root.theme = make_theme()
 	add_child(_root)
 	_build_vignette()
 	_build_stats_panel()
@@ -72,7 +72,7 @@ func show_death() -> void:
 
 # --- Building the UI ----------------------------------------------------------
 
-func _make_theme() -> Theme:
+static func make_theme() -> Theme:
 	var th := Theme.new()
 	var font := load(FONT_PATH) as FontFile
 	if font != null:
@@ -178,7 +178,7 @@ func _build_hint_panel() -> void:
 	p.offset_left = -4
 	p.offset_right = -4
 	p.offset_top = 4
-	p.add_child(_label("WASD Move\nE   Gather\nF   Eat", 8, Color("cfc4e0")))
+	p.add_child(_label("WASD Move\nE   Gather\nF   Eat\nC   Craft\nQ   Place", 8, Color("cfc4e0")))
 	_root.add_child(p)
 
 
@@ -195,7 +195,7 @@ func _build_hotbar() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
 	p.add_child(row)
-	for id in ItemDefs.ORDER:
+	for id in ItemDefs.order():
 		var slot := Control.new()
 		slot.custom_minimum_size = Vector2(22, 22)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE

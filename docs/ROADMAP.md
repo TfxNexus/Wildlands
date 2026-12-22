@@ -82,11 +82,12 @@ Acceptance: hunger decreases over time, eating restores it, starving kills, rest
 
 **Goal:** turn resources into tools and items.
 
-- [ ] Data file `data/items.json` and `data/recipes.json`
-- [ ] `Crafting` helper (`can_craft`, `craft`)
-- [ ] Craft menu (toggle with `C`) listing recipes, greyed out when unaffordable
-- [ ] Tools: axe and pickaxe. Chopping and mining get faster or yield more with the tool; rocks **require** a pickaxe
-- [ ] Campfire item (placeable, needed for night safety later)
+- [x] Data file `data/items.json` and `data/recipes.json`
+- [x] `Crafting` helper (`can_craft`, `craft`)
+- [x] Craft menu (toggle with `C`) listing recipes, greyed out when unaffordable
+- [x] Tools: axe and pickaxe. Tools raise the yield (axe +2 wood, pickaxe +1 stone); rocks **require** a pickaxe *(see D-015, D-016)*
+- [x] Campfire item (placeable with `Q`, needed for night safety later)
+- [ ] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: recipes load from data, crafting consumes inputs and grants outputs, adding a recipe needs no code change.
 
