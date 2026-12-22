@@ -12,7 +12,7 @@ Do this first: every big feature below depends on it.
 - [x] Embed PCK is on for the release (confirmed by the owner)
 - [x] Run the smoke test on Godot 4.8 and record the result (122 checks pass on 4.8, Linux headless)
 - [x] Split `world.gd` (generator, renderer, lights, gathering, player actions, saving)
-- [ ] Owner playtest in the Godot editor **[Godot]**
+- [x] Owner playtest in the Godot editor **[Godot]**
 - [x] Data files for tiles and biomes (`tiles.json`, `biomes.json`; add both to the export filter if not under `data/`)
 - [x] Chunked rendering: only build what is near the player
 - [x] Save migration: convert older save versions instead of rejecting them
@@ -20,12 +20,13 @@ Do this first: every big feature below depends on it.
 **Done when:** the game plays as before, old saves load, and adding a tile needs no change to core logic.
 
 ## M11: Texture overhaul (v0.11.0)
-- [ ] Style guide: palette, outlines, light direction
-- [ ] Terrain transitions (autotiling) between ground types
-- [ ] Multi-tile trees and rocks, several variants each
-- [ ] Ground decoration: grass tufts, pebbles, logs, shells, reeds
+- [x] Style guide: palette, outlines, light direction
+- [x] Terrain transitions (autotiling) between ground types
+- [x] Multi-tile trees and rocks, several variants each
+- [x] Ground decoration: grass tufts, pebbles, logs, shells, reeds
 - [ ] Wind sway, particles (leaves, snow, sand), softer lighting
 - [ ] Better player, slime and rabbit animation
+- [ ] Owner playtest **[Godot]**
 
 **Done when:** every biome is recognisable from a screenshot with the HUD hidden.
 

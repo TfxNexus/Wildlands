@@ -30,3 +30,16 @@ Kenney (CC0), OpenGameArt (check each license), itch.io free packs. Record each 
 - Trees up to 32×48, large rocks 32×32, anchored at the base for y-sorting
 - At least 4 variants of common objects, plus walk-over decoration
 - Changing sheet layouts means updating `tile_art.gd` and this table together
+
+## Style guide (M11)
+- Light from the top left: highlights top left, darker bottom right.
+- 1 px dark outline on objects, tinted to the material. No outline on ground or decoration.
+- Soft oval shadow under anything that stands up.
+- Three or four shades per material, from the palette in `generate_art.py`. No gradients or antialiasing.
+- Ground stays low contrast so objects and the player read clearly.
+
+| Sheet | Cell | Layout |
+|---|---|---|
+| `edges.png` | 16×16 | 5 blocks of 16×16 masks, lowest priority first: stone, desert, forest floor, grass, snow (mask bits as `shore.png`) |
+| `objects_large.png` | 32×32 | Rows: trees, snowy trees, boulders, 4 variants each |
+| `decor.png` | 16×16 | 8 variants per row: sand, stone, desert, forest, grass, snow |

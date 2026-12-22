@@ -263,6 +263,23 @@ func _initialize() -> void:
 		var rule := TileDefs.harvest(id)
 		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
 
+	print("Textures")
+	_check("project version is 0.11.0", ProjectSettings.get_setting("application/config/version") == "0.11.0")
+	var edge_at := Vector2i(150, 150)
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			w.set_tile(edge_at + Vector2i(x, y), T.SAND)
+	_check("plain sand has no transitions", chunks._edges.all(func(l: TileMapLayer) -> bool: return l.get_cell_source_id(edge_at) == -1))
+	w.set_tile(edge_at + Vector2i(0, -1), T.GRASS)
+	_check("grass spills onto sand next to it", chunks._edges[3].get_cell_atlas_coords(edge_at) == Vector2i(1, 48))
+	w.set_tile(edge_at + Vector2i(0, -1), T.SAND)
+	_check("transition goes when the neighbour changes", chunks._edges[3].get_cell_source_id(edge_at) == -1)
+	w.set_tile(edge_at + Vector2i(0, 1), T.FOREST)
+	chunks.fade_around(w.ground.map_to_local(edge_at))
+	_check("tree in front of the player fades", chunks.objects[edge_at + Vector2i(0, 1)].modulate.a < 1.0)
+	chunks.fade_around(w.ground.map_to_local(edge_at + Vector2i(0, -8)))
+	_check("tree is solid again after leaving", chunks.objects[edge_at + Vector2i(0, 1)].modulate.a == 1.0)
+
 	print("Pause")
 	w.pause_menu.set_open(true)
 	_check("pause menu freezes the game", paused and w.pause_menu.is_open)
