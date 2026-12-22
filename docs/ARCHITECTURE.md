@@ -41,6 +41,7 @@ wildlands/
 ├─ enemy_spawner.gd       class_name EnemySpawner: spawns at night, tracks slimes, resolves attacks
 ├─ data/                  items, recipes, tiles, biomes .json (exported via include_filter)
 ├─ tile_art.gd            class_name TileArt: builds TileSets from the PNGs
+├─ pack_art.gd            class_name PackArt: optional third-party sprites (gitignored)
 ├─ hud.gd                 class_name Hud: whole pixel-art HUD, built in code
 ├─ assets/art/            terrain, shore, objects, player, icons, ui_panel, ui_slot (.png)
 ├─ assets/fonts/          Press Start 2P + OFL license
