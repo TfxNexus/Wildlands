@@ -10,6 +10,7 @@ A pixel-art survival game with procedurally generated islands, built with Godot 
 - Chop trees for wood, mine rocks for stone, pick berries from bushes (they regrow)
 - Health and hunger: eat berries or starve
 - Crafting: make a pickaxe, an axe and a campfire from a data-driven recipe list
+- Day/night cycle: slimes come out at night, so fight them or stay near a campfire
 - Pixel-art HUD with hearts, hunger, and an item hotbar
 
 ## Controls
@@ -18,6 +19,7 @@ A pixel-art survival game with procedurally generated islands, built with Godot 
 - **F**: eat a berry
 - **C**: open/close the crafting menu (**W/S** select, **E** craft)
 - **Q**: place a campfire on the tile you're facing
+- **Space**: attack
 - **R**: restart after dying
 
 ## Download
@@ -29,7 +31,7 @@ Windows may show a SmartScreen warning because the exe is unsigned. Click "More 
 - [x] Pixel-art visuals and HUD
 - [x] Hunger and health
 - [x] Crafting (tools, campfire)
-- [ ] Day/night cycle and enemies
+- [x] Day/night cycle and enemies
 - [ ] Save/load
 - [ ] Sound and music
 

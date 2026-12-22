@@ -447,6 +447,34 @@ def build_objects():
     return img
 
 
+# ------------------------------------------------------------------ enemy
+SLIME = [hexc("8a5ad8"), hexc("633ab0"), hexc("b690f4"), hexc("3a2070")]  # base, dark, light, deep
+
+
+def slime(v):
+    body = new(T, T)
+    cy, rx, ry = (10, 6.5, 5.2) if v == 0 else (11, 7.4, 4.2)  # tall / squashed bounce frames
+    ellipse(body, 8, cy, rx, ry, SLIME[0])
+    ellipse(body, 8, cy + 2, rx - 1, ry - 2.2, SLIME[1])  # darker belly
+    ellipse(body, 8, cy - 1, rx - 1.5, ry - 2.6, SLIME[0])
+    for (x, y) in [(5, cy - 3), (6, cy - 3), (5, cy - 2)]:
+        put(body, x, y, SLIME[2])  # shine
+    for ex in (6, 10):
+        put(body, ex, cy - 1, hexc("ffffff")); put(body, ex, cy, hexc("ffffff"))
+        put(body, ex + 1 if ex == 6 else ex, cy, SLIME[3])
+    shadow = new(T, T)
+    ellipse(shadow, 8, 14, 7, 1.6, SHADOW)
+    return composite(shadow, outline(body, hexc("2a1650")), body)
+
+
+def build_enemy():
+    img = sheet(2, 1)
+    for v in range(2):
+        paste(img, slime(v), v, 0)
+    img.save(os.path.join(OUT, "enemy.png"))
+    return img
+
+
 # ------------------------------------------------------------------ player
 def shaded(img, x0, y0, x1, y1, base, light=None, dark=None):
     rect(img, x0, y0, x1, y1, base)
@@ -717,6 +745,7 @@ if __name__ == "__main__":
     build_shore()
     build_objects()
     build_player()
+    build_enemy()
     build_icons()
     build_ui()
     print("Art written to", os.path.abspath(OUT))

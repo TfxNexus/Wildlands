@@ -96,6 +96,12 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Decision:** `T.CAMPFIRE` (appended to the enum) is placed with Q on SAND, GRASS or STONE_FLOOR, drawn as a y-sorted object on a stone-floor ground tile, and is solid. It lives in `_grid`, so the save system's "changed tiles only" rule covers it.
 - **Consequences:** M5 can find campfires by scanning `_grid` or listening to `tile_changed`. Picking it back up is not implemented.
 
+## D-018: Night, slimes and campfire safety
+- **Status:** Accepted (expect to rebalance in M9)
+- **Decision:** A day is 240 real seconds (`DayNight.DAY_SECONDS`). The game starts at 07:12. Night is 18:43 to 06:00 (about 1 minute 30 s). `CanvasModulate` tints the world, so the HUD (own CanvasLayer) stays bright; the clear colour is tinted too so the sea matches. The player has a small light so the night is dark but playable. Slimes: 3 hp, speed 28 (player 80), 10 damage with a 1 s cooldown, spawn every 3 s up to 6 at 140 to 190 px from the player, fade out at dawn. Player attack: Space, 0.4 s cooldown, 1 damage, reach 12 px. Campfire safe zone: radius 64 px (4 tiles), matching its light. In the zone the player takes no enemy damage and slimes cannot step in; a slime caught inside one despawns.
+- **Stuck handling:** every second a slime that was blocked by terrain and moved under 3 px takes a random detour for 1.2 s; after 5 failed checks in a row it despawns. Being stopped at a campfire edge is not "stuck".
+- **Consequences:** All numbers are constants at the top of `day_night.gd`, `enemy.gd`, `enemy_spawner.gd` and `world.gd`. Slimes do not drop items. There is no weapon crafting yet (a sword recipe would be a data-only change plus a damage bonus field). Save/load (M6) must store `DayNight.time` and `day`.
+
 ---
 
 ## Template

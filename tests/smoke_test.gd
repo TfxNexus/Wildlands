@@ -110,6 +110,54 @@ func _initialize() -> void:
 	w._on_player_placed()
 	_check("nothing to place with an empty inventory", w.get_tile(spot[0]) == T.CAMPFIRE)
 
+	print("Day/night")
+	var clock: DayNight = w._clock
+	var flags := {"night": 0, "dawn": 0}
+	clock.night_started.connect(func() -> void: flags["night"] += 1)
+	clock.dawn_started.connect(func() -> void: flags["dawn"] += 1)
+	clock.running = false  # the tests move the clock by hand
+	clock.time = 0.5
+	clock.advance(0.0)
+	_check("noon is not night, full brightness", not clock.is_night() and clock.color.is_equal_approx(Color(1, 1, 1)))
+	_check("clock text at noon", clock.clock_text() == "12:00")
+	clock.time = DayNight.NIGHT_START - 0.001
+	clock.advance(0.01 * DayNight.DAY_SECONDS)
+	_check("night_started fires once", clock.is_night() and flags["night"] == 1)
+	clock.time = 0.0
+	clock.advance(0.0)
+	_check("midnight is darker than noon", clock.color.v < 0.7)
+	var day_before := clock.day
+	clock.time = DayNight.NIGHT_END - 0.001
+	clock.advance(0.01 * DayNight.DAY_SECONDS)
+	_check("dawn_started fires and the day counter goes up", not clock.is_night() and flags["dawn"] == 1 and clock.day == day_before + 1)
+
+	print("Enemies")
+	var sp: EnemySpawner = w._spawner
+	var far := _find_far(w, spot[0], 12.0)  # grass far away from the campfire: [cell, standing cell]
+	_check("found a grass cell far from the campfire", far.size() == 2)
+	_check("no spawn on water or outside the map", sp.spawn_at(water[0]) == null and sp.spawn_at(Vector2i(-5, -5)) == null)
+	var enemy: Enemy = sp.spawn_at(far[0])
+	_check("slime spawns on open ground", enemy != null and sp.count() == 1)
+	_check("campfire makes a safe zone", w.in_safe_zone(w.ground.map_to_local(spot[1])) and not w.in_safe_zone(w.ground.map_to_local(far[0])))
+	_check("slimes can't spawn inside a safe zone", sp.spawn_at(spot[1]) == null)
+	w.stats.health = 100.0
+	w.player.position = w.ground.map_to_local(spot[1])
+	w._on_enemy_touched(10.0)
+	_check("no damage inside the safe zone", w.stats.health == 100.0)
+	w.player.position = w.ground.map_to_local(far[1])
+	w._on_enemy_touched(10.0)
+	_check("contact damage outside the safe zone", w.stats.health == 90.0)
+	_check("slime dies on the third hit", _hits_to_kill(enemy) == 3)
+	var e2: Enemy = sp.spawn_at(far[0])
+	w.player.position = e2.position + Vector2(0, -8)
+	w.player.facing = Vector2i(0, 1)
+	_check("attack hits a slime in front", sp.attack(w.player.global_position, w.player.facing, 1) == 1 and e2.hp == 2)
+	w.player.facing = Vector2i(0, -1)
+	_check("attack misses behind the player", sp.attack(w.player.global_position, w.player.facing, 1) == 0)
+	sp.despawn_all()
+	_check("dawn despawns every slime", e2.is_dying())
+	w.stats.health = 100.0
+
 	print("Survival")
 	var s: SurvivalStats = w.stats
 	s.health = 100.0
@@ -166,6 +214,26 @@ func _find(w, type: int, stand_on: Array) -> Array:
 			continue
 		for d in w.DIRS4:
 			if w.get_tile(c + d) in stand_on:
+				return [c, c + d]
+	return []
+
+
+## Hits a slime until it dies; returns how many hits that took (max 10).
+func _hits_to_kill(e: Enemy) -> int:
+	var n := 0
+	while not e.is_dying() and n < 10:
+		e.hurt(1, Vector2.UP)
+		n += 1
+	return n
+
+
+## A grass cell (with a grass neighbour) at least `min_dist` cells from `avoid`. Returns [cell, standing_cell] or [].
+func _find_far(w, avoid: Vector2i, min_dist: float) -> Array:
+	for c in w._grid.keys():
+		if w._grid[c] != w.T.GRASS or Vector2(c - avoid).length() < min_dist:
+			continue
+		for d in w.DIRS4:
+			if w.get_tile(c + d) == w.T.GRASS:
 				return [c, c + d]
 	return []
 

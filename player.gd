@@ -4,10 +4,23 @@ extends Node2D
 signal interacted
 signal ate
 signal placed
+signal attacked
 
 const SPEED := 80.0
 const SHEET_PATH := "res://assets/art/player.png"
 const FRAME := 16
+const ATTACK_COOLDOWN := 0.4
+const SWIPE_SECONDS := 0.12
+
+
+## Short white arc shown in front of the player when attacking.
+class Swipe extends Node2D:
+	var angle := 0.0
+
+	func _draw() -> void:
+		draw_arc(Vector2.ZERO, 9.0, angle - 0.9, angle + 0.9, 8, Color(0, 0, 0, 0.5), 3.0)
+		draw_arc(Vector2.ZERO, 9.0, angle - 0.9, angle + 0.9, 8, Color(1, 1, 1, 0.95), 1.0)
+
 
 ## Direction the player is facing (one of the 4 cardinal directions).
 var facing := Vector2i(0, 1)
@@ -16,11 +29,18 @@ var dead := false
 var locked := false
 
 var _sprite := AnimatedSprite2D.new()
+var _swipe := Swipe.new()
+var _attack_cd := 0.0
+var _swipe_time := 0.0
+var _hurt_tween: Tween
 
 
 func _ready() -> void:
 	_setup_input()
 	_build_sprite()
+	_swipe.visible = false
+	_swipe.z_index = 5
+	add_child(_swipe)
 	var cam := Camera2D.new()
 	cam.position_smoothing_enabled = true
 	add_child(cam)
@@ -34,6 +54,7 @@ func _setup_input() -> void:
 		"eat": KEY_F,
 		"place": KEY_Q,
 		"craft": KEY_C,
+		"attack": KEY_SPACE,
 		"restart": KEY_R,
 	}
 	for action in keys:
@@ -91,6 +112,9 @@ func _update_animation(moving: bool) -> void:
 func set_dead() -> void:
 	dead = true
 	set_physics_process(false)
+	_swipe.visible = false
+	if _hurt_tween:
+		_hurt_tween.kill()
 	_sprite.stop()
 	_sprite.rotation_degrees = 90
 	_sprite.position = Vector2(0, 2)
@@ -106,9 +130,39 @@ func _unhandled_input(event: InputEvent) -> void:
 		ate.emit()
 	elif event.is_action_pressed("place"):
 		placed.emit()
+	elif event.is_action_pressed("attack"):
+		_try_attack()
+
+
+func _try_attack() -> void:
+	if _attack_cd > 0.0:
+		return
+	_attack_cd = ATTACK_COOLDOWN
+	_swipe_time = SWIPE_SECONDS
+	_swipe.angle = Vector2(facing).angle()
+	_swipe.position = Vector2(facing) * 10.0 + Vector2(0, -4)
+	_swipe.visible = true
+	_swipe.queue_redraw()
+	attacked.emit()
+
+
+## Red flash when an enemy hits the player.
+func flash_hurt() -> void:
+	if dead:
+		return
+	if _hurt_tween:
+		_hurt_tween.kill()
+	_sprite.modulate = Color(1, 0.35, 0.35)
+	_hurt_tween = create_tween()
+	_hurt_tween.tween_property(_sprite, "modulate", Color.WHITE, 0.25)
 
 
 func _physics_process(delta: float) -> void:
+	_attack_cd = maxf(0.0, _attack_cd - delta)
+	if _swipe_time > 0.0:
+		_swipe_time -= delta
+		if _swipe_time <= 0.0:
+			_swipe.visible = false
 	if locked:
 		_update_animation(false)
 		return
