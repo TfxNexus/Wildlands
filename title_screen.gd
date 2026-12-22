@@ -2,7 +2,6 @@ extends Control
 ## First screen: New Game / Continue / Settings / Quit.
 
 const GAME_SCENE := "res://main.tscn"
-const BACKGROUND := Color("215590")
 
 var _menu := MenuList.new()
 var _continue: Button
@@ -13,16 +12,25 @@ var _settings := SettingsPanel.new()
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = Hud.make_theme()
-	var background := ColorRect.new()
-	background.color = BACKGROUND
+	var background := TextureRect.new()
+	background.texture = load("res://assets/art/title_bg.png")
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	center.add_child(box)
+	box.add_theme_constant_override("separation", 6)
+	var panel := PanelContainer.new()
+	var style := StyleBoxTexture.new()
+	style.texture = load("res://assets/art/ui_panel.png")
+	style.set_texture_margin_all(6)
+	style.set_content_margin_all(12)
+	panel.add_theme_stylebox_override("panel", style)
+	center.add_child(panel)
+	panel.add_child(box)
 	var title := Label.new()
 	title.text = "WILDLANDS"
 	title.add_theme_font_size_override("font_size", 24)

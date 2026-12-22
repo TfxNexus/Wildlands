@@ -12,7 +12,7 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 
 ## Next up (do this first)
 1. Playtest the new art (edges, trees, rocks, decoration, see-through trees), then commit.
-2. Finish M11: wind sway, particles, softer lighting, character and creature animation.
+2. Finish M11: particles, softer lighting, character and creature animation (detailed trees, rocks, UI, title art and tree sway are done; owner to playtest).
 3. Tag `v0.10.0` on the M10 commit if not done; tag `v0.11.0` when M11 is complete.
 
 ## Known issues / watch-outs

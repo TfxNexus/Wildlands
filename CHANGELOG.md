@@ -2,6 +2,10 @@
 
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
+## Unreleased (M11)
+- Detailed leafy trees, faceted rocks and bushes; warmer grass.
+- Carved-wood panels, slots and buttons; illustrated title screen; trees sway.
+
 ## [Unreleased]
 
 ### Added

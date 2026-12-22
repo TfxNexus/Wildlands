@@ -178,10 +178,10 @@ func _label(text: String, color: Color = TEXT_COLOR) -> Label:
 func _panel_style() -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
 	sb.texture = load(PANEL_PATH)
-	sb.texture_margin_left = 4
-	sb.texture_margin_right = 4
-	sb.texture_margin_top = 4
-	sb.texture_margin_bottom = 4
+	sb.texture_margin_left = 6
+	sb.texture_margin_right = 6
+	sb.texture_margin_top = 6
+	sb.texture_margin_bottom = 6
 	sb.content_margin_left = 8
 	sb.content_margin_right = 8
 	sb.content_margin_top = 6

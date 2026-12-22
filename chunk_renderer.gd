@@ -23,6 +23,21 @@ var _large_texture: Texture2D
 var _edges: Array[TileMapLayer] = []  # one layer per terrain, lowest priority first
 var _decor := TileMapLayer.new()
 var _faded: Array[Sprite2D] = []
+var _wind := _make_wind()  # shared by every tree
+
+
+static func _make_wind() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+void vertex() {
+	// only the upper vertices move, in whole pixels; position gives each tree its own phase
+	float top = step(VERTEX.y, -16.0);
+	VERTEX.x += top * round(sin(TIME * 1.4 + MODEL_MATRIX[3].x * 0.05 + MODEL_MATRIX[3].y * 0.03));
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
 
 
 func _init(world: Node2D) -> void:
@@ -193,6 +208,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	if large:  # nudge and mirror so forests don't look like a grid
 		s.offset.x = _rand(cell, 6) % 7 - 3
 		s.flip_h = _rand(cell, 8) % 2 == 0
+		if int(art["row"]) < 2:  # rows 0 and 1 are trees; boulders stay still
+			s.material = _wind
 	_world.add_child(s)
 	objects[cell] = s
 
