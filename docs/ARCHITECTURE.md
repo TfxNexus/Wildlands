@@ -22,7 +22,10 @@ wildlands/
 ├─ assets/audio/          generated WAVs (tools/generate_audio.py)
 ├─ menu_list.gd           class_name MenuList: keyboard/mouse button column
 ├─ main.tscn              Game scene: root Node2D "Main" with world.gd attached
-├─ world.gd               Tile data and changes, interaction, survival wiring
+├─ world.gd               Tile data and changes, scene wiring, night/combat/death
+├─ gathering.gd           class_name Gathering: harvest, fishing, regrowth
+├─ player_actions.gd      class_name PlayerActions: eat, place, craft, raft
+├─ run_saver.gd           class_name RunSaver: world <-> GameState
 ├─ world_generator.gd     class_name WorldGenerator: seed + biomes.json -> map
 ├─ chunk_renderer.gd      class_name ChunkRenderer: draws chunks near the player
 ├─ tile_defs.gd           class_name TileDefs: reads data/tiles.json
@@ -72,7 +75,7 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 
 ### world.gd
 
-> **Since M10:** where the `world.gd` notes below mention `_generate`, `_render_*`, `_set_object`, `_objects` or campfire lights, that code now lives in `world_generator.gd`, `chunk_renderer.gd` and `campfire_lights.gd`. Sprites exist only for loaded chunks. Save version is 3, with upgrades in `SaveSystem._migrate()`.
+> **Since M10:** the `world.gd` notes below are partly historical. Gathering, actions and saving now live in `gathering.gd`, `player_actions.gd` and `run_saver.gd`. Where they mention `_generate`, `_render_*`, `_set_object`, `_objects` or campfire lights, that code now lives in `world_generator.gd`, `chunk_renderer.gd` and `campfire_lights.gd`. Sprites exist only for loaded chunks. Save version is 3, with upgrades in `SaveSystem._migrate()`.
 
 | Item | Details |
 |---|---|
@@ -194,17 +197,17 @@ The map is currently a fixed 192×192. Drawing is chunked (M10); more islands ar
 ## 7. How-tos
 
 **Add a tile type**
-1. Add an entry to `data/tiles.json` with the next free id (walkable, ground row, optional object and `cleared_to`).
+1. Add an entry to `data/tiles.json` with the next free id (walkable, ground row, optional object and `harvest` rule).
 2. Add the art (`tools/generate_art.py`, see `docs/ART_GUIDE.md`).
 3. Place it in the world through `data/biomes.json` (this changes existing seeds: see D-024).
-4. If code refers to it or it can be harvested, add it to `enum T` and `world.gd::_on_player_interacted()`.
+4. Only add it to `enum T` if code needs to refer to it by name.
 
 **Add an input action**: register it in `Player._setup_input()` (see D-004), and document the key in `README.md`.
 
-**Add an item/recipe:** add an entry to `data/items.json` (plus an icon column) and `data/recipes.json`. No code change is needed, except for placeable items (add to `world.gd::PLACE_TILE` and a tile type).
+**Add an item/recipe:** add an entry to `data/items.json` (plus an icon column) and `data/recipes.json`. No code change is needed, except for placeable items (add to `player_actions.gd::PLACE_TILE` and a tile type).
 
 ## 8. Performance notes
-- `world.gd` is about 550 lines, over the 300-line guideline. Candidates to split out: generation (`world_generator.gd`) and campfire/light handling.
+- `world.gd` is about 300 lines; keep new features in their own scripts.
 - 192×192 = 36,864 cells, built at startup. Chunk before adding dense scenery.
 - Avoid per-frame full-map loops. Use dictionaries and signals.
 - If a larger or infinite map is introduced, generate and free by chunk.

@@ -52,27 +52,27 @@ func _initialize() -> void:
 	_check("chopped tile becomes grass and walkable", w.get_tile(forest[0]) == T.GRASS and w.is_walkable(w.ground.map_to_local(forest[0])))
 	_check("tree sprite removed", not w._chunks.objects.has(forest[0]))
 	_face(w, rock)
-	w._on_player_interacted()
+	w._gathering.interact()
 	_check("rock needs a pickaxe: nothing happens without one", w.get_tile(rock[0]) == T.ROCK and w.inventory.count("stone") == 0)
 	w.inventory.add("wood", 6)
 	_check("crafted pickaxe", Crafting.craft(_recipe("pickaxe"), w.inventory) and w.inventory.count("pickaxe") == 1)
-	w._on_player_interacted()
+	w._gathering.interact()
 	_check("mining rock with pickaxe: 2-4 stone", w.inventory.count("stone") >= 2 and w.inventory.count("stone") <= 4)
 	_check("mined rock becomes walkable stone floor", w.get_tile(rock[0]) == T.STONE_FLOOR and w.is_walkable(w.ground.map_to_local(rock[0])))
 	_face(w, bush)
-	w._on_player_interacted()
+	w._gathering.interact()
 	_check("bush gives 2-4 berries", w.inventory.count("berries") >= 2 and w.inventory.count("berries") <= 4)
 	_check("picked bush is T.BUSH_PICKED", w.get_tile(bush[0]) == T.BUSH_PICKED)
 	var before: Dictionary = w.inventory.all()
-	w._on_player_interacted()
+	w._gathering.interact()
 	_check("picked bush gives nothing more", w.inventory.all() == before)
-	w._update_regrow(w.BUSH_REGROW_SECONDS + 1.0)
+	w._gathering.update_regrow(float(TileDefs.harvest(T.BUSH)["regrow_seconds"]) + 1.0)
 	_check("bush regrows", w.get_tile(bush[0]) == T.BUSH)
 	_check("inventory remove can't go negative", not w.inventory.remove("wood", 999))
 
 	print("Crafting")
 	_check("recipes loaded from data", Crafting.recipes().size() >= 3 and not _recipe("axe").is_empty() and not _recipe("campfire").is_empty())
-	_check("items loaded from data", ItemDefs.order().size() >= 6 and w._hud._slots.size() == ItemDefs.order().size())
+	_check("items loaded from data", ItemDefs.order().size() >= 6 and w.hud._slots.size() == ItemDefs.order().size())
 	var empty := Inventory.new()
 	_check("can't craft without materials", not Crafting.can_craft(_recipe("axe"), empty) and not Crafting.craft(_recipe("axe"), empty))
 	_check("failed craft changes nothing", empty.all().is_empty())
@@ -86,35 +86,35 @@ func _initialize() -> void:
 	var forest2 := _find(w, T.FOREST, [T.GRASS])
 	_face(w, forest2)
 	var wood_pre: int = w.inventory.count("wood")
-	w._on_player_interacted()
+	w._gathering.interact()
 	var gained: int = w.inventory.count("wood") - wood_pre
 	_check("axe chops for 4-6 wood", gained >= 4 and gained <= 6)
 	var extra := {"id": "test", "inputs": {"wood": 1}, "output": {"berries": 2}}
 	var berries_pre: int = w.inventory.count("berries")
 	_check("any recipe dictionary works (no code change needed)", Crafting.craft(extra, w.inventory) and w.inventory.count("berries") == berries_pre + 2)
-	_check("craft menu closed at start", not w._craft_menu.is_open and not w.player.locked)
-	w._craft_menu.set_open(true)
-	_check("menu open locks the player", w._craft_menu.is_open and w.player.locked)
-	w._craft_menu.set_open(false)
+	_check("craft menu closed at start", not w.craft_menu.is_open and not w.player.locked)
+	w.craft_menu.set_open(true)
+	_check("menu open locks the player", w.craft_menu.is_open and w.player.locked)
+	w.craft_menu.set_open(false)
 	_check("menu close unlocks the player", not w.player.locked)
 
 	print("Campfire")
 	var water := _find(w, T.WATER, [T.SAND])
 	_face(w, water)
 	_check("campfire recipe works", Crafting.craft(_recipe("campfire"), w.inventory) and w.inventory.count("campfire") == 1)
-	w._on_player_placed()
+	w._actions.place()
 	_check("can't place on water", w.get_tile(water[0]) == T.WATER and w.inventory.count("campfire") == 1)
 	var spot := _find(w, T.GRASS, [T.GRASS])
 	_face(w, spot)
-	w._on_player_placed()
+	w._actions.place()
 	_check("Q places the campfire", w.get_tile(spot[0]) == T.CAMPFIRE and w.inventory.count("campfire") == 0)
 	_check("campfire blocks movement", not w.is_walkable(w.ground.map_to_local(spot[0])))
 	_check("campfire has a sprite", w._chunks.objects.has(spot[0]))
-	w._on_player_placed()
+	w._actions.place()
 	_check("nothing to place with an empty inventory", w.get_tile(spot[0]) == T.CAMPFIRE)
 
 	print("Day/night")
-	var clock: DayNight = w._clock
+	var clock: DayNight = w.clock
 	var flags := {"night": 0, "dawn": 0}
 	clock.night_started.connect(func() -> void: flags["night"] += 1)
 	clock.dawn_started.connect(func() -> void: flags["dawn"] += 1)
@@ -126,7 +126,7 @@ func _initialize() -> void:
 	clock.time = DayNight.NIGHT_START - 0.001
 	clock.advance(0.01 * DayNight.DAY_SECONDS)
 	_check("night_started fires once", clock.is_night() and flags["night"] == 1)
-	_check("night music at night", w._audio.current_track == "night")
+	_check("night music at night", w.audio.current_track == "night")
 	clock.time = 0.0
 	clock.advance(0.0)
 	_check("midnight is darker than noon", clock.color.v < 0.7)
@@ -134,10 +134,10 @@ func _initialize() -> void:
 	clock.time = DayNight.NIGHT_END - 0.001
 	clock.advance(0.01 * DayNight.DAY_SECONDS)
 	_check("dawn_started fires and the day counter goes up", not clock.is_night() and flags["dawn"] == 1 and clock.day == day_before + 1)
-	_check("day music after dawn", w._audio.current_track == "day")
+	_check("day music after dawn", w.audio.current_track == "day")
 
 	print("Enemies")
-	var sp: EnemySpawner = w._spawner
+	var sp: EnemySpawner = w.spawner
 	var far := _find_far(w, spot[0], 12.0)  # grass far away from the campfire: [cell, standing cell]
 	_check("found a grass cell far from the campfire", far.size() == 2)
 	_check("no spawn on water or outside the map", sp.spawn_at(water[0]) == null and sp.spawn_at(Vector2i(-5, -5)) == null)
@@ -178,11 +178,11 @@ func _initialize() -> void:
 	_check("regen when well fed", s.health > 50.0)
 	s.hunger = 50.0
 	var berries: int = w.inventory.count("berries")
-	w._on_player_ate()
+	w._actions.eat()
 	_check("F eats a berry: hunger up, berry used", s.hunger > 50.0 and w.inventory.count("berries") == berries - 1)
 	s.hunger = 100.0
 	berries = w.inventory.count("berries")
-	w._on_player_ate()
+	w._actions.eat()
 	_check("not eating when full", w.inventory.count("berries") == berries)
 	s.hunger = 0.0
 	s.health = 10.0
@@ -193,56 +193,56 @@ func _initialize() -> void:
 	s.health = 100.0
 	s.hunger = 100.0
 	s.changed.emit()
-	_check("10 full hearts at full health", _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_FULL)) == 10)
+	_check("10 full hearts at full health", _count_tex(w.hud._hearts, w.hud._icon(Hud.ICON_HEART_FULL)) == 10)
 	s.health = 55.0
 	s.changed.emit()
-	_check("55 hp = 5 full + 1 half heart", _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_FULL)) == 5 and _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_HALF)) == 1)
+	_check("55 hp = 5 full + 1 half heart", _count_tex(w.hud._hearts, w.hud._icon(Hud.ICON_HEART_FULL)) == 5 and _count_tex(w.hud._hearts, w.hud._icon(Hud.ICON_HEART_HALF)) == 1)
 
 	print("Audio")
-	var audio: GameAudio = w._audio
+	var audio: GameAudio = w.audio
 	_check("all sound effects load", GameAudio.SFX_NAMES.all(func(n: String) -> bool: return audio._sfx[n] != null))
 	_check("both music tracks loop", GameAudio.TRACK_NAMES.all(func(n: String) -> bool: return audio._tracks[n].loop_mode == AudioStreamWAV.LOOP_FORWARD and audio._tracks[n].loop_end > 0))
 	w.inventory.add("berries", 1)
 	w.stats.hunger = 50.0
-	w._on_player_ate()
+	w._actions.eat()
 	_check("eating plays its sound", audio.last_sfx == "eat")
 	w.stats.hunger = 100.0
 
 	print("World depth")
 	var tree := _find(w, T.FOREST, [T.GRASS])
 	_face(w, tree)
-	w._on_player_interacted()
-	w._update_regrow(w.TREE_REGROW_SECONDS + 1.0)
+	w._gathering.interact()
+	w._gathering.update_regrow(float(TileDefs.harvest(T.FOREST)["regrow_seconds"]) + 1.0)
 	_check("tree does not regrow on top of the player", w.get_tile(tree[0]) == T.GRASS)
 	w.player.position = w.ground.map_to_local(far[1])
-	w._update_regrow(w.REGROW_RETRY_SECONDS + 1.0)
+	w._gathering.update_regrow(w._gathering.REGROW_RETRY_SECONDS + 1.0)
 	_check("tree grows back once you leave", w.get_tile(tree[0]) == T.FOREST)
 	var pine := _find(w, T.SNOW_FOREST, [T.SNOW])
 	_face(w, pine)
-	w._on_player_interacted()
+	w._gathering.interact()
 	_check("snow tree leaves walkable snow", w.get_tile(pine[0]) == T.SNOW and w.is_walkable(w.ground.map_to_local(pine[0])))
 	var cacti := _find(w, T.CACTUS, [T.DESERT])
 	_face(w, cacti)
-	w._on_player_interacted()
+	w._gathering.interact()
 	_check("cactus leaves desert", w.get_tile(cacti[0]) == T.DESERT)
 	var shore_spot := _find(w, T.WATER, [T.SAND])
 	_face(w, shore_spot)
-	w._on_player_interacted()
-	_check("no fishing without a rod", not w._fishing.active)
+	w._gathering.interact()
+	_check("no fishing without a rod", not w.fishing.active)
 	w.inventory.add("wood", 4)
 	_check("rod can be crafted", Crafting.craft(_recipe("rod"), w.inventory))
-	w._on_player_interacted()
-	_check("casting starts", w._fishing.active)
-	w._fishing.catch_chance = 1.0
+	w._gathering.interact()
+	_check("casting starts", w.fishing.active)
+	w.fishing.catch_chance = 1.0
 	var fish_before: int = w.inventory.count("fish")
-	w._fishing.advance(10.0)
+	w.fishing.advance(10.0)
 	_check("a catch gives a fish", w.inventory.count("fish") == fish_before + 1)
-	var rabbit: Animal = w._animals.spawn_at(far[0])
+	var rabbit: Animal = w.animals.spawn_at(far[0])
 	_check("rabbit spawns on open ground", rabbit != null)
 	var meat_before: int = w.inventory.count("meat")
 	var origin: Vector2 = rabbit.position + Vector2(0, -8)
-	w._animals.attack(origin, Vector2i(0, 1), 1)
-	w._animals.attack(origin, Vector2i(0, 1), 1)
+	w.animals.attack(origin, Vector2i(0, 1), 1)
+	w.animals.attack(origin, Vector2i(0, 1), 1)
 	_check("hunting a rabbit gives meat", w.inventory.count("meat") == meat_before + 1)
 
 	print("Chunks")
@@ -259,10 +259,14 @@ func _initialize() -> void:
 	_check("loaded chunks stay bounded", chunks.loaded_count() <= 35)
 	_check("every tile in data matches the enum", T.keys().all(func(n: String) -> bool: return TileDefs.id_of(n) == T[n]))
 
+	_check("harvest data names real tiles and items", T.values().all(func(id: int) -> bool:
+		var rule := TileDefs.harvest(id)
+		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
+
 	print("Pause")
-	w._pause_menu.set_open(true)
-	_check("pause menu freezes the game", paused and w._pause_menu.is_open)
-	w._pause_menu.set_open(false)
+	w.pause_menu.set_open(true)
+	_check("pause menu freezes the game", paused and w.pause_menu.is_open)
+	w.pause_menu.set_open(false)
 	_check("resume unfreezes it", not paused)
 
 	print("Save/load")
@@ -275,12 +279,12 @@ func _initialize() -> void:
 	clock.time = 0.9
 	s.health = 77.5
 	s.hunger = 42.25
-	w._regrow[bush[0]] = 12.5
+	w.regrow_timers[bush[0]] = 12.5
 	var slime: Enemy = sp.spawn_at(far[0])
 	slime.hp = 2
 	var saved_grid: Dictionary = w._grid.duplicate()
 	var saved_items: Dictionary = w.inventory.all()
-	_check("save writes a file", w.save_game() and SaveSystem.has_save())
+	_check("save writes a file", w._saver.save() and SaveSystem.has_save())
 	var data: Dictionary = SaveSystem.read()["data"]
 	_check("save has a version", int(data.get("version", 0)) == SaveSystem.VERSION)
 	_check("only changed tiles are stored", data["tiles"].size() > 0 and data["tiles"].size() < 20)
@@ -292,10 +296,10 @@ func _initialize() -> void:
 	_check("same inventory", w2.inventory.all() == saved_items)
 	_check("same stats", is_equal_approx(w2.stats.health, 77.5) and is_equal_approx(w2.stats.hunger, 42.25))
 	_check("same position and facing", w2.player.position.is_equal_approx(w.player.position) and w2.player.facing == Vector2i(-1, 0))
-	_check("same day and time", w2._clock.day == 3 and is_equal_approx(w2._clock.time, 0.9))
-	_check("same bush timer", is_equal_approx(float(w2._regrow.get(bush[0], 0.0)), 12.5))
-	_check("campfire light and safe zone are back", w2._lights.cells.has(spot[0]) and w2.in_safe_zone(w2.ground.map_to_local(spot[1])))
-	_check("slime is back with its hp", w2._spawner.count() == 1 and w2._spawner.enemies()[0].hp == 2)
+	_check("same day and time", w2.clock.day == 3 and is_equal_approx(w2.clock.time, 0.9))
+	_check("same bush timer", is_equal_approx(float(w2.regrow_timers.get(bush[0], 0.0)), 12.5))
+	_check("campfire light and safe zone are back", w2.lights.cells.has(spot[0]) and w2.in_safe_zone(w2.ground.map_to_local(spot[1])))
+	_check("slime is back with its hp", w2.spawner.count() == 1 and w2.spawner.enemies()[0].hp == 2)
 	w2.queue_free()
 	await process_frame
 	_write_test_save("{ this is not json")
@@ -338,10 +342,10 @@ func _initialize() -> void:
 	s.damage(1000.0)
 	await process_frame
 	_check("dies at 0 health", s.is_dead and w._dead and w.player.dead)
-	_check("death screen shown", w._hud._death.visible)
+	_check("death screen shown", w.hud._death.visible)
 	var wood_now: int = w.inventory.count("wood")
 	_face(w, forest)
-	w._on_player_interacted()
+	w._gathering.interact()
 	_check("no gathering while dead", w.inventory.count("wood") == wood_now)
 
 	print("Winning")
@@ -352,7 +356,7 @@ func _initialize() -> void:
 	root.add_child(w3)
 	var sea: Array = []
 	for c in w3._grid.keys():
-		if w3._grid[c] != T.WATER or not w3._reaches_open_sea(c):
+		if w3._grid[c] != T.WATER or not w3._actions.reaches_open_sea(c):
 			continue
 		for d in w3.DIRS4:
 			if w3.get_tile(c + d) == T.SAND:
@@ -364,15 +368,15 @@ func _initialize() -> void:
 	for d in w3.DIRS4:
 		w3.set_tile(pond[0] + d, T.GRASS)
 	w3.set_tile(pond[0], T.WATER)
-	_check("an inland pond is not the sea", not w3._reaches_open_sea(pond[0]))
+	_check("an inland pond is not the sea", not w3._actions.reaches_open_sea(pond[0]))
 	for part in [["wood", 40], ["rope", 5], ["resin", 6], ["hide", 4]]:
 		w3.inventory.add(part[0], part[1])
 	_check("raft can be crafted", Crafting.craft(_recipe("raft"), w3.inventory))
 	_face(w3, sea)
-	w3._on_player_placed()
-	_check("launching the raft wins", w3._won and w3.inventory.count("raft") == 0)
-	_check("win screen shows the days", w3._hud._death.visible and w3._hud._end_text.text.contains("Days survived: 1"))
-	_check("can't save after winning", not w3.save_game())
+	w3._actions.place()
+	_check("launching the raft wins", w3.won and w3.inventory.count("raft") == 0)
+	_check("win screen shows the days", w3.hud._death.visible and w3.hud._end_text.text.contains("Days survived: 1"))
+	_check("can't save after winning", not w3._saver.save())
 
 	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(1 if _failures > 0 else 0)

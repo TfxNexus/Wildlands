@@ -36,10 +36,9 @@ static func is_walkable(type: int) -> bool:
 	return get_def(type)["walkable"]
 
 
-## The tile left behind when this one is cut down, or -1 if it can't be.
-static func cleared_to(type: int) -> int:
-	var def := get_def(type)
-	return id_of(def["cleared_to"]) if def.has("cleared_to") else -1
+## What pressing E does to this tile (see data/tiles.json), or {} if nothing.
+static func harvest(type: int) -> Dictionary:
+	return get_def(type).get("harvest", {})
 
 
 ## Rows of terrain.png used by ordinary ground tiles.

@@ -2,14 +2,14 @@
 	{"id": 0, "name": "WATER", "walkable": false, "ground": "water"},
 	{"id": 1, "name": "SAND", "walkable": true, "ground": 2},
 	{"id": 2, "name": "GRASS", "walkable": true, "ground": "grass"},
-	{"id": 3, "name": "FOREST", "walkable": false, "ground": 4, "object": {"row": 0, "col": 0, "variants": 4}, "cleared_to": "GRASS"},
-	{"id": 4, "name": "ROCK", "walkable": false, "ground": 5, "object": {"row": 1, "col": 0, "variants": 4}},
-	{"id": 5, "name": "BUSH", "walkable": false, "ground": "grass", "object": {"row": 2, "col": 0, "variants": 2}},
+	{"id": 3, "name": "FOREST", "walkable": false, "ground": 4, "object": {"row": 0, "col": 0, "variants": 4}, "harvest": {"becomes": "GRASS", "regrow_seconds": 480, "sound": "chop", "drops": [{"item": "wood", "min": 2, "max": 4, "bonus": "chop"}]}},
+	{"id": 4, "name": "ROCK", "walkable": false, "ground": 5, "object": {"row": 1, "col": 0, "variants": 4}, "harvest": {"becomes": "STONE_FLOOR", "sound": "mine", "tool": "mine", "missing_tool": "Need a pickaxe (C to craft)", "drops": [{"item": "stone", "min": 1, "max": 3, "bonus": "mine"}]}},
+	{"id": 5, "name": "BUSH", "walkable": false, "ground": "grass", "object": {"row": 2, "col": 0, "variants": 2}, "harvest": {"becomes": "BUSH_PICKED", "regrow_seconds": 45, "drops": [{"item": "berries", "min": 2, "max": 4}]}},
 	{"id": 6, "name": "BUSH_PICKED", "walkable": false, "ground": "grass", "object": {"row": 2, "col": 2, "variants": 2}},
 	{"id": 7, "name": "STONE_FLOOR", "walkable": true, "ground": 5},
 	{"id": 8, "name": "CAMPFIRE", "walkable": false, "ground": 5, "object": {"row": 3, "col": 0, "variants": 2}},
 	{"id": 9, "name": "SNOW", "walkable": true, "ground": 6},
-	{"id": 10, "name": "SNOW_FOREST", "walkable": false, "ground": 6, "object": {"row": 4, "col": 0, "variants": 4}, "cleared_to": "SNOW"},
+	{"id": 10, "name": "SNOW_FOREST", "walkable": false, "ground": 6, "object": {"row": 4, "col": 0, "variants": 4}, "harvest": {"becomes": "SNOW", "regrow_seconds": 480, "sound": "chop", "drops": [{"item": "wood", "min": 2, "max": 4, "bonus": "chop"}, {"item": "resin", "min": 1, "max": 1, "chance": 0.7}]}},
 	{"id": 11, "name": "DESERT", "walkable": true, "ground": 7},
-	{"id": 12, "name": "CACTUS", "walkable": false, "ground": 7, "object": {"row": 5, "col": 0, "variants": 4}, "cleared_to": "DESERT"}
+	{"id": 12, "name": "CACTUS", "walkable": false, "ground": 7, "object": {"row": 5, "col": 0, "variants": 4}, "harvest": {"becomes": "DESERT", "regrow_seconds": 480, "sound": "chop", "drops": [{"item": "berries", "min": 1, "max": 2}, {"item": "fiber", "min": 1, "max": 2}]}}
 ]

@@ -4,7 +4,7 @@
 
 - **Last updated:** 2026-12-22
 - **Current released version:** `v0.9.0`, with a zip attached (owner confirmed)
-- **Current milestone:** M10 (Foundations), mostly done, waiting for the owner's playtest
+- **Current milestone:** M10 (Foundations), code complete, waiting for the owner's playtest
 - **Godot version in use:** 4.8 stable
 
 ## Done
@@ -12,12 +12,10 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 
 ## Next up (do this first)
 1. Playtest: walk across the island (no holes or late pop-in), chop, mine and place a campfire, walk far away and back, save and load, Continue an old v0.9.0 save.
-2. Move gathering and survival out of `world.gd`.
-3. Tag `v0.10.0`, then start M11 (texture overhaul).
+2. Tag `v0.10.0`, then start M11 (texture overhaul).
 
 ## Known issues / watch-outs
-- `world.gd` is about 540 lines (guideline 300).
-- Harvest drops are still in code, so a new harvestable tile needs a change in `world.gd`.
+- `world.gd` is about 300 lines: put new features in their own scripts.
 - The whole map is still generated and kept in memory; only drawing is chunked.
 - Saves written now (version 3) can't be opened by v0.9.0.
 - Art is procedural (D-011). Balance numbers are first guesses.
