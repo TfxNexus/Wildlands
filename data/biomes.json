@@ -1,0 +1,14 @@
+{
+	"elevation": [
+		{"below": -0.15, "tile": "WATER"},
+		{"below": -0.05, "tile": "SAND"},
+		{"below": 0.3, "tile": "GRASS"},
+		{"below": 0.5, "tile": "FOREST"}
+	],
+	"highest": "ROCK",
+	"biomes": [
+		{"name": "snow", "temperature_below": -0.35, "replace": {"GRASS": [["SNOW", 100]], "FOREST": [["SNOW_FOREST", 100]]}},
+		{"name": "desert", "temperature_above": 0.35, "replace": {"GRASS": [["CACTUS", 3], ["DESERT", 100]], "FOREST": [["CACTUS", 35], ["DESERT", 100]]}},
+		{"name": "temperate", "replace": {"GRASS": [["BUSH", 3], ["GRASS", 100]]}}
+	]
+}

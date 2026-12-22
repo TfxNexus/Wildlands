@@ -4,6 +4,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+- Only chunks near the player are drawn
+- Tile and biome rules moved to `data/tiles.json` and `data/biomes.json`; generator, chunk drawing and campfire lights split out of `world.gd`. Same seed, same map
+- Save version 3; version 2 saves are upgraded when loaded
+- Docs: new roadmap for 1.0 and beyond, proposed move to open-ended survival (D-021 to D-023)
+
 ## [0.9.0] - 2026-12-22
 
 Covers everything since `v0.1.0`.
@@ -61,7 +67,7 @@ Covers everything since `v0.1.0`.
 - HUD rewritten (replaces the plain text label)
 
 ### Notes
-- First release (`v0.1.0`) is pending: see M1 in `docs/ROADMAP.md`.
+- `v0.9.0` is released.
 
 <!--
 Template for a new release:

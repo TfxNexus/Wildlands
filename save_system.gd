@@ -3,7 +3,9 @@ extends RefCounted
 ## Writes and reads the save file (JSON). A missing, damaged or unknown-version file is
 ## reported as an error message; it never crashes the game.
 
-const VERSION := 2  # bump if the format or world generation changes
+const VERSION := 3      # save format: when it changes, add a step to _migrate()
+const OLDEST := 2       # older saves used a different map and can't be converted
+const WORLD_GEN := 1    # bump if a seed would produce a different map
 
 ## A variable so the tests can use their own file and leave your real save alone.
 static var path := "user://save.json"
@@ -37,8 +39,23 @@ static func read() -> Dictionary:
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(path)) != OK:
 		return {"error": "Save file is damaged", "data": {}}
-	var error := _check(json.data)
-	return {"error": error, "data": json.data if error == "" else {}}
+	var data: Variant = _migrate(json.data)
+	var error := _check(data)
+	return {"error": error, "data": data if error == "" else {}}
+
+
+## Upgrades an older save one version at a time. The file changes only on the next save.
+static func _migrate(data: Variant) -> Variant:
+	if typeof(data) != TYPE_DICTIONARY or not _is_number(data.get("version")):
+		return data
+	var version := int(data["version"])
+	if version < OLDEST or version >= VERSION:
+		return data
+	if version == 2:  # v3 records which world generator made the map
+		data["world_gen"] = 1
+		version = 3
+	data["version"] = version
+	return data
 
 
 static func _check(data: Variant) -> String:
@@ -47,6 +64,8 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	if int(data["version"]) != VERSION:
 		return "Save is from another version"
+	if not _is_number(data.get("world_gen")) or int(data["world_gen"]) != WORLD_GEN:
+		return "Save is from another version" if data.has("world_gen") else DAMAGED
 	for key in ["seed", "day", "time", "health", "hunger"]:
 		if not _is_number(data.get(key)):
 			return DAMAGED

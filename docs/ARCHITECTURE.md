@@ -22,7 +22,11 @@ wildlands/
 ├─ assets/audio/          generated WAVs (tools/generate_audio.py)
 ├─ menu_list.gd           class_name MenuList: keyboard/mouse button column
 ├─ main.tscn              Game scene: root Node2D "Main" with world.gd attached
-├─ world.gd               Generation, rendering, tile queries/changes, interaction, survival wiring
+├─ world.gd               Tile data and changes, interaction, survival wiring
+├─ world_generator.gd     class_name WorldGenerator: seed + biomes.json -> map
+├─ chunk_renderer.gd      class_name ChunkRenderer: draws chunks near the player
+├─ tile_defs.gd           class_name TileDefs: reads data/tiles.json
+├─ campfire_lights.gd     class_name CampfireLights: glow and safe zones
 ├─ player.gd              class_name Player: movement, facing, animation, camera, signals
 ├─ inventory.gd           class_name Inventory: item counts + changed signal
 ├─ survival_stats.gd      class_name SurvivalStats: health/hunger rules
@@ -32,7 +36,7 @@ wildlands/
 ├─ day_night.gd           class_name DayNight (CanvasModulate): clock, day counter, night/dawn signals
 ├─ enemy.gd               class_name Enemy: night slime (chase, contact damage, stuck handling)
 ├─ enemy_spawner.gd       class_name EnemySpawner: spawns at night, tracks slimes, resolves attacks
-├─ data/                  items.json, recipes.json (exported via include_filter)
+├─ data/                  items, recipes, tiles, biomes .json (exported via include_filter)
 ├─ tile_art.gd            class_name TileArt: builds TileSets from the PNGs
 ├─ hud.gd                 class_name Hud: whole pixel-art HUD, built in code
 ├─ assets/art/            terrain, shore, objects, player, icons, ui_panel, ui_slot (.png)
@@ -67,6 +71,8 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 ## 3. How the current code works
 
 ### world.gd
+
+> **Since M10:** where the `world.gd` notes below mention `_generate`, `_render_*`, `_set_object`, `_objects` or campfire lights, that code now lives in `world_generator.gd`, `chunk_renderer.gd` and `campfire_lights.gd`. Sprites exist only for loaded chunks. Save version is 3, with upgrades in `SaveSystem._migrate()`.
 
 | Item | Details |
 |---|---|
@@ -179,17 +185,19 @@ A `CanvasModulate` node whose color is interpolated from a time-of-day value. A 
 ### Save/load (M6, implemented)
 `GameState` holds inventory, stats, changed tiles and bush timers during play; `world.gd::save_game()` copies in the clock, player and slimes first. Loading sets `GameState.pending_load`, and the next `world.gd::_ready()` restores instead of starting a new run. JSON at `user://save.json` with a top-level `"version"` field. Saves: seed, player position, inventory, stats, time, and a dictionary of **changed tiles only**. The world is regenerated from the seed and then the changes are applied.
 
-### Infinite world (M8, stretch)
-Replace the fixed 128×128 generation with chunk generation (e.g. 32×32) around the player, using the same noise with no island falloff (or a biome mask). `_grid` becomes chunk-indexed.
+### Larger worlds (M10+)
+The map is currently a fixed 192×192. Drawing is chunked (M10); more islands are planned for M14.
+
+### Planned for later
+- Stats as data so thirst, temperature and stamina plug into one system
 
 ## 7. How-tos
 
 **Add a tile type**
-1. Add it to `enum T` in `world.gd` (append at the end to keep existing ids).
-2. Add art (a ground tile in `terrain.png` and/or an object sprite in `objects.png`, see `docs/ART_GUIDE.md`) and handle it in `_render_cell()` / `_set_object()`.
-3. Add a generation rule in `_generate()`.
-4. Decide walkability in `is_walkable()`.
-5. Update the table in section 3 of this file.
+1. Add an entry to `data/tiles.json` with the next free id (walkable, ground row, optional object and `cleared_to`).
+2. Add the art (`tools/generate_art.py`, see `docs/ART_GUIDE.md`).
+3. Place it in the world through `data/biomes.json` (this changes existing seeds: see D-024).
+4. If code refers to it or it can be harvested, add it to `enum T` and `world.gd::_on_player_interacted()`.
 
 **Add an input action**: register it in `Player._setup_input()` (see D-004), and document the key in `README.md`.
 
@@ -197,6 +205,6 @@ Replace the fixed 128×128 generation with chunk generation (e.g. 32×32) around
 
 ## 8. Performance notes
 - `world.gd` is about 550 lines, over the 300-line guideline. Candidates to split out: generation (`world_generator.gd`) and campfire/light handling.
-- 128×128 = 16,384 cells: trivial. Setting cells individually at startup is fine.
+- 192×192 = 36,864 cells, built at startup. Chunk before adding dense scenery.
 - Avoid per-frame full-map loops. Use dictionaries and signals.
 - If a larger or infinite map is introduced, generate and free by chunk.
