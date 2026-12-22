@@ -75,6 +75,8 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 
 ### world.gd
 
+> **Since M11:** `ChunkRenderer` also draws five transition layers (z=-2, after the ground), a decoration layer (z=-1) and 32×32 sprites for trees and boulders. `tiles.json` sets `edge`, `decor` and `object.sheet`.
+
 > **Since M10:** the `world.gd` notes below are partly historical. Gathering, actions and saving now live in `gathering.gd`, `player_actions.gd` and `run_saver.gd`. Where they mention `_generate`, `_render_*`, `_set_object`, `_objects` or campfire lights, that code now lives in `world_generator.gd`, `chunk_renderer.gd` and `campfire_lights.gd`. Sprites exist only for loaded chunks. Save version is 3, with upgrades in `SaveSystem._migrate()`.
 
 | Item | Details |

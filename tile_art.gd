@@ -10,6 +10,7 @@ extends RefCounted
 ## objects.png: row 0 trees x4, row 1 boulders x4, row 2 ripe bushes x2 + picked bushes x2.
 
 const TILE := 16
+const EDGE_KINDS := 5
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
 const TERRAIN_PATH := "res://assets/art/terrain.png"
@@ -46,6 +47,29 @@ static func shore_tileset() -> TileSet:
 
 static func objects_texture() -> Texture2D:
 	return load(OBJECTS_PATH)
+
+
+static func large_objects_texture() -> Texture2D:
+	return load("res://assets/art/objects_large.png")
+
+
+## Ground transitions: EDGE_KINDS blocks of 16x16 neighbour-mask tiles, stacked downwards.
+static func edge_tileset() -> TileSet:
+	return _grid_tileset("res://assets/art/edges.png", 16, 16 * EDGE_KINDS)
+
+
+static func decor_tileset() -> TileSet:
+	return _grid_tileset("res://assets/art/decor.png", 8, 6)
+
+
+static func _grid_tileset(path: String, columns: int, rows: int) -> TileSet:
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = load(path)
+	atlas.texture_region_size = Vector2i(TILE, TILE)
+	for x in columns:
+		for y in rows:
+			atlas.create_tile(Vector2i(x, y))
+	return _wrap(atlas)
 
 
 static func _wrap(atlas: TileSetAtlasSource) -> TileSet:

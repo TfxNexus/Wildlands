@@ -4,6 +4,17 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+- Ragged transitions between ground types (`edges.png`)
+- Larger trees and boulders (`objects_large.png`), mirrored and nudged for variety; trees covering the player turn see-through
+- Walk-over ground decoration (`decor.png`)
+- Art style guide
+
+### Changed
+- Version shown on the title screen is now 0.11.0
+
+## [0.10.0] - 2026-12-22
+
 ### Changed
 - Only chunks near the player are drawn
 - Tile and biome rules moved to `data/tiles.json` and `data/biomes.json`; generator, chunk drawing and campfire lights split out of `world.gd`. Same seed, same map

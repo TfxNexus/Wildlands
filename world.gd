@@ -154,6 +154,7 @@ func _process(delta: float) -> void:
 	RenderingServer.set_default_clear_color(OCEAN_COLOR * clock.color)  # the sea darkens too
 	hud.set_time(clock.day, clock.clock_text(), clock.is_night())
 	refresh_view()
+	_chunks.fade_around(player.position)
 	stats.tick(delta)
 	_gathering.update_regrow(delta)
 	if fishing.active and (target_cell() != fishing.cell or player.position.distance_to(fishing.position) > 2.0):

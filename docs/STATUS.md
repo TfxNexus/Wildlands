@@ -4,15 +4,16 @@
 
 - **Last updated:** 2026-12-22
 - **Current released version:** `v0.9.0`, with a zip attached (owner confirmed)
-- **Current milestone:** M10 (Foundations), code complete, waiting for the owner's playtest
+- **Current milestone:** M11 (Texture overhaul), first half done. M10 playtested by the owner. Project version is `0.11.0`.
 - **Godot version in use:** 4.8 stable
 
 ## Done
 M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night and slimes, save/load, audio, biomes (snow, desert), rabbits, fishing, raft ending, settings. Screenshot replaced.
 
 ## Next up (do this first)
-1. Playtest: walk across the island (no holes or late pop-in), chop, mine and place a campfire, walk far away and back, save and load, Continue an old v0.9.0 save.
-2. Tag `v0.10.0`, then start M11 (texture overhaul).
+1. Playtest the new art (edges, trees, rocks, decoration, see-through trees), then commit.
+2. Finish M11: wind sway, particles, softer lighting, character and creature animation.
+3. Tag `v0.10.0` on the M10 commit if not done; tag `v0.11.0` when M11 is complete.
 
 ## Known issues / watch-outs
 - `world.gd` is about 300 lines: put new features in their own scripts.

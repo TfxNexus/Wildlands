@@ -72,6 +72,8 @@ Merge back when it works.
 
 ## 5. Versioning
 
+Set `config/version` in `project.godot` when a milestone starts: the title screen shows it.
+
 Semantic-ish versioning: `v0.MINOR.PATCH` until 1.0 (so `v0.10.0` follows `v0.9.0`), then `vMAJOR.MINOR.PATCH`.
 
 | Change | Bump |
