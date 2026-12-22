@@ -34,8 +34,8 @@ WATER_DEEP = [hexc("2a64a8"), hexc("215590"), hexc("3f7cc4"), hexc("8cc4ec")]
 FOAM = [hexc("f2fbff"), hexc("b9e3f6"), hexc("86c6ec")]
 
 SAND = [hexc("e9d59c"), hexc("d6bd7e"), hexc("f5e8bb"), hexc("bfa264")]  # base, shade, light, dark speck
-GRASS = [hexc("5ca83f"), hexc("4a9136"), hexc("7cc650"), hexc("3a7a2c")]  # base, dark, light, deep
-FOREST_FLOOR = [hexc("3f7d34"), hexc("326a2b"), hexc("559a41"), hexc("27561f")]
+GRASS = [hexc("8aab48"), hexc("74963c"), hexc("a6c456"), hexc("567c30")]  # base, dark, light, deep
+FOREST_FLOOR = [hexc("5c843a"), hexc("4b7032"), hexc("759c42"), hexc("385a28")]
 STONE_FLOOR = [hexc("767a8c"), hexc("626678"), hexc("9095a8"), hexc("4d5062")]
 FLOWERS = [hexc("f7f3e1"), hexc("f4cf3a"), hexc("ee6f93"), hexc("7aaaf5")]
 FLOWER_CENTER = hexc("f0a020")
@@ -172,33 +172,6 @@ def sand_tile(v):
         x, y = rng.randrange(3, 12), rng.randrange(3, 12)
         put(img, x, y, dark); put(img, x + 1, y, dark); put(img, x, y + 1, shade); put(img, x + 1, y + 1, dark)
         put(img, x, y - 1, light)
-    return img
-
-
-def grass_tile(v, flowers=False):
-    base, dark, light, deep = GRASS
-    rng = random.Random(300 + v + (50 if flowers else 0))
-    img = new(T, T)
-    rect(img, 0, 0, T - 1, T - 1, base)
-    for _ in range(26):
-        put(img, rng.randrange(T), rng.randrange(T), dark)
-    for _ in range(14):
-        put(img, rng.randrange(T), rng.randrange(T), light)
-    # grass tufts
-    for _ in range(3):
-        x, y = rng.randrange(1, 14), rng.randrange(3, 15)
-        put(img, x, y, deep); put(img, x + 2, y, deep)
-        put(img, x + 1, y - 1, light); put(img, x + 1, y, dark)
-        put(img, x, y - 1, dark) if rng.random() < 0.6 else None
-        put(img, x + 2, y - 2, light) if rng.random() < 0.5 else None
-    if flowers:
-        for _ in range(rng.choice([1, 2])):
-            x, y = rng.randrange(2, 13), rng.randrange(2, 13)
-            petal = rng.choice(FLOWERS)
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                put(img, x + dx, y + dy, petal)
-            put(img, x, y, FLOWER_CENTER)
-            put(img, x, y + 2, deep)
     return img
 
 
@@ -534,34 +507,6 @@ def boulder(v):
     return composite(shadow, outline(body, hexc("23232f")), body)
 
 
-def bush(v, berries):
-    rng = random.Random(800 + v)
-    dark, mid, light = BUSH
-    body = new(T, T)
-    for cx, cy, r in [(8, 9, 5.2), (4.5, 10, 3.2), (11.5, 10, 3.2)]:
-        disc(body, cx, cy, r, dark)
-    for cx, cy, r in [(7.5, 8, 4.2), (4.5, 9.5, 2.4), (11, 9, 2.6)]:
-        disc(body, cx, cy, r, mid)
-    for cx, cy, r in [(6.5, 6.8, 2.6), (10, 7.6, 1.6)]:
-        disc(body, cx, cy, r, light)
-    for _ in range(14):
-        x, y = rng.randrange(3, 13), rng.randrange(5, 14)
-        if body.getpixel((x, y))[3] == 255:
-            put(body, x, y, rng.choice([dark, light, mid]))
-    if berries:
-        spots = [(5, 8), (9, 6), (11, 10), (7, 11), (4, 11), (8, 9)]
-        for (x, y) in spots[: 5 + v]:
-            put(body, x, y, BERRY[0]); put(body, x + 1, y, BERRY[0])
-            put(body, x, y + 1, BERRY[0]); put(body, x + 1, y + 1, BERRY[0])
-            put(body, x, y, BERRY[1])
-    else:
-        for (x, y) in [(6, 9), (10, 8)]:  # bare twigs
-            put(body, x, y, TRUNK[1]); put(body, x + 1, y - 1, TRUNK[1])
-    shadow = new(T, T)
-    ellipse(shadow, 8, 14, 6.5, 1.6, SHADOW)
-    return composite(shadow, outline(body, hexc("17301c")), body)
-
-
 def campfire(v):
     body = new(T, T)
     # ring of stones
@@ -889,13 +834,6 @@ def round_box(w, h, fill, hi, lo, border):
     return img
 
 
-def build_ui():
-    panel = round_box(16, 16, hexc("2a2238", 235), hexc("5a4c7a"), hexc("1c1628"), OUTLINE)
-    panel.save(os.path.join(OUT, "ui_panel.png"))
-    slot = round_box(22, 22, hexc("1a1424", 230), hexc("0f0b17"), hexc("3a3050"), OUTLINE)
-    slot.save(os.path.join(OUT, "ui_slot.png"))
-
-
 # ------------------------------------------------------------------ M11: ground transitions
 # edges.png: one 16x16 block of 256 tiles per terrain, using the same neighbour mask as shore.png.
 # Block order is the priority: a later terrain spills over an earlier one (tiles.json "edge").
@@ -941,85 +879,6 @@ def build_edges():
 
 # ------------------------------------------------------------------ M11: large objects (32x32 cells)
 BIG = 32
-
-
-def big_tree(v):
-    dark, mid, light, hi = CANOPIES[v % 4]
-    rng = random.Random(1300 + v)
-    body = new(BIG, BIG)
-    rect(body, 14, 20, 18, 29, TRUNK[0])
-    rect(body, 17, 20, 18, 29, TRUNK[1])
-    rect(body, 14, 20, 14, 28, TRUNK[2])
-    rect(body, 12, 29, 20, 29, TRUNK[1])
-    clumps = [(16, 11, 9), (9, 16, 6), (23, 16, 6), (16, 18, 7)]
-    for cx, cy, r in clumps:
-        disc(body, cx + rng.choice([-1, 0, 1]), cy + rng.choice([-1, 0]), r, dark)
-    for cx, cy, r in clumps:
-        disc(body, cx - 1, cy - 1.5, r - 1.8, mid)
-    for cx, cy, r in [(12, 7, 4.5), (20, 10, 3), (8, 13, 3), (14, 15, 2.5)]:
-        disc(body, cx, cy, r, light)
-    for cx, cy, r in [(11, 6, 2), (17, 5, 1.3), (7, 12, 1.2)]:
-        disc(body, cx, cy, r, hi)
-    for _ in range(110):  # leaf clusters
-        x, y = rng.randrange(3, 29), rng.randrange(2, 24)
-        if body.getpixel((x, y)) in (dark, mid, light):
-            c = rng.choice([dark, mid, light])
-            put(body, x, y, c)
-            if body.getpixel((x + 1, y))[3] == 255:
-                put(body, x + 1, y, c)
-    if v == 3:
-        for _ in range(16):
-            x, y = rng.randrange(6, 27), rng.randrange(4, 21)
-            if body.getpixel((x, y))[3] == 255:
-                put(body, x, y, rng.choice(BLOSSOM))
-    shadow = new(BIG, BIG)
-    ellipse(shadow, 16, 29, 11, 2.5, SHADOW)
-    return composite(shadow, outline(body, hexc("142818")), body)
-
-
-def big_snow_tree(v):
-    img = big_tree(v % 3)
-    rng = random.Random(1400 + v)
-    for y in range(1, 20):
-        for x in range(BIG):
-            r, g, b, a = img.getpixel((x, y))
-            if a == 255 and g > r and g > 70 and rng.random() < (0.85 if y < 10 else 0.3):
-                put(img, x, y, SNOW[2] if rng.random() < 0.6 else SNOW[1])
-    return img
-
-
-def big_boulder(v):
-    rng = random.Random(1500 + v)
-    dark, mid, light, hi = ROCK
-    body = new(BIG, BIG)
-    shapes = [
-        [(16, 22, 8), (10, 25, 4.5), (23, 25, 4.5)],
-        [(14, 21, 7.5), (22, 24, 5.5), (9, 26, 3.5)],
-        [(16, 22, 8.5), (10, 19, 4.5)],
-        [(17, 22, 7.5), (10, 25, 5), (22, 19, 4)],
-    ][v % 4]
-    for cx, cy, r in shapes:
-        disc(body, cx, cy, r, mid)
-    for y in range(BIG):
-        for x in range(BIG):
-            if body.getpixel((x, y))[3] == 0:
-                continue
-            t = math.hypot(x - 11, y - 16) / 18.0
-            put(body, x, y, hi if t < 0.2 else light if t < 0.42 else mid if t < 0.68 else dark)
-    for _ in range(3):
-        x, y = rng.randrange(11, 21), rng.randrange(18, 24)
-        for _ in range(rng.choice([4, 5, 6])):
-            put(body, x, y, dark)
-            x += rng.choice([0, 1])
-            y += 1
-    if v == 3:
-        for _ in range(24):
-            x, y = rng.randrange(9, 24), rng.randrange(14, 21)
-            if body.getpixel((x, y))[3] == 255:
-                put(body, x, y, rng.choice(MOSS))
-    shadow = new(BIG, BIG)
-    ellipse(shadow, 16, 29, 12, 2.6, SHADOW)
-    return composite(shadow, outline(body, hexc("23232f")), body)
 
 
 def build_large_objects():
@@ -1087,6 +946,223 @@ def build_decor():
     img.save(os.path.join(OUT, "decor.png"))
 
 
+# ------------------------------------------------------------------ M11: detailed foliage, rocks, UI
+def ramp(*h):
+    return [hexc(x) for x in h]
+
+
+LEAVES = {  # darkest -> highlight
+    "oak": ramp("1f4a2a", "2f6b2c", "4a8c30", "74ad38", "a8d04c"),
+    "autumn": ramp("4a1c1c", "7a2a1e", "a84222", "d0682a", "f09a3c"),
+    "blossom": ramp("4e2444", "7a3658", "a84e68", "d0727a", "f0a08c"),
+    "pine": ramp("123830", "1c5236", "2a7038", "44923a", "76b848"),
+}
+
+
+def canopy(body, lobes, pal, seed, leaf=2):
+    """Rounded leaf masses, lit from the top left, built from many small leaf clumps."""
+    rng = random.Random(seed)
+    for cx, cy, r in lobes:
+        disc(body, cx, cy, r, pal[1])
+    for cx, cy, r in sorted(lobes, key=lambda l: l[1]):
+        disc(body, cx, cy + 1, r - 0.5, pal[0])  # shade under each mass
+        disc(body, cx - 0.5, cy - 0.5, r - 1, pal[1])
+        clumps = []
+        for _ in range(int(r * r * 0.9)):
+            a, d = rng.random() * math.tau, math.sqrt(rng.random()) * (r - 0.6)
+            clumps.append((round(cx + math.cos(a) * d), round(cy + math.sin(a) * d)))
+        for x, y in sorted(clumps, key=lambda p: p[1]):
+            light = ((cx - x) * 0.55 + (cy - y) * 0.85) / r + rng.uniform(-0.2, 0.2)
+            i = 4 if light > 0.62 else 3 if light > 0.22 else 2 if light > -0.3 else 1
+            for k in range(leaf):
+                put(body, x + k, y, pal[i])
+            put(body, x, y - 1, pal[min(4, i + (light > 0))])
+            put(body, x + leaf - 1, y + 1, pal[max(0, i - 2)])
+
+
+def big_trunk(body):
+    for y in range(18, 30):
+        half = 2 + max(0, y - 26)
+        rect(body, 16 - half, y, 15 + half, y, TRUNK[0])
+        put(body, 16 - half, y, TRUNK[2])
+        rect(body, 15, y, 15 + half, y, TRUNK[1])
+    for x, y in ((11, 30), (13, 30), (18, 30), (21, 30), (15, 22), (14, 25), (16, 27)):
+        put(body, x, y, TRUNK[1])
+
+
+def big_tree(v):
+    body = new(BIG, BIG)
+    big_trunk(body)
+    kind = ("oak", "autumn", "pine", "oak")[v]
+    pal = LEAVES[kind]
+    canopy(body, [(16, 9, 8), (9, 14, 7), (23, 14, 7), (16, 17, 7.5)], pal, 1300 + v)
+    rng = random.Random(1350 + v)
+    if v == 3:  # apples
+        for x, y in ((10, 10), (18, 7), (22, 14), (13, 17), (19, 19), (7, 15), (15, 12)):
+            rect(body, x, y, x + 1, y + 1, BERRY[0])
+            put(body, x, y, BERRY[1])
+            put(body, x + 1, y + 2, pal[0])
+    shadow = new(BIG, BIG)
+    ellipse(shadow, 16, 29, 12, 2.6, SHADOW)
+    return composite(shadow, outline(body, hexc("182418")), body)
+
+
+def big_snow_tree(v):
+    body = new(BIG, BIG)
+    big_trunk(body)
+    lobes = [(16, 9, 8), (10, 15, 6.5), (22, 15, 6.5), (16, 18, 6.5)]
+    canopy(body, lobes, LEAVES["pine"], 1400 + v)
+    rng = random.Random(1450 + v)
+    for cx, cy, r in lobes:  # snow caps resting on each leaf mass
+        for _ in range(int(r * 1.6)):
+            x, y = cx + rng.uniform(-r, r) * 0.7, cy - r * 0.55 + rng.uniform(-1.5, 2)
+            disc(body, x, y + 0.8, 1.5, SNOW[1])
+            disc(body, x - 0.3, y, 1.2, SNOW[2])
+    shadow = new(BIG, BIG)
+    ellipse(shadow, 16, 29, 12, 2.6, SHADOW)
+    return composite(shadow, outline(body, hexc("182830")), body)
+
+
+def big_boulder(v):
+    stone = [ramp("4e4448", "776a66", "a2948a", "c6baa8", "e6dcc8"),
+             ramp("3c4054", "5c6278", "838ba0", "adb6c6", "dce2ea")][v % 2]
+    rng = random.Random(1500 + v)
+    body = new(BIG, BIG)
+    blocks = [
+        [(16, 17, 8, 9), (9, 23, 5, 5), (22, 23, 6, 5), (15, 25, 5, 4)],
+        [(12, 20, 7, 7), (22, 23, 6, 5), (15, 26, 4, 3)],
+        [(17, 19, 9, 8), (8, 24, 4, 4), (23, 26, 4, 3)],
+        [(15, 21, 9, 6), (22, 18, 5, 5), (9, 25, 4, 3)],
+    ][v]
+    for cx, cy, rx, ry in blocks:
+        m = new(BIG, BIG)
+        ellipse(m, cx, cy, rx, ry, stone[2])
+        for y in range(BIG):
+            for x in range(BIG):
+                if m.getpixel((x, y))[3]:
+                    nx, ny = (x - cx) / rx, (y - cy) / ry
+                    i = 1 if ny > 0.45 or nx > 0.6 else 4 if ny < -0.55 and nx < 0.3 else 3 if ny < -0.1 else 2
+                    put(m, x, y, stone[i])
+        body.alpha_composite(outline(m, stone[0]))
+        x, y = cx + rng.randrange(-2, 3), cy - ry + 2
+        for _ in range(int(ry)):
+            put(body, x, y, stone[1])
+            put(body, x + 1, y, stone[3])
+            x += rng.choice([-1, 0, 0, 1])
+            y += 1
+    if v >= 2:
+        for _ in range(30):
+            x, y = rng.randrange(8, 25), rng.randrange(11, 18)
+            if body.getpixel((x, y))[3] == 255:
+                put(body, x, y, rng.choice(MOSS))
+    shadow = new(BIG, BIG)
+    ellipse(shadow, 16, 28.5, 13, 3, SHADOW)
+    return composite(shadow, outline(body, hexc("23232f")), body)
+
+
+def bush(v, berries):
+    body = new(T, T)
+    canopy(body, [(8, 8, 5), (5, 10.5, 3.5), (11, 10.5, 3.5)], LEAVES["pine" if v else "oak"], 800 + v, 1)
+    if berries:
+        for x, y in ((5, 7), (9, 5), (11, 9), (7, 11), (3, 10)):
+            rect(body, x, y, x + 1, y + 1, BERRY[0])
+            put(body, x, y, BERRY[1])
+    shadow = new(T, T)
+    ellipse(shadow, 8, 14, 6.5, 1.6, SHADOW)
+    return composite(shadow, outline(body, hexc("182418")), body)
+
+
+def grass_tile(v, flowers=False):
+    base, dark, light, deep = GRASS
+    rng = random.Random(300 + v + (50 if flowers else 0))
+    img = new(T, T)
+    rect(img, 0, 0, T - 1, T - 1, base)
+    for color, n in ((dark, 5), (light, 4)):  # short blade pairs, calmer than single-pixel noise
+        for _ in range(n):
+            x, y = rng.randrange(1, 14), rng.randrange(1, 15)
+            put(img, x, y, color)
+            put(img, x + 1, y - 1, color)
+    if v in (1, 3):
+        x, y = rng.randrange(3, 11), rng.randrange(5, 13)
+        for dx, dy in ((0, 0), (1, 1), (2, 1), (3, 0), (2, -1)):
+            put(img, x + dx, y + dy, deep if dy > 0 else light)
+    if flowers:
+        x, y = rng.randrange(3, 11), rng.randrange(3, 11)
+        for ox, oy in ((0, 0), (3, 3)):
+            petal = rng.choice(FLOWERS)
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                put(img, x + ox + dx, y + oy + dy, petal)
+            put(img, x + ox, y + oy, FLOWER_CENTER)
+    return img
+
+
+# ------------------------------------------------------------------ M11: UI (wood, brass, dark inlay)
+WOODUI = ramp("24140e", "4a2a18", "7a4a26", "a86c34", "d29a50")
+BRASS = ramp("8a5a18", "e0a830", "ffe48a")
+
+
+def wood_frame(w, h, inner, wood=WOODUI, studs=True):
+    img = new(w, h)
+    for i, c in enumerate((wood[0], wood[4], wood[3], wood[2], wood[0])):
+        rect(img, i, i, w - 1 - i, h - 1 - i, c)
+    rect(img, 5, 5, w - 6, h - 6, inner)
+    rect(img, 5, 5, w - 6, 5, hexc("150e14"))
+    for x in (0, w - 1):
+        for y in (0, h - 1):
+            put(img, x, y, (0, 0, 0, 0))
+    if studs:
+        for x in (1, w - 4):
+            for y in (1, h - 4):
+                rect(img, x, y, x + 2, y + 2, BRASS[0])
+                rect(img, x, y, x + 1, y + 1, BRASS[1])
+                put(img, x, y, BRASS[2])
+    return img
+
+
+def build_ui():
+    wood_frame(24, 24, hexc("2e2028", 242)).save(os.path.join(OUT, "ui_panel.png"))
+    slot = wood_frame(22, 22, hexc("3a2a2a"), studs=False)
+    slot.save(os.path.join(OUT, "ui_slot.png"))
+    wood_frame(24, 24, WOODUI[1], studs=False).save(os.path.join(OUT, "ui_button.png"))
+    lit = [WOODUI[0], BRASS[2], BRASS[1], BRASS[0]]
+    wood_frame(24, 24, WOODUI[2], lit + [BRASS[2]]).save(os.path.join(OUT, "ui_button_focus.png"))
+
+
+def build_title():
+    """480x270 title scene: meadow, winding path and pond, framed by forest."""
+    w, h = 480, 270
+    img = new(w, h)
+    rng = random.Random(77)
+    grass = [grass_tile(v) for v in range(5)] + [grass_tile(12, True)]
+    for y in range(0, h, T):
+        for x in range(0, w, T):
+            img.alpha_composite(rng.choice(grass), (x, y))
+    path_at = lambda y: 240 + math.sin(y / 38.0) * 46
+    for y in range(0, h, 5):
+        for k in range(-3, 4):
+            x = path_at(y) + k * 7 + (y % 10) / 2 + rng.randrange(-1, 2)
+            ellipse(img, x, y + 1, 4, 3, hexc("a8906c"))
+            ellipse(img, x - 0.5, y, 3, 2, rng.choice(ramp("e8d8b4", "d8c49c", "cbb48e")))
+    for rx, c in ((70, "5a7a34"), (66, "c8b070"), (62, "3d86d0")):
+        ellipse(img, 400, 236, rx, rx * 0.55, hexc(c))
+    for _ in range(26):
+        x, y = rng.randrange(360, 440), rng.randrange(215, 258)
+        rect(img, x, y, x + rng.randrange(3, 9), y, hexc("8cc8f0"))
+    spots = []
+    for y in range(-8, 270, 22):
+        for x in range(-12, 480, 26):
+            px, py = x + rng.randrange(-7, 8), y + rng.randrange(-5, 6)
+            edge = px < 110 or px > 335 or py < 25
+            pond = ((px + 16 - 400) / 82) ** 2 + ((py + 26 - 236) / 56) ** 2 < 1
+            if edge and not pond and abs(px + 16 - path_at(py + 28)) > 34:
+                spots.append((py, px))
+    for py, px in sorted(spots):
+        r = rng.random()
+        art = big_boulder(rng.randrange(4)) if r < 0.08 else bush(rng.randrange(2), r < 0.14) if r < 0.22 else big_tree(rng.choice([0, 0, 0, 1, 2, 3]))
+        img.alpha_composite(art, (max(0, px), max(0, py)))
+    img.save(os.path.join(OUT, "title_bg.png"))
+
+
 if __name__ == "__main__":
     build_terrain()
     build_shore()
@@ -1099,4 +1175,5 @@ if __name__ == "__main__":
     build_edges()
     build_large_objects()
     build_decor()
+    build_title()
     print("Art written to", os.path.abspath(OUT))

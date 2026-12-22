@@ -108,7 +108,26 @@ static func make_theme() -> Theme:
 		font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
 		th.default_font = font
 	th.default_font_size = 8
+	th.set_stylebox("normal", "Button", _button_style("ui_button"))
+	th.set_stylebox("disabled", "Button", _button_style("ui_button", Color(0.55, 0.55, 0.55)))
+	for state in ["hover", "pressed"]:
+		th.set_stylebox(state, "Button", _button_style("ui_button_focus"))
+	var focus := _button_style("ui_button_focus")
+	focus.draw_center = false  # drawn on top of the button, so keep its text visible
+	th.set_stylebox("focus", "Button", focus)
+	th.set_color("font_color", "Button", TEXT_COLOR)
+	for key in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
+		th.set_color(key, "Button", Color("fff2b0"))
 	return th
+
+
+static func _button_style(art: String, tint: Color = Color.WHITE) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load("res://assets/art/%s.png" % art)
+	sb.set_texture_margin_all(6)
+	sb.set_content_margin_all(6)
+	sb.modulate_color = tint
+	return sb
 
 
 func _icon(index: int) -> AtlasTexture:
@@ -135,14 +154,14 @@ func _label(text: String, size: int = 8, color: Color = TEXT_COLOR) -> Label:
 func _panel_style() -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
 	sb.texture = load(PANEL_PATH)
-	sb.texture_margin_left = 4
-	sb.texture_margin_right = 4
-	sb.texture_margin_top = 4
-	sb.texture_margin_bottom = 4
-	sb.content_margin_left = 5
-	sb.content_margin_right = 5
-	sb.content_margin_top = 4
-	sb.content_margin_bottom = 4
+	sb.texture_margin_left = 6
+	sb.texture_margin_right = 6
+	sb.texture_margin_top = 6
+	sb.texture_margin_bottom = 6
+	sb.content_margin_left = 7
+	sb.content_margin_right = 7
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
 	return sb
 
 
