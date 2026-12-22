@@ -10,8 +10,8 @@ Rules: one milestone at a time, in order. Each ends playable, passes the smoke t
 ## M10: Foundations (v0.10.0)
 Do this first: every big feature below depends on it.
 - [x] Embed PCK is on for the release (confirmed by the owner)
-- [x] Run the smoke test on Godot 4.8 and record the result (121 checks pass on 4.8, Linux headless)
-- [ ] Split `world.gd` (generator, renderer and lights done; gathering and survival still to move)
+- [x] Run the smoke test on Godot 4.8 and record the result (122 checks pass on 4.8, Linux headless)
+- [x] Split `world.gd` (generator, renderer, lights, gathering, player actions, saving)
 - [ ] Owner playtest in the Godot editor **[Godot]**
 - [x] Data files for tiles and biomes (`tiles.json`, `biomes.json`; add both to the export filter if not under `data/`)
 - [x] Chunked rendering: only build what is near the player

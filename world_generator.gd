@@ -30,6 +30,34 @@ static func generate(world_seed: int, width: int, height: int) -> Dictionary:
 	return grid
 
 
+## Returns {water cell: distance to land}, from 1 (touching) to 3. Open sea is left out.
+static func water_depths(grid: Dictionary) -> Dictionary:
+	var water := TileDefs.id_of("WATER")
+	var sides: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	var depth := {}
+	var queue: Array[Vector2i] = []
+	for cell: Vector2i in grid:
+		if grid[cell] != water:
+			continue
+		for side in sides:
+			if grid.get(cell + side, water) != water:
+				depth[cell] = 1
+				queue.append(cell)
+				break
+	var i := 0
+	while i < queue.size():
+		var c := queue[i]
+		i += 1
+		if int(depth[c]) >= 3:
+			continue
+		for side in sides:
+			var n := c + side
+			if grid.has(n) and grid[n] == water and not depth.has(n):
+				depth[n] = int(depth[c]) + 1
+				queue.append(n)
+	return depth
+
+
 ## Deterministic per-cell pseudo-random number (same seed + cell = same value).
 static func cell_rand(world_seed: int, cell: Vector2i, salt: int) -> int:
 	var h: int = cell.x * 374761393 + cell.y * 668265263 + world_seed * 1274126177 + salt * 2246822519

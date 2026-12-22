@@ -7,6 +7,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 ### Changed
 - Only chunks near the player are drawn
 - Tile and biome rules moved to `data/tiles.json` and `data/biomes.json`; generator, chunk drawing and campfire lights split out of `world.gd`. Same seed, same map
+- Gathering, player actions and saving moved to `gathering.gd`, `player_actions.gd` and `run_saver.gd`; harvest drops are data in `data/tiles.json`
 - Save version 3; version 2 saves are upgraded when loaded
 - Docs: new roadmap for 1.0 and beyond, proposed move to open-ended survival (D-021 to D-023)
 

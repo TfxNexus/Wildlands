@@ -1,0 +1,96 @@
+class_name Gathering
+extends RefCounted
+## Pressing E: harvesting (rules in data/tiles.json), fishing, hunting rewards and regrowth.
+
+const REGROW_RETRY_SECONDS := 10.0  # when something is standing where a tree wants to grow
+
+var _world: Node2D
+
+
+func _init(world: Node2D) -> void:
+	_world = world
+
+
+func interact() -> void:
+	if _world.is_over():
+		return
+	var cell: Vector2i = _world.target_cell()
+	var type: int = _world.get_tile(cell)
+	if type == _world.T.WATER:
+		_fish(cell)
+		return
+	var rule := TileDefs.harvest(type)
+	if rule.is_empty():
+		return
+	if rule.has("tool") and not ItemDefs.has_tool(rule["tool"], _world.inventory):
+		_world.hud.toast(rule["missing_tool"])
+		return
+	if rule.has("regrow_seconds"):
+		_world.regrow_timers[cell] = float(rule["regrow_seconds"])
+	_world.set_tile(cell, TileDefs.id_of(rule["becomes"]))
+	if rule.has("sound"):
+		_world.audio.play(rule["sound"])
+	_give(rule["drops"])
+
+
+func _give(drops: Array) -> void:
+	var parts := PackedStringArray()
+	for drop: Dictionary in drops:
+		if randf() >= float(drop.get("chance", 1.0)):
+			continue
+		var amount := randi_range(int(drop["min"]), int(drop["max"]))
+		if drop.has("bonus"):
+			amount += ItemDefs.tool_bonus(drop["bonus"], _world.inventory)
+		_world.inventory.add(drop["item"], amount)
+		parts.append("+%d %s" % [amount, ItemDefs.display_name(drop["item"])])
+	_world.hud.toast(" ".join(parts))
+
+
+func _fish(cell: Vector2i) -> void:
+	if not ItemDefs.has_tool("fish", _world.inventory):
+		_world.hud.toast("Need a fishing rod (C to craft)")
+	elif not _world.fishing.active:
+		_world.fishing.start(cell, _world.player.position)
+		_world.hud.toast("Fishing... stand still")
+
+
+func on_fishing_finished(caught: bool) -> void:
+	if not caught:
+		_world.hud.toast("It got away")
+		return
+	_world.audio.play("craft")
+	_give([{"item": "fish", "min": 1, "max": 1}])
+
+
+func on_animal_killed() -> void:
+	GameState.rabbits_hunted += 1
+	_give([{"item": "meat", "min": 1, "max": 1}, {"item": "hide", "min": 1, "max": 1}])
+
+
+func update_regrow(delta: float) -> void:
+	var timers: Dictionary = _world.regrow_timers
+	for cell: Vector2i in timers.keys():
+		timers[cell] -= delta
+		if timers[cell] > 0.0:
+			continue
+		var original: int = _world.original_tile(cell)
+		var now: int = _world.get_tile(cell)
+		var rule := TileDefs.harvest(original)
+		if not rule.is_empty() and TileDefs.id_of(rule["becomes"]) == now:
+			# don't grow something solid on top of whoever is standing there
+			if TileDefs.is_walkable(now) and not TileDefs.is_walkable(original) and _is_occupied(cell):
+				timers[cell] = REGROW_RETRY_SECONDS
+				continue
+			_world.set_tile(cell, original)
+		timers.erase(cell)
+
+
+## True if the player or a creature is on or right next to a cell.
+func _is_occupied(cell: Vector2i) -> bool:
+	var pos: Vector2 = _world.ground.map_to_local(cell)
+	if _world.player.position.distance_to(pos) < _world.TILE * 2:
+		return true
+	for creature: Node2D in _world.spawner.enemies() + _world.animals.animals():
+		if creature.position.distance_to(pos) < _world.TILE:
+			return true
+	return false
