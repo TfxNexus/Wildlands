@@ -142,7 +142,7 @@ Acceptance: the game looks and sounds consistent, with licenses documented.
 - [x] Win screen with run stats (days survived)
 - [x] Settings menu (volume, fullscreen)
 - [x] Balance pass (hunger rate, enemy damage, resource amounts)
-- [ ] Owner playtest in Godot 4.8 confirmed
+- [x] Owner playtest in Godot 4.8 confirmed
 - [ ] Bug-fix pass, final README with GIFs, tagged `v0.9.0` (owner's choice, see STATUS)
 - [ ] Optional: GitHub Actions auto-release, itch.io page
 
