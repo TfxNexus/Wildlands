@@ -54,6 +54,13 @@ func is_night() -> bool:
 	return time >= NIGHT_START or time < NIGHT_END
 
 
+## Jumps to a saved moment without firing the night/dawn signals.
+func set_clock(new_day: int, new_time: float) -> void:
+	day = maxi(1, new_day)
+	time = fposmod(new_time, 1.0)
+	color = _gradient.sample(time)
+
+
 ## "HH:MM" for the HUD.
 func clock_text() -> String:
 	var minutes := int(time * 24.0 * 60.0)

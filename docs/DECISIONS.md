@@ -104,6 +104,13 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ---
 
+## D-019: Saving
+- **Status:** Proposed
+- **Decision:** One slot (`user://save.json`, with `version`). Saving is manual, from the pause menu. New Game leaves the old save alone until you press Save. Dying does not delete the save. Slimes (position, hp) and bush regrow timers are saved too, so reloading restores the situation and can't be used to shake off slimes present when you saved. An unreadable file is renamed to `.bak` before being overwritten.
+- **Consequences:** No autosave, so closing the window loses unsaved progress. Changing world generation means bumping `SaveSystem.VERSION`.
+
+---
+
 ## Template
 
 ```

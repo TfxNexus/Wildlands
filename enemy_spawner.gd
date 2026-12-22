@@ -72,6 +72,16 @@ func spawn_at(cell: Vector2i) -> Enemy:
 	var pos: Vector2 = _world.ground.map_to_local(cell)
 	if not _world.is_walkable(pos) or _world.in_safe_zone(pos):
 		return null
+	return _add(pos)
+
+
+## Puts a saved slime back exactly where it was.
+func restore(pos: Vector2, hp: int) -> void:
+	var e := _add(pos)
+	e.hp = clampi(hp, 1, Enemy.MAX_HP)
+
+
+func _add(pos: Vector2) -> Enemy:
 	var e := Enemy.new()
 	e.setup(_world)
 	e.position = pos

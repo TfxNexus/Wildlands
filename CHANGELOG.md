@@ -5,6 +5,9 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- **M6 save/load (not yet run in Godot):** title screen (New Game / Continue / Quit), pause menu on **Esc** (Resume / Save / Quit to title), one save slot at `user://save.json`
+- `GameState` autoload and `SaveSystem`; only changed tiles are stored. Damaged or other-version saves show a message instead of crashing
+- Smoke test: Pause and Save/load sections (uses its own save file)
 - **M5 day/night and enemies:** `DayNight` (CanvasModulate tint, 4-minute day, night 18:43 to 06:00), HUD clock and day counter, toasts at nightfall and dawn
 - Night slimes (`Enemy`, `EnemySpawner`): spawn just off-screen at night (max 6), chase the player, deal 10 damage per second of contact, despawn at dawn, give up if stuck in a wall
 - Campfires now light up the night and make a 4-tile safe zone: no enemy damage, slimes won't enter (slimes inside one when it is placed flee)
@@ -37,6 +40,8 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Repository setup: `.gitignore`, `.gitattributes`, `.editorconfig`, README
 
 ### Changed
+- The game now starts on `title.tscn`; inventory and stats are owned by `GameState`
+- Death screen: **Esc** returns to the title
 - `world.gd` creates the day/night clock, enemy spawner and campfire lights; `Hud.show_death(reason)` takes the title text
 - **Rocks now require a pickaxe** (pressing E on a rock without one shows a hint). The pickaxe costs only wood so the game can't soft-lock
 - `ItemDefs` now reads `data/items.json` (`ItemDefs.ORDER` became `ItemDefs.order()`); `Hud._make_theme` became the static `Hud.make_theme`

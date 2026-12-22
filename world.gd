@@ -2,6 +2,7 @@ extends Node2D
 
 signal tile_changed(cell: Vector2i, old_type: int, new_type: int)
 
+const TITLE_SCENE := "res://title.tscn"
 const TILE := 16
 const MAP_W := 128
 const MAP_H := 128
@@ -33,16 +34,18 @@ class TargetMarker extends Node2D:
 var ground := TileMapLayer.new()
 var shore := TileMapLayer.new()
 var player := Player.new()
-var inventory := Inventory.new()
-var stats := SurvivalStats.new()
+var inventory: Inventory  # owned by GameState
+var stats: SurvivalStats  # owned by GameState
 
 var _grid := {}     # Vector2i -> T
+var _base := {}     # the map as generated, to work out which tiles changed
 var _depth := {}    # water Vector2i -> distance to land (1 = touching land)
 var _objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes)
 var _regrow := {}   # Vector2i -> seconds until a picked bush regrows
 var _marker := TargetMarker.new()
 var _hud: Hud
 var _craft_menu: CraftMenu
+var _pause_menu: PauseMenu
 var _clock: DayNight
 var _spawner: EnemySpawner
 var _campfires := {}  # Vector2i -> PointLight2D
@@ -54,8 +57,18 @@ var _dead := false
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(OCEAN_COLOR)
 	y_sort_enabled = true  # sprites and the player sort by their y position
-	if world_seed == 0:
-		world_seed = randi()
+	var restoring: bool = GameState.pending_load
+	if restoring:
+		GameState.pending_load = false
+		world_seed = GameState.world_seed
+	else:
+		GameState.new_run()
+		if world_seed == 0:
+			world_seed = randi()
+		GameState.world_seed = world_seed
+	inventory = GameState.inventory
+	stats = GameState.stats
+	_regrow = GameState.regrow
 	ground.tile_set = TileArt.terrain_tileset()
 	ground.z_index = -2
 	shore.tile_set = TileArt.shore_tileset()
@@ -64,12 +77,19 @@ func _ready() -> void:
 	add_child(shore)
 	_objects_tex = TileArt.objects_texture()
 	_generate()
+	_base = _grid.duplicate()
+	if restoring:
+		_apply_saved_tiles()
 	_compute_water_depth()
 	_render_all()
 	_marker.z_index = 10
 	add_child(_marker)
-	add_child(player)
 	player.position = _find_spawn()
+	if restoring:
+		player.facing = GameState.facing
+		if is_walkable(GameState.player_position):
+			player.position = GameState.player_position
+	add_child(player)
 	player.interacted.connect(_on_player_interacted)
 	player.ate.connect(_on_player_ate)
 	player.placed.connect(_on_player_placed)
@@ -77,6 +97,11 @@ func _ready() -> void:
 	_hud = Hud.new()
 	add_child(_hud)
 	_hud.setup(inventory, stats)
+	# added before the craft menu, so Esc closes that menu first
+	_pause_menu = PauseMenu.new()
+	add_child(_pause_menu)
+	_pause_menu.save_requested.connect(_on_save_requested)
+	_pause_menu.quit_requested.connect(_on_quit_requested)
 	_craft_menu = CraftMenu.new()
 	add_child(_craft_menu)
 	_craft_menu.setup(inventory)
@@ -86,6 +111,8 @@ func _ready() -> void:
 	_add_player_light()
 	_clock = DayNight.new()
 	add_child(_clock)
+	if restoring:
+		_clock.set_clock(GameState.day, GameState.time)
 	_clock.night_started.connect(_on_night_started)
 	_clock.dawn_started.connect(_on_dawn_started)
 	_spawner = EnemySpawner.new()
@@ -95,6 +122,8 @@ func _ready() -> void:
 	_spawner.active = _clock.is_night()
 	player.attacked.connect(_on_player_attacked)
 	tile_changed.connect(_on_tile_changed)
+	if restoring:
+		_restore_campfires_and_slimes()
 	# gentle "lapping waves" pulse on the shoreline foam
 	var tw := create_tween().set_loops()
 	tw.tween_property(shore, "modulate:a", 0.6, 1.4).set_trans(Tween.TRANS_SINE)
@@ -116,6 +145,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _dead and event.is_action_pressed("restart"):
 		get_tree().reload_current_scene()
+	elif _dead and event.is_action_pressed("ui_cancel"):
+		get_tree().change_scene_to_file(TITLE_SCENE)
 
 
 # --- Generation ---------------------------------------------------------------
@@ -289,6 +320,10 @@ func set_tile(cell: Vector2i, type: int) -> void:
 		return
 	var old := get_tile(cell)
 	_grid[cell] = type
+	if type == int(_base[cell]):
+		GameState.changed_tiles.erase(cell)
+	else:
+		GameState.changed_tiles[cell] = type
 	_render_cell(cell)
 	tile_changed.emit(cell, old, type)
 
@@ -466,9 +501,53 @@ func _on_died() -> void:
 	_spawner.active = false
 	_craft_menu.enabled = false
 	_craft_menu.set_open(false)
+	_pause_menu.enabled = false
 	player.set_dead()
 	_marker.visible = false
 	_hud.show_death("YOU STARVED" if stats.hunger <= 0.0 else "YOU WERE SLAIN")
+
+
+# --- Save and load ------------------------------------------------------------
+
+## Copies the clock, player and slimes into GameState and writes the file.
+func save_game() -> bool:
+	if _dead:
+		return false
+	GameState.day = _clock.day
+	GameState.time = _clock.time
+	GameState.player_position = player.position
+	GameState.facing = player.facing
+	var slimes: Array = []
+	for e in _spawner.enemies():
+		if not e.is_dying():
+			slimes.append([e.position.x, e.position.y, e.hp])
+	GameState.enemies = slimes
+	return GameState.save_game()
+
+
+func _on_save_requested() -> void:
+	_pause_menu.show_status("Game saved" if save_game() else "Could not save!")
+
+
+func _on_quit_requested() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(TITLE_SCENE)
+
+
+## Puts the saved tiles over the freshly generated map (before anything is drawn).
+func _apply_saved_tiles() -> void:
+	for cell: Vector2i in GameState.changed_tiles:
+		var type: int = GameState.changed_tiles[cell]
+		if _grid.has(cell) and type in T.values():
+			_grid[cell] = type
+
+
+func _restore_campfires_and_slimes() -> void:
+	for cell: Vector2i in GameState.changed_tiles:
+		if get_tile(cell) == T.CAMPFIRE:
+			_on_tile_changed(cell, T.STONE_FLOOR, T.CAMPFIRE)
+	for row in GameState.enemies:
+		_spawner.restore(Vector2(row[0], row[1]), int(row[2]))
 
 
 func _find_spawn() -> Vector2:

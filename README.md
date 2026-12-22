@@ -11,6 +11,7 @@ A pixel-art survival game with procedurally generated islands, built with Godot 
 - Health and hunger: eat berries or starve
 - Crafting: make a pickaxe, an axe and a campfire from a data-driven recipe list
 - Day/night cycle: slimes come out at night, so fight them or stay near a campfire
+- Save and continue from the title screen
 - Pixel-art HUD with hearts, hunger, and an item hotbar
 
 ## Controls
@@ -20,7 +21,10 @@ A pixel-art survival game with procedurally generated islands, built with Godot 
 - **C**: open/close the crafting menu (**W/S** select, **E** craft)
 - **Q**: place a campfire on the tile you're facing
 - **Space**: attack
+- **Esc**: pause menu (resume, save, quit to title)
 - **R**: restart after dying
+
+Progress is only saved when you choose **Save** in the pause menu.
 
 ## Download
 Grab the latest `.zip` from the [Releases](../../releases) page, unzip, and run `Wildlands.exe`.
@@ -32,7 +36,7 @@ Windows may show a SmartScreen warning because the exe is unsigned. Click "More 
 - [x] Hunger and health
 - [x] Crafting (tools, campfire)
 - [x] Day/night cycle and enemies
-- [ ] Save/load
+- [x] Save/load
 - [ ] Sound and music
 
 See [`docs/ROADMAP.md`](docs/ROADMAP.md) for details.

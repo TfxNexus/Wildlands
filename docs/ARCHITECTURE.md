@@ -10,7 +10,12 @@ wildlands/
 ├─ CHANGELOG.md  CREDITS.md  README.md
 ├─ project.godot          480x270 viewport, pixel snapping
 ├─ export_presets.cfg     Windows export preset (committed)
-├─ main.tscn              Main scene: root Node2D "Main" with world.gd attached
+├─ title.tscn             Start scene (title_screen.gd): New Game / Continue / Quit
+├─ game_state.gd          Autoload GameState: the run's state, save/load conversion
+├─ save_system.gd         class_name SaveSystem: reads/writes and checks user://save.json
+├─ pause_menu.gd          class_name PauseMenu: Esc menu, pauses the tree
+├─ menu_list.gd           class_name MenuList: keyboard/mouse button column
+├─ main.tscn              Game scene: root Node2D "Main" with world.gd attached
 ├─ world.gd               Generation, rendering, tile queries/changes, interaction, survival wiring
 ├─ player.gd              class_name Player: movement, facing, animation, camera, signals
 ├─ inventory.gd           class_name Inventory: item counts + changed signal
@@ -165,8 +170,8 @@ Recipes are data (`data/recipes.json`): `{ "id": "axe", "inputs": {"wood": 3, "s
 ### Day/night (M5, implemented)
 A `CanvasModulate` node whose color is interpolated from a time-of-day value. A day lasts a few real minutes (constant).
 
-### Save/load (M6)
-JSON at `user://save.json` with a top-level `"version"` field. Saves: seed, player position, inventory, stats, time, and a dictionary of **changed tiles only**. The world is regenerated from the seed and then the changes are applied.
+### Save/load (M6, implemented)
+`GameState` holds inventory, stats, changed tiles and bush timers during play; `world.gd::save_game()` copies in the clock, player and slimes first. Loading sets `GameState.pending_load`, and the next `world.gd::_ready()` restores instead of starting a new run. JSON at `user://save.json` with a top-level `"version"` field. Saves: seed, player position, inventory, stats, time, and a dictionary of **changed tiles only**. The world is regenerated from the seed and then the changes are applied.
 
 ### Infinite world (M8, stretch)
 Replace the fixed 128×128 generation with chunk generation (e.g. 32×32) around the player, using the same noise with no island falloff (or a biome mask). `_grid` becomes chunk-indexed.

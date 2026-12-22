@@ -13,6 +13,8 @@ func _check(name: String, ok: bool) -> void:
 
 
 func _initialize() -> void:
+	SaveSystem.path = "user://smoke_test_save.json"  # never touch the real save
+	_delete_test_save()
 	var w = load("res://main.tscn").instantiate()
 	w.world_seed = 12345
 	root.add_child(w)
@@ -193,6 +195,58 @@ func _initialize() -> void:
 	s.changed.emit()
 	_check("55 hp = 5 full + 1 half heart", _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_FULL)) == 5 and _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_HALF)) == 1)
 
+	print("Pause")
+	w._pause_menu.set_open(true)
+	_check("pause menu freezes the game", paused and w._pause_menu.is_open)
+	w._pause_menu.set_open(false)
+	_check("resume unfreezes it", not paused)
+
+	print("Save/load")
+	# looked up by path: a -s script can't rely on autoload names when it is compiled
+	var gs = root.get_node("GameState")
+	_check("no save yet is reported, not a crash", gs.load_game() != "" and not gs.pending_load)
+	w.player.position = w.ground.map_to_local(far[1])
+	w.player.facing = Vector2i(-1, 0)
+	clock.day = 3
+	clock.time = 0.9
+	s.health = 77.5
+	s.hunger = 42.25
+	w._regrow[bush[0]] = 12.5
+	var slime: Enemy = sp.spawn_at(far[0])
+	slime.hp = 2
+	var saved_grid: Dictionary = w._grid.duplicate()
+	var saved_items: Dictionary = w.inventory.all()
+	_check("save writes a file", w.save_game() and SaveSystem.has_save())
+	var data: Dictionary = SaveSystem.read()["data"]
+	_check("save has a version", int(data.get("version", 0)) == SaveSystem.VERSION)
+	_check("only changed tiles are stored", data["tiles"].size() > 0 and data["tiles"].size() < 20)
+	_check("load succeeds", gs.load_game() == "" and gs.pending_load)
+	var w2 = load("res://main.tscn").instantiate()
+	root.add_child(w2)
+	_check("same seed", w2.world_seed == w.world_seed)
+	_check("same map, including changes", w2._grid == saved_grid)
+	_check("same inventory", w2.inventory.all() == saved_items)
+	_check("same stats", is_equal_approx(w2.stats.health, 77.5) and is_equal_approx(w2.stats.hunger, 42.25))
+	_check("same position and facing", w2.player.position.is_equal_approx(w.player.position) and w2.player.facing == Vector2i(-1, 0))
+	_check("same day and time", w2._clock.day == 3 and is_equal_approx(w2._clock.time, 0.9))
+	_check("same bush timer", is_equal_approx(float(w2._regrow.get(bush[0], 0.0)), 12.5))
+	_check("campfire light and safe zone are back", w2._campfires.has(spot[0]) and w2.in_safe_zone(w2.ground.map_to_local(spot[1])))
+	_check("slime is back with its hp", w2._spawner.count() == 1 and w2._spawner.enemies()[0].hp == 2)
+	w2.queue_free()
+	await process_frame
+	_write_test_save("{ this is not json")
+	_check("damaged save is reported", gs.load_game() != "" and not gs.pending_load)
+	var title = load("res://title.tscn").instantiate()
+	root.add_child(title)
+	_check("title screen disables Continue for a damaged save", title._continue.disabled)
+	title.queue_free()
+	_write_test_save("{\"version\": 1}")
+	_check("incomplete save is reported", gs.load_game() != "")
+	_write_test_save("{\"version\": 99}")
+	_check("other version is reported", gs.load_game() != "")
+	_delete_test_save()
+	s.health = 100.0
+
 	print("Death")
 	s.damage(1000.0)
 	await process_frame
@@ -205,6 +259,18 @@ func _initialize() -> void:
 
 	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(1 if _failures > 0 else 0)
+
+
+func _write_test_save(text: String) -> void:
+	var file := FileAccess.open(SaveSystem.path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+func _delete_test_save() -> void:
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(SaveSystem.path + suffix):
+			DirAccess.remove_absolute(SaveSystem.path + suffix)
 
 
 ## Finds a cell of `type` that has a neighbour from `stand_on`. Returns [cell, standing_cell] or [].

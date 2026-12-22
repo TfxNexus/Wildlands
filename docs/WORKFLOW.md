@@ -28,7 +28,7 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
 
 ## 3a. Automated tests and art
 
-- **Automated smoke test (64 checks, no window):**
+- **Automated smoke test (no window):**
   ```
   "C:\path\to\Godot_v4.x_win64_console.exe" --headless --path . -s tests/smoke_test.gd
   ```
@@ -43,6 +43,7 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
 - [ ] WASD moves the player. Water, trees, rocks and bushes block movement. Sliding along edges works
 - [ ] Camera follows the player smoothly
 - [ ] Pixels look crisp (not blurry)
+- [ ] Title screen works; Esc pauses; Save, quit, Continue restores the run
 - [ ] Features from the current milestone work as described in their acceptance criteria
 - [ ] (Before releases) exported exe launches and plays the same way
 
