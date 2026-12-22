@@ -1,0 +1,78 @@
+class_name GameAudio
+extends Node
+## Sound effects and background music. Files live in assets/audio/
+## (made by tools/generate_audio.py).
+
+const DIR := "res://assets/audio/"
+const SFX_NAMES := ["chop", "mine", "eat", "hurt", "craft"]
+const TRACK_NAMES := ["day", "night"]
+const SFX_DB := -6.0       # raise or lower to taste (0 = full volume)
+const MUSIC_DB := -14.0
+const SILENT_DB := -50.0
+const FADE_SECONDS := 2.0
+const SFX_VOICES := 4      # how many effects can overlap
+
+var current_track := ""
+var last_sfx := ""  # used by the tests
+
+var _sfx := {}     # name -> AudioStream
+var _tracks := {}  # name -> looping AudioStreamWAV
+var _voices: Array[AudioStreamPlayer] = []
+var _next_voice := 0
+var _music: AudioStreamPlayer
+var _fade: Tween
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # music carries on in the pause menu
+	for sfx_name: String in SFX_NAMES:
+		_sfx[sfx_name] = load(DIR + sfx_name + ".wav")
+	for track: String in TRACK_NAMES:
+		_tracks[track] = _looping(load(DIR + "music_" + track + ".wav"))
+	for i in SFX_VOICES:
+		var voice := AudioStreamPlayer.new()
+		voice.volume_db = SFX_DB
+		add_child(voice)
+		_voices.append(voice)
+
+
+## A copy of the stream that repeats forever.
+func _looping(source: AudioStreamWAV) -> AudioStreamWAV:
+	var stream := source.duplicate() as AudioStreamWAV
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	return stream
+
+
+func play(sfx_name: String) -> void:
+	if not _sfx.has(sfx_name):
+		return
+	last_sfx = sfx_name
+	var voice := _voices[_next_voice]
+	_next_voice = (_next_voice + 1) % _voices.size()
+	voice.stream = _sfx[sfx_name]
+	voice.play()
+
+
+## Cross-fades to "day" or "night". "" fades to silence.
+func play_music(track: String) -> void:
+	if track == current_track:
+		return
+	current_track = track
+	if _fade:
+		_fade.kill()
+	if _music != null:
+		# its own tween, so a quick second change can't leave it playing
+		var out := create_tween()
+		out.tween_property(_music, "volume_db", SILENT_DB, FADE_SECONDS)
+		out.tween_callback(_music.queue_free)
+		_music = null
+	if _tracks.has(track):
+		_music = AudioStreamPlayer.new()
+		_music.stream = _tracks[track]
+		_music.volume_db = SILENT_DB
+		add_child(_music)
+		_music.play()
+		_fade = create_tween()
+		_fade.tween_property(_music, "volume_db", MUSIC_DB, FADE_SECONDS)

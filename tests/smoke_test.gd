@@ -125,6 +125,7 @@ func _initialize() -> void:
 	clock.time = DayNight.NIGHT_START - 0.001
 	clock.advance(0.01 * DayNight.DAY_SECONDS)
 	_check("night_started fires once", clock.is_night() and flags["night"] == 1)
+	_check("night music at night", w._audio.current_track == "night")
 	clock.time = 0.0
 	clock.advance(0.0)
 	_check("midnight is darker than noon", clock.color.v < 0.7)
@@ -132,6 +133,7 @@ func _initialize() -> void:
 	clock.time = DayNight.NIGHT_END - 0.001
 	clock.advance(0.01 * DayNight.DAY_SECONDS)
 	_check("dawn_started fires and the day counter goes up", not clock.is_night() and flags["dawn"] == 1 and clock.day == day_before + 1)
+	_check("day music after dawn", w._audio.current_track == "day")
 
 	print("Enemies")
 	var sp: EnemySpawner = w._spawner
@@ -194,6 +196,16 @@ func _initialize() -> void:
 	s.health = 55.0
 	s.changed.emit()
 	_check("55 hp = 5 full + 1 half heart", _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_FULL)) == 5 and _count_tex(w._hud._hearts, w._hud._icon(Hud.ICON_HEART_HALF)) == 1)
+
+	print("Audio")
+	var audio: GameAudio = w._audio
+	_check("all sound effects load", GameAudio.SFX_NAMES.all(func(n: String) -> bool: return audio._sfx[n] != null))
+	_check("both music tracks loop", GameAudio.TRACK_NAMES.all(func(n: String) -> bool: return audio._tracks[n].loop_mode == AudioStreamWAV.LOOP_FORWARD and audio._tracks[n].loop_end > 0))
+	w.inventory.add("berries", 1)
+	w.stats.hunger = 50.0
+	w._on_player_ate()
+	_check("eating plays its sound", audio.last_sfx == "eat")
+	w.stats.hunger = 100.0
 
 	print("Pause")
 	w._pause_menu.set_open(true)

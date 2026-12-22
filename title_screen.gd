@@ -41,6 +41,9 @@ func _ready() -> void:
 		if SaveSystem.has_save():
 			_message.text = error
 	_menu.focus_first()
+	var audio := GameAudio.new()
+	add_child(audio)
+	audio.play_music("day")
 
 
 func _on_new_game() -> void:

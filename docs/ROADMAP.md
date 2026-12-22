@@ -44,7 +44,7 @@ Tasks
 - [x] Visual facing indicator (small marker on the targeted cell)
 
 Owner confirmation
-- [ ] Playtested in the Godot editor and confirmed working by the owner
+- [x] Playtested in the Godot editor and confirmed working by the owner
 - [ ] Committed and pushed
 
 Acceptance criteria
@@ -62,7 +62,7 @@ Files touched: `player.gd`, `world.gd`, new `inventory.gd`, new `hud.gd`.
 - [x] Y-sorted objects, solid trees/rocks/bushes, stone floor after mining
 - [x] Pixel HUD (hearts, hunger, hotbar, hints, toasts, vignette) with Press Start 2P font
 - [x] `CREDITS.md`, `docs/ART_GUIDE.md`, README screenshot
-- [ ] Owner playtest in Godot 4.8 confirmed
+- [x] Owner playtest in Godot 4.8 confirmed
 
 ## M3: Survival stats (v0.3.0)
 
@@ -74,7 +74,7 @@ Files touched: `player.gd`, `world.gd`, new `inventory.gd`, new `hud.gd`.
 - [x] HUD bars for health and hunger
 - [x] Hunger 0 → health drains. Health 0 → game-over screen with Restart (new seed or same seed)
 
-- [ ] Owner playtest in Godot 4.8 confirmed
+- [x] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: hunger decreases over time, eating restores it, starving kills, restart works without errors.
 
@@ -87,7 +87,7 @@ Acceptance: hunger decreases over time, eating restores it, starving kills, rest
 - [x] Craft menu (toggle with `C`) listing recipes, greyed out when unaffordable
 - [x] Tools: axe and pickaxe. Tools raise the yield (axe +2 wood, pickaxe +1 stone); rocks **require** a pickaxe *(see D-015, D-016)*
 - [x] Campfire item (placeable with `Q`, needed for night safety later)
-- [ ] Owner playtest in Godot 4.8 confirmed
+- [x] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: recipes load from data, crafting consumes inputs and grants outputs, adding a recipe needs no code change.
 
@@ -98,7 +98,7 @@ Acceptance: recipes load from data, crafting consumes inputs and grants outputs,
 - [x] Enemies despawn at dawn
 - [x] Campfire creates a safe zone (no enemy damage, and slimes keep out) *(see D-018)*
 - [x] Player attack (key `Space`) with a short cooldown
-- [ ] Owner playtest in Godot 4.8 confirmed
+- [x] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: night is darker and dangerous, a campfire gives safety, enemies never stick in walls forever (basic stuck handling).
 
@@ -110,7 +110,7 @@ Acceptance: night is darker and dangerous, a campfire gives safety, enemies neve
 - [x] Title screen: New Game / Continue / Quit
 - [x] Pause menu (Esc): Resume / Save / Quit to title
 
-- [ ] Owner playtest in Godot 4.8 confirmed
+- [x] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: quit and reload restores the exact situation, a corrupt or missing save is handled without a crash.
 
@@ -120,8 +120,10 @@ Acceptance: quit and reload restores the exact situation, a corrupt or missing s
 - [x] Player sprite with 4-direction walk animation (done in M2.5)
 - [x] Tree/rock/food sprites (done in M2.5). [x] Enemy sprite (slime, done in M5)
 - [x] UI polish (font, icons) (done in M2.5)
-- [ ] Sound effects (chop, mine, eat, hurt, craft) and 2 music loops
+- [x] Sound effects (chop, mine, eat, hurt, craft) and 2 music loops *(generated, see D-020)*
 - [x] `CREDITS.md` for every third-party asset and its license (created; keep updated)
+
+- [ ] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: the game looks and sounds consistent, with licenses documented.
 

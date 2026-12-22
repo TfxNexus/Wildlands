@@ -102,6 +102,7 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Thing | Value |
 |---|---|
 | Start scene | `title.tscn`; the game is `main.tscn` (root `Node2D` named `Main`, script `world.gd`) |
+| Audio | `audio.gd`; WAVs from `tools/generate_audio.py` |
 | Save | `game_state.gd` (autoload `GameState`), `save_system.gd`, file `user://save.json` |
 | Scripts | `world.gd` (generation, rendering, tiles, interaction), `player.gd`, `inventory.gd`, `survival_stats.gd`, `item_defs.gd`, `crafting.gd`, `craft_menu.gd`, `day_night.gd`, `enemy.gd`, `enemy_spawner.gd`, `tile_art.gd`, `hud.gd`; data in `data/*.json` |
 | Map size | 128 × 128 tiles, 16 px per tile |
