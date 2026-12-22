@@ -3,6 +3,7 @@ extends Node2D
 
 signal interacted
 signal ate
+signal placed
 
 const SPEED := 80.0
 const SHEET_PATH := "res://assets/art/player.png"
@@ -11,6 +12,8 @@ const FRAME := 16
 ## Direction the player is facing (one of the 4 cardinal directions).
 var facing := Vector2i(0, 1)
 var dead := false
+## True while a menu is open: no movement or actions.
+var locked := false
 
 var _sprite := AnimatedSprite2D.new()
 
@@ -29,6 +32,8 @@ func _setup_input() -> void:
 		"move_up": KEY_W, "move_down": KEY_S,
 		"interact": KEY_E,
 		"eat": KEY_F,
+		"place": KEY_Q,
+		"craft": KEY_C,
 		"restart": KEY_R,
 	}
 	for action in keys:
@@ -93,15 +98,20 @@ func set_dead() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if dead:
+	if dead or locked:
 		return
 	if event.is_action_pressed("interact"):
 		interacted.emit()
 	elif event.is_action_pressed("eat"):
 		ate.emit()
+	elif event.is_action_pressed("place"):
+		placed.emit()
 
 
 func _physics_process(delta: float) -> void:
+	if locked:
+		_update_animation(false)
+		return
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir != Vector2.ZERO:
 		if absf(dir.x) > absf(dir.y):

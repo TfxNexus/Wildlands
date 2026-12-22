@@ -50,7 +50,11 @@ func _initialize() -> void:
 	_check("tree sprite removed", not w._objects.has(forest[0]))
 	_face(w, rock)
 	w._on_player_interacted()
-	_check("mining rock: 1-3 stone", w.inventory.count("stone") >= 1 and w.inventory.count("stone") <= 3)
+	_check("rock needs a pickaxe: nothing happens without one", w.get_tile(rock[0]) == T.ROCK and w.inventory.count("stone") == 0)
+	w.inventory.add("wood", 6)
+	_check("crafted pickaxe", Crafting.craft(_recipe("pickaxe"), w.inventory) and w.inventory.count("pickaxe") == 1)
+	w._on_player_interacted()
+	_check("mining rock with pickaxe: 2-4 stone", w.inventory.count("stone") >= 2 and w.inventory.count("stone") <= 4)
 	_check("mined rock becomes walkable stone floor", w.get_tile(rock[0]) == T.STONE_FLOOR and w.is_walkable(w.ground.map_to_local(rock[0])))
 	_face(w, bush)
 	w._on_player_interacted()
@@ -62,6 +66,49 @@ func _initialize() -> void:
 	w._update_regrow(w.BUSH_REGROW_SECONDS + 1.0)
 	_check("bush regrows", w.get_tile(bush[0]) == T.BUSH)
 	_check("inventory remove can't go negative", not w.inventory.remove("wood", 999))
+
+	print("Crafting")
+	_check("recipes loaded from data", Crafting.recipes().size() >= 3 and not _recipe("axe").is_empty() and not _recipe("campfire").is_empty())
+	_check("items loaded from data", ItemDefs.order().size() >= 6 and w._hud._slots.size() == ItemDefs.order().size())
+	var empty := Inventory.new()
+	_check("can't craft without materials", not Crafting.can_craft(_recipe("axe"), empty) and not Crafting.craft(_recipe("axe"), empty))
+	_check("failed craft changes nothing", empty.all().is_empty())
+	w.inventory.add("wood", 20)
+	w.inventory.add("stone", 20)
+	_check("second pickaxe is blocked (max 1)", not Crafting.can_craft(_recipe("pickaxe"), w.inventory) and Crafting.is_capped(_recipe("pickaxe"), w.inventory))
+	var wood_before: int = w.inventory.count("wood")
+	var stone_before: int = w.inventory.count("stone")
+	_check("axe craft succeeds", Crafting.craft(_recipe("axe"), w.inventory))
+	_check("axe consumed 3 wood + 3 stone and gave 1 axe", w.inventory.count("wood") == wood_before - 3 and w.inventory.count("stone") == stone_before - 3 and w.inventory.count("axe") == 1)
+	var forest2 := _find(w, T.FOREST, [T.GRASS])
+	_face(w, forest2)
+	var wood_pre: int = w.inventory.count("wood")
+	w._on_player_interacted()
+	var gained: int = w.inventory.count("wood") - wood_pre
+	_check("axe chops for 4-6 wood", gained >= 4 and gained <= 6)
+	var extra := {"id": "test", "inputs": {"wood": 1}, "output": {"berries": 2}}
+	var berries_pre: int = w.inventory.count("berries")
+	_check("any recipe dictionary works (no code change needed)", Crafting.craft(extra, w.inventory) and w.inventory.count("berries") == berries_pre + 2)
+	_check("craft menu closed at start", not w._craft_menu.is_open and not w.player.locked)
+	w._craft_menu.set_open(true)
+	_check("menu open locks the player", w._craft_menu.is_open and w.player.locked)
+	w._craft_menu.set_open(false)
+	_check("menu close unlocks the player", not w.player.locked)
+
+	print("Campfire")
+	var water := _find(w, T.WATER, [T.SAND])
+	_face(w, water)
+	_check("campfire recipe works", Crafting.craft(_recipe("campfire"), w.inventory) and w.inventory.count("campfire") == 1)
+	w._on_player_placed()
+	_check("can't place on water", w.get_tile(water[0]) == T.WATER and w.inventory.count("campfire") == 1)
+	var spot := _find(w, T.GRASS, [T.GRASS])
+	_face(w, spot)
+	w._on_player_placed()
+	_check("Q places the campfire", w.get_tile(spot[0]) == T.CAMPFIRE and w.inventory.count("campfire") == 0)
+	_check("campfire blocks movement", not w.is_walkable(w.ground.map_to_local(spot[0])))
+	_check("campfire has a sprite", w._objects.has(spot[0]))
+	w._on_player_placed()
+	_check("nothing to place with an empty inventory", w.get_tile(spot[0]) == T.CAMPFIRE)
 
 	print("Survival")
 	var s: SurvivalStats = w.stats
@@ -121,6 +168,13 @@ func _find(w, type: int, stand_on: Array) -> Array:
 			if w.get_tile(c + d) in stand_on:
 				return [c, c + d]
 	return []
+
+
+func _recipe(id: String) -> Dictionary:
+	for r in Crafting.recipes():
+		if r["id"] == id:
+			return r
+	return {}
 
 
 func _face(w, pair: Array) -> void:

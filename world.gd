@@ -11,7 +11,10 @@ const OCEAN_COLOR := Color("215590")
 const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 ## Terrain/object types. Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE }
+
+## Items that can be placed with Q, and the tile each one becomes.
+const PLACE_TILE := {"campfire": T.CAMPFIRE}
 
 
 ## Outline drawn on the tile the player is facing.
@@ -35,6 +38,7 @@ var _objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes)
 var _regrow := {}   # Vector2i -> seconds until a picked bush regrows
 var _marker := TargetMarker.new()
 var _hud: Hud
+var _craft_menu: CraftMenu
 var _objects_tex: Texture2D
 var _dead := false
 
@@ -60,10 +64,16 @@ func _ready() -> void:
 	player.position = _find_spawn()
 	player.interacted.connect(_on_player_interacted)
 	player.ate.connect(_on_player_ate)
+	player.placed.connect(_on_player_placed)
 	stats.died.connect(_on_died)
 	_hud = Hud.new()
 	add_child(_hud)
 	_hud.setup(inventory, stats)
+	_craft_menu = CraftMenu.new()
+	add_child(_craft_menu)
+	_craft_menu.setup(inventory)
+	_craft_menu.toggled.connect(_on_craft_menu_toggled)
+	_craft_menu.craft_requested.connect(_on_craft_requested)
 	# gentle "lapping waves" pulse on the shoreline foam
 	var tw := create_tween().set_loops()
 	tw.tween_property(shore, "modulate:a", 0.6, 1.4).set_trans(Tween.TRANS_SINE)
@@ -162,7 +172,7 @@ func _render_cell(cell: Vector2i) -> void:
 			coords = Vector2i(r % 4, 2)
 		T.FOREST:
 			coords = Vector2i(r % 4, 4)
-		T.ROCK, T.STONE_FLOOR:
+		T.ROCK, T.STONE_FLOOR, T.CAMPFIRE:
 			coords = Vector2i(r % 4, 5)
 		_:  # GRASS, BUSH, BUSH_PICKED
 			var g := _cell_rand(cell, 2)
@@ -196,6 +206,9 @@ func _set_object(cell: Vector2i, t: int) -> void:
 		T.BUSH_PICKED:
 			row = 2
 			col = 2 + r % 2
+		T.CAMPFIRE:
+			row = 3
+			col = r % 2
 	if row < 0:
 		return
 	var s := Sprite2D.new()
@@ -274,10 +287,13 @@ func _on_player_interacted() -> void:
 	match get_tile(cell):
 		T.FOREST:
 			set_tile(cell, T.GRASS)
-			_gain("wood", randi_range(2, 4))
+			_gain("wood", randi_range(2, 4) + ItemDefs.tool_bonus("chop", inventory))
 		T.ROCK:
+			if not ItemDefs.has_tool("mine", inventory):
+				_hud.toast("Need a pickaxe (C to craft)")
+				return
 			set_tile(cell, T.STONE_FLOOR)
-			_gain("stone", randi_range(1, 3))
+			_gain("stone", randi_range(1, 3) + ItemDefs.tool_bonus("mine", inventory))
 		T.BUSH:
 			set_tile(cell, T.BUSH_PICKED)
 			_regrow[cell] = BUSH_REGROW_SECONDS
@@ -300,6 +316,46 @@ func _on_player_ate() -> void:
 	_hud.toast("Nothing to eat")
 
 
+## Q: places the first placeable item you carry (a campfire) on the tile you face.
+func _on_player_placed() -> void:
+	if _dead:
+		return
+	for id in ItemDefs.order():
+		if PLACE_TILE.has(id) and inventory.count(id) > 0:
+			var cell := target_cell()
+			if not _can_place_on(cell):
+				_hud.toast("Can't place that here")
+				return
+			inventory.remove(id, 1)
+			set_tile(cell, int(PLACE_TILE[id]))
+			_hud.toast("Placed %s" % ItemDefs.display_name(id))
+			return
+	_hud.toast("Nothing to place")
+
+
+## Items can only be placed on open ground.
+func _can_place_on(cell: Vector2i) -> bool:
+	match get_tile(cell):
+		T.SAND, T.GRASS, T.STONE_FLOOR:
+			return true
+	return false
+
+
+func _on_craft_menu_toggled(open: bool) -> void:
+	player.locked = open
+
+
+func _on_craft_requested(recipe: Dictionary) -> void:
+	if _dead:
+		return
+	if Crafting.craft(recipe, inventory):
+		_hud.toast("Crafted %s" % Crafting.display_name(recipe))
+	elif Crafting.is_capped(recipe, inventory):
+		_hud.toast("You already have a %s" % Crafting.display_name(recipe))
+	else:
+		_hud.toast("Not enough materials")
+
+
 func _update_regrow(delta: float) -> void:
 	for cell in _regrow.keys():
 		_regrow[cell] -= delta
@@ -311,6 +367,8 @@ func _update_regrow(delta: float) -> void:
 
 func _on_died() -> void:
 	_dead = true
+	_craft_menu.enabled = false
+	_craft_menu.set_open(false)
 	player.set_dead()
 	_marker.visible = false
 	_hud.show_death()

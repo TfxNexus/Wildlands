@@ -1,0 +1,189 @@
+class_name CraftMenu
+extends CanvasLayer
+## Crafting window (toggle with C). UI only: pressing E on a recipe emits craft_requested
+## and the world does the crafting. Recipes come from Crafting (data/recipes.json).
+## The game keeps running while the menu is open.
+
+signal toggled(open: bool)
+signal craft_requested(recipe: Dictionary)
+
+const ICONS_PATH := "res://assets/art/icons.png"
+const PANEL_PATH := "res://assets/art/ui_panel.png"
+const ICON := 16
+const NAME_WIDTH := 60
+const TEXT_COLOR := Color("f4efe6")
+const TITLE_COLOR := Color("ffe9a8")
+const HINT_COLOR := Color("cfc4e0")
+const LACKING_COLOR := Color("ff7a86")
+const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
+const SELECT_COLOR := Color(1, 1, 1, 0.16)
+const UNAFFORDABLE_ALPHA := 0.4
+
+var is_open := false
+## Set to false (e.g. when the player is dead) to stop the menu from opening.
+var enabled := true
+
+var _inventory: Inventory
+var _recipes: Array[Dictionary] = []
+var _selected := 0
+var _icons: Texture2D = load(ICONS_PATH)
+var _icon_cache := {}
+var _root := Control.new()
+var _list := VBoxContainer.new()
+
+
+func _ready() -> void:
+	layer = 11
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.theme = Hud.make_theme()
+	_root.visible = false
+	add_child(_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.35)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(center)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	panel.add_child(vb)
+	var title := _label("CRAFTING", TITLE_COLOR)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(title)
+	_list.add_theme_constant_override("separation", 2)
+	vb.add_child(_list)
+	vb.add_child(_label("W/S Select  E Craft  C Close", HINT_COLOR))
+
+
+func setup(inventory: Inventory) -> void:
+	_inventory = inventory
+	_recipes = Crafting.recipes()
+	_inventory.changed.connect(_refresh)
+
+
+func set_open(value: bool) -> void:
+	if value == is_open or (value and not enabled):
+		return
+	is_open = value
+	_root.visible = value
+	if value:
+		_refresh()
+	toggled.emit(value)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("craft"):
+		set_open(not is_open)
+	elif not is_open:
+		return
+	elif event.is_action_pressed("ui_cancel"):
+		set_open(false)
+	elif event.is_action_pressed("move_up") or event.is_action_pressed("ui_up"):
+		_move_selection(-1)
+	elif event.is_action_pressed("move_down") or event.is_action_pressed("ui_down"):
+		_move_selection(1)
+	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
+		if not _recipes.is_empty():
+			craft_requested.emit(_recipes[_selected])
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _move_selection(step: int) -> void:
+	if _recipes.is_empty():
+		return
+	_selected = posmod(_selected + step, _recipes.size())
+	_refresh()
+
+
+# --- Building the list --------------------------------------------------------
+
+func _refresh() -> void:
+	if not is_open or _inventory == null:
+		return
+	for child in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	if _recipes.is_empty():
+		_list.add_child(_label("No recipes", LACKING_COLOR))
+		return
+	for i in _recipes.size():
+		_list.add_child(_make_row(_recipes[i], i == _selected))
+
+
+func _make_row(recipe: Dictionary, selected: bool) -> Control:
+	var row := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = SELECT_COLOR if selected else Color(0, 0, 0, 0)
+	sb.content_margin_left = 3
+	sb.content_margin_right = 3
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
+	row.add_theme_stylebox_override("panel", sb)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 4)
+	row.add_child(hb)
+	hb.add_child(_icon_rect(ItemDefs.icon_index(Crafting.output_id(recipe))))
+	var item_name := _label(Crafting.display_name(recipe))
+	item_name.custom_minimum_size = Vector2(NAME_WIDTH, 0)
+	hb.add_child(item_name)
+	if Crafting.is_capped(recipe, _inventory):
+		hb.add_child(_label("Owned", HINT_COLOR))
+	else:
+		var inputs: Dictionary = recipe["inputs"]
+		for id in inputs:
+			var need := int(inputs[id])
+			var have := _inventory.count(String(id))
+			hb.add_child(_icon_rect(ItemDefs.icon_index(String(id))))
+			hb.add_child(_label("%d/%d" % [have, need], LACKING_COLOR if have < need else TEXT_COLOR))
+	row.modulate.a = 1.0 if Crafting.can_craft(recipe, _inventory) else UNAFFORDABLE_ALPHA
+	return row
+
+
+func _icon_rect(index: int) -> TextureRect:
+	if not _icon_cache.has(index):
+		var a := AtlasTexture.new()
+		a.atlas = _icons
+		a.region = Rect2(index * ICON, 0, ICON, ICON)
+		_icon_cache[index] = a
+	var tr := TextureRect.new()
+	tr.texture = _icon_cache[index]
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
+
+
+func _label(text: String, color: Color = TEXT_COLOR) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_shadow_color", SHADOW_COLOR)
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _panel_style() -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(PANEL_PATH)
+	sb.texture_margin_left = 4
+	sb.texture_margin_right = 4
+	sb.texture_margin_top = 4
+	sb.texture_margin_bottom = 4
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	return sb

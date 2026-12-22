@@ -15,7 +15,10 @@ wildlands/
 ├─ player.gd              class_name Player: movement, facing, animation, camera, signals
 ├─ inventory.gd           class_name Inventory: item counts + changed signal
 ├─ survival_stats.gd      class_name SurvivalStats: health/hunger rules
-├─ item_defs.gd           class_name ItemDefs: item names/icons/food values
+├─ item_defs.gd           class_name ItemDefs: reads data/items.json (names, icons, food, tools)
+├─ crafting.gd            class_name Crafting: reads data/recipes.json, can_craft / craft
+├─ craft_menu.gd          class_name CraftMenu: crafting window (C), UI only
+├─ data/                  items.json, recipes.json (exported via include_filter)
 ├─ tile_art.gd            class_name TileArt: builds TileSets from the PNGs
 ├─ hud.gd                 class_name Hud: whole pixel-art HUD, built in code
 ├─ assets/art/            terrain, shore, objects, player, icons, ui_panel, ui_slot (.png)
@@ -37,7 +40,8 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 ├─ Player (Node2D)                      created in code; y-sorted with the sprites
 │  ├─ AnimatedSprite2D                  frames built from player.png
 │  └─ Camera2D
-└─ Hud (CanvasLayer, layer 10)          created in code
+├─ Hud (CanvasLayer, layer 10)          created in code
+└─ CraftMenu (CanvasLayer, layer 11)    created in code, hidden until C
 ```
 
 ## 3. How the current code works
@@ -47,7 +51,7 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 | Item | Details |
 |---|---|
 | Constants | `TILE = 16`, `MAP_W = MAP_H = 128`, `BUSH_CHANCE_PERCENT = 3`, `BUSH_REGROW_SECONDS = 45` |
-| Enum | `T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR }` (append only) |
+| Enum | `T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE }` (append only) |
 | Export var | `world_seed: int` (`0` means random via `randi()`) |
 | State | `_grid` (cell → T), `_depth` (water cell → distance to land, 1..3), `_objects` (cell → Sprite2D), `_regrow` (cell → seconds), `inventory`, `stats`, `player` |
 
@@ -59,14 +63,15 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 
 **API:** `world_to_cell`, `target_cell` (player cell + facing), `get_tile` (outside map = WATER), `set_tile` (updates data + visuals, emits `tile_changed`), `is_walkable` (only SAND, GRASS, STONE_FLOOR).
 
-**Interaction (E):** FOREST → GRASS + 2-4 wood; ROCK → STONE_FLOOR + 1-3 stone; BUSH → BUSH_PICKED + 2-4 berries (regrows after 45 s). **Eat (F):** consumes the first food item in `ItemDefs.ORDER` order if hunger < max. **Death:** `stats.died` → `_dead = true`, player lies down, HUD shows the death screen, **R** reloads the scene (new random seed when `world_seed == 0`).
+**Interaction (E):** FOREST → GRASS + 2-4 wood (+2 with an axe); ROCK → STONE_FLOOR + 1-3 stone (+1 with a pickaxe), **only with a pickaxe**; BUSH → BUSH_PICKED + 2-4 berries (regrows after 45 s). **Place (Q):** puts the first placeable item owned (`PLACE_TILE`, currently the campfire) on the faced SAND/GRASS/STONE_FLOOR tile. **Craft (C):** `CraftMenu` emits `craft_requested`, `world.gd` calls `Crafting.craft` and toasts the result; the player is `locked` while the menu is open. **Eat (F):** consumes the first food item in `ItemDefs.order()` order if hunger < max. **Death:** `stats.died` → `_dead = true`, player lies down, HUD shows the death screen, **R** reloads the scene (new random seed when `world_seed == 0`).
 
 ### player.gd
 
 | Item | Details |
 |---|---|
-| Signals | `interacted`, `ate` |
-| Input | `_setup_input()` registers WASD, `interact` (E), `eat` (F), `restart` (R) in `InputMap` if missing |
+| Signals | `interacted`, `ate`, `placed` |
+| Input | `_setup_input()` registers WASD, `interact` (E), `eat` (F), `place` (Q), `craft` (C), `restart` (R) in `InputMap` if missing |
+| Locking | `locked` (set while the craft menu is open) blocks movement and actions |
 | Facing | `facing: Vector2i` (cardinal), drives animation (`idle_/walk_` + `down/up/side`, `flip_h` for left) |
 | Movement | `Input.get_vector`, X and Y tested separately against `get_parent().is_walkable()` so you slide along walls |
 | Death | `set_dead()` stops input/physics and lays the sprite down |
@@ -75,7 +80,7 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 `health`, `hunger`, `tick(delta)`, `damage`, `heal`, `eat`, signals `changed` and `died`. Constants at the top (see D-014).
 
 ### hud.gd
-Builds a vignette, a top-left panel (10 hearts, 10 hunger icons), a top-right hint panel, a bottom hotbar (one slot per `ItemDefs.ORDER` item, dimmed at 0), a toast label and a death overlay. `setup(inventory, stats)` connects `changed` signals. Icons come from `icons.png` (columns: 0 wood, 1 stone, 2 berries, 3-5 heart full/half/empty, 6-8 hunger full/half/empty).
+Builds a vignette, a top-left panel (10 hearts, 10 hunger icons), a top-right hint panel, a bottom hotbar (one slot per `ItemDefs.order()` item, dimmed at 0), a toast label and a death overlay. `setup(inventory, stats)` connects `changed` signals. Icons come from `icons.png` (columns: 0 wood, 1 stone, 2 berries, 3-5 heart full/half/empty, 6-8 hunger full/half/empty).
 
 ### Project settings (pixel art)
 
@@ -140,13 +145,13 @@ res://
 ### Interaction (M2)
 - The player tracks `facing: Vector2i`. Pressing `interact` (E) targets the cell `player_cell + facing`.
 - `world.gd` exposes `get_tile(cell)`, `set_tile(cell, type)` (updates both `_grid` and the `TileMapLayer`) and a `tile_changed(cell, old, new)` signal.
-- Gathering is implemented as converting a tile (see D-006): FOREST → GRASS yields wood, ROCK → GRASS yields stone.
+- Gathering is implemented as converting a tile (see D-006): FOREST → GRASS yields wood, ROCK → STONE_FLOOR yields stone, needs a pickaxe (D-016).
 
 ### Survival stats (M3, implemented)
 `SurvivalStats` has `health`, `hunger` and constants for drain rates. It ticks in `_process`. Hunger at 0 drains health. Health at 0 emits `died`.
 
-### Crafting (M4)
-Recipes are data: `{ "id": "axe", "inputs": {"wood": 3, "stone": 2}, "output": {"axe": 1} }`. `Crafting.can_craft(recipe, inventory)` and `Crafting.craft(...)` do the work. UI lists recipes.
+### Crafting (M4, implemented)
+Recipes are data (`data/recipes.json`): `{ "id": "axe", "inputs": {"wood": 3, "stone": 2}, "output": {"axe": 1} }`. `Crafting.can_craft(recipe, inventory)` and `Crafting.craft(...)` do the work. UI lists recipes.
 
 ### Day/night (M5)
 A `CanvasModulate` node whose color is interpolated from a time-of-day value. A day lasts a few real minutes (constant).
@@ -168,7 +173,7 @@ Replace the fixed 128×128 generation with chunk generation (e.g. 32×32) around
 
 **Add an input action**: register it in `Player._setup_input()` (see D-004), and document the key in `README.md`.
 
-**Add an item/recipe** (after M4): add an entry to `data/items.json` / `data/recipes.json`. No code change should be needed.
+**Add an item/recipe:** add an entry to `data/items.json` (plus an icon column) and `data/recipes.json`. No code change is needed, except for placeable items (add to `world.gd::PLACE_TILE` and a tile type).
 
 ## 8. Performance notes
 - 128×128 = 16,384 cells: trivial. Setting cells individually at startup is fine.

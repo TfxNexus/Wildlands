@@ -59,6 +59,7 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 7. **`_grid.get()` returns a Variant**, so assign it to an untyped `var` or cast it explicitly to avoid type errors.
 8. **Unsigned Windows exes show a SmartScreen warning.** This is expected and is already explained in the README.
 9. **Click inside the running game window** before testing keyboard input.
+10. **Exports skip `data/*.json` unless the preset includes them.** `export_presets.cfg` has `include_filter="data/*.json"`. If items or recipes are empty in the exe, check that filter.
 
 ## 6. How to work on a task (the loop)
 
@@ -101,11 +102,11 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Thing | Value |
 |---|---|
 | Main scene | `main.tscn` (root `Node2D` named `Main`, script `world.gd`) |
-| Scripts | `world.gd` (generation, rendering, tiles, interaction), `player.gd`, `inventory.gd`, `survival_stats.gd`, `item_defs.gd`, `tile_art.gd`, `hud.gd` |
+| Scripts | `world.gd` (generation, rendering, tiles, interaction), `player.gd`, `inventory.gd`, `survival_stats.gd`, `item_defs.gd`, `crafting.gd`, `craft_menu.gd`, `tile_art.gd`, `hud.gd`; data in `data/*.json` |
 | Map size | 128 × 128 tiles, 16 px per tile |
 | Internal resolution | 480 × 270, scaled to a 1440 × 810 window |
-| Controls | WASD move, E gather (chop / mine / pick), F eat, R restart when dead |
-| Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR (walkable: SAND, GRASS, STONE_FLOOR only) |
+| Controls | WASD move, E gather (chop / mine / pick), F eat, C craft menu (W/S, E), Q place campfire, R restart when dead |
+| Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE (walkable: SAND, GRASS, STONE_FLOOR only) |
 | Seed | `world_seed` export var on `world.gd`; `0` means random |
 
 ## 10. Starter prompt for a new AI chat

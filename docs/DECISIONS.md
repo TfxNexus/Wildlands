@@ -79,6 +79,23 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Decision:** 100 max health/hunger. Hunger −0.35/s (≈ 4.75 min to empty). At 0 hunger: −2 health/s. Regen +0.8 health/s while hunger ≥ 60. A berry restores 12 hunger. Bushes give 2 to 4 berries and regrow in 45 s. HUD shows 10 icons per bar (10 points each, half icons at 5).
 - **Consequences:** All values are constants at the top of `survival_stats.gd` and `world.gd`.
 
+## D-015: Items and recipes are JSON data
+- **Status:** Accepted
+- **Context:** M4 requires that adding a recipe needs no code change.
+- **Decision:** `data/items.json` (id, name, icon column, optional `food`, `max`, `tool`, `bonus`) and `data/recipes.json` (`inputs`, `output`) are loaded lazily by `ItemDefs` and `Crafting` (static classes). Entry order in `items.json` is the hotbar order. `export_presets.cfg` has `include_filter="data/*.json"` because the default export filter skips non-resource files.
+- **Consequences:** A new item still needs an icon (`docs/ART_GUIDE.md`). Placeable items also need an entry in `world.gd::PLACE_TILE` and a tile type. A typo in the JSON logs an error and skips the entry.
+
+## D-016: Tools are inventory items; rocks need a pickaxe
+- **Status:** Accepted
+- **Context:** ROADMAP M4 says rocks require a pickaxe. If the pickaxe needed stone, the game would soft-lock.
+- **Decision:** Owning a tool is enough (no equip step). Axe: +2 wood per chop. Pickaxe: +1 stone per mine, and mining is impossible without one. The pickaxe recipe uses wood only (6). The axe (3 wood + 3 stone) and campfire (5 wood + 3 stone) need stone, so the order is forced: pickaxe first. Tools have `max: 1`. This also refines the example recipe in `docs/ARCHITECTURE.md`.
+- **Consequences:** No durability or speed system. Faster gathering would need a hit-count system (see D-006).
+
+## D-017: Campfire is a placed tile
+- **Status:** Accepted
+- **Decision:** `T.CAMPFIRE` (appended to the enum) is placed with Q on SAND, GRASS or STONE_FLOOR, drawn as a y-sorted object on a stone-floor ground tile, and is solid. It lives in `_grid`, so the save system's "changed tiles only" rule covers it.
+- **Consequences:** M5 can find campfires by scanning `_grid` or listening to `tile_changed`. Picking it back up is not implemented.
+
 ---
 
 ## Template

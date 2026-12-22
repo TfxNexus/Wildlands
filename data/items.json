@@ -1,0 +1,10 @@
+{
+	"items": [
+		{"id": "wood", "name": "Wood", "icon": 0},
+		{"id": "stone", "name": "Stone", "icon": 1},
+		{"id": "berries", "name": "Berries", "icon": 2, "food": 12},
+		{"id": "pickaxe", "name": "Pickaxe", "icon": 10, "max": 1, "tool": "mine", "bonus": 1},
+		{"id": "axe", "name": "Axe", "icon": 9, "max": 1, "tool": "chop", "bonus": 2},
+		{"id": "campfire", "name": "Campfire", "icon": 11}
+	]
+}
