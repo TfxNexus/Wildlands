@@ -8,6 +8,7 @@ const MAP_W := 192
 const MAP_H := 192
 const CLIMATE_LIMIT := 0.35    # further north than this is snow, further south is desert
 const TREE_REGROW_SECONDS := 480.0  # two in-game days
+const RESIN_CHANCE := 0.7            # chance that a snowy tree also gives resin
 const REGROW_RETRY_SECONDS := 10.0  # when something is standing where a tree wants to grow
 const BUSH_CHANCE_PERCENT := 3
 const BUSH_REGROW_SECONDS := 45.0
