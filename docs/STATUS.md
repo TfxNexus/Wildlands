@@ -11,6 +11,7 @@
 M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night and slimes, save/load, audio, biomes (snow, desert), rabbits, fishing, raft ending, settings. Screenshot replaced.
 
 ## Next up (do this first)
+0. Art packs, batch 1 (CraftPix trees and boulders, D-025): owner to playtest. Next batches: bushes, icons, ruins as scenery.
 1. Playtest the new art (edges, trees, rocks, decoration, see-through trees), then commit.
 2. Finish M11: particles, softer lighting, character and creature animation (detailed trees, rocks, UI, title art and tree sway are done; owner to playtest).
 3. Tag `v0.10.0` on the M10 commit if not done; tag `v0.11.0` when M11 is complete.

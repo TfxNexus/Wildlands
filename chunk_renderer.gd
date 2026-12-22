@@ -100,12 +100,15 @@ func fade_around(pos: Vector2) -> void:
 			s.modulate.a = 1.0
 	_faded.clear()
 	var here: Vector2i = _world.world_to_cell(pos)
-	for x in range(-1, 2):
-		for y in range(0, 3):
+	for x in range(-2, 3):
+		for y in range(0, 5):
 			var s: Sprite2D = objects.get(here + Vector2i(x, y))
-			if s == null or s.region_rect.size.y < LARGE or s.position.y <= pos.y:
+			if s == null or s.position.y <= pos.y:
 				continue
-			if absf(s.position.x - pos.x) < 14.0 and s.position.y - pos.y < 30.0:
+			var size := PackArt.drawn_size(s)
+			if size.y < LARGE:
+				continue
+			if absf(s.position.x - pos.x) < size.x * 0.4 and s.position.y - pos.y < size.y * 0.9:
 				s.modulate.a = FADE_ALPHA
 				_faded.append(s)
 
@@ -200,10 +203,19 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	var large: bool = art.get("sheet", "") == "large"
 	var size := LARGE if large else TILE
 	var s := Sprite2D.new()
+	s.position = _world.ground.map_to_local(cell) + Vector2(0, 6)  # y-sort point near the base
+	var pack: Texture2D = PackArt.large_object(int(art["row"]), _rand(cell, 3)) if large else null
+	if pack != null:  # no mirroring: the pack's light direction must stay the same
+		s.texture = pack
+		s.offset = PackArt.base_offset(pack) + Vector2(_rand(cell, 6) % 7 - 3, 0)
+		if int(art["row"]) < 2:
+			s.material = _wind
+		_world.add_child(s)
+		objects[cell] = s
+		return
 	s.texture = _large_texture if large else _texture
 	s.region_enabled = true
 	s.region_rect = Rect2(col * size, int(art["row"]) * size, size, size)
-	s.position = _world.ground.map_to_local(cell) + Vector2(0, 6)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
 	if large:  # nudge and mirror so forests don't look like a grid
 		s.offset.x = _rand(cell, 6) % 7 - 3

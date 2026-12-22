@@ -4,6 +4,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 
 ## Unreleased (M11)
 - Detailed leafy trees, faceted rocks and bushes; warmer grass.
+- Optional CraftPix trees and boulders (`pack_art.gd`), with the generated art as fallback.
 - Carved-wood panels, slots and buttons; illustrated title screen; trees sway.
 
 ## [Unreleased]

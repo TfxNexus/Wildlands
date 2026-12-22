@@ -166,3 +166,10 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Accepted
 - **Decision:** Map data stays complete in memory; only drawing is chunked (16 tiles). Saves are upgraded one version at a time. `WORLD_GEN` tracks changes to generation.
 - **Consequences:** If generation changes, keep the old rules for old saves or reject them on purpose.
+
+---
+
+## D-025: Optional CraftPix art, kept out of git
+- **Status:** Proposed
+- **Decision:** Use CraftPix free packs for scenery. The files stay in `assets/third_party/` (gitignored) because the licence forbids sharing them; the code falls back to generated art.
+- **Consequences:** A fresh clone looks different until the packs are copied in. Export releases from a machine that has them.
