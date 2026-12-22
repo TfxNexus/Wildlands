@@ -204,7 +204,7 @@ func _build_hint_panel() -> void:
 	p.offset_left = -4
 	p.offset_right = -4
 	p.offset_top = 4
-	p.add_child(_label("WASD Move\nE   Gather\nF   Eat\nC   Craft\nQ   Place\nSpc Attack", 8, Color("cfc4e0")))
+	p.add_child(_label("WASD Move\nE   Gather\nF   Eat\nC   Craft\nQ   Place\nSpc Attack\nEsc Menu", 8, Color("cfc4e0")))
 	_root.add_child(p)
 
 
@@ -273,7 +273,7 @@ func _build_death_screen() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	_death_title = _label("YOU STARVED", 16, Color("ff6a7a"))
 	vb.add_child(_death_title)
-	vb.add_child(_label("Press R to try again", 8))
+	vb.add_child(_label("R to try again\nEsc for title", 8))
 	for c in vb.get_children():
 		(c as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(vb)

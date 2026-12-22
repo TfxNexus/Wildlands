@@ -1,0 +1,79 @@
+extends Node
+## Autoload "GameState": the state of the current run, and the only thing that gets saved.
+## Inventory, stats, changed tiles and bush timers live here while you play. The clock,
+## player and slimes are copied in by world.gd just before saving.
+
+var world_seed := 0
+var inventory := Inventory.new()
+var stats := SurvivalStats.new()
+var changed_tiles := {}  # Vector2i -> tile type, only where it differs from the generated map
+var regrow := {}         # Vector2i -> seconds until a picked bush regrows
+var day := 1
+var time := DayNight.START_TIME
+var player_position := Vector2.ZERO
+var facing := Vector2i(0, 1)
+var enemies: Array = []  # [x, y, hp] per slime
+## True after load_game(): the next world restores this state instead of starting fresh.
+var pending_load := false
+
+
+func new_run() -> void:
+	world_seed = 0
+	inventory = Inventory.new()
+	stats = SurvivalStats.new()
+	changed_tiles = {}
+	regrow = {}
+	day = 1
+	time = DayNight.START_TIME
+	player_position = Vector2.ZERO
+	facing = Vector2i(0, 1)
+	enemies = []
+	pending_load = false
+
+
+func save_game() -> bool:
+	var tiles: Array = []
+	for cell: Vector2i in changed_tiles:
+		tiles.append([cell.x, cell.y, changed_tiles[cell]])
+	var timers: Array = []
+	for cell: Vector2i in regrow:
+		timers.append([cell.x, cell.y, regrow[cell]])
+	return SaveSystem.write({
+		"version": SaveSystem.VERSION,
+		"seed": world_seed,
+		"day": day,
+		"time": time,
+		"health": stats.health,
+		"hunger": stats.hunger,
+		"player": [player_position.x, player_position.y],
+		"facing": [facing.x, facing.y],
+		"inventory": inventory.all(),
+		"tiles": tiles,
+		"regrow": timers,
+		"enemies": enemies,
+	})
+
+
+## Reads the save into this object. Returns "" on success, otherwise a message for the player.
+func load_game() -> String:
+	var result := SaveSystem.read()
+	if result["error"] != "":
+		return result["error"]
+	var data: Dictionary = result["data"]
+	new_run()
+	world_seed = int(data["seed"])
+	day = int(data["day"])
+	time = float(data["time"])
+	stats.health = float(data["health"])
+	stats.hunger = float(data["hunger"])
+	player_position = Vector2(data["player"][0], data["player"][1])
+	facing = Vector2i(int(data["facing"][0]), int(data["facing"][1]))
+	for id in data["inventory"]:
+		inventory.add(String(id), int(data["inventory"][id]))
+	for row in data["tiles"]:
+		changed_tiles[Vector2i(int(row[0]), int(row[1]))] = int(row[2])
+	for row in data["regrow"]:
+		regrow[Vector2i(int(row[0]), int(row[1]))] = float(row[2])
+	enemies = data["enemies"]
+	pending_load = true
+	return ""

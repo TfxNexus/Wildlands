@@ -104,11 +104,13 @@ Acceptance: night is darker and dangerous, a campfire gives safety, enemies neve
 
 ## M6: Save/load (v0.6.0)
 
-- [ ] `GameState` autoload as the single source of run state
-- [ ] `save_system.gd` writes/reads `user://save.json` with a `version` field
-- [ ] Save: seed, player position, inventory, stats, time, **changed tiles only**
-- [ ] Title screen: New Game / Continue / Quit
-- [ ] Pause menu (Esc): Resume / Save / Quit to title
+- [x] `GameState` autoload as the single source of run state
+- [x] `save_system.gd` writes/reads `user://save.json` with a `version` field
+- [x] Save: seed, player position, inventory, stats, time, **changed tiles only**
+- [x] Title screen: New Game / Continue / Quit
+- [x] Pause menu (Esc): Resume / Save / Quit to title
+
+- [ ] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: quit and reload restores the exact situation, a corrupt or missing save is handled without a crash.
 

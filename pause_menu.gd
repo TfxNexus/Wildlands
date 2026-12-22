@@ -1,0 +1,65 @@
+class_name PauseMenu
+extends CanvasLayer
+## Esc menu: Resume / Save / Quit to title. Freezes the game while open.
+## UI only: the world does the saving and the scene change.
+
+signal save_requested
+signal quit_requested
+
+## Set to false (e.g. when the player is dead) to stop the menu from opening.
+var enabled := true
+var is_open := false
+
+var _root := Control.new()
+var _menu := MenuList.new()
+var _status := Label.new()
+
+
+func _ready() -> void:
+	layer = 12
+	process_mode = Node.PROCESS_MODE_ALWAYS  # keeps working while the tree is paused
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.theme = Hud.make_theme()
+	_root.visible = false
+	add_child(_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(center)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	center.add_child(box)
+	var title := Label.new()
+	title.text = "PAUSED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	box.add_child(_menu)
+	_menu.add_option("Resume", set_open.bind(false))
+	_menu.add_option("Save", func() -> void: save_requested.emit())
+	_menu.add_option("Quit to title", func() -> void: quit_requested.emit())
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_status)
+
+
+func set_open(value: bool) -> void:
+	if value == is_open or (value and not enabled):
+		return
+	is_open = value
+	_root.visible = value
+	get_tree().paused = value
+	if value:
+		_status.text = "Unsaved progress is lost on quit"
+		_menu.focus_first()
+
+
+func show_status(text: String) -> void:
+	_status.text = text
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and (is_open or enabled):
+		get_viewport().set_input_as_handled()
+		set_open(not is_open)
