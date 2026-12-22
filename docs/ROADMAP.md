@@ -22,7 +22,7 @@ Get a downloadable exe out so the pipeline is solved early.
 - [ ] Repo About: description + topics
 - [ ] Export `Wildlands.exe` with Embed PCK **[Godot]**
 - [ ] Test the exe on a clean folder
-- [ ] Tag `v0.1.0`, create the GitHub Release with `Wildlands-windows.zip`
+- [x] Tag `v0.1.0`, create the GitHub Release with `Wildlands-windows.zip`
 - [ ] Add a screenshot/GIF to the README (`docs/screenshot.png`)
 - [ ] Add `docs/` files from this documentation set
 
@@ -123,16 +123,18 @@ Acceptance: quit and reload restores the exact situation, a corrupt or missing s
 - [x] Sound effects (chop, mine, eat, hurt, craft) and 2 music loops *(generated, see D-020)*
 - [x] `CREDITS.md` for every third-party asset and its license (created; keep updated)
 
-- [ ] Owner playtest in Godot 4.8 confirmed
+- [x] Owner playtest in Godot 4.8 confirmed
 
 Acceptance: the game looks and sounds consistent, with licenses documented.
 
 ## M8: World depth (v0.8.0, stretch)
 
-- [ ] Chunked/infinite generation or larger map
-- [ ] Extra biome(s) (e.g. snow, desert) via a second noise layer
-- [ ] Animals to hunt, fishing
-- [ ] Tile regrowth (trees regrow over time)
+- [x] Chunked/infinite generation or larger map
+- [x] Extra biome(s) (e.g. snow, desert) via a second noise layer
+- [x] Animals to hunt, fishing
+- [x] Tile regrowth (trees regrow over time)
+
+- [ ] Owner playtest in Godot 4.8 confirmed
 
 ## M9: Goal and polish (v1.0.0)
 
@@ -140,7 +142,7 @@ Acceptance: the game looks and sounds consistent, with licenses documented.
 - [ ] Win screen with run stats (days survived)
 - [ ] Settings menu (volume, fullscreen)
 - [ ] Balance pass (hunger rate, enemy damage, resource amounts)
-- [ ] Bug-fix pass, final README with GIFs, tagged `v1.0.0`
+- [ ] Bug-fix pass, final README with GIFs, tagged `v0.9.0` (owner's choice, see STATUS)
 - [ ] Optional: GitHub Actions auto-release, itch.io page
 
 ---

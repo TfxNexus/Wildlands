@@ -28,7 +28,7 @@ func _initialize() -> void:
 	var counts := {}
 	for c in w._grid.keys():
 		counts[w._grid[c]] = int(counts.get(w._grid[c], 0)) + 1
-	for t in [T.WATER, T.SAND, T.GRASS, T.FOREST, T.ROCK, T.BUSH]:
+	for t in [T.WATER, T.SAND, T.GRASS, T.FOREST, T.ROCK, T.BUSH, T.SNOW, T.SNOW_FOREST, T.DESERT, T.CACTUS]:
 		_check("generated tile type %d exists" % t, counts.get(t, 0) > 0)
 	_check("same seed gives same tile at (64,64)", w.get_tile(Vector2i(64, 64)) == int(w._grid[Vector2i(64, 64)]))
 
@@ -207,6 +207,43 @@ func _initialize() -> void:
 	_check("eating plays its sound", audio.last_sfx == "eat")
 	w.stats.hunger = 100.0
 
+	print("World depth")
+	var tree := _find(w, T.FOREST, [T.GRASS])
+	_face(w, tree)
+	w._on_player_interacted()
+	w._update_regrow(w.TREE_REGROW_SECONDS + 1.0)
+	_check("tree does not regrow on top of the player", w.get_tile(tree[0]) == T.GRASS)
+	w.player.position = w.ground.map_to_local(far[1])
+	w._update_regrow(w.REGROW_RETRY_SECONDS + 1.0)
+	_check("tree grows back once you leave", w.get_tile(tree[0]) == T.FOREST)
+	var pine := _find(w, T.SNOW_FOREST, [T.SNOW])
+	_face(w, pine)
+	w._on_player_interacted()
+	_check("snow tree leaves walkable snow", w.get_tile(pine[0]) == T.SNOW and w.is_walkable(w.ground.map_to_local(pine[0])))
+	var cacti := _find(w, T.CACTUS, [T.DESERT])
+	_face(w, cacti)
+	w._on_player_interacted()
+	_check("cactus leaves desert", w.get_tile(cacti[0]) == T.DESERT)
+	var shore_spot := _find(w, T.WATER, [T.SAND])
+	_face(w, shore_spot)
+	w._on_player_interacted()
+	_check("no fishing without a rod", not w._fishing.active)
+	w.inventory.add("wood", 4)
+	_check("rod can be crafted", Crafting.craft(_recipe("rod"), w.inventory))
+	w._on_player_interacted()
+	_check("casting starts", w._fishing.active)
+	w._fishing.catch_chance = 1.0
+	var fish_before: int = w.inventory.count("fish")
+	w._fishing.advance(10.0)
+	_check("a catch gives a fish", w.inventory.count("fish") == fish_before + 1)
+	var rabbit: Animal = w._animals.spawn_at(far[0])
+	_check("rabbit spawns on open ground", rabbit != null)
+	var meat_before: int = w.inventory.count("meat")
+	var origin: Vector2 = rabbit.position + Vector2(0, -8)
+	w._animals.attack(origin, Vector2i(0, 1), 1)
+	w._animals.attack(origin, Vector2i(0, 1), 1)
+	_check("hunting a rabbit gives meat", w.inventory.count("meat") == meat_before + 1)
+
 	print("Pause")
 	w._pause_menu.set_open(true)
 	_check("pause menu freezes the game", paused and w._pause_menu.is_open)
@@ -252,7 +289,7 @@ func _initialize() -> void:
 	root.add_child(title)
 	_check("title screen disables Continue for a damaged save", title._continue.disabled)
 	title.queue_free()
-	_write_test_save("{\"version\": 1}")
+	_write_test_save("{\"version\": %d}" % SaveSystem.VERSION)
 	_check("incomplete save is reported", gs.load_game() != "")
 	_write_test_save("{\"version\": 99}")
 	_check("other version is reported", gs.load_game() != "")

@@ -6,8 +6,8 @@ extends Node
 const DIR := "res://assets/audio/"
 const SFX_NAMES := ["chop", "mine", "eat", "hurt", "craft"]
 const TRACK_NAMES := ["day", "night"]
-const SFX_DB := -6.0       # raise or lower to taste (0 = full volume)
-const MUSIC_DB := -14.0
+const SFX_DB := -11.0      # raise or lower to taste (0 = full volume)
+const MUSIC_DB := -19.0
 const SILENT_DB := -50.0
 const FADE_SECONDS := 2.0
 const SFX_VOICES := 4      # how many effects can overlap

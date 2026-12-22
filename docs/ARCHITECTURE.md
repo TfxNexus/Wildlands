@@ -14,6 +14,8 @@ wildlands/
 ├─ game_state.gd          Autoload GameState: the run's state, save/load conversion
 ├─ save_system.gd         class_name SaveSystem: reads/writes and checks user://save.json
 ├─ pause_menu.gd          class_name PauseMenu: Esc menu, pauses the tree
+├─ animal.gd, animal_spawner.gd   rabbits
+├─ fishing.gd             class_name Fishing: one timed cast
 ├─ audio.gd               class_name GameAudio: sound effects and music
 ├─ assets/audio/          generated WAVs (tools/generate_audio.py)
 ├─ menu_list.gd           class_name MenuList: keyboard/mouse button column
@@ -66,8 +68,8 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 
 | Item | Details |
 |---|---|
-| Constants | `TILE = 16`, `MAP_W = MAP_H = 128`, `BUSH_CHANCE_PERCENT = 3`, `BUSH_REGROW_SECONDS = 45` |
-| Enum | `T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE }` (append only) |
+| Constants | `TILE = 16`, `MAP_W = MAP_H = 192`, `BUSH_CHANCE_PERCENT = 3`, `BUSH_REGROW_SECONDS = 45` |
+| Enum | `T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS }` (append only) |
 | Export var | `world_seed: int` (`0` means random via `randi()`) |
 | State | `_grid` (cell → T), `_depth` (water cell → distance to land, 1..3), `_objects` (cell → Sprite2D), `_regrow` (cell → seconds), `inventory`, `stats`, `player` |
 
@@ -77,7 +79,7 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 
 **Rendering:** `_render_cell(cell)` picks a ground tile (variant from `_cell_rand`, so the same seed always looks the same; water is shallow when `depth <= 2`, else deep) and calls `_set_object` (adds/removes the Sprite2D for trees, boulders, bushes). Sprites are positioned at the cell center + (0, 6) with `offset (0,-6)` so the y-sort point is the object's base. `_shore_mask(cell)` builds the 8-bit foam mask (bits 0-3 land N/E/S/W, bits 4-7 land only on the NE/SE/SW/NW diagonal) used as the index into `shore.png`.
 
-**API:** `world_to_cell`, `target_cell` (player cell + facing), `get_tile` (outside map = WATER), `set_tile` (updates data + visuals, emits `tile_changed`), `is_walkable` (only SAND, GRASS, STONE_FLOOR).
+**API:** `world_to_cell`, `target_cell` (player cell + facing), `get_tile` (outside map = WATER), `set_tile` (updates data + visuals, emits `tile_changed`), `is_walkable` (the `OPEN_GROUND` list: SAND, GRASS, STONE_FLOOR, SNOW, DESERT).
 
 **Interaction (E):** FOREST → GRASS + 2-4 wood (+2 with an axe); ROCK → STONE_FLOOR + 1-3 stone (+1 with a pickaxe), **only with a pickaxe**; BUSH → BUSH_PICKED + 2-4 berries (regrows after 45 s). **Night (M5):** `DayNight` emits `night_started` / `dawn_started`; the world switches `EnemySpawner.active` and shows toasts. Enemies reach the world through `is_walkable()`, `in_safe_zone()` and `player` (same coupling as the player). Campfire lights and the safe-zone list (`_campfires`) follow `tile_changed`. **Attack (Space):** `player.attacked` → `EnemySpawner.attack()`. **Place (Q):** puts the first placeable item owned (`PLACE_TILE`, currently the campfire) on the faced SAND/GRASS/STONE_FLOOR tile. **Craft (C):** `CraftMenu` emits `craft_requested`, `world.gd` calls `Crafting.craft` and toasts the result; the player is `locked` while the menu is open. **Eat (F):** consumes the first food item in `ItemDefs.order()` order if hunger < max. **Death:** `stats.died` → `_dead = true`, player lies down, HUD shows the death screen, **R** reloads the scene (new random seed when `world_seed == 0`).
 
@@ -192,7 +194,7 @@ Replace the fixed 128×128 generation with chunk generation (e.g. 32×32) around
 **Add an item/recipe:** add an entry to `data/items.json` (plus an icon column) and `data/recipes.json`. No code change is needed, except for placeable items (add to `world.gd::PLACE_TILE` and a tile type).
 
 ## 8. Performance notes
-- `world.gd` is about 480 lines, over the 300-line guideline. Candidates to split out: generation (`world_generator.gd`) and campfire/light handling.
+- `world.gd` is about 550 lines, over the 300-line guideline. Candidates to split out: generation (`world_generator.gd`) and campfire/light handling.
 - 128×128 = 16,384 cells: trivial. Setting cells individually at startup is fine.
 - Avoid per-frame full-map loops. Use dictionaries and signals.
 - If a larger or infinite map is introduced, generate and free by chunk.

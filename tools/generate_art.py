@@ -237,7 +237,10 @@ def stone_floor_tile(v):
 
 
 def build_terrain():
-    img = sheet(8, 6)
+    img = sheet(8, 8)
+    for v in range(4):
+        paste(img, biome_tile(*SNOW, 1000 + v), v, 6)
+        paste(img, biome_tile(*DESERT, 1100 + v), v, 7)
     for f in range(4):
         paste(img, water_tile(WATER_SHALLOW, f, 0), f, 0)
         paste(img, water_tile(WATER_DEEP, f, 1), f, 1)
@@ -305,6 +308,107 @@ def build_shore():
         paste(img, tile, idx % 16, idx // 16)
     img.save(os.path.join(OUT, "shore.png"))
     return img
+
+
+def biome_tile(base, shade, light, seed):
+    rng = random.Random(seed)
+    img = new(T, T)
+    rect(img, 0, 0, T - 1, T - 1, base)
+    for color, count in ((shade, 14), (light, 10)):
+        for _ in range(count):
+            put(img, rng.randrange(T), rng.randrange(T), color)
+    for _ in range(2):  # small drifts / ripples
+        x, y = rng.randrange(2, 11), rng.randrange(2, 14)
+        for k in range(4):
+            put(img, x + k, y + (0 if k in (1, 2) else 1), shade)
+    return img
+
+
+SNOW = [hexc("e6eef6"), hexc("c4d4e6"), hexc("ffffff")]
+DESERT = [hexc("dcae62"), hexc("c4924c"), hexc("eec880")]
+CACTUS = [hexc("3f8a4a"), hexc("2c6a3a"), hexc("6cb066")]
+
+
+def snow_tree(v):
+    """A tree from the normal set with snow settled on top."""
+    img = tree(v % 3)
+    rng = random.Random(900 + v)
+    for y in range(1, 9):
+        for x in range(T):
+            r, gr, b, a = img.getpixel((x, y))
+            if a == 255 and gr > r and gr > 70 and rng.random() < (0.85 if y < 5 else 0.35):
+                put(img, x, y, SNOW[2] if rng.random() < 0.6 else SNOW[1])
+    return img
+
+
+def cactus(v):
+    mid, dark, light = CACTUS
+    body = new(T, T)
+    top = 2 + v % 2
+    rect(body, 6, top, 9, 14, mid)
+    rect(body, 9, top, 9, 14, dark)
+    rect(body, 7, top + 1, 7, 13, light)
+    for side, y in ((-1, 7 + v % 3), (1, 5 + (v // 2) % 3)):
+        x = 3 if side < 0 else 11
+        rect(body, x, y - 2, x + 1, y + 1, mid)
+        rect(body, min(x, 7), y + 1, max(x + 1, 8), y + 2, mid)
+    if v == 3:  # fruit
+        rect(body, 7, top - 1, 8, top, BERRY[1])
+    shadow = new(T, T)
+    ellipse(shadow, 8, 14, 5, 1.6, SHADOW)
+    return composite(shadow, outline(body, hexc("17301c")), body)
+
+
+def rabbit(v):
+    fur, shade, white = hexc("c9a889"), hexc("a3826a"), hexc("f7f0e6")
+    body = new(T, T)
+    lift = v  # second frame is mid-hop
+    ellipse(body, 7, 11 - lift, 4.2, 3.0, fur)
+    ellipse(body, 11, 9 - lift, 2.6, 2.4, fur)
+    rect(body, 10, 4 - lift, 10, 7 - lift, fur)
+    rect(body, 12, 4 - lift, 12, 7 - lift, shade)
+    disc(body, 3, 10 - lift, 1.4, white)
+    rect(body, 5, 13 - lift, 6, 13, shade)
+    rect(body, 9, 13 - lift, 10, 13, shade)
+    put(body, 12, 9 - lift, OUTLINE)
+    shadow = new(T, T)
+    ellipse(shadow, 8, 14, 5.5, 1.4, SHADOW)
+    return composite(shadow, outline(body), body)
+
+
+def build_animals():
+    img = sheet(2, 1)
+    for v in range(2):
+        paste(img, rabbit(v), v, 0)
+    img.save(os.path.join(OUT, "animals.png"))
+
+
+def meat_icon():
+    body = new(T, T)
+    ellipse(body, 8, 8, 6, 4.5, hexc("c83c48"))
+    ellipse(body, 8, 8, 4, 2.8, hexc("e86a6a"))
+    disc(body, 9, 8, 1.4, hexc("f4ecd8"))
+    return outline(body, hexc("3a1020"))
+
+
+def fish_icon():
+    body = new(T, T)
+    ellipse(body, 7, 8, 5.5, 3.5, hexc("5aa0d8"))
+    ellipse(body, 7, 9.5, 4, 1.6, hexc("c8ecf8"))
+    for k in range(4):
+        rect(body, 12 + k // 2, 8 - k, 12 + k // 2, 8 + k, hexc("3d78b0"))
+    put(body, 4, 7, OUTLINE)
+    return outline(body)
+
+
+def rod_icon():
+    body = new(T, T)
+    for k in range(12):
+        put(body, 2 + k, 13 - k, WOOD[1])
+    for y in range(3, 12):
+        put(body, 13, y, hexc("f4efe6"))
+    rect(body, 12, 12, 13, 13, BERRY[0])
+    return outline(body, hexc("23232f"))
 
 
 # ------------------------------------------------------------------ objects
@@ -434,7 +538,10 @@ def campfire(v):
 
 
 def build_objects():
-    img = sheet(4, 4)
+    img = sheet(4, 6)
+    for v in range(4):
+        paste(img, snow_tree(v), v, 4)
+        paste(img, cactus(v), v, 5)
     for v in range(2):
         paste(img, campfire(v), v, 3)
     for v in range(4):
@@ -707,12 +814,13 @@ def campfire_icon():
 
 
 def build_icons():
-    img = sheet(12, 1)
+    img = sheet(15, 1)
     for i, ic in enumerate([
         wood_icon(), stone_icon(), berries_icon(),
         heart("full"), heart("half"), heart("empty"),
         drumstick("full"), drumstick("half"), drumstick("empty"),
         axe_icon(), pickaxe_icon(), campfire_icon(),
+        meat_icon(), fish_icon(), rod_icon(),
     ]):
         paste(img, ic, i, 0)
     img.save(os.path.join(OUT, "icons.png"))
@@ -746,6 +854,7 @@ if __name__ == "__main__":
     build_objects()
     build_player()
     build_enemy()
+    build_animals()
     build_icons()
     build_ui()
     print("Art written to", os.path.abspath(OUT))

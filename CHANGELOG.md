@@ -5,7 +5,8 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 ## [Unreleased]
 
 ### Added
-- **M7 audio (not yet run in Godot):** sounds for chop, mine, eat, hurt and craft; day and night music loops with a cross-fade; `tools/generate_audio.py`, `GameAudio`
+- **M8 world depth (not yet run in Godot):** 192×192 island with snow and desert, regrowing trees, rabbits to hunt, fishing with a rod, meat and fish items
+- **M7 audio (playtested by the owner):** sounds for chop, mine, eat, hurt and craft; day and night music loops with a cross-fade; `tools/generate_audio.py`, `GameAudio`
 - **M6 save/load (playtested by the owner):** title screen (New Game / Continue / Quit), pause menu on **Esc** (Resume / Save / Quit to title), one save slot at `user://save.json`
 - `GameState` autoload and `SaveSystem`; only changed tiles are stored. Damaged or other-version saves show a message instead of crashing
 - Smoke test: Pause and Save/load sections (uses its own save file)
@@ -41,6 +42,8 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Repository setup: `.gitignore`, `.gitattributes`, `.editorconfig`, README
 
 ### Changed
+- Sounds and music are quieter
+- Saves from before M8 cannot be loaded (the map changed)
 - The game now starts on `title.tscn`; inventory and stats are owned by `GameState`
 - Death screen: **Esc** returns to the title
 - `world.gd` creates the day/night clock, enemy spawner and campfire lights; `Hud.show_death(reason)` takes the title text
