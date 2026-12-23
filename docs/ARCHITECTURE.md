@@ -77,7 +77,9 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 
 ### world.gd
 
-> **Since M11:** `ChunkRenderer` also draws five transition layers (z=-2, after the ground), a decoration layer (z=-1) and sprites from `assets/art/pack/` for trees, rocks and plants. `tiles.json` sets `edge`, `decor` and `object` (`sheet`, `sway`, `frames`); cell sizes are in `TileArt.object_sheet()`. Big sprites turn see-through over the player, campfires and creatures. `ambient_particles.gd` (class `AmbientParticles`) drifts leaves, snow or sand depending on the surroundings. `CampfireLights.update()` makes glows grow at night and campfires flicker.
+> **Since M11:** `ground` is now only water and `shore` is coast foam. `ChunkRenderer` draws the land on a half-tile-shifted corner grid (a deep-water layer plus one layer per terrain, from `terrain` in `tiles.json`), then a decoration layer (z=-1) and sprites from `assets/art/pack/`. `object` in `tiles.json` sets `sheet`, `sway` and `frames`. Big sprites turn see-through over the player, campfires and creatures. `ambient_particles.gd` drifts leaves, snow or sand. `CampfireLights.update()` makes glows grow at night and campfires flicker.
+>
+> **Map rules:** `WorldGenerator` smooths coastlines and then spaces objects out (`spacing` in `data/biomes.json`). Saves record `world_gen`; runs saved with rules 1 keep their old map.
 
 > **Since M10:** the `world.gd` notes below are partly historical. Gathering, actions and saving now live in `gathering.gd`, `player_actions.gd` and `run_saver.gd`. Where they mention `_generate`, `_render_*`, `_set_object`, `_objects` or campfire lights, that code now lives in `world_generator.gd`, `chunk_renderer.gd` and `campfire_lights.gd`. Sprites exist only for loaded chunks. Save version is 3, with upgrades in `SaveSystem._migrate()`.
 
@@ -94,9 +96,9 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 
 **Rendering:** `_render_cell(cell)` picks a ground tile (variant from `_cell_rand`, so the same seed always looks the same; water is shallow when `depth <= 2`, else deep) and calls `_set_object` (adds/removes the Sprite2D for trees, boulders, bushes). Sprites are positioned at the cell center + (0, 6) with `offset (0,-6)` so the y-sort point is the object's base. `_shore_mask(cell)` builds the 8-bit foam mask (bits 0-3 land N/E/S/W, bits 4-7 land only on the NE/SE/SW/NW diagonal) used as the index into `shore.png`.
 
-**API:** `world_to_cell`, `target_cell` (player cell + facing), `get_tile` (outside map = WATER), `set_tile` (updates data + visuals, emits `tile_changed`), `is_walkable` (the `OPEN_GROUND` list: SAND, GRASS, STONE_FLOOR, SNOW, DESERT).
+**API:** `world_to_cell`, `target_cell` (player cell + facing), `get_tile` (outside map = WATER), `set_tile` (updates data + visuals, emits `tile_changed`), `is_walkable` (tiles marked `walkable` in `data/tiles.json`: SAND, GRASS, STONE_FLOOR, SNOW, DESERT, FOREST_FLOOR).
 
-**Interaction (E):** FOREST → GRASS + 2-4 wood (+2 with an axe); ROCK → STONE_FLOOR + 1-3 stone (+1 with a pickaxe), **only with a pickaxe**; BUSH → BUSH_PICKED + 2-4 berries (regrows after 45 s). **Night (M5):** `DayNight` emits `night_started` / `dawn_started`; the world switches `EnemySpawner.active` and shows toasts. Enemies reach the world through `is_walkable()`, `in_safe_zone()` and `player` (same coupling as the player). Campfire lights and the safe-zone list (`_campfires`) follow `tile_changed`. **Attack (Space):** `player.attacked` → `EnemySpawner.attack()`. **Place (Q):** puts the first placeable item owned (`PLACE_TILE`, currently the campfire) on the faced SAND/GRASS/STONE_FLOOR tile. **Craft (C):** `CraftMenu` emits `craft_requested`, `world.gd` calls `Crafting.craft` and toasts the result; the player is `locked` while the menu is open. **Eat (F):** consumes the first food item in `ItemDefs.order()` order if hunger < max. **Death:** `stats.died` → `_dead = true`, player lies down, HUD shows the death screen, **R** reloads the scene (new random seed when `world_seed == 0`).
+**Interaction (E):** FOREST → FOREST_FLOOR + 2-4 wood (+2 with an axe); ROCK → STONE_FLOOR + 1-3 stone (+1 with a pickaxe), **only with a pickaxe**; BUSH → BUSH_PICKED + 2-4 berries (regrows after 45 s). **Night (M5):** `DayNight` emits `night_started` / `dawn_started`; the world switches `EnemySpawner.active` and shows toasts. Enemies reach the world through `is_walkable()`, `in_safe_zone()` and `player` (same coupling as the player). Campfire lights and the safe-zone list (`_campfires`) follow `tile_changed`. **Attack (Space):** `player.attacked` → `EnemySpawner.attack()`. **Place (Q):** puts the first placeable item owned (`PLACE_TILE`, currently the campfire) on the faced SAND/GRASS/STONE_FLOOR tile. **Craft (C):** `CraftMenu` emits `craft_requested`, `world.gd` calls `Crafting.craft` and toasts the result; the player is `locked` while the menu is open. **Eat (F):** consumes the first food item in `ItemDefs.order()` order if hunger < max. **Death:** `stats.died` → `_dead = true`, player lies down, HUD shows the death screen, **R** reloads the scene (new random seed when `world_seed == 0`).
 
 ### player.gd
 
@@ -201,7 +203,7 @@ The map is currently a fixed 192×192. Drawing is chunked (M10); more islands ar
 ## 7. How-tos
 
 **Add a tile type**
-1. Add an entry to `data/tiles.json` with the next free id (walkable, ground row, optional object and `harvest` rule).
+1. Add an entry to `data/tiles.json` with the next free id (walkable, `terrain` 0-6, optional object and `harvest` rule).
 2. Add the art (`tools/generate_art.py`, see `docs/ART_GUIDE.md`).
 3. Place it in the world through `data/biomes.json` (this changes existing seeds: see D-024).
 4. Only add it to `enum T` if code needs to refer to it by name.

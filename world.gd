@@ -15,7 +15,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR }
 
 
 ## Outline drawn on the tile the player is facing.
@@ -27,8 +27,8 @@ class TargetMarker extends Node2D:
 
 @export var world_seed: int = 0
 
-var ground := TileMapLayer.new()
-var shore := TileMapLayer.new()
+var ground := TileMapLayer.new()  # the water under everything
+var shore := TileMapLayer.new()   # foam and shallows along the coast
 var player := Player.new()
 var inventory: Inventory  # owned by GameState
 var stats: SurvivalStats  # owned by GameState
@@ -73,13 +73,14 @@ func _ready() -> void:
 	_gathering = Gathering.new(self)
 	_actions = PlayerActions.new(self)
 	_saver = RunSaver.new(self)
-	ground.tile_set = TileArt.terrain_tileset()
+	ground.tile_set = TileArt.water_tileset()
 	ground.z_index = -2
-	shore.tile_set = TileArt.shore_tileset()
+	shore.tile_set = TileArt.foam_tileset()
+	shore.position = ChunkRenderer.CORNER_OFFSET
 	shore.z_index = -1
 	add_child(ground)
 	add_child(shore)
-	_grid = WorldGenerator.generate(world_seed, MAP_W, MAP_H)
+	_grid = WorldGenerator.generate(world_seed, MAP_W, MAP_H, GameState.world_gen)
 	_base = _grid.duplicate()
 	if restoring:
 		_saver.apply_saved_tiles(_grid)

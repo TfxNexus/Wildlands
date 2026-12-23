@@ -34,8 +34,8 @@ func _initialize() -> void:
 	_check("same seed gives same tile at (64,64)", w.get_tile(Vector2i(64, 64)) == int(w._grid[Vector2i(64, 64)]))
 
 	print("Gathering")
-	var forest := _find(w, T.FOREST, [T.GRASS])
-	var rock := _find(w, T.ROCK, [T.GRASS, T.SAND, T.STONE_FLOOR, T.FOREST])
+	var forest := _find(w, T.FOREST, [T.GRASS, T.FOREST_FLOOR])
+	var rock := _find(w, T.ROCK, [T.GRASS, T.SAND, T.STONE_FLOOR, T.FOREST_FLOOR])
 	var bush := _find(w, T.BUSH, [T.GRASS, T.SAND])
 	_check("found test cells", forest.size() == 2 and rock.size() == 2 and bush.size() == 2)
 	_face(w, forest)
@@ -49,7 +49,7 @@ func _initialize() -> void:
 	await process_frame
 	var wood: int = w.inventory.count("wood")
 	_check("E chops forest: 2-4 wood", wood >= 2 and wood <= 4)
-	_check("chopped tile becomes grass and walkable", w.get_tile(forest[0]) == T.GRASS and w.is_walkable(w.ground.map_to_local(forest[0])))
+	_check("chopped tile becomes walkable forest floor", w.get_tile(forest[0]) == T.FOREST_FLOOR and w.is_walkable(w.ground.map_to_local(forest[0])))
 	_check("tree sprite removed", not w._chunks.objects.has(forest[0]))
 	_face(w, rock)
 	w._gathering.interact()
@@ -83,7 +83,7 @@ func _initialize() -> void:
 	var stone_before: int = w.inventory.count("stone")
 	_check("axe craft succeeds", Crafting.craft(_recipe("axe"), w.inventory))
 	_check("axe consumed 3 wood + 3 stone and gave 1 axe", w.inventory.count("wood") == wood_before - 3 and w.inventory.count("stone") == stone_before - 3 and w.inventory.count("axe") == 1)
-	var forest2 := _find(w, T.FOREST, [T.GRASS])
+	var forest2 := _find(w, T.FOREST, [T.GRASS, T.FOREST_FLOOR])
 	_face(w, forest2)
 	var wood_pre: int = w.inventory.count("wood")
 	w._gathering.interact()
@@ -209,11 +209,11 @@ func _initialize() -> void:
 	w.stats.hunger = 100.0
 
 	print("World depth")
-	var tree := _find(w, T.FOREST, [T.GRASS])
+	var tree := _find(w, T.FOREST, [T.GRASS, T.FOREST_FLOOR])
 	_face(w, tree)
 	w._gathering.interact()
 	w._gathering.update_regrow(float(TileDefs.harvest(T.FOREST)["regrow_seconds"]) + 1.0)
-	_check("tree does not regrow on top of the player", w.get_tile(tree[0]) == T.GRASS)
+	_check("tree does not regrow on top of the player", w.get_tile(tree[0]) == T.FOREST_FLOOR)
 	w.player.position = w.ground.map_to_local(far[1])
 	w._gathering.update_regrow(w._gathering.REGROW_RETRY_SECONDS + 1.0)
 	_check("tree grows back once you leave", w.get_tile(tree[0]) == T.FOREST)
@@ -269,11 +269,36 @@ func _initialize() -> void:
 	for x in range(-1, 2):
 		for y in range(-1, 2):
 			w.set_tile(edge_at + Vector2i(x, y), T.SAND)
-	_check("plain sand has no transitions", chunks._edges.all(func(l: TileMapLayer) -> bool: return l.get_cell_source_id(edge_at) == -1))
+	var grass_layer: TileMapLayer = chunks._terrain[4]
+	_check("plain sand has only its own layer", grass_layer.get_cell_source_id(edge_at) == -1
+		and chunks._terrain[0].get_cell_atlas_coords(edge_at).x >= 16)
 	w.set_tile(edge_at + Vector2i(0, -1), T.GRASS)
-	_check("grass spills onto sand next to it", chunks._edges[3].get_cell_atlas_coords(edge_at) == Vector2i(1, 48))
+	_check("grass rounds off into the sand", grass_layer.get_cell_atlas_coords(edge_at) == Vector2i(2, 4)
+		and grass_layer.get_cell_atlas_coords(edge_at + Vector2i(1, 0)) == Vector2i(1, 4))
 	w.set_tile(edge_at + Vector2i(0, -1), T.SAND)
-	_check("transition goes when the neighbour changes", chunks._edges[3].get_cell_source_id(edge_at) == -1)
+	_check("transition goes when the neighbour changes", grass_layer.get_cell_source_id(edge_at) == -1)
+	w.set_tile(edge_at, T.WATER)
+	_check("a coast gets foam and a sand rim", w.shore.get_cell_source_id(edge_at) == 0 and chunks._terrain[0].get_cell_source_id(edge_at) == 0)
+	w.set_tile(edge_at, T.SAND)
+
+	print("Spacing")
+	var roomy := WorldGenerator.generate(12345, 192, 192)
+	var packed := WorldGenerator.generate(12345, 192, 192, 1)
+	var trees := [T.FOREST, T.SNOW_FOREST]
+	var solid := [T.FOREST, T.SNOW_FOREST, T.ROCK, T.CACTUS, T.BUSH]
+	var crowded := 0
+	for c: Vector2i in roomy:
+		if solid.has(roomy[c]):
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]:
+				if solid.has(roomy.get(c + d, T.WATER)):
+					crowded += 1
+	_check("no two objects touch", crowded == 0)
+	var left := roomy.values().filter(func(t: int) -> bool: return trees.has(t)).size()
+	var crowd_before := packed.values().filter(func(t: int) -> bool: return trees.has(t)).size()
+	var stones := roomy.values().count(T.ROCK)
+	print("  trees %d -> %d, rocks %d -> %d" % [crowd_before, left, packed.values().count(T.ROCK), stones])
+	_check("still plenty of wood and stone", left > 100 and stones > 30)
+	_check("old map rules are still available", packed.values().count(T.FOREST_FLOOR) == 0)
 	w.set_tile(edge_at + Vector2i(0, 1), T.FOREST)
 	chunks.fade_around(w.ground.map_to_local(edge_at))
 	_check("tree in front of the player fades", chunks.objects[edge_at + Vector2i(0, 1)].modulate.a < 1.0)
@@ -364,6 +389,7 @@ func _initialize() -> void:
 	old.erase("world_gen")
 	_write_test_save(JSON.stringify(old))
 	_check("version 2 save is upgraded and loads", gs.load_game() == "" and gs.inventory.count("wood") == 7)
+	_check("an old save keeps its old map", gs.world_gen == 1)
 	gs.pending_load = false
 	_delete_test_save()
 	s.health = 100.0

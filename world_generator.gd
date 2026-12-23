@@ -7,7 +7,7 @@ const PATH := "res://data/biomes.json"
 
 
 ## Returns {Vector2i: tile id} for the whole island.
-static func generate(world_seed: int, width: int, height: int) -> Dictionary:
+static func generate(world_seed: int, width: int, height: int, world_gen: int = SaveSystem.WORLD_GEN) -> Dictionary:
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	var noise := _noise(world_seed, 0.03)
 	noise.fractal_octaves = 4
@@ -27,7 +27,70 @@ static func generate(world_seed: int, width: int, height: int) -> Dictionary:
 			var temp := (y - center.y) / center.y + climate.get_noise_2d(x, y) * 0.35
 			var chance := cell_rand(world_seed, cell, 7) % 100
 			grid[cell] = TileDefs.id_of(_apply_biome(rules["biomes"], tile, temp, chance))
+	if world_gen >= 2:  # older saves keep their old map
+		_smooth_coast(grid)
+		_space_out(grid, world_seed, rules["spacing"])
 	return grid
+
+
+## Removes one-tile spikes and notches, so coastlines curve instead of zigzagging.
+## A cell flips between land and water when at least 5 of its 8 neighbours are the other.
+static func _smooth_coast(grid: Dictionary) -> void:
+	var water := TileDefs.id_of("WATER")
+	var before := grid.duplicate()
+	for cell: Vector2i in before:
+		var is_water: bool = before[cell] == water
+		var others := {}  # neighbour tile id -> how many, only those of the other kind
+		var total := 0
+		for x in range(-1, 2):
+			for y in range(-1, 2):
+				var tile: int = before.get(cell + Vector2i(x, y), water)
+				if (tile == water) != is_water:
+					others[tile] = int(others.get(tile, 0)) + 1
+					total += 1
+		if total < 5:
+			continue
+		var best: int = others.keys()[0]
+		for tile: int in others:
+			if int(others[tile]) > int(others[best]):
+				best = tile
+		grid[cell] = best
+
+
+## Leaves room between trees, rocks, cacti and bushes. Cells are visited in a random (but
+## seeded) order; one keeps its object only if no earlier one is within reach. The others
+## become open ground, so forests can be walked through.
+static func _space_out(grid: Dictionary, world_seed: int, spacing: Dictionary) -> void:
+	var rules := {}  # tile id -> [reach, gap tile id]
+	for tile_name: String in spacing:
+		var rule: Dictionary = spacing[tile_name]
+		rules[TileDefs.id_of(tile_name)] = [Vector2(rule["reach"][0], rule["reach"][1]), TileDefs.id_of(rule["gap"])]
+	var order: Array = []
+	for cell: Vector2i in grid:
+		if rules.has(grid[cell]):
+			order.append([cell_rand(world_seed, cell, 11), cell])
+	order.sort()
+	var kept := {}  # Vector2i -> reach
+	for entry: Array in order:
+		var cell: Vector2i = entry[1]
+		var rule: Array = rules[grid[cell]]
+		if _has_room(kept, cell, rule[0]):
+			kept[cell] = rule[0]
+		else:
+			grid[cell] = rule[1]
+
+
+## True if nothing already kept is inside the oval around this cell.
+static func _has_room(kept: Dictionary, cell: Vector2i, reach: Vector2) -> bool:
+	for x in range(-2, 3):
+		for y in range(-2, 3):
+			var other: Variant = kept.get(cell + Vector2i(x, y))
+			if other == null:
+				continue
+			var r := reach.max(other)
+			if Vector2(x / r.x, y / r.y).length_squared() < 1.0:
+				return false
+	return true
 
 
 ## Returns {water cell: distance to land}, from 1 (touching) to 3. Open sea is left out.

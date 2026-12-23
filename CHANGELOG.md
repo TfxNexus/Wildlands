@@ -3,6 +3,9 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## Unreleased (M11)
+- Roomier world: walkable forest floor between trees, spaced boulders (large and small), cacti and bushes.
+- Rounded coasts and ground borders with a sandy rim, foam and shallows; smoother coastlines.
+- New map rules apply to new games; existing saves keep their map.
 - Trees, rocks, bushes, cacti, some decoration and icons now come from CraftPix packs; new title picture.
 - Wind gusts; drifting leaves, snow and sand; softer glows that grow at night; flickering campfires.
 - New animation: player idle, walk and arm swing; slime hop; rabbit hop and ear twitch.

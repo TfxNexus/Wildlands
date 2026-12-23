@@ -108,7 +108,7 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Map size | 192 × 192 tiles, 16 px per tile |
 | Internal resolution | 480 × 270, scaled to a 1440 × 810 window |
 | Controls | WASD move, E gather (chop / mine / pick), F eat, C craft menu (W/S, E), Q place campfire, Space attack, Esc pause/save, R restart when dead |
-| Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS (walkable: SAND, GRASS, STONE_FLOOR, SNOW, DESERT) |
+| Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR (walkable: SAND, GRASS, STONE_FLOOR, SNOW, DESERT, FOREST_FLOOR) |
 | Seed | `world_seed` export var on `world.gd`; `0` means random |
 
 ## 10. Starter prompt for a new AI chat

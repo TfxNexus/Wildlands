@@ -173,3 +173,10 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Accepted (owner asked for them), one question open
 - **Decision:** Trees, rocks, bushes, cacti, some decoration and icons come from free CraftPix packs, built into `assets/art/pack/` by `tools/import_assets.py`. Everything the packs lack is drawn by `tools/generate_art.py`.
 - **Consequences:** The licence forbids redistributing the art files, and this repository is public. Before pushing `assets/art/pack/`, either get CraftPix's permission, make the repository private, or keep the folder out of git (then it must be rebuilt on each machine before running or exporting).
+
+---
+
+## D-026: Room between objects, rounded ground
+- **Status:** Accepted (owner found forests and rock fields too crowded and coasts too square)
+- **Decision:** Objects never touch; the gaps are walkable ground (forests get a new `FOREST_FLOOR` tile). Coasts are smoothed, and ground is drawn on a corner grid for round edges. `WORLD_GEN` is now 2.
+- **Consequences:** Far fewer trees and boulders, though still much more wood and stone than a run needs. Slimes and rabbits can move through forests. Version 1 maps are still generated for older saves.

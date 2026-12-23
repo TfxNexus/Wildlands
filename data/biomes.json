@@ -6,6 +6,13 @@
 		{"below": 0.5, "tile": "FOREST"}
 	],
 	"highest": "ROCK",
+	"spacing": {
+		"FOREST": {"reach": [2.5, 2.0], "gap": "FOREST_FLOOR"},
+		"SNOW_FOREST": {"reach": [2.5, 2.0], "gap": "SNOW"},
+		"ROCK": {"reach": [2.3, 1.9], "gap": "STONE_FLOOR"},
+		"CACTUS": {"reach": [2.2, 2.0], "gap": "DESERT"},
+		"BUSH": {"reach": [1.5, 1.5], "gap": "GRASS"}
+	},
 	"biomes": [
 		{"name": "snow", "temperature_below": -0.35, "replace": {"GRASS": [["SNOW", 100]], "FOREST": [["SNOW_FOREST", 100]]}},
 		{"name": "desert", "temperature_above": 0.35, "replace": {"GRASS": [["CACTUS", 3], ["DESERT", 100]], "FOREST": [["CACTUS", 35], ["DESERT", 100]]}},

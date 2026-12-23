@@ -12,7 +12,7 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 
 ## Next up (do this first)
 1. Decide how to handle the CraftPix art in the public repo (D-025) **before pushing**.
-2. Owner playtest of M11 (F5): every biome, chop and attack, night by a campfire, then a test export.
+2. Owner playtest of M11 (F5, **New Game** to get the roomier map): spacing, coasts, every biome, chop and attack, night by a campfire, then a test export.
 3. Commit, tag `v0.10.0` on the M10 commit if not done, then tag `v0.11.0`.
 4. M12: the Ruins pack in the owner's assets zip suits the landmarks.
 
