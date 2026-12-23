@@ -216,7 +216,9 @@ func _render_cell(cell: Vector2i) -> void:
 	_world.ground.set_cell(cell, 0, Vector2i.ZERO)
 	_set_object(cell, def)
 	_decor.erase_cell(cell)
-	if def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):
+	if def.has("overlay"):
+		_decor.set_cell(cell, 1, Vector2i(int(def["overlay"]), 0))
+	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):
 		_decor.set_cell(cell, 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
 
 

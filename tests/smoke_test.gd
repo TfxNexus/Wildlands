@@ -264,7 +264,7 @@ func _initialize() -> void:
 		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
 
 	print("Textures")
-	_check("project version is 0.11.0", ProjectSettings.get_setting("application/config/version") == "0.11.0")
+	_check("project version is 0.12.0", ProjectSettings.get_setting("application/config/version") == "0.12.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):
 		for y in range(-1, 2):
@@ -331,6 +331,62 @@ func _initialize() -> void:
 			w.set_tile(cell, int(before_air[cell]))
 	_check("campfire glow is stronger at night", CampfireLights.darkness(DayNight.DAY_COLOR) == 0.0 and CampfireLights.darkness(DayNight.NIGHT_COLOR) > 0.95)
 
+	print("Biomes and scenery (M12)")
+	var kinds := {}
+	for site: Dictionary in w.landmarks.sites:
+		kinds[site["type"]] = true
+	_check("ruins, wrecks, caves and chests are placed", kinds.has_all(["ruin", "wreck", "cave", "chest"]))
+	var chest: Dictionary = w.landmarks.sites.filter(func(x: Dictionary) -> bool: return x["type"] == "chest")[0]
+	var at: Vector2i = chest["cell"]
+	_check("a chest blocks movement", not w.is_walkable(w.ground.map_to_local(at)))
+	w.stats.health = 100.0
+	var held: Dictionary = w.inventory.all()
+	_check("opening a chest gives loot", w.landmarks.interact(at) and w.inventory.all() != held)
+	held = w.inventory.all()
+	w.landmarks.interact(at)
+	_check("a chest opens only once", w.inventory.all() == held)
+	var thorns := _find(w, T.BRAMBLE, [T.FOREST_FLOOR, T.GRASS, T.FOREST])
+	_check("forest has brambles", not thorns.is_empty())
+	w.player.position = w.ground.map_to_local(thorns[0])
+	w.hazards.advance(0.1)
+	_check("thorns slow you, with a moment to step off", w.player.speed_scale < 1.0 and w.stats.health == 100.0)
+	w.hazards.advance(0.5)
+	_check("then they hurt", w.stats.health < 100.0)
+	w.player.position = w.ground.map_to_local(far[1])
+	w.hazards.advance(0.1)
+	_check("normal speed off the hazard", w.player.speed_scale == 1.0)
+	for tile in [T.THIN_ICE, T.QUICKSAND, T.BOG, T.VENT, T.URCHIN, T.PALM, T.SWAMP_TREE, T.HERB, T.MUSHROOM, T.ORE, T.PEAK]:
+		_check("generated tile type %d exists" % tile, w._base.values().has(tile))
+	w.stats.health = 40.0
+	w.inventory.add("herb", 3)
+	_check("salve can be crafted", Crafting.craft(_recipe("salve"), w.inventory))
+	w._actions.heal()
+	_check("H uses the salve", w.stats.health == 75.0 and w.inventory.count("salve") == 0)
+	w.inventory.add("ore", 8)
+	w.inventory.add("wood", 6)
+	_check("iron tools can be crafted", Crafting.craft(_recipe("iron_axe"), w.inventory) and Crafting.craft(_recipe("iron_pickaxe"), w.inventory)
+		and ItemDefs.tool_bonus("chop", w.inventory) == 4 and ItemDefs.tool_bonus("mine", w.inventory) == 3)
+	var wolf: Animal = w.animals.spawn_at(far[0], "wolf")
+	var hides: int = w.inventory.count("hide")
+	for i in 3:
+		wolf.hurt(1)
+	_check("a wolf drops two hides", w.inventory.count("hide") == hides + 2)
+	for kind in ["boar", "scorpion", "snake", "goat", "crab"]:
+		_check("%s spawns" % kind, w.animals.spawn_at(far[0], kind) != null)
+	w.minimap.update()
+	_check("the map is revealed around the player", w.minimap.is_explored(w.world_to_cell(w.player.position)))
+	_check("far places stay hidden", not w.minimap.is_explored(Vector2i(0, 0)))
+	var state = root.get_node("GameState")
+	_check("save for M12", w._saver.save())
+	var stored: Dictionary = SaveSystem.read()["data"]
+	_check("explored map is saved", Marshalls.base64_to_raw(stored["explored"]).decompress(192 * 192) == state.explored)
+	_check("opened chest is saved", stored["chests"].size() == 1 and int(stored["chests"][0][0]) == at.x and int(stored["chests"][0][1]) == at.y)
+	DirAccess.remove_absolute(SaveSystem.path)
+	w.stats.health = 100.0
+	for creature in w.animals.animals():
+		creature.queue_free()
+	await process_frame
+
 	print("Pause")
 	w.pause_menu.set_open(true)
 	_check("pause menu freezes the game", paused and w.pause_menu.is_open)
@@ -365,6 +421,7 @@ func _initialize() -> void:
 	_check("same stats", is_equal_approx(w2.stats.health, 77.5) and is_equal_approx(w2.stats.hunger, 42.25))
 	_check("same position and facing", w2.player.position.is_equal_approx(w.player.position) and w2.player.facing == Vector2i(-1, 0))
 	_check("same day and time", w2.clock.day == 3 and is_equal_approx(w2.clock.time, 0.9))
+	_check("same explored map and chests", gs.explored.size() == 192 * 192 and gs.opened_chests.size() == 1)
 	_check("same bush timer", is_equal_approx(float(w2.regrow_timers.get(bush[0], 0.0)), 12.5))
 	_check("campfire light and safe zone are back", w2.lights.cells.has(spot[0]) and w2.in_safe_zone(w2.ground.map_to_local(spot[1])))
 	_check("slime is back with its hp", w2.spawner.count() == 1 and w2.spawner.enemies()[0].hp == 2)

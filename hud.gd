@@ -13,6 +13,8 @@ const ICON_HEART_EMPTY := 5
 const ICON_HUNGER_FULL := 6
 const ICON_HUNGER_HALF := 7
 const ICON_HUNGER_EMPTY := 8
+const MINIMAP_SPACE := 66
+const HOTBAR_COLUMNS := 16
 const ICON_COUNT := 10       # hearts / hunger icons per row (each = 10 points)
 const TEXT_COLOR := Color("f4efe6")
 const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
@@ -233,8 +235,8 @@ func _build_hint_panel() -> void:
 	p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	p.offset_left = -4
 	p.offset_right = -4
-	p.offset_top = 4
-	p.add_child(_label("WASD Move\nE   Gather\nF   Eat\nC   Craft\nQ   Place\nSpc Attack\nEsc Menu", 8, Color("cfc4e0")))
+	p.offset_top = MINIMAP_SPACE  # the minimap sits above
+	p.add_child(_label("WASD Move\nE   Gather\nF   Eat\nH   Heal\nM   Map\nC   Craft\nQ   Place\nSpc Attack\nEsc Menu", 8, Color("cfc4e0")))
 	_root.add_child(p)
 
 
@@ -248,8 +250,10 @@ func _build_hotbar() -> void:
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	p.offset_top = -4
 	p.offset_bottom = -4
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 2)
+	var row := GridContainer.new()
+	row.columns = HOTBAR_COLUMNS
+	row.add_theme_constant_override("h_separation", 2)
+	row.add_theme_constant_override("v_separation", 2)
 	p.add_child(row)
 	for id in ItemDefs.order():
 		var slot := Control.new()
@@ -270,7 +274,7 @@ func _build_hotbar() -> void:
 		count.size = Vector2(26, 8)
 		slot.add_child(count)
 		row.add_child(slot)
-		_slots[id] = {"icon": icon, "count": count}
+		_slots[id] = {"slot": slot, "icon": icon, "count": count}
 	_root.add_child(p)
 
 
@@ -320,8 +324,14 @@ func _refresh_inventory() -> void:
 	for id in _slots:
 		var n := _inventory.count(id)
 		var slot: Dictionary = _slots[id]
+		(slot["slot"] as Control).visible = n > 0 or not ItemDefs.hide_empty(id)
 		(slot["icon"] as TextureRect).modulate = Color(1, 1, 1, 1.0 if n > 0 else 0.22)
 		(slot["count"] as Label).text = str(n) if n > 0 else ""
+	# the message line moves up when the hotbar needs a second row
+	var shown := _slots.values().filter(func(s: Dictionary) -> bool: return (s["slot"] as Control).visible).size()
+	var lift := 24 * floori((shown - 1) / float(HOTBAR_COLUMNS))
+	_toast.offset_top = -62 - lift
+	_toast.offset_bottom = -52 - lift
 
 
 func _refresh_stats() -> void:

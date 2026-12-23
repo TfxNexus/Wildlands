@@ -29,12 +29,21 @@ ICONS = "Separately"
 TREE_ROWS = [
     ["Tree3", "Christmas_tree2", "Moss_tree3", "Tree2"],                        # temperate
     ["Snow_christmass_tree2", "Snow_tree2", "Snow_christmass_tree3", "Snow_tree3"],          # snow
+    ["Palm_tree1_2", "Palm_tree2_2", "Palm_tree1_2", "Palm_tree2_3"],          # beach
+    ["Moss_tree2", "Burned_tree2", "Moss_tree3", "Burned_tree3"],              # swamp
 ]
 ROCK_ROW = ["Rock1_3", "Rock5_3", "Rock1_4", "Rock4_4", "Rock5_4", "Rock6_4"]  # large and small
+ORE_ROW = ["Rock8_3", "Rock8_4", "Rock8_3", "Rock8_4", "Rock8_3", "Rock8_4"]
+PEAK_ROW = ["Rock5_3", "Rock5_4", "Rock5_3", "Rock5_4", "Rock5_3", "Rock5_4"]
+HERB_ROW = ["Bush_pink_flowers1", "Bush_pink_flowers2"]
+# columns of landmarks.png (order matches RUIN_COLUMNS in landmarks.gd)
+RUINS = "Assets_texture_shadow"
+RUIN_ROW = ["White_ruins1", "Brown_ruins1", "Sand_ruins1", "Snow_ruins1", "Yellow_ruins1", "Brown-gray_ruins1"]
+RUIN_CELL = 112
 BUSH_ROW = ["Bush_simple1_2", "Bush_simple2_2"]
 CACTUS_ROW = ["Cactus1_1", "Cactus1_2", "Cactus2_2", "Cactus2_1"]
 # column in icons.png -> pack icon (everything else stays hand drawn)
-ICON_MAP = {0: "Icon75_1", 10: "Icon58_1", 12: "Icon72_1", 13: "Icon97_1", 15: "Icon73_1"}
+ICON_MAP = {0: "Icon75_1", 10: "Icon58_1", 12: "Icon72_1", 13: "Icon97_1", 15: "Icon73_1", 22: "Icon99_1", 23: "Icon48_1", 26: "Icon53_1"}
 HUNGER_ICON = "Icon70_1"
 # (column, row) in decor.png -> (folder, name); rows: sand, stone, desert, forest, grass, snow
 DECOR_MAP = {
@@ -43,11 +52,13 @@ DECOR_MAP = {
     (6, 4): (BUSHES, "Fern2_3"),
     (5, 3): (BUSHES, "Fern1_3"), (6, 3): (BUSHES, "Fern2_3"), (7, 3): (TREES, "Broken_tree6"),
     (1, 5): (BUSHES, "Snow_bush3"),
+    (1, 6): (BUSHES, "Fern1_3"), (4, 6): (BUSHES, "Fern2_3"), (2, 7): (ROCKS, "Rock5_5"),
 }
 
 
 def read_packs(source):
-    """{(folder, name): image} for every PNG in every pack."""
+    """{(folder, name): image} for every PNG in every pack. The bushes and ruins packs both
+    use "Assets_texture_shadow"; their file names differ, so nothing collides."""
     found = {}
 
     def scan(archive):
@@ -105,20 +116,28 @@ def build_sheets(art):
             ga.paste(trees, stand(art[(TREES, name)], 64), col, row, 64)
     trees.save(os.path.join(OUT, "trees.png"))
 
-    rocks = ga.sheet(len(ROCK_ROW), 1, 32)
-    for col, name in enumerate(ROCK_ROW):
-        ga.paste(rocks, stand(art[(ROCKS, name)], 32), col, 0, 32)
+    rocks = ga.sheet(len(ROCK_ROW), 3, 32)
+    for row, names in enumerate((ROCK_ROW, ORE_ROW, PEAK_ROW)):
+        for col, name in enumerate(names):
+            ga.paste(rocks, stand(art[(ROCKS, name)], 32), col, row, 32)
     rocks.save(os.path.join(OUT, "rocks.png"))
 
     # row 0: ripe bush x2, picked bush x2 (same shapes); row 1: cactus x4
-    plants = ga.sheet(4, 2, 48)
+    plants = ga.sheet(4, 3, 48)
     for col, name in enumerate(BUSH_ROW):
         picked = stand(art[(BUSHES, name)], 48)
         ga.paste(plants, with_berries(picked), col, 0, 48)
         ga.paste(plants, picked, col + 2, 0, 48)
     for col, name in enumerate(CACTUS_ROW):
         ga.paste(plants, stand(art[(BUSHES, name)], 48), col, 1, 48)
+    for col, name in enumerate(HERB_ROW):
+        ga.paste(plants, stand(art[(BUSHES, name)], 48), col, 2, 48)
     plants.save(os.path.join(OUT, "plants.png"))
+
+    ruins = ga.sheet(len(RUIN_ROW), 1, RUIN_CELL)
+    for col, name in enumerate(RUIN_ROW):
+        ga.paste(ruins, stand(art[(RUINS, name)], RUIN_CELL), col, 0, RUIN_CELL)
+    ruins.save(os.path.join(OUT, "landmarks.png"))
 
 
 def build_icons(art):

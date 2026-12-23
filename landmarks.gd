@@ -1,0 +1,193 @@
+class_name Landmarks
+extends RefCounted
+## Ruins, shipwrecks, cave entrances and loot chests. Their places come from the seed, so
+## only opened chests are saved (GameState.opened_chests).
+
+const RUIN_SHEET := "res://assets/art/pack/landmarks.png"  # 112 px cells
+const BUILT_SHEET := "res://assets/art/structures.png"     # 96 px cells: cave, wreck
+const CHEST_SHEET := "res://assets/art/props.png"          # 16 px: closed in column 2, open in 3
+const RUIN_COLUMNS := ["grassland", "forest", "desert", "snow", "swamp", "mountains"]
+const SPACING := 20.0       # tiles between landmarks
+const SPAWN_CLEAR := 14.0   # tiles kept free around the start
+## Cells each one blocks: width, then rows going up from its foot.
+const FOOTPRINT := {"ruin": Vector2i(5, 3), "cave": Vector2i(5, 2), "wreck": Vector2i(5, 2), "chest": Vector2i(1, 1)}
+const LOOT := {
+	"beach": [["coconut", 2, 3], ["wood", 6, 10]],
+	"grassland": [["berries", 3, 5], ["rope", 1, 1]],
+	"forest": [["mushroom", 3, 4], ["wood", 8, 12]],
+	"desert": [["fiber", 4, 7], ["stone", 3, 5]],
+	"snow": [["resin", 2, 3], ["hide", 1, 2]],
+	"swamp": [["salve", 1, 1], ["herb", 2, 4]],
+	"mountains": [["ore", 3, 5], ["stone", 4, 8]],
+}
+## Plain ground a site is cleared to.
+const FLOOR := {"beach": "SAND", "grassland": "GRASS", "forest": "FOREST_FLOOR", "desert": "DESERT",
+	"snow": "SNOW", "swamp": "SWAMP", "mountains": "MOUNTAIN"}
+
+var sites: Array[Dictionary] = []  # {"type", "cell" (bottom middle), "biome"}
+
+var _world: Node2D
+var _blocked := {}  # Vector2i -> site index
+var _marks := {}    # Vector2i -> type, for the minimap
+var _chests := {}   # Vector2i -> Sprite2D
+var _big: Array[Sprite2D] = []  # ruins, wrecks and caves: tall enough to hide the player
+
+
+func _init(world: Node2D) -> void:
+	_world = world
+
+
+## Chooses the sites and clears the ground under them. Changes `grid`, so call it
+## straight after generating, before saved changes are applied.
+func plan(grid: Dictionary, world_seed: int, spawn: Vector2i) -> void:
+	var cells := {}  # biome -> [[random, cell]]
+	for cell: Vector2i in grid:
+		var biome: String = TileDefs.get_def(grid[cell]).get("biome", "")
+		if FLOOR.has(biome) and Vector2(cell - spawn).length() > SPAWN_CLEAR:
+			if not cells.has(biome):
+				cells[biome] = []
+			cells[biome].append([WorldGenerator.cell_rand(world_seed, cell, 21), cell])
+	for biome: String in cells:
+		cells[biome].sort()
+	for biome: String in RUIN_COLUMNS:
+		_try_add(grid, cells.get(biome, []), "ruin", biome, 1)
+	_try_add(grid, cells.get("beach", []), "wreck", "beach", 3)
+	_try_add(grid, cells.get("mountains", []), "cave", "mountains", 2)
+	# a chest beside every ruin and wreck
+	for site in sites.duplicate():
+		if site["type"] == "cave":
+			continue
+		for offset: Vector2i in _chest_offsets():
+			var at: Vector2i = site["cell"] + offset
+			if _fits(grid, at, "chest", site["biome"]):
+				_add(grid, at, "chest", site["biome"])
+				break
+
+
+## Spots around a site where its chest may go, nearest first.
+func _chest_offsets() -> Array[Vector2i]:
+	var offsets: Array[Vector2i] = [Vector2i(4, 0), Vector2i(-4, 0), Vector2i(0, 2), Vector2i(3, 2), Vector2i(-3, 2)]
+	for reach in range(5, 10):
+		offsets.append_array([Vector2i(reach, 0), Vector2i(-reach, 0), Vector2i(0, reach - 2),
+			Vector2i(reach, 3), Vector2i(-reach, 3), Vector2i(reach, -4), Vector2i(-reach, -4)])
+	return offsets
+
+
+func _try_add(grid: Dictionary, candidates: Array, type: String, biome: String, count: int) -> void:
+	var added := 0
+	for entry: Array in candidates:
+		if added >= count:
+			return
+		var cell: Vector2i = entry[1]
+		if sites.any(func(s: Dictionary) -> bool: return Vector2(s["cell"] - cell).length() < SPACING):
+			continue
+		if _fits(grid, cell, type, biome):
+			_add(grid, cell, type, biome)
+			added += 1
+
+
+## The footprint and a one-tile path around it must be dry land, mostly of the right biome.
+func _fits(grid: Dictionary, cell: Vector2i, type: String, biome: String) -> bool:
+	var size: Vector2i = FOOTPRINT[type]
+	var water := TileDefs.id_of("WATER")
+	var total := 0
+	var matching := 0
+	for x in range(-size.x / 2 - 1, size.x / 2 + 2):
+		for y in range(-size.y, 2):
+			var at := cell + Vector2i(x, y)
+			if grid.get(at, water) == water or _blocked.has(at):
+				return false
+			total += 1
+			if TileDefs.get_def(grid[at]).get("biome", "") == biome:
+				matching += 1
+	# beaches are thin strips, so a wreck may rest partly on the grass behind
+	return matching >= total * (0.25 if biome == "beach" else 0.6)
+
+
+func _add(grid: Dictionary, cell: Vector2i, type: String, biome: String) -> void:
+	var size: Vector2i = FOOTPRINT[type]
+	var floor_id := TileDefs.id_of(FLOOR[biome])
+	for x in range(-size.x / 2 - 1, size.x / 2 + 2):
+		for y in range(-size.y, 2):
+			grid[cell + Vector2i(x, y)] = floor_id
+	var index := sites.size()
+	sites.append({"type": type, "cell": cell, "biome": biome})
+	for x in range(-size.x / 2, size.x / 2 + 1):
+		for y in range(-size.y + 1, 1):
+			_blocked[cell + Vector2i(x, y)] = index
+			_marks[cell + Vector2i(x, y)] = type
+	if type == "chest":  # one pixel is too small to see on the map
+		_marks[cell + Vector2i.UP] = type
+
+
+## Puts the pictures into the world.
+func draw() -> void:
+	for site in sites:
+		var s := Sprite2D.new()
+		var size := 16
+		var column := 2
+		match site["type"]:
+			"ruin":
+				s.texture = load(RUIN_SHEET)
+				size = 112
+				column = RUIN_COLUMNS.find(site["biome"])
+			"cave", "wreck":
+				s.texture = load(BUILT_SHEET)
+				size = 96
+				column = 0 if site["type"] == "cave" else 1
+			"chest":
+				s.texture = load(CHEST_SHEET)
+				column = 3 if GameState.opened_chests.has(site["cell"]) else 2
+				_chests[site["cell"]] = s
+		s.region_enabled = true
+		s.region_rect = Rect2(column * size, 0, size, size)
+		s.position = _world.ground.map_to_local(site["cell"]) + Vector2(0, 6)
+		s.offset = Vector2(0, 2 - size / 2.0)
+		_world.add_child(s)
+		if size > 16:
+			_big.append(s)
+
+
+## Turns a ruin, wreck or cave see-through while the player is behind it.
+func fade_around(pos: Vector2) -> void:
+	for s in _big:
+		var size: float = s.region_rect.size.x
+		var behind := pos.y < s.position.y and s.position.y - pos.y < size * 0.8 \
+			and absf(s.position.x - pos.x) < size * 0.4
+		s.modulate.a = 0.45 if behind else 1.0
+
+
+func blocks(cell: Vector2i) -> bool:
+	return _blocked.has(cell)
+
+
+## "ruin", "wreck", "cave", "chest" or "".
+func mark_at(cell: Vector2i) -> String:
+	return _marks.get(cell, "")
+
+
+## E on a landmark. Returns true if there was one there.
+func interact(cell: Vector2i) -> bool:
+	if not _blocked.has(cell):
+		return false
+	var site: Dictionary = sites[_blocked[cell]]
+	match site["type"]:
+		"chest": _open(site)
+		"cave": _world.hud.toast("Too dark to go in... for now", 2.0)
+		"wreck": _world.hud.toast("An old wreck, picked clean", 2.0)
+		"ruin": _world.hud.toast("Ancient ruins", 2.0)
+	return true
+
+
+func _open(site: Dictionary) -> void:
+	var cell: Vector2i = site["cell"]
+	if GameState.opened_chests.has(cell):
+		_world.hud.toast("Empty")
+		return
+	GameState.opened_chests[cell] = true
+	(_chests[cell] as Sprite2D).region_rect.position.x = 3 * 16
+	_world.audio.play("craft")
+	var drops: Array = []
+	for row: Array in LOOT[site["biome"]]:
+		drops.append({"item": row[0], "min": row[1], "max": row[2]})
+	_world.give_loot(drops)

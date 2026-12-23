@@ -15,6 +15,8 @@ func interact() -> void:
 	if _world.is_over():
 		return
 	var cell: Vector2i = _world.target_cell()
+	if _world.landmarks.interact(cell):
+		return
 	var type: int = _world.get_tile(cell)
 	if type == _world.T.WATER:
 		_fish(cell)
@@ -39,6 +41,8 @@ func _give(drops: Array) -> void:
 		if randf() >= float(drop.get("chance", 1.0)):
 			continue
 		var amount := randi_range(int(drop["min"]), int(drop["max"]))
+		if amount <= 0:
+			continue
 		if drop.has("bonus"):
 			amount += ItemDefs.tool_bonus(drop["bonus"], _world.inventory)
 		_world.inventory.add(drop["item"], amount)
@@ -62,9 +66,15 @@ func on_fishing_finished(caught: bool) -> void:
 	_give([{"item": "fish", "min": 1, "max": 1}])
 
 
-func on_animal_killed() -> void:
-	GameState.rabbits_hunted += 1
-	_give([{"item": "meat", "min": 1, "max": 1}, {"item": "hide", "min": 1, "max": 1}])
+func on_animal_killed(creature: Dictionary) -> void:
+	if creature["id"] == "rabbit":
+		GameState.rabbits_hunted += 1
+	_give(creature["drops"])
+
+
+## Hands the player a list of drops (used by loot chests too).
+func give(drops: Array) -> void:
+	_give(drops)
 
 
 func update_regrow(delta: float) -> void:

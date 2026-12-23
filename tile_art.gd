@@ -6,13 +6,13 @@ extends RefCounted
 ## four cells, and its bits say which of them it fills (1 NW, 2 NE, 4 SW, 8 SE). That is what
 ## makes the coasts and borders round.
 ##   water.png: 4 animation frames x 17 rows: shallow water, then deep water for masks 0-15
-##   ground.png: one row per terrain (sand, stone, desert, forest, grass, snow):
+##   ground.png: one row per terrain (sand, stone, desert, forest, grass, snow, swamp, mountain):
 ##               columns 0-15 = masks, columns 16-23 = plain variants
 ##   foam.png: 16 masks of the coast's foam and shallows
 ## objects.png: only row 3 (campfire) is drawn now; trees, rocks and plants come from assets/art/pack/.
 
 const TILE := 16
-const TERRAINS := 6  # land terrains; "terrain" in tiles.json is 0 for water, 1-6 for these
+const TERRAINS := 8  # land terrains; "terrain" in tiles.json is 0 for water, 1-8 for these
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
 const OBJECTS_PATH := "res://assets/art/objects.png"
@@ -46,6 +46,7 @@ static func objects_texture() -> Texture2D:
 ## Sprite sheets named by "object.sheet" in tiles.json: texture and cell size.
 static func object_sheet(sheet: String) -> Dictionary:
 	match sheet:
+		"props": return {"texture": load("res://assets/art/props.png"), "cell": TILE}
 		"trees": return {"texture": load("res://assets/art/pack/trees.png"), "cell": 64}
 		"rocks": return {"texture": load("res://assets/art/pack/rocks.png"), "cell": 32}
 		"plants": return {"texture": load("res://assets/art/pack/plants.png"), "cell": 48}
@@ -53,7 +54,14 @@ static func object_sheet(sheet: String) -> Dictionary:
 
 
 static func decor_tileset() -> TileSet:
-	return _grid_tileset("res://assets/art/pack/decor.png", 8, 6)
+	var tiles := _grid_tileset("res://assets/art/pack/decor.png", 8, 8)
+	var hazards := TileSetAtlasSource.new()  # source 1: dangerous ground
+	hazards.texture = load("res://assets/art/hazards.png")
+	hazards.texture_region_size = Vector2i(TILE, TILE)
+	for x in 6:
+		hazards.create_tile(Vector2i(x, 0))
+	tiles.add_source(hazards, 1)
+	return tiles
 
 
 static func _grid_tileset(path: String, columns: int, rows: int) -> TileSet:

@@ -78,6 +78,17 @@ static func food_ids() -> Array[String]:
 	return out
 
 
+static func heal_value(id: String) -> float:
+	_load()
+	return float(_items.get(id, {}).get("heal", 0.0))
+
+
+## True if the hotbar should only show this item while you carry it.
+static func hide_empty(id: String) -> bool:
+	_load()
+	return bool(_items.get(id, {}).get("hide_empty", false))
+
+
 ## Most of this item you can carry. 0 means no limit.
 static func max_stack(id: String) -> int:
 	_load()

@@ -13,6 +13,13 @@
 		{"id": "axe", "name": "Axe", "icon": 9, "max": 1, "tool": "chop", "bonus": 2},
 		{"id": "rod", "name": "Rod", "icon": 14, "max": 1, "tool": "fish"},
 		{"id": "campfire", "name": "Campfire", "icon": 11},
-		{"id": "raft", "name": "Raft", "icon": 19, "max": 1}
+		{"id": "raft", "name": "Raft", "icon": 19, "max": 1},
+		{"id": "mushroom", "name": "Mushroom", "icon": 20, "food": 9, "hide_empty": true},
+		{"id": "coconut", "name": "Coconut", "icon": 21, "food": 18, "hide_empty": true},
+		{"id": "herb", "name": "Herb", "icon": 22, "hide_empty": true},
+		{"id": "salve", "name": "Salve", "icon": 23, "heal": 35, "hide_empty": true},
+		{"id": "ore", "name": "Ore", "icon": 24, "hide_empty": true},
+		{"id": "iron_axe", "name": "Iron axe", "icon": 25, "max": 1, "tool": "chop", "bonus": 4, "hide_empty": true},
+		{"id": "iron_pickaxe", "name": "Iron pick", "icon": 26, "max": 1, "tool": "mine", "bonus": 3, "hide_empty": true}
 	]
 }

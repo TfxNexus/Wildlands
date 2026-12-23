@@ -19,6 +19,7 @@ Craft it, face the sea and press **Q**.
 - Pixel-art world: layered trees, boulders, berry bushes, flowers, a walking character
 - Chop trees for wood, mine rocks for stone, pick berries from bushes (they regrow)
 - Health and hunger: eat berries or starve
+- Seven biomes with their own resources, creatures and hazards, plus ruins, wrecks, caves and loot chests
 - Crafting: make a pickaxe, an axe and a campfire from a data-driven recipe list
 - Day/night cycle: slimes come out at night, so fight them or stay near a campfire
 - Sound effects and day/night music
@@ -32,6 +33,8 @@ Craft it, face the sea and press **Q**.
 - **F**: eat (berries first, then meat, then fish)
 - **C**: open/close the crafting menu (**W/S** select, **E** craft)
 - **Q**: place a campfire on the tile you're facing, or launch the raft
+- **H**: use a salve (crafted from swamp herbs)
+- **M**: show the island map (pink ruin, orange wreck, black cave, yellow chest)
 - **Space**: attack
 - **Esc**: pause menu (resume, save, quit to title)
 - **R**: restart after dying

@@ -5,6 +5,9 @@
 		{"id": "axe", "inputs": {"wood": 3, "stone": 3}, "output": {"axe": 1}},
 		{"id": "campfire", "inputs": {"wood": 5, "stone": 3}, "output": {"campfire": 1}},
 		{"id": "rope", "inputs": {"fiber": 3}, "output": {"rope": 1}},
+		{"id": "salve", "inputs": {"herb": 3}, "output": {"salve": 1}},
+		{"id": "iron_pickaxe", "inputs": {"wood": 3, "ore": 4}, "output": {"iron_pickaxe": 1}},
+		{"id": "iron_axe", "inputs": {"wood": 3, "ore": 4}, "output": {"iron_axe": 1}},
 		{"id": "raft", "inputs": {"wood": 40, "rope": 5, "resin": 6, "hide": 4}, "output": {"raft": 1}}
 	]
 }

@@ -10,7 +10,7 @@ signal craft_requested(recipe: Dictionary)
 const ICONS_PATH := "res://assets/art/pack/icons.png"
 const PANEL_PATH := "res://assets/art/ui_panel.png"
 const ICON := 16
-const NAME_WIDTH := 60
+const NAME_WIDTH := 76
 const TEXT_COLOR := Color("f4efe6")
 const TITLE_COLOR := Color("ffe9a8")
 const HINT_COLOR := Color("cfc4e0")
