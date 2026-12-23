@@ -30,6 +30,7 @@ var _world: Node2D
 var _blocked := {}  # Vector2i -> site index
 var _marks := {}    # Vector2i -> type, for the minimap
 var _chests := {}   # Vector2i -> Sprite2D
+var _reachable := {}  # cells you can walk to from the start (clearing trees and rocks)
 var _big: Array[Sprite2D] = []  # ruins, wrecks and caves: tall enough to hide the player
 
 
@@ -40,6 +41,7 @@ func _init(world: Node2D) -> void:
 ## Chooses the sites and clears the ground under them. Changes `grid`, so call it
 ## straight after generating, before saved changes are applied.
 func plan(grid: Dictionary, world_seed: int, spawn: Vector2i) -> void:
+	_reachable = _flood(grid, spawn)
 	var cells := {}  # biome -> [[random, cell]]
 	for cell: Vector2i in grid:
 		var biome: String = TileDefs.get_def(grid[cell]).get("biome", "")
@@ -86,9 +88,28 @@ func _try_add(grid: Dictionary, candidates: Array, type: String, biome: String, 
 			added += 1
 
 
+static func _flood(grid: Dictionary, from: Vector2i) -> Dictionary:
+	var seen := {from: true}
+	var todo: Array[Vector2i] = [from]
+	while not todo.is_empty():
+		var cell: Vector2i = todo.pop_back()
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + step
+			if seen.has(next) or not grid.has(next):
+				continue
+			var def := TileDefs.get_def(grid[next])
+			if def["walkable"] or def.has("harvest"):
+				seen[next] = true
+				todo.append(next)
+	return seen
+
+
 ## The footprint and a one-tile path around it must be dry land, mostly of the right biome.
 func _fits(grid: Dictionary, cell: Vector2i, type: String, biome: String) -> bool:
+	# the path below it must lead back to the start
 	var size: Vector2i = FOOTPRINT[type]
+	if not _reachable.has(cell + Vector2i.DOWN):
+		return false
 	var water := TileDefs.id_of("WATER")
 	var total := 0
 	var matching := 0
