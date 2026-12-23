@@ -1,0 +1,40 @@
+{
+	"elevation": [
+		{"below": -0.15, "tile": "WATER"},
+		{"below": -0.02, "tile": "SAND"},
+		{"below": 0.3, "tile": "GRASS"},
+		{"below": 0.42, "tile": "FOREST"}
+	],
+	"highest": "ROCK",
+	"mountains": {"ROCK": [["ORE", 9], ["ROCK", 34], ["PEAK", 58], ["VENT", 61], ["MOUNTAIN", 100]]},
+	"beach": {"SAND": [["PALM", 12], ["URCHIN", 15], ["SAND", 100]]},
+	"spacing": {
+		"FOREST": {"reach": [2.5, 2.0], "gap": "FOREST_FLOOR"},
+		"SNOW_FOREST": {"reach": [2.5, 2.0], "gap": "SNOW"},
+		"SWAMP_TREE": {"reach": [2.5, 2.0], "gap": "SWAMP"},
+		"PALM": {"reach": [2.4, 2.0], "gap": "SAND"},
+		"ROCK": {"reach": [2.0, 1.7], "gap": "STONE_FLOOR"},
+		"PEAK": {"reach": [2.3, 1.9], "gap": "MOUNTAIN"},
+		"ORE": {"reach": [1.5, 1.5], "gap": "MOUNTAIN"},
+		"CACTUS": {"reach": [2.2, 2.0], "gap": "DESERT"},
+		"BUSH": {"reach": [1.5, 1.5], "gap": "GRASS"},
+		"HERB": {"reach": [1.5, 1.5], "gap": "SWAMP"},
+		"MUSHROOM": {"reach": [1.5, 1.5], "gap": "FOREST_FLOOR"}
+	},
+	"biomes": [
+		{"name": "snow", "temperature_below": -0.35, "replace": {
+			"GRASS": [["THIN_ICE", 4], ["SNOW", 100]],
+			"FOREST": [["SNOW_FOREST", 100]]}},
+		{"name": "swamp", "moisture_above": 0.2, "replace": {
+			"GRASS": [["SWAMP_TREE", 7], ["HERB", 13], ["BOG", 20], ["SWAMP", 100]],
+			"FOREST": [["SWAMP_TREE", 45], ["HERB", 53], ["BOG", 60], ["SWAMP", 100]]}},
+		{"name": "desert", "temperature_above": 0.35, "replace": {
+			"GRASS": [["CACTUS", 3], ["QUICKSAND", 6], ["DESERT", 100]],
+			"FOREST": [["CACTUS", 35], ["QUICKSAND", 38], ["DESERT", 100]]}},
+		{"name": "forest", "moisture_above": -0.02, "replace": {
+			"GRASS": [["FOREST", 30], ["MUSHROOM", 34], ["BRAMBLE", 36], ["FOREST_FLOOR", 100]],
+			"FOREST": [["FOREST", 86], ["MUSHROOM", 93], ["BRAMBLE", 97], ["FOREST", 100]]}},
+		{"name": "grassland", "replace": {
+			"GRASS": [["BUSH", 3], ["GRASS", 100]]}}
+	]
+}

@@ -804,8 +804,272 @@ def campfire_icon():
     return campfire(0)
 
 
+# ------------------------------------------------------------------ M12: biomes and scenery (all original)
+SWAMP = [hexc("5a6440"), hexc("4a5234"), hexc("6e7a4c")]
+MOUNTAIN = [hexc("8c8478"), hexc("766e66"), hexc("a39b8e")]
+
+
+def build_props():
+    """16 px walk-up props: mushrooms x2, chest closed, chest open."""
+    img = sheet(4, 1)
+    for v in range(2):
+        body = new(T, T)
+        for cx, cy, r in (((5, 9, 3.4), (11, 11, 2.6)), ((10, 8, 3.6), (5, 11, 2.4)))[v]:
+            rect(body, cx - 1, cy, cx, 13, hexc("efe6d0"))
+            ellipse(body, cx - 0.5, cy - 0.5, r, r * 0.65, BERRY[0] if v == 0 else hexc("b8763c"))
+            put(body, cx - 2, cy - 1, hexc("fff4e0")); put(body, cx, cy - 2, hexc("fff4e0"))
+        shadow = new(T, T)
+        ellipse(shadow, 8, 14, 6, 1.4, SHADOW)
+        paste(img, composite(shadow, outline(body), body), v, 0)
+    for opened in (False, True):
+        body = new(T, T)
+        rect(body, 2, 8, 13, 13, WOOD[0])
+        rect(body, 2, 13, 13, 13, WOOD[3])
+        if opened:
+            rect(body, 2, 3, 13, 5, WOOD[3])
+            rect(body, 3, 4, 12, 4, WOOD[0])
+            rect(body, 3, 8, 12, 9, hexc("1d1626"))
+        else:
+            rect(body, 2, 5, 13, 7, WOOD[1])
+            rect(body, 3, 4, 12, 4, WOOD[2])
+            rect(body, 7, 7, 8, 9, hexc("ffe48a"))
+        for x in (3, 12):
+            rect(body, x, 5 if not opened else 8, x, 13, hexc("8a5a18"))
+        shadow = new(T, T)
+        ellipse(shadow, 8, 14, 7, 1.4, SHADOW)
+        paste(img, composite(shadow, outline(body), body), 2 + int(opened), 0)
+    img.save(os.path.join(OUT, "props.png"))
+
+
+def build_structures():
+    """96 px cells: column 0 cave entrance, column 1 shipwreck. Feet on the bottom edge."""
+    C = 96
+    img = sheet(2, 1, C)
+    rng = random.Random(1212)
+    # cave: a mound of boulders around a dark mouth
+    cave = new(C, C)
+    ellipse(cave, 48, 74, 33, 21, ROCK[0])
+    for _ in range(46):
+        a = rng.uniform(math.pi, math.tau)
+        d = rng.uniform(0.45, 1.0)
+        x, y = 48 + math.cos(a) * 31 * d, 82 + math.sin(a) * 30 * d
+        r = rng.uniform(4, 8)
+        disc(cave, x, y, r, ROCK[0])
+        disc(cave, x - 1, y - 1, r - 1.5, ROCK[1])
+        disc(cave, x - 2, y - 2, r - 4, ROCK[2])
+    for y in range(62, 94):
+        for x in range(30, 67):
+            if ((x - 48) / 15.0) ** 2 + ((y - 84) / 20.0) ** 2 <= 1.0:
+                put(cave, x, y, hexc("0e0a14") if y > 70 else hexc("1d1626"))
+    for x, y in ((28, 91), (68, 91), (34, 93), (63, 93)):
+        disc(cave, x, y, 3, ROCK[1])
+        put(cave, x - 1, y - 2, ROCK[3])
+    cave = cave.crop((0, 0, C, C))
+    shadow = new(C, C)
+    ellipse(shadow, 48, 92, 38, 4, SHADOW)
+    paste(img, composite(shadow, outline(cave), cave), 0, 0, C)
+    # shipwreck: a broken hull lying on its side, ribs showing, mast snapped
+    ship = new(C, C)
+    for y in range(64, 92):
+        k = (y - 64) / 27.0
+        x0, x1 = int(8 + 16 * k * k), int(86 - 10 * k * k)
+        for x in range(x0, x1):
+            if 46 < x < 58 and y < 80 - abs(x - 52):
+                continue  # the hole in the side
+            put(ship, x, y, WOOD[3] if (y - 64) % 6 == 0 else WOOD[0])
+    for x in range(8, 86):
+        if not 46 < x < 58:
+            rect(ship, x, 62, x, 64, WOOD[1])
+    for x in (47, 51, 55):
+        rect(ship, x, 66, x + 1, 82, WOOD[2])
+    for k in range(34):
+        rect(ship, 30 + k // 5, 62 - k, 32 + k // 5, 62 - k, WOOD[3])
+    for k in range(18):
+        rect(ship, 39, 34 + k, 39 + (17 - k), 34 + k, hexc("d8d0bc") if k % 5 else hexc("b0a890"))
+    for x, y in ((14, 70), (24, 76), (66, 72), (72, 84)):
+        rect(ship, x, y, x + 3, y + 1, hexc("4a6a48"))
+    shadow = new(C, C)
+    ellipse(shadow, 48, 91, 40, 4, SHADOW)
+    paste(img, composite(shadow, outline(ship), ship), 1, 0, C)
+    img.save(os.path.join(OUT, "structures.png"))
+
+
+def build_hazards():
+    """Flat overlays, one per column: bramble, thin ice, quicksand, bog, steam vent, sea urchins."""
+    img = sheet(6, 1)
+    rng = random.Random(77)
+    bramble, ice, sand, bog, vent, urchin = (new(T, T) for _ in range(6))
+    for _ in range(7):
+        x, y = rng.randrange(1, 12), rng.randrange(3, 13)
+        for k in range(4):
+            put(bramble, x + k, y - (k % 2), hexc("3a2616"))
+        put(bramble, x + 1, y - 2, hexc("d8d0bc")); put(bramble, x + 3, y, BERRY[0])
+    ellipse(ice, 8, 8, 7, 5.5, hexc("a8d4f0", 230))
+    ellipse(ice, 6, 6, 3, 1.6, hexc("e4f6ff", 230))
+    for x, y in ((4, 9), (5, 9), (6, 8), (7, 9), (8, 10), (9, 9), (10, 9), (11, 8), (8, 11), (8, 12)):
+        put(ice, x, y, hexc("3f6c9c"))
+    for r, c in ((7, "b08a48"), (5.2, "d0aa60"), (3.4, "a47c40"), (1.6, "805c2c")):
+        ellipse(sand, 8, 8, r, r * 0.75, hexc(c))
+    ellipse(bog, 8, 8, 7, 5.5, hexc("34421c", 235))
+    ellipse(bog, 8, 8, 5, 3.6, hexc("566a20", 235))
+    for x, y, r in ((5, 7, 1.6), (10, 9, 2.0), (9, 5, 1.0)):
+        disc(bog, x, y, r, hexc("9cc83c"))
+        put(bog, x - 1, y - 1, hexc("e4ff8c"))
+    ellipse(vent, 8, 11, 6, 3, hexc("3a3230"))
+    ellipse(vent, 8, 11, 3.5, 1.6, hexc("f07020"))
+    for x, y, r in ((7, 7, 2.0), (10, 4, 1.6), (6, 2, 1.0)):
+        disc(vent, x, y, r, hexc("f4efe6", 150))
+    for cx, cy in ((5, 6), (11, 10)):
+        for dx, dy in ((-3, 0), (3, 0), (0, -3), (0, 3), (-2, -2), (2, 2), (2, -2), (-2, 2)):
+            put(urchin, cx + dx, cy + dy, hexc("2a1c33"))
+        disc(urchin, cx, cy, 1.6, hexc("6a3a7a"))
+        put(urchin, cx - 1, cy - 1, hexc("b07ac0"))
+    for i, layer in enumerate((bramble, ice, sand, bog, vent, urchin)):
+        paste(img, layer, i, 0)
+    img.save(os.path.join(OUT, "hazards.png"))
+
+
+def creature(kind, f):
+    """16 px animal facing right. Frames: 0 stand, 1 look, 2 and 3 walk."""
+    body = new(T, T)
+    step = (0, 0, 1, -1)[f]
+    bob = 1 if f == 1 else 0
+
+    def legs(xs, top, c):
+        for i, x in enumerate(xs):
+            rect(body, x + (step if i % 2 else -step), top, x + (step if i % 2 else -step), 13, c)
+
+    if kind == "boar":
+        hide, dark = hexc("7a5238"), hexc("4e3222")
+        legs((4, 6, 9, 11), 11, dark)
+        ellipse(body, 7, 9, 5.5, 3.4, hide)
+        ellipse(body, 11.5, 9 + bob, 3, 2.8, hide)
+        rect(body, 4, 5, 9, 5, dark)
+        rect(body, 13, 10 + bob, 14, 11 + bob, hexc("c88a78"))
+        put(body, 13, 12 + bob, hexc("fff4e0")); put(body, 10, 6 + bob, dark); put(body, 12, 8 + bob, OUTLINE)
+    elif kind == "wolf":
+        fur, dark = hexc("8c93a4"), hexc("5a6072")
+        legs((4, 6, 9, 11), 10, dark)
+        ellipse(body, 7, 9, 5, 2.6, fur)
+        ellipse(body, 11.5, 7 + bob, 2.6, 2.4, fur)
+        rect(body, 13, 8 + bob, 14, 8 + bob, dark)
+        rect(body, 10, 3 + bob, 10, 4 + bob, dark); rect(body, 12, 3 + bob, 12, 4 + bob, dark)
+        for k in range(4):
+            put(body, 3 - k // 2, 8 - k, fur); put(body, 2 - k // 2, 8 - k, dark)
+        put(body, 12, 6 + bob, hexc("ffd040"))
+    elif kind == "scorpion":
+        shell, light = hexc("9c3c28"), hexc("d0683c")
+        for x in (4, 6, 8, 10):
+            put(body, x - step * (1 if x % 4 else -1), 13, shell); put(body, x, 12, shell)
+        ellipse(body, 7, 11, 4, 2, shell)
+        for x, y in ((3, 10), (2, 9), (2, 8), (2, 7), (3, 6), (4, 5), (5, 5 + bob)):
+            rect(body, x, y, x + 1, y, light)
+        put(body, 6, 6 + bob, hexc("2a1c33"))
+        for y in (9, 12):
+            rect(body, 11, y, 13, y, shell); put(body, 14, y - 1, light); put(body, 14, y + 1, light)
+        put(body, 9, 10, OUTLINE)
+    elif kind == "snake":
+        skin, belly = hexc("5c9c34"), hexc("c8d860")
+        for x in range(1, 12):
+            y = 11 + round(math.sin((x + f * 1.6) * 0.9) * 1.4)
+            rect(body, x, y, x, y + 1, skin)
+            if x % 3 == 0:
+                put(body, x, y, belly)
+        ellipse(body, 12, 8 + bob, 2.2, 1.8, skin)
+        rect(body, 11, 9 + bob, 12, 11, skin)
+        put(body, 13, 7 + bob, OUTLINE); put(body, 14, 9 + bob, BERRY[0]); put(body, 15, 8 + bob, BERRY[0])
+    elif kind == "goat":
+        wool, shade = hexc("e8e0d0"), hexc("b4a894")
+        legs((4, 6, 9, 11), 10, hexc("6a5a48"))
+        ellipse(body, 7, 9, 4.8, 3, wool)
+        rect(body, 4, 10, 10, 11, shade)
+        ellipse(body, 11.5, 6 + bob, 2.6, 2.4, wool)
+        rect(body, 13, 7 + bob, 14, 8 + bob, shade)
+        for x, y in ((10, 3), (9, 2), (8, 2), (7, 3)):
+            put(body, x, y + bob, hexc("8a6a3c"))
+        put(body, 12, 5 + bob, OUTLINE); put(body, 13, 10 + bob, shade); put(body, 2, 7, wool)
+    elif kind == "crab":
+        shell, light = hexc("d8502c"), hexc("f89058")
+        for x, d in ((3, -1), (5, 0), (10, 0), (12, 1)):
+            put(body, x + d, 12, shell); put(body, x + d + step * d, 13, shell)
+        ellipse(body, 8, 10.5, 4.6, 2.6, shell)
+        rect(body, 6, 9, 9, 9, light)
+        for x in (2, 13):
+            disc(body, x, 7 + bob + (step if x > 8 else -step), 1.6, light)
+        for x in (6, 9):
+            put(body, x, 7, shell); put(body, x, 6, OUTLINE)
+    shadow = new(T, T)
+    ellipse(shadow, 8, 14, 6, 1.4, SHADOW)
+    return composite(shadow, outline(body), body)
+
+
+CREATURES = ["boar", "wolf", "scorpion", "snake", "goat", "crab"]  # rows of creatures.png
+
+
+def build_creatures():
+    img = sheet(4, len(CREATURES))
+    for row, kind in enumerate(CREATURES):
+        for f in range(4):
+            paste(img, creature(kind, f), f, row)
+    img.save(os.path.join(OUT, "creatures.png"))
+
+
+def mushroom_icon():
+    body = new(T, T)
+    rect(body, 7, 8, 9, 13, hexc("efe6d0"))
+    ellipse(body, 8, 7, 6, 3.8, BERRY[0])
+    for x, y in ((5, 6), (9, 5), (11, 8)):
+        rect(body, x, y, x + 1, y, hexc("fff4e0"))
+    return outline(body, hexc("3a1020"))
+
+
+def coconut_icon():
+    body = new(T, T)
+    disc(body, 8, 9, 5, hexc("7a4e2b"))
+    disc(body, 6.5, 7.5, 2, hexc("9a6a3c"))
+    for x, y in ((7, 7), (10, 8), (9, 10)):
+        put(body, x, y, hexc("2a1c10"))
+    return outline(body)
+
+
+def herb_icon():
+    body = new(T, T)
+    for k in range(9):
+        put(body, 5 + k // 2, 13 - k, hexc("5f8f32"))
+    for cx, cy in ((5, 8), (10, 6), (9, 3), (10, 11)):
+        ellipse(body, cx, cy, 2.4, 1.4, hexc("8fbf4a"))
+    return outline(body)
+
+
+def salve_icon():
+    body = new(T, T)
+    ellipse(body, 8, 10, 5, 4, hexc("b06c38"))
+    rect(body, 6, 3, 9, 6, hexc("d8d0bc"))
+    rect(body, 6, 9, 10, 10, hexc("f4efe6")); rect(body, 7, 8, 8, 11, hexc("f4efe6"))
+    return outline(body)
+
+
+def ore_icon():
+    body = new(T, T)
+    for cx, cy, r in ((6, 9, 4), (10.5, 8, 3.2)):
+        disc(body, cx, cy, r, hexc("4a3c38"))
+    for x, y in ((5, 8), (8, 10), (10, 6), (11, 9)):
+        rect(body, x, y, x + 1, y, hexc("f08830")); put(body, x, y - 1, hexc("ffd070"))
+    return outline(body)
+
+
+def iron_tool(icon):
+    """The stone tool recoloured with a rust-orange iron head."""
+    out = icon.copy()
+    swaps = {ROCK[1]: hexc("b85c24"), ROCK[2]: hexc("e89048"), ROCK[3]: hexc("ffd098")}
+    for y in range(T):
+        for x in range(T):
+            out.putpixel((x, y), swaps.get(out.getpixel((x, y)), out.getpixel((x, y))))
+    return out
+
+
 def build_icons():
-    img = sheet(20, 1)
+    img = sheet(27, 1)
     for i, ic in enumerate([
         wood_icon(), stone_icon(), berries_icon(),
         heart("full"), heart("half"), heart("empty"),
@@ -813,6 +1077,8 @@ def build_icons():
         axe_icon(), pickaxe_icon(), campfire_icon(),
         meat_icon(), fish_icon(), rod_icon(),
         fiber_icon(), resin_icon(), hide_icon(), rope_icon(), raft_icon(),
+        mushroom_icon(), coconut_icon(), herb_icon(), salve_icon(), ore_icon(),
+        iron_tool(axe_icon()), iron_tool(pickaxe_icon()),
     ]):
         paste(img, ic, i, 0)
     img.save(os.path.join(OUT, "icons.png"))
@@ -873,6 +1139,8 @@ def terrain_variants():
         [forest_floor_tile(v % 4) for v in range(8)],
         [grass_tile(v) for v in range(5)] + [grass_tile(v + 10, flowers=True) for v in range(3)],
         [biome_tile(*SNOW, 1000 + v % 4) for v in range(8)],
+        [biome_tile(*SWAMP, 1200 + v % 4) for v in range(8)],
+        [biome_tile(*MOUNTAIN, 1300 + v % 4) for v in range(8)],
     ]
 
 
@@ -943,10 +1211,10 @@ def build_water():
 
 # ------------------------------------------------------------------ M11: walk-over ground decoration
 def build_decor():
-    """8 variants per row. Row order matches tiles.json "decor": sand, stone, desert, forest, grass, snow."""
-    img = sheet(8, 6)
+    """8 variants per row. Row order matches tiles.json "decor": sand, stone, desert, forest, grass, snow, swamp, mountain."""
+    img = sheet(8, 8)
     shell = [hexc("f7efe0"), hexc("e0a890")]
-    for row in range(6):
+    for row in range(8):
         for v in range(8):
             rng = random.Random(1600 + row * 8 + v)
             tile = new(T, T)
@@ -988,6 +1256,10 @@ def build_decor():
                         put(tile, x + dx, y + dy + 1, GRASS[3])
                 else:
                     pebbles(ROCK[1], ROCK[3])
+            elif row == 6:
+                tuft(hexc("2e3a1c"), hexc("8a9c50")) if v % 3 else twig(hexc("3a2c1c"))
+            elif row == 7:
+                pebbles(MOUNTAIN[1], MOUNTAIN[2]) if v % 3 else tuft(hexc("5a6a3c"), hexc("9aa868"))
             else:
                 if v % 2:
                     ellipse(tile, x + 2, y + 1, 3.5, 1.6, SNOW[1])
@@ -1148,4 +1420,8 @@ if __name__ == "__main__":
     build_ui()
     build_decor()
     build_particles()
+    build_props()
+    build_structures()
+    build_hazards()
+    build_creatures()
     print("Art written to", os.path.abspath(OUT))

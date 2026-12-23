@@ -14,6 +14,8 @@ var time := DayNight.START_TIME
 var player_position := Vector2.ZERO
 var facing := Vector2i(0, 1)
 var enemies: Array = []  # [x, y, hp] per slime
+var explored := PackedByteArray()  # minimap: one byte per cell, 1 = seen
+var opened_chests := {}  # Vector2i -> true
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
 var rabbits_hunted := 0
@@ -33,6 +35,8 @@ func new_run() -> void:
 	player_position = Vector2.ZERO
 	facing = Vector2i(0, 1)
 	enemies = []
+	explored = PackedByteArray()
+	opened_chests = {}
 	play_seconds = 0.0
 	slimes_slain = 0
 	rabbits_hunted = 0
@@ -46,7 +50,12 @@ func save_game() -> bool:
 	var timers: Array = []
 	for cell: Vector2i in regrow:
 		timers.append([cell.x, cell.y, regrow[cell]])
+	var chests: Array = []
+	for cell: Vector2i in opened_chests:
+		chests.append([cell.x, cell.y])
 	return SaveSystem.write({
+		"explored": Marshalls.raw_to_base64(explored.compress()) if not explored.is_empty() else "",
+		"chests": chests,
 		"version": SaveSystem.VERSION,
 		"world_gen": world_gen,
 		"seed": world_seed,
@@ -88,6 +97,11 @@ func load_game() -> String:
 	for row in data["regrow"]:
 		regrow[Vector2i(int(row[0]), int(row[1]))] = float(row[2])
 	enemies = data["enemies"]
+	var seen: String = data.get("explored", "")
+	if seen != "":
+		explored = Marshalls.base64_to_raw(seen).decompress(Minimap.CELLS)
+	for row in data.get("chests", []):
+		opened_chests[Vector2i(int(row[0]), int(row[1]))] = true
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))
 	rabbits_hunted = int(data.get("rabbits_hunted", 0))

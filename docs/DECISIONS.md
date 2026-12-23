@@ -180,3 +180,10 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Accepted (owner found forests and rock fields too crowded and coasts too square)
 - **Decision:** Objects never touch; the gaps are walkable ground (forests get a new `FOREST_FLOOR` tile). Coasts are smoothed, and ground is drawn on a corner grid for round edges. `WORLD_GEN` is now 2.
 - **Consequences:** Far fewer trees and boulders, though still much more wood and stone than a run needs. Slimes and rabbits can move through forests. Version 1 maps are still generated for older saves.
+
+---
+
+## D-027: Climate biomes and landmarks (M12)
+- **Status:** Proposed
+- **Decision:** Map rules 3 (`data/climate.json`) pick the biome from temperature, moisture and height. `data/biomes.json` stays for older saves. Creatures are data (`data/creatures.json`), hazards are a `hazard` entry in `tiles.json`. Landmarks are not tiles: `landmarks.gd` places them from the seed, so only opened chests are saved. Ore makes iron tools and herbs make salve, so mountains and swamp are worth visiting. Art missing from the packs is original.
+- **Consequences:** `WORLD_GEN` is 3. Changing `climate.json`, landmark rules or footprints changes existing maps, so bump it again. The save adds optional `explored` and `chests` keys (format version unchanged).

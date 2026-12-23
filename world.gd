@@ -15,7 +15,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN }
 
 
 ## Outline drawn on the tile the player is facing.
@@ -51,6 +51,9 @@ var fishing: Fishing
 var clock: DayNight
 var spawner: EnemySpawner
 var lights: CampfireLights
+var landmarks: Landmarks
+var hazards: Hazards
+var minimap: Minimap
 var _dead := false
 var won := false
 
@@ -81,12 +84,16 @@ func _ready() -> void:
 	add_child(ground)
 	add_child(shore)
 	_grid = WorldGenerator.generate(world_seed, MAP_W, MAP_H, GameState.world_gen)
+	landmarks = Landmarks.new(self)
+	if GameState.world_gen >= 3:
+		landmarks.plan(_grid, world_seed, world_to_cell(_find_spawn()))
 	_base = _grid.duplicate()
 	if restoring:
 		_saver.apply_saved_tiles(_grid)
 	_depth = WorldGenerator.water_depths(_grid)
 	marker.z_index = 10
 	add_child(marker)
+	landmarks.draw()
 	player.position = _find_spawn()
 	if restoring:
 		player.facing = GameState.facing
@@ -98,6 +105,7 @@ func _ready() -> void:
 	player.interacted.connect(_gathering.interact)
 	player.ate.connect(_actions.eat)
 	player.placed.connect(_actions.place)
+	player.healed.connect(_actions.heal)
 	stats.died.connect(_on_died)
 	hud = Hud.new()
 	add_child(hud)
@@ -137,6 +145,11 @@ func _ready() -> void:
 	add_child(animals)
 	animals.setup(self)
 	animals.animal_killed.connect(_gathering.on_animal_killed)
+	animals.animal_touched_player.connect(_on_enemy_touched)
+	hazards = Hazards.new(self)
+	add_child(hazards)
+	minimap = Minimap.new(self)
+	add_child(minimap)
 	fishing = Fishing.new()
 	add_child(fishing)
 	fishing.finished.connect(_gathering.on_fishing_finished)
@@ -160,6 +173,7 @@ func _process(delta: float) -> void:
 	refresh_view()
 	_chunks.fade_around(player.position, _points_of_interest())
 	_chunks.animate(delta)
+	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
 	stats.tick(delta)
 	_gathering.update_regrow(delta)
@@ -223,9 +237,15 @@ func set_tile(cell: Vector2i, type: int) -> void:
 	tile_changed.emit(cell, old, type)
 
 
-## Only open ground can be walked on. Water, trees, cacti, rocks and bushes block.
+## Only open ground can be walked on. Water, trees, cacti, rocks, bushes and landmarks block.
 func is_walkable(world_pos: Vector2) -> bool:
-	return TileDefs.is_walkable(get_tile(world_to_cell(world_pos)))
+	var cell := world_to_cell(world_pos)
+	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell)
+
+
+## Contents of a loot chest.
+func give_loot(drops: Array) -> void:
+	_gathering.give(drops)
 
 
 ## Things near the player that trees should not hide.
@@ -291,6 +311,7 @@ func _on_player_attacked() -> void:
 
 func _on_died() -> void:
 	_dead = true
+	minimap.set_full(false)
 	clock.running = false
 	spawner.active = false
 	craft_menu.enabled = false
@@ -300,7 +321,7 @@ func _on_died() -> void:
 	audio.play_music("")
 	player.set_dead()
 	marker.visible = false
-	hud.show_death("YOU STARVED" if stats.hunger <= 0.0 else "YOU WERE SLAIN")
+	hud.show_death("YOU STARVED" if stats.hunger <= 0.0 else "YOU DIED")
 
 
 # --- Winning ------------------------------------------------------------------

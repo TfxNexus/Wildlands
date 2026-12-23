@@ -2,6 +2,15 @@
 
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
+## [0.12.0] - Unreleased (M12: Biomes and scenery)
+- Temperature and moisture choose the biome: grassland, forest, desert, snow, swamp, mountains, beach.
+- New resources: coconut, mushroom, herb, ore. New recipes: salve, iron axe, iron pickaxe. H uses a salve.
+- New creatures: boar, wolf, scorpion, snake, goat, crab (rabbits now live in grassland only).
+- New hazards: brambles, thin ice, quicksand, bog, steam vents, sea urchins.
+- Landmarks: ruins, shipwrecks, cave entrances, loot chests.
+- Minimap that fills in as you explore (M for the whole island).
+- Map rules 3. Saves from 0.11 keep their old map (no new biomes or landmarks); start a New Game to see them.
+
 ## Unreleased (M11)
 - Roomier world: walkable forest floor between trees, spaced boulders (large and small), cacti and bushes.
 - Rounded coasts and ground borders with a sandy rim, foam and shallows; smoother coastlines.

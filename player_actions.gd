@@ -24,6 +24,19 @@ func eat() -> void:
 	_world.hud.toast("Nothing to eat")
 
 
+## H: uses the first healing item you carry.
+func heal() -> void:
+	if _world.is_over() or _world.stats.health >= SurvivalStats.MAX_HEALTH:
+		return
+	for id in ItemDefs.order():
+		if ItemDefs.heal_value(id) > 0.0 and _world.inventory.remove(id, 1):
+			_world.stats.heal(ItemDefs.heal_value(id))
+			_world.audio.play("eat")
+			_world.hud.toast("Used %s" % ItemDefs.display_name(id))
+			return
+	_world.hud.toast("No salve (craft from herbs)")
+
+
 ## Q: places the first placeable item you carry (a campfire) on the tile you face.
 func place() -> void:
 	if _world.is_over():
@@ -46,7 +59,8 @@ func place() -> void:
 
 ## Items can only be placed on open ground.
 func _can_place_on(cell: Vector2i) -> bool:
-	return TileDefs.is_walkable(_world.get_tile(cell))
+	var def := TileDefs.get_def(_world.get_tile(cell))
+	return def["walkable"] and not def.has("hazard") and not _world.landmarks.blocks(cell)
 
 
 func craft(recipe: Dictionary) -> void:
@@ -88,6 +102,7 @@ func _launch_raft(cell: Vector2i) -> void:
 		return
 	_world.inventory.remove("raft", 1)
 	_world.won = true
+	_world.minimap.set_full(false)
 	_world.clock.running = false
 	_world.spawner.active = false
 	_world.spawner.despawn_all()

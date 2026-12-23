@@ -5,6 +5,7 @@ signal interacted
 signal ate
 signal placed
 signal attacked
+signal healed
 
 const SPEED := 80.0
 const SHEET_PATH := "res://assets/art/player.png"
@@ -33,6 +34,8 @@ var facing := Vector2i(0, 1)
 var dead := false
 ## True while a menu is open: no movement or actions.
 var locked := false
+## Below 1 on dangerous ground (see hazards.gd).
+var speed_scale := 1.0
 
 var _sprite := AnimatedSprite2D.new()
 var _swipe := Swipe.new()
@@ -63,6 +66,8 @@ func _setup_input() -> void:
 		"craft": KEY_C,
 		"attack": KEY_SPACE,
 		"restart": KEY_R,
+		"heal": KEY_H,
+		"map": KEY_M,
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -143,6 +148,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		interacted.emit()
 	elif event.is_action_pressed("eat"):
 		ate.emit()
+	elif event.is_action_pressed("heal"):
+		healed.emit()
 	elif event.is_action_pressed("place"):
 		placed.emit()
 	elif event.is_action_pressed("attack"):
@@ -198,7 +205,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO)
-	var step := dir * SPEED * delta
+	var step := dir * SPEED * speed_scale * delta
 	var world := get_parent()
 	if world.is_walkable(global_position + Vector2(step.x, 0)):
 		position.x += step.x

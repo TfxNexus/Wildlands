@@ -31,11 +31,12 @@ Do this first: every big feature below depends on it.
 **Done when:** every biome is recognisable from a screenshot with the HUD hidden.
 
 ## M12: Biomes and scenery (v0.12.0)
-- [ ] Temperature and moisture noise choose the biome
-- [ ] Upgrade forest, snow and desert; add swamp, mountains, beach
-- [ ] Each biome gets its own resource, creature and hazard
-- [ ] Landmarks: ruins, shipwrecks, caves (entrance only), loot chests
-- [ ] Minimap that reveals as you explore
+- [x] Temperature and moisture noise choose the biome
+- [x] Upgrade forest, snow and desert; add swamp, mountains, beach
+- [x] Each biome gets its own resource, creature and hazard
+- [x] Landmarks: ruins, shipwrecks, caves (entrance only), loot chests
+- [x] Minimap that reveals as you explore
+- [ ] Owner playtest **[Godot]**
 
 **Done when:** each biome gives a reason to visit it.
 

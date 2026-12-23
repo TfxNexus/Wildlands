@@ -56,12 +56,9 @@ func shares(center: Vector2i) -> Dictionary:
 		for y in range(-SAMPLE_REACH.y, SAMPLE_REACH.y + 1):
 			total += 1
 			var tile: int = _world.get_tile(center + Vector2i(x, y) * SAMPLE_STEP)
-			if tile == _world.T.FOREST or tile == _world.T.FOREST_FLOOR:
-				count["forest"] += 1
-			elif tile == _world.T.SNOW or tile == _world.T.SNOW_FOREST:
-				count["snow"] += 1
-			elif tile == _world.T.DESERT or tile == _world.T.CACTUS:
-				count["desert"] += 1
+			var biome: String = TileDefs.get_def(tile).get("biome", "")
+			if count.has(biome):
+				count[biome] += 1
 	return {"forest": count["forest"] / float(total), "snow": count["snow"] / float(total),
 		"desert": count["desert"] / float(total)}
 

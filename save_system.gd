@@ -5,7 +5,7 @@ extends RefCounted
 
 const VERSION := 3      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
-const WORLD_GEN := 2    # bump if a seed would produce a different map (1: packed forests)
+const WORLD_GEN := 3    # bump if a seed would produce a different map (1: packed, 2: no moisture)
 
 ## A variable so the tests can use their own file and leave your real save alone.
 static var path := "user://save.json"
@@ -75,6 +75,14 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	for key in ["play_seconds", "slimes_slain", "rabbits_hunted"]:  # optional
 		if not _is_number(data.get(key, 0)):
+			return DAMAGED
+	if typeof(data.get("explored", "")) != TYPE_STRING:  # optional (M12)
+		return DAMAGED
+	var chests: Variant = data.get("chests", [])
+	if typeof(chests) != TYPE_ARRAY:
+		return DAMAGED
+	for row in chests:
+		if not _is_row(row, 2):
 			return DAMAGED
 	var inventory: Variant = data.get("inventory")
 	if typeof(inventory) != TYPE_DICTIONARY:

@@ -3,15 +3,17 @@ extends RefCounted
 ## Turns a seed into a map using the rules in data/biomes.json.
 ## Changing the output for an existing seed breaks old saves: see SaveSystem.WORLD_GEN.
 
-const PATH := "res://data/biomes.json"
+const PATH := "res://data/biomes.json"      # map rules 1 and 2 (old saves)
+const CLIMATE := "res://data/climate.json"  # map rules 3: temperature and moisture
 
 
 ## Returns {Vector2i: tile id} for the whole island.
 static func generate(world_seed: int, width: int, height: int, world_gen: int = SaveSystem.WORLD_GEN) -> Dictionary:
-	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CLIMATE if world_gen >= 3 else PATH))
 	var noise := _noise(world_seed, 0.03)
 	noise.fractal_octaves = 4
 	var climate := _noise(world_seed + 1, 0.025)  # second layer: bends the biome borders
+	var wet := _noise(world_seed + 2, 0.022)
 	var center := Vector2(width / 2.0, height / 2.0)
 	var grid := {}
 	for x in width:
@@ -26,7 +28,16 @@ static func generate(world_seed: int, width: int, height: int, world_gen: int = 
 					break
 			var temp := (y - center.y) / center.y + climate.get_noise_2d(x, y) * 0.35
 			var chance := cell_rand(world_seed, cell, 7) % 100
-			grid[cell] = TileDefs.id_of(_apply_biome(rules["biomes"], tile, temp, chance))
+			var name := tile
+			if world_gen < 3:
+				name = _apply_biome(rules["biomes"], tile, temp, chance)
+			elif rules["mountains"].has(tile):
+				name = _pick(rules["mountains"][tile], tile, chance)
+			elif rules["beach"].has(tile) and temp >= float(rules["biomes"][0]["temperature_below"]):
+				name = _pick(rules["beach"][tile], tile, chance)
+			else:
+				name = _apply_biome(rules["biomes"], tile, temp, chance, wet.get_noise_2d(x, y))
+			grid[cell] = TileDefs.id_of(name)
 	if world_gen >= 2:  # older saves keep their old map
 		_smooth_coast(grid)
 		_space_out(grid, world_seed, rules["spacing"])
@@ -129,17 +140,24 @@ static func cell_rand(world_seed: int, cell: Vector2i, salt: int) -> int:
 	return absi(h)
 
 
-## The first biome whose temperature range fits decides what the elevation tile becomes.
-static func _apply_biome(biomes: Array, tile: String, temp: float, chance: int) -> String:
+## `options` are [tile, upper limit] pairs; chance is 0 to 99.
+static func _pick(options: Array, tile: String, chance: int) -> String:
+	for option: Array in options:
+		if chance < int(option[1]):
+			return option[0]
+	return tile
+
+
+## The first biome whose temperature and moisture ranges fit decides what the elevation tile becomes.
+static func _apply_biome(biomes: Array, tile: String, temp: float, chance: int, moisture: float = 0.0) -> String:
 	for biome: Dictionary in biomes:
 		if biome.has("temperature_below") and temp >= float(biome["temperature_below"]):
 			continue
 		if biome.has("temperature_above") and temp <= float(biome["temperature_above"]):
 			continue
-		for option: Array in biome["replace"].get(tile, []):
-			if chance < int(option[1]):
-				return option[0]
-		return tile
+		if biome.has("moisture_above") and moisture <= float(biome["moisture_above"]):
+			continue
+		return _pick(biome["replace"].get(tile, []), tile, chance)
 	return tile
 
 
