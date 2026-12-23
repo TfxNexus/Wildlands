@@ -27,10 +27,10 @@ ICONS = "Separately"
 
 # (folder, file name without .png)
 TREE_ROWS = [
-    ["Tree3", "Moss_tree3", "Christmas_tree2", "Christmas_tree3"],             # temperate
-    ["Snow_christmass_tree3", "Snow_tree3", "Snow_christmass_tree2", "Snow_christmass_tree3"],  # snow
+    ["Tree3", "Christmas_tree2", "Moss_tree3", "Tree2"],                        # temperate
+    ["Snow_christmass_tree2", "Snow_tree2", "Snow_christmass_tree3", "Snow_tree3"],          # snow
 ]
-ROCK_ROW = ["Rock1_3", "Rock4_3", "Rock5_3", "Rock6_3"]
+ROCK_ROW = ["Rock1_3", "Rock5_3", "Rock1_4", "Rock4_4", "Rock5_4", "Rock6_4"]  # large and small
 BUSH_ROW = ["Bush_simple1_2", "Bush_simple2_2"]
 CACTUS_ROW = ["Cactus1_1", "Cactus1_2", "Cactus2_2", "Cactus2_1"]
 # column in icons.png -> pack icon (everything else stays hand drawn)
@@ -40,7 +40,8 @@ HUNGER_ICON = "Icon70_1"
 DECOR_MAP = {
     (0, 1): (ROCKS, "Rock1_5"),  # only one stone: more would look like obstacles
     (3, 4): (BUSHES, "Fern1_3"), (5, 4): (BUSHES, "Bush_blue_flowers3"),
-    (6, 4): (BUSHES, "Fern2_3"), (7, 4): (TREES, "Broken_tree6"),
+    (6, 4): (BUSHES, "Fern2_3"),
+    (5, 3): (BUSHES, "Fern1_3"), (6, 3): (BUSHES, "Fern2_3"), (7, 3): (TREES, "Broken_tree6"),
     (1, 5): (BUSHES, "Snow_bush3"),
 }
 
@@ -104,7 +105,7 @@ def build_sheets(art):
             ga.paste(trees, stand(art[(TREES, name)], 64), col, row, 64)
     trees.save(os.path.join(OUT, "trees.png"))
 
-    rocks = ga.sheet(4, 1, 32)
+    rocks = ga.sheet(len(ROCK_ROW), 1, 32)
     for col, name in enumerate(ROCK_ROW):
         ga.paste(rocks, stand(art[(ROCKS, name)], 32), col, 0, 32)
     rocks.save(os.path.join(OUT, "rocks.png"))

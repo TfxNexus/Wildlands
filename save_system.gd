@@ -5,7 +5,7 @@ extends RefCounted
 
 const VERSION := 3      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
-const WORLD_GEN := 1    # bump if a seed would produce a different map
+const WORLD_GEN := 2    # bump if a seed would produce a different map (1: packed forests)
 
 ## A variable so the tests can use their own file and leave your real save alone.
 static var path := "user://save.json"
@@ -64,7 +64,7 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	if int(data["version"]) != VERSION:
 		return "Save is from another version"
-	if not _is_number(data.get("world_gen")) or int(data["world_gen"]) != WORLD_GEN:
+	if not _is_number(data.get("world_gen")) or int(data["world_gen"]) < 1 or int(data["world_gen"]) > WORLD_GEN:
 		return "Save is from another version" if data.has("world_gen") else DAMAGED
 	for key in ["seed", "day", "time", "health", "hunger"]:
 		if not _is_number(data.get(key)):

@@ -8,8 +8,9 @@ const LOAD_RADIUS := Vector2i(2, 1)  # chunks each way; the screen is wider than
 const KEEP_RADIUS := Vector2i(3, 2)  # further than this is freed (the gap stops flicker at borders)
 const TILE := 16
 const DECOR_PERCENT := 14
-const SIDES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
-const CORNERS: Array[Vector2i] = [Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
+const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded ground grid
+# the four cells that meet at a corner-grid cell, in mask bit order
+const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
 
@@ -21,7 +22,8 @@ var _center := Vector2i(-9999, -9999)
 var _sheets := {}    # sheet name -> {"texture", "cell"}
 var _animated := {}  # Vector2i -> [first column, frame count]
 var _time := 0.0
-var _edges: Array[TileMapLayer] = []  # one layer per terrain, lowest priority first
+var _deep: TileMapLayer               # rounded patches of deeper water
+var _terrain: Array[TileMapLayer] = []  # one layer per land terrain, lowest first
 var _decor := TileMapLayer.new()
 var _faded: Array[Sprite2D] = []
 var _wind := _make_wind()  # shared by every tree and bush
@@ -45,16 +47,24 @@ void vertex() {
 
 func _init(world: Node2D) -> void:
 	_world = world
-	var edge_set := TileArt.edge_tileset()
-	for i in TileArt.EDGE_KINDS:
-		var layer := TileMapLayer.new()
-		layer.tile_set = edge_set
-		layer.z_index = -2  # same as the ground, drawn after it
-		_world.add_child(layer)
-		_edges.append(layer)
+	var holder := Node2D.new()  # keeps these layers in this order despite y-sorting
+	holder.z_index = -2
+	_world.add_child(holder)
+	_deep = _corner_layer(holder, _world.ground.tile_set)
+	var ground_set := TileArt.ground_tileset()
+	for i in TileArt.TERRAINS:
+		_terrain.append(_corner_layer(holder, ground_set))
 	_decor.tile_set = TileArt.decor_tileset()
 	_decor.z_index = -1
 	_world.add_child(_decor)
+
+
+static func _corner_layer(holder: Node2D, tiles: TileSet) -> TileMapLayer:
+	var layer := TileMapLayer.new()
+	layer.tile_set = tiles
+	layer.position = CORNER_OFFSET
+	holder.add_child(layer)
+	return layer
 
 
 static func chunk_of(cell: Vector2i) -> Vector2i:
@@ -88,10 +98,10 @@ func update_around(cell: Vector2i) -> void:
 func refresh(cell: Vector2i) -> void:
 	if is_drawn(cell):
 		_render_cell(cell)
-	# the neighbours' transitions depend on this cell too
-	for offset in SIDES + CORNERS:
-		if is_drawn(cell + offset):
-			_render_edges(cell + offset)
+	# four corner-grid cells touch this cell
+	for offset in QUAD:
+		if is_drawn(cell - offset):
+			_render_corner(cell - offset)
 
 
 ## Makes big sprites see-through when they cover the player, or anything in `others`
@@ -129,42 +139,54 @@ func animate(delta: float) -> void:
 		s.region_rect.position.x = (int(info[0]) + frame) * s.region_rect.size.x
 
 
-func _render_edges(cell: Vector2i) -> void:
-	for layer in _edges:
-		layer.erase_cell(cell)
-	if cell.x < 0 or cell.y < 0 or cell.x >= _world.MAP_W or cell.y >= _world.MAP_H:
-		return
-	if _world.get_tile(cell) == _world.T.WATER:
-		return
-	var own := int(TileDefs.get_def(_world.get_tile(cell)).get("edge", -1))
-	var masks := {}
+## Draws the ground where four cells meet. Higher terrains are painted over lower ones.
+func _render_corner(at: Vector2i) -> void:
+	_deep.erase_cell(at)
+	_world.shore.erase_cell(at)
+	for layer in _terrain:
+		layer.erase_cell(at)
+	var levels: Array[int] = []
+	var land := 0
+	var deep := 0
 	for i in 4:
-		var kind := _edge_of(cell + SIDES[i])
-		if kind > own:
-			masks[kind] = int(masks.get(kind, 0)) | (1 << i)
-	for i in 4:
-		var kind := _edge_of(cell + CORNERS[i])
-		# a corner only matters when neither side next to it already covers it
-		if kind > own and int(masks.get(kind, 0)) & ((1 << i) | (1 << ((i + 1) % 4))) == 0:
-			masks[kind] = int(masks.get(kind, 0)) | (16 << i)
-	for kind: int in masks:
-		var mask: int = masks[kind]
-		_edges[kind].set_cell(cell, 0, Vector2i(mask & 15, kind * 16 + (mask >> 4)))
+		var cell := at + QUAD[i]
+		var level := int(TileDefs.get_def(_world.get_tile(cell))["terrain"])
+		levels.append(level)
+		if level > 0:
+			land |= 1 << i
+		elif _world.water_depth(cell) > 2:
+			deep |= 1 << i
+	if land != 15 and deep > 0:
+		_deep.set_cell(at, 0, Vector2i(0, 1 + deep))
+	if land == 0:
+		return
+	if land != 15:
+		_world.shore.set_cell(at, 0, Vector2i(land, 0))
+	for level in range(1, TileArt.TERRAINS + 1):
+		# the lowest land always reaches the water, so coasts keep a sandy rim
+		if not (levels.has(level) or (level == 1 and land != 15)):
+			continue
+		var mask := 0
+		for i in 4:
+			if levels[i] >= level:
+				mask |= 1 << i
+		var column := mask if mask != 15 else 16 + _variant(at, level)
+		_terrain[level - 1].set_cell(at, 0, Vector2i(column, level - 1))
 
 
-func _edge_of(cell: Vector2i) -> int:
-	return int(TileDefs.get_def(_world.get_tile(cell)).get("edge", -1))
+## Which plain picture to use: grass (terrain 5) sometimes has flowers, in columns 5-7.
+func _variant(at: Vector2i, level: int) -> int:
+	var r := _rand(at, 2)
+	if level != 5:
+		return r % 4
+	return 5 + (r >> 8) % 3 if r % 100 < 10 else (r >> 8) % 5
 
 
 func _load(chunk: Vector2i) -> void:
 	_loaded[chunk] = true
 	for cell in _cells(chunk):
 		_render_cell(cell)
-		_render_edges(cell)
-		if _world.get_tile(cell) == _world.T.WATER:
-			var mask := _shore_mask(cell)
-			if mask > 0:
-				_world.shore.set_cell(cell, 0, Vector2i(mask & 15, mask >> 4))
+		_render_corner(cell)
 
 
 func _unload(chunk: Vector2i) -> void:
@@ -173,7 +195,8 @@ func _unload(chunk: Vector2i) -> void:
 		_world.ground.erase_cell(cell)
 		_world.shore.erase_cell(cell)
 		_decor.erase_cell(cell)
-		for layer in _edges:
+		_deep.erase_cell(cell)
+		for layer in _terrain:
 			layer.erase_cell(cell)
 		_remove_object(cell)
 
@@ -190,23 +213,10 @@ func _cells(chunk: Vector2i) -> Array[Vector2i]:
 
 func _render_cell(cell: Vector2i) -> void:
 	var def := TileDefs.get_def(_world.get_tile(cell))
-	var r := _rand(cell, 1)
-	var coords := Vector2i.ZERO
-	var row: Variant = def["ground"]
-	if typeof(row) != TYPE_STRING:
-		coords = Vector2i(r % 4, int(row))
-	elif row == "water":
-		coords = Vector2i(0, 0 if _world.water_depth(cell) <= 2 else 1)
-	else:  # grass, sometimes with flowers
-		var g := _rand(cell, 2)
-		if g % 100 < 10:
-			coords = Vector2i(5 + (g >> 8) % 3, 3)
-		else:
-			coords = Vector2i((g >> 8) % 5, 3)
-	_world.ground.set_cell(cell, 0, coords)
+	_world.ground.set_cell(cell, 0, Vector2i.ZERO)
 	_set_object(cell, def)
 	_decor.erase_cell(cell)
-	if def.has("decor") and _rand(cell, 4) % 100 < DECOR_PERCENT:
+	if def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):
 		_decor.set_cell(cell, 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
 
 
@@ -226,8 +236,9 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	s.region_rect = Rect2(col * size, int(art["row"]) * size, size, size)
 	s.position = _world.ground.map_to_local(cell) + Vector2(0, 6)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
-	if size > TILE:  # nudge and mirror so forests don't look like a grid
-		s.offset.x = _rand(cell, 6) % 7 - 3
+	if size > TILE:  # nudge and mirror so nothing looks like a grid
+		var reach := 2 if sheet_name == "rocks" else 4
+		s.position += Vector2(_rand(cell, 6) % (reach * 2 + 1) - reach, _rand(cell, 9) % 5 - 2)
 		s.flip_h = _rand(cell, 8) % 2 == 0
 	if art.get("sway", false):
 		s.material = _wind
@@ -249,27 +260,3 @@ func _remove_object(cell: Vector2i) -> void:
 
 func _rand(cell: Vector2i, salt: int) -> int:
 	return WorldGenerator.cell_rand(_world.world_seed, cell, salt)
-
-
-func _is_land(cell: Vector2i) -> bool:
-	return cell.x >= 0 and cell.y >= 0 and cell.x < _world.MAP_W and cell.y < _world.MAP_H \
-		and _world.get_tile(cell) != _world.T.WATER
-
-
-## 8-bit mask of land around a water cell (bit layout matches tools/generate_art.py):
-## bits 0-3 = land N, E, S, W; bits 4-7 = land only on the NE, SE, SW, NW diagonal.
-func _shore_mask(cell: Vector2i) -> int:
-	var n := _is_land(cell + Vector2i(0, -1))
-	var e := _is_land(cell + Vector2i(1, 0))
-	var s := _is_land(cell + Vector2i(0, 1))
-	var w := _is_land(cell + Vector2i(-1, 0))
-	var mask := 0
-	if n: mask |= 1
-	if e: mask |= 2
-	if s: mask |= 4
-	if w: mask |= 8
-	if _is_land(cell + Vector2i(1, -1)) and not n and not e: mask |= 16
-	if _is_land(cell + Vector2i(1, 1)) and not e and not s: mask |= 32
-	if _is_land(cell + Vector2i(-1, 1)) and not s and not w: mask |= 64
-	if _is_land(cell + Vector2i(-1, -1)) and not n and not w: mask |= 128
-	return mask

@@ -209,80 +209,6 @@ def stone_floor_tile(v):
     return img
 
 
-def build_terrain():
-    img = sheet(8, 8)
-    for v in range(4):
-        paste(img, biome_tile(*SNOW, 1000 + v), v, 6)
-        paste(img, biome_tile(*DESERT, 1100 + v), v, 7)
-    for f in range(4):
-        paste(img, water_tile(WATER_SHALLOW, f, 0), f, 0)
-        paste(img, water_tile(WATER_DEEP, f, 1), f, 1)
-    for v in range(4):
-        paste(img, sand_tile(v), v, 2)
-        paste(img, forest_floor_tile(v), v, 4)
-        paste(img, stone_floor_tile(v), v, 5)
-    for v in range(5):
-        paste(img, grass_tile(v), v, 3)
-    for v in range(3):
-        paste(img, grass_tile(v + 10, flowers=True), 5 + v, 3)
-    img.save(os.path.join(OUT, "terrain.png"))
-    return img
-
-
-# ------------------------------------------------------------------ shore overlay (256 tiles)
-# index bits: 0=N 1=E 2=S 3=W (land on that side), 4=NE 5=SE 6=SW 7=NW (land only on that diagonal)
-def foam_side(side):
-    """Foam strip along one side of a water tile (land is on `side`)."""
-    img = new(T, T)
-    for d in range(4):  # d = distance from land
-        for k in range(T):
-            if d == 0:
-                c = FOAM[0] if (k % 5) != 2 else FOAM[1]
-            elif d == 1:
-                c = FOAM[1] if (k + 1) % 4 != 0 else None
-            elif d == 2:
-                c = (*FOAM[2][:3], 200) if k % 3 == 0 else None
-            else:
-                c = (*FOAM[2][:3], 110) if k % 6 == 1 else None
-            if c is None:
-                continue
-            x, y = {"N": (k, d), "S": (k, T - 1 - d), "W": (d, k), "E": (T - 1 - d, k)}[side]
-            put(img, x, y, c)
-    return img
-
-
-def foam_corner(corner):
-    img = new(T, T)
-    pts = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (2, 0, 1), (0, 2, 1), (1, 1, 1), (3, 0, 2), (0, 3, 2), (2, 1, 2), (1, 2, 2)]
-    for dx, dy, lvl in pts:
-        c = FOAM[lvl]
-        if lvl == 2:
-            c = (*c[:3], 190)
-        x = {"NE": T - 1 - dx, "SE": T - 1 - dx, "SW": dx, "NW": dx}[corner]
-        y = {"NE": dy, "NW": dy, "SE": T - 1 - dy, "SW": T - 1 - dy}[corner]
-        put(img, x, y, c)
-    return img
-
-
-def build_shore():
-    sides = ["N", "E", "S", "W"]
-    corners = ["NE", "SE", "SW", "NW"]
-    side_imgs = {s: foam_side(s) for s in sides}
-    corner_imgs = {c: foam_corner(c) for c in corners}
-    img = sheet(16, 16)
-    for idx in range(256):
-        tile = new(T, T)
-        for i, s in enumerate(sides):
-            if idx & (1 << i):
-                tile.alpha_composite(side_imgs[s])
-        for i, c in enumerate(corners):
-            if idx & (1 << (4 + i)):
-                tile.alpha_composite(corner_imgs[c])
-        paste(img, tile, idx % 16, idx // 16)
-    img.save(os.path.join(OUT, "shore.png"))
-    return img
-
-
 def biome_tile(base, shade, light, seed):
     rng = random.Random(seed)
     img = new(T, T)
@@ -907,47 +833,112 @@ def round_box(w, h, fill, hi, lo, border):
     return img
 
 
-# ------------------------------------------------------------------ M11: ground transitions
-# edges.png: one 16x16 block of 256 tiles per terrain, using the same neighbour mask as shore.png.
-# Block order is the priority: a later terrain spills over an earlier one (tiles.json "edge").
-def edge_sources():
-    return [stone_floor_tile(0), biome_tile(*DESERT, 1100), forest_floor_tile(0), grass_tile(0), biome_tile(*SNOW, 1000)]
+# ------------------------------------------------------------------ rounded ground and water
+# Each picture covers the point where four cells meet. Mask bits say which cells it fills:
+# 1 NW, 2 NE, 4 SW, 8 SE. tile_art.gd / chunk_renderer.gd draw them shifted by half a tile.
+CORNERS = [(0, 0), (T, 0), (0, T), (T, T)]
+INSET = 3.0  # terrains above sand stop this far short, so a sandy rim meets the water
 
 
-def fringe_depths(seed):
-    """Ragged but repeatable depth (2 to 6 px) along one tile side."""
-    rng = random.Random(seed)
-    depths = [3]
-    for _ in range(T - 2):
-        depths.append(max(2, min(6, depths[-1] + rng.choice([-1, -1, 0, 1, 1]))))
-    return depths + [3]
+def edge_distance(mask, x, y):
+    """Signed distance (px) from pixel (x, y) to the rounded border; negative is inside."""
+    u, v = x + 0.5, y + 0.5
+    if mask == 0:
+        return 8.0
+    if mask == 15:
+        return -8.0
+    near = [math.hypot(u - cx, v - cy) for cx, cy in CORNERS]
+    filled = [i for i in range(4) if mask >> i & 1]
+    empty = [i for i in range(4) if not mask >> i & 1]
+    if len(filled) == 1:
+        d = near[filled[0]] - 8
+    elif len(filled) == 3:
+        d = 8 - near[empty[0]]
+    elif filled in ([0, 1], [2, 3]):
+        d = v - 8 if filled == [0, 1] else 8 - v
+    elif filled in ([0, 2], [1, 3]):
+        d = u - 8 if filled == [0, 2] else 8 - u
+    else:  # diagonal neighbours stay joined
+        d = max(8 - near[i] for i in empty)
+    # a gentle scallop; it repeats every 8 px, so neighbouring pictures still line up
+    return d + 0.25 * (math.sin(u * math.pi / 4) + math.sin(v * math.pi / 4))
 
 
-def build_edges():
-    sources = edge_sources()
-    img = new(16 * T, 16 * T * len(sources))
-    for block, src in enumerate(sources):
-        depths = [fringe_depths(1200 + block * 4 + i) for i in range(4)]  # N E S W
-        for idx in range(256):
-            inside = set()
+def terrain_variants():
+    """8 plain pictures per land terrain, lowest first (order matches "terrain" in tiles.json)."""
+    return [
+        [sand_tile(v % 4) for v in range(8)],
+        [stone_floor_tile(v % 4) for v in range(8)],
+        [biome_tile(*DESERT, 1100 + v % 4) for v in range(8)],
+        [forest_floor_tile(v % 4) for v in range(8)],
+        [grass_tile(v) for v in range(5)] + [grass_tile(v + 10, flowers=True) for v in range(3)],
+        [biome_tile(*SNOW, 1000 + v % 4) for v in range(8)],
+    ]
+
+
+def shade(c, k):
+    return tuple(min(255, int(c[i] * k)) for i in range(3)) + (255,)
+
+
+def build_ground():
+    variants = terrain_variants()
+    img = sheet(24, len(variants))
+    for level, pictures in enumerate(variants):
+        for mask in range(1, 16):
+            tile = new(T, T)
             for x in range(T):
                 for y in range(T):
-                    dist = [y, T - 1 - x, T - 1 - y, x]
-                    along = [x, y, x, y]
-                    sides = any(idx & (1 << i) and dist[i] < depths[i][along[i]] for i in range(4))
-                    corners = [(T - 1 - x, y), (T - 1 - x, T - 1 - y), (x, T - 1 - y), (x, y)]  # NE SE SW NW
-                    corner = any(idx & (16 << i) and math.hypot(*corners[i]) < 4.2 for i in range(4))
-                    if sides or corner:
-                        inside.add((x, y))
+                    d = edge_distance(mask, x, y)
+                    if level > 0 and mask != 15:
+                        d += INSET
+                    if d > 0:
+                        continue
+                    c = pictures[0].getpixel((x, y))
+                    if mask != 15:
+                        if level == 0 and d > -3:
+                            c = shade(c, 0.9)  # wet sand
+                        elif level > 0 and d > -1.1:
+                            c = shade(c, 0.82)  # rim
+                        elif level > 0 and d > -2.2:
+                            c = shade(c, 1.06)
+                    tile.putpixel((x, y), c)
+            paste(img, tile, mask, level)
+        for v, picture in enumerate(pictures):
+            paste(img, picture, 16 + v, level)
+    img.save(os.path.join(OUT, "ground.png"))
+
+
+def build_foam():
+    """Foam line and see-through shallows on the water side of every coast."""
+    img = sheet(16, 1)
+    bands = [(1.3, (240, 250, 252, 245)), (2.2, (178, 228, 238, 185)),
+             (4.0, (128, 206, 226, 125)), (6.0, (112, 192, 222, 65))]
+    for mask in range(1, 15):
+        for x in range(T):
+            for y in range(T):
+                d = edge_distance(mask, x, y)
+                for limit, color in bands:
+                    if 0 < d <= limit:
+                        img.putpixel((mask * T + x, y), color)
+                        break
+    img.save(os.path.join(OUT, "foam.png"))
+
+
+def build_water():
+    img = sheet(4, 17)
+    for f in range(4):
+        paste(img, water_tile(WATER_SHALLOW, f, 0), f, 0)
+        deep = water_tile(WATER_DEEP, f, 1)
+        for mask in range(16):
             tile = new(T, T)
-            for x, y in inside:
-                r, g, b, a = src.getpixel((x, y))
-                rim = any(0 <= x + dx < T and 0 <= y + dy < T and (x + dx, y + dy) not in inside
-                          for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                k = 0.82 if rim else 1.0
-                tile.putpixel((x, y), (int(r * k), int(g * k), int(b * k), a))
-            img.alpha_composite(tile, ((idx % 16) * T, (block * 16 + idx // 16) * T))
-    img.save(os.path.join(OUT, "edges.png"))
+            for x in range(T):
+                for y in range(T):
+                    d = edge_distance(mask, x, y)
+                    if mask and d <= 2.5:
+                        r, g, b, _ = deep.getpixel((x, y))
+                        tile.putpixel((x, y), (r, g, b, 255 if d <= 0 else 120))
+            paste(img, tile, f, 1 + mask)
+    img.save(os.path.join(OUT, "water.png"))
 
 
 # ------------------------------------------------------------------ M11: walk-over ground decoration
@@ -1131,9 +1122,9 @@ def build_title(picture, path):
         x, y = rng.randrange(360, 440), rng.randrange(215, 258)
         rect(img, x, y, x + rng.randrange(3, 9), y, hexc("8cc8f0"))
     spots = []
-    for y in range(-8, 270, 22):
-        for x in range(-12, 480, 26):
-            px, py = x + rng.randrange(-7, 8), y + rng.randrange(-5, 6)
+    for row, y in enumerate(range(-6, 270, 36)):
+        for x in range(-12 + (row % 2) * 22, 480, 44):
+            px, py = x + rng.randrange(-6, 7), y + rng.randrange(-5, 6)
             edge = px < 110 or px > 335 or py < 25
             pond = ((px + 16 - 400) / 82) ** 2 + ((py + 26 - 236) / 56) ** 2 < 1
             if edge and not pond and abs(px + 16 - path_at(py + 28)) > 34:
@@ -1146,15 +1137,15 @@ def build_title(picture, path):
 
 
 if __name__ == "__main__":
-    build_terrain()
-    build_shore()
+    build_ground()
+    build_foam()
+    build_water()
     build_objects()
     build_player()
     build_enemy()
     build_animals()
     build_icons()
     build_ui()
-    build_edges()
     build_decor()
     build_particles()
     print("Art written to", os.path.abspath(OUT))

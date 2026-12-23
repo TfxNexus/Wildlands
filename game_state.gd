@@ -4,6 +4,7 @@ extends Node
 ## player and slimes are copied in by world.gd just before saving.
 
 var world_seed := 0
+var world_gen := SaveSystem.WORLD_GEN  # which map rules this run was started with
 var inventory := Inventory.new()
 var stats := SurvivalStats.new()
 var changed_tiles := {}  # Vector2i -> tile type, only where it differs from the generated map
@@ -22,6 +23,7 @@ var pending_load := false
 
 func new_run() -> void:
 	world_seed = 0
+	world_gen = SaveSystem.WORLD_GEN
 	inventory = Inventory.new()
 	stats = SurvivalStats.new()
 	changed_tiles = {}
@@ -46,7 +48,7 @@ func save_game() -> bool:
 		timers.append([cell.x, cell.y, regrow[cell]])
 	return SaveSystem.write({
 		"version": SaveSystem.VERSION,
-		"world_gen": SaveSystem.WORLD_GEN,
+		"world_gen": world_gen,
 		"seed": world_seed,
 		"day": day,
 		"time": time,
@@ -72,6 +74,7 @@ func load_game() -> String:
 	var data: Dictionary = result["data"]
 	new_run()
 	world_seed = int(data["seed"])
+	world_gen = int(data["world_gen"])
 	day = int(data["day"])
 	time = float(data["time"])
 	stats.health = float(data["health"])
