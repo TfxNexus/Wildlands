@@ -10,6 +10,7 @@ const OCEAN_COLOR := Color("215590")
 const CAMPFIRE_SAFE_RADIUS := 64.0   # px (4 tiles): no enemy damage, slimes keep out
 const PLAYER_LIGHT_RADIUS := 44.0
 const ATTACK_DAMAGE := 1
+const FADE_REACH := 300.0            # px: about one screen around the player
 const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
@@ -112,7 +113,8 @@ func _ready() -> void:
 	craft_menu.craft_requested.connect(_actions.craft)
 	lights = CampfireLights.new(self)
 	# a small glow so the night is dark but playable
-	player.add_child(lights.make_light(PLAYER_LIGHT_RADIUS, 0.7, Color(1.0, 0.95, 0.85)))
+	lights.player_light = lights.make_light(PLAYER_LIGHT_RADIUS, 0.0, Color(1.0, 0.92, 0.8))
+	player.add_child(lights.player_light)
 	clock = DayNight.new()
 	add_child(clock)
 	if restoring:
@@ -137,6 +139,7 @@ func _ready() -> void:
 	fishing = Fishing.new()
 	add_child(fishing)
 	fishing.finished.connect(_gathering.on_fishing_finished)
+	add_child(AmbientParticles.new(self))
 	if restoring:
 		_saver.restore_campfires_and_slimes()
 	if not restoring:
@@ -154,7 +157,9 @@ func _process(delta: float) -> void:
 	RenderingServer.set_default_clear_color(OCEAN_COLOR * clock.color)  # the sea darkens too
 	hud.set_time(clock.day, clock.clock_text(), clock.is_night())
 	refresh_view()
-	_chunks.fade_around(player.position)
+	_chunks.fade_around(player.position, _points_of_interest())
+	_chunks.animate(delta)
+	lights.update(delta, clock.color)
 	stats.tick(delta)
 	_gathering.update_regrow(delta)
 	if fishing.active and (target_cell() != fishing.cell or player.position.distance_to(fishing.position) > 2.0):
@@ -220,6 +225,19 @@ func set_tile(cell: Vector2i, type: int) -> void:
 ## Only open ground can be walked on. Water, trees, cacti, rocks and bushes block.
 func is_walkable(world_pos: Vector2) -> bool:
 	return TileDefs.is_walkable(get_tile(world_to_cell(world_pos)))
+
+
+## Things near the player that trees should not hide.
+func _points_of_interest() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for cell: Vector2i in lights.cells:
+		points.append(ground.map_to_local(cell))
+	for enemy in spawner.enemies():
+		points.append(enemy.position)
+	for child in get_children():
+		if child is Animal:
+			points.append((child as Animal).position)
+	return points.filter(func(p: Vector2) -> bool: return p.distance_to(player.position) < FADE_REACH)
 
 
 # --- Interaction and survival -------------------------------------------------

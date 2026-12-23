@@ -3,8 +3,11 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## Unreleased (M11)
+- Trees, rocks, bushes, cacti, some decoration and icons now come from CraftPix packs; new title picture.
+- Wind gusts; drifting leaves, snow and sand; softer glows that grow at night; flickering campfires.
+- New animation: player idle, walk and arm swing; slime hop; rabbit hop and ear twitch.
+- Trees turn see-through over campfires and creatures, not only the player.
 - Detailed leafy trees, faceted rocks and bushes; warmer grass.
-- Optional CraftPix trees and boulders (`pack_art.gd`), with the generated art as fallback.
 - Carved-wood panels, slots and buttons; illustrated title screen; trees sway.
 
 ## [Unreleased]

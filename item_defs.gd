@@ -3,7 +3,7 @@ extends RefCounted
 ## Item data, loaded from res://data/items.json. To add an item: add an entry there
 ## (and an icon column in assets/art/icons.png). No code change is needed.
 ##
-## Entry fields: "id", "name", "icon" (column in icons.png), and optionally
+## Entry fields: "id", "name", "icon" (column in pack/icons.png), and optionally
 ##   "food"  hunger restored when eaten
 ##   "max"   most you can carry (used to stop duplicate tools)
 ##   "tool"  "chop" or "mine": having it in the inventory counts as using it

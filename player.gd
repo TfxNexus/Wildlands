@@ -11,6 +11,12 @@ const SHEET_PATH := "res://assets/art/player.png"
 const FRAME := 16
 const ATTACK_COOLDOWN := 0.4
 const SWIPE_SECONDS := 0.12
+const SWING_SECONDS := 0.22
+# columns of player.png
+const IDLE_COLUMNS: Array[int] = [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2]
+const WALK_COLUMNS: Array[int] = [3, 4, 5, 6, 7, 8]
+const RAISE_COLUMN := 9
+const STRIKE_COLUMN := 10
 
 
 ## Short white arc shown in front of the player when attacking.
@@ -32,6 +38,7 @@ var _sprite := AnimatedSprite2D.new()
 var _swipe := Swipe.new()
 var _attack_cd := 0.0
 var _swipe_time := 0.0
+var _swing_time := 0.0  # the arm animation for chopping and attacking
 var _hurt_tween: Tween
 
 
@@ -72,21 +79,26 @@ func _build_sprite() -> void:
 		frames.remove_animation("default")
 	var dirs := ["down", "up", "side"]
 	for row in dirs.size():
-		var idle: String = "idle_" + dirs[row]
-		frames.add_animation(idle)
-		frames.set_animation_loop(idle, true)
-		frames.set_animation_speed(idle, 1.0)
-		frames.add_frame(idle, _frame(tex, 0, row))
-		var walk: String = "walk_" + dirs[row]
-		frames.add_animation(walk)
-		frames.set_animation_loop(walk, true)
-		frames.set_animation_speed(walk, 8.0)
-		for col in [1, 0, 3, 0]:
-			frames.add_frame(walk, _frame(tex, col, row))
+		_add_animation(frames, tex, "idle_" + dirs[row], row, IDLE_COLUMNS, 5.0)
+		_add_animation(frames, tex, "walk_" + dirs[row], row, WALK_COLUMNS, 12.0)
+		var swing: String = "swing_" + dirs[row]
+		frames.add_animation(swing)
+		frames.set_animation_loop(swing, false)
+		frames.set_animation_speed(swing, 10.0)
+		frames.add_frame(swing, _frame(tex, RAISE_COLUMN, row), 0.8)
+		frames.add_frame(swing, _frame(tex, STRIKE_COLUMN, row), 1.4)
 	_sprite.sprite_frames = frames
 	_sprite.position = Vector2(0, -4)  # feet land near the node's origin
 	add_child(_sprite)
 	_sprite.play("idle_down")
+
+
+func _add_animation(frames: SpriteFrames, tex: Texture2D, anim: String, row: int, columns: Array[int], fps: float) -> void:
+	frames.add_animation(anim)
+	frames.set_animation_loop(anim, true)
+	frames.set_animation_speed(anim, fps)
+	for col in columns:
+		frames.add_frame(anim, _frame(tex, col, row))
 
 
 func _frame(tex: Texture2D, col: int, row: int) -> AtlasTexture:
@@ -104,6 +116,8 @@ func _update_animation(moving: bool) -> void:
 		dir_name = "side"
 	_sprite.flip_h = facing.x < 0
 	var anim: String = ("walk_" if moving else "idle_") + dir_name
+	if _swing_time > 0.0:
+		anim = "swing_" + dir_name
 	if _sprite.animation != anim:
 		_sprite.play(anim)
 
@@ -125,6 +139,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if dead or locked:
 		return
 	if event.is_action_pressed("interact"):
+		play_swing()
 		interacted.emit()
 	elif event.is_action_pressed("eat"):
 		ate.emit()
@@ -132,6 +147,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		placed.emit()
 	elif event.is_action_pressed("attack"):
 		_try_attack()
+
+
+## Raises and brings down the arm.
+func play_swing() -> void:
+	_swing_time = SWING_SECONDS
+	_sprite.stop()  # restart from the first frame even if a swing is already showing
+	_update_animation(false)
+	_sprite.play()
 
 
 func _try_attack() -> void:
@@ -143,6 +166,7 @@ func _try_attack() -> void:
 	_swipe.position = Vector2(facing) * 10.0 + Vector2(0, -4)
 	_swipe.visible = true
 	_swipe.queue_redraw()
+	play_swing()
 	attacked.emit()
 
 
@@ -159,6 +183,7 @@ func flash_hurt() -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_swing_time = maxf(0.0, _swing_time - delta)
 	if _swipe_time > 0.0:
 		_swipe_time -= delta
 		if _swipe_time <= 0.0:

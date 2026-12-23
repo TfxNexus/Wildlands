@@ -12,7 +12,10 @@ const WANDER_SPEED := 18.0
 const FLEE_SPEED := 58.0      # the player walks at 80, so it can be caught
 const FLEE_RANGE := 48.0
 const SCARED_SECONDS := 2.0   # keeps running this long after being startled
-const ANIM_SECONDS := 0.2
+const HOP_SECONDS := 0.11    # per frame while wandering
+const HOP_FRAMES: Array[int] = [2, 3, 4, 5]  # columns of animals.png: crouch, leap, top, land
+const TWITCH_EVERY := 2.6     # an ear twitch while sitting
+const TWITCH_SECONDS := 0.18
 
 var hp := MAX_HP
 
@@ -54,8 +57,12 @@ func _physics_process(delta: float) -> void:
 		_think = randf_range(0.8, 2.0)
 		_dir = Vector2.ZERO if randf() < 0.5 else Vector2.from_angle(randf() * TAU)
 	_move(_dir * speed * delta)
-	_anim += delta
-	var frame := int(_anim / ANIM_SECONDS) % 2 if _dir != Vector2.ZERO else 0
+	_anim += delta * (speed / WANDER_SPEED if _scared > 0.0 and _dir != Vector2.ZERO else 1.0) ** 0.5
+	var frame := 0
+	if _dir != Vector2.ZERO:
+		frame = HOP_FRAMES[int(_anim / HOP_SECONDS) % HOP_FRAMES.size()]
+	elif fmod(_anim, TWITCH_EVERY) < TWITCH_SECONDS:
+		frame = 1
 	_sprite.region_rect = Rect2(frame * FRAME, 0, FRAME, FRAME)
 	if _dir.x != 0.0:
 		_sprite.flip_h = _dir.x < 0.0

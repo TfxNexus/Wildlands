@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Pixel-art HUD built entirely in code: hearts, hunger, item hotbar, hints, toasts, death screen.
 
-const ICONS_PATH := "res://assets/art/icons.png"
+const ICONS_PATH := "res://assets/art/pack/icons.png"
 const PANEL_PATH := "res://assets/art/ui_panel.png"
 const SLOT_PATH := "res://assets/art/ui_slot.png"
 const FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"

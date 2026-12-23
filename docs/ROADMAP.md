@@ -24,8 +24,8 @@ Do this first: every big feature below depends on it.
 - [x] Terrain transitions (autotiling) between ground types
 - [x] Multi-tile trees and rocks, several variants each
 - [x] Ground decoration: grass tufts, pebbles, logs, shells, reeds
-- [ ] Wind sway, particles (leaves, snow, sand), softer lighting
-- [ ] Better player, slime and rabbit animation
+- [x] Wind sway, particles (leaves, snow, sand), softer lighting
+- [x] Better player, slime and rabbit animation
 - [ ] Owner playtest **[Godot]**
 
 **Done when:** every biome is recognisable from a screenshot with the HUD hidden.

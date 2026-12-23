@@ -4,7 +4,14 @@ extends RefCounted
 
 const TEXTURE_SIZE := 128
 
+const CAMPFIRE_ENERGY := 1.15
+const PLAYER_ENERGY := 0.5
+const DAY_SHARE := 0.2  # how much of a campfire's glow remains in full daylight
+const NIGHT_LUMINANCE := 0.32  # DayNight's darkest tint
+
 var cells := {}  # Vector2i -> PointLight2D
+var player_light: PointLight2D
+var _time := 0.0
 
 var _world: Node2D
 var _texture: Texture2D
@@ -32,6 +39,22 @@ func add(cell: Vector2i) -> void:
 	cells[cell] = light
 
 
+## 0 in daylight, 1 in the middle of the night.
+static func darkness(tint: Color) -> float:
+	return clampf((1.0 - tint.get_luminance()) / (1.0 - NIGHT_LUMINANCE), 0.0, 1.0)
+
+
+## Glows grow as the sun goes down, and campfires flicker gently.
+func update(delta: float, tint: Color) -> void:
+	_time += delta
+	var dark := darkness(tint)
+	if player_light:
+		player_light.energy = PLAYER_ENERGY * dark
+	for cell: Vector2i in cells:
+		var flicker := 1.0 + 0.05 * sin(_time * 9.0 + cell.x) + 0.03 * sin(_time * 23.0 + cell.y)
+		(cells[cell] as PointLight2D).energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark) * flicker
+
+
 ## True if a point is within any campfire's safe radius.
 func covers(pos: Vector2) -> bool:
 	for cell: Vector2i in cells:
@@ -51,8 +74,10 @@ func make_light(radius_px: float, energy: float, tint: Color) -> PointLight2D:
 
 func _make_texture() -> Texture2D:
 	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	grad.colors = PackedColorArray([Color.WHITE, Color(0.4, 0.4, 0.4), Color.BLACK])
+	# many stops give a soft edge with no visible ring
+	grad.offsets = PackedFloat32Array([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+	grad.colors = PackedColorArray([Color.WHITE, Color(0.86, 0.86, 0.86), Color(0.6, 0.6, 0.6),
+		Color(0.32, 0.32, 0.32), Color(0.1, 0.1, 0.1), Color.BLACK])
 	var gt := GradientTexture2D.new()
 	gt.gradient = grad
 	gt.fill = GradientTexture2D.FILL_RADIAL

@@ -7,6 +7,3 @@ build/
 # Misc
 .vscode/
 *.tmp
-
-# Third-party art: the licence forbids sharing the source files
-assets/third_party/

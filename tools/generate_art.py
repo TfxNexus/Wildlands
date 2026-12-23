@@ -332,28 +332,62 @@ def cactus(v):
     return composite(shadow, outline(body, hexc("17301c")), body)
 
 
+RABBIT_POSES = [  # height, stretch, ear lean, tail lift
+    (0, 0.0, 0, 0),   # sitting
+    (0, 0.0, -1, 0),  # ear twitch
+    (0, -0.6, 0, 0),  # crouch
+    (2, 1.0, -1, 1),  # leap
+    (3, 0.6, -2, 1),  # top of the hop
+    (1, 0.2, 0, 0),   # landing
+]
+
+
 def rabbit(v):
     fur, shade, white = hexc("c9a889"), hexc("a3826a"), hexc("f7f0e6")
     body = new(T, T)
-    lift = v  # second frame is mid-hop
-    ellipse(body, 7, 11 - lift, 4.2, 3.0, fur)
-    ellipse(body, 11, 9 - lift, 2.6, 2.4, fur)
-    rect(body, 10, 4 - lift, 10, 7 - lift, fur)
-    rect(body, 12, 4 - lift, 12, 7 - lift, shade)
-    disc(body, 3, 10 - lift, 1.4, white)
-    rect(body, 5, 13 - lift, 6, 13, shade)
-    rect(body, 9, 13 - lift, 10, 13, shade)
-    put(body, 12, 9 - lift, OUTLINE)
+    lift, stretch, lean, tail = RABBIT_POSES[v]
+    y = -lift
+    ellipse(body, 7, 11 + y, 4.2 + stretch, 3.0 - stretch * 0.4, fur)
+    ellipse(body, 11, 9 + y, 2.6, 2.4, fur)
+    for x, color in ((10, fur), (12, shade)):
+        for k in range(4):
+            put(body, x + round(lean * (3 - k) / 3), 4 + k + y, color)
+    disc(body, 3, 10 + y - tail, 1.4, white)
+    if stretch > 0.5:  # legs stretched out behind and in front
+        rect(body, 2, 13 + y, 4, 13 + y, shade)
+        rect(body, 11, 12 + y, 12, 12 + y, shade)
+    else:
+        rect(body, 5, 13 + y, 6, 13, shade)
+        rect(body, 9, 13 + y, 10, 13, shade)
+    put(body, 12, 9 + y, OUTLINE)
     shadow = new(T, T)
-    ellipse(shadow, 8, 14, 5.5, 1.4, SHADOW)
+    ellipse(shadow, 8, 14, 5.5 - lift * 0.6, 1.4, SHADOW)
     return composite(shadow, outline(body), body)
 
 
 def build_animals():
-    img = sheet(2, 1)
-    for v in range(2):
+    img = sheet(len(RABBIT_POSES), 1)
+    for v in range(len(RABBIT_POSES)):
         paste(img, rabbit(v), v, 0)
     img.save(os.path.join(OUT, "animals.png"))
+
+
+def build_particles():
+    """Tiny sprites for drifting leaves, snow and sand."""
+    leaf = new(5, 4)  # autumn yellow, so it shows against green grass
+    for x, y, c in ((1, 0, "ffd85a"), (2, 0, "ffd85a"), (0, 1, "e8a22c"), (1, 1, "ffd85a"), (2, 1, "b86a1c"),
+                    (3, 1, "e8a22c"), (1, 2, "b86a1c"), (2, 2, "e8a22c"), (3, 2, "b86a1c"), (4, 3, "5c3a1f")):
+        put(leaf, x, y, hexc(c))
+    leaf.save(os.path.join(OUT, "leaf.png"))
+    flake = new(3, 3)  # blue-grey arms, so it shows against white snow
+    for x, y in ((1, 0), (0, 1), (2, 1), (1, 2)):
+        put(flake, x, y, hexc("8fa6cc", 220))
+    put(flake, 1, 1, (255, 255, 255, 255))
+    flake.save(os.path.join(OUT, "snowflake.png"))
+    grain = new(5, 1)
+    for x, a in enumerate((70, 120, 180, 230, 255)):
+        put(grain, x, 0, hexc("fff0c0", a))
+    grain.save(os.path.join(OUT, "sand_grain.png"))
 
 
 def meat_icon():
@@ -550,25 +584,40 @@ def build_objects():
 SLIME = [hexc("8a5ad8"), hexc("633ab0"), hexc("b690f4"), hexc("3a2070")]  # base, dark, light, deep
 
 
+SLIME_POSES = [  # centre y, radius x, radius y, height off the ground
+    (10.5, 6.6, 4.6, 0),  # resting
+    (11.5, 7.4, 3.6, 0),  # crouch
+    (9.0, 5.2, 5.6, 1),   # spring
+    (8.0, 6.0, 5.0, 3),   # in the air
+    (9.5, 5.6, 5.2, 1),   # falling
+    (11.8, 7.5, 3.3, 0),  # splat
+]
+
+
 def slime(v):
     body = new(T, T)
-    cy, rx, ry = (10, 6.5, 5.2) if v == 0 else (11, 7.4, 4.2)  # tall / squashed bounce frames
+    cy, rx, ry, air = SLIME_POSES[v]
+    cy -= air * 0.5
     ellipse(body, 8, cy, rx, ry, SLIME[0])
-    ellipse(body, 8, cy + 2, rx - 1, ry - 2.2, SLIME[1])  # darker belly
-    ellipse(body, 8, cy - 1, rx - 1.5, ry - 2.6, SLIME[0])
-    for (x, y) in [(5, cy - 3), (6, cy - 3), (5, cy - 2)]:
+    ellipse(body, 8, cy + 1.6, rx - 1, ry - 2.0, SLIME[1])  # darker belly
+    ellipse(body, 8, cy - 0.8, rx - 1.5, ry - 2.2, SLIME[0])
+    ey = int(round(cy - 1))
+    for (x, y) in [(5, ey - 2), (6, ey - 2), (5, ey - 1)]:
         put(body, x, y, SLIME[2])  # shine
     for ex in (6, 10):
-        put(body, ex, cy - 1, hexc("ffffff")); put(body, ex, cy, hexc("ffffff"))
-        put(body, ex + 1 if ex == 6 else ex, cy, SLIME[3])
+        if v == 5:  # eyes shut on landing
+            put(body, ex, ey + 1, SLIME[3]); put(body, ex + (1 if ex == 6 else -1), ey + 1, SLIME[3])
+        else:
+            put(body, ex, ey, hexc("ffffff")); put(body, ex, ey + 1, hexc("ffffff"))
+            put(body, ex + 1 if ex == 6 else ex, ey + 1, SLIME[3])
     shadow = new(T, T)
-    ellipse(shadow, 8, 14, 7, 1.6, SHADOW)
+    ellipse(shadow, 8, 14, 7 - air, 1.6, SHADOW)
     return composite(shadow, outline(body, hexc("2a1650")), body)
 
 
 def build_enemy():
-    img = sheet(2, 1)
-    for v in range(2):
+    img = sheet(len(SLIME_POSES), 1)
+    for v in range(len(SLIME_POSES)):
         paste(img, slime(v), v, 0)
     img.save(os.path.join(OUT, "enemy.png"))
     return img
@@ -587,10 +636,17 @@ def shaded(img, x0, y0, x1, y1, base, light=None, dark=None):
             put(img, x0 + 1, y0, light)
 
 
-def player_frame(direction, frame):
+# columns of player.png: lifted foot (-1 left, 1 right), body bob, arm swing, extra
+PLAYER_POSES = [
+    (0, 0, 0, ""), (0, 1, 0, ""), (0, 0, 0, "blink"),                                    # idle
+    (0, 0, 1, ""), (-1, -1, 1, ""), (-1, 0, 0, ""), (0, 0, -1, ""), (1, -1, -1, ""), (1, 0, 0, ""),  # walk
+    (0, -1, 0, "raise"), (0, 1, 0, "strike"),                                            # swing
+]
+
+
+def player_frame(direction, pose):
     body = new(T, T)
-    step = {0: 0, 1: -1, 2: 0, 3: 1}[frame]  # -1 = left foot lifted, 1 = right foot lifted
-    bob = -1 if frame in (1, 3) else 0
+    step, bob, swing, extra = PLAYER_POSES[pose]
     top = 1 + bob
 
     if direction in ("down", "up"):
@@ -605,11 +661,20 @@ def player_frame(direction, frame):
         shaded(body, 5, top + 8, 10, top + 11, TUNIC[0], TUNIC[2], TUNIC[1])
         rect(body, 5, top + 11, 10, top + 11, BELT)
         put(body, 8 if direction == "down" else 7, top + 11, BUCKLE)
-        arm_l = 1 if step == 1 else 0
-        arm_r = 1 if step == -1 else 0
+        arm_l = max(0, swing)
+        arm_r = max(0, -swing)
         shaded(body, 4, top + 8 + arm_l, 4, top + 10 + arm_l, TUNIC[1])
         shaded(body, 11, top + 8 + arm_r, 11, top + 10 + arm_r, TUNIC[1])
         put(body, 4, top + 11 + arm_l, SKIN[0]); put(body, 11, top + 11 + arm_r, SKIN[0])
+        if extra:  # the right arm swings: up over the shoulder, then down in front
+            ax = 11 if direction == "down" else 4
+            rect(body, ax, top + 8, ax, top + 11, (0, 0, 0, 0))
+            out = 1 if ax == 11 else -1
+            if extra == "raise":
+                rect(body, ax + out, top + 5, ax + out, top + 8, TUNIC[1]); put(body, ax + out, top + 4, SKIN[0])
+            else:
+                rect(body, ax, top + 8, ax + out, top + 9, TUNIC[1])
+                rect(body, ax + out, top + 10, ax + out, top + 12, SKIN[0])
         # head
         if direction == "down":
             rect(body, 5, top + 4, 10, top + 7, SKIN[0])
@@ -637,9 +702,9 @@ def player_frame(direction, frame):
         rect(body, 8 - step, 14 - rf, 11 - step, 14 - rf, BOOT[0])
         shaded(body, 5, top + 8, 10, top + 11, TUNIC[0], TUNIC[2], TUNIC[1])
         rect(body, 5, top + 11, 10, top + 11, BELT); put(body, 9, top + 11, BUCKLE)
-        arm = step  # arm swings opposite to leg
-        shaded(body, 7 - arm, top + 8, 8 - arm, top + 10, TUNIC[1], TUNIC[2], TUNIC[1])
-        put(body, 8 - arm, top + 11, SKIN[0])
+        if not extra:
+            shaded(body, 7 - swing, top + 8, 8 - swing, top + 10, TUNIC[1], TUNIC[2], TUNIC[1])
+            put(body, 8 - swing, top + 11, SKIN[0])
         # head
         rect(body, 5, top + 4, 10, top + 7, SKIN[0])
         rect(body, 5, top + 7, 10, top + 7, SKIN[1])
@@ -650,15 +715,23 @@ def player_frame(direction, frame):
         put(body, 5, top + 1, HAIR[1]); put(body, 6, top + 1, HAIR[1]); put(body, 6, top, HAIR[1])
         put(body, 9, top + 5, hexc("2a1c33"))
         rect(body, 9, top + 3, 10, top + 3, HAIR[0])
+        if extra == "raise":  # drawn last so the arm sits in front of the head
+            rect(body, 4, top + 6, 5, top + 9, TUNIC[1]); put(body, 4, top + 5, SKIN[0]); put(body, 5, top + 5, SKIN[0])
+        elif extra == "strike":
+            rect(body, 8, top + 8, 12, top + 9, TUNIC[1]); rect(body, 13, top + 8, 13, top + 9, SKIN[0])
+    if extra == "blink":
+        for x in (6, 9):
+            if body.getpixel((x, top + 5)) == hexc("2a1c33"):
+                put(body, x, top + 5, SKIN[1])
     shadow = new(T, T)
     ellipse(shadow, 8, 14.3, 5.2, 1.5, SHADOW)
     return composite(shadow, outline(body), body)
 
 
 def build_player():
-    img = sheet(4, 3)
+    img = sheet(len(PLAYER_POSES), 3)
     for row, d in enumerate(["down", "up", "side"]):
-        for f in range(4):
+        for f in range(len(PLAYER_POSES)):
             paste(img, player_frame(d, f), f, row)
     img.save(os.path.join(OUT, "player.png"))
     return img
@@ -877,18 +950,6 @@ def build_edges():
     img.save(os.path.join(OUT, "edges.png"))
 
 
-# ------------------------------------------------------------------ M11: large objects (32x32 cells)
-BIG = 32
-
-
-def build_large_objects():
-    img = sheet(4, 3, BIG)
-    for v in range(4):
-        for row, make in enumerate((big_tree, big_snow_tree, big_boulder)):
-            paste(img, make(v), v, row, BIG)
-    img.save(os.path.join(OUT, "objects_large.png"))
-
-
 # ------------------------------------------------------------------ M11: walk-over ground decoration
 def build_decor():
     """8 variants per row. Row order matches tiles.json "decor": sand, stone, desert, forest, grass, snow."""
@@ -980,86 +1041,6 @@ def canopy(body, lobes, pal, seed, leaf=2):
             put(body, x + leaf - 1, y + 1, pal[max(0, i - 2)])
 
 
-def big_trunk(body):
-    for y in range(18, 30):
-        half = 2 + max(0, y - 26)
-        rect(body, 16 - half, y, 15 + half, y, TRUNK[0])
-        put(body, 16 - half, y, TRUNK[2])
-        rect(body, 15, y, 15 + half, y, TRUNK[1])
-    for x, y in ((11, 30), (13, 30), (18, 30), (21, 30), (15, 22), (14, 25), (16, 27)):
-        put(body, x, y, TRUNK[1])
-
-
-def big_tree(v):
-    body = new(BIG, BIG)
-    big_trunk(body)
-    kind = ("oak", "autumn", "pine", "oak")[v]
-    pal = LEAVES[kind]
-    canopy(body, [(16, 9, 8), (9, 14, 7), (23, 14, 7), (16, 17, 7.5)], pal, 1300 + v)
-    rng = random.Random(1350 + v)
-    if v == 3:  # apples
-        for x, y in ((10, 10), (18, 7), (22, 14), (13, 17), (19, 19), (7, 15), (15, 12)):
-            rect(body, x, y, x + 1, y + 1, BERRY[0])
-            put(body, x, y, BERRY[1])
-            put(body, x + 1, y + 2, pal[0])
-    shadow = new(BIG, BIG)
-    ellipse(shadow, 16, 29, 12, 2.6, SHADOW)
-    return composite(shadow, outline(body, hexc("182418")), body)
-
-
-def big_snow_tree(v):
-    body = new(BIG, BIG)
-    big_trunk(body)
-    lobes = [(16, 9, 8), (10, 15, 6.5), (22, 15, 6.5), (16, 18, 6.5)]
-    canopy(body, lobes, LEAVES["pine"], 1400 + v)
-    rng = random.Random(1450 + v)
-    for cx, cy, r in lobes:  # snow caps resting on each leaf mass
-        for _ in range(int(r * 1.6)):
-            x, y = cx + rng.uniform(-r, r) * 0.7, cy - r * 0.55 + rng.uniform(-1.5, 2)
-            disc(body, x, y + 0.8, 1.5, SNOW[1])
-            disc(body, x - 0.3, y, 1.2, SNOW[2])
-    shadow = new(BIG, BIG)
-    ellipse(shadow, 16, 29, 12, 2.6, SHADOW)
-    return composite(shadow, outline(body, hexc("182830")), body)
-
-
-def big_boulder(v):
-    stone = [ramp("4e4448", "776a66", "a2948a", "c6baa8", "e6dcc8"),
-             ramp("3c4054", "5c6278", "838ba0", "adb6c6", "dce2ea")][v % 2]
-    rng = random.Random(1500 + v)
-    body = new(BIG, BIG)
-    blocks = [
-        [(16, 17, 8, 9), (9, 23, 5, 5), (22, 23, 6, 5), (15, 25, 5, 4)],
-        [(12, 20, 7, 7), (22, 23, 6, 5), (15, 26, 4, 3)],
-        [(17, 19, 9, 8), (8, 24, 4, 4), (23, 26, 4, 3)],
-        [(15, 21, 9, 6), (22, 18, 5, 5), (9, 25, 4, 3)],
-    ][v]
-    for cx, cy, rx, ry in blocks:
-        m = new(BIG, BIG)
-        ellipse(m, cx, cy, rx, ry, stone[2])
-        for y in range(BIG):
-            for x in range(BIG):
-                if m.getpixel((x, y))[3]:
-                    nx, ny = (x - cx) / rx, (y - cy) / ry
-                    i = 1 if ny > 0.45 or nx > 0.6 else 4 if ny < -0.55 and nx < 0.3 else 3 if ny < -0.1 else 2
-                    put(m, x, y, stone[i])
-        body.alpha_composite(outline(m, stone[0]))
-        x, y = cx + rng.randrange(-2, 3), cy - ry + 2
-        for _ in range(int(ry)):
-            put(body, x, y, stone[1])
-            put(body, x + 1, y, stone[3])
-            x += rng.choice([-1, 0, 0, 1])
-            y += 1
-    if v >= 2:
-        for _ in range(30):
-            x, y = rng.randrange(8, 25), rng.randrange(11, 18)
-            if body.getpixel((x, y))[3] == 255:
-                put(body, x, y, rng.choice(MOSS))
-    shadow = new(BIG, BIG)
-    ellipse(shadow, 16, 28.5, 13, 3, SHADOW)
-    return composite(shadow, outline(body, hexc("23232f")), body)
-
-
 def bush(v, berries):
     body = new(T, T)
     canopy(body, [(8, 8, 5), (5, 10.5, 3.5), (11, 10.5, 3.5)], LEAVES["pine" if v else "oak"], 800 + v, 1)
@@ -1128,8 +1109,9 @@ def build_ui():
     wood_frame(24, 24, WOODUI[2], lit + [BRASS[2]]).save(os.path.join(OUT, "ui_button_focus.png"))
 
 
-def build_title():
-    """480x270 title scene: meadow, winding path and pond, framed by forest."""
+def build_title(picture, path):
+    """480x270 title scene: meadow, winding path and pond, framed by forest.
+    `picture(rng, r)` returns a tree, rock or bush image (see tools/import_assets.py)."""
     w, h = 480, 270
     img = new(w, h)
     rng = random.Random(77)
@@ -1157,10 +1139,10 @@ def build_title():
             if edge and not pond and abs(px + 16 - path_at(py + 28)) > 34:
                 spots.append((py, px))
     for py, px in sorted(spots):
-        r = rng.random()
-        art = big_boulder(rng.randrange(4)) if r < 0.08 else bush(rng.randrange(2), r < 0.14) if r < 0.22 else big_tree(rng.choice([0, 0, 0, 1, 2, 3]))
-        img.alpha_composite(art, (max(0, px), max(0, py)))
-    img.save(os.path.join(OUT, "title_bg.png"))
+        art = picture(rng, rng.random())
+        # (px, py) is the top left of a 32 px box; bigger art keeps the same foot position
+        img.alpha_composite(art, (max(0, px + 16 - art.width // 2), max(0, py + 31 - art.height)))
+    img.save(path)
 
 
 if __name__ == "__main__":
@@ -1173,7 +1155,6 @@ if __name__ == "__main__":
     build_icons()
     build_ui()
     build_edges()
-    build_large_objects()
     build_decor()
-    build_title()
+    build_particles()
     print("Art written to", os.path.abspath(OUT))

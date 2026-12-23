@@ -7,32 +7,35 @@ const CHUNK := 16          # tiles per side
 const LOAD_RADIUS := Vector2i(2, 1)  # chunks each way; the screen is wider than tall
 const KEEP_RADIUS := Vector2i(3, 2)  # further than this is freed (the gap stops flicker at borders)
 const TILE := 16
-const LARGE := 32          # cell size in objects_large.png
 const DECOR_PERCENT := 14
 const SIDES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 const CORNERS: Array[Vector2i] = [Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
+const FRAME_SECONDS := 0.16  # campfire flicker
 
 var objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes) in drawn chunks
 
 var _world: Node2D  # world.gd: tile data, and the parent of the sprites for y-sorting
 var _loaded := {}   # chunk Vector2i -> true
 var _center := Vector2i(-9999, -9999)
-var _texture: Texture2D
-var _large_texture: Texture2D
+var _sheets := {}    # sheet name -> {"texture", "cell"}
+var _animated := {}  # Vector2i -> [first column, frame count]
+var _time := 0.0
 var _edges: Array[TileMapLayer] = []  # one layer per terrain, lowest priority first
 var _decor := TileMapLayer.new()
 var _faded: Array[Sprite2D] = []
-var _wind := _make_wind()  # shared by every tree
+var _wind := _make_wind()  # shared by every tree and bush
 
 
 static func _make_wind() -> ShaderMaterial:
 	var shader := Shader.new()
 	shader.code = """shader_type canvas_item;
 void vertex() {
-	// only the upper vertices move, in whole pixels; position gives each tree its own phase
+	// only the upper vertices move, in whole pixels; position gives each plant its own phase
 	float top = step(VERTEX.y, -16.0);
-	VERTEX.x += top * round(sin(TIME * 1.4 + MODEL_MATRIX[3].x * 0.05 + MODEL_MATRIX[3].y * 0.03));
+	float phase = MODEL_MATRIX[3].x * 0.05 + MODEL_MATRIX[3].y * 0.03;
+	// a steady breeze plus a slower gust
+	VERTEX.x += top * round(sin(TIME * 1.4 + phase) + 0.6 * sin(TIME * 0.45 + phase * 0.3));
 }
 """
 	var material := ShaderMaterial.new()
@@ -42,8 +45,6 @@ void vertex() {
 
 func _init(world: Node2D) -> void:
 	_world = world
-	_texture = TileArt.objects_texture()
-	_large_texture = TileArt.large_objects_texture()
 	var edge_set := TileArt.edge_tileset()
 	for i in TileArt.EDGE_KINDS:
 		var layer := TileMapLayer.new()
@@ -93,24 +94,39 @@ func refresh(cell: Vector2i) -> void:
 			_render_edges(cell + offset)
 
 
-## Makes big sprites that cover the player see-through.
-func fade_around(pos: Vector2) -> void:
+## Makes big sprites see-through when they cover the player, or anything in `others`
+## (campfires, slimes, rabbits).
+func fade_around(pos: Vector2, others: Array[Vector2] = []) -> void:
 	for s in _faded:
 		if is_instance_valid(s):
 			s.modulate.a = 1.0
 	_faded.clear()
+	_fade_covering(pos)
+	for other in others:
+		_fade_covering(other)
+
+
+func _fade_covering(pos: Vector2) -> void:
 	var here: Vector2i = _world.world_to_cell(pos)
 	for x in range(-2, 3):
 		for y in range(0, 5):
 			var s: Sprite2D = objects.get(here + Vector2i(x, y))
-			if s == null or s.position.y <= pos.y:
+			if s == null or s.region_rect.size.y <= TILE or s.position.y <= pos.y:
 				continue
-			var size := PackArt.drawn_size(s)
-			if size.y < LARGE:
-				continue
-			if absf(s.position.x - pos.x) < size.x * 0.4 and s.position.y - pos.y < size.y * 0.9:
+			var size: float = s.region_rect.size.y
+			if absf(s.position.x + s.offset.x - pos.x) < size * 0.35 and s.position.y - pos.y < size * 0.8:
 				s.modulate.a = FADE_ALPHA
 				_faded.append(s)
+
+
+## Steps the frames of animated objects (campfires).
+func animate(delta: float) -> void:
+	_time += delta
+	for cell: Vector2i in _animated:
+		var s: Sprite2D = objects[cell]
+		var info: Array = _animated[cell]
+		var frame := int(_time / FRAME_SECONDS) % int(info[1])
+		s.region_rect.position.x = (int(info[0]) + frame) * s.region_rect.size.x
 
 
 func _render_edges(cell: Vector2i) -> void:
@@ -200,28 +216,23 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		return
 	var art: Dictionary = def["object"]
 	var col := int(art["col"]) + _rand(cell, 3) % int(art["variants"])
-	var large: bool = art.get("sheet", "") == "large"
-	var size := LARGE if large else TILE
+	var sheet_name: String = art.get("sheet", "")
+	if not _sheets.has(sheet_name):
+		_sheets[sheet_name] = TileArt.object_sheet(sheet_name)
+	var size: int = _sheets[sheet_name]["cell"]
 	var s := Sprite2D.new()
-	s.position = _world.ground.map_to_local(cell) + Vector2(0, 6)  # y-sort point near the base
-	var pack: Texture2D = PackArt.large_object(int(art["row"]), _rand(cell, 3)) if large else null
-	if pack != null:  # no mirroring: the pack's light direction must stay the same
-		s.texture = pack
-		s.offset = PackArt.base_offset(pack) + Vector2(_rand(cell, 6) % 7 - 3, 0)
-		if int(art["row"]) < 2:
-			s.material = _wind
-		_world.add_child(s)
-		objects[cell] = s
-		return
-	s.texture = _large_texture if large else _texture
+	s.texture = _sheets[sheet_name]["texture"]
 	s.region_enabled = true
 	s.region_rect = Rect2(col * size, int(art["row"]) * size, size, size)
+	s.position = _world.ground.map_to_local(cell) + Vector2(0, 6)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
-	if large:  # nudge and mirror so forests don't look like a grid
+	if size > TILE:  # nudge and mirror so forests don't look like a grid
 		s.offset.x = _rand(cell, 6) % 7 - 3
 		s.flip_h = _rand(cell, 8) % 2 == 0
-		if int(art["row"]) < 2:  # rows 0 and 1 are trees; boulders stay still
-			s.material = _wind
+	if art.get("sway", false):
+		s.material = _wind
+	if art.has("frames"):
+		_animated[cell] = [col, int(art["frames"])]
 	_world.add_child(s)
 	objects[cell] = s
 
@@ -233,6 +244,7 @@ func _remove_object(cell: Vector2i) -> void:
 	old.hide()
 	old.queue_free()
 	objects.erase(cell)
+	_animated.erase(cell)
 
 
 func _rand(cell: Vector2i, salt: int) -> int:

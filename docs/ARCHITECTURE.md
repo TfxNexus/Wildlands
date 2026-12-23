@@ -41,11 +41,12 @@ wildlands/
 ├─ enemy_spawner.gd       class_name EnemySpawner: spawns at night, tracks slimes, resolves attacks
 ├─ data/                  items, recipes, tiles, biomes .json (exported via include_filter)
 ├─ tile_art.gd            class_name TileArt: builds TileSets from the PNGs
-├─ pack_art.gd            class_name PackArt: optional third-party sprites (gitignored)
 ├─ hud.gd                 class_name Hud: whole pixel-art HUD, built in code
 ├─ assets/art/            terrain, shore, objects, player, icons, ui_panel, ui_slot (.png)
 ├─ assets/fonts/          Press Start 2P + OFL license
-├─ tools/generate_art.py  Regenerates all PNGs (Pillow)
+├─ ambient_particles.gd   class_name AmbientParticles: leaves, snow, sand
+├─ tools/generate_art.py  Regenerates the hand-made PNGs (Pillow)
+├─ tools/import_assets.py Builds assets/art/pack/ from the CraftPix packs
 ├─ tests/smoke_test.gd    Headless automated test
 ├─ *.gd.uid               Godot script ids (commit these)
 └─ docs/                  Project documentation
@@ -76,7 +77,7 @@ Main (Node2D, y_sort_enabled)           script: world.gd
 
 ### world.gd
 
-> **Since M11:** `ChunkRenderer` also draws five transition layers (z=-2, after the ground), a decoration layer (z=-1) and 32×32 sprites for trees and boulders. `tiles.json` sets `edge`, `decor` and `object.sheet`.
+> **Since M11:** `ChunkRenderer` also draws five transition layers (z=-2, after the ground), a decoration layer (z=-1) and sprites from `assets/art/pack/` for trees, rocks and plants. `tiles.json` sets `edge`, `decor` and `object` (`sheet`, `sway`, `frames`); cell sizes are in `TileArt.object_sheet()`. Big sprites turn see-through over the player, campfires and creatures. `ambient_particles.gd` (class `AmbientParticles`) drifts leaves, snow or sand depending on the surroundings. `CampfireLights.update()` makes glows grow at night and campfires flicker.
 
 > **Since M10:** the `world.gd` notes below are partly historical. Gathering, actions and saving now live in `gathering.gd`, `player_actions.gd` and `run_saver.gd`. Where they mention `_generate`, `_render_*`, `_set_object`, `_objects` or campfire lights, that code now lives in `world_generator.gd`, `chunk_renderer.gd` and `campfire_lights.gd`. Sprites exist only for loaded chunks. Save version is 3, with upgrades in `SaveSystem._migrate()`.
 
