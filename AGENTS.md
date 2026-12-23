@@ -31,7 +31,7 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 - OS: Windows. Editor: VS Code with the `godot-tools` extension. Godot editor is used for scenes, running (F5) and exporting.
 - Godot version: 4.x (the owner runs **4.8 stable**, standard build, not .NET). Check `config/features` in `project.godot` for the exact version before using version-specific APIs.
 - Git is used through VS Code Source Control. Remote: `origin` on GitHub, branch `main`.
-- No external dependencies, plugins or asset packs are currently used.
+- No external dependencies or plugins. Scenery art comes from free CraftPix packs (D-025, `CREDITS.md`).
 
 ## 4. Hard rules
 
@@ -39,7 +39,7 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 2. **Do commit** `.uid` files and `export_presets.cfg`. Godot 4.4+ needs the `.uid` files to keep script references stable.
 3. **Move or rename files inside Godot's FileSystem dock**, not in VS Code or Explorer, so references and `.uid` files update. Mention this to the user whenever a restructure is needed.
 4. **Do not add third-party addons or dependencies** without asking the owner and recording a decision in `docs/DECISIONS.md`.
-5. **Art:** all PNGs in `assets/art/` come from `tools/generate_art.py`. To change art, edit the script and re-run it (or overwrite a PNG with hand-made art of the same layout, see `docs/ART_GUIDE.md`). Don't add third-party art without recording the license in `CREDITS.md`.
+5. **Art:** PNGs in `assets/art/` come from `tools/generate_art.py`; PNGs in `assets/art/pack/` come from `tools/import_assets.py` (run the first one first). To change art, edit the script and re-run it (or overwrite a PNG with hand-made art of the same layout, see `docs/ART_GUIDE.md`). Don't add third-party art without recording the license in `CREDITS.md`.
 6. **Use static typing** in GDScript wherever practical, and follow the conventions in `docs/ARCHITECTURE.md`.
 7. **One feature at a time.** Finish, test, commit, then start the next.
 8. **Don't rewrite working code** to match personal style. Make the smallest change that meets the task.

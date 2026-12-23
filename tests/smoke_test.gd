@@ -280,6 +280,32 @@ func _initialize() -> void:
 	chunks.fade_around(w.ground.map_to_local(edge_at + Vector2i(0, -8)))
 	_check("tree is solid again after leaving", chunks.objects[edge_at + Vector2i(0, 1)].modulate.a == 1.0)
 
+	var fire_at: Vector2 = w.ground.map_to_local(edge_at)
+	chunks.fade_around(w.ground.map_to_local(edge_at + Vector2i(0, -8)), [fire_at] as Array[Vector2])
+	_check("tree hiding a campfire or creature fades", chunks.objects[edge_at + Vector2i(0, 1)].modulate.a < 1.0)
+
+	print("Animation and atmosphere")
+	var frames: SpriteFrames = w.player._sprite.sprite_frames
+	_check("player has idle, walk and swing animations", ["down", "up", "side"].all(func(d: String) -> bool:
+		return frames.get_frame_count("walk_" + d) == 6 and frames.has_animation("idle_" + d) and frames.get_frame_count("swing_" + d) == 2))
+	w.player.play_swing()
+	_check("chopping swings the arm", str(w.player._sprite.animation).begins_with("swing_"))
+	var strip := func(path: String) -> int: return (load(path) as Texture2D).get_width()
+	_check("sheets are wide enough for every frame", strip.call(Player.SHEET_PATH) >= (Player.STRIKE_COLUMN + 1) * 16
+		and strip.call(Enemy.SHEET_PATH) >= (Enemy.HOP_FRAMES.max() + 1) * 16
+		and strip.call(Animal.SHEET_PATH) >= (Animal.HOP_FRAMES.max() + 1) * 16)
+	var air: AmbientParticles = w.get_children().filter(func(n: Node) -> bool: return n is AmbientParticles)[0]
+	var before_air: Dictionary = w._grid.duplicate()  # put back, so the save test stays small
+	for case in [["snow", T.SNOW], ["desert", T.DESERT], ["forest", T.FOREST]]:
+		for x in range(-AmbientParticles.SAMPLE_REACH.x, AmbientParticles.SAMPLE_REACH.x + 1):
+			for y in range(-AmbientParticles.SAMPLE_REACH.y, AmbientParticles.SAMPLE_REACH.y + 1):
+				w.set_tile(edge_at + Vector2i(x, y) * AmbientParticles.SAMPLE_STEP, case[1])
+		_check("%s is noticed for particles" % case[0], air.shares(edge_at)[case[0]] == 1.0)
+	for cell: Vector2i in before_air:
+		if w.get_tile(cell) != int(before_air[cell]):
+			w.set_tile(cell, int(before_air[cell]))
+	_check("campfire glow is stronger at night", CampfireLights.darkness(DayNight.DAY_COLOR) == 0.0 and CampfireLights.darkness(DayNight.NIGHT_COLOR) > 0.95)
+
 	print("Pause")
 	w.pause_menu.set_open(true)
 	_check("pause menu freezes the game", paused and w.pause_menu.is_open)

@@ -169,7 +169,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ---
 
-## D-025: Optional CraftPix art, kept out of git
-- **Status:** Proposed
-- **Decision:** Use CraftPix free packs for scenery. The files stay in `assets/third_party/` (gitignored) because the licence forbids sharing them; the code falls back to generated art.
-- **Consequences:** A fresh clone looks different until the packs are copied in. Export releases from a machine that has them.
+## D-025: CraftPix free packs for scenery
+- **Status:** Accepted (owner asked for them), one question open
+- **Decision:** Trees, rocks, bushes, cacti, some decoration and icons come from free CraftPix packs, built into `assets/art/pack/` by `tools/import_assets.py`. Everything the packs lack is drawn by `tools/generate_art.py`.
+- **Consequences:** The licence forbids redistributing the art files, and this repository is public. Before pushing `assets/art/pack/`, either get CraftPix's permission, make the repository private, or keep the folder out of git (then it must be rebuilt on each machine before running or exporting).

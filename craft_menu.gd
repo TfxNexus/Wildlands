@@ -7,7 +7,7 @@ extends CanvasLayer
 signal toggled(open: bool)
 signal craft_requested(recipe: Dictionary)
 
-const ICONS_PATH := "res://assets/art/icons.png"
+const ICONS_PATH := "res://assets/art/pack/icons.png"
 const PANEL_PATH := "res://assets/art/ui_panel.png"
 const ICON := 16
 const NAME_WIDTH := 60

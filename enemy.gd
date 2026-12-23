@@ -15,7 +15,8 @@ const HIT_COOLDOWN := 1.0
 const AGGRO_RANGE := 220.0
 const CONTACT_RANGE := 11.0
 const KNOCKBACK := 8.0
-const ANIM_SECONDS := 0.35
+const ANIM_SECONDS := 0.11
+const HOP_FRAMES: Array[int] = [0, 0, 0, 1, 2, 3, 3, 4, 5]  # columns of enemy.png: rest, crouch, leap, fall, splat
 const STUCK_CHECK_SECONDS := 1.0  # every second, check whether a wall is holding us
 const STUCK_MOVE_MIN := 3.0       # moved less than this (px) while blocked = stuck
 const STUCK_DETOUR_SECONDS := 1.2
@@ -47,6 +48,7 @@ func _ready() -> void:
 	_sprite.offset = Vector2(0, -6)  # origin = feet, same convention as the world objects
 	add_child(_sprite)
 	_last_pos = global_position
+	_anim_time = randf() * ANIM_SECONDS * HOP_FRAMES.size()  # slimes don't hop in step
 
 
 func is_dying() -> bool:
@@ -112,7 +114,7 @@ func _check_stuck(delta: float, wanted_to_move: bool) -> void:
 
 func _animate(delta: float) -> void:
 	_anim_time += delta
-	var frame := int(_anim_time / ANIM_SECONDS) % 2
+	var frame := HOP_FRAMES[int(_anim_time / ANIM_SECONDS) % HOP_FRAMES.size()]
 	_sprite.region_rect = Rect2(frame * FRAME, 0, FRAME, FRAME)
 
 
