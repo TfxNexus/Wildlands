@@ -112,7 +112,8 @@ func _ready() -> void:
 	if restoring:
 		player.facing = GameState.facing
 		# zero means "no saved spot" (just sailed, or a bed with nowhere to stand)
-		if GameState.player_position != Vector2.ZERO and is_walkable(GameState.player_position):
+		player.set_boating(map != null and GameState.boating)
+		if GameState.player_position != Vector2.ZERO and can_move_to(GameState.player_position):
 			player.position = GameState.player_position
 	add_child(player)
 	_chunks = ChunkRenderer.new(self)
@@ -193,7 +194,7 @@ func _ready() -> void:
 		GameState.arrived = false
 		hud.toast("Island %d. Your old base stayed behind" % GameState.island, 4.0)
 	elif not restoring:
-		hud.toast("Survive. A raft reaches new islands", 4.0)
+		hud.toast("Survive. A raft %s" % ("takes you across water" if map != null else "reaches new islands"), 4.0)
 	flow.autosave()
 	# gentle "lapping waves" pulse on the shoreline foam
 	var tw := create_tween().set_loops()
@@ -325,6 +326,13 @@ func set_tile(cell: Vector2i, type: int) -> void:
 func is_walkable(world_pos: Vector2) -> bool:
 	var cell := world_to_cell(world_pos)
 	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell)
+
+
+## Where the player may go: water on the raft, open ground on foot.
+func can_move_to(world_pos: Vector2) -> bool:
+	if player.boating:
+		return get_tile(world_to_cell(world_pos)) == T.WATER
+	return is_walkable(world_pos)
 
 
 ## Slimes and animals can't use doors.

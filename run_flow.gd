@@ -16,7 +16,32 @@ func _init(world: Node2D) -> void:
 	_world = world
 
 
-# --- Sailing ------------------------------------------------------------------
+# --- The raft on the endless map ----------------------------------------------
+
+## Q facing water with a raft: step aboard. The raft stays in your inventory.
+func board(cell: Vector2i) -> void:
+	_world.fishing.cancel()
+	GameState.boating = true
+	_world.player.set_boating(true)
+	_world.player.position = _world.ground.map_to_local(cell)
+	_world.audio.play("craft")
+	_world.hud.toast("WASD to steer. Face land and press Q to go ashore", 4.0)
+
+
+## Q aboard: step onto the land you face.
+func go_ashore(cell: Vector2i) -> void:
+	var pos: Vector2 = _world.ground.map_to_local(cell)
+	if not _world.is_walkable(pos):
+		_world.hud.toast("Face open land to go ashore")
+		return
+	_world.fishing.cancel()
+	GameState.boating = false
+	_world.player.set_boating(false)
+	_world.player.position = pos
+	_world.audio.play("chop")
+
+
+# --- Sailing (old fixed islands) ----------------------------------------------
 
 ## Q with a raft, facing water. The first press warns, the second sails.
 func try_sail(cell: Vector2i) -> void:
@@ -71,8 +96,9 @@ func on_died() -> void:
 func summary() -> String:
 	var seconds := int(GameState.play_seconds)
 	var t := GameState.totals
-	return "Day %d on island %d\nTime %d:%02d\nSlimes %d  Hunted %d\nTrees %d  Rocks %d\nCrafted %d  Chests %d" % [
-		_world.clock.day, GameState.island, floori(seconds / 60.0), seconds % 60,
+	var where := "" if _world.map != null else " on island %d" % GameState.island
+	return "Day %d%s\nTime %d:%02d\nSlimes %d  Hunted %d\nTrees %d  Rocks %d\nCrafted %d  Chests %d" % [
+		_world.clock.day, where, floori(seconds / 60.0), seconds % 60,
 		GameState.slimes_slain, int(t.get("animals", 0.0)), int(t.get("trees", 0.0)), int(t.get("rocks", 0.0)),
 		int(t.get("crafted", 0.0)), int(t.get("chests", 0.0))]
 
@@ -95,6 +121,7 @@ func respawn() -> void:
 	GameState.player_position = _world.building.wake_position()
 	GameState.facing = Vector2i(0, 1)
 	GameState.enemies = []
+	GameState.boating = false
 	GameState.pending_load = true
 	_reload()
 

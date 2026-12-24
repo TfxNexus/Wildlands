@@ -236,6 +236,13 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ---
 
+## D-034: On the endless map the raft is a boat you steer
+- **Status:** Accepted
+- **Decision:** Q facing water boards it, WASD steers, Q facing open land steps off. No new world, so your base stays. Older island saves still sail to a new island.
+- **Consequences:** `island` stays 1 on the endless map, so difficulty rises with days only. The raft is no longer a goal, so its cost may need tuning.
+
+---
+
 ## D-032: The game may be monetized later
 - **Status:** Accepted
 - **Decision:** Plan to sell the game at some point. Store and price are not decided.

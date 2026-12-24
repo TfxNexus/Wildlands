@@ -125,6 +125,8 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	if typeof(data.get("explored", "")) != TYPE_STRING:  # optional (M12)
 		return DAMAGED
+	if typeof(data.get("boating", false)) != TYPE_BOOL:  # optional
+		return DAMAGED
 	var seen_chunks: Variant = data.get("explored_chunks", [])  # optional (endless map)
 	if typeof(seen_chunks) != TYPE_ARRAY:
 		return DAMAGED

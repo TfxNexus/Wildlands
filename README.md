@@ -1,6 +1,6 @@
 # Wildlands
 
-A pixel-art survival game with procedurally generated islands, built with Godot 4. Gather, craft, build a home, survive the nights, and sail on to the next island.
+A pixel-art survival game with an endless procedurally generated world, built with Godot 4. Gather, craft, build a home, survive the nights, and explore by land and water.
 
 ![Wildlands: a house with a campfire at the edge of the island](docs/screenshot.png)
 
@@ -11,13 +11,14 @@ A pixel-art survival game with procedurally generated islands, built with Godot 
 ## Goal
 There is no win screen. Stay alive for as long as you can: every day is more dangerous than the last.
 
-When you are ready to move on, craft a raft, face the sea and press **Q** twice. What you carry and wear comes with you; your base and chest contents stay behind. The raft needs:
+Craft a raft, face water and press **Q** to board. Steer with WASD, then face open land and press **Q** to go ashore. (Saves from before 1.1 still use it to sail to a new island.) The raft needs:
 - 40 wood
 - 5 rope (3 fiber each, from cacti in the southern desert)
 - 6 resin (from snowy trees in the north)
 - 4 hides (from animals)
 
 ## Features
+- **Raft:** build it and steer across water
 - **Endless world:** walk as far as you like; every seed gives a different world, and difficulty rises with days survived
 - **Seven biomes:** grassland, forest, desert, snow, swamp, mountains and beach, each with its own resources, creatures and hazards
 - **Landmarks:** ruins, shipwrecks, cave entrances and loot chests, with a minimap that fills in as you explore
@@ -41,7 +42,7 @@ When you are ready to move on, craft a raft, face the sea and press **Q** twice.
 | H | Use a salve |
 | C | Crafting menu (A/D tab, W/S select, E craft) |
 | V | Choose which piece to place |
-| Q | Place it, or (twice, facing the sea with a raft) sail away |
+| Q | Place it, or board and leave the raft |
 | X | Take back something you placed |
 | Space | Attack |
 | M | Island map (pink ruin, orange wreck, black cave, yellow chest) |

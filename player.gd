@@ -13,6 +13,8 @@ signal cycled_piece
 signal picked_up
 
 const SPEED := 80.0
+const BOAT_SPEED := 1.4   # times walking speed
+const RAFT_PATH := "res://assets/art/raft.png"
 const SHEET_PATH := "res://assets/art/player.png"
 const FRAME := 16
 const ATTACK_COOLDOWN := 0.4
@@ -43,6 +45,9 @@ var locked := false
 var speed_scale := 1.0
 ## Above 1 while sprinting (see survival.gd).
 var sprint_scale := 1.0
+## True on the raft: moves over water only (see run_flow.gd).
+var boating := false
+var _raft := Sprite2D.new()
 
 var _sprite := AnimatedSprite2D.new()
 var _swipe := Swipe.new()
@@ -54,6 +59,10 @@ var _hurt_tween: Tween
 
 func _ready() -> void:
 	_setup_input()
+	_raft.texture = load(RAFT_PATH)
+	_raft.position = Vector2(0, 2)
+	_raft.visible = boating
+	add_child(_raft)  # before the sprite, so it is drawn underneath
 	_build_sprite()
 	_swipe.visible = false
 	_swipe.z_index = 5
@@ -140,6 +149,11 @@ func _update_animation(moving: bool) -> void:
 		_sprite.play(anim)
 
 
+func set_boating(on: bool) -> void:
+	boating = on
+	_raft.visible = on
+
+
 ## Called by the world when health reaches zero.
 func set_dead() -> void:
 	dead = true
@@ -179,7 +193,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## True while Shift is held and the player is trying to move.
 func wants_sprint() -> bool:
-	return not dead and not locked and Input.is_action_pressed("sprint") \
+	return not dead and not locked and not boating and Input.is_action_pressed("sprint") \
 		and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
 
 
@@ -231,13 +245,13 @@ func _physics_process(delta: float) -> void:
 			facing = Vector2i(int(signf(dir.x)), 0)
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
-	_update_animation(dir != Vector2.ZERO)
-	var step := dir * SPEED * speed_scale * sprint_scale * delta
+	_update_animation(dir != Vector2.ZERO and not boating)
+	var step := dir * SPEED * speed_scale * (BOAT_SPEED if boating else sprint_scale) * delta
 	var world := get_parent()
 	var before := position
-	if world.is_walkable(global_position + Vector2(step.x, 0)):
+	if world.can_move_to(global_position + Vector2(step.x, 0)):
 		position.x += step.x
-	if world.is_walkable(global_position + Vector2(0, step.y)):
+	if world.can_move_to(global_position + Vector2(0, step.y)):
 		position.y += step.y
-	if position != before:
+	if position != before and not boating:
 		walked.emit(position.distance_to(before) / 16.0)
