@@ -162,6 +162,21 @@ func damage(amount: float, cause: String = "") -> void:
 	changed.emit()
 
 
+## Back on your feet after waking at a bed. Effects are cleared.
+func revive(new_health: float, new_hunger: float, new_thirst: float) -> void:
+	is_dead = false
+	health = new_health
+	hunger = maxf(hunger, new_hunger)
+	thirst = maxf(thirst, new_thirst)
+	stamina = MAX_STAMINA
+	warmth = Balance.num("temperature", "comfort")
+	poison = 0.0
+	well_fed = 0.0
+	exhausted = false
+	last_cause = ""
+	changed.emit()
+
+
 func heal(amount: float) -> void:
 	if is_dead:
 		return

@@ -1,10 +1,7 @@
 class_name PlayerActions
 extends RefCounted
-## What the player does with what they carry: eating, placing, crafting and launching the raft.
-
-## Items that can be placed with Q, and the tile each one becomes.
-const PLACE_TILE := {"campfire": "CAMPFIRE", "leanto": "LEANTO"}
-const RAFT_PATH := "res://assets/art/raft.png"
+## What the player does with what they carry: eating, drinking, healing and crafting.
+## Placing is in building.gd; Q with a raft sails (run_flow.gd).
 
 var _world: Node2D
 
@@ -76,30 +73,19 @@ func heal() -> void:
 	_world.hud.toast("No salve (craft from herbs)")
 
 
-## Q: places the first placeable item you carry (a campfire) on the tile you face.
+## Q: launches the raft if you face water with one, otherwise places the chosen piece.
 func place() -> void:
 	if _world.is_over():
 		return
-	if _world.inventory.count("raft") > 0 and _world.get_tile(_world.target_cell()) == _world.T.WATER:
-		_launch_raft(_world.target_cell())
-		return
-	for id in ItemDefs.order():
-		if PLACE_TILE.has(id) and _world.inventory.count(id) > 0:
-			var cell: Vector2i = _world.target_cell()
-			if not _can_place_on(cell):
-				_world.hud.toast("Can't place that here")
-				return
-			_world.inventory.remove(id, 1)
-			_world.set_tile(cell, TileDefs.id_of(PLACE_TILE[id]))
-			_world.hud.toast("Placed %s" % ItemDefs.display_name(id))
+	var cell: Vector2i = _world.target_cell()
+	if _world.inventory.count("raft") > 0:
+		if _world.get_tile(cell) == _world.T.WATER:
+			_world.flow.try_sail(cell)
 			return
-	_world.hud.toast("Face the sea to launch the raft" if _world.inventory.count("raft") > 0 else "Nothing to place")
-
-
-## Items can only be placed on open ground.
-func _can_place_on(cell: Vector2i) -> bool:
-	var def := TileDefs.get_def(_world.get_tile(cell))
-	return def["walkable"] and not def.has("hazard") and not _world.landmarks.blocks(cell)
+		if _world.building.choice() == "":
+			_world.hud.toast("Face the sea to launch the raft")
+			return
+	_world.building.place()
 
 
 func craft(recipe: Dictionary) -> void:
@@ -140,33 +126,3 @@ func reaches_open_sea(start: Vector2i) -> bool:
 				seen[next] = true
 				queue.append(next)
 	return false
-
-
-func _launch_raft(cell: Vector2i) -> void:
-	if not reaches_open_sea(cell):
-		_world.hud.toast("This water doesn't reach the sea")
-		return
-	_world.inventory.remove("raft", 1)
-	var raft := Sprite2D.new()
-	raft.texture = load(RAFT_PATH)
-	raft.position = _world.ground.map_to_local(cell)
-	_world.add_child(raft)
-	_world.won = true
-	GameState.count("wins")
-	Totals.save()
-	_world.stats_screen.enabled = false
-	_world.stats_screen.set_open(false)
-	_world.minimap.set_full(false)
-	_world.clock.running = false
-	_world.spawner.active = false
-	_world.spawner.despawn_all()
-	_world.fishing.cancel()
-	_world.craft_menu.enabled = false
-	_world.craft_menu.set_open(false)
-	_world.pause_menu.enabled = false
-	_world.player.locked = true
-	_world.marker.visible = false
-	_world.audio.play("craft")
-	var seconds := int(GameState.play_seconds)
-	_world.hud.show_win("Days survived: %d\nTime: %d:%02d\nSlimes slain: %d\nRabbits hunted: %d" % [
-		_world.clock.day, floori(seconds / 60.0), seconds % 60, GameState.slimes_slain, GameState.rabbits_hunted])

@@ -5,8 +5,6 @@ extends Node
 signal enemy_touched_player(amount: float)
 signal enemy_slain
 
-const MAX_ENEMIES := 6
-const SPAWN_INTERVAL := 3.0
 const SPAWN_MIN_DIST := 140.0   # px from the player (the screen is 480 wide)
 const SPAWN_MAX_DIST := 190.0
 const SPAWN_TRIES := 12
@@ -31,9 +29,10 @@ func _process(delta: float) -> void:
 	if not active or _world.player.dead:
 		return
 	_timer += delta
-	if _timer >= SPAWN_INTERVAL:
+	var level: int = _world.difficulty_level()
+	if _timer >= Difficulty.spawn_seconds(level):
 		_timer = 0.0
-		if _enemies.size() < MAX_ENEMIES:
+		if _enemies.size() < Difficulty.max_slimes(level):
 			_try_spawn()
 	for e in _enemies:
 		if e.global_position.distance_to(_world.player.global_position) > FAR_DISTANCE:
@@ -68,10 +67,10 @@ func _try_spawn() -> void:
 			return
 
 
-## Spawns a slime on a cell if it is walkable and not in a safe zone. Returns it, or null.
+## Spawns a slime on a cell if it is open ground, outdoors and not in a safe zone. Returns it, or null.
 func spawn_at(cell: Vector2i) -> Enemy:
 	var pos: Vector2 = _world.ground.map_to_local(cell)
-	if not _world.is_walkable(pos) or _world.in_safe_zone(pos):
+	if not _world.can_spawn_at(cell):
 		return null
 	return _add(pos)
 
@@ -79,13 +78,16 @@ func spawn_at(cell: Vector2i) -> Enemy:
 ## Puts a saved slime back exactly where it was.
 func restore(pos: Vector2, hp: int) -> void:
 	var e := _add(pos)
-	e.hp = clampi(hp, 1, Enemy.MAX_HP)
+	e.hp = clampi(hp, 1, e.hp)
 
 
 func _add(pos: Vector2) -> Enemy:
 	var e := Enemy.new()
 	e.setup(_world)
 	e.position = pos
+	var level: int = _world.difficulty_level()
+	e.hp = Difficulty.slime_hp(level)
+	e.damage = Enemy.DAMAGE * Difficulty.damage_scale(level)
 	_world.add_child(e)
 	e.touched_player.connect(func(amount: float) -> void: enemy_touched_player.emit(amount))
 	e.died.connect(func() -> void: enemy_slain.emit())

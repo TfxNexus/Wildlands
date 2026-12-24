@@ -7,7 +7,7 @@ const ROWS := [  # label, key in the totals, how to show it
 	["Trees", "trees", ""], ["Rocks", "rocks", ""], ["Picked", "plants", ""],
 	["Meals", "meals", ""], ["Drinks", "drinks", ""], ["Cooked", "cooked", ""], ["Crafted", "crafted", ""],
 	["Chests", "chests", ""], ["Slimes", "slimes", ""], ["Hunted", "animals", ""],
-	["Runs", "runs", ""], ["Deaths", "deaths", ""], ["Escapes", "wins", ""],
+	["Runs", "runs", ""], ["Deaths", "deaths", ""], ["Islands", "sailed", ""],
 ]
 const TITLE_COLOR := Color("ffe9a8")
 const DIM_COLOR := Color("cfc4e0")
@@ -75,6 +75,7 @@ func set_open(value: bool) -> void:
 	get_tree().paused = value
 	if value:
 		_world.craft_menu.set_open(false)
+		_world.storage_menu.set_open(false)
 		_world.minimap.set_full(false)
 		refresh()
 

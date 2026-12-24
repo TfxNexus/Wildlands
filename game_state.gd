@@ -3,6 +3,8 @@ extends Node
 ## Inventory, stats, changed tiles and bush timers live here while you play. The clock,
 ## player and slimes are copied in by world.gd just before saving.
 
+const NO_BED := Vector2i(-1, -1)
+
 var world_seed := 0
 var world_gen := SaveSystem.WORLD_GEN  # which map rules this run was started with
 var inventory := Inventory.new()
@@ -21,6 +23,16 @@ var slimes_slain := 0
 var rabbits_hunted := 0
 var worn := ""           # item id of the clothing being worn, or ""
 var totals := {}         # this run's numbers, for the stats screen
+var island := 1
+var hardcore := false    # dying deletes the save, and beds don't bring you back
+var bed := NO_BED        # where you wake up after dying
+var under := {}          # Vector2i -> [tile types] buried under what you built
+var storage := {}        # Vector2i -> {item id: count}, one per placed chest
+var build_choice := ""   # the piece Q places (V changes it)
+# chosen on the title screen for the next new run; not part of a run
+var setup_seed := 0      # 0 = random
+var setup_hardcore := false
+var arrived := false     # just sailed here: the next world says so
 ## True after load_game(): the next world restores this state instead of starting fresh.
 var pending_load := false
 
@@ -44,7 +56,42 @@ func new_run() -> void:
 	rabbits_hunted = 0
 	worn = ""
 	totals = {}
+	island = 1
+	hardcore = false
+	bed = NO_BED
+	under = {}
+	storage = {}
+	build_choice = ""
+	arrived = false
 	pending_load = false
+
+
+func has_bed() -> bool:
+	return bed != NO_BED
+
+
+## Leaves this island behind: what you carry and wear comes along, everything else stays.
+func next_island(from_day: int) -> void:
+	island += 1
+	var old_seed := world_seed
+	while world_seed == old_seed or world_seed == 0:
+		world_seed = randi()
+	world_gen = SaveSystem.WORLD_GEN
+	changed_tiles = {}
+	regrow = {}
+	under = {}
+	storage = {}
+	bed = NO_BED
+	enemies = []
+	explored = PackedByteArray()
+	opened_chests = {}
+	day = from_day + 1  # the crossing takes the night
+	time = DayNight.START_TIME
+	player_position = Vector2.ZERO  # in the sea, so the world picks its start point
+	facing = Vector2i(0, 1)
+	stats.warmth = Balance.num("temperature", "comfort")
+	arrived = true
+	pending_load = true
 
 
 ## Adds to this run's numbers and the all-time ones.
@@ -63,7 +110,19 @@ func save_game() -> bool:
 	var chests: Array = []
 	for cell: Vector2i in opened_chests:
 		chests.append([cell.x, cell.y])
+	var buried: Array = []  # one row per layer, oldest first
+	for cell: Vector2i in under:
+		for type: int in under[cell]:
+			buried.append([cell.x, cell.y, type])
+	var boxes: Array = []
+	for cell: Vector2i in storage:
+		boxes.append([cell.x, cell.y, storage[cell]])
 	return SaveSystem.write({
+		"island": island,
+		"hardcore": hardcore,
+		"bed": [bed.x, bed.y],
+		"under": buried,
+		"storage": boxes,
 		"explored": Marshalls.raw_to_base64(explored.compress()) if not explored.is_empty() else "",
 		"chests": chests,
 		"version": SaveSystem.VERSION,
@@ -130,5 +189,18 @@ func load_game() -> String:
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))
 	rabbits_hunted = int(data.get("rabbits_hunted", 0))
+	island = int(data["island"])
+	hardcore = bool(data["hardcore"])
+	bed = Vector2i(int(data["bed"][0]), int(data["bed"][1]))
+	for row in data["under"]:
+		var cell := Vector2i(int(row[0]), int(row[1]))
+		if not under.has(cell):
+			under[cell] = []
+		under[cell].append(int(row[2]))
+	for row in data["storage"]:
+		var box := {}
+		for id in row[2]:
+			box[String(id)] = int(row[2][id])
+		storage[Vector2i(int(row[0]), int(row[1]))] = box
 	pending_load = true
 	return ""

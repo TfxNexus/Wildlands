@@ -50,6 +50,7 @@ var _clock := Label.new()
 var _clock_night := false
 var _toast := Label.new()
 var _toast_tween: Tween
+var _piece: Label
 var _last_health_units := -1
 var _last_hunger_units := -1
 
@@ -66,6 +67,7 @@ func _ready() -> void:
 	_build_hint_panel()
 	_build_hotbar()
 	_build_toast()
+	_build_piece()
 	_build_death_screen()
 
 
@@ -89,23 +91,35 @@ func toast(text: String, seconds: float = 0.9) -> void:
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.5)
 
 
-func show_death(reason: String = "YOU STARVED") -> void:
+func show_death(reason: String, text: String) -> void:
 	_death_title.text = reason
+	_end_text.text = text
 	_death.visible = true
 
 
-## The same overlay as the death screen, in sea colours, with the run's numbers.
-func show_win(summary: String) -> void:
-	_death_title.text = "YOU ESCAPED!"
+## The same overlay as the death screen, in sea colours.
+func show_sailing(island: int) -> void:
+	_death_title.text = "SETTING SAIL"
 	_death_title.add_theme_color_override("font_color", Color("ffe9a8"))
-	_end_tint.color = Color(0.05, 0.2, 0.4, 0.75)
-	_end_text.text = summary + "\n\nR to play again\nEsc for title"
+	_end_tint.color = Color(0.05, 0.2, 0.4, 0.85)
+	_end_text.text = "Island %d lies ahead" % island
 	_death.visible = true
+
+
+## The piece Q would place, shown above the hotbar. "" hides it.
+func set_piece(id: String, count: int) -> void:
+	var text := "Q: %s x%d  (V next)" % [ItemDefs.display_name(id), count] if id != "" else ""
+	if text != _piece.text:
+		_piece.text = text
+	_piece.offset_top = _toast.offset_top - 10
+	_piece.offset_bottom = _toast.offset_bottom - 10
 
 
 ## Top-centre clock, e.g. "Day 2  19:30". Turns blue at night.
-func set_time(day: int, clock_text: String, night: bool) -> void:
+func set_time(day: int, clock_text: String, night: bool, island: int = 1) -> void:
 	var text := "Day %d  %s" % [day, clock_text]
+	if island > 1:
+		text = "Isle %d  %s" % [island, text]
 	if text != _clock.text:
 		_clock.text = text
 	if night != _clock_night:
@@ -133,6 +147,12 @@ static func make_theme() -> Theme:
 	focus.draw_center = false  # drawn on top of the button, so keep its text visible
 	th.set_stylebox("focus", "Button", focus)
 	th.set_color("font_color", "Button", TEXT_COLOR)
+	th.set_stylebox("normal", "LineEdit", _button_style("ui_button", Color(0.75, 0.75, 0.75)))
+	var typing := _button_style("ui_button_focus")
+	typing.draw_center = false
+	th.set_stylebox("focus", "LineEdit", typing)
+	th.set_color("font_color", "LineEdit", TEXT_COLOR)
+	th.set_color("font_placeholder_color", "LineEdit", Color("cfc4e0", 0.6))
 	for key in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
 		th.set_color(key, "Button", Color("fff2b0"))
 	return th
@@ -282,7 +302,7 @@ func _build_hint_panel() -> void:
 	p.offset_left = -4
 	p.offset_right = -4
 	p.offset_top = MINIMAP_SPACE  # the minimap sits above
-	p.add_child(_label("WASD Move\nShft Run\nE   Use\nF/T Eat/Sip\nH/G Heal/Wear\nC/Q Craft/Put\nSpc Attack\nM   Map\nTab Stats\nEsc Menu", 8, Color("cfc4e0")))
+	p.add_child(_label("WASD Move\nShft Run\nE   Use\nF/T Eat/Sip\nH/G Heal/Wear\nC/Q Craft/Put\nV/X Pick/Take\nSpc Attack\nM   Map\nTab Stats\nEsc Menu", 8, Color("cfc4e0")))
 	_root.add_child(p)
 
 
@@ -337,6 +357,15 @@ func _build_toast() -> void:
 	_root.add_child(_toast)
 
 
+func _build_piece() -> void:
+	_piece = _label("", 8, Color("cfc4e0"))
+	_piece.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_piece.anchor_right = 1.0
+	_piece.anchor_top = 1.0
+	_piece.anchor_bottom = 1.0
+	_root.add_child(_piece)
+
+
 func _build_death_screen() -> void:
 	_death.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_death.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -353,7 +382,7 @@ func _build_death_screen() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	_death_title = _label("YOU STARVED", 16, Color("ff6a7a"))
 	vb.add_child(_death_title)
-	_end_text = _label("R to try again\nEsc for title", 8)
+	_end_text = _label("", 8)
 	vb.add_child(_end_text)
 	for c in vb.get_children():
 		(c as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

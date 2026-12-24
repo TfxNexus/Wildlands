@@ -103,12 +103,12 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 |---|---|
 | Start scene | `title.tscn`; the game is `main.tscn` (root `Node2D` named `Main`, script `world.gd`) |
 | Audio | `audio.gd`; WAVs from `tools/generate_audio.py` |
-| Save | `game_state.gd` (autoload `GameState`), `save_system.gd`, file `user://save.json` |
+| Save | `game_state.gd` (autoload `GameState`), `save_system.gd`, three slots: `user://save.json`, `save_2.json`, `save_3.json` |
 | Scripts | `world.gd` (generation, rendering, tiles, interaction), `player.gd`, `inventory.gd`, `survival_stats.gd`, `item_defs.gd`, `crafting.gd`, `craft_menu.gd`, `day_night.gd`, `enemy.gd`, `enemy_spawner.gd`, `tile_art.gd`, `hud.gd`; data in `data/*.json` |
 | Map size | 192 × 192 tiles, 16 px per tile |
 | Internal resolution | 480 × 270, scaled to a 1440 × 810 window |
-| Controls | WASD move, E gather (chop / mine / pick), F eat, C craft menu (W/S, E), Q place campfire, Space attack, Esc pause/save, R restart when dead |
-| Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR (walkable: SAND, GRASS, STONE_FLOOR, SNOW, DESERT, FOREST_FLOOR) |
+| Controls | WASD move, E gather (chop / mine / pick), F eat, C craft menu (W/S, E), V choose piece, Q place (or sail with a raft), X take back, Space attack, Esc pause/save, R wake at bed or restart when dead |
+| Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, and more: the full list is in `data/tiles.json` |
 | Seed | `world_seed` export var on `world.gd`; `0` means random |
 
 ## 10. Starter prompt for a new AI chat

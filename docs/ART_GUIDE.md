@@ -21,6 +21,8 @@ M12 sheets: `creatures.png` (64×96: 4 frames × boar, wolf, scorpion, snake, go
 
 M13: `camp.png` (32 px cells: lean-to). `icons.png` is 43 columns: 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst full/half/empty; 39 stamina; 40-42 cold, mild, hot.
 
+M14: `walls.png` (384×24: 24 px cells, one per neighbour mask, 1 N, 2 E, 4 S, 8 W), `furniture.png` (24 px cells: door east-west shut and open, door north-south shut and open, bed, chest), `floor.png` (16 px). In 24 px cells the tile is the 16 px square at (4, 8). `icons.png` is 48 columns: 43-47 wall, door, floor, bed, chest.
+
 ## Adding an item icon
 1. Append a 16×16 icon to the right end of `icons.png` (extend the sheet width).
 2. Add the item to `data/items.json` with `"icon": <column>`.

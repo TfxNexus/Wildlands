@@ -29,6 +29,11 @@
 		{"id": "water", "name": "Water", "icon": 32, "max": 3, "hide_empty": true},
 		{"id": "coat", "name": "Fur coat", "icon": 33, "max": 1, "hide_empty": true},
 		{"id": "sun_wrap", "name": "Sun wrap", "icon": 34, "max": 1, "hide_empty": true},
-		{"id": "leanto", "name": "Lean-to", "icon": 35, "hide_empty": true}
+		{"id": "leanto", "name": "Lean-to", "icon": 35, "hide_empty": true},
+		{"id": "wall", "name": "Wall", "icon": 43, "hide_empty": true},
+		{"id": "door", "name": "Door", "icon": 44, "hide_empty": true},
+		{"id": "floor", "name": "Floor", "icon": 45, "hide_empty": true},
+		{"id": "bed", "name": "Bed", "icon": 46, "hide_empty": true},
+		{"id": "storage", "name": "Chest", "icon": 47, "hide_empty": true}
 	]
 }

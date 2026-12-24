@@ -15,7 +15,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE }
 
 
 ## Outline drawn on the tile the player is facing.
@@ -56,8 +56,11 @@ var hazards: Hazards
 var minimap: Minimap
 var survival: Survival
 var stats_screen: StatsScreen
+var building: Building
+var storage_menu: StorageMenu
+var flow: RunFlow
 var _dead := false
-var won := false
+var sailing := false  # leaving for the next island
 
 
 func _ready() -> void:
@@ -70,7 +73,9 @@ func _ready() -> void:
 	else:
 		GameState.new_run()
 		if world_seed == 0:
-			world_seed = randi()
+			world_seed = GameState.setup_seed if GameState.setup_seed != 0 else randi()
+		GameState.setup_seed = 0  # a restart gets a new island
+		GameState.hardcore = GameState.setup_hardcore
 		GameState.world_seed = world_seed
 	inventory = GameState.inventory
 	stats = GameState.stats
@@ -78,6 +83,8 @@ func _ready() -> void:
 	_gathering = Gathering.new(self)
 	_actions = PlayerActions.new(self)
 	_saver = RunSaver.new(self)
+	building = Building.new(self)
+	flow = RunFlow.new(self)
 	ground.tile_set = TileArt.water_tileset()
 	ground.z_index = -2
 	shore.tile_set = TileArt.foam_tileset()
@@ -107,6 +114,8 @@ func _ready() -> void:
 	player.interacted.connect(_gathering.interact)
 	player.ate.connect(_actions.eat)
 	player.placed.connect(_actions.place)
+	player.cycled_piece.connect(building.cycle)
+	player.picked_up.connect(building.pick_up)
 	player.healed.connect(_actions.heal)
 	survival = Survival.new(self)
 	player.drank.connect(survival.drink)
@@ -127,6 +136,10 @@ func _ready() -> void:
 	craft_menu.setup(inventory)
 	craft_menu.toggled.connect(_on_craft_menu_toggled)
 	craft_menu.craft_requested.connect(_actions.craft)
+	# after the other menus, so it hears Esc and C first
+	storage_menu = StorageMenu.new(self)
+	add_child(storage_menu)
+	storage_menu.toggled.connect(_on_storage_toggled)
 	lights = CampfireLights.new(self)
 	# a small glow so the night is dark but playable
 	lights.player_light = lights.make_light(PLAYER_LIGHT_RADIUS, 0.0, Color(1.0, 0.92, 0.8))
@@ -170,8 +183,12 @@ func _ready() -> void:
 		GameState.count("runs")
 	if restoring:
 		_saver.restore_campfires_and_slimes()
-	if not restoring:
-		hud.toast("Build a raft and sail away. Tab: stats", 4.0)
+	if GameState.arrived:
+		GameState.arrived = false
+		hud.toast("Island %d. Your old base stayed behind" % GameState.island, 4.0)
+	elif not restoring:
+		hud.toast("Survive. A raft reaches new islands", 4.0)
+	flow.autosave()
 	# gentle "lapping waves" pulse on the shoreline foam
 	var tw := create_tween().set_loops()
 	tw.tween_property(shore, "modulate:a", 0.6, 1.4).set_trans(Tween.TRANS_SINE)
@@ -185,10 +202,13 @@ func _process(delta: float) -> void:
 	GameState.count("seconds", delta)
 	Totals.best("best_day", clock.day)
 	RenderingServer.set_default_clear_color(OCEAN_COLOR * clock.color)  # the sea darkens too
-	hud.set_time(clock.day, clock.clock_text(), clock.is_night())
+	hud.set_time(clock.day, clock.clock_text(), clock.is_night(), GameState.island)
+	var piece := building.choice()
+	hud.set_piece(piece, inventory.count(piece) if piece != "" else 0)
 	refresh_view()
 	_chunks.fade_around(player.position, _points_of_interest())
 	_chunks.animate(delta)
+	_chunks.open_doors(player.position)
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta)
@@ -202,7 +222,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_over() and event.is_action_pressed("restart"):
-		get_tree().reload_current_scene()
+		if _dead:
+			flow.restart()
 	elif is_over() and event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file(TITLE_SCENE)
 
@@ -216,6 +237,22 @@ func world_to_cell(world_pos: Vector2) -> Vector2i:
 ## The cell the player is currently facing.
 func target_cell() -> Vector2i:
 	return world_to_cell(player.global_position) + player.facing
+
+
+## The ground a cell stands on: under anything you built, otherwise the tile itself.
+func ground_type(cell: Vector2i) -> int:
+	var layers: Array = GameState.under.get(cell, [])
+	return int(layers[0]) if not layers.is_empty() else get_tile(cell)
+
+
+## True if there is a laid floor here, showing or under a piece of furniture.
+func has_floor(cell: Vector2i) -> bool:
+	return get_tile(cell) == T.FLOOR or GameState.under.get(cell, []).has(int(T.FLOOR))
+
+
+## Grows with days survived and islands reached.
+func difficulty_level() -> int:
+	return Difficulty.level(clock.day, GameState.island)
 
 
 ## The tile that was generated here, before any changes.
@@ -258,6 +295,17 @@ func is_walkable(world_pos: Vector2) -> bool:
 	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell)
 
 
+## Slimes and animals can't use doors.
+func is_open_to_creatures(world_pos: Vector2) -> bool:
+	return is_walkable(world_pos) and get_tile(world_to_cell(world_pos)) != T.DOOR
+
+
+## Open ground outdoors, away from campfires.
+func can_spawn_at(cell: Vector2i) -> bool:
+	var pos := ground.map_to_local(cell)
+	return is_open_to_creatures(pos) and not in_safe_zone(pos) and not building.is_enclosed(cell)
+
+
 ## Contents of a loot chest.
 func give_loot(drops: Array) -> void:
 	_gathering.give(drops)
@@ -291,12 +339,18 @@ func _on_craft_menu_toggled(open: bool) -> void:
 	player.locked = open
 
 
+func _on_storage_toggled(open: bool) -> void:
+	player.locked = open
+	craft_menu.enabled = not open and not is_over()
+
+
 func _on_save_requested() -> void:
 	Totals.save()
 	pause_menu.show_status("Game saved" if _saver.save() else "Could not save!")
 
 
 func _on_quit_requested() -> void:
+	flow.autosave()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(TITLE_SCENE)
 
@@ -311,7 +365,11 @@ func _on_dawn_started() -> void:
 	spawner.active = false
 	spawner.despawn_all()
 	audio.play_music("day")
-	hud.toast("Day %d begins" % clock.day)
+	var level := difficulty_level()
+	var worse := Difficulty.max_slimes(level) > Difficulty.max_slimes(maxi(0, level - 1)) \
+		and level % 4 == 0 or Difficulty.slime_hp(level) > Difficulty.slime_hp(maxi(0, level - 1))
+	hud.toast("Day %d begins%s" % [clock.day, ". The nights grow worse" if worse else ""], 2.0 if worse else 0.9)
+	flow.autosave()
 
 
 func _exit_tree() -> void:
@@ -342,29 +400,18 @@ func _on_player_attacked() -> void:
 
 func _on_died() -> void:
 	_dead = true
-	minimap.set_full(false)
-	clock.running = false
-	spawner.active = false
-	craft_menu.enabled = false
-	craft_menu.set_open(false)
-	pause_menu.enabled = false
-	fishing.cancel()
-	audio.play_music("")
-	player.set_dead()
-	marker.visible = false
-	stats_screen.enabled = false
-	stats_screen.set_open(false)
-	GameState.count("deaths")
-	Totals.save()
-	var titles := {"starved": "YOU STARVED", "thirst": "DIED OF THIRST", "froze": "YOU FROZE",
-		"heat": "HEATSTROKE", "poison": "POISONED"}
-	hud.show_death(titles.get(stats.last_cause, "YOU DIED"))
+	flow.on_died()
 
 
-# --- Winning ------------------------------------------------------------------
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and flow != null and hud != null:
+		flow.autosave()
+
+
+# --- The run ------------------------------------------------------------------
 
 func is_over() -> bool:
-	return _dead or won
+	return _dead or sailing
 
 
 func _find_spawn() -> Vector2:

@@ -9,6 +9,8 @@ signal healed
 signal drank
 signal walked(tiles: float)
 signal changed_clothes
+signal cycled_piece
+signal picked_up
 
 const SPEED := 80.0
 const SHEET_PATH := "res://assets/art/player.png"
@@ -77,6 +79,8 @@ func _setup_input() -> void:
 		"drink": KEY_T,
 		"clothes": KEY_G,
 		"stats": KEY_TAB,
+		"cycle": KEY_V,
+		"pickup": KEY_X,
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -165,6 +169,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		changed_clothes.emit()
 	elif event.is_action_pressed("place"):
 		placed.emit()
+	elif event.is_action_pressed("cycle"):
+		cycled_piece.emit()
+	elif event.is_action_pressed("pickup"):
+		picked_up.emit()
 	elif event.is_action_pressed("attack"):
 		_try_attack()
 

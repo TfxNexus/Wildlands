@@ -3,12 +3,48 @@ extends RefCounted
 ## Writes and reads the save file (JSON). A missing, damaged or unknown-version file is
 ## reported as an error message; it never crashes the game.
 
-const VERSION := 4      # save format: when it changes, add a step to _migrate()
+const VERSION := 5      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
 const WORLD_GEN := 3    # bump if a seed would produce a different map (1: packed, 2: no moisture)
 
-## A variable so the tests can use their own file and leave your real save alone.
-static var path := "user://save.json"
+const SLOTS := 3
+
+## Variables so the tests can use their own files and leave your real saves alone.
+static var base := "user://save"
+static var path := "user://save.json"  # the slot being played
+
+
+static func slot_path(slot: int) -> String:
+	# slot 1 keeps the old file name, so earlier saves show up there
+	return base + (".json" if slot == 1 else "_%d.json" % slot)
+
+
+static func use_slot(slot: int) -> void:
+	path = slot_path(clampi(slot, 1, SLOTS))
+
+
+## {"used": bool, "error": String, "day": int, "island": int, "hardcore": bool}
+static func describe(slot: int) -> Dictionary:
+	var keep := path
+	use_slot(slot)
+	var out := {"used": has_save(), "error": "", "day": 0, "island": 0, "hardcore": false}
+	if out["used"]:
+		var result := read()
+		out["error"] = result["error"]
+		if result["error"] == "":
+			var data: Dictionary = result["data"]
+			out["day"] = int(data["day"])
+			out["island"] = int(data["island"])
+			out["hardcore"] = bool(data["hardcore"])
+	path = keep
+	return out
+
+
+## Removes the slot being played (a hardcore death).
+static func delete() -> void:
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
 
 
 static func has_save() -> bool:
@@ -58,6 +94,9 @@ static func _migrate(data: Variant) -> Variant:
 		data.merge({"thirst": 100.0, "stamina": 100.0, "warmth": 50.0, "poison": 0.0,
 			"well_fed": 0.0, "worn": "", "totals": {}})
 		version = 4
+	if version == 4:  # v5 adds islands, hardcore, beds, buildings and chests
+		data.merge({"island": 1, "hardcore": false, "bed": [-1, -1], "under": [], "storage": []})
+		version = 5
 	data["version"] = version
 	return data
 
@@ -99,7 +138,18 @@ static func _check(data: Variant) -> String:
 	for count in inventory.values():
 		if not _is_number(count):
 			return DAMAGED
-	for key in ["tiles", "regrow", "enemies"]:
+	if not _is_number(data.get("island")) or int(data["island"]) < 1:
+		return DAMAGED
+	if typeof(data.get("hardcore")) != TYPE_BOOL or not _is_row(data.get("bed"), 2):
+		return DAMAGED
+	var boxes: Variant = data.get("storage")
+	if typeof(boxes) != TYPE_ARRAY:
+		return DAMAGED
+	for box in boxes:
+		if typeof(box) != TYPE_ARRAY or box.size() != 3 or not _is_number(box[0]) or not _is_number(box[1]) \
+				or typeof(box[2]) != TYPE_DICTIONARY or not box[2].values().all(_is_number):
+			return DAMAGED
+	for key in ["tiles", "regrow", "enemies", "under"]:
 		var rows: Variant = data.get(key)
 		if typeof(rows) != TYPE_ARRAY:
 			return DAMAGED

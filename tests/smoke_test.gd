@@ -13,8 +13,11 @@ func _check(name: String, ok: bool) -> void:
 
 
 func _initialize() -> void:
-	SaveSystem.path = "user://smoke_test_save.json"  # never touch the real save
-	_delete_test_save()
+	SaveSystem.base = "user://smoke_test_save"  # never touch the real saves
+	for slot in range(1, SaveSystem.SLOTS + 1):
+		SaveSystem.use_slot(slot)
+		SaveSystem.delete()
+	SaveSystem.use_slot(1)
 	GameSettings.path = "user://smoke_test_settings.cfg"
 	Totals.path = "user://smoke_test_totals.json"
 	DirAccess.remove_absolute(Totals.path)
@@ -268,7 +271,7 @@ func _initialize() -> void:
 		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
 
 	print("Textures")
-	_check("project version is 0.13.0", ProjectSettings.get_setting("application/config/version") == "0.13.0")
+	_check("project version is 1.0.0", ProjectSettings.get_setting("application/config/version") == "1.0.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):
 		for y in range(-1, 2):
@@ -499,35 +502,13 @@ func _initialize() -> void:
 	w._gathering.interact()
 	_check("no gathering while dead", w.inventory.count("wood") == wood_now)
 
-	print("Winning")
 	w.queue_free()
 	await process_frame
-	var w3 = load("res://main.tscn").instantiate()
-	w3.world_seed = 12345
-	root.add_child(w3)
-	var sea: Array = []
-	for c in w3._grid.keys():
-		if w3._grid[c] != T.WATER or not w3._actions.reaches_open_sea(c):
-			continue
-		for d in w3.DIRS4:
-			if w3.get_tile(c + d) == T.SAND:
-				sea = [c, c + d]
-		if sea.size() == 2:
-			break
-	_check("found a beach", sea.size() == 2)
-	var pond := _find(w3, T.GRASS, [T.GRASS])
-	for d in w3.DIRS4:
-		w3.set_tile(pond[0] + d, T.GRASS)
-	w3.set_tile(pond[0], T.WATER)
-	_check("an inland pond is not the sea", not w3._actions.reaches_open_sea(pond[0]))
-	for part in [["wood", 40], ["rope", 5], ["resin", 6], ["hide", 4]]:
-		w3.inventory.add(part[0], part[1])
-	_check("raft can be crafted", Crafting.craft(_recipe("raft"), w3.inventory))
-	_face(w3, sea)
-	w3._actions.place()
-	_check("launching the raft wins", w3.won and w3.inventory.count("raft") == 0)
-	_check("win screen shows the days", w3.hud._death.visible and w3.hud._end_text.text.contains("Days survived: 1"))
-	_check("can't save after winning", not w3._saver.save())
+	await _test_islands()
+	await _test_building()
+	await _test_difficulty()
+	await _test_death()
+	await _test_slots()
 
 	DirAccess.remove_absolute(Totals.path)
 	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
@@ -710,7 +691,7 @@ func _test_survival(w, far: Array, spot: Array) -> void:
 	w._actions.craft(_recipe("waterskin"))
 	w._actions.craft(_recipe("leanto"))
 	_check("waterskin and lean-to craft", inv.count("waterskin") == 1 and inv.count("leanto") == 1)
-	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 3 and Crafting.tabs().all(func(t: String) -> bool:
+	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 4 and Crafting.tabs().all(func(t: String) -> bool:
 		return Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["tab"] == t).size() <= 7))
 	_check("every recipe names real items", Crafting.recipes().all(func(r: Dictionary) -> bool:
 		return (r["inputs"].keys() + r["output"].keys()).all(func(i: String) -> bool: return ItemDefs.has_item(i))))
@@ -771,9 +752,329 @@ func _write_test_save(text: String) -> void:
 
 
 func _delete_test_save() -> void:
-	for suffix in ["", ".tmp", ".bak"]:
-		if FileAccess.file_exists(SaveSystem.path + suffix):
-			DirAccess.remove_absolute(SaveSystem.path + suffix)
+	SaveSystem.delete()
+
+
+## A fresh world, or the one GameState is waiting to restore.
+func _new_world(world_seed: int = 12345):
+	var w = load("res://main.tscn").instantiate()
+	if not root.get_node("GameState").pending_load:
+		w.world_seed = world_seed
+	root.add_child(w)
+	await process_frame
+	return w
+
+
+func _close(w) -> void:
+	w.queue_free()
+	await process_frame
+
+
+## A patch of plain grass of the given half size, so building tests have room.
+func _clear(w, center: Vector2i, reach: int) -> void:
+	for x in range(-reach, reach + 1):
+		for y in range(-reach, reach + 1):
+			w.set_tile(center + Vector2i(x, y), w.T.GRASS)
+
+
+func _give_and_place(w, id: String, cell: Vector2i, from: Vector2i) -> void:
+	w.inventory.add(id, 1)
+	root.get_node("GameState").build_choice = id
+	_face(w, [cell, from])
+	w._actions.place()
+
+
+func _test_islands() -> void:
+	print("Islands (M14)")
+	var gs = root.get_node("GameState")
+	var w = await _new_world()
+	var T = w.T
+	var sea: Array = []
+	for c in w._grid.keys():
+		if w._grid[c] != T.WATER or not w._actions.reaches_open_sea(c):
+			continue
+		for d in w.DIRS4:
+			if w.get_tile(c + d) == T.SAND and not w.landmarks.blocks(c + d):
+				sea = [c, c + d]
+		if sea.size() == 2:
+			break
+	_check("found a beach", sea.size() == 2)
+	var pond := _find(w, T.GRASS, [T.GRASS])
+	for d in w.DIRS4:
+		w.set_tile(pond[0] + d, T.GRASS)
+	w.set_tile(pond[0], T.WATER)
+	_check("an inland pond is not the sea", not w._actions.reaches_open_sea(pond[0]))
+	for part in [["wood", 47], ["rope", 5], ["resin", 6], ["hide", 4]]:
+		w.inventory.add(part[0], part[1])
+	_check("raft can be crafted", Crafting.craft(_recipe("raft"), w.inventory))
+	w.inventory.add("axe", 1)
+	gs.opened_chests[Vector2i(1, 1)] = true
+	gs.storage[Vector2i(2, 2)] = {"stone": 3}
+	gs.bed = Vector2i(3, 3)
+	_face(w, sea)
+	w._actions.place()
+	_check("the first Q only warns", not w.sailing and w.inventory.count("raft") == 1)
+	w._actions.place()
+	_check("the second sails, with no win screen", w.sailing and w.inventory.count("raft") == 0 and gs.island == 2
+		and gs.pending_load and w.hud._death_title.text == "SETTING SAIL")
+	_check("can't save while at sea", not w._saver.save())
+	var old_seed: int = w.world_seed
+	await _close(w)
+	var w2 = await _new_world()
+	_check("a different island", w2.world_seed != old_seed and gs.island == 2 and not w2.is_over())
+	_check("you start on land in daylight", w2.is_walkable(w2.player.position) and not w2.clock.is_night() and w2.clock.day == 2)
+	_check("what you carry comes along", w2.inventory.count("axe") == 1 and w2.inventory.count("wood") == 7)
+	_check("the old base and map stay behind", gs.changed_tiles.is_empty() and gs.storage.is_empty()
+		and gs.opened_chests.is_empty() and not gs.has_bed())
+	_check("the clock shows the island", w2.hud._clock.text.begins_with("Isle 2"))
+	_check("the new island saves and loads", w2._saver.save() and gs.load_game() == "" and gs.island == 2
+		and gs.world_seed == w2.world_seed)
+	gs.pending_load = false
+	await _close(w2)
+	SaveSystem.delete()
+
+
+func _test_building() -> void:
+	print("Building and storage (M14)")
+	var gs = root.get_node("GameState")
+	var w = await _new_world()
+	var T = w.T
+	w.clock.running = false
+	var spawn: Vector2i = w.world_to_cell(w.player.position)
+	var mid := spawn
+	_clear(w, mid, 5)
+	for creature in w.animals.animals():
+		creature.queue_free()
+	await process_frame
+	var inv: Inventory = w.inventory
+	inv.add("wood", 100)
+	inv.add("stone", 10)
+	inv.add("hide", 2)
+	_check("building pieces can be crafted", ["wall", "door", "floor", "bed", "storage"].all(func(id: String) -> bool:
+		return Crafting.craft(_recipe(id), inv)) and inv.count("wall") == 2 and inv.count("floor") == 3)
+	_check("the HUD icons exist", (load(Hud.ICONS_PATH) as Texture2D).get_width() >= 48 * 16)
+	for id in ["wall", "door", "floor", "bed", "storage"]:
+		inv.remove(id, inv.count(id))
+	_check("V does nothing with no pieces", w.building.choice() == "")
+	inv.add("wall", 1)
+	inv.add("door", 1)
+	gs.build_choice = ""
+	_check("Q starts with the first piece", w.building.choice() == "wall")
+	w.building.cycle()
+	_check("V picks the next one", w.building.choice() == "door")
+	inv.remove("wall", 1)
+	inv.remove("door", 1)
+
+	# a room 3 x 3 inside, door in the south wall
+	w.player.position = w.ground.map_to_local(mid)
+	var walls := 0
+	for x in range(-2, 3):
+		for y in range(-2, 3):
+			if maxi(absi(x), absi(y)) == 2 and Vector2i(x, y) != Vector2i(0, 2):
+				var at := mid + Vector2i(x, y)
+				var inner := Vector2i(clampi(x, -1, 1), clampi(y, -1, 1))
+				_give_and_place(w, "wall", at, mid + inner if x == inner.x or y == inner.y else at - Vector2i(signi(x), 0))
+				walls += int(w.get_tile(at) == T.WALL)
+	_check("Q builds walls", walls == 15 and not w.is_walkable(w.ground.map_to_local(mid + Vector2i(-2, 0))))
+	w.player.position = w.ground.map_to_local(mid)
+	_check("a room with a gap is not indoors", not w.survival.is_indoors())
+	var door := mid + Vector2i(0, 2)
+	_give_and_place(w, "door", door, mid + Vector2i(0, 1))
+	w.player.position = w.ground.map_to_local(mid)
+	_check("the door closes the room", w.get_tile(door) == T.DOOR and w.survival.is_indoors() and w.survival.is_sheltered())
+	_check("you can walk through a door, creatures can't", w.is_walkable(w.ground.map_to_local(door))
+		and not w.is_open_to_creatures(w.ground.map_to_local(door)))
+	_check("nothing spawns indoors", w.spawner.spawn_at(mid) == null and w.animals.spawn_at(mid) == null)
+	_check("walls join up", w._chunks.wall_mask(mid + Vector2i(-2, -2)) == 6 and w._chunks.wall_mask(mid + Vector2i(0, -2)) == 10
+		and w._chunks.objects[mid + Vector2i(-2, -2)].region_rect.position.x == 6 * 24)
+	w._chunks.open_doors(w.ground.map_to_local(mid))
+	var shut: float = w._chunks.objects[door].region_rect.position.x
+	w._chunks.open_doors(w.ground.map_to_local(door))
+	_check("the door opens as you go through", w._chunks.objects[door].region_rect.position.x == shut + 24)
+	w.clock.set_clock(1, 0.0)
+	var indoors: float = w.survival.ambient()
+	w.player.position = w.ground.map_to_local(mid + Vector2i(0, 4))
+	_check("indoors is much warmer at night", indoors > w.survival.ambient() + 8.0)
+	w.clock.set_clock(1, 0.5)
+
+	# floor, bed and chest
+	var spot := mid + Vector2i(-1, -1)
+	_give_and_place(w, "floor", spot, mid + Vector2i(0, -1))
+	_check("a floor is laid", w.get_tile(spot) == T.FLOOR and w.has_floor(spot) and w._chunks._decor.get_cell_source_id(spot) == 2)
+	_give_and_place(w, "bed", spot, mid + Vector2i(0, -1))
+	_check("a bed goes on the floor and sets your wake point", w.get_tile(spot) == T.BED and w.has_floor(spot)
+		and gs.bed == spot and w._chunks._decor.get_cell_source_id(spot) == 2)
+	_check("you wake inside the room", w.building.wake_position() != Vector2.ZERO
+		and w.building.is_enclosed(w.world_to_cell(w.building.wake_position())))
+	var box := mid + Vector2i(1, -1)
+	_give_and_place(w, "storage", box, mid + Vector2i(0, -1))
+	_face(w, [box, mid + Vector2i(0, -1)])
+	for id in ["wood", "stone", "hide"]:
+		inv.remove(id, inv.count(id))
+	inv.add("wood", 12)
+	inv.add("axe", 1)
+	w._gathering.interact()
+	var menu = w.storage_menu
+	_check("E opens the chest", menu.is_open and w.player.locked and not w.craft_menu.enabled)
+	_check("one item goes in", menu.put("wood", 1) == 1 and inv.count("wood") == 11 and menu.contents()["wood"] == 1)
+	menu.move_selected(true)
+	_check("F moves the whole stack", inv.count("wood") == 0 and menu.contents()["wood"] == 12)
+	menu.put("axe", 1)
+	inv.add("axe", 1)
+	_check("the carry limit holds when taking out", menu.take("axe", 1) == 0 and menu.contents()["axe"] == 1)
+	_check("can't take more than is there", menu.take("wood", 99) == 12 and not menu.contents().has("wood"))
+	_key(KEY_ESCAPE, true)
+	await process_frame
+	_key(KEY_ESCAPE, false)
+	_check("Esc closes the chest, not into the pause menu", not menu.is_open and not w.player.locked
+		and not w.pause_menu.is_open and w.craft_menu.enabled)
+	_face(w, [box, mid + Vector2i(0, -1)])
+	w.building.pick_up()
+	_check("a chest with things in it can't be picked up", w.get_tile(box) == T.STORAGE)
+
+	_check("save with a base", w._saver.save())
+	var grid: Dictionary = w._grid.duplicate()
+	await _close(w)
+	_check("base loads", gs.load_game() == "")
+	var w2 = await _new_world()
+	_check("walls, door, bed and chest come back", w2._grid == grid and gs.bed == spot and gs.storage[box] == {"axe": 1}
+		and w2.has_floor(spot) and w2.ground_type(spot) == T.GRASS)
+
+	# taking things back
+	_face(w2, [box, mid + Vector2i(0, -1)])
+	w2.storage_menu.open_chest(box)
+	w2.inventory.remove("axe", 1)
+	w2.storage_menu.take("axe", 1)
+	w2.storage_menu.set_open(false)
+	w2.building.pick_up()
+	_check("X picks up an empty chest", w2.get_tile(box) == T.GRASS and w2.inventory.count("storage") == 1)
+	_face(w2, [spot, mid + Vector2i(0, -1)])
+	w2.building.pick_up()
+	_check("picking up a bed leaves its floor", w2.get_tile(spot) == T.FLOOR and not gs.has_bed())
+	w2.building.pick_up()
+	_check("then the floor, leaving the ground", w2.get_tile(spot) == T.GRASS and not gs.under.has(spot))
+	var held: Dictionary = w2.inventory.all()
+	w2.building.pick_up()
+	_check("X ignores the island itself", w2.inventory.all() == held)
+	await _close(w2)
+	SaveSystem.delete()
+
+
+func _test_difficulty() -> void:
+	print("Difficulty (M14)")
+	_check("day 1 is as before", Difficulty.level(1, 1) == 0 and Difficulty.max_slimes(0) == 6 and Difficulty.slime_hp(0) == 3
+		and Difficulty.damage_scale(0) == 1.0 and Difficulty.spawn_seconds(0) == 3.0)
+	_check("later days are harder", Difficulty.max_slimes(10) > 6 and Difficulty.slime_hp(10) > 3
+		and Difficulty.damage_scale(10) > 1.0 and Difficulty.spawn_seconds(10) < 3.0)
+	_check("a new island counts too", Difficulty.level(1, 2) == 3)
+	_check("it tops out", Difficulty.max_slimes(999) == 14 and Difficulty.slime_hp(999) == 6
+		and Difficulty.damage_scale(999) == 2.0 and Difficulty.spawn_seconds(999) == 1.5)
+	var w = await _new_world()
+	w.clock.set_clock(11, 0.5)
+	var far := _find_far(w, Vector2i.ZERO, 30.0)
+	w.player.position = w.ground.map_to_local(far[1])
+	var slime: Enemy = w.spawner.spawn_at(far[0])
+	_check("day 11 slimes are tougher", slime.hp == 5 and slime.damage == 15.0)
+	await _close(w)
+
+
+func _test_death() -> void:
+	print("Death and hardcore (M14)")
+	var gs = root.get_node("GameState")
+	var w = await _new_world()
+	var T = w.T
+	w.clock.running = false
+	var mid: Vector2i = w.world_to_cell(w.player.position)
+	_clear(w, mid, 2)
+	for creature in w.animals.animals():
+		creature.queue_free()
+	await process_frame
+	_give_and_place(w, "bed", mid + Vector2i(1, 0), mid)
+	w.inventory.add("wood", 11)
+	w.inventory.add("axe", 1)
+	w.clock.set_clock(4, 0.9)
+	w.stats.damage(1000.0, "froze")
+	await process_frame
+	_check("death screen has the run summary", w._dead and w.hud._death_title.text == "YOU FROZE"
+		and w.hud._end_text.text.contains("Day 4 on island 1") and w.hud._end_text.text.contains("wake at your bed"))
+	_check("it fits the screen", w.hud._end_text.get_line_count() <= 12)
+	w.flow.restart()
+	await _close(w)
+	var w2 = await _new_world()
+	_check("R wakes you at the bed next morning", not w2.is_over() and not w2.stats.is_dead and w2.clock.day == 5
+		and not w2.clock.is_night() and w2.player.position.distance_to(w2.ground.map_to_local(mid + Vector2i(1, 0))) <= 16.0)
+	_check("half the materials are lost, tools kept", w2.inventory.count("wood") == 6 and w2.inventory.count("axe") == 1)
+	_check("back on your feet", absf(w2.stats.health - 60.0) < 1.0 and w2.stats.hunger > 59.0)
+	await _close(w2)
+
+	gs.setup_hardcore = true
+	SaveSystem.use_slot(2)
+	var h = await _new_world()
+	gs.setup_hardcore = false
+	_check("hardcore saves at once", gs.hardcore and SaveSystem.has_save() and SaveSystem.describe(2)["hardcore"])
+	h.clock.set_clock(1, DayNight.NIGHT_END - 0.001)
+	h.clock.advance(0.01 * DayNight.DAY_SECONDS)
+	_check("and again at dawn", SaveSystem.describe(2)["day"] == 2)
+	gs.bed = Vector2i(5, 5)
+	h.stats.damage(1000.0)
+	_check("a hardcore death deletes the save, bed or not", not SaveSystem.has_save() and not h.flow.can_respawn()
+		and h.hud._end_text.text.contains("this run is gone"))
+	await _close(h)
+	SaveSystem.use_slot(1)
+
+
+func _test_slots() -> void:
+	print("Slots and seed (M14)")
+	var gs = root.get_node("GameState")
+	for slot in [1, 2, 3]:
+		SaveSystem.use_slot(slot)
+		SaveSystem.delete()
+	_check("three separate files", SaveSystem.slot_path(1) != SaveSystem.slot_path(2) and SaveSystem.slot_path(2) != SaveSystem.slot_path(3))
+	gs.new_run()
+	gs.world_seed = 7
+	gs.day = 9
+	SaveSystem.use_slot(3)
+	gs.save_game()
+	_check("a slot describes itself", SaveSystem.describe(3)["day"] == 9 and not SaveSystem.describe(1)["used"])
+	var title = load("res://title.tscn").instantiate()
+	root.add_child(title)
+	await process_frame
+	_check("Continue is on when any slot has a game", not title._continue.disabled)
+	title._show_slots(true)
+	var buttons: Array = title._slots.get_children()
+	_check("only the used slot can be continued", buttons.size() == 4 and buttons[0].disabled and buttons[1].disabled
+		and not buttons[2].disabled and buttons[2].text == "3: Isle 1 Day 9")
+	title._show_slots(false)
+	title._choose_slot(3)
+	_check("a used slot asks before replacing", not title._setup.visible)
+	title._choose_slot(3)
+	_check("then offers seed and mode", title._setup.visible and title._setup_title.text.contains("3"))
+	title._toggle_hardcore()
+	_check("hardcore can be switched on", title._hardcore and title._mode.text == "Hardcore: On")
+	_check("seed text", title.parse_seed("") == 0 and title.parse_seed(" 12345 ") == 12345
+		and title.parse_seed("moon") == title.parse_seed("moon") and title.parse_seed("moon") != 0
+		and title.parse_seed("0") != 0 and title.parse_seed("99999999999999999999") > 0)
+	title.queue_free()
+	await process_frame
+	gs.new_run()
+	gs.setup_seed = 4242
+	var w = await _new_world(0)
+	_check("the typed seed makes the world", w.world_seed == 4242 and gs.world_seed == 4242 and gs.setup_seed == 0)
+	await _close(w)
+	gs.new_run()
+	gs.world_seed = 12345
+	gs.save_game()
+	var v4: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path))
+	for key in ["island", "hardcore", "bed", "under", "storage"]:
+		v4.erase(key)
+	v4["version"] = 4
+	_write_test_save(JSON.stringify(v4))
+	_check("a version 4 save loads as island 1", gs.load_game() == "" and gs.island == 1 and not gs.hardcore and not gs.has_bed())
+	gs.pending_load = false
+	for slot in [1, 2, 3]:
+		SaveSystem.use_slot(slot)
+		SaveSystem.delete()
+	SaveSystem.use_slot(1)
 
 
 ## Finds a cell of `type` that has a neighbour from `stand_on`. Returns [cell, standing_cell] or [].
