@@ -19,6 +19,8 @@ var opened_chests := {}  # Vector2i -> true
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
 var rabbits_hunted := 0
+var worn := ""           # item id of the clothing being worn, or ""
+var totals := {}         # this run's numbers, for the stats screen
 ## True after load_game(): the next world restores this state instead of starting fresh.
 var pending_load := false
 
@@ -40,7 +42,15 @@ func new_run() -> void:
 	play_seconds = 0.0
 	slimes_slain = 0
 	rabbits_hunted = 0
+	worn = ""
+	totals = {}
 	pending_load = false
+
+
+## Adds to this run's numbers and the all-time ones.
+func count(key: String, amount: float = 1.0) -> void:
+	totals[key] = float(totals.get(key, 0.0)) + amount
+	Totals.add(key, amount)
 
 
 func save_game() -> bool:
@@ -63,6 +73,13 @@ func save_game() -> bool:
 		"time": time,
 		"health": stats.health,
 		"hunger": stats.hunger,
+		"thirst": stats.thirst,
+		"stamina": stats.stamina,
+		"warmth": stats.warmth,
+		"poison": stats.poison,
+		"well_fed": stats.well_fed,
+		"worn": worn,
+		"totals": totals,
 		"player": [player_position.x, player_position.y],
 		"facing": [facing.x, facing.y],
 		"inventory": inventory.all(),
@@ -88,6 +105,14 @@ func load_game() -> String:
 	time = float(data["time"])
 	stats.health = float(data["health"])
 	stats.hunger = float(data["hunger"])
+	stats.thirst = float(data["thirst"])
+	stats.stamina = float(data["stamina"])
+	stats.warmth = float(data["warmth"])
+	stats.poison = float(data["poison"])
+	stats.well_fed = float(data["well_fed"])
+	worn = String(data["worn"])
+	for key in data["totals"]:
+		totals[String(key)] = float(data["totals"][key])
 	player_position = Vector2(data["player"][0], data["player"][1])
 	facing = Vector2i(int(data["facing"][0]), int(data["facing"][1]))
 	for id in data["inventory"]:

@@ -38,4 +38,5 @@ func advance(delta: float) -> void:
 	if float(rule["damage"]) > 0.0:
 		_world.player.flash_hurt()
 		_world.audio.play("hurt")
-		_world.stats.damage(float(rule["damage"]))
+		_world.stats.damage(float(rule["damage"]), "hazard")
+		_world.stats.add_poison(float(rule.get("poison", 0.0)))

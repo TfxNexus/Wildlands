@@ -13,6 +13,14 @@ const ICON_HEART_EMPTY := 5
 const ICON_HUNGER_FULL := 6
 const ICON_HUNGER_HALF := 7
 const ICON_HUNGER_EMPTY := 8
+const ICON_THIRST_FULL := 36
+const ICON_THIRST_HALF := 37
+const ICON_THIRST_EMPTY := 38
+const ICON_STAMINA := 39
+const ICON_COLD := 40
+const ICON_MILD := 41
+const ICON_HOT := 42
+const BAR := Vector2(104, 5)
 const MINIMAP_SPACE := 66
 const HOTBAR_COLUMNS := 16
 const ICON_COUNT := 10       # hearts / hunger icons per row (each = 10 points)
@@ -26,6 +34,13 @@ var _icon_cache := {}
 var _root := Control.new()
 var _hearts: Array[TextureRect] = []
 var _hunger: Array[TextureRect] = []
+var _thirst: Array[TextureRect] = []
+var _stamina_bar: ColorRect
+var _warmth_bar: ColorRect
+var _warmth_icon := TextureRect.new()
+var _effects := Label.new()
+var _stats_box: PanelContainer
+var _last_thirst_units := -1
 var _slots := {}  # item id -> {"icon": TextureRect, "count": Label}
 var _death := Control.new()
 var _death_title := Label.new()
@@ -214,7 +229,38 @@ func _build_stats_panel() -> void:
 	p.add_child(vb)
 	vb.add_child(_icon_row(_hearts))
 	vb.add_child(_icon_row(_hunger))
+	vb.add_child(_icon_row(_thirst))
+	var energy := TextureRect.new()
+	energy.texture = _icon(ICON_STAMINA)
+	_stamina_bar = _bar_row(vb, energy, Color("ffd23c"))
+	_warmth_bar = _bar_row(vb, _warmth_icon, Color("7ad07a"))
 	_root.add_child(p)
+	_effects = _label("", 8, Color("ffb0a0"))
+	_effects.position = Vector2(5, 0)
+	_root.add_child(_effects)
+	_stats_box = p
+
+
+## An icon and a thin bar. Returns the coloured part, whose width shows the value.
+func _bar_row(into: VBoxContainer, icon: TextureRect, color: Color) -> ColorRect:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	var back := ColorRect.new()
+	back.color = SHADOW_COLOR
+	back.custom_minimum_size = BAR + Vector2(2, 2)
+	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill := ColorRect.new()
+	fill.color = color
+	fill.position = Vector2(1, 1)
+	fill.size = BAR
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_child(fill)
+	row.add_child(back)
+	into.add_child(row)
+	return fill
 
 
 func _build_clock() -> void:
@@ -236,7 +282,7 @@ func _build_hint_panel() -> void:
 	p.offset_left = -4
 	p.offset_right = -4
 	p.offset_top = MINIMAP_SPACE  # the minimap sits above
-	p.add_child(_label("WASD Move\nE   Gather\nF   Eat\nH   Heal\nM   Map\nC   Craft\nQ   Place\nSpc Attack\nEsc Menu", 8, Color("cfc4e0")))
+	p.add_child(_label("WASD Move\nShft Run\nE   Use\nF/T Eat/Sip\nH/G Heal/Wear\nC/Q Craft/Put\nSpc Attack\nM   Map\nTab Stats\nEsc Menu", 8, Color("cfc4e0")))
 	_root.add_child(p)
 
 
@@ -346,6 +392,26 @@ func _refresh_stats() -> void:
 	if f_units != _last_hunger_units:
 		_last_hunger_units = f_units
 		_fill(_hunger, f_units, ICON_HUNGER_FULL, ICON_HUNGER_HALF, ICON_HUNGER_EMPTY)
+	var t_units := int(ceil(_stats.thirst / 5.0))
+	if t_units != _last_thirst_units:
+		_last_thirst_units = t_units
+		_fill(_thirst, t_units, ICON_THIRST_FULL, ICON_THIRST_HALF, ICON_THIRST_EMPTY)
+	_stamina_bar.size.x = roundf(BAR.x * _stats.stamina / SurvivalStats.MAX_STAMINA)
+	_stamina_bar.color = Color("d0603c") if _stats.exhausted else Color("ffd23c")
+	# body temperature: the bar fills from cold (left) to hot (right)
+	_warmth_bar.size.x = roundf(BAR.x * _stats.warmth / SurvivalStats.MAX_WARMTH)
+	var icon := ICON_MILD
+	var color := Color("7ad07a")
+	if _stats.is_cold():
+		icon = ICON_COLD
+		color = Color("6ab4ff")
+	elif _stats.is_hot():
+		icon = ICON_HOT
+		color = Color("ff7a3c")
+	_warmth_icon.texture = _icon(icon)
+	_warmth_bar.color = color
+	_effects.position.y = _stats_box.position.y + _stats_box.size.y + 2
+	_effects.text = "\n".join(_stats.effects())
 
 
 func _fill(icons: Array[TextureRect], units: int, full: int, half: int, empty: int) -> void:

@@ -19,7 +19,8 @@ func interact() -> void:
 		return
 	var type: int = _world.get_tile(cell)
 	if type == _world.T.WATER:
-		_fish(cell)
+		if not _world.survival.use_water(cell):
+			_fish(cell)
 		return
 	var rule := TileDefs.harvest(type)
 	if rule.is_empty():
@@ -27,12 +28,29 @@ func interact() -> void:
 	if rule.has("tool") and not ItemDefs.has_tool(rule["tool"], _world.inventory):
 		_world.hud.toast(rule["missing_tool"])
 		return
+	var cost := stamina_cost(rule)
+	if cost > 0.0 and not _world.stats.spend_stamina(cost):
+		_world.hud.toast("Too tired. Rest a moment")
+		return
+	var job := {"chop": "trees", "mine": "rocks"}
+	GameState.count(job.get(rule.get("sound", ""), "plants"))
 	if rule.has("regrow_seconds"):
 		_world.regrow_timers[cell] = float(rule["regrow_seconds"])
 	_world.set_tile(cell, TileDefs.id_of(rule["becomes"]))
 	if rule.has("sound"):
 		_world.audio.play(rule["sound"])
 	_give(rule["drops"])
+
+
+## Chopping and mining tire you out; a good tool makes it easier. Picking is free.
+func stamina_cost(rule: Dictionary) -> float:
+	var kind: String = rule.get("sound", "")
+	if kind != "chop" and kind != "mine":
+		return 0.0
+	var cost := Balance.num("stamina", kind + "_cost")
+	if ItemDefs.has_tool(kind, _world.inventory):
+		cost *= Balance.num("stamina", "tool_cost_factor")
+	return cost
 
 
 func _give(drops: Array) -> void:
@@ -69,6 +87,7 @@ func on_fishing_finished(caught: bool) -> void:
 func on_animal_killed(creature: Dictionary) -> void:
 	if creature["id"] == "rabbit":
 		GameState.rabbits_hunted += 1
+	GameState.count("animals")
 	_give(creature["drops"])
 
 

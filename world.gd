@@ -15,7 +15,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO }
 
 
 ## Outline drawn on the tile the player is facing.
@@ -54,6 +54,8 @@ var lights: CampfireLights
 var landmarks: Landmarks
 var hazards: Hazards
 var minimap: Minimap
+var survival: Survival
+var stats_screen: StatsScreen
 var _dead := false
 var won := false
 
@@ -106,6 +108,10 @@ func _ready() -> void:
 	player.ate.connect(_actions.eat)
 	player.placed.connect(_actions.place)
 	player.healed.connect(_actions.heal)
+	survival = Survival.new(self)
+	player.drank.connect(survival.drink)
+	player.walked.connect(func(tiles: float) -> void: GameState.count("distance", tiles))
+	player.changed_clothes.connect(survival.change_clothes)
 	stats.died.connect(_on_died)
 	hud = Hud.new()
 	add_child(hud)
@@ -117,6 +123,7 @@ func _ready() -> void:
 	pause_menu.quit_requested.connect(_on_quit_requested)
 	craft_menu = CraftMenu.new()
 	add_child(craft_menu)
+	craft_menu.near_fire = survival.near_fire
 	craft_menu.setup(inventory)
 	craft_menu.toggled.connect(_on_craft_menu_toggled)
 	craft_menu.craft_requested.connect(_actions.craft)
@@ -154,10 +161,17 @@ func _ready() -> void:
 	add_child(fishing)
 	fishing.finished.connect(_gathering.on_fishing_finished)
 	add_child(AmbientParticles.new(self))
+	add_child(survival)
+	stats_screen = StatsScreen.new(self)
+	add_child(stats_screen)
+	animals.animal_poisoned.connect(_on_poisoned)
+	spawner.enemy_slain.connect(func() -> void: GameState.count("slimes"))
+	if not restoring:
+		GameState.count("runs")
 	if restoring:
 		_saver.restore_campfires_and_slimes()
 	if not restoring:
-		hud.toast("Goal: build a raft and sail away", 4.0)
+		hud.toast("Build a raft and sail away. Tab: stats", 4.0)
 	# gentle "lapping waves" pulse on the shoreline foam
 	var tw := create_tween().set_loops()
 	tw.tween_property(shore, "modulate:a", 0.6, 1.4).set_trans(Tween.TRANS_SINE)
@@ -168,6 +182,8 @@ func _process(delta: float) -> void:
 	if is_over():
 		return
 	GameState.play_seconds += delta
+	GameState.count("seconds", delta)
+	Totals.best("best_day", clock.day)
 	RenderingServer.set_default_clear_color(OCEAN_COLOR * clock.color)  # the sea darkens too
 	hud.set_time(clock.day, clock.clock_text(), clock.is_night())
 	refresh_view()
@@ -175,7 +191,6 @@ func _process(delta: float) -> void:
 	_chunks.animate(delta)
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
-	stats.tick(delta)
 	_gathering.update_regrow(delta)
 	if fishing.active and (target_cell() != fishing.cell or player.position.distance_to(fishing.position) > 2.0):
 		fishing.cancel()
@@ -256,6 +271,9 @@ func _points_of_interest() -> Array[Vector2]:
 	for enemy in spawner.enemies():
 		points.append(enemy.position)
 	points.append_array(landmarks.chest_points())
+	for cell: Vector2i in _chunks.objects:
+		if _grid[cell] == T.LEANTO:
+			points.append(ground.map_to_local(cell))
 	for child in get_children():
 		if child is Animal:
 			points.append((child as Animal).position)
@@ -274,6 +292,7 @@ func _on_craft_menu_toggled(open: bool) -> void:
 
 
 func _on_save_requested() -> void:
+	Totals.save()
 	pause_menu.show_status("Game saved" if _saver.save() else "Could not save!")
 
 
@@ -295,12 +314,23 @@ func _on_dawn_started() -> void:
 	hud.toast("Day %d begins" % clock.day)
 
 
+func _exit_tree() -> void:
+	Totals.save()
+
+
+func _on_poisoned(seconds: float) -> void:
+	if is_over() or in_safe_zone(player.global_position):
+		return
+	stats.add_poison(seconds)
+	hud.toast("Poisoned! H uses a salve", 2.0)
+
+
 func _on_enemy_touched(amount: float) -> void:
 	if is_over() or in_safe_zone(player.global_position):
 		return
 	player.flash_hurt()
 	audio.play("hurt")
-	stats.damage(amount)
+	stats.damage(amount, "attack")
 
 
 func _on_player_attacked() -> void:
@@ -322,7 +352,13 @@ func _on_died() -> void:
 	audio.play_music("")
 	player.set_dead()
 	marker.visible = false
-	hud.show_death("YOU STARVED" if stats.hunger <= 0.0 else "YOU DIED")
+	stats_screen.enabled = false
+	stats_screen.set_open(false)
+	GameState.count("deaths")
+	Totals.save()
+	var titles := {"starved": "YOU STARVED", "thirst": "DIED OF THIRST", "froze": "YOU FROZE",
+		"heat": "HEATSTROKE", "poison": "POISONED"}
+	hud.show_death(titles.get(stats.last_cause, "YOU DIED"))
 
 
 # --- Winning ------------------------------------------------------------------

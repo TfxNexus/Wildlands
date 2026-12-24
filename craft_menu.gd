@@ -22,10 +22,17 @@ const UNAFFORDABLE_ALPHA := 0.4
 var is_open := false
 ## Set to false (e.g. when the player is dead) to stop the menu from opening.
 var enabled := true
+## Returns true when the player stands by a campfire (set by the world).
+var near_fire := Callable()
 
 var _inventory: Inventory
 var _recipes: Array[Dictionary] = []
 var _selected := 0
+var _tabs: Array[String] = []
+var _tab := 0
+var _tab_row := HBoxContainer.new()
+var _note: Label
+var _fire_was := false
 var _icons: Texture2D = load(ICONS_PATH)
 var _icon_cache := {}
 var _root := Control.new()
@@ -58,15 +65,41 @@ func _ready() -> void:
 	var title := _label("CRAFTING", TITLE_COLOR)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(title)
+	_tab_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tab_row.add_theme_constant_override("separation", 10)
+	vb.add_child(_tab_row)
 	_list.add_theme_constant_override("separation", 2)
 	vb.add_child(_list)
-	vb.add_child(_label("W/S Select  E Craft  C Close", HINT_COLOR))
+	_note = _label("", LACKING_COLOR)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(_note)
+	vb.add_child(_label("A/D Tab  W/S Pick  E Craft  C Close", HINT_COLOR))
 
 
 func setup(inventory: Inventory) -> void:
 	_inventory = inventory
-	_recipes = Crafting.recipes()
+	_tabs.assign(Crafting.tabs())
 	_inventory.changed.connect(_refresh)
+	show_tab(0)
+
+
+## Shows one tab of recipes.
+func show_tab(index: int) -> void:
+	if _tabs.is_empty():
+		return
+	_tab = posmod(index, _tabs.size())
+	_recipes = Crafting.recipes().filter(func(r: Dictionary) -> bool: return r.get("tab", "") == _tabs[_tab])
+	_selected = 0
+	_refresh()
+
+
+func _process(_delta: float) -> void:
+	if is_open and _by_fire() != _fire_was:
+		_refresh()
+
+
+func _by_fire() -> bool:
+	return near_fire.is_valid() and near_fire.call()
 
 
 func set_open(value: bool) -> void:
@@ -86,6 +119,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action_pressed("ui_cancel"):
 		set_open(false)
+	elif event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
+		show_tab(_tab - 1)
+	elif event.is_action_pressed("move_right") or event.is_action_pressed("ui_right"):
+		show_tab(_tab + 1)
 	elif event.is_action_pressed("move_up") or event.is_action_pressed("ui_up"):
 		_move_selection(-1)
 	elif event.is_action_pressed("move_down") or event.is_action_pressed("ui_down"):
@@ -110,6 +147,14 @@ func _move_selection(step: int) -> void:
 func _refresh() -> void:
 	if not is_open or _inventory == null:
 		return
+	_fire_was = _by_fire()
+	for child in _tab_row.get_children():
+		_tab_row.remove_child(child)
+		child.queue_free()
+	for i in _tabs.size():
+		_tab_row.add_child(_label(_tabs[i].to_upper(), TITLE_COLOR if i == _tab else HINT_COLOR.darkened(0.35)))
+	_note.visible = not _fire_was and _recipes.any(func(r: Dictionary) -> bool: return r.get("near", "") == "fire")
+	_note.text = "Needs a campfire nearby"
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -146,7 +191,8 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 			var have := _inventory.count(String(id))
 			hb.add_child(_icon_rect(ItemDefs.icon_index(String(id))))
 			hb.add_child(_label("%d/%d" % [have, need], LACKING_COLOR if have < need else TEXT_COLOR))
-	row.modulate.a = 1.0 if Crafting.can_craft(recipe, _inventory) else UNAFFORDABLE_ALPHA
+	var possible: bool = Crafting.can_craft(recipe, _inventory) and (recipe.get("near", "") != "fire" or _by_fire())
+	row.modulate.a = 1.0 if possible else UNAFFORDABLE_ALPHA
 	return row
 
 

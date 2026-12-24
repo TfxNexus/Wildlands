@@ -1,13 +1,21 @@
 {
 	"recipes": [
-		{"id": "pickaxe", "inputs": {"wood": 6}, "output": {"pickaxe": 1}},
-		{"id": "rod", "inputs": {"wood": 4}, "output": {"rod": 1}},
-		{"id": "axe", "inputs": {"wood": 3, "stone": 3}, "output": {"axe": 1}},
-		{"id": "campfire", "inputs": {"wood": 5, "stone": 3}, "output": {"campfire": 1}},
-		{"id": "rope", "inputs": {"fiber": 3}, "output": {"rope": 1}},
-		{"id": "salve", "inputs": {"herb": 3}, "output": {"salve": 1}},
-		{"id": "iron_pickaxe", "inputs": {"wood": 3, "ore": 4}, "output": {"iron_pickaxe": 1}},
-		{"id": "iron_axe", "inputs": {"wood": 3, "ore": 4}, "output": {"iron_axe": 1}},
-		{"id": "raft", "inputs": {"wood": 40, "rope": 5, "resin": 6, "hide": 4}, "output": {"raft": 1}}
+		{"id": "pickaxe", "inputs": {"wood": 6}, "output": {"pickaxe": 1}, "tab": "Tools"},
+		{"id": "rod", "inputs": {"wood": 4}, "output": {"rod": 1}, "tab": "Tools"},
+		{"id": "axe", "inputs": {"wood": 3, "stone": 3}, "output": {"axe": 1}, "tab": "Tools"},
+		{"id": "campfire", "inputs": {"wood": 5, "stone": 3}, "output": {"campfire": 1}, "tab": "Camp"},
+		{"id": "rope", "inputs": {"fiber": 3}, "output": {"rope": 1}, "tab": "Camp"},
+		{"id": "salve", "inputs": {"herb": 3}, "output": {"salve": 1}, "tab": "Camp"},
+		{"id": "iron_pickaxe", "inputs": {"wood": 3, "ore": 4}, "output": {"iron_pickaxe": 1}, "tab": "Tools"},
+		{"id": "iron_axe", "inputs": {"wood": 3, "ore": 4}, "output": {"iron_axe": 1}, "tab": "Tools"},
+		{"id": "raft", "inputs": {"wood": 40, "rope": 5, "resin": 6, "hide": 4}, "output": {"raft": 1}, "tab": "Tools"},
+		{"id": "leanto", "tab": "Camp", "inputs": {"wood": 12}, "output": {"leanto": 1}},
+		{"id": "waterskin", "tab": "Camp", "inputs": {"hide": 1}, "output": {"waterskin": 1}},
+		{"id": "coat", "tab": "Camp", "inputs": {"hide": 4}, "output": {"coat": 1}},
+		{"id": "sun_wrap", "tab": "Camp", "inputs": {"fiber": 4}, "output": {"sun_wrap": 1}},
+		{"id": "cooked_meat", "tab": "Cook", "inputs": {"meat": 1}, "output": {"cooked_meat": 1}, "near": "fire"},
+		{"id": "cooked_fish", "tab": "Cook", "inputs": {"fish": 1}, "output": {"cooked_fish": 1}, "near": "fire"},
+		{"id": "stew", "tab": "Cook", "inputs": {"meat": 1, "mushroom": 2}, "output": {"stew": 1}, "near": "fire"},
+		{"id": "tea", "tab": "Cook", "inputs": {"herb": 2, "water": 1}, "output": {"tea": 1}, "near": "fire"}
 	]
 }

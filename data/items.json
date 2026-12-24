@@ -2,9 +2,9 @@
 	"items": [
 		{"id": "wood", "name": "Wood", "icon": 0},
 		{"id": "stone", "name": "Stone", "icon": 1},
-		{"id": "berries", "name": "Berries", "icon": 2, "food": 12},
-		{"id": "meat", "name": "Meat", "icon": 12, "food": 25},
-		{"id": "fish", "name": "Fish", "icon": 13, "food": 20},
+		{"id": "berries", "name": "Berries", "icon": 2, "food": 12, "drink": 4},
+		{"id": "meat", "name": "Raw meat", "icon": 12, "food": 15, "risk": 0.3, "poison": 8},
+		{"id": "fish", "name": "Raw fish", "icon": 13, "food": 12, "risk": 0.25, "poison": 8},
 		{"id": "fiber", "name": "Fiber", "icon": 15},
 		{"id": "resin", "name": "Resin", "icon": 16},
 		{"id": "hide", "name": "Hide", "icon": 17},
@@ -14,12 +14,21 @@
 		{"id": "rod", "name": "Rod", "icon": 14, "max": 1, "tool": "fish"},
 		{"id": "campfire", "name": "Campfire", "icon": 11},
 		{"id": "raft", "name": "Raft", "icon": 19, "max": 1},
-		{"id": "mushroom", "name": "Mushroom", "icon": 20, "food": 9, "hide_empty": true},
-		{"id": "coconut", "name": "Coconut", "icon": 21, "food": 18, "hide_empty": true},
+		{"id": "mushroom", "name": "Mushroom", "icon": 20, "food": 9, "hide_empty": true, "risk": 0.15, "poison": 6},
+		{"id": "coconut", "name": "Coconut", "icon": 21, "food": 14, "hide_empty": true, "drink": 30},
 		{"id": "herb", "name": "Herb", "icon": 22, "hide_empty": true},
 		{"id": "salve", "name": "Salve", "icon": 23, "heal": 35, "hide_empty": true},
 		{"id": "ore", "name": "Ore", "icon": 24, "hide_empty": true},
 		{"id": "iron_axe", "name": "Iron axe", "icon": 25, "max": 1, "tool": "chop", "bonus": 4, "hide_empty": true},
-		{"id": "iron_pickaxe", "name": "Iron pick", "icon": 26, "max": 1, "tool": "mine", "bonus": 3, "hide_empty": true}
+		{"id": "iron_pickaxe", "name": "Iron pick", "icon": 26, "max": 1, "tool": "mine", "bonus": 3, "hide_empty": true},
+		{"id": "cooked_meat", "name": "Cooked meat", "icon": 27, "food": 40, "well_fed": 60, "hide_empty": true},
+		{"id": "cooked_fish", "name": "Cooked fish", "icon": 28, "food": 34, "well_fed": 60, "hide_empty": true},
+		{"id": "stew", "name": "Stew", "icon": 29, "food": 55, "drink": 15, "well_fed": 150, "warm": 15, "hide_empty": true},
+		{"id": "tea", "name": "Herb tea", "icon": 30, "drink": 35, "cures": true, "warm": 25, "hide_empty": true},
+		{"id": "waterskin", "name": "Waterskin", "icon": 31, "max": 1, "hide_empty": true},
+		{"id": "water", "name": "Water", "icon": 32, "max": 3, "hide_empty": true},
+		{"id": "coat", "name": "Fur coat", "icon": 33, "max": 1, "hide_empty": true},
+		{"id": "sun_wrap", "name": "Sun wrap", "icon": 34, "max": 1, "hide_empty": true},
+		{"id": "leanto", "name": "Lean-to", "icon": 35, "hide_empty": true}
 	]
 }

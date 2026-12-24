@@ -2,6 +2,18 @@
 
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
+## [0.13.0] - Unreleased (M13: Survival stats)
+- Stamina: hold **Shift** to sprint; chopping and mining cost stamina (less with a tool).
+- Thirst: drink at inland ponds with **E** (the sea is salt), carry water in a waterskin, **T** to sip.
+- Body temperature: biome, night, campfire, shelter and clothing all count. Freezing and heatstroke hurt.
+- Shelter: craft a lean-to, or stand by a ruin or cave. Clothing: fur coat and sun wrap (**G**).
+- Effects: poison (snakes, scorpions, bogs, raw food) and well fed (cooked meals).
+- Cooking by a campfire: cooked meat, cooked fish, stew, herb tea. Raw meat and fish fill less and can make you ill.
+- **F** now picks safe food first and doesn't waste a big meal on a small hunger.
+- Stats screen (**Tab**): current values, this run's totals and all-time totals (`user://totals.json`).
+- Crafting menu has three tabs (**A/D**). Survival numbers are in `data/balance.json`.
+- Save version 4; older saves load with full thirst and stamina.
+
 ## [0.12.0] - Unreleased (M12: Biomes and scenery)
 - Temperature and moisture choose the biome: grassland, forest, desert, snow, swamp, mountains, beach.
 - New resources: coconut, mushroom, herb, ore. New recipes: salve, iron axe, iron pickaxe. H uses a salve.

@@ -41,12 +41,14 @@ Do this first: every big feature below depends on it.
 **Done when:** each biome gives a reason to visit it.
 
 ## M13: Survival stats (v0.13.0)
-- [ ] Stamina (sprint, gathering), thirst, body temperature
-- [ ] Clothing, shelter and campfire affect temperature
-- [ ] Status effects (poison, cold, well fed)
-- [ ] Cooking
-- [ ] Stats screen: current values and lifetime totals
-- [ ] Balance values in a data file
+- [x] Stamina (sprint, gathering), thirst, body temperature
+- [x] Clothing, shelter and campfire affect temperature
+- [x] Status effects (poison, cold, well fed)
+- [x] Cooking
+- [x] Stats screen: current values and lifetime totals
+- [x] Balance values in a data file
+
+- [ ] Owner playtest **[Godot]**
 
 **Done when:** each stat forces a real choice and none is just a chore.
 
