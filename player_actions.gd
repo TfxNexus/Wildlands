@@ -3,6 +3,8 @@ extends RefCounted
 ## What the player does with what they carry: eating, drinking, healing and crafting.
 ## Placing is in building.gd; Q with a raft sails (run_flow.gd).
 
+const SEA_SIZE := 1500  # water tiles
+
 var _world: Node2D
 
 
@@ -118,8 +120,12 @@ func reaches_open_sea(start: Vector2i) -> bool:
 	while i < queue.size():
 		var cell := queue[i]
 		i += 1
-		if cell.x <= 0 or cell.y <= 0 or cell.x >= _world.MAP_W - 1 or cell.y >= _world.MAP_H - 1:
+		if _world.map == null and (cell.x <= 0 or cell.y <= 0 or cell.x >= _world.MAP_W - 1 or cell.y >= _world.MAP_H - 1):
 			return true
+		# no edge to reach on the endless map: a big enough body of water is the sea
+		if _world.map != null:
+			if queue.size() >= SEA_SIZE:
+				return true
 		for d in _world.DIRS4:
 			var next: Vector2i = cell + d
 			if not seen.has(next) and _world.get_tile(next) == _world.T.WATER:

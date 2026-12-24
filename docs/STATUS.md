@@ -17,7 +17,8 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 ## Next up (do this first)
 **1.1 Endless world, started at the owner's request** (M11 to M14 playtests still open).
 - Batch 1 done: `endless_generator.gd`, `tests/endless_test.gd`, `tools/preview_map.gd`. The game does not use it yet.
-- Batch 2: the world loads and frees map data by chunk, using the new generator. Then saves, landmarks, minimap and water depth.
+- Batch 2 done: new games use the endless map (`world_map.gd`). Saves, landmarks, minimap and water depth work with it. Older saves keep their island. Tested headless and in screenshots, not played by hand.
+- Next: owner plays it. Then decide what the raft is for, and check for stutter while walking.
 
 Older items, still open:
 1. Owner playtest (F5, **New Game**). M14 checklist:

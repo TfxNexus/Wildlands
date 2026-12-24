@@ -5,9 +5,13 @@ extends RefCounted
 
 const VERSION := 5      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
-const WORLD_GEN := 3    # bump if a seed would produce a different map (1: packed, 2: no moisture)
+const WORLD_GEN := 4    # bump if a seed would produce a different map (1: packed, 2: no moisture,
+                        # 3: fixed island with climate, 4: endless)
 
 const SLOTS := 3
+
+## Map rules for new runs. A variable so tests can still play the old fixed islands.
+static var new_gen := WORLD_GEN
 
 ## Variables so the tests can use their own files and leave your real saves alone.
 static var base := "user://save"
@@ -121,6 +125,13 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	if typeof(data.get("explored", "")) != TYPE_STRING:  # optional (M12)
 		return DAMAGED
+	var seen_chunks: Variant = data.get("explored_chunks", [])  # optional (endless map)
+	if typeof(seen_chunks) != TYPE_ARRAY:
+		return DAMAGED
+	for row in seen_chunks:
+		if typeof(row) != TYPE_ARRAY or row.size() != 3 or not _is_number(row[0]) \
+				or not _is_number(row[1]) or typeof(row[2]) != TYPE_STRING:
+			return DAMAGED
 	var chests: Variant = data.get("chests", [])
 	if typeof(chests) != TYPE_ARRAY:
 		return DAMAGED

@@ -18,6 +18,7 @@ func _initialize() -> void:
 		SaveSystem.use_slot(slot)
 		SaveSystem.delete()
 	SaveSystem.use_slot(1)
+	SaveSystem.new_gen = 3  # these checks are written for the fixed island
 	GameSettings.path = "user://smoke_test_settings.cfg"
 	Totals.path = "user://smoke_test_totals.json"
 	DirAccess.remove_absolute(Totals.path)
@@ -271,7 +272,7 @@ func _initialize() -> void:
 		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
 
 	print("Textures")
-	_check("project version is 1.0.0", ProjectSettings.get_setting("application/config/version") == "1.0.0")
+	_check("project version is 1.1.0", ProjectSettings.get_setting("application/config/version") == "1.1.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):
 		for y in range(-1, 2):

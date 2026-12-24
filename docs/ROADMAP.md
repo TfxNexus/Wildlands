@@ -67,11 +67,12 @@ Do this first: every big feature below depends on it.
 Foundations come first: each one below makes the later content much cheaper.
 
 ### 1.1: Endless world
-- [ ] Generate, keep and draw the map chunk by chunk
-- [ ] Replace the island falloff (one endless land, or many islands on an endless sea; to decide)
+- [x] Generate, keep and draw the map chunk by chunk
+- [x] Replace the island falloff (one endless land, or many islands on an endless sea; to decide)
 - [x] Coast smoothing and object spacing that give the same result in any load order (`endless_generator.gd`, not in the game yet)
-- [ ] Save only changed cells, grouped by chunk; rework the minimap, landmarks and water depth
+- [x] Save only changed cells, grouped by chunk; rework the minimap, landmarks and water depth
 - [ ] Decide what the raft is for in an endless world
+- [ ] Owner playtest **[Godot]**
 
 **Done when:** you can walk in one direction for a long time without a border or a long load, and returning shows the same place.
 

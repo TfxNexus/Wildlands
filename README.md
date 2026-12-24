@@ -18,7 +18,7 @@ When you are ready to move on, craft a raft, face the sea and press **Q** twice.
 - 4 hides (from animals)
 
 ## Features
-- **Endless islands:** every seed gives a different island, and difficulty rises with days survived and islands reached
+- **Endless world:** walk as far as you like; every seed gives a different world, and difficulty rises with days survived
 - **Seven biomes:** grassland, forest, desert, snow, swamp, mountains and beach, each with its own resources, creatures and hazards
 - **Landmarks:** ruins, shipwrecks, cave entrances and loot chests, with a minimap that fills in as you explore
 - **Building:** walls, doors, floors, a bed to wake in, a storage chest, campfires and lean-tos
@@ -66,7 +66,7 @@ The latest release is `v0.9.0`, which is older than the game described here. To 
 - [x] More survival stats (M13)
 - [x] Endless survival and shelter building (M14)
 - [ ] Playtests for M11 to M14, then the 1.0 release
-- [ ] Endless world
+- [ ] Endless world (in the game, waiting for a playtest)
 - [ ] Full inventory and loot drops
 - [ ] More enemies, elites and bosses
 - [ ] More biomes and progression

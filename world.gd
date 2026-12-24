@@ -36,6 +36,7 @@ var stats: SurvivalStats  # owned by GameState
 var _grid := {}     # Vector2i -> T
 var _base := {}     # the map as generated, to work out which tiles changed
 var _depth := {}    # water Vector2i -> distance to land (1 = touching land)
+var map: WorldMap   # loads the endless map by chunk; null on the old fixed islands
 var _chunks: ChunkRenderer
 var _gathering: Gathering
 var _actions: PlayerActions
@@ -92,21 +93,26 @@ func _ready() -> void:
 	shore.z_index = -1
 	add_child(ground)
 	add_child(shore)
-	_grid = WorldGenerator.generate(world_seed, MAP_W, MAP_H, GameState.world_gen)
 	landmarks = Landmarks.new(self)
-	if GameState.world_gen >= 3:
-		landmarks.plan(_grid, world_seed, world_to_cell(_find_spawn()))
-	_base = _grid.duplicate()
-	if restoring:
-		_saver.apply_saved_tiles(_grid)
-	_depth = WorldGenerator.water_depths(_grid)
+	if GameState.world_gen >= 4:
+		map = WorldMap.new(self)
+		map.spawn = map.find_spawn()
+	else:
+		_grid = WorldGenerator.generate(world_seed, MAP_W, MAP_H, GameState.world_gen)
+		if GameState.world_gen >= 3:
+			landmarks.plan(_grid, world_seed, world_to_cell(_find_spawn()))
+		_base = _grid.duplicate()
+		if restoring:
+			_saver.apply_saved_tiles(_grid)
+		_depth = WorldGenerator.water_depths(_grid)
 	marker.z_index = 10
 	add_child(marker)
 	landmarks.draw()
 	player.position = _find_spawn()
 	if restoring:
 		player.facing = GameState.facing
-		if is_walkable(GameState.player_position):
+		# zero means "no saved spot" (just sailed, or a bed with nowhere to stand)
+		if GameState.player_position != Vector2.ZERO and is_walkable(GameState.player_position):
 			player.position = GameState.player_position
 	add_child(player)
 	_chunks = ChunkRenderer.new(self)
@@ -206,6 +212,8 @@ func _process(delta: float) -> void:
 	var piece := building.choice()
 	hud.set_piece(piece, inventory.count(piece) if piece != "" else 0)
 	refresh_view()
+	if map != null:
+		map.update(world_to_cell(player.position))
 	_chunks.fade_around(player.position, _points_of_interest())
 	_chunks.animate(delta)
 	_chunks.open_doors(player.position)
@@ -216,7 +224,7 @@ func _process(delta: float) -> void:
 		fishing.cancel()
 		hud.toast("Stopped fishing")
 	var cell := target_cell()
-	marker.visible = _grid.has(cell)
+	marker.visible = in_bounds(cell)
 	marker.position = ground.map_to_local(cell)
 
 
@@ -257,6 +265,8 @@ func difficulty_level() -> int:
 
 ## The tile that was generated here, before any changes.
 func original_tile(cell: Vector2i) -> int:
+	if map != null:
+		map.ensure(cell)
 	return int(_base.get(cell, T.WATER))
 
 
@@ -267,16 +277,38 @@ func refresh_view() -> void:
 
 ## Distance from a water cell to land (1 to 3), or 99 for open sea.
 func water_depth(cell: Vector2i) -> int:
+	if map != null and not _depth.has(cell):
+		_depth[cell] = _measure_depth(cell)
 	return int(_depth.get(cell, 99))
 
 
-## Tile type at a cell. Cells outside the map count as WATER.
+func _measure_depth(cell: Vector2i) -> int:
+	if get_tile(cell) != T.WATER:
+		return 99
+	for reach in range(1, 4):
+		for x in range(-reach, reach + 1):
+			var y := reach - absi(x)
+			if get_tile(cell + Vector2i(x, y)) != T.WATER or get_tile(cell + Vector2i(x, -y)) != T.WATER:
+				return reach
+	return 99
+
+
+## False only past the edge of an old fixed island; the endless map has no edge.
+func in_bounds(cell: Vector2i) -> bool:
+	return map != null or _grid.has(cell)
+
+
+## Tile type at a cell. Cells outside a fixed island count as WATER.
 func get_tile(cell: Vector2i) -> int:
+	if map != null and not _grid.has(cell):
+		map.ensure(cell)
 	return int(_grid.get(cell, T.WATER))
 
 
 ## Changes a tile (data and visuals) and announces it. Ignores cells outside the map.
 func set_tile(cell: Vector2i, type: int) -> void:
+	if map != null:
+		map.ensure(cell)
 	if not _grid.has(cell):
 		return
 	var old := get_tile(cell)
@@ -320,7 +352,7 @@ func _points_of_interest() -> Array[Vector2]:
 		points.append(enemy.position)
 	points.append_array(landmarks.chest_points())
 	for cell: Vector2i in _chunks.objects:
-		if _grid[cell] == T.LEANTO:
+		if get_tile(cell) == T.LEANTO:
 			points.append(ground.map_to_local(cell))
 	for child in get_children():
 		if child is Animal:
@@ -415,6 +447,8 @@ func is_over() -> bool:
 
 
 func _find_spawn() -> Vector2:
+	if map != null:
+		return ground.map_to_local(map.spawn)
 	var center := Vector2i(MAP_W / 2, MAP_H / 2)
 	var best := center
 	var best_d := INF
