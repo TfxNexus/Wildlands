@@ -1,72 +1,76 @@
 # Wildlands
 
-A pixel-art survival game with procedurally generated islands, built with Godot 4.
+A pixel-art survival game with procedurally generated islands, built with Godot 4. Gather, craft, build a home, survive the nights, and sail on to the next island.
 
-![Screenshot](docs/screenshot.png)
+![Wildlands: a house with a campfire at the edge of the island](docs/screenshot.png)
 
 | Build a shelter | Survive the night | Sail on |
 |---|---|---|
 | ![Building a house](docs/media/build.gif) | ![Fighting slimes at night](docs/media/night.gif) | ![Sailing to a new island](docs/media/sail.gif) |
 
 ## Goal
-Stay alive for as long as you can. Every day is more dangerous than the last.
+There is no win screen. Stay alive for as long as you can: every day is more dangerous than the last.
 
-When you are ready, move on: craft a raft, face the sea and press **Q** twice to reach a new island. You need:
+When you are ready to move on, craft a raft, face the sea and press **Q** twice. What you carry and wear comes with you; your base and chest contents stay behind. The raft needs:
 - 40 wood
 - 5 rope (3 fiber each, from cacti in the southern desert)
 - 6 resin (from snowy trees in the north)
 - 4 hides (from animals)
 
-What you carry comes with you. Your base stays behind.
-
 ## Features
-- Endless survival across island after island, with rising difficulty
-- Build a home: walls, doors, floors, a bed to wake in and a storage chest
-- Three save slots, seed entry, optional hardcore mode, and a run summary when you die
-- Volume and fullscreen settings
-- Seeded procedural island generation (simplex noise) with animated water and foamy shorelines
-- Pixel-art world: layered trees, boulders, berry bushes, flowers, a walking character
-- Chop trees for wood, mine rocks for stone, pick berries from bushes (they regrow)
-- Health, hunger, thirst, stamina and body temperature, with poison and well-fed effects
-- Cooking, warm and cool clothing, and a lean-to for shelter
-- A stats screen with this run and all-time totals
-- Seven biomes with their own resources, creatures and hazards, plus ruins, wrecks, caves and loot chests
-- Crafting: make a pickaxe, an axe and a campfire from a data-driven recipe list
-- Day/night cycle: slimes come out at night, so fight them or stay near a campfire
-- Sound effects and day/night music
-- Snow and desert regions, regrowing trees, rabbits and fishing
-- Save and continue from the title screen
-- Pixel-art HUD with hearts, hunger, thirst, stamina and temperature bars, and an item hotbar
+- **Endless islands:** every seed gives a different island, and difficulty rises with days survived and islands reached
+- **Seven biomes:** grassland, forest, desert, snow, swamp, mountains and beach, each with its own resources, creatures and hazards
+- **Landmarks:** ruins, shipwrecks, cave entrances and loot chests, with a minimap that fills in as you explore
+- **Building:** walls, doors, floors, a bed to wake in, a storage chest, campfires and lean-tos
+- **Survival:** health, hunger, thirst, stamina and body temperature, with poison and well-fed effects
+- **Crafting and cooking:** tools, camp gear, clothing, building pieces and meals, all from data files
+- **Day and night:** slimes come out after dark; fight them, stay by a fire or close your door
+- **Food from the wild:** berry bushes, mushrooms, coconuts, hunting and fishing
+- **Saves:** three slots, seed entry, optional hardcore mode, a run summary when you die, and a stats screen with all-time totals
+- Original sound effects and day/night music, with volume and fullscreen settings
 
 ## Controls
-- **WASD**: move
-- **Shift**: sprint
-- **E**: chop the tree / mine the rock / pick the bush you're facing, drink at a pond, or fish (with a rod)
-- **F**: eat (safe food first)
-- **T**: drink from the waterskin, or a coconut
-- **G**: change clothes
-- **C**: open/close the crafting menu (**A/D** tab, **W/S** select, **E** craft)
-- **V**: choose which piece to place
-- **Q**: place it on the tile you're facing, or (twice) sail away on the raft
-- **X**: take back something you placed
-- **H**: use a salve (crafted from swamp herbs)
-- **Tab**: stats screen
-- **M**: show the island map (pink ruin, orange wreck, black cave, yellow chest)
-- **Space**: attack
-- **Esc**: pause menu (resume, save, quit to title)
-- **R**: after dying, wake at your bed or start over
+| Key | Action |
+|---|---|
+| WASD | Move |
+| Shift | Sprint |
+| E | Chop, mine or pick what you face; drink at a pond; fish; open a chest; set your bed |
+| F | Eat (safe food first) |
+| T | Drink from the waterskin, or a coconut |
+| G | Change clothes |
+| H | Use a salve |
+| C | Crafting menu (A/D tab, W/S select, E craft) |
+| V | Choose which piece to place |
+| Q | Place it, or (twice, facing the sea with a raft) sail away |
+| X | Take back something you placed |
+| Space | Attack |
+| M | Island map (pink ruin, orange wreck, black cave, yellow chest) |
+| Tab | Stats screen |
+| Esc | Pause menu (resume, save, settings, quit to title) |
+| R | After dying, wake at your bed or start over |
 
-Progress is only saved when you choose **Save** in the pause menu. Hardcore runs also save on their own.
+In a storage chest: **A/D** switch side, **W/S** select, **E** move one, **F** move all, **Esc** close.
+
+Progress is saved when you choose **Save** in the pause menu. Hardcore runs also save themselves at the start, at each dawn and when you quit, and are deleted when you die.
 
 ## Download
 Grab the latest `.zip` from the [Releases](../../releases) page, unzip, and run `Wildlands.exe`.
 Windows may show a SmartScreen warning because the exe is unsigned. Click "More info" then "Run anyway".
 
+The latest release is `v0.9.0`, which is older than the game described here. To play the current version, open the project in Godot 4.8 and press **F5**.
+
 ## Roadmap
-`v0.9.0` is the latest release; 1.0 (endless survival and shelter building) is in testing. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+- [x] Bigger, data-driven world (M10)
+- [x] Texture overhaul (M11)
+- [x] More biomes and scenery (M12)
+- [x] More survival stats (M13)
+- [x] Endless survival and shelter building (M14)
+- [ ] Playtests for M11 to M14, then the 1.0 release
+
+See [`docs/ROADMAP.md`](docs/ROADMAP.md) for details.
 
 ## Built with
-Godot 4, GDScript
+Godot 4.8, GDScript. Art and audio are partly generated by Python scripts in `tools/`.
 
 ## Credits
 See [`CREDITS.md`](CREDITS.md). Contributors and AI assistants: start with [`AGENTS.md`](AGENTS.md).
