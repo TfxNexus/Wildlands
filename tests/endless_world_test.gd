@@ -63,6 +63,27 @@ func _initialize() -> void:
 	w2.map.update(spot + Vector2i(1000, 0))
 	_check(w2.get_tile(changed) == w2.T.CAMPFIRE, "the change survives unloading")
 
+	# the raft: board, steer, save aboard, go ashore
+	var shore := _shore_near(w2, w2.map.spawn)
+	w2.player.position = w2.ground.map_to_local(shore[0])
+	w2.player.facing = shore[1] - shore[0]
+	w2.inventory.add("raft", 1)
+	var island: int = state.island
+	w2._actions.place()
+	_check(w2.player.boating and w2.world_to_cell(w2.player.position) == shore[1], "Q boards the raft")
+	_check(state.island == island and not w2.sailing and w2.inventory.count("raft") == 1,
+		"same world, raft kept")
+	_check(w2.can_move_to(w2.player.position), "the raft moves on water")
+	_check(not w2.can_move_to(w2.ground.map_to_local(shore[0])), "but not onto land")
+	_check(w2._saver.save(), "saves aboard")
+	w2.free()
+	_check(state.load_game() == "", "loads aboard")
+	var w3 = await _open(0)
+	_check(w3.player.boating and w3.world_to_cell(w3.player.position) == shore[1], "still aboard")
+	w3.player.facing = shore[0] - shore[1]
+	w3._actions.place()
+	_check(not w3.player.boating and w3.world_to_cell(w3.player.position) == shore[0], "Q goes ashore")
+
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
 	quit(1 if _failed else 0)
@@ -75,6 +96,17 @@ func _open(world_seed: int) -> Node:
 	await process_frame
 	await process_frame
 	return w
+
+
+## [land cell, water cell next to it]
+func _shore_near(w: Node, from: Vector2i) -> Array:
+	for reach in range(0, 300):
+		for x in range(-reach, reach + 1):
+			for y in range(-reach, reach + 1):
+				var cell := from + Vector2i(x, y)
+				if w.is_walkable(w.ground.map_to_local(cell)) and w.get_tile(cell + Vector2i.RIGHT) == w.T.WATER:
+					return [cell, cell + Vector2i.RIGHT]
+	return [from, from]
 
 
 func _dry_near(w: Node, from: Vector2i) -> Vector2i:

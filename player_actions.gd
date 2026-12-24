@@ -75,17 +75,23 @@ func heal() -> void:
 	_world.hud.toast("No salve (craft from herbs)")
 
 
-## Q: launches the raft if you face water with one, otherwise places the chosen piece.
+## Q: boards or leaves the raft, sails from an old island, or places the chosen piece.
 func place() -> void:
 	if _world.is_over():
 		return
 	var cell: Vector2i = _world.target_cell()
+	if _world.player.boating:
+		_world.flow.go_ashore(cell)
+		return
 	if _world.inventory.count("raft") > 0:
 		if _world.get_tile(cell) == _world.T.WATER:
-			_world.flow.try_sail(cell)
+			if _world.map != null:
+				_world.flow.board(cell)
+			else:
+				_world.flow.try_sail(cell)
 			return
 		if _world.building.choice() == "":
-			_world.hud.toast("Face the sea to launch the raft")
+			_world.hud.toast("Face %s to launch the raft" % ("water" if _world.map != null else "the sea"))
 			return
 	_world.building.place()
 
@@ -103,7 +109,7 @@ func craft(recipe: Dictionary) -> void:
 			_world.survival.wear(Crafting.output_id(recipe))
 			return
 		if Crafting.output_id(recipe) == "raft":
-			_world.hud.toast("Face the sea and press Q!", 4.0)
+			_world.hud.toast("Face %s and press Q!" % ("water" if _world.map != null else "the sea"), 4.0)
 		else:
 			_world.hud.toast("Crafted %s" % Crafting.display_name(recipe))
 	elif Crafting.is_capped(recipe, _world.inventory):

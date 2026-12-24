@@ -25,6 +25,7 @@ var rabbits_hunted := 0
 var worn := ""           # item id of the clothing being worn, or ""
 var totals := {}         # this run's numbers, for the stats screen
 var island := 1
+var boating := false     # on the raft (endless map)
 var hardcore := false    # dying deletes the save, and beds don't bring you back
 var bed := NO_BED        # where you wake up after dying
 var under := {}          # Vector2i -> [tile types] buried under what you built
@@ -59,6 +60,7 @@ func new_run() -> void:
 	worn = ""
 	totals = {}
 	island = 1
+	boating = false
 	hardcore = false
 	bed = NO_BED
 	under = {}
@@ -126,6 +128,7 @@ func save_game() -> bool:
 	return SaveSystem.write({
 		"explored_chunks": seen_chunks,
 		"island": island,
+		"boating": boating,
 		"hardcore": hardcore,
 		"bed": [bed.x, bed.y],
 		"under": buried,
@@ -201,6 +204,7 @@ func load_game() -> String:
 	slimes_slain = int(data.get("slimes_slain", 0))
 	rabbits_hunted = int(data.get("rabbits_hunted", 0))
 	island = int(data["island"])
+	boating = bool(data.get("boating", false))  # optional
 	hardcore = bool(data["hardcore"])
 	bed = Vector2i(int(data["bed"][0]), int(data["bed"][1]))
 	if world_gen < 4 and bed == Vector2i(-1, -1):  # how older saves wrote "no bed"
