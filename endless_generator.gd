@@ -1,0 +1,139 @@
+class_name EndlessGenerator
+extends RefCounted
+## Builds a map with no edges, one cell or chunk at a time. A cell comes out the same
+## whatever was generated before it. Not used by the game yet (roadmap 1.1).
+
+const CHUNK := 16
+const CACHE_LIMIT := 200000  # cells; caches only save time, so they can be dropped any time
+
+var _seed: int
+var _rules: Dictionary
+var _spacing := {}  # tile id -> [reach, gap tile id]
+var _height: FastNoiseLite
+var _continent: FastNoiseLite
+var _heat: FastNoiseLite
+var _jitter: FastNoiseLite
+var _wet: FastNoiseLite
+var _water := TileDefs.id_of("WATER")
+var _raw := {}     # cell -> tile id, before smoothing
+var _smooth := {}  # cell -> tile id, after smoothing
+var _kept := {}    # cell -> true if its object stays
+
+
+func _init(world_seed: int) -> void:
+	_seed = world_seed
+	_rules = JSON.parse_string(FileAccess.get_file_as_string(WorldGenerator.CLIMATE))
+	_height = WorldGenerator._noise(world_seed, 0.03)
+	_height.fractal_octaves = 4
+	_jitter = WorldGenerator._noise(world_seed + 1, 0.025)    # ragged biome borders
+	_wet = WorldGenerator._noise(world_seed + 2, 0.022)
+	_continent = WorldGenerator._noise(world_seed + 3, 0.006) # big landmasses and seas
+	_heat = WorldGenerator._noise(world_seed + 4, 0.004)      # large hot and cold regions
+	for tile_name: String in _rules["spacing"]:
+		var rule: Dictionary = _rules["spacing"][tile_name]
+		_spacing[TileDefs.id_of(tile_name)] = [
+			Vector2(rule["reach"][0], rule["reach"][1]), TileDefs.id_of(rule["gap"])]
+
+
+## The finished tile at any cell, however far away.
+func tile_at(cell: Vector2i) -> int:
+	var tile := _smoothed(cell)
+	if _spacing.has(tile) and not _is_kept(cell):
+		return _spacing[tile][1]
+	return tile
+
+
+## {cell: tile id} for one 16x16 chunk.
+func generate_chunk(chunk: Vector2i) -> Dictionary:
+	if _raw.size() > CACHE_LIMIT:
+		_raw.clear()
+		_smooth.clear()
+		_kept.clear()
+	var cells := {}
+	for x in range(chunk.x * CHUNK, (chunk.x + 1) * CHUNK):
+		for y in range(chunk.y * CHUNK, (chunk.y + 1) * CHUNK):
+			cells[Vector2i(x, y)] = tile_at(Vector2i(x, y))
+	return cells
+
+
+## Elevation and climate decide the tile, using the same rules as data/climate.json.
+func _raw_tile(cell: Vector2i) -> int:
+	var found: Variant = _raw.get(cell)
+	if found != null:
+		return found
+	var x := cell.x
+	var y := cell.y
+	var h := _height.get_noise_2d(x, y) * 0.8 + _continent.get_noise_2d(x, y) * 0.7 + 0.08
+	var tile: String = _rules["highest"]
+	for band: Dictionary in _rules["elevation"]:
+		if h < float(band["below"]):
+			tile = band["tile"]
+			break
+	var temp := _heat.get_noise_2d(x, y) * 1.6 + _jitter.get_noise_2d(x, y) * 0.2
+	var chance := WorldGenerator.cell_rand(_seed, cell, 7) % 100
+	var name := tile
+	if _rules["mountains"].has(tile):
+		name = WorldGenerator._pick(_rules["mountains"][tile], tile, chance)
+	elif _rules["beach"].has(tile) and temp >= float(_rules["biomes"][0]["temperature_below"]):
+		name = WorldGenerator._pick(_rules["beach"][tile], tile, chance)
+	else:
+		name = WorldGenerator._apply_biome(
+			_rules["biomes"], tile, temp, chance, _wet.get_noise_2d(x, y))
+	var id := TileDefs.id_of(name)
+	_raw[cell] = id
+	return id
+
+
+## Coast smoothing: a cell flips between land and water when 5 of its 8 neighbours differ.
+func _smoothed(cell: Vector2i) -> int:
+	var found: Variant = _smooth.get(cell)
+	if found != null:
+		return found
+	var tile := _raw_tile(cell)
+	var is_water := tile == _water
+	var others := {}
+	var total := 0
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			var next := _raw_tile(cell + Vector2i(x, y))
+			if (next == _water) != is_water:
+				others[next] = int(others.get(next, 0)) + 1
+				total += 1
+	if total >= 5:
+		var best: int = others.keys()[0]
+		for other: int in others:
+			if int(others[other]) > int(others[best]):
+				best = other
+		tile = best
+	_smooth[cell] = tile
+	return tile
+
+
+## Spacing: each object has a seeded priority. It stays unless a neighbour with a higher
+## priority (lower number) is within reach and stays itself. Asking about that neighbour
+## only ever moves to a higher priority, so this always ends, after a few steps.
+func _is_kept(cell: Vector2i) -> bool:
+	var found: Variant = _kept.get(cell)
+	if found != null:
+		return found
+	var reach: Vector2 = _spacing[_smoothed(cell)][0]
+	var mine := [WorldGenerator.cell_rand(_seed, cell, 11), cell]
+	var kept := true
+	for x in range(-2, 3):
+		for y in range(-2, 3):
+			if x == 0 and y == 0:
+				continue
+			var other := cell + Vector2i(x, y)
+			var tile := _smoothed(other)
+			if not _spacing.has(tile):
+				continue
+			var r: Vector2 = reach.max(_spacing[tile][0])
+			if Vector2(x / r.x, y / r.y).length_squared() >= 1.0:
+				continue
+			if [WorldGenerator.cell_rand(_seed, other, 11), other] < mine and _is_kept(other):
+				kept = false
+				break
+		if not kept:
+			break
+	_kept[cell] = kept
+	return kept
