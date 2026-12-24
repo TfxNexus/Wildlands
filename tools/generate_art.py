@@ -809,6 +809,29 @@ SWAMP = [hexc("5a6440"), hexc("4a5234"), hexc("6e7a4c")]
 MOUNTAIN = [hexc("8c8478"), hexc("766e66"), hexc("a39b8e")]
 
 
+def build_water_props():
+    """raft.png (32x24, the launched raft) and bobber.png (8x8, the fishing float)."""
+    raft = new(32, 24)
+    for i, y in enumerate(range(9, 21, 3)):  # four logs, ends staggered
+        x0, x1 = 3 + i % 2, 28 + i % 2
+        rect(raft, x0, y, x1, y + 2, WOOD[0])
+        rect(raft, x0, y, x1, y, WOOD[1])
+        rect(raft, x0, y + 2, x1, y + 2, WOOD[3])
+        rect(raft, x0, y, x0 + 1, y + 2, WOOD[2])  # cut end
+    for x in (8, 23):  # rope lashings
+        rect(raft, x, 9, x + 1, 20, hexc("d6bd7e"))
+    rect(raft, 15, 2, 16, 15, WOOD[3])  # mast
+    for k in range(10):
+        rect(raft, 17, 3 + k, 18 + k, 3 + k, hexc("b0a890") if k % 4 == 3 else hexc("d8d0bc"))
+    outline(raft).save(os.path.join(OUT, "raft.png"))
+
+    bobber = new(8, 8)
+    rect(bobber, 2, 2, 5, 3, BERRY[0])
+    rect(bobber, 2, 4, 5, 5, hexc("fff4e0"))
+    put(bobber, 2, 2, BERRY[1])
+    outline(bobber).save(os.path.join(OUT, "bobber.png"))
+
+
 def build_props():
     """16 px walk-up props: mushrooms x2, chest closed, chest open."""
     img = sheet(4, 1)
@@ -1421,6 +1444,7 @@ if __name__ == "__main__":
     build_decor()
     build_particles()
     build_props()
+    build_water_props()
     build_structures()
     build_hazards()
     build_creatures()

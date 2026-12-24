@@ -9,6 +9,8 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - New hazards: brambles, thin ice, quicksand, bog, steam vents, sea urchins.
 - Landmarks: ruins, shipwrecks, cave entrances, loot chests.
 - Minimap that fills in as you explore (M for the whole island).
+- New textures: the launched raft and a fishing bobber.
+- Fixed: tree canopies could hide loot chests.
 - Map rules 3. Saves from 0.11 keep their old map (no new biomes or landmarks); start a New Game to see them.
 
 ## Unreleased (M11)

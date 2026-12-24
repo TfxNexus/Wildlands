@@ -233,10 +233,12 @@ func _initialize() -> void:
 	_check("rod can be crafted", Crafting.craft(_recipe("rod"), w.inventory))
 	w._gathering.interact()
 	_check("casting starts", w.fishing.active)
+	_check("a bobber shows while fishing", w.fishing._bobber.visible)
 	w.fishing.catch_chance = 1.0
 	var fish_before: int = w.inventory.count("fish")
 	w.fishing.advance(10.0)
 	_check("a catch gives a fish", w.inventory.count("fish") == fish_before + 1)
+	_check("the bobber goes away afterwards", not w.fishing._bobber.visible)
 	var rabbit: Animal = w.animals.spawn_at(far[0])
 	_check("rabbit spawns on open ground", rabbit != null)
 	var meat_before: int = w.inventory.count("meat")
@@ -339,6 +341,7 @@ func _initialize() -> void:
 	var chest: Dictionary = w.landmarks.sites.filter(func(x: Dictionary) -> bool: return x["type"] == "chest")[0]
 	var at: Vector2i = chest["cell"]
 	_check("a chest blocks movement", not w.is_walkable(w.ground.map_to_local(at)))
+	_check("every chest can show through trees", w.landmarks.chest_points().size() == w.landmarks.sites.filter(func(x: Dictionary) -> bool: return x["type"] == "chest").size())
 	w.stats.health = 100.0
 	var held: Dictionary = w.inventory.all()
 	_check("opening a chest gives loot", w.landmarks.interact(at) and w.inventory.all() != held)

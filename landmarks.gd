@@ -178,6 +178,14 @@ func fade_around(pos: Vector2) -> void:
 		s.modulate.a = 0.45 if behind else 1.0
 
 
+## Where the chests are drawn, so tree canopies over them can turn see-through.
+func chest_points() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for chest: Sprite2D in _chests.values():
+		points.append(chest.position)
+	return points
+
+
 func blocks(cell: Vector2i) -> bool:
 	return _blocked.has(cell)
 
