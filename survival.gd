@@ -45,13 +45,15 @@ func _warn(kind: String, active: bool) -> void:
 ## The temperature the body drifts towards right now.
 func ambient() -> float:
 	var rules := Balance.section("temperature")
-	var biome: String = TileDefs.get_def(_world.get_tile(_world.world_to_cell(_world.player.position))).get("biome", "")
+	var biome: String = TileDefs.get_def(_world.ground_type(_world.world_to_cell(_world.player.position))).get("biome", "")
 	if rules["biomes"].has(biome):
 		_biome = biome
 	var here: Dictionary = rules["biomes"][_biome]
 	var temp := float(here["day"]) - float(here["night_drop"]) * CampfireLights.darkness(_world.clock.color)
 	temp += Balance.section("clothing").get(GameState.worn, 0.0)
-	if is_sheltered():
+	if is_indoors():
+		temp = lerpf(temp, float(rules["comfort"]), float(rules["room_share"]))
+	elif is_sheltered():
 		temp = lerpf(temp, float(rules["comfort"]), float(rules["shelter_share"]))
 	if near_fire() and temp < float(rules["fire_max"]):
 		temp = minf(float(rules["fire_max"]), temp + float(rules["fire_heat"]))
@@ -62,8 +64,15 @@ func near_fire() -> bool:
 	return _world.in_safe_zone(_world.player.position)
 
 
-## Next to a lean-to, or in the lee of a ruin or cave mouth.
+## Inside a room closed off by walls and doors.
+func is_indoors() -> bool:
+	return _world.building.is_enclosed(_world.world_to_cell(_world.player.position))
+
+
+## Indoors, next to a lean-to, or in the lee of a ruin or cave mouth.
 func is_sheltered() -> bool:
+	if is_indoors():
+		return true
 	var rules := Balance.section("temperature")
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	var reach := float(rules["shelter_tiles"])

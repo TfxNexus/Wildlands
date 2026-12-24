@@ -53,12 +53,13 @@ Do this first: every big feature below depends on it.
 **Done when:** each stat forces a real choice and none is just a chore.
 
 ## M14: Endless survival (v1.0.0)
-- [ ] Remove the forced win; the raft travels to a new island
-- [ ] Difficulty grows with days survived
-- [ ] Shelter building: walls, doors, floor, bed (sets respawn)
-- [ ] Storage chest
-- [ ] Death screen with run summary; optional hardcore mode
-- [ ] Three save slots, seed entry, README GIFs
+- [x] Remove the forced win; the raft travels to a new island
+- [x] Difficulty grows with days survived
+- [x] Shelter building: walls, doors, floor, bed (sets respawn)
+- [x] Storage chest
+- [x] Death screen with run summary; optional hardcore mode
+- [x] Three save slots, seed entry, README GIFs
+- [ ] Owner playtest **[Godot]**
 
 **Done when:** a player has goals of their own after day 10.
 

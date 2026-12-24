@@ -65,14 +65,14 @@ func animals() -> Array[Animal]:
 ## Spawns a creature on a walkable cell outside any safe zone. Returns it, or null.
 func spawn_at(cell: Vector2i, kind: String = "rabbit") -> Animal:
 	var pos: Vector2 = _world.ground.map_to_local(cell)
-	if not _world.is_walkable(pos) or _world.in_safe_zone(pos):
+	if not _world.can_spawn_at(cell):
 		return null
 	var a := Animal.new()
 	a.setup(_world, _defs[kind])
 	a.position = pos
 	a.killed.connect(func() -> void: animal_killed.emit(a.def))
 	a.touched_player.connect(func(amount: float) -> void:
-		animal_touched_player.emit(amount)
+		animal_touched_player.emit(amount * Difficulty.damage_scale(_world.difficulty_level()))
 		if a.def.has("poison"):
 			animal_poisoned.emit(float(a.def["poison"])))
 	_world.add_child(a)

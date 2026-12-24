@@ -2,6 +2,17 @@
 
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
+## [1.0.0] - Unreleased (M14: Endless survival)
+- No more win screen: the raft sails to a new island (press **Q** twice). What you carry comes along; your base and chest contents stay behind.
+- Difficulty rises with days survived and islands reached: more, tougher, harder-hitting slimes and creatures.
+- Building: walls, doors, floors, bed and storage chest (new **Build** tab). **V** picks the piece, **Q** places, **X** takes it back (also campfires and lean-tos).
+- Rooms closed by walls and doors count as indoors: warmer, and nothing spawns inside. Creatures can't use doors.
+- A bed wakes you there after death, for half of your materials and food.
+- Death screen with a run summary. Optional hardcore mode: one life, saves itself, death deletes the save.
+- Three save slots and seed entry on the title screen. Your old save is slot 1.
+- README GIFs.
+- Save version 5; older saves load as island 1.
+
 ## [0.13.0] - Unreleased (M13: Survival stats)
 - Stamina: hold **Shift** to sprint; chopping and mining cost stamina (less with a tool).
 - Thirst: drink at inland ponds with **E** (the sea is salt), carry water in a waterskin, **T** to sip.

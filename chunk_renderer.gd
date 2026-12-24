@@ -13,6 +13,8 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
+const BUILT_SHEETS: Array[String] = ["walls", "build"]  # sit exactly on the grid
+const FLOOR_PICTURE := Vector2i(0, 0)
 
 var objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes) in drawn chunks
 
@@ -102,6 +104,37 @@ func refresh(cell: Vector2i) -> void:
 	for offset in QUAD:
 		if is_drawn(cell - offset):
 			_render_corner(cell - offset)
+	# walls and doors join up with their neighbours
+	for step: Vector2i in _world.DIRS4:
+		var next := cell + step
+		var def := TileDefs.get_def(_world.get_tile(next))
+		if def.get("connects", false) and is_drawn(next):
+			_set_object(next, def)
+
+
+## Which sides of a cell have a wall or door: 1 north, 2 east, 4 south, 8 west.
+func wall_mask(cell: Vector2i) -> int:
+	var mask := 0
+	for i in 4:
+		if TileDefs.get_def(_world.get_tile(cell + _world.DIRS4[i])).get("connects", false):
+			mask |= 1 << i
+	return mask
+
+
+## Doors stand open while someone is in the doorway.
+func open_doors(walker: Vector2) -> void:
+	for cell: Vector2i in objects:
+		if _world.get_tile(cell) != _world.T.DOOR:
+			continue
+		var s: Sprite2D = objects[cell]
+		var near: bool = walker.distance_to(_world.ground.map_to_local(cell)) < TILE * 0.9
+		s.region_rect.position.x = (_door_column(cell) + (1 if near else 0)) * s.region_rect.size.x
+
+
+## Columns 0 and 1: a door in a wall running east-west; 2 and 3: north-south.
+func _door_column(cell: Vector2i) -> int:
+	var mask := wall_mask(cell)
+	return 2 if mask & 5 != 0 and mask & 10 == 0 else 0
 
 
 ## Makes big sprites see-through when they cover the player, or anything in `others`
@@ -150,7 +183,7 @@ func _render_corner(at: Vector2i) -> void:
 	var deep := 0
 	for i in 4:
 		var cell := at + QUAD[i]
-		var level := int(TileDefs.get_def(_world.get_tile(cell))["terrain"])
+		var level := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
 		levels.append(level)
 		if level > 0:
 			land |= 1 << i
@@ -216,7 +249,11 @@ func _render_cell(cell: Vector2i) -> void:
 	_world.ground.set_cell(cell, 0, Vector2i.ZERO)
 	_set_object(cell, def)
 	_decor.erase_cell(cell)
-	if def.has("overlay"):
+	if _world.has_floor(cell):
+		_decor.set_cell(cell, 2, FLOOR_PICTURE)
+	elif def.get("built", false):
+		pass  # no grass tufts poking through furniture
+	elif def.has("overlay"):
 		_decor.set_cell(cell, 1, Vector2i(int(def["overlay"]), 0))
 	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):
 		_decor.set_cell(cell, 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
@@ -229,6 +266,10 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	var art: Dictionary = def["object"]
 	var col := int(art["col"]) + _rand(cell, 3) % int(art["variants"])
 	var sheet_name: String = art.get("sheet", "")
+	if sheet_name == "walls":
+		col = wall_mask(cell)
+	elif _world.get_tile(cell) == _world.T.DOOR:
+		col = _door_column(cell)
 	if not _sheets.has(sheet_name):
 		_sheets[sheet_name] = TileArt.object_sheet(sheet_name)
 	var size: int = _sheets[sheet_name]["cell"]
@@ -238,7 +279,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	s.region_rect = Rect2(col * size, int(art["row"]) * size, size, size)
 	s.position = _world.ground.map_to_local(cell) + Vector2(0, 6)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
-	if size > TILE:  # nudge and mirror so nothing looks like a grid
+	if size > TILE and not BUILT_SHEETS.has(sheet_name):  # nudge and mirror so nothing looks like a grid
 		var reach := 2 if sheet_name == "rocks" else 4
 		s.position += Vector2(_rand(cell, 6) % (reach * 2 + 1) - reach, _rand(cell, 9) % 5 - 2)
 		s.flip_h = _rand(cell, 8) % 2 == 0

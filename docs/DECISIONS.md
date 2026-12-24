@@ -194,3 +194,11 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Proposed
 - **Decision:** Numbers live in `data/balance.json`. Inland water is fresh and the sea is salt (no map change). Body temperature drifts towards the air around you (biome, night, clothing, shelter, fire). Shelter is a craftable lean-to or the lee of a ruin or cave; walls and beds wait for M14. All-time totals are kept outside the save, in `user://totals.json`.
 - **Consequences:** `WORLD_GEN` is unchanged. Save version 4. Reloading an older save and replaying counts twice in the all-time totals.
+
+---
+
+## D-029: Endless survival (M14)
+- **Status:** Proposed
+- **Context:** The roadmap asks for endless play and shelter, without fixing the details.
+- **Decision:** The raft sails to a new seed; inventory, clothes and stats travel, the map and base don't (no going back until 1.5). Difficulty level = days survived + 3 per extra island, numbers in `data/balance.json`. Buildings are tiles; the ground under them is remembered (`GameState.under`). A room is at most 64 tiles closed by walls and doors. A bed respawn costs half of everything stackable. Hardcore deletes the save on death and autosaves at start, dawn and quit (an exception to D-019). Slot 1 keeps the file name `save.json`.
+- **Consequences:** Supersedes the forced win in D-007 and D-022 (raft ending) and confirms D-021. Save version 5. Building art is original.

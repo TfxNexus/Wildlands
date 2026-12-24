@@ -1,7 +1,7 @@
 class_name Enemy
 extends Node2D
 ## A night slime. Chases the player, hurts on contact, keeps away from campfires.
-## The world (parent) provides is_walkable(), in_safe_zone() and `player`.
+## The world (parent) provides is_open_to_creatures(), in_safe_zone() and `player`.
 
 signal touched_player(amount: float)
 signal died
@@ -9,8 +9,7 @@ signal died
 const SHEET_PATH := "res://assets/art/enemy.png"
 const FRAME := 16
 const SPEED := 28.0              # the player walks at 80
-const MAX_HP := 3
-const DAMAGE := 10.0
+const DAMAGE := 10.0             # on day 1; see Difficulty
 const HIT_COOLDOWN := 1.0
 const AGGRO_RANGE := 220.0
 const CONTACT_RANGE := 11.0
@@ -22,7 +21,8 @@ const STUCK_MOVE_MIN := 3.0       # moved less than this (px) while blocked = st
 const STUCK_DETOUR_SECONDS := 1.2
 const STUCK_LIMIT := 5            # this many stuck checks in a row: give up and despawn
 
-var hp := MAX_HP
+var hp := 3              # the spawner sets these from the difficulty level
+var damage := DAMAGE
 
 var _world
 var _sprite := Sprite2D.new()
@@ -76,7 +76,7 @@ func _physics_process(delta: float) -> void:
 		_move(dir * SPEED * delta)
 	if not player.dead and dist <= CONTACT_RANGE and _hit_cd <= 0.0:
 		_hit_cd = HIT_COOLDOWN
-		touched_player.emit(DAMAGE)
+		touched_player.emit(damage)
 	_check_stuck(delta, dir != Vector2.ZERO)
 
 
@@ -87,7 +87,7 @@ func _move(step: Vector2) -> void:
 		if axis == Vector2.ZERO:
 			continue
 		var target: Vector2 = global_position + axis
-		if not _world.is_walkable(target):
+		if not _world.is_open_to_creatures(target):
 			_wall_hit = true
 		elif not _world.in_safe_zone(target):
 			global_position = target
@@ -124,7 +124,7 @@ func hurt(amount: int, push: Vector2) -> void:
 		return
 	hp -= amount
 	var shove := push.normalized() * KNOCKBACK
-	if _world.is_walkable(global_position + shove):
+	if _world.is_open_to_creatures(global_position + shove):
 		global_position += shove
 	_sprite.modulate = Color(2, 2, 2)
 	create_tween().tween_property(_sprite, "modulate", Color.WHITE, 0.15)

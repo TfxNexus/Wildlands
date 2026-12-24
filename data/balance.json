@@ -16,9 +16,17 @@
 			"beach": {"day": 58, "night_drop": 14},
 			"desert": {"day": 86, "night_drop": 46}
 		},
-		"fire_heat": 45, "fire_max": 60, "shelter_share": 0.5, "shelter_tiles": 2.5, "ruin_tiles": 4.5
+		"fire_heat": 45, "fire_max": 60, "shelter_share": 0.5, "room_share": 0.8, "shelter_tiles": 2.5, "ruin_tiles": 4.5
 	},
 	"clothing": {"coat": 24, "sun_wrap": -22},
 	"effects": {"poison_damage": 1.0, "well_fed_regen": 2.0, "well_fed_stamina": 1.5},
-	"drink": {"fresh_water": 40, "skin_water": 40, "skin_charges": 3}
+	"drink": {"fresh_water": 40, "skin_water": 40, "skin_charges": 3},
+	"difficulty": {
+		"levels_per_island": 3,
+		"slimes": 6, "slimes_per_level": 0.5, "slimes_max": 14,
+		"slime_hp": 3, "slime_hp_per_level": 0.2, "slime_hp_max": 6,
+		"damage_per_level": 0.05, "damage_max": 2.0,
+		"spawn_seconds": 3.0, "spawn_seconds_per_level": 0.1, "spawn_seconds_min": 1.5
+	},
+	"respawn": {"material_loss": 0.5, "health": 60, "hunger": 60, "thirst": 60}
 }

@@ -1185,8 +1185,139 @@ BOLT = [".....XX.", "....XX..", "...XX...", "..XXXXX.", ".....XX.", "....XX..", 
 FLAME = ["....X....", "...XX....", "...XXX...", "..XXXXX..", ".XXXXXXX.", ".XXX.XXX.", ".XX...XX.", "..XXXXX.."]
 
 
+# ------------------------------------------------------------------ M14: building pieces (all original)
+# walls.png and furniture.png use 24 px cells. The tile is the 16 px square at (4, 8);
+# whatever rises above y = 8 overlaps the tile behind.
+BUILD_CELL = 24
+LOG = [hexc("5e3a1c"), hexc("8a5a2c"), hexc("b8803f"), hexc("e0aa66")]  # deep, shade, face, top
+
+
+def wall_art(mask):
+    """A log wall. Mask bits: 1 north, 2 east, 4 south, 8 west neighbour is a wall or door."""
+    img = new(BUILD_CELL, BUILD_CELL)
+    x0, x1, y0, y1 = 9, 14, 7, 16   # the post in the middle: top of the wall
+    arms = [(x0, x1, 3, y1) if mask & 1 else None, (x0, 19, y0, y1) if mask & 2 else None,
+            (x0, x1, y0, 23) if mask & 4 else None, (4, x1, y0, y1) if mask & 8 else None]
+    cells = {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+    for arm in arms:
+        if arm:
+            cells |= {(x, y) for x in range(arm[0], arm[1] + 1) for y in range(arm[2], arm[3] + 1)}
+    for x, y in cells:
+        front = (x, y + 4) not in cells and y + 4 <= 23  # the lower rows show the wall's face
+        if front:
+            c = LOG[1] if (x + 1) % 4 else LOG[0]
+            if (x, y + 1) not in cells:
+                c = LOG[0]
+        else:
+            c = LOG[2] if x % 4 else LOG[1]
+            if (x, y - 1) not in cells and y > 3:
+                c = LOG[3]
+        put(img, x, y, c)
+    # outline, but not across the joins with the next tile
+    out = img.copy()
+    for y in range(BUILD_CELL):
+        for x in range(BUILD_CELL):
+            if img.getpixel((x, y))[3]:
+                continue
+            if (x < 4 and mask & 8) or (x > 19 and mask & 2) or (y < 3 and mask & 1):
+                continue
+            if any(0 <= x + dx < BUILD_CELL and 0 <= y + dy < BUILD_CELL and img.getpixel((x + dx, y + dy))[3]
+                   for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                out.putpixel((x, y), OUTLINE)
+    return out
+
+
+def door_art(vertical, is_open):
+    img = new(BUILD_CELL, BUILD_CELL)
+    if not vertical:   # seen from the front, in a wall running east-west
+        rect(img, 4, 5, 6, 22, LOG[1]); rect(img, 17, 5, 19, 22, LOG[1])
+        rect(img, 4, 5, 19, 7, LOG[2]); rect(img, 4, 5, 19, 5, LOG[3])
+        if not is_open:
+            rect(img, 7, 8, 16, 22, LOG[2])
+            for x in (9, 12, 15):
+                rect(img, x, 8, x, 22, LOG[1])
+            rect(img, 7, 11, 16, 11, LOG[0]); rect(img, 7, 19, 16, 19, LOG[0])
+            put(img, 14, 15, BUCKLE)
+    else:              # seen from the side, in a wall running north-south
+        rect(img, 9, 3, 14, 9, LOG[2]); rect(img, 9, 3, 14, 3, LOG[3])
+        rect(img, 9, 19, 14, 23, LOG[1]); rect(img, 9, 19, 14, 19, LOG[3])
+        if not is_open:
+            rect(img, 10, 10, 13, 18, LOG[1]); rect(img, 11, 10, 12, 18, LOG[2]); put(img, 11, 14, BUCKLE)
+        else:          # swung open
+            rect(img, 14, 17, 19, 18, LOG[2])
+    return outline(img)
+
+
+def bed_art():
+    img = new(BUILD_CELL, BUILD_CELL)
+    rect(img, 6, 8, 17, 22, LOG[1])                     # frame
+    rect(img, 6, 7, 17, 9, LOG[2])                      # head board
+    rect(img, 7, 10, 16, 20, hexc("d8d0bc"))            # sheet
+    rect(img, 8, 10, 15, 13, hexc("f4efe6"))            # pillow
+    rect(img, 7, 14, 16, 20, hexc("b0404c"))            # blanket
+    rect(img, 7, 14, 16, 15, hexc("d8606a"))
+    return outline(img)
+
+
+def chest_art():
+    img = new(BUILD_CELL, BUILD_CELL)
+    rect(img, 5, 12, 18, 21, LOG[1])
+    rect(img, 5, 11, 18, 15, LOG[2])
+    rect(img, 6, 10, 17, 10, LOG[3])
+    rect(img, 5, 15, 18, 15, LOG[0])
+    for x in (7, 16):
+        rect(img, x, 10, x, 21, hexc("6a6e80"))
+    rect(img, 11, 14, 12, 17, BUCKLE)
+    return outline(img)
+
+
+def floor_tile():
+    img = new(T, T)
+    rect(img, 0, 0, 15, 15, hexc("a47438"))
+    rng = random.Random(14)
+    for row in range(4):
+        y = row * 4
+        rect(img, 0, y, 15, y, hexc("b8894a"))
+        rect(img, 0, y + 3, 15, y + 3, hexc("7a5226"))
+        joint = (3, 11, 7, 14)[row]
+        rect(img, joint, y, joint, y + 2, hexc("7a5226"))
+        for _ in range(4):
+            put(img, rng.randrange(16), y + 1 + rng.randrange(2), hexc("946630"))
+    return img
+
+
+def wall_icon():
+    return wall_art(10).crop((4, 4, 20, 20))
+
+
+def door_icon():
+    return door_art(False, False).crop((4, 7, 20, 23))
+
+
+def bed_icon():
+    return bed_art().crop((4, 7, 20, 23))
+
+
+def chest_icon():
+    return chest_art().crop((4, 7, 20, 23))
+
+
+def build_buildings():
+    walls = sheet(16, 1, BUILD_CELL)
+    for mask in range(16):
+        paste(walls, wall_art(mask), mask, 0, BUILD_CELL)
+    walls.save(os.path.join(OUT, "walls.png"))
+    # columns: door east-west (shut, open), door north-south (shut, open), bed, chest
+    furniture = sheet(6, 1, BUILD_CELL)
+    for col, art in enumerate((door_art(False, False), door_art(False, True), door_art(True, False),
+                               door_art(True, True), bed_art(), chest_art())):
+        paste(furniture, art, col, 0, BUILD_CELL)
+    furniture.save(os.path.join(OUT, "furniture.png"))
+    floor_tile().save(os.path.join(OUT, "floor.png"))
+
+
 def build_icons():
-    img = sheet(43, 1)
+    img = sheet(48, 1)
     for i, ic in enumerate([
         wood_icon(), stone_icon(), berries_icon(),
         heart("full"), heart("half"), heart("empty"),
@@ -1202,6 +1333,8 @@ def build_icons():
         clothing_icon("8a5a2c", "e0d2b4"), clothing_icon("d8c89c", "f4efe6"), leanto_art(16),
         drop_icon("full"), drop_icon("half"), drop_icon("empty"),
         shape_icon(BOLT, "ffd23c"), shape_icon(FLAKE, "a8d4f0"), shape_icon(FLAME, "f0a020"), shape_icon(SUN, "ffb030"),
+        # M14: wall, door, floor, bed, chest
+        wall_icon(), door_icon(), floor_tile(), bed_icon(), chest_icon(),
     ]):
         paste(img, ic, i, 0)
     img.save(os.path.join(OUT, "icons.png"))
@@ -1549,4 +1682,5 @@ if __name__ == "__main__":
     build_hazards()
     build_creatures()
     build_camp()
+    build_buildings()
     print("Art written to", os.path.abspath(OUT))

@@ -15,7 +15,7 @@ func interact() -> void:
 	if _world.is_over():
 		return
 	var cell: Vector2i = _world.target_cell()
-	if _world.landmarks.interact(cell):
+	if _world.building.interact(cell) or _world.landmarks.interact(cell):
 		return
 	var type: int = _world.get_tile(cell)
 	if type == _world.T.WATER:

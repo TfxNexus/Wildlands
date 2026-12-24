@@ -52,6 +52,8 @@ wildlands/
 └─ docs/                  Project documentation
 ```
 
+**M14 files:** `building.gd` (place, take back, rooms, beds), `storage_menu.gd` (chest window), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd`. Art: `walls.png` (16 neighbour masks), `furniture.png`, `floor.png`. Placeable items are `Building.PIECES` (this replaces `player_actions.gd::PLACE_TILE` mentioned below). Sailing and respawning change `GameState`, set `pending_load` and reload the scene. `GameState.under` holds the ground beneath buildings, so use `world.ground_type()` for terrain and biome. Slimes and animals use `is_open_to_creatures()` (no doors). Save version is 5; slots are `save.json`, `save_2.json`, `save_3.json`.
+
 **M13 files:** `survival_stats.gd` (all stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` + `data/balance.json`, `totals.gd` (all-time totals), `stats_screen.gd` (Tab). Recipes have a `tab` and optional `"near": "fire"`. Items may have `drink`, `risk`, `poison`, `well_fed`, `warm`, `cures`. Save version is 4.
 
 **M12 files:** `landmarks.gd` (ruins, wrecks, caves, chests), `minimap.gd`, `hazards.gd`, `data/climate.json` (map rules 3), `data/creatures.json`. `animal.gd` now covers all wild creatures.
@@ -214,7 +216,7 @@ The map is currently a fixed 192×192. Drawing is chunked (M10); more islands ar
 
 **Add an input action**: register it in `Player._setup_input()` (see D-004), and document the key in `README.md`.
 
-**Add an item/recipe:** add an entry to `data/items.json` (plus an icon column) and `data/recipes.json`. No code change is needed, except for placeable items (add to `player_actions.gd::PLACE_TILE` and a tile type).
+**Add an item/recipe:** add an entry to `data/items.json` (plus an icon column) and `data/recipes.json`. No code change is needed, except for placeable items (add to `building.gd::PIECES` and a tile type with `"built": true`).
 
 ## 8. Performance notes
 - `world.gd` is about 300 lines; keep new features in their own scripts.

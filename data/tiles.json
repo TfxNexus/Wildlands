@@ -7,7 +7,7 @@
 	{"id": 5, "name": "BUSH", "walkable": false, "terrain": 5, "object": {"sheet": "plants", "row": 0, "col": 0, "variants": 2, "sway": true}, "harvest": {"becomes": "BUSH_PICKED", "regrow_seconds": 45, "drops": [{"item": "berries", "min": 2, "max": 4}]}, "biome": "grassland", "map": "8aab48"},
 	{"id": 6, "name": "BUSH_PICKED", "walkable": false, "terrain": 5, "object": {"sheet": "plants", "row": 0, "col": 2, "variants": 2, "sway": true}, "biome": "grassland", "map": "8aab48"},
 	{"id": 7, "name": "STONE_FLOOR", "walkable": true, "terrain": 2, "decor": 1, "biome": "mountains", "map": "9095a8"},
-	{"id": 8, "name": "CAMPFIRE", "walkable": false, "terrain": 2, "object": {"row": 3, "col": 0, "variants": 1, "frames": 2}, "biome": "", "map": "f8a21c"},
+	{"id": 8, "name": "CAMPFIRE", "walkable": false, "built": true, "terrain": 2, "object": {"row": 3, "col": 0, "variants": 1, "frames": 2}, "biome": "", "map": "f8a21c"},
 	{"id": 9, "name": "SNOW", "walkable": true, "terrain": 6, "decor": 5, "biome": "snow", "map": "e6eef6"},
 	{"id": 10, "name": "SNOW_FOREST", "walkable": false, "terrain": 6, "object": {"sheet": "trees", "row": 1, "col": 0, "variants": 4, "sway": true}, "harvest": {"becomes": "SNOW", "regrow_seconds": 480, "sound": "chop", "drops": [{"item": "wood", "min": 2, "max": 4, "bonus": "chop"}, {"item": "resin", "min": 1, "max": 1, "chance": 0.7}]}, "biome": "snow", "map": "a9c4cc"},
 	{"id": 11, "name": "DESERT", "walkable": true, "terrain": 3, "decor": 2, "biome": "desert", "map": "dcae62"},
@@ -27,5 +27,10 @@
 	{"id": 25, "name": "BOG", "walkable": true, "terrain": 7, "biome": "swamp", "map": "9cc83c", "overlay": 3, "hazard": {"damage": 2, "every": 1.0, "slow": 0.55, "poison": 5, "message": "Poisonous bog!"}},
 	{"id": 26, "name": "VENT", "walkable": true, "terrain": 8, "biome": "mountains", "map": "f07020", "overlay": 4, "hazard": {"damage": 8, "every": 1.2, "slow": 1.0, "message": "Scalding steam!"}},
 	{"id": 27, "name": "URCHIN", "walkable": true, "terrain": 1, "biome": "beach", "map": "6a3a7a", "overlay": 5, "hazard": {"damage": 6, "every": 1.2, "slow": 0.8, "message": "Sea urchins!"}},
-	{"id": 28, "name": "LEANTO", "walkable": false, "terrain": 4, "biome": "", "map": "c89050", "object": {"sheet": "camp", "row": 0, "col": 0, "variants": 1}}
+	{"id": 28, "name": "LEANTO", "walkable": false, "built": true, "terrain": 4, "biome": "", "map": "c89050", "object": {"sheet": "camp", "row": 0, "col": 0, "variants": 1}},
+	{"id": 29, "name": "WALL", "walkable": false, "terrain": 5, "biome": "", "map": "6a4020", "built": true, "connects": true, "object": {"sheet": "walls", "row": 0, "col": 0, "variants": 1}},
+	{"id": 30, "name": "DOOR", "walkable": true, "terrain": 5, "biome": "", "map": "d09a50", "built": true, "connects": true, "object": {"sheet": "build", "row": 0, "col": 0, "variants": 1}},
+	{"id": 31, "name": "FLOOR", "walkable": true, "terrain": 5, "biome": "", "map": "b8803f", "built": true},
+	{"id": 32, "name": "BED", "walkable": false, "terrain": 5, "biome": "", "map": "ff3060", "built": true, "object": {"sheet": "build", "row": 0, "col": 4, "variants": 1}},
+	{"id": 33, "name": "STORAGE", "walkable": false, "terrain": 5, "biome": "", "map": "ffd040", "built": true, "object": {"sheet": "build", "row": 0, "col": 5, "variants": 1}}
 ]
