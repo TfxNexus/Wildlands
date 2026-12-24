@@ -16,6 +16,8 @@ func _initialize() -> void:
 	SaveSystem.path = "user://smoke_test_save.json"  # never touch the real save
 	_delete_test_save()
 	GameSettings.path = "user://smoke_test_settings.cfg"
+	Totals.path = "user://smoke_test_totals.json"
+	DirAccess.remove_absolute(Totals.path)
 	var w = load("res://main.tscn").instantiate()
 	w.world_seed = 12345
 	root.add_child(w)
@@ -266,7 +268,7 @@ func _initialize() -> void:
 		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
 
 	print("Textures")
-	_check("project version is 0.12.0", ProjectSettings.get_setting("application/config/version") == "0.12.0")
+	_check("project version is 0.13.0", ProjectSettings.get_setting("application/config/version") == "0.13.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):
 		for y in range(-1, 2):
@@ -390,6 +392,8 @@ func _initialize() -> void:
 		creature.queue_free()
 	await process_frame
 
+	await _test_survival(w, far, spot)
+
 	print("Pause")
 	w.pause_menu.set_open(true)
 	_check("pause menu freezes the game", paused and w.pause_menu.is_open)
@@ -406,6 +410,13 @@ func _initialize() -> void:
 	clock.time = 0.9
 	s.health = 77.5
 	s.hunger = 42.25
+	s.thirst = 33.0
+	s.stamina = 21.0
+	s.warmth = 30.0
+	s.poison = 4.0
+	s.well_fed = 9.0
+	root.get_node("GameState").worn = "coat"
+	w.inventory.add("coat", 1)
 	w.regrow_timers[bush[0]] = 12.5
 	var slime: Enemy = sp.spawn_at(far[0])
 	slime.hp = 2
@@ -422,6 +433,9 @@ func _initialize() -> void:
 	_check("same map, including changes", w2._grid == saved_grid)
 	_check("same inventory", w2.inventory.all() == saved_items)
 	_check("same stats", is_equal_approx(w2.stats.health, 77.5) and is_equal_approx(w2.stats.hunger, 42.25))
+	_check("same thirst, stamina and warmth", is_equal_approx(w2.stats.thirst, 33.0) and is_equal_approx(w2.stats.stamina, 21.0) and is_equal_approx(w2.stats.warmth, 30.0))
+	_check("same effects, clothes and totals", is_equal_approx(w2.stats.poison, 4.0) and is_equal_approx(w2.stats.well_fed, 9.0)
+		and gs.worn == "coat" and gs.totals.get("trees", 0.0) > 0.0)
 	_check("same position and facing", w2.player.position.is_equal_approx(w.player.position) and w2.player.facing == Vector2i(-1, 0))
 	_check("same day and time", w2.clock.day == 3 and is_equal_approx(w2.clock.time, 0.9))
 	_check("same explored map and chests", gs.explored.size() == 192 * 192 and gs.opened_chests.size() == 1)
@@ -450,6 +464,14 @@ func _initialize() -> void:
 	_write_test_save(JSON.stringify(old))
 	_check("version 2 save is upgraded and loads", gs.load_game() == "" and gs.inventory.count("wood") == 7)
 	_check("an old save keeps its old map", gs.world_gen == 1)
+	gs.save_game()
+	var v3: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path))
+	for key in ["thirst", "stamina", "warmth", "poison", "well_fed", "worn", "totals"]:
+		v3.erase(key)
+	v3["version"] = 3
+	_write_test_save(JSON.stringify(v3))
+	_check("version 3 save gets full thirst and stamina", gs.load_game() == "" and gs.stats.thirst == 100.0
+		and gs.stats.stamina == 100.0 and gs.stats.warmth == 50.0 and gs.worn == "")
 	gs.pending_load = false
 	_delete_test_save()
 	s.health = 100.0
@@ -507,8 +529,239 @@ func _initialize() -> void:
 	_check("win screen shows the days", w3.hud._death.visible and w3.hud._end_text.text.contains("Days survived: 1"))
 	_check("can't save after winning", not w3._saver.save())
 
+	DirAccess.remove_absolute(Totals.path)
 	print("RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(1 if _failures > 0 else 0)
+
+
+## M13: stamina, thirst, temperature, effects, cooking and the stats screen.
+func _test_survival(w, far: Array, spot: Array) -> void:
+	print("Survival stats (M13)")
+	var T = w.T
+	var gs = root.get_node("GameState")
+	var s: SurvivalStats = w.stats
+	var inv: Inventory = w.inventory
+	var reset := func() -> void:
+		s.health = 100.0
+		s.hunger = 100.0
+		s.thirst = 100.0
+		s.stamina = 100.0
+		s.warmth = 50.0
+		s.poison = 0.0
+		s.well_fed = 0.0
+		s.exhausted = false
+		gs.worn = ""
+	reset.call()
+	s.tick(10.0)
+	_check("thirst drains", s.thirst < 100.0)
+	var mild := 100.0 - s.thirst
+	reset.call()
+	s.warmth = 85.0
+	s.tick(10.0, 85.0)
+	_check("heat makes you thirstier", 100.0 - s.thirst > mild * 1.5)
+	reset.call()
+	s.thirst = 0.0
+	s.tick(2.0)
+	_check("no water hurts", s.health < 100.0 and s.last_cause == "thirst")
+	reset.call()
+	for i in 90:
+		s.tick(1.0, 0.0)
+	_check("a bitter night freezes you", s.warmth < 10.0 and s.health < 100.0)
+	reset.call()
+	s.stamina = 100.0
+	for i in 60:
+		s.tick(0.1, 50.0, true)
+	_check("sprinting runs you out of breath", s.stamina == 0.0 and s.exhausted and not s.can_sprint())
+	s.tick(0.5)
+	s.tick(2.5)
+	_check("and you recover after a rest", s.stamina >= 25.0 and s.can_sprint())
+	_check("too tired to pay", not s.spend_stamina(500.0))
+
+	reset.call()
+	inv.add("axe", 1)
+	var forest := _find(w, T.FOREST, [T.GRASS, T.FOREST_FLOOR])
+	_face(w, forest)
+	s.stamina = 1.0
+	w._gathering.interact()
+	_check("too tired to chop", w.get_tile(forest[0]) == T.FOREST)
+	s.stamina = 100.0
+	w._gathering.interact()
+	_check("chopping costs stamina, less with an axe", is_equal_approx(s.stamina, 100.0 - 9.0 * 0.6))
+
+	# temperature around the player
+	var clock: DayNight = w.clock
+	clock.set_clock(1, 0.5)
+	var surv = w.survival
+	w.player.position = w.ground.map_to_local(far[1])
+	var day_air: float = surv.ambient()
+	clock.set_clock(1, 0.0)
+	var night_air: float = surv.ambient()
+	_check("nights are colder than days", night_air < day_air - 8.0)
+	w.player.position = w.ground.map_to_local(spot[1])
+	_check("a campfire warms you", surv.near_fire() and surv.ambient() > night_air + 10.0)
+	w.player.position = w.ground.map_to_local(far[1])
+	inv.add("coat", 1)
+	inv.add("sun_wrap", 1)
+	surv.change_clothes()
+	_check("G puts on the coat, and it warms", gs.worn == "coat" and surv.ambient() > night_air + 10.0)
+	surv.change_clothes()
+	_check("then the sun wrap, and it cools", gs.worn == "sun_wrap" and surv.ambient() < night_air)
+	surv.change_clothes()
+	_check("then nothing", gs.worn == "")
+	var tent: Vector2i = far[1] + Vector2i(1, 0)
+	var was: int = w.get_tile(tent)
+	_check("not sheltered in the open", not surv.is_sheltered())
+	w.set_tile(tent, T.LEANTO)
+	_check("a lean-to gives shelter and blocks", surv.is_sheltered() and not w.is_walkable(w.ground.map_to_local(tent))
+		and surv.ambient() > night_air)
+	w.set_tile(tent, was)
+	var ruin: Dictionary = w.landmarks.sites.filter(func(x: Dictionary) -> bool: return x["type"] == "ruin")[0]
+	w.player.position = w.ground.map_to_local(ruin["cell"] + Vector2i(0, 1))
+	_check("so does a ruin", surv.is_sheltered())
+	clock.set_clock(1, 0.5)
+	clock.color = DayNight.DAY_COLOR
+
+	# water
+	var pond := Vector2i(-1, -1)
+	var sea := Vector2i(-1, -1)
+	for c: Vector2i in w._grid:
+		if w._grid[c] != T.WATER:
+			continue
+		var open: bool = w._actions.reaches_open_sea(c)
+		if open and sea.x < 0 and w.get_tile(c + Vector2i.DOWN) != T.WATER:
+			sea = c
+		elif not open and pond.x < 0:
+			pond = c
+		if pond.x >= 0 and sea.x >= 0:
+			break
+	_check("the island has fresh ponds", pond.x >= 0)
+	reset.call()
+	s.thirst = 30.0
+	inv.remove("water", inv.count("water"))
+	inv.remove("waterskin", inv.count("waterskin"))
+	inv.remove("rod", inv.count("rod"))
+	_check("sea water can't be drunk", surv.use_water(sea) and s.thirst == 30.0)
+	_check("drinking at a pond", surv.use_water(pond) and s.thirst == 70.0)
+	inv.add("waterskin", 1)
+	surv.use_water(pond)
+	_check("the waterskin fills", inv.count("water") == 3)
+	s.thirst = 20.0
+	surv.drink()
+	_check("T drinks from the waterskin", s.thirst == 60.0 and inv.count("water") == 2)
+	s.thirst = 100.0
+	_check("nothing to do at a pond when full", inv.count("water") < 3 and surv.use_water(pond) and inv.count("water") == 3
+		and not surv.use_water(pond))
+
+	# food, cooking and effects
+	for id in ["berries", "meat", "fish", "mushroom", "coconut", "cooked_meat", "cooked_fish", "stew", "herb"]:
+		inv.remove(id, inv.count(id))
+	inv.add("meat", 2)
+	inv.add("mushroom", 2)
+	w.player.position = w.ground.map_to_local(far[1])
+	w._actions.craft(_recipe("cooked_meat"))
+	_check("no cooking without a fire", inv.count("cooked_meat") == 0 and inv.count("meat") == 2)
+	w.player.position = w.ground.map_to_local(spot[1])
+	w._actions.craft(_recipe("cooked_meat"))
+	_check("cooking by the fire", inv.count("cooked_meat") == 1 and inv.count("meat") == 1)
+	w._actions.craft(_recipe("stew"))
+	_check("stew takes meat and mushrooms", inv.count("stew") == 1)
+	inv.add("berries", 1)
+	s.hunger = 90.0
+	_check("F picks the small meal when a little hungry", w._actions.best_food() == "berries")
+	s.hunger = 20.0
+	_check("and the big one when starving", w._actions.best_food() == "stew")
+	w._actions.consume("stew")
+	_check("stew makes you well fed", s.well_fed > 0.0 and s.hunger == 75.0)
+	inv.add("meat", 1)
+	_check("cooked food goes before raw", w._actions.best_food() != "meat")
+	s.add_poison(5.0)
+	var hp := s.health
+	s.tick(10.0)
+	_check("poison hurts, then wears off", is_equal_approx(s.health, hp - 5.0) and s.poison == 0.0)
+	s.add_poison(30.0)
+	s.health = 100.0
+	inv.add("salve", 1)
+	w._actions.heal()
+	_check("salve cures poison", s.poison == 0.0 and inv.count("salve") == 0)
+	s.add_poison(30.0)
+	inv.add("herb", 2)
+	w._actions.craft(_recipe("tea"))
+	w._actions.consume("tea")
+	_check("herb tea cures poison too", s.poison == 0.0)
+	reset.call()
+	seed(1)
+	var sick := 0
+	for i in 40:
+		s.poison = 0.0
+		s.hunger = 0.0
+		inv.add("meat", 1)
+		w._actions.consume("meat")
+		if s.poison > 0.0:
+			sick += 1
+	_check("raw meat sometimes poisons you (%d of 40)" % sick, sick > 2 and sick < 25)
+	inv.add("hide", 5)
+	inv.add("fiber", 4)
+	inv.add("wood", 12)
+	inv.remove("waterskin", 1)
+	inv.remove("coat", 1)
+	inv.remove("sun_wrap", 1)
+	w._actions.craft(_recipe("coat"))
+	_check("a crafted coat is put on", gs.worn == "coat")
+	w._actions.craft(_recipe("waterskin"))
+	w._actions.craft(_recipe("leanto"))
+	_check("waterskin and lean-to craft", inv.count("waterskin") == 1 and inv.count("leanto") == 1)
+	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 3 and Crafting.tabs().all(func(t: String) -> bool:
+		return Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["tab"] == t).size() <= 7))
+	_check("every recipe names real items", Crafting.recipes().all(func(r: Dictionary) -> bool:
+		return (r["inputs"].keys() + r["output"].keys()).all(func(i: String) -> bool: return ItemDefs.has_item(i))))
+	_check("scorpions and snakes are venomous", w.animals._defs["snake"].has("poison") and w.animals._defs["scorpion"].has("poison"))
+
+	# totals and the stats screen
+	_check("totals are counted", gs.totals.get("cooked", 0.0) >= 3.0 and gs.totals.get("trees", 0.0) >= 1.0)
+	Totals.save()
+	Totals._loaded_from = ""
+	_check("all-time totals survive a restart", Totals.all().get("cooked", 0.0) >= 3.0)
+	w.stats_screen.set_open(true)
+	_check("stats screen pauses and shows values", paused and w.stats_screen._now.text.contains("Stamina")
+		and w.stats_screen._names.text.contains("Deaths"))
+	w.stats_screen.set_open(false)
+	_check("closing it resumes", not paused)
+	# the real keys
+	reset.call()
+	_key(KEY_SHIFT, true)
+	_key(KEY_D, true)
+	for i in 8:
+		await process_frame
+	surv.advance(0.5)
+	_check("Shift + move sprints and uses stamina", w.player.sprint_scale > 1.0 and s.stamina < 100.0)
+	_key(KEY_D, false)
+	_key(KEY_SHIFT, false)
+	await process_frame
+	surv.advance(0.1)
+	_check("letting go stops sprinting", w.player.sprint_scale == 1.0)
+	_key(KEY_TAB, true)
+	await process_frame
+	_key(KEY_TAB, false)
+	_check("Tab opens the stats screen", w.stats_screen.is_open)
+	_key(KEY_ESCAPE, true)
+	await process_frame
+	_key(KEY_ESCAPE, false)
+	await process_frame
+	_check("Esc closes it without opening the pause menu", not w.stats_screen.is_open and not w.pause_menu.is_open and not paused)
+	inv.remove("leanto", 1)
+	for id in ["coat", "meat", "salve"]:
+		inv.remove(id, inv.count(id))
+	reset.call()
+	await process_frame
+
+
+func _key(code: Key, down: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = down
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
 
 
 func _write_test_save(text: String) -> void:

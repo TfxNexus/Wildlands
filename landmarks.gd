@@ -214,6 +214,7 @@ func _open(site: Dictionary) -> void:
 		_world.hud.toast("Empty")
 		return
 	GameState.opened_chests[cell] = true
+	GameState.count("chests")
 	(_chests[cell] as Sprite2D).region_rect.position.x = 3 * 16
 	_world.audio.play("craft")
 	var drops: Array = []

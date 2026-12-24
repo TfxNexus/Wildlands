@@ -31,6 +31,15 @@ static func _is_valid(entry: Variant) -> bool:
 	return not entry["output"].is_empty()
 
 
+## Tab names, in the order they first appear.
+static func tabs() -> Array:
+	var out: Array = []
+	for r in recipes():
+		if not out.has(r.get("tab", "")):
+			out.append(r.get("tab", ""))
+	return out
+
+
 ## Id of the first item the recipe produces.
 static func output_id(recipe: Dictionary) -> String:
 	var out: Dictionary = recipe["output"]

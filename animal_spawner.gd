@@ -5,6 +5,7 @@ extends Node
 
 signal animal_killed(creature: Dictionary)
 signal animal_touched_player(amount: float)
+signal animal_poisoned(seconds: float)
 
 const PATH := "res://data/creatures.json"
 
@@ -70,7 +71,10 @@ func spawn_at(cell: Vector2i, kind: String = "rabbit") -> Animal:
 	a.setup(_world, _defs[kind])
 	a.position = pos
 	a.killed.connect(func() -> void: animal_killed.emit(a.def))
-	a.touched_player.connect(func(amount: float) -> void: animal_touched_player.emit(amount))
+	a.touched_player.connect(func(amount: float) -> void:
+		animal_touched_player.emit(amount)
+		if a.def.has("poison"):
+			animal_poisoned.emit(float(a.def["poison"])))
 	_world.add_child(a)
 	_animals.append(a)
 	return a

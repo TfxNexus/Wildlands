@@ -3,7 +3,7 @@ extends RefCounted
 ## Writes and reads the save file (JSON). A missing, damaged or unknown-version file is
 ## reported as an error message; it never crashes the game.
 
-const VERSION := 3      # save format: when it changes, add a step to _migrate()
+const VERSION := 4      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
 const WORLD_GEN := 3    # bump if a seed would produce a different map (1: packed, 2: no moisture)
 
@@ -54,6 +54,10 @@ static func _migrate(data: Variant) -> Variant:
 	if version == 2:  # v3 records which world generator made the map
 		data["world_gen"] = 1
 		version = 3
+	if version == 3:  # v4 adds thirst, stamina, warmth, effects, clothing and totals
+		data.merge({"thirst": 100.0, "stamina": 100.0, "warmth": 50.0, "poison": 0.0,
+			"well_fed": 0.0, "worn": "", "totals": {}})
+		version = 4
 	data["version"] = version
 	return data
 
@@ -66,7 +70,7 @@ static func _check(data: Variant) -> String:
 		return "Save is from another version"
 	if not _is_number(data.get("world_gen")) or int(data["world_gen"]) < 1 or int(data["world_gen"]) > WORLD_GEN:
 		return "Save is from another version" if data.has("world_gen") else DAMAGED
-	for key in ["seed", "day", "time", "health", "hunger"]:
+	for key in ["seed", "day", "time", "health", "hunger", "thirst", "stamina", "warmth", "poison", "well_fed"]:
 		if not _is_number(data.get(key)):
 			return DAMAGED
 	if float(data["health"]) <= 0.0:
@@ -83,6 +87,11 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	for row in chests:
 		if not _is_row(row, 2):
+			return DAMAGED
+	if typeof(data.get("worn")) != TYPE_STRING or typeof(data.get("totals")) != TYPE_DICTIONARY:
+		return DAMAGED
+	for value in data["totals"].values():
+		if not _is_number(value):
 			return DAMAGED
 	var inventory: Variant = data.get("inventory")
 	if typeof(inventory) != TYPE_DICTIONARY:

@@ -24,7 +24,8 @@
 	{"id": 22, "name": "BRAMBLE", "walkable": true, "terrain": 4, "biome": "forest", "map": "5a3a28", "overlay": 0, "hazard": {"damage": 3, "every": 1.0, "slow": 0.55, "message": "Thorns!"}},
 	{"id": 23, "name": "THIN_ICE", "walkable": true, "terrain": 6, "biome": "snow", "map": "8cc4ec", "overlay": 1, "hazard": {"damage": 6, "every": 1.5, "slow": 0.8, "message": "The ice cracks!"}},
 	{"id": 24, "name": "QUICKSAND", "walkable": true, "terrain": 3, "biome": "desert", "map": "a47c40", "overlay": 2, "hazard": {"damage": 0, "every": 1.0, "slow": 0.3, "message": "Quicksand!"}},
-	{"id": 25, "name": "BOG", "walkable": true, "terrain": 7, "biome": "swamp", "map": "9cc83c", "overlay": 3, "hazard": {"damage": 4, "every": 1.0, "slow": 0.55, "message": "Poisonous bog!"}},
+	{"id": 25, "name": "BOG", "walkable": true, "terrain": 7, "biome": "swamp", "map": "9cc83c", "overlay": 3, "hazard": {"damage": 2, "every": 1.0, "slow": 0.55, "poison": 5, "message": "Poisonous bog!"}},
 	{"id": 26, "name": "VENT", "walkable": true, "terrain": 8, "biome": "mountains", "map": "f07020", "overlay": 4, "hazard": {"damage": 8, "every": 1.2, "slow": 1.0, "message": "Scalding steam!"}},
-	{"id": 27, "name": "URCHIN", "walkable": true, "terrain": 1, "biome": "beach", "map": "6a3a7a", "overlay": 5, "hazard": {"damage": 6, "every": 1.2, "slow": 0.8, "message": "Sea urchins!"}}
+	{"id": 27, "name": "URCHIN", "walkable": true, "terrain": 1, "biome": "beach", "map": "6a3a7a", "overlay": 5, "hazard": {"damage": 6, "every": 1.2, "slow": 0.8, "message": "Sea urchins!"}},
+	{"id": 28, "name": "LEANTO", "walkable": false, "terrain": 4, "biome": "", "map": "c89050", "object": {"sheet": "camp", "row": 0, "col": 0, "variants": 1}}
 ]

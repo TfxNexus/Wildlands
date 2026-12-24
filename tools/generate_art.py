@@ -1091,8 +1091,102 @@ def iron_tool(icon):
     return out
 
 
+def tinted(icon, mul):
+    """A copy of an icon multiplied by a colour (the outline stays dark)."""
+    out = icon.copy()
+    for y in range(T):
+        for x in range(T):
+            r, g, b, a = out.getpixel((x, y))
+            out.putpixel((x, y), (min(255, int(r * mul[0])), min(255, int(g * mul[1])), min(255, int(b * mul[2])), a))
+    return out
+
+
+def bowl_icon(fill, steam=True):
+    body = new(T, T)
+    ellipse(body, 8, 11, 6, 3.5, WOOD[0])
+    ellipse(body, 8, 9, 6, 2, WOOD[2])
+    ellipse(body, 8, 9, 4.5, 1.3, hexc(fill))
+    out = outline(body)
+    if steam:
+        for x, y in ((6, 5), (6, 4), (7, 3), (10, 6), (10, 5), (11, 4)):
+            put(out, x, y, hexc("f4efe6", 200))
+    return out
+
+
+def drop_icon(state):
+    body = new(T, T)
+    for y in range(T):
+        for x in range(T):
+            inside = (x - 7.5) ** 2 + (y - 9.5) ** 2 <= 4.4 ** 2 or (y < 9 and y >= 2 and abs(x - 7.5) <= (y - 1) * 0.55)
+            if inside:
+                full = state == "full" or (state == "half" and x < 8)
+                put(body, x, y, hexc("3d86d0" if full else "3a2c46"))
+    if state != "empty":
+        put(body, 5, 9, hexc("c8ecf8")); put(body, 5, 8, hexc("c8ecf8"))
+    return outline(body)
+
+
+def shape_icon(rows, color):
+    body = new(T, T)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == "X":
+                put(body, x + (T - len(row)) // 2, y + (T - len(rows)) // 2, hexc(color))
+    return outline(body)
+
+
+def waterskin_icon():
+    body = new(T, T)
+    ellipse(body, 8, 10, 4.5, 4.5, hexc("9a6a3c"))
+    rect(body, 7, 3, 8, 6, hexc("7a4e2b"))
+    rect(body, 7, 2, 8, 2, hexc("d8d0bc"))
+    put(body, 6, 8, hexc("c89050")); put(body, 6, 9, hexc("c89050"))
+    return outline(body)
+
+
+def clothing_icon(color, light):
+    body = new(T, T)
+    rect(body, 5, 3, 10, 13, hexc(color))
+    rect(body, 2, 4, 4, 8, hexc(color))
+    rect(body, 11, 4, 13, 8, hexc(color))
+    rect(body, 6, 3, 9, 3, hexc(light))
+    rect(body, 5, 12, 10, 13, hexc(light))
+    return outline(body)
+
+
+def leanto_art(size):
+    """A slanted roof of poles and leaves on two posts, facing the viewer."""
+    body = new(size, size)
+    s = size / 16.0
+    rect(body, int(2 * s), int(6 * s), int(3 * s) - 1, int(14 * s), WOOD[3])
+    rect(body, int(13 * s), int(6 * s), int(14 * s) - 1, int(14 * s), WOOD[3])
+    rect(body, int(4 * s), int(8 * s), int(12 * s), int(14 * s) - 1, hexc("2a1c10"))
+    rect(body, int(5 * s), int(12 * s), int(11 * s), int(14 * s) - 1, hexc("a47c40"))  # straw bed
+    for i in range(int(6 * s)):
+        y = int(4 * s) + i
+        rect(body, int(2 * s) - i // 3 - 1, y, int(14 * s) + i // 3, y, hexc("c89a4a" if (i // 2) % 2 else "e0b868"))
+    for x in range(int(2 * s), int(14 * s), max(3, int(2 * s))):
+        rect(body, x, int(4 * s), x, int(10 * s) - 1, WOOD[0])
+    return outline(body)
+
+
+def build_camp():
+    """camp.png: 32 px cells. Column 0 is the lean-to."""
+    img = sheet(1, 1, 32)
+    shadow = new(32, 32)
+    ellipse(shadow, 16, 29, 14, 2.6, SHADOW)
+    paste(img, composite(shadow, leanto_art(32)), 0, 0, 32)
+    img.save(os.path.join(OUT, "camp.png"))
+
+
+FLAKE = ["....X....", ".X..X..X.", "..X.X.X..", "...XXX...", "XXXXXXXXX", "...XXX...", "..X.X.X..", ".X..X..X.", "....X...."]
+SUN = ["....X....", ".X.....X.", "...XXX...", "..XXXXX..", "X.XXXXX.X", "..XXXXX..", "...XXX...", ".X.....X.", "....X...."]
+BOLT = [".....XX.", "....XX..", "...XX...", "..XXXXX.", ".....XX.", "....XX..", "...XX...", "..XX....", "..X....."]
+FLAME = ["....X....", "...XX....", "...XXX...", "..XXXXX..", ".XXXXXXX.", ".XXX.XXX.", ".XX...XX.", "..XXXXX.."]
+
+
 def build_icons():
-    img = sheet(27, 1)
+    img = sheet(43, 1)
     for i, ic in enumerate([
         wood_icon(), stone_icon(), berries_icon(),
         heart("full"), heart("half"), heart("empty"),
@@ -1102,6 +1196,12 @@ def build_icons():
         fiber_icon(), resin_icon(), hide_icon(), rope_icon(), raft_icon(),
         mushroom_icon(), coconut_icon(), herb_icon(), salve_icon(), ore_icon(),
         iron_tool(axe_icon()), iron_tool(pickaxe_icon()),
+        # M13: cooked food, drinks, clothing, shelter, then the HUD's thirst, stamina and warmth
+        tinted(meat_icon(), (0.72, 0.55, 0.45)), tinted(fish_icon(), (1.3, 0.8, 0.45)),
+        bowl_icon("c4682c"), bowl_icon("8fbf4a"), waterskin_icon(), drop_icon("full"),
+        clothing_icon("8a5a2c", "e0d2b4"), clothing_icon("d8c89c", "f4efe6"), leanto_art(16),
+        drop_icon("full"), drop_icon("half"), drop_icon("empty"),
+        shape_icon(BOLT, "ffd23c"), shape_icon(FLAKE, "a8d4f0"), shape_icon(FLAME, "f0a020"), shape_icon(SUN, "ffb030"),
     ]):
         paste(img, ic, i, 0)
     img.save(os.path.join(OUT, "icons.png"))
@@ -1448,4 +1548,5 @@ if __name__ == "__main__":
     build_structures()
     build_hazards()
     build_creatures()
+    build_camp()
     print("Art written to", os.path.abspath(OUT))

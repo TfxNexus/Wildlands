@@ -4,7 +4,9 @@ extends RefCounted
 ## (and an icon column in assets/art/icons.png). No code change is needed.
 ##
 ## Entry fields: "id", "name", "icon" (column in pack/icons.png), and optionally
-##   "food"  hunger restored when eaten
+##   "food"  hunger restored when eaten; "drink" thirst restored; "well_fed" seconds
+##   "risk"  chance (0-1) that eating it raw poisons you for "poison" seconds
+##   "cures" removes poison; "warm" warms you up
 ##   "max"   most you can carry (used to stop duplicate tools)
 ##   "tool"  "chop" or "mine": having it in the inventory counts as using it
 ##   "bonus" extra items gained per gather action while the tool is owned
@@ -81,6 +83,17 @@ static func food_ids() -> Array[String]:
 static func heal_value(id: String) -> float:
 	_load()
 	return float(_items.get(id, {}).get("heal", 0.0))
+
+
+## Any other number on an item ("drink", "well_fed", "risk", "poison", "warm"), 0 if absent.
+static func value(id: String, key: String) -> float:
+	_load()
+	return float(_items.get(id, {}).get(key, 0.0))
+
+
+static func cures(id: String) -> bool:
+	_load()
+	return bool(_items.get(id, {}).get("cures", false))
 
 
 ## True if the hotbar should only show this item while you carry it.

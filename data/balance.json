@@ -1,0 +1,24 @@
+{
+	"health": {"regen": 0.8, "regen_min_hunger": 60, "regen_min_thirst": 40},
+	"hunger": {"drain": 0.30, "starve_damage": 2.0, "cold_multiplier": 1.4},
+	"thirst": {"drain": 0.28, "parched_damage": 1.5, "hot_multiplier": 2.0, "sprint_multiplier": 1.5},
+	"stamina": {"sprint_speed": 1.45, "sprint_drain": 20, "regen": 16, "regen_delay": 0.8, "recover_at": 25,
+		"chop_cost": 9, "mine_cost": 11, "tool_cost_factor": 0.6, "weak_below": 25, "weak_regen_factor": 0.5},
+	"temperature": {
+		"comfort": 50, "cold_below": 25, "freezing_below": 10, "hot_above": 75, "overheating_above": 92,
+		"freeze_damage": 1.0, "heat_damage": 1.0, "drift_away": 1.2, "drift_back": 3.0,
+		"biomes": {
+			"snow": {"day": 16, "night_drop": 14},
+			"mountains": {"day": 30, "night_drop": 18},
+			"forest": {"day": 48, "night_drop": 16},
+			"grassland": {"day": 52, "night_drop": 18},
+			"swamp": {"day": 56, "night_drop": 14},
+			"beach": {"day": 58, "night_drop": 14},
+			"desert": {"day": 86, "night_drop": 46}
+		},
+		"fire_heat": 45, "fire_max": 60, "shelter_share": 0.5, "shelter_tiles": 2.5, "ruin_tiles": 4.5
+	},
+	"clothing": {"coat": 24, "sun_wrap": -22},
+	"effects": {"poison_damage": 1.0, "well_fed_regen": 2.0, "well_fed_stamina": 1.5},
+	"drink": {"fresh_water": 40, "skin_water": 40, "skin_charges": 3}
+}

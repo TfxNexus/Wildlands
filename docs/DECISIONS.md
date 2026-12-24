@@ -187,3 +187,10 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Proposed
 - **Decision:** Map rules 3 (`data/climate.json`) pick the biome from temperature, moisture and height. `data/biomes.json` stays for older saves. Creatures are data (`data/creatures.json`), hazards are a `hazard` entry in `tiles.json`. Landmarks are not tiles: `landmarks.gd` places them from the seed, so only opened chests are saved. Ore makes iron tools and herbs make salve, so mountains and swamp are worth visiting. Art missing from the packs is original.
 - **Consequences:** `WORLD_GEN` is 3. Changing `climate.json`, landmark rules or footprints changes existing maps, so bump it again. The save adds optional `explored` and `chests` keys (format version unchanged).
+
+---
+
+## D-028: Survival stats (M13)
+- **Status:** Proposed
+- **Decision:** Numbers live in `data/balance.json`. Inland water is fresh and the sea is salt (no map change). Body temperature drifts towards the air around you (biome, night, clothing, shelter, fire). Shelter is a craftable lean-to or the lee of a ruin or cave; walls and beds wait for M14. All-time totals are kept outside the save, in `user://totals.json`.
+- **Consequences:** `WORLD_GEN` is unchanged. Save version 4. Reloading an older save and replaying counts twice in the all-time totals.

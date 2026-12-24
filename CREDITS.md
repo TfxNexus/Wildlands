@@ -10,6 +10,7 @@
   Summary (read the page for the exact terms): use in games, including commercial ones, and modification are allowed; credit is not required; the art files themselves, original or lightly changed, may not be resold or redistributed.
   The original packs are not in this repository.
 
+- M13 takes food, drink, clothing and HUD status icons from the icon pack. The lean-to is original.
 - M12 adds more from the same packs (ruins, palms, swamp trees, ore rocks, herbs, three icons). The new creatures, hazards, cave, shipwreck and chest are original. Full list: `docs/M12_ASSETS.md`.
 
 ## Audio

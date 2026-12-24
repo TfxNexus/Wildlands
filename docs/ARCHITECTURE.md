@@ -52,6 +52,8 @@ wildlands/
 └─ docs/                  Project documentation
 ```
 
+**M13 files:** `survival_stats.gd` (all stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` + `data/balance.json`, `totals.gd` (all-time totals), `stats_screen.gd` (Tab). Recipes have a `tab` and optional `"near": "fire"`. Items may have `drink`, `risk`, `poison`, `well_fed`, `warm`, `cures`. Save version is 4.
+
 **M12 files:** `landmarks.gd` (ruins, wrecks, caves, chests), `minimap.gd`, `hazards.gd`, `data/climate.json` (map rules 3), `data/creatures.json`. `animal.gd` now covers all wild creatures.
 
 ## 2. Runtime scene tree

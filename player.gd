@@ -6,6 +6,9 @@ signal ate
 signal placed
 signal attacked
 signal healed
+signal drank
+signal walked(tiles: float)
+signal changed_clothes
 
 const SPEED := 80.0
 const SHEET_PATH := "res://assets/art/player.png"
@@ -36,6 +39,8 @@ var dead := false
 var locked := false
 ## Below 1 on dangerous ground (see hazards.gd).
 var speed_scale := 1.0
+## Above 1 while sprinting (see survival.gd).
+var sprint_scale := 1.0
 
 var _sprite := AnimatedSprite2D.new()
 var _swipe := Swipe.new()
@@ -68,6 +73,10 @@ func _setup_input() -> void:
 		"restart": KEY_R,
 		"heal": KEY_H,
 		"map": KEY_M,
+		"sprint": KEY_SHIFT,
+		"drink": KEY_T,
+		"clothes": KEY_G,
+		"stats": KEY_TAB,
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -150,10 +159,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		ate.emit()
 	elif event.is_action_pressed("heal"):
 		healed.emit()
+	elif event.is_action_pressed("drink"):
+		drank.emit()
+	elif event.is_action_pressed("clothes"):
+		changed_clothes.emit()
 	elif event.is_action_pressed("place"):
 		placed.emit()
 	elif event.is_action_pressed("attack"):
 		_try_attack()
+
+
+## True while Shift is held and the player is trying to move.
+func wants_sprint() -> bool:
+	return not dead and not locked and Input.is_action_pressed("sprint") \
+		and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
 
 
 ## Raises and brings down the arm.
@@ -205,9 +224,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO)
-	var step := dir * SPEED * speed_scale * delta
+	var step := dir * SPEED * speed_scale * sprint_scale * delta
 	var world := get_parent()
+	var before := position
 	if world.is_walkable(global_position + Vector2(step.x, 0)):
 		position.x += step.x
 	if world.is_walkable(global_position + Vector2(0, step.y)):
 		position.y += step.y
+	if position != before:
+		walked.emit(position.distance_to(before) / 16.0)

@@ -18,22 +18,28 @@ Craft it, face the sea and press **Q**.
 - Seeded procedural island generation (simplex noise) with animated water and foamy shorelines
 - Pixel-art world: layered trees, boulders, berry bushes, flowers, a walking character
 - Chop trees for wood, mine rocks for stone, pick berries from bushes (they regrow)
-- Health and hunger: eat berries or starve
+- Health, hunger, thirst, stamina and body temperature, with poison and well-fed effects
+- Cooking, warm and cool clothing, and a lean-to for shelter
+- A stats screen with this run and all-time totals
 - Seven biomes with their own resources, creatures and hazards, plus ruins, wrecks, caves and loot chests
 - Crafting: make a pickaxe, an axe and a campfire from a data-driven recipe list
 - Day/night cycle: slimes come out at night, so fight them or stay near a campfire
 - Sound effects and day/night music
 - Snow and desert regions, regrowing trees, rabbits and fishing
 - Save and continue from the title screen
-- Pixel-art HUD with hearts, hunger, and an item hotbar
+- Pixel-art HUD with hearts, hunger, thirst, stamina and temperature bars, and an item hotbar
 
 ## Controls
 - **WASD**: move
-- **E**: chop the tree / mine the rock / pick the bush you're facing, or fish (with a rod)
-- **F**: eat (berries first, then meat, then fish)
-- **C**: open/close the crafting menu (**W/S** select, **E** craft)
-- **Q**: place a campfire on the tile you're facing, or launch the raft
+- **Shift**: sprint
+- **E**: chop the tree / mine the rock / pick the bush you're facing, drink at a pond, or fish (with a rod)
+- **F**: eat (safe food first)
+- **T**: drink from the waterskin, or a coconut
+- **G**: change clothes
+- **C**: open/close the crafting menu (**A/D** tab, **W/S** select, **E** craft)
+- **Q**: place a campfire or lean-to on the tile you're facing, or launch the raft
 - **H**: use a salve (crafted from swamp herbs)
+- **Tab**: stats screen
 - **M**: show the island map (pink ruin, orange wreck, black cave, yellow chest)
 - **Space**: attack
 - **Esc**: pause menu (resume, save, quit to title)
