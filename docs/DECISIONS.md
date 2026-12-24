@@ -228,6 +228,14 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ---
 
+## D-033: Endless map is continuous land with seas
+- **Status:** Proposed
+- **Context:** The island falloff cannot work on a map with no edges.
+- **Decision:** Large-scale noise makes landmasses, seas and lakes; another makes hot and cold regions (replacing north/south). `endless_generator.gd` gives the same cell in any load order.
+- **Consequences:** New maps will not match old seeds, so wiring it in needs a new `WORLD_GEN` and the old generator stays for old saves.
+
+---
+
 ## D-032: The game may be monetized later
 - **Status:** Accepted
 - **Decision:** Plan to sell the game at some point. Store and price are not decided.

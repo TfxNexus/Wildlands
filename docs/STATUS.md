@@ -15,6 +15,11 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 **M14 checked 2026-12-24 (Linux, Godot 4.8):** smoke test passes (287 checks). A key-driven run went title, build, die, wake at bed, sail, new island, die, new run. House, menus, death screen and title checked in screenshots. Not checked: playing by hand, balance over a real run, and the Windows export.
 
 ## Next up (do this first)
+**1.1 Endless world, started at the owner's request** (M11 to M14 playtests still open).
+- Batch 1 done: `endless_generator.gd`, `tests/endless_test.gd`, `tools/preview_map.gd`. The game does not use it yet.
+- Batch 2: the world loads and frees map data by chunk, using the new generator. Then saves, landmarks, minimap and water depth.
+
+Older items, still open:
 1. Owner playtest (F5, **New Game**). M14 checklist:
    - Title: pick a slot, type a seed, start. The same seed gives the same island.
    - C, BUILD tab: craft walls, a door, floor, bed, chest. V picks, Q places, X takes back.
