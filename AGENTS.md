@@ -51,14 +51,15 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
    Symptom of getting this wrong: `Invalid call. Nonexistent function 'is_walkable' in base 'Window'` plus an empty gray screen.
 2. **Player depends on its parent.** `player.gd` calls `get_parent().is_walkable(pos)`. If you reparent the player or rename that method, update both files.
 3. **Input actions are registered in code** in `Player._setup_input()` (`move_left/right/up/down` on WASD), not in Project Settings. Add new actions the same way until a decision says otherwise (see D-004).
-4. **Tilesets are built in code from PNGs** (`tile_art.gd`). Adding a tile type means updating `enum T`, the art, `_render_cell`/`_set_object`, generation and `is_walkable` together (see `docs/ARCHITECTURE.md`).
+4. **Tilesets are built in code from PNGs** (`tile_art.gd`). Adding a tile type means updating `data/tiles.json`, `enum T`, the art and (if generated) `data/climate.json` together (see `docs/ARCHITECTURE.md`).
 5. **Tile coordinates are not world coordinates.** Use `layer.local_to_map()` and `layer.map_to_local()` to convert.
 6. **Pixel-art project settings matter**: 480×270 viewport, stretch `viewport`, integer scale, Nearest filter, pixel snapping. Verify them in Project Settings if visuals look blurry (values in `docs/ARCHITECTURE.md`).
-6b. **Don't change ground/shore `z_index`** (-2/-1) or `y_sort_enabled` on `Main`: they keep trees and the player depth-sorted correctly. Trees, rocks and bushes are Sprite2Ds, not tiles.
+6b. **Don't change ground/shore `z_index`** (-2/-1) or `y_sort_enabled` on `Main`: they keep trees and the player depth-sorted correctly. Trees, rocks, bushes, walls and furniture are Sprite2Ds.
 6c. **Run the tests** after changes: `godot --headless --path . -s tests/smoke_test.gd` (needs `Godot.exe` on PATH or its full path). Expect `RESULT: PASS`.
 7. **`_grid.get()` returns a Variant**, so assign it to an untyped `var` or cast it explicitly to avoid type errors.
 8. **Unsigned Windows exes show a SmartScreen warning.** This is expected and is already explained in the README.
 9. **Click inside the running game window** before testing keyboard input.
+9b. **Never renumber tile ids** in `data/tiles.json`: saves store them.
 10. **Exports skip `data/*.json` unless the preset includes them.** `export_presets.cfg` has `include_filter="data/*.json"`. If items or recipes are empty in the exe, check that filter.
 
 ## 6. How to work on a task (the loop)
@@ -104,10 +105,10 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Start scene | `title.tscn`; the game is `main.tscn` (root `Node2D` named `Main`, script `world.gd`) |
 | Audio | `audio.gd`; WAVs from `tools/generate_audio.py` |
 | Save | `game_state.gd` (autoload `GameState`), `save_system.gd`, three slots: `user://save.json`, `save_2.json`, `save_3.json` |
-| Scripts | `world.gd` (generation, rendering, tiles, interaction), `player.gd`, `inventory.gd`, `survival_stats.gd`, `item_defs.gd`, `crafting.gd`, `craft_menu.gd`, `day_night.gd`, `enemy.gd`, `enemy_spawner.gd`, `tile_art.gd`, `hud.gd`; data in `data/*.json` |
+| Scripts | All in the project root; the full map is in `docs/ARCHITECTURE.md` section 1. Data is in `data/*.json` |
 | Map size | 192 × 192 tiles, 16 px per tile |
 | Internal resolution | 480 × 270, scaled to a 1440 × 810 window |
-| Controls | WASD move, E gather (chop / mine / pick), F eat, C craft menu (W/S, E), V choose piece, Q place (or sail with a raft), X take back, Space attack, Esc pause/save, R wake at bed or restart when dead |
+| Controls | WASD move, Shift sprint, E use, F eat, T drink, G clothes, H salve, C craft, V choose piece, Q place or sail, X take back, Space attack, M map, Tab stats, Esc pause, R after death |
 | Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, and more: the full list is in `data/tiles.json` |
 | Seed | `world_seed` export var on `world.gd`; `0` means random |
 

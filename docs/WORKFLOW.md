@@ -33,7 +33,7 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
   "C:\path\to\Godot_v4.x_win64_console.exe" --headless --path . -s tests/smoke_test.gd
   ```
   (Use the `_console.exe` build that comes in the Godot zip so you can see the output.) Expect `RESULT: PASS`. Add checks to `tests/smoke_test.gd` when you add features.
-- **Regenerate art** (only if you edit `tools/generate_art.py`): `pip install pillow`, then `python tools/generate_art.py`. Godot re-imports the PNGs automatically.
+- **Regenerate art** (only if you edit `tools/generate_art.py`): `pip install pillow`, then `python tools/generate_art.py`, then `python tools/import_assets.py path/to/assets.zip` for the pack sheets. Godot re-imports the PNGs automatically.
 
 ## 3. Manual smoke test (before every commit or release)
 
@@ -43,7 +43,9 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
 - [ ] WASD moves the player. Water, trees, rocks and bushes block movement. Sliding along edges works
 - [ ] Camera follows the player smoothly
 - [ ] Pixels look crisp (not blurry)
-- [ ] Title screen works; Esc pauses; Save, quit, Continue restores the run
+- [ ] Title screen: pick a slot, start a game; Esc pauses; Save, quit, Continue restores the run
+- [ ] Build a wall and a door, take one back with X, open a chest
+- [ ] Dying shows the run summary and R works
 - [ ] Features from the current milestone work as described in their acceptance criteria
 - [ ] (Before releases) exported exe launches and plays the same way
 

@@ -41,6 +41,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ## D-007: Win condition is escaping on a raft
 - **Status:** Proposed
+- **Later:** Superseded by D-029: there is no win screen; the raft sails to a new island.
 - **Decision:** v1.0 ends when the player crafts a raft from rare or late-game resources and leaves the island.
 - **Consequences:** Needs a recipe, a win screen, and enough resource sinks to make the game last about 20 to 30 minutes.
 
@@ -67,6 +68,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ## D-012: World objects block movement; objects are y-sorted Sprite2Ds
 - **Status:** Accepted
+- **Later:** More tiles are walkable now; `data/tiles.json` is the list.
 - **Decision:** Trees (FOREST), boulders (ROCK) and bushes are solid. Only SAND, GRASS and STONE_FLOOR are walkable. Objects are `Sprite2D`s (one per cell, in `world.gd::_objects`) so the player can be depth-sorted against them. Ground and shore foam are `TileMapLayer`s with negative z-index.
 - **Consequences:** Reaching the central rocks means chopping a path through the forest. Replacing the sprite approach with a y-sorted TileMapLayer is possible later if performance requires (~1,400 sprites now).
 
@@ -106,6 +108,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ## D-019: Saving
 - **Status:** Proposed
+- **Later:** Amended by D-029: three slots, and hardcore saves itself.
 - **Decision:** One slot (`user://save.json`, with `version`). Saving is manual, from the pause menu. New Game leaves the old save alone until you press Save. Dying does not delete the save. Slimes (position, hp) and bush regrow timers are saved too, so reloading restores the situation and can't be used to shake off slimes present when you saved. An unreadable file is renamed to `.bak` before being overwritten.
 - **Consequences:** No autosave, so closing the window loses unsaved progress. Changing world generation means bumping `SaveSystem.VERSION`.
 
@@ -121,6 +124,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ## D-021: World depth
 - **Status:** Proposed
+- **Later:** Biomes now affect temperature (D-028). A second entry is also numbered D-021 (open-ended survival).
 - **Decision:** A larger island (192×192) rather than infinite chunks, so the raft ending still works. Snow in the north and desert in the south, with a second noise layer bending the borders; the spawn stays temperate. Trees and cacti regrow after 480 s of play, never on top of the player or a creature. Rabbits give meat; fishing needs a rod (4 wood) and standing still. Wildlife is not saved.
 - **Consequences:** The map changed, so `SaveSystem.VERSION` is 2 and version 1 saves cannot be loaded. Biomes are cosmetic plus resources: no temperature effects.
 
@@ -128,6 +132,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ## D-022: The raft ending, settings and first balance pass
 - **Status:** Proposed
+- **Later:** The raft ending is superseded by D-029. A second entry is also numbered D-022 (16 px tiles).
 - **Decision:** Confirms D-007. The raft needs 40 wood, 5 rope (3 cactus fiber each), 6 resin (snowy trees, 70% chance) and 4 hides (rabbits), so a run has to visit both biomes. Launch with Q facing water that reaches the map edge. Settings (music, effects, fullscreen) live in `user://settings.cfg`. Hunger drain lowered from 0.35 to 0.30 per second (supersedes that number in D-014) to allow longer trips.
 - **Consequences:** Costs are estimates, aimed at a run of about 20 minutes or more; tune in `data/recipes.json`. Winning keeps the last save.
 
@@ -147,6 +152,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ## D-021: Open-ended survival after 1.0
 - **Status:** Proposed
+- **Later:** Built in M14 (D-029).
 - **Decision:** No forced ending. The raft travels to new islands. Would supersede D-007.
 - **Consequences:** Needs renewable resources, rising difficulty and long-term goals.
 

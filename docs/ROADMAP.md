@@ -1,8 +1,8 @@
 # Roadmap: 1.0 and beyond
 
-Current release: `v0.9.0`. History of M0 to M9 is in `CHANGELOG.md`.
+Latest release: `v0.9.0`. The project is at `1.0.0` in development: M10 to M14 are built, and the M11 to M14 playtests are open. History is in `CHANGELOG.md`.
 
-**Direction (proposed, D-021):** an open-ended survival game. The raft stops being the ending and becomes the way to reach new islands.
+**Direction (D-021, built in M14):** an open-ended survival game. The raft is the way to reach new islands.
 
 Rules: one milestone at a time, in order. Each ends playable, passes the smoke test and gets a tagged release. New ideas go to the backlog.
 **[Godot]** = needs the editor. Everything else is VS Code.
@@ -70,7 +70,7 @@ Do this first: every big feature below depends on it.
 | 1.2 | Seasons and weather | Rain, storms, seasonal changes to scenery and food |
 | 1.3 | Farming | Crops, watering, taming animals |
 | 1.4 | Underground | Caves, ores, smelting, tool tiers |
-| 1.5 | Exploration | Island chain, sailing, dungeons |
+| 1.5 | Exploration | Return to earlier islands, controllable sailing, dungeons |
 
 ## Backlog
 Gamepad, key rebinding, Linux/macOS exports, automated release (GitHub Actions), itch.io page, NPCs or trading (currently a non-goal), multiplayer (non-goal).

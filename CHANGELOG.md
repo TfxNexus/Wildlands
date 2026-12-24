@@ -10,7 +10,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - A bed wakes you there after death, for half of your materials and food.
 - Death screen with a run summary. Optional hardcore mode: one life, saves itself, death deletes the save.
 - Three save slots and seed entry on the title screen. Your old save is slot 1.
-- README GIFs.
+- New README screenshot and GIFs; documentation brought up to date.
 - Save version 5; older saves load as island 1.
 
 ## [0.13.0] - Unreleased (M13: Survival stats)
@@ -36,7 +36,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Fixed: tree canopies could hide loot chests.
 - Map rules 3. Saves from 0.11 keep their old map (no new biomes or landmarks); start a New Game to see them.
 
-## Unreleased (M11)
+## [0.11.0] - Unreleased (M11: Texture overhaul)
 - Roomier world: walkable forest floor between trees, spaced boulders (large and small), cacti and bushes.
 - Rounded coasts and ground borders with a sandy rim, foam and shallows; smoother coastlines.
 - New map rules apply to new games; existing saves keep their map.
