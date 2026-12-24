@@ -53,7 +53,7 @@ Tip: set `world_seed` on `world.gd` to a fixed number (e.g. `12345`) to reproduc
 
 ## 4. Git
 
-**Commit message format** (short imperative sentence, optional prefix):
+**Commit message format** ([Conventional Commits](https://www.conventionalcommits.org/); AI assistants send one with every zip, see `AGENTS.md`):
 ```
 feat: add tree chopping with E
 fix: player no longer clips through rocks

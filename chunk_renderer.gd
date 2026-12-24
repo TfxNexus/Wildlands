@@ -239,7 +239,7 @@ func _cells(chunk: Vector2i) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	for x in range(chunk.x * CHUNK, (chunk.x + 1) * CHUNK):
 		for y in range(chunk.y * CHUNK, (chunk.y + 1) * CHUNK):
-			if x >= 0 and y >= 0 and x < _world.MAP_W and y < _world.MAP_H:
+			if _world.map != null or (x >= 0 and y >= 0 and x < _world.MAP_W and y < _world.MAP_H):
 				cells.append(Vector2i(x, y))
 	return cells
 

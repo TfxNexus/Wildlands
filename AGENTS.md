@@ -70,9 +70,21 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 3. Tell the owner the plan in a few sentences. Say which files change and whether any step is done in the **Godot editor** (scenes, project settings, export) versus **VS Code** (scripts).
 4. Provide **complete file contents** for new files, and clear before/after edits for existing ones. Give exact file paths.
 5. Give a short manual test checklist (what to press, what should happen).
-6. After the owner confirms it works: suggest a commit message (see `docs/WORKFLOW.md`).
+6. Give a conventional commit message with every zip (below). The owner commits once it works.
 7. **Handoff update (required):** update `docs/STATUS.md` and `CHANGELOG.md`. Update `docs/ARCHITECTURE.md` if structure changed, `docs/ROADMAP.md` checkboxes, and `docs/DECISIONS.md` if a design choice was made.
 
+
+### Commit message with every zip (required)
+
+Every time you send the owner a zip (or any set of changed files), include a [Conventional Commits](https://www.conventionalcommits.org/) message for it in the same reply, in a code block so it can be copied:
+
+```
+type(scope): short imperative summary
+
+- what changed and why, a few lines
+```
+
+Types: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `chore`, `art`. Mark a change that breaks old saves with `!` and a `BREAKING CHANGE:` line. One zip, one message.
 
 ### Status line (required at the start of every response that does project work)
 
@@ -107,7 +119,7 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Audio | `audio.gd`; WAVs from `tools/generate_audio.py` |
 | Save | `game_state.gd` (autoload `GameState`), `save_system.gd`, three slots: `user://save.json`, `save_2.json`, `save_3.json` |
 | Scripts | All in the project root; the full map is in `docs/ARCHITECTURE.md` section 1. Data is in `data/*.json` |
-| Map size | 192 × 192 tiles, 16 px per tile |
+| Map | Endless, loaded in 16-tile chunks (`world_gen` 4). Older saves keep their 192 × 192 island. 16 px per tile |
 | Internal resolution | 480 × 270, scaled to a 1440 × 810 window |
 | Controls | WASD move, Shift sprint, E use, F eat, T drink, G clothes, H salve, C craft, V choose piece, Q place or sail, X take back, Space attack, M map, Tab stats, Esc pause, R after death |
 | Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, and more: the full list is in `data/tiles.json` |

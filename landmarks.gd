@@ -9,6 +9,9 @@ const CHEST_SHEET := "res://assets/art/props.png"          # 16 px: closed in co
 const RUIN_COLUMNS := ["grassland", "forest", "desert", "snow", "swamp", "mountains"]
 const SPACING := 20.0       # tiles between landmarks
 const SPAWN_CLEAR := 14.0   # tiles kept free around the start
+const REGION := 4            # endless map: chunks per side of an area that may hold a site
+const SITE_PERCENT := 60
+const SITE_TRIES := 40
 ## Cells each one blocks: width, then rows going up from its foot.
 const FOOTPRINT := {"ruin": Vector2i(5, 3), "cave": Vector2i(5, 2), "wreck": Vector2i(5, 2), "chest": Vector2i(1, 1)}
 const LOOT := {
@@ -32,6 +35,9 @@ var _marks := {}    # Vector2i -> type, for the minimap
 var _chests := {}   # Vector2i -> Sprite2D
 var _reachable := {}  # cells you can walk to from the start (clearing trees and rocks)
 var _big: Array[Sprite2D] = []  # ruins, wrecks and caves: tall enough to hide the player
+var _planned := {}  # endless map: regions already decided
+var _cleared := {}  # endless map: cell -> floor tile under a site
+var _drawn := false
 
 
 func _init(world: Node2D) -> void:
@@ -106,9 +112,9 @@ static func _flood(grid: Dictionary, from: Vector2i) -> Dictionary:
 
 ## The footprint and a one-tile path around it must be dry land, mostly of the right biome.
 func _fits(grid: Dictionary, cell: Vector2i, type: String, biome: String) -> bool:
-	# the path below it must lead back to the start
+	# on a fixed island the path below must lead back to the start (not checked when endless)
 	var size: Vector2i = FOOTPRINT[type]
-	if not _reachable.has(cell + Vector2i.DOWN):
+	if _world.map == null and not _reachable.has(cell + Vector2i.DOWN):
 		return false
 	var water := TileDefs.id_of("WATER")
 	var total := 0
@@ -141,32 +147,97 @@ func _add(grid: Dictionary, cell: Vector2i, type: String, biome: String) -> void
 		_marks[cell + Vector2i.UP] = type
 
 
+## Endless map: decides the site (if any) of the area this chunk is in. Everything it
+## clears stays inside the area, so the answer never depends on what was explored first.
+func plan_region(chunk: Vector2i) -> void:
+	var region := Vector2i(floori(chunk.x / float(REGION)), floori(chunk.y / float(REGION)))
+	if _planned.has(region):
+		return
+	_planned[region] = true
+	var world_seed: int = _world.world_seed
+	if WorldGenerator.cell_rand(world_seed, region, 23) % 100 >= SITE_PERCENT:
+		return
+	var corner := region * REGION * EndlessGenerator.CHUNK
+	for i in SITE_TRIES:
+		var roll := WorldGenerator.cell_rand(world_seed, region, 100 + i)
+		var cell := corner + Vector2i(14 + roll % 36, 14 + (roll >> 8) % 36)
+		if Vector2(cell - _world.map.spawn).length() <= SPAWN_CLEAR:
+			continue
+		var biome: String = TileDefs.get_def(_world.map.generator.tile_at(cell)).get("biome", "")
+		if not FLOOR.has(biome):
+			continue
+		var type := "ruin"
+		if biome == "beach":
+			type = "wreck"
+		elif biome == "mountains" and (roll >> 16) % 2 == 0:
+			type = "cave"
+		var size: Vector2i = FOOTPRINT[type]
+		if not _fits(_sample(cell, size), cell, type, biome):
+			continue
+		_add_endless(cell, type, biome)
+		if type != "cave":
+			for offset: Vector2i in _chest_offsets():
+				var at: Vector2i = cell + offset
+				if _fits(_sample(at, FOOTPRINT["chest"]), at, "chest", biome):
+					_add_endless(at, "chest", biome)
+					break
+		return
+
+
+## The tiles _fits() looks at, straight from the generator.
+func _sample(cell: Vector2i, size: Vector2i) -> Dictionary:
+	var grid := {}
+	for x in range(-size.x / 2 - 1, size.x / 2 + 2):
+		for y in range(-size.y, 2):
+			var at := cell + Vector2i(x, y)
+			grid[at] = _cleared.get(at, _world.map.generator.tile_at(at))
+	return grid
+
+
+func _add_endless(cell: Vector2i, type: String, biome: String) -> void:
+	_add(_cleared, cell, type, biome)
+	if _drawn:
+		_add_sprite(sites.back())
+
+
+## Endless map: applies the cleared ground to a freshly generated chunk.
+func clear_ground(cells: Dictionary) -> void:
+	for cell: Vector2i in _cleared:
+		if cells.has(cell):
+			cells[cell] = _cleared[cell]
+
+
 ## Puts the pictures into the world.
 func draw() -> void:
+	_drawn = true
 	for site in sites:
-		var s := Sprite2D.new()
-		var size := 16
-		var column := 2
-		match site["type"]:
-			"ruin":
-				s.texture = load(RUIN_SHEET)
-				size = 112
-				column = RUIN_COLUMNS.find(site["biome"])
-			"cave", "wreck":
-				s.texture = load(BUILT_SHEET)
-				size = 96
-				column = 0 if site["type"] == "cave" else 1
-			"chest":
-				s.texture = load(CHEST_SHEET)
-				column = 3 if GameState.opened_chests.has(site["cell"]) else 2
-				_chests[site["cell"]] = s
-		s.region_enabled = true
-		s.region_rect = Rect2(column * size, 0, size, size)
-		s.position = _world.ground.map_to_local(site["cell"]) + Vector2(0, 6)
-		s.offset = Vector2(0, 2 - size / 2.0)
-		_world.add_child(s)
-		if size > 16:
-			_big.append(s)
+		_add_sprite(site)
+
+
+func _add_sprite(site: Dictionary) -> void:
+	var s := Sprite2D.new()
+	var size := 16
+	var column := 2
+	match site["type"]:
+		"ruin":
+			s.texture = load(RUIN_SHEET)
+			size = 112
+			column = RUIN_COLUMNS.find(site["biome"])
+		"cave", "wreck":
+			s.texture = load(BUILT_SHEET)
+			size = 96
+			column = 0 if site["type"] == "cave" else 1
+		"chest":
+			s.texture = load(CHEST_SHEET)
+			column = 3 if GameState.opened_chests.has(site["cell"]) else 2
+			_chests[site["cell"]] = s
+	s.region_enabled = true
+	s.region_rect = Rect2(column * size, 0, size, size)
+	s.position = _world.ground.map_to_local(site["cell"]) + Vector2(0, 6)
+	s.offset = Vector2(0, 2 - size / 2.0)
+	_world.add_child(s)
+	if size > 16:
+		_big.append(s)
 
 
 ## Turns a ruin, wreck or cave see-through while the player is behind it.

@@ -3,7 +3,9 @@ extends CanvasLayer
 ## A map that fills in as you walk. Small view in the top right, M shows the whole island.
 ## What has been seen lives in GameState.explored, so it is saved.
 
-const SIZE := 192
+const SIZE := 192                # tiles shown by the big map
+const CHUNK := 16
+const RECENTRE := 32             # endless map: the picture moves in steps this big
 const CELLS := SIZE * SIZE
 const REVEAL_RADIUS := 13        # tiles: a bit more than half the screen height
 const SMALL := 56                # tiles (and pixels) shown by the corner map
@@ -22,6 +24,8 @@ var _dot := ColorRect.new()
 var _big_dot := ColorRect.new()
 var _cell := Vector2i(-999, -999)
 var _dirty := false
+var _origin := Vector2i.ZERO     # the cell at the top left of the picture
+var _pictures := {}              # endless map: chunk -> Image of its explored cells
 
 
 func _init(world: Node2D) -> void:
@@ -30,11 +34,14 @@ func _init(world: Node2D) -> void:
 
 
 func _ready() -> void:
-	_ensure_memory()
 	_image.fill(UNSEEN)
-	for i in CELLS:
-		if GameState.explored[i] == 1:
-			_paint(Vector2i(i % SIZE, i / SIZE))
+	if _world.map == null:
+		_ensure_memory()
+		for i in CELLS:
+			if GameState.explored[i] == 1:
+				_paint(Vector2i(i % SIZE, i / SIZE))
+	else:
+		_recentre(_world.world_to_cell(_world.player.position))
 	_texture = ImageTexture.create_from_image(_image)
 	_view.atlas = _texture
 	_small.texture = _view
@@ -129,6 +136,10 @@ func _ensure_memory() -> void:
 
 
 func is_explored(cell: Vector2i) -> bool:
+	if _world.map != null:
+		var chunk := WorldMap.chunk_of(cell)
+		var at := cell - chunk * CHUNK
+		return GameState.explored_chunks.has(chunk) and GameState.explored_chunks[chunk][at.y * CHUNK + at.x] == 1
 	_ensure_memory()
 	return _inside(cell) and GameState.explored[cell.y * SIZE + cell.x] == 1
 
@@ -139,10 +150,13 @@ func update() -> void:
 	if cell != _cell:
 		_cell = cell
 		_reveal(cell)
-		var corner := Vector2i(clampi(cell.x - SMALL / 2, 0, SIZE - SMALL), clampi(cell.y - SMALL / 2, 0, SIZE - SMALL))
+		if _world.map != null and _origin != _origin_for(cell):
+			_recentre(cell)
+		var local := cell - _origin
+		var corner := Vector2i(clampi(local.x - SMALL / 2, 0, SIZE - SMALL), clampi(local.y - SMALL / 2, 0, SIZE - SMALL))
 		_view.region = Rect2(corner, Vector2(SMALL, SMALL))
-		_dot.position = Vector2(cell - corner) - Vector2(1, 1)
-		_big_dot.position = Vector2(cell) - Vector2(2, 2)
+		_dot.position = Vector2(local - corner) - Vector2(1, 1)
+		_big_dot.position = Vector2(local) - Vector2(2, 2)
 	if _dirty:
 		_dirty = false
 		_texture.update(_image)
@@ -152,9 +166,12 @@ func _reveal(center: Vector2i) -> void:
 	for x in range(-REVEAL_RADIUS, REVEAL_RADIUS + 1):
 		for y in range(-REVEAL_RADIUS, REVEAL_RADIUS + 1):
 			var cell := center + Vector2i(x, y)
-			if x * x + y * y > REVEAL_RADIUS * REVEAL_RADIUS or not _inside(cell) or is_explored(cell):
+			if x * x + y * y > REVEAL_RADIUS * REVEAL_RADIUS or (_world.map == null and not _inside(cell)) or is_explored(cell):
 				continue
-			GameState.explored[cell.y * SIZE + cell.x] = 1
+			if _world.map == null:
+				GameState.explored[cell.y * SIZE + cell.x] = 1
+			else:
+				_remember(cell)
 			_paint(cell)
 			_dirty = true
 
@@ -164,7 +181,52 @@ func _paint(cell: Vector2i) -> void:
 	var mark: String = _world.landmarks.mark_at(cell)
 	if mark != "":
 		color = MARKS[mark]
-	_image.set_pixel(cell.x, cell.y, color)
+	if _world.map != null:
+		var chunk := WorldMap.chunk_of(cell)
+		_picture(chunk).set_pixelv(cell - chunk * CHUNK, color)
+	if _inside(cell - _origin):
+		_image.set_pixelv(cell - _origin, color)
+
+
+func _remember(cell: Vector2i) -> void:
+	var chunk := WorldMap.chunk_of(cell)
+	if not GameState.explored_chunks.has(chunk):
+		var fresh := PackedByteArray()
+		fresh.resize(CHUNK * CHUNK)
+		GameState.explored_chunks[chunk] = fresh
+	var at := cell - chunk * CHUNK
+	GameState.explored_chunks[chunk][at.y * CHUNK + at.x] = 1
+
+
+func _picture(chunk: Vector2i) -> Image:
+	if not _pictures.has(chunk):
+		var picture := Image.create(CHUNK, CHUNK, false, Image.FORMAT_RGBA8)
+		picture.fill(UNSEEN)
+		_pictures[chunk] = picture
+	return _pictures[chunk]
+
+
+func _origin_for(cell: Vector2i) -> Vector2i:
+	var step := Vector2i(floori(cell.x / float(RECENTRE)), floori(cell.y / float(RECENTRE)))
+	return step * RECENTRE + Vector2i.ONE * (RECENTRE / 2 - SIZE / 2)
+
+
+## Moves the picture so the player is near its middle. Explored places are kept as small
+## pictures, so coming back to them does not generate the map again.
+func _recentre(cell: Vector2i) -> void:
+	_origin = _origin_for(cell)
+	_image.fill(UNSEEN)
+	var window := Rect2i(_origin, Vector2i(SIZE, SIZE))
+	for chunk: Vector2i in GameState.explored_chunks:
+		if not window.intersects(Rect2i(chunk * CHUNK, Vector2i(CHUNK, CHUNK))):
+			continue
+		if not _pictures.has(chunk):  # after loading a save: paint it from the tiles
+			_picture(chunk)
+			for i in CHUNK * CHUNK:
+				if GameState.explored_chunks[chunk][i] == 1:
+					_paint(chunk * CHUNK + Vector2i(i % CHUNK, i / CHUNK))
+		_image.blit_rect(_pictures[chunk], Rect2i(0, 0, CHUNK, CHUNK), chunk * CHUNK - _origin)
+	_dirty = true
 
 
 func _inside(cell: Vector2i) -> bool:

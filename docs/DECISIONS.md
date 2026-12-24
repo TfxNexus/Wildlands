@@ -232,7 +232,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Proposed
 - **Context:** The island falloff cannot work on a map with no edges.
 - **Decision:** Large-scale noise makes landmasses, seas and lakes; another makes hot and cold regions (replacing north/south). `endless_generator.gd` gives the same cell in any load order.
-- **Consequences:** New maps will not match old seeds, so wiring it in needs a new `WORLD_GEN` and the old generator stays for old saves.
+- **Consequences:** New maps do not match old seeds: `WORLD_GEN` is 4 and the old generator stays for older saves. Landmarks are decided per 64-tile area and may sit on land you can't walk to. Water counts as sea from 1,500 connected tiles.
 
 ---
 

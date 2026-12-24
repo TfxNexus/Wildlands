@@ -3,10 +3,10 @@ extends Node
 ## Inventory, stats, changed tiles and bush timers live here while you play. The clock,
 ## player and slimes are copied in by world.gd just before saving.
 
-const NO_BED := Vector2i(-1, -1)
+const NO_BED := Vector2i(-2147483648, -2147483648)  # (-1, -1) is a real place on the endless map
 
 var world_seed := 0
-var world_gen := SaveSystem.WORLD_GEN  # which map rules this run was started with
+var world_gen := SaveSystem.new_gen  # which map rules this run was started with
 var inventory := Inventory.new()
 var stats := SurvivalStats.new()
 var changed_tiles := {}  # Vector2i -> tile type, only where it differs from the generated map
@@ -16,7 +16,8 @@ var time := DayNight.START_TIME
 var player_position := Vector2.ZERO
 var facing := Vector2i(0, 1)
 var enemies: Array = []  # [x, y, hp] per slime
-var explored := PackedByteArray()  # minimap: one byte per cell, 1 = seen
+var explored := PackedByteArray()  # minimap, fixed islands: one byte per cell, 1 = seen
+var explored_chunks := {}  # minimap, endless map: chunk -> PackedByteArray, one byte per cell
 var opened_chests := {}  # Vector2i -> true
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
@@ -39,7 +40,7 @@ var pending_load := false
 
 func new_run() -> void:
 	world_seed = 0
-	world_gen = SaveSystem.WORLD_GEN
+	world_gen = SaveSystem.new_gen
 	inventory = Inventory.new()
 	stats = SurvivalStats.new()
 	changed_tiles = {}
@@ -50,6 +51,7 @@ func new_run() -> void:
 	facing = Vector2i(0, 1)
 	enemies = []
 	explored = PackedByteArray()
+	explored_chunks = {}
 	opened_chests = {}
 	play_seconds = 0.0
 	slimes_slain = 0
@@ -76,7 +78,7 @@ func next_island(from_day: int) -> void:
 	var old_seed := world_seed
 	while world_seed == old_seed or world_seed == 0:
 		world_seed = randi()
-	world_gen = SaveSystem.WORLD_GEN
+	world_gen = SaveSystem.new_gen
 	changed_tiles = {}
 	regrow = {}
 	under = {}
@@ -84,6 +86,7 @@ func next_island(from_day: int) -> void:
 	bed = NO_BED
 	enemies = []
 	explored = PackedByteArray()
+	explored_chunks = {}
 	opened_chests = {}
 	day = from_day + 1  # the crossing takes the night
 	time = DayNight.START_TIME
@@ -117,7 +120,11 @@ func save_game() -> bool:
 	var boxes: Array = []
 	for cell: Vector2i in storage:
 		boxes.append([cell.x, cell.y, storage[cell]])
+	var seen_chunks: Array = []
+	for chunk: Vector2i in explored_chunks:
+		seen_chunks.append([chunk.x, chunk.y, Marshalls.raw_to_base64(explored_chunks[chunk])])
 	return SaveSystem.write({
+		"explored_chunks": seen_chunks,
 		"island": island,
 		"hardcore": hardcore,
 		"bed": [bed.x, bed.y],
@@ -184,6 +191,10 @@ func load_game() -> String:
 	var seen: String = data.get("explored", "")
 	if seen != "":
 		explored = Marshalls.base64_to_raw(seen).decompress(Minimap.CELLS)
+	for row in data.get("explored_chunks", []):
+		var bytes := Marshalls.base64_to_raw(row[2])
+		bytes.resize(Minimap.CHUNK * Minimap.CHUNK)
+		explored_chunks[Vector2i(int(row[0]), int(row[1]))] = bytes
 	for row in data.get("chests", []):
 		opened_chests[Vector2i(int(row[0]), int(row[1]))] = true
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
@@ -192,6 +203,8 @@ func load_game() -> String:
 	island = int(data["island"])
 	hardcore = bool(data["hardcore"])
 	bed = Vector2i(int(data["bed"][0]), int(data["bed"][1]))
+	if world_gen < 4 and bed == Vector2i(-1, -1):  # how older saves wrote "no bed"
+		bed = NO_BED
 	for row in data["under"]:
 		var cell := Vector2i(int(row[0]), int(row[1]))
 		if not under.has(cell):

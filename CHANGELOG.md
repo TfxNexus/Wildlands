@@ -3,7 +3,11 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [1.1.0] - In progress (Endless world)
-- New chunk-by-chunk map generator with its own test and a map preview tool. Not used by the game yet.
+- New games have an endless map, generated and unloaded in chunks as you walk. Older saves keep their island.
+- Hot and cold lands are large regions. Ruins, wrecks, caves and chests appear throughout the world.
+- The minimap follows you and remembers everywhere you have been.
+- Sea water is any very large body of water.
+- New map generator, tests and a map preview tool.
 
 ## [1.0.0] - Unreleased (M14: Endless survival)
 - Docs: new long-term direction (big open-world survival, possible monetization) in scope, roadmap and decisions.

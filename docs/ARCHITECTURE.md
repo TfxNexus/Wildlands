@@ -8,7 +8,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 
 | Area | Files |
 |---|---|
-| World | `world.gd` (tile data, wiring, night, combat), `world_generator.gd`, `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd`, `minimap.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
+| World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd`, `minimap.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
 | Player and items | `player.gd`, `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
 | Building and run | `building.gd` (place, take back, rooms, beds), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
@@ -43,7 +43,8 @@ Everything below `Main` is created in code.
 ## 3. How it works
 
 ### World
-- The map is 192 × 192 cells of 16 px, held in `world._grid` (cell → tile id). Only drawing is chunked (16-tile chunks).
+- Cells are 16 px, held in `world._grid` (cell → tile id). Drawing is in 16-tile chunks.
+- New games (`world_gen` 4) are endless: `WorldMap` fills `_grid` from `EndlessGenerator` when a cell is first asked for, re-applies `GameState.changed_tiles`, and drops far chunks. Older saves have a whole 192 × 192 island in memory (`world.map == null`).
 - `WorldGenerator` builds it from the seed using `data/climate.json` (temperature, moisture, height). `GameState.world_gen` keeps older saves on older rules (`data/biomes.json`). Coasts are smoothed and objects are spaced out so they never touch.
 - `Landmarks` places ruins, wrecks, caves and chests from the seed. They are not tiles.
 - Ground is drawn on a grid shifted by half a tile, which gives round coasts and borders.
@@ -96,12 +97,12 @@ Everything below `Main` is created in code.
 **Add an input action:** register it in `Player._setup_input()` and list it in `README.md`.
 
 ## 6. Performance notes
-- The whole map is generated and kept in memory at startup.
+- The endless map generates one chunk per frame ahead of the player. Old islands are generated whole at startup.
 
 ## 7. Where it is heading (D-030)
 Not built yet. See `docs/ROADMAP.md`.
 
-- **World:** `endless_generator.gd` already generates by chunk (not wired in). The island falloff, `_smooth_coast`, `_space_out` and `water_depths` currently work over the whole map and need local rules. One option for spacing: keep an object only if its seeded random value beats every neighbour within reach.
+- **World:** the endless map is in. Open: the raft's purpose.
 - **Inventory:** today it is item id → count. Slots, equipment and per-item data need a new structure and a save migration.
 - **Loot:** drops in `creatures.json` are guaranteed and slimes drop nothing. Add shared drop tables with chances.
 - **Enemies:** `enemy.gd` and `animal.gd` are separate. Merge them before adding elites.
