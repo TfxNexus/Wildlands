@@ -2,7 +2,7 @@
 
 > **Update this file at the end of every work session.**
 
-- **Last updated:** 2026-12-23
+- **Last updated:** 2026-12-24
 - **Current released version:** `v0.9.0`, with a zip attached (owner confirmed)
 - **Current milestone:** M12 (Biomes and scenery): build tasks done, waiting for the owner's playtest. Project version is `0.12.0`. M11 playtest is also still open.
 - **Godot version in use:** 4.8 stable
@@ -10,8 +10,10 @@
 ## Done
 M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night and slimes, save/load, audio, biomes (snow, desert), rabbits, fishing, raft ending, settings. Screenshot replaced.
 
+**Checked 2026-12-24 (Linux, Godot 4.8):** smoke test passes (178 checks). Rebuilding the pack art from `assets.zip` gives identical pixels. Screenshot pass over every landmark and creature showed no missing sprites. Added a raft and a fishing bobber texture, and chests now show through tree canopies. Not checked: playing by hand, and the Windows export.
+
 ## Next up (do this first)
-1. Decide how to handle the CraftPix art in the public repo (D-025) **before pushing**. `assets/art/pack/` and `assets/third_party/` hold pack art.
+1. Decide how to handle the CraftPix art in the public repo (D-025). `assets/art/pack/` and `assets/third_party/` hold pack art and appear to be in the repository already. `assets/third_party/` is not used by the game (`pack_art.gd` is referenced nowhere).
 2. Owner playtest (F5, **New Game**): every biome, creature and hazard, a chest, the map (M), salve (H), then a test export.
 3. Commit, then tag `v0.12.0` (and earlier tags if not done).
 4. Asset list: `docs/M12_ASSETS.md`.

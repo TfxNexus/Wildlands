@@ -4,6 +4,7 @@ extends RefCounted
 
 ## Items that can be placed with Q, and the tile each one becomes.
 const PLACE_TILE := {"campfire": "CAMPFIRE"}
+const RAFT_PATH := "res://assets/art/raft.png"
 
 var _world: Node2D
 
@@ -101,6 +102,10 @@ func _launch_raft(cell: Vector2i) -> void:
 		_world.hud.toast("This water doesn't reach the sea")
 		return
 	_world.inventory.remove("raft", 1)
+	var raft := Sprite2D.new()
+	raft.texture = load(RAFT_PATH)
+	raft.position = _world.ground.map_to_local(cell)
+	_world.add_child(raft)
 	_world.won = true
 	_world.minimap.set_full(false)
 	_world.clock.running = false

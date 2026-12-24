@@ -255,6 +255,7 @@ func _points_of_interest() -> Array[Vector2]:
 		points.append(ground.map_to_local(cell))
 	for enemy in spawner.enemies():
 		points.append(enemy.position)
+	points.append_array(landmarks.chest_points())
 	for child in get_children():
 		if child is Animal:
 			points.append((child as Animal).position)

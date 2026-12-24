@@ -38,6 +38,9 @@ Already borrowed before M12: forest and snow trees, rocks, bushes, cacti, some d
 | Swamp and mountain ground | rows 7 and 8 of `ground.png` |
 | Icons: mushroom, coconut, ore, iron axe | `icons.png` columns 20, 21, 24, 25 |
 | Minimap and its landmark dots | drawn by `minimap.gd` |
+| Launched raft, fishing bobber | `raft.png`, `bobber.png` |
+
+Possible pack replacements, not used yet: `Brown-gray_ruins3` (Ruins pack, a stone arch) for the cave entrance, and `Icon119_1` (Icons pack) for the coconut.
 
 `icons.png` also holds plain original versions of the herb, salve and iron pickaxe icons; the game shows the borrowed ones from `pack/icons.png`.
 
