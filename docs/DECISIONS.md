@@ -124,7 +124,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ## D-021: World depth
 - **Status:** Proposed
-- **Later:** Biomes now affect temperature (D-028). A second entry is also numbered D-021 (open-ended survival).
+- **Later:** Biomes now affect temperature (D-028). A second entry is also numbered D-021 (open-ended survival). The fixed map size is superseded by D-030.
 - **Decision:** A larger island (192×192) rather than infinite chunks, so the raft ending still works. Snow in the north and desert in the south, with a second noise layer bending the borders; the spawn stays temperate. Trees and cacti regrow after 480 s of play, never on top of the player or a creature. Rabbits give meat; fishing needs a rod (4 wood) and standing still. Wildlife is not saved.
 - **Consequences:** The map changed, so `SaveSystem.VERSION` is 2 and version 1 saves cannot be loaded. Biomes are cosmetic plus resources: no temperature effects.
 
@@ -179,6 +179,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Accepted (owner asked for them), one question open
 - **Decision:** Trees, rocks, bushes, cacti, some decoration and icons come from free CraftPix packs, built into `assets/art/pack/` by `tools/import_assets.py`. Everything the packs lack is drawn by `tools/generate_art.py`.
 - **Consequences:** The licence forbids redistributing the art files, and this repository is public. Before pushing `assets/art/pack/`, either get CraftPix's permission, make the repository private, or keep the folder out of git (then it must be rebuilt on each machine before running or exporting).
+- **Later:** See D-031: the repository stays public for now.
 
 ---
 
@@ -208,3 +209,26 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Context:** The roadmap asks for endless play and shelter, without fixing the details.
 - **Decision:** The raft sails to a new seed; inventory, clothes and stats travel, the map and base don't (no going back until 1.5). Difficulty level = days survived + 3 per extra island, numbers in `data/balance.json`. Buildings are tiles; the ground under them is remembered (`GameState.under`). A room is at most 64 tiles closed by walls and doors. A bed respawn costs half of everything stackable. Hardcore deletes the save on death and autosaves at start, dawn and quit (an exception to D-019). Slot 1 keeps the file name `save.json`.
 - **Consequences:** Supersedes the forced win in D-007 and D-022 (raft ending) and confirms D-021. Save version 5. Building art is original.
+
+---
+
+## D-030: Grow into a big open-world survival sandbox
+- **Status:** Accepted
+- **Context:** The owner wants a large game and is fine with it staying unfinished while work continues.
+- **Decision:** Aim for a nearly endless world (Minecraft-like size) with a Terraria-like pool of items and enemies, elites, more biomes and progression. Survival with no goal to beat. Foundations first: chunked world, then inventory and loot, then enemies.
+- **Consequences:** Replaces "finishable" with "always playable". Supersedes the fixed map size in D-021 (World depth). Chunked generation will change existing maps and may break old saves.
+
+---
+
+## D-031: Repository stays public for now, with the CraftPix art
+- **Status:** Accepted (owner's choice)
+- **Context:** The owner wants to share progress with friends. The CraftPix licence forbids redistributing the art files (D-025).
+- **Decision:** Keep the repository public and the art files in it for now. Maybe make it private once things are finalised.
+- **Consequences:** Known licence risk: anyone, not only friends, can download the files. Making the repository private later does not undo copies already taken. Revisit before selling.
+
+---
+
+## D-032: The game may be monetized later
+- **Status:** Accepted
+- **Decision:** Plan to sell the game at some point. Store and price are not decided.
+- **Consequences:** Every asset must allow commercial use. Steam requires disclosure of AI-generated content that players see or hear.

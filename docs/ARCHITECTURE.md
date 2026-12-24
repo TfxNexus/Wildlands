@@ -96,5 +96,13 @@ Everything below `Main` is created in code.
 **Add an input action:** register it in `Player._setup_input()` and list it in `README.md`.
 
 ## 6. Performance notes
-- The whole map is generated and kept in memory at startup. A larger or endless map would need generating by chunk.
+- The whole map is generated and kept in memory at startup.
+
+## 7. Where it is heading (D-030)
+Not built yet. See `docs/ROADMAP.md`.
+
+- **World:** generate by chunk. The island falloff, `_smooth_coast`, `_space_out` and `water_depths` currently work over the whole map and need local rules. One option for spacing: keep an object only if its seeded random value beats every neighbour within reach.
+- **Inventory:** today it is item id → count. Slots, equipment and per-item data need a new structure and a save migration.
+- **Loot:** drops in `creatures.json` are guaranteed and slimes drop nothing. Add shared drop tables with chances.
+- **Enemies:** `enemy.gd` and `animal.gd` are separate. Merge them before adding elites.
 - Avoid per-frame loops over the whole map. Use dictionaries and signals.

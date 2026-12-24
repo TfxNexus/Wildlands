@@ -10,7 +10,7 @@
 ## Done
 M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night and slimes, save/load, audio, biomes (snow, desert), rabbits, fishing, raft ending, settings. M10 to M13: see `CHANGELOG.md`.
 
-**Docs:** all Markdown files brought up to date with M14, with a new README screenshot.
+**Docs:** all Markdown files brought up to date with M14, with a new README screenshot. Later updated for the big open-world direction (D-030 to D-032).
 
 **M14 checked 2026-12-24 (Linux, Godot 4.8):** smoke test passes (287 checks). A key-driven run went title, build, die, wake at bed, sail, new island, die, new run. House, menus, death screen and title checked in screenshots. Not checked: playing by hand, balance over a real run, and the Windows export.
 
@@ -24,8 +24,9 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
    - Craft a raft, face the sea, Q twice: island 2.
    - Hardcore: die, and the slot is empty again.
 2. Tune `difficulty` and `respawn` in `data/balance.json`, and the Build recipes.
-3. Decide how to handle the CraftPix art in the public repo (D-025). Note that `assets/third_party/craftpix/` is in the repo too, although `pack_art.gd` says it is gitignored; nothing seems to use it.
+3. CraftPix art stays in the public repo for now (D-031). `assets/third_party/craftpix/` is in the repo too and nothing seems to use it (`pack_art.gd` is left over), so it could be removed to reduce what is exposed.
 4. Commit, test export, then tag (`v0.12.0`, `v0.13.0`, `v1.0.0`) once each playtest is done.
+5. Then start 1.1 (endless world) in `docs/ROADMAP.md`.
 
 ## Known issues / watch-outs
 - `world.gd` is over 400 lines, past the ~300 guideline: put new features in their own scripts.
@@ -40,6 +41,8 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 - Exe is unsigned (SmartScreen warning).
 
 ## Open questions for the owner
+- What is the one thing that makes Wildlands different from Terraria or Minecraft?
+- Endless world: one continuous land, or many islands on an endless sea? What is the raft for then?
 - Is half the materials the right price for waking at a bed (D-029)?
 - Should slimes be able to damage walls later?
 - Stay at 16 px tiles (D-022)?

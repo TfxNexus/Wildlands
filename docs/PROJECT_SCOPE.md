@@ -2,33 +2,37 @@
 
 ## 1. Vision
 
-A small, cozy-but-tense pixel-art survival game. You wash up on a procedurally generated island, gather and craft, build a shelter, survive hunger, weather and dangerous nights, and sail on to harder islands when you are ready.
+A big pixel-art survival sandbox: a nearly endless world (Minecraft-like in size) filled with a deep pool of items and enemies (Terraria-like). There is no goal to beat. You explore, gather, craft, build, fight and keep getting stronger.
 
-The project is also a **portfolio piece**: a complete, playable, downloadable game with a clean repo, documentation and tagged releases.
+This is a long-term project. It is fine for it to be unfinished for a long time; development keeps going. It is meant to be sold at some point, and is also a portfolio piece.
+
+Today's game (seeded islands you sail between) is the starting point, not the final shape (D-030).
 
 ## 2. Design pillars
 
-1. **Finishable.** A small complete game beats a huge unfinished one. Every milestone ends in a playable build.
-2. **Procedural.** Every seed gives a different island. The same seed always gives the same island.
-3. **Readable pixel art.** 16 px tiles, a limited palette, crisp integer scaling.
-4. **Simple systems that interlock.** Gather → craft → survive → build → move on.
-5. **Easy to download and play.** One zip, one exe, no installer.
+1. **Always playable.** The whole game may stay unfinished, but every milestone ends in a working build.
+2. **Big and deep.** More biomes, items, enemies and progression are welcome, added in roadmap order.
+3. **Procedural.** The same seed always gives the same world, whatever order you explore it in.
+4. **Data-driven.** New items, enemies, drops and biomes should mostly mean editing `data/*.json`.
+5. **Readable pixel art.** 16 px tiles, a limited palette, crisp integer scaling.
+6. **Simple systems that interlock.** Gather → craft → survive → build → explore further.
 
 ## 3. Core loop
 
 ```
 Explore → Gather → Craft tools, food and gear → Build a base
-   → Survive the nights (they get worse) → Build a raft → New island
+   → Survive the nights (they get worse) → Explore further, find better loot, repeat
+   (today: build a raft and sail to a new island)
 ```
 
 ## 4. Target platform and audience
 
 - **Platform:** Windows 64-bit (primary). Linux and macOS exports are optional later.
 - **Distribution:** GitHub Releases (zip with a single exe, embedded PCK). itch.io is optional later.
-- **Audience:** casual players, and recruiters or peers viewing the GitHub profile.
+- **Audience:** friends following progress, recruiters or peers, and later paying players.
 - **Input:** keyboard; mouse is optional for menus.
 
-## 5. In scope for 1.0
+## 5. In scope for 1.0 (built)
 
 | Area | Included |
 |---|---|
@@ -49,15 +53,26 @@ Explore → Gather → Craft tools, food and gear → Build a base
 - Dialogue or quest systems, NPC trading
 - Mobile or console ports
 - Mod support
-- Monetization
 
-Ideas for after 1.0 are in `docs/ROADMAP.md`.
+These are not planned now. Monetization is no longer a non-goal (D-032).
+
+## 6b. Long-term scope (after 1.0)
+
+- A nearly endless world, generated and saved in chunks
+- Full inventory: slots, stacks, equipment, items with their own stats
+- Drop tables with chances and rarities
+- Many enemies, elite variants and bosses
+- More biomes and longer progression (tool, weapon and armour tiers)
+- Farming, weather, underground and dungeons
+
+Order and details are in `docs/ROADMAP.md`.
 
 ## 7. Constraints
 
 - Solo developer who is learning. Prefer simple, readable code over clever abstractions.
 - Edited in VS Code, with the Godot editor for scenes, running and export.
-- No paid tools or assets. Free or self-made art only, credited in `CREDITS.md`.
+- No paid tools or assets for now. Third-party art must allow commercial use and is credited in `CREDITS.md`.
+- Before selling: check every asset licence, and disclose AI-generated content where the store requires it (D-032).
 - Keep the exported exe small (aim well under 100 MB).
 
 ## 8. Technical stack
@@ -90,12 +105,14 @@ Ideas for after 1.0 are in `docs/ROADMAP.md`.
 
 | Risk | Mitigation |
 |---|---|
-| Scope creep | Follow the roadmap order; new ideas go to the backlog |
+| A very large scope | Follow the roadmap order; foundations before content; every milestone playable |
+| Looking like any other survival game | Find one thing that sets Wildlands apart (open question in `docs/STATUS.md`) |
 | Losing motivation | Small, playable milestones; release often |
 | Godot API changes | Pin the Godot version in the docs and verify API names |
 | Windows SmartScreen scares players | Documented in the README |
 | Save format breaks | Versioned saves with upgrade steps |
-| Art licence in a public repo | Open question, see D-025 |
+| CraftPix art in a public repo | Accepted for now by the owner (D-031); revisit before release for sale |
+| AI-made art may have little copyright protection | Consider hand-drawn or commissioned key art before selling |
 
 ## 12. Glossary
 

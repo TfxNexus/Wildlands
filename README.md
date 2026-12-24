@@ -66,6 +66,12 @@ The latest release is `v0.9.0`, which is older than the game described here. To 
 - [x] More survival stats (M13)
 - [x] Endless survival and shelter building (M14)
 - [ ] Playtests for M11 to M14, then the 1.0 release
+- [ ] Endless world
+- [ ] Full inventory and loot drops
+- [ ] More enemies, elites and bosses
+- [ ] More biomes and progression
+
+The long-term goal is a big open-world survival game. It is a work in progress.
 
 See [`docs/ROADMAP.md`](docs/ROADMAP.md) for details.
 
