@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [1.0.0] - Unreleased (M14: Endless survival)
+- Docs: new long-term direction (big open-world survival, possible monetization) in scope, roadmap and decisions.
 - No more win screen: the raft sails to a new island (press **Q** twice). What you carry comes along; your base and chest contents stay behind.
 - Difficulty rises with days survived and islands reached: more, tougher, harder-hitting slimes and creatures.
 - Building: walls, doors, floors, bed and storage chest (new **Build** tab). **V** picks the piece, **Q** places, **X** takes it back (also campfires and lean-tos).

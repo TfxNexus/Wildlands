@@ -2,7 +2,7 @@
 
 Latest release: `v0.9.0`. The project is at `1.0.0` in development: M10 to M14 are built, and the M11 to M14 playtests are open. History is in `CHANGELOG.md`.
 
-**Direction (D-021, built in M14):** an open-ended survival game. The raft is the way to reach new islands.
+**Direction (D-030):** a big open-world survival sandbox with no final goal: a nearly endless map, many items and enemies, long progression. M14 (built) made survival endless across islands; the milestones after 1.0 grow it into that.
 
 Rules: one milestone at a time, in order. Each ends playable, passes the smoke test and gets a tagged release. New ideas go to the backlog.
 **[Godot]** = needs the editor. Everything else is VS Code.
@@ -64,13 +64,44 @@ Do this first: every big feature below depends on it.
 **Done when:** a player has goals of their own after day 10.
 
 ## After 1.0
-| Version | Theme | Contents |
-|---|---|---|
-| 1.1 | Combat | Weapons, armour, durability, more enemies, bosses |
-| 1.2 | Seasons and weather | Rain, storms, seasonal changes to scenery and food |
-| 1.3 | Farming | Crops, watering, taming animals |
-| 1.4 | Underground | Caves, ores, smelting, tool tiers |
-| 1.5 | Exploration | Return to earlier islands, controllable sailing, dungeons |
+Foundations come first: each one below makes the later content much cheaper.
+
+### 1.1: Endless world
+- [ ] Generate, keep and draw the map chunk by chunk
+- [ ] Replace the island falloff (one endless land, or many islands on an endless sea; to decide)
+- [ ] Coast smoothing and object spacing that give the same result in any load order
+- [ ] Save only changed cells, grouped by chunk; rework the minimap, landmarks and water depth
+- [ ] Decide what the raft is for in an endless world
+
+**Done when:** you can walk in one direction for a long time without a border or a long load, and returning shows the same place.
+
+### 1.2: Inventory and loot
+- [ ] Slots and stacks, inventory screen, equipment
+- [ ] Items that can carry their own data (durability, stats)
+- [ ] Drop tables with chances and rarities for creatures, slimes and chests
+
+**Done when:** adding a new item or drop is a data change.
+
+### 1.3: Enemies and combat
+- [ ] One shared system for slimes and creatures
+- [ ] Weapons, armour, durability
+- [ ] Elite variants with better drops, then bosses
+
+**Done when:** fighting something harder is worth it for what it drops.
+
+### 1.4 onwards: biomes and progression
+| Theme | Contents |
+|---|---|
+| Underground | Caves, ores, smelting, tool tiers |
+| More biomes | New biomes with their own enemies and loot |
+| Farming | Crops, watering, taming animals |
+| Seasons and weather | Rain, storms, seasonal changes |
+| Dungeons | Structures with bosses and rare loot |
+
+### Before selling
+- [ ] Check every asset licence and the CraftPix art in the public repo (D-031)
+- [ ] Decide on hand-drawn or commissioned key art (player, main enemies, logo)
+- [ ] Write the store's AI content disclosure
 
 ## Backlog
 Gamepad, key rebinding, Linux/macOS exports, automated release (GitHub Actions), itch.io page, NPCs or trading (currently a non-goal), multiplayer (non-goal).
