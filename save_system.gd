@@ -126,6 +126,8 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	if typeof(data.get("explored", "")) != TYPE_STRING:  # optional (M12)
 		return DAMAGED
+	if typeof(data.get("slots", [])) != TYPE_ARRAY:  # optional
+		return DAMAGED
 	for flag: String in ["boating", "creative"]:  # optional
 		if typeof(data.get(flag, false)) != TYPE_BOOL:
 			return DAMAGED

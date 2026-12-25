@@ -50,6 +50,8 @@ var boating := false
 ## Creative mode cheats (creative.gd).
 var noclip := false
 var cheat_speed := 1.0
+## Set by the mouse (hand_controls.gd): overrides the walking direction. Zero = not aiming.
+var aim := Vector2i.ZERO
 var _raft := Sprite2D.new()
 
 var _sprite := AnimatedSprite2D.new()
@@ -251,6 +253,8 @@ func _physics_process(delta: float) -> void:
 	_update_animation(dir != Vector2.ZERO and not boating)
 	var step := dir * SPEED * speed_scale * (BOAT_SPEED if boating else sprint_scale) * cheat_speed * delta
 	var world := get_parent()
+	if aim != Vector2i.ZERO and not dead and not locked:
+		facing = aim
 	var before := position
 	if noclip:
 		position += step

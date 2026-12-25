@@ -133,6 +133,8 @@ func save_game() -> bool:
 		"explored_chunks": seen_chunks,
 		"island": island,
 		"boating": boating,
+		"slots": inventory.layout(),
+		"selected": inventory.selected,
 		"creative": creative,
 		"hardcore": hardcore,
 		"bed": [bed.x, bed.y],
@@ -191,6 +193,8 @@ func load_game() -> String:
 	facing = Vector2i(int(data["facing"][0]), int(data["facing"][1]))
 	for id in data["inventory"]:
 		inventory.add(String(id), int(data["inventory"][id]))
+	if data.has("slots"):  # optional: where each stack sits
+		inventory.restore_layout(data["slots"], int(data.get("selected", 0)))
 	for row in data["tiles"]:
 		changed_tiles[Vector2i(int(row[0]), int(row[1]))] = int(row[2])
 	for row in data["regrow"]:

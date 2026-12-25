@@ -78,7 +78,8 @@ Foundations come first: each one below makes the later content much cheaper.
 **Done when:** you can walk in one direction for a long time without a border or a long load, and returning shows the same place.
 
 ### 1.2: Inventory and loot
-- [ ] Slots and stacks, inventory screen, equipment
+- [x] Slots and stacks, inventory screen, hotbar (D-036)
+- [ ] Equipment slots
 - [ ] Items that can carry their own data (durability, stats)
 - [ ] Drop tables with chances and rarities for creatures, slimes and chests
 

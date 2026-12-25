@@ -32,10 +32,19 @@ Craft a raft, face water and press **Q** to board. Steer with WASD, then face op
 - Original sound effects and day/night music, with volume and fullscreen settings
 
 ## Controls
+Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopped by hand, slowly; rocks need a pickaxe.
+
 | Key | Action |
 |---|---|
 | WASD | Move |
 | Shift | Sprint |
+| Mouse | Aim (walking backwards keeps you facing it) |
+| Left click | Hit a creature; chop or mine (hold to repeat) |
+| Right click | Use what you point at, or what you hold: place, eat, drink, heal, wear, fish, board |
+| 1-9, wheel | Choose the hotbar slot in your hand |
+| I | Inventory (click to move, right click to split, shift click to jump) |
+| Z | Smart aim on or off |
+| F1 | Show or hide the controls on screen |
 | E | Chop, mine or pick what you face; drink at a pond; fish; open a chest; set your bed |
 | F | Eat (safe food first) |
 | T | Drink from the waterskin, or a coconut |

@@ -7,6 +7,10 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Hot and cold lands are large regions. Ruins, wrecks, caves and chests appear throughout the world.
 - The minimap follows you and remembers everywhere you have been.
 - Sea water is any very large body of water.
+- Hotbar (1-9) and inventory screen (I); tools must be held.
+- Mouse aim with left and right click, smart aim (Z), tool swings, and trees and rocks that crack as you break them.
+- Smaller status bars; controls list hidden until F1.
+- Fixed creative mode Build buttons that named tiles that do not exist.
 - Creative mode: god mode, free crafting, any item, spawning, time, travel and mouse tile painting (B).
 - The raft is now a boat you steer: Q to board and to go ashore.
 - New map generator, tests and a map preview tool.
