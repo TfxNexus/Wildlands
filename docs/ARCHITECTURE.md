@@ -1,6 +1,6 @@
 # Architecture
 
-How the code works **today** (version 1.1.0, up to the 1.3 features). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
+How the code works **today** (version 1.4.0: the 1.3 features and the first part of the underground). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
 
 ## 1. File map
 
@@ -11,6 +11,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Hands | `hand_controls.gd` (mouse, hotbar keys, smart aim), `hand_effects.gd` (swing, cracks), `bag_menu.gd`, `inventory.gd` |
 | Creative | `creative.gd` (cheats and tile painting), `creative_menu.gd` (panel) |
 | World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd`, `minimap.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
+| Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles) |
 | Player and items | `player.gd`, `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
 | Building and run | `building.gd` (place, take back, rooms, beds), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
@@ -18,7 +19,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Saving | `game_state.gd` (autoload `GameState`), `save_system.gd`, `run_saver.gd`, `totals.gd`, `game_settings.gd` |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `balance`, `climate`, `biomes` (older maps) |
-| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tests/smoke_test.gd` |
+| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tests/` (`smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`) |
 
 `pack_art.gd` is left over from an earlier art setup and nothing uses it.
 
@@ -53,6 +54,11 @@ Everything below `Main` is created in code.
 - `set_tile()` is the only way to change a cell. It records the change, redraws and emits `tile_changed`.
 - `ground_type()` is the ground under anything built. Use it for terrain and biome.
 - `is_walkable()` is for the player. Slimes and animals use `is_open_to_creatures()`, which also excludes doors.
+
+### Underground
+- The cave layer shares the surface's grid, far to the south: the cave under `(x, y)` is at `(x, y + CaveGenerator.DEPTH)`. So chunks, saving, building and the minimap work unchanged.
+- `Caves` moves the player between a cave mouth and its ladder, and tells the clock and slime spawner when you are under.
+- Ore tiles carry a `tier` in `tiles.json`; the pickaxe must be at least that good. Furnace recipes need a furnace nearby.
 
 ### Building
 - Placeable items are listed in `Building.PIECES`, and their tiles have `"built": true` in `tiles.json`.
@@ -111,7 +117,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md`. File names below are suggest
 | 1.6 | `waypoints.gd`, coordinate label, zoom in `minimap.gd`; `show_coords` in `game_settings.gd` |
 | 1.7 | Larger `player.png` and `raft.png` layouts; update `ART_GUIDE.md` with them |
 | 1.8 | `projectile.gd`; off-hand equipment slot |
-| 1.9 | World data keyed by **layer**: tiles, changes, explored, drops, waypoints; `cave_generator.gd` |
+| 1.9 | Rest of the underground (shovel, anvil, cave creatures, water). Drops and waypoints must work per layer |
 | 2.0 | `farming.gd` with crop state saved per cell and timed by game clock |
 | 2.1 | `npc.gd`, `data/npcs.json` |
 | 2.2 | `power_network.gd`, `machine.gd`, catch-up on chunk load |
