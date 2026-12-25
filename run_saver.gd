@@ -22,6 +22,7 @@ func save() -> bool:
 		if not e.is_dying():
 			slimes.append([e.position.x, e.position.y, e.hp, int(e.elite)])
 	GameState.enemies = slimes
+	GameState.drops = _world.drops.to_rows()
 	return GameState.save_game()
 
 

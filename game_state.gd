@@ -16,6 +16,7 @@ var time := DayNight.START_TIME
 var player_position := Vector2.ZERO
 var facing := Vector2i(0, 1)
 var enemies: Array = []  # [x, y, hp] per slime
+var drops: Array = []    # loot on the ground, rows as in drops.gd
 var explored := PackedByteArray()  # minimap, fixed islands: one byte per cell, 1 = seen
 var explored_chunks := {}  # minimap, endless map: chunk -> PackedByteArray, one byte per cell
 var opened_chests := {}  # Vector2i -> true
@@ -62,6 +63,7 @@ func new_run() -> void:
 	player_position = Vector2.ZERO
 	facing = Vector2i(0, 1)
 	enemies = []
+	drops = []
 	explored = PackedByteArray()
 	explored_chunks = {}
 	opened_chests = {}
@@ -101,6 +103,7 @@ func next_island(from_day: int) -> void:
 	storage_data = {}
 	bed = NO_BED
 	enemies = []
+	drops = []
 	explored = PackedByteArray()
 	explored_chunks = {}
 	opened_chests = {}
@@ -179,6 +182,7 @@ func save_game() -> bool:
 		"tiles": tiles,
 		"regrow": timers,
 		"enemies": enemies,
+		"drops": drops,
 		"play_seconds": play_seconds,
 		"slimes_slain": slimes_slain,
 		"rabbits_hunted": rabbits_hunted,
@@ -225,6 +229,7 @@ func load_game() -> String:
 	for row in data["regrow"]:
 		regrow[Vector2i(int(row[0]), int(row[1]))] = float(row[2])
 	enemies = data["enemies"]
+	drops = data.get("drops", [])  # optional
 	var seen: String = data.get("explored", "")
 	if seen != "":
 		explored = Marshalls.base64_to_raw(seen).decompress(Minimap.CELLS)

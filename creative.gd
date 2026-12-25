@@ -59,6 +59,14 @@ func apply() -> void:
 
 # --- Items and creatures ------------------------------------------------------
 
+## Puts a few things on the ground just ahead, to try out picking up.
+func drop_loot() -> void:
+	var at: Vector2 = _world.player.position + Vector2(_world.player.facing) * 40.0
+	for id: String in ["wood", "stone", "berries"]:
+		_world.drops.spawn(id, 5, 0, at)
+		at += Vector2(0, 10)
+
+
 func give(id: String, amount: int = 1) -> void:
 	var cap := ItemDefs.max_stack(id)
 	if cap > 0:

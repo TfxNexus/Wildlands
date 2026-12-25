@@ -106,6 +106,7 @@ func _build() -> void:
 			var bosses := _row()
 			for id: String in _world.bosses.ids():
 				_button(bosses, _world.bosses.display_name(id), _travel.bind(_world.bosses.summon.bind(id)))
+			_button(_row(), "Drop test loot", _creative.drop_loot)
 			var last := _row()
 			_button(last, "Elite: %s" % ("On" if _creative.elite else "Off"), _flip.bind("elite"))
 			_button(last, "Remove all creatures", _creative.clear_enemies)

@@ -122,6 +122,7 @@ func respawn() -> void:
 	GameState.player_position = _world.building.wake_position()
 	GameState.facing = Vector2i(0, 1)
 	GameState.enemies = []
+	GameState.drops = _world.drops.to_rows()  # loot waits where it fell
 	GameState.boating = false
 	GameState.pending_load = true
 	_reload()

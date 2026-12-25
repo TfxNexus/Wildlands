@@ -43,6 +43,7 @@ var shore := TileMapLayer.new()   # foam and shallows along the coast
 var player := Player.new()
 var inventory: Inventory  # owned by GameState
 var stats: SurvivalStats  # owned by GameState
+var drops: Drops
 
 var _grid := {}     # Vector2i -> T
 var _base := {}     # the map as generated, to work out which tiles changed
@@ -177,6 +178,10 @@ func _ready() -> void:
 		clock.set_clock(GameState.day, GameState.time)
 	clock.night_started.connect(_on_night_started)
 	clock.dawn_started.connect(_on_dawn_started)
+	drops = Drops.new(self)
+	add_child(drops)
+	if restoring:
+		drops.restore(GameState.drops)
 	spawner = EnemySpawner.new()
 	add_child(spawner)
 	spawner.setup(self)
@@ -389,8 +394,8 @@ func can_spawn_at(cell: Vector2i) -> bool:
 
 
 ## Contents of a loot chest.
-func give_loot(drops: Array) -> void:
-	_gathering.give(drops)
+func give_loot(loot: Array, at: Vector2) -> void:
+	_gathering.give(loot, at)
 
 
 ## Things near the player that trees should not hide.

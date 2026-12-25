@@ -131,9 +131,8 @@ func _take_back(cell: Vector2i, id: String) -> void:
 	GameState.storage.erase(cell)
 	GameState.storage_data.erase(cell)
 	_world.set_tile(cell, below)
-	_world.inventory.add(id, 1)
 	_world.audio.play("chop")
-	_world.hud.toast("Picked up %s" % ItemDefs.display_name(id))
+	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.ground.map_to_local(cell))
 	if GameState.bed == cell:
 		_choose_other_bed()
 

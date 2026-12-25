@@ -57,7 +57,7 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	_world.set_tile(cell, TileDefs.id_of(rule["becomes"]))
 	if rule.has("sound"):
 		_world.audio.play(rule["sound"])
-	_give(rule["drops"])
+	_give(rule["drops"], _world.ground.map_to_local(cell))
 
 
 ## Trees and rocks take several hits; a better tool in hand needs fewer. Plants take one.
@@ -79,7 +79,10 @@ func stamina_cost(rule: Dictionary) -> float:
 	return cost
 
 
-func _give(drops: Array) -> void:
+## Drops loot at `at` (the player's feet if not given). `pulled` makes it fly over.
+func _give(drops: Array, at: Vector2 = Vector2.INF, pulled: bool = false) -> void:
+	if at == Vector2.INF:
+		at = _world.player.position
 	var parts := PackedStringArray()
 	for drop: Dictionary in drops:
 		if randf() >= float(drop.get("chance", 1.0)):
@@ -92,6 +95,15 @@ func _give(drops: Array) -> void:
 		var id: String = drop["item"]
 		var quality := int(drop.get("quality", 0))
 		var cap := ItemDefs.max_stack(id)
+		if not Drops.instant:
+			if cap > 0:
+				amount = mini(amount, cap)
+				# already carried and no better: not worth leaving on the ground
+				if _world.inventory.count(id) >= cap and quality <= _world.inventory.quality(id):
+					continue
+			# spread different items out a little so each one shows
+			_world.drops.spawn(id, amount, quality, at + Vector2(randf_range(-4, 4), randf_range(-4, 4)), pulled)
+			continue
 		if cap > 0:
 			amount = mini(amount, cap - _world.inventory.count(id))
 			# already carried: a better find replaces it, anything else is left behind
@@ -113,24 +125,25 @@ func _fish(cell: Vector2i) -> void:
 
 
 func on_fishing_finished(caught: bool) -> void:
+	var water: Vector2 = _world.ground.map_to_local(_world.fishing.cell)
 	if not caught:
 		_world.hud.toast("It got away")
 		return
 	_world.audio.play("craft")
-	_give([{"item": "fish", "min": 1, "max": 1}])
+	_give([{"item": "fish", "min": 1, "max": 1}], water, true)
 
 
-func on_animal_killed(creature: Dictionary, elite: bool = false) -> void:
+func on_animal_killed(creature: Dictionary, elite: bool = false, at: Vector2 = Vector2.INF) -> void:
 	if creature["id"] == "rabbit":
 		GameState.rabbits_hunted += 1
 	GameState.count("animals")
-	_give(_loot(creature["id"], elite))
+	_give(_loot(creature["id"], elite), at)
 
 
-func on_slime_slain(elite: bool = false) -> void:
+func on_slime_slain(elite: bool = false, at: Vector2 = Vector2.INF) -> void:
 	GameState.slimes_slain += 1
 	GameState.count("slimes")
-	_give(_loot("slime", elite))
+	_give(_loot("slime", elite), at)
 
 
 ## An elite drops its table twice, plus something from the "elite" table.
@@ -144,8 +157,8 @@ func _loot(table: String, elite: bool) -> Array:
 
 
 ## Hands the player a list of drops (used by loot chests too).
-func give(drops: Array) -> void:
-	_give(drops)
+func give(drops: Array, at: Vector2 = Vector2.INF) -> void:
+	_give(drops, at)
 
 
 func update_regrow(delta: float) -> void:

@@ -78,7 +78,7 @@ func _on_died(who: Boss) -> void:
 	var id: String = who.def["id"]
 	_world.inventory.remove(String(who.def["lure"]), 1)
 	GameState.count("bosses")
-	_world._gathering.give(DropTables.roll(id))
+	_world._gathering.give(DropTables.roll(id), who.position)
 	_world.hud.toast("%s is defeated!" % display_name(id), 3.0)
 	_world.audio.play("craft")
 

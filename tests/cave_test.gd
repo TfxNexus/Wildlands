@@ -12,6 +12,7 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _initialize() -> void:
+	Drops.instant = true  # loot goes straight to the bag; drops_test.gd covers the ground
 	SaveSystem.base = "user://cave_test_save"  # never touch the real saves
 	SaveSystem.use_slot(1)
 	SaveSystem.delete()
