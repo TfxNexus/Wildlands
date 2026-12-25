@@ -3,6 +3,8 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+
+## [1.3.0] - 2026-12-25
 - Underground, first part: cave mouths lead to a dark cave layer; copper, coal, iron and gold ores with pickaxe tiers; furnace and ingots; copper and gold tools; torches. Endless maps only.
 - All six test files pass on Godot 4.8 (1.3.x Stabilise); docs updated to match the code.
 - Docs: new roadmap from 1.3.x to 2.5, feature specs, asset plan and decisions D-039 to D-050. No code changes.
@@ -21,7 +23,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Smart aim reaches further, works bare-handed and shows its target.
 - Health bars over creatures; new tool icons.
 
-## [1.1.0] - In progress (Endless world)
+## [1.1.0] - Released (Endless world)
 - New games have an endless map, generated and unloaded in chunks as you walk. Older saves keep their island.
 - Hot and cold lands are large regions. Ruins, wrecks, caves and chests appear throughout the world.
 - The minimap follows you and remembers everywhere you have been.
@@ -34,7 +36,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - The raft is now a boat you steer: Q to board and to go ashore.
 - New map generator, tests and a map preview tool.
 
-## [1.0.0] - Unreleased (M14: Endless survival)
+## [1.0.0] - Released (M14: Endless survival)
 - Docs: new long-term direction (big open-world survival, possible monetization) in scope, roadmap and decisions.
 - No more win screen: the raft sails to a new island (press **Q** twice). What you carry comes along; your base and chest contents stay behind.
 - Difficulty rises with days survived and islands reached: more, tougher, harder-hitting slimes and creatures.

@@ -1,6 +1,6 @@
 # Roadmap
 
-Latest release: `v0.9.0`. The project version is `1.4.0`: M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built, and their playtests are open. History is in `CHANGELOG.md`.
+Latest release: `v1.3.0`. M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built and playtested. History is in `CHANGELOG.md`.
 
 **Direction (D-030):** a big open-world survival sandbox with no final goal.
 
@@ -31,8 +31,8 @@ Sizes are relative (S smallest), not time estimates.
 
 ## 1.3.x: Stabilise (do first)
 - [x] Run all tests on Godot 4.8 (passed 2026-12-25 on Linux)
-- [ ] Owner playtest of M11 to M14 and 1.1 to 1.3, in one long session **[Godot]**
-- [ ] Fix what the playtest finds
+- [x] Owner playtest of M11 to M14 and 1.1 to 1.3, in one long session (2026-12-25)
+- [x] Fix what the playtest finds (nothing to fix)
 - [ ] Decide the CraftPix repo question before adding more packs (`docs/ASSET_PLAN.md`, D-031)
 - [ ] Commit, export, tag
 
@@ -191,28 +191,28 @@ Gamepad, Linux/macOS exports, automated release (GitHub Actions), itch.io page.
 
 ## M11: Texture overhaul (v0.11.0)
 - [x] Style guide, autotiling, multi-tile objects, ground decoration, particles and light, better animation
-- [ ] Owner playtest **[Godot]**
+- [x] Owner playtest
 
 ## M12: Biomes and scenery (v0.12.0)
 - [x] Climate biomes, per-biome resources and hazards, landmarks, explored minimap
-- [ ] Owner playtest **[Godot]**
+- [x] Owner playtest
 
 ## M13: Survival stats (v0.13.0)
 - [x] Stamina, thirst, temperature, status effects, clothing, cooking, stats screen, balance file
-- [ ] Owner playtest **[Godot]**
+- [x] Owner playtest
 
 ## M14: Endless survival (v1.0.0)
 - [x] Sailing to new islands, rising difficulty, building, chest, death screen, hardcore, save slots, seed entry
-- [ ] Owner playtest **[Godot]**
+- [x] Owner playtest
 
 ## 1.1: Endless world
 - [x] Chunked generation, continuous land with seas, changed cells saved, steerable boat, creative mode
-- [ ] Owner playtest **[Godot]**
+- [x] Owner playtest
 
 ## 1.2: Inventory and loot
 - [x] Slots, stacks, hotbar, equipment, per-item quality, drop tables
-- [ ] Owner playtest **[Godot]**
+- [x] Owner playtest
 
 ## 1.3: Enemies and combat
 - [x] Shared creature system, armour and swords, elites, two bosses, key rebinding
-- [ ] Owner playtest **[Godot]**
+- [x] Owner playtest
