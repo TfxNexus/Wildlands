@@ -3,13 +3,14 @@ extends Node
 ## Mouse and hotbar controls: aiming, left and right click, 1-9, smart aim (Z).
 
 const REACH := 2           # tiles the mouse can reach
-const SMART_REACH := 2.5   # tiles smart aim looks for something to lock on to
+const SMART_REACH := 4.0   # tiles smart aim looks for something to lock on to
 const ENEMY_REACH := 34.0  # pixels smart aim turns to hit a creature
 const REPEAT := 0.32       # seconds between swings while the button is held
 const MOUSE_IDLE := 3.0    # after this long without moving it, the keys aim again
 
 var mouse_aim := false
 var smart := not ItemDefs.classic_tools
+var locked_on := false  # smart aim is holding a target (the marker shows it)
 
 var _world: Node2D
 var _idle := 0.0
@@ -36,26 +37,32 @@ func target_cell() -> Vector2i:
 			cell = at
 		elif away != Vector2i.ZERO:
 			cell = here + Vector2i(Vector2(away).normalized().round())
-	var locked: Variant = _lock_on(here)
+	var locked: Variant = _lock_on(here, cell)
+	locked_on = locked != null
 	return locked if locked != null else cell
 
 
-## Smart aim: with an axe or pickaxe in hand, the nearest thing it works on.
-func _lock_on(here: Vector2i) -> Variant:
+## Smart aim: the nearest thing the held tool works on. With an empty hand, anything
+## that can be gathered without a tool (bushes, herbs, trees).
+func _lock_on(here: Vector2i, plain: Vector2i) -> Variant:
 	var kind := ItemDefs.tool_kind(held())
-	if not smart or (kind != "chop" and kind != "mine"):
+	var bare := held() == ""
+	if not smart or not (bare or kind == "chop" or kind == "mine"):
+		return null
+	# a bare hand must still reach water and things you built
+	if bare and (_world.get_tile(plain) == _world.T.WATER or TileDefs.get_def(_world.get_tile(plain)).get("built", false)):
 		return null
 	var aim: Vector2 = _world.get_global_mouse_position() if mouse_aim \
 		else _world.player.position + Vector2(_world.player.facing) * _world.TILE
 	var best: Variant = null
 	var best_d := INF
-	for x in range(-2, 3):
-		for y in range(-2, 3):
+	for x in range(-4, 5):
+		for y in range(-4, 5):
 			if Vector2(x, y).length() > SMART_REACH:
 				continue
 			var cell := here + Vector2i(x, y)
 			var rule := TileDefs.harvest(_world.get_tile(cell))
-			if rule.get("sound", "") != kind:
+			if rule.is_empty() or (rule.has("tool") if bare else rule.get("sound", "") != kind):
 				continue
 			var d: float = _world.ground.map_to_local(cell).distance_to(aim)
 			if d < best_d:
@@ -155,10 +162,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key != null and key.pressed and not key.echo:
 		if key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
 			_world.inventory.select(key.physical_keycode - KEY_1)
-		elif key.physical_keycode == KEY_Z:
+		elif event.is_action_pressed("smart_aim"):
 			smart = not smart
 			_world.hud.toast("Smart aim %s" % ("on" if smart else "off"))
-		elif key.physical_keycode == KEY_F1:
+		elif event.is_action_pressed("help"):
 			_world.hud.toggle_help()
 		return
 	var click := event as InputEventMouseButton
@@ -179,6 +186,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _world.hud != null:
+		_world.hud.set_smart(smart)
 	_wait -= delta
 	_idle += delta
 	if _idle > MOUSE_IDLE and not _holding \

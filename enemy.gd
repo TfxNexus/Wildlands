@@ -23,6 +23,7 @@ const STUCK_LIMIT := 5            # this many stuck checks in a row: give up and
 
 var hp := 3              # the spawner sets these from the difficulty level
 var damage := DAMAGE
+var max_hp := 0
 
 var _world
 var _sprite := Sprite2D.new()
@@ -118,11 +119,20 @@ func _animate(delta: float) -> void:
 	_sprite.region_rect = Rect2(frame * FRAME, 0, FRAME, FRAME)
 
 
+## Health bar above the head.
+func _draw() -> void:
+	max_hp = maxi(max_hp, hp)
+	draw_rect(Rect2(-8, -18, 16, 4), Color(0.07, 0.04, 0.12, 0.9))
+	draw_rect(Rect2(-7, -17, 14.0 * clampf(float(hp) / maxi(max_hp, 1), 0.0, 1.0), 2), Color("ff5466"))
+
+
 ## Takes damage and is pushed away from `push` (a direction). Dies at 0 hp.
 func hurt(amount: int, push: Vector2) -> void:
 	if _dying:
 		return
+	max_hp = maxi(max_hp, hp)
 	hp -= amount
+	queue_redraw()
 	var shove := push.normalized() * KNOCKBACK
 	if _world.is_open_to_creatures(global_position + shove):
 		global_position += shove

@@ -8,13 +8,16 @@ signal closed
 var _music: Button
 var _effects: Button
 var _fullscreen: Button
+var _controls := ControlsPanel.new()
 
 
 func _ready() -> void:
-	GameSettings.load_once()
+	Keybinds.apply()
+	add_child(_controls, false, Node.INTERNAL_MODE_BACK)
 	_music = add_option("", func() -> void: _set_volume("music", (GameSettings.music + 1) % (GameSettings.STEPS + 1)))
 	_effects = add_option("", func() -> void: _set_volume("effects", (GameSettings.effects + 1) % (GameSettings.STEPS + 1)))
 	_fullscreen = add_option("", _toggle_fullscreen)
+	add_option("Controls", _controls.open)
 	add_option("Back", func() -> void: closed.emit())
 	_refresh()
 
@@ -24,9 +27,9 @@ func _input(event: InputEvent) -> void:
 	if key == null or not key.pressed or not is_visible_in_tree():
 		return
 	var step := 0
-	if key.physical_keycode in [KEY_A, KEY_LEFT]:
+	if key.is_action("move_left") or key.physical_keycode == KEY_LEFT:
 		step = -1
-	elif key.physical_keycode in [KEY_D, KEY_RIGHT]:
+	elif key.is_action("move_right") or key.physical_keycode == KEY_RIGHT:
 		step = 1
 	if step == 0:
 		return

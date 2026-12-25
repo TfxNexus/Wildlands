@@ -109,7 +109,7 @@ func craft(recipe: Dictionary) -> void:
 			_world.survival.wear(Crafting.output_id(recipe))
 			return
 		if Crafting.output_id(recipe) == "raft":
-			_world.hud.toast("Face %s and press Q!" % ("water" if _world.map != null else "the sea"), 4.0)
+			_world.hud.toast("Face %s and press %s!" % ["water" if _world.map != null else "the sea", Keybinds.name_of("place")], 4.0)
 		else:
 			_world.hud.toast("Crafted %s" % Crafting.display_name(recipe))
 	elif Crafting.is_capped(recipe, _world.inventory):

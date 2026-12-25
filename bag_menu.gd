@@ -12,7 +12,14 @@ var _root := Control.new()
 var _buttons: Array[Button] = []
 var _from := -1
 var _amount := 0
+var _press := -1          # slot the mouse went down on, while dragging
 var _info := Label.new()
+var _body: Button
+var _hand: Button
+var _worn_name := Label.new()
+var _cursor: Button       # the stack being carried, under the mouse
+var _tip := PanelContainer.new()
+var _tip_text := Label.new()
 
 
 func _init(world: Node2D) -> void:
@@ -26,39 +33,97 @@ func _ready() -> void:
 	_root.visible = false
 	add_child(_root)
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.45)
+	dim.color = Color(0, 0, 0, 0.55)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Hud.panel_style(8))
+	center.add_child(panel)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 8)
+	panel.add_child(columns)
+
+	var gear := VBoxContainer.new()
+	gear.custom_minimum_size = Vector2(56, 0)
+	columns.add_child(gear)
+	_heading(gear, "GEAR")
+	gear.add_child(_centered("Body"))
+	_body = _gear_slot(gear)
+	_body.pressed.connect(func() -> void:
+		if _from < 0 and GameState.worn != "":
+			_world.survival.wear("")
+			refresh())
+	gear.add_child(_worn_name)
+	_worn_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gear.add_child(_centered("Hand"))
+	_hand = _gear_slot(gear)
+	columns.add_child(VSeparator.new())
+
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	center.add_child(box)
-	var title := Label.new()
-	title.text = "INVENTORY"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
+	box.add_theme_constant_override("separation", 4)
+	columns.add_child(box)
 	_buttons.resize(Inventory.SIZE)
-	box.add_child(_grid(Inventory.HOTBAR, Inventory.SIZE))  # the bag above
-	box.add_child(_grid(0, Inventory.HOTBAR))               # the hotbar below
+	_heading(box, "BACKPACK")
+	box.add_child(_grid(Inventory.HOTBAR, Inventory.SIZE, Color("6e5560")))
+	box.add_child(HSeparator.new())
+	_heading(box, "HOTBAR 1-9")
+	box.add_child(_grid(0, Inventory.HOTBAR, Color("ffd870")))  # gold frame sets it apart
 	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_info)
+
+	_cursor = Hud.make_slot()
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		_cursor.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_cursor)
+	_tip.add_theme_stylebox_override("panel", Hud.box(Color("120a1a"), Color("7a5ac8"), 1, 4, 2))
+	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip.add_child(_tip_text)
+	_root.add_child(_tip)
 	_world.inventory.changed.connect(refresh)
 
 
-func _grid(from: int, to: int) -> GridContainer:
+func _heading(into: Control, text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", Color("ffe9a8"))
+	into.add_child(label)
+
+
+func _centered(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
+
+
+func _gear_slot(into: Control) -> Button:
+	var slot := Hud.make_slot()
+	slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	into.add_child(slot)
+	return slot
+
+
+## A block of touching slots inside a thin frame.
+func _grid(from: int, to: int, frame: Color) -> PanelContainer:
+	var holder := PanelContainer.new()
+	holder.add_theme_stylebox_override("panel", Hud.box(Color("1c121c"), frame, 2, 2, 2))
+	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var grid := GridContainer.new()
 	grid.columns = Inventory.HOTBAR
-	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	grid.add_theme_constant_override("h_separation", 2)
-	grid.add_theme_constant_override("v_separation", 2)
+	grid.add_theme_constant_override("h_separation", 0)
+	grid.add_theme_constant_override("v_separation", 0)
+	holder.add_child(grid)
 	for i in range(from, to):
 		var button := Hud.make_slot()
 		button.gui_input.connect(_on_slot_input.bind(i))
 		grid.add_child(button)
 		_buttons[i] = button
-	return grid
+	return holder
 
 
 func set_open(value: bool) -> void:
@@ -67,6 +132,7 @@ func set_open(value: bool) -> void:
 	is_open = value
 	_root.visible = value
 	_from = -1
+	_press = -1
 	refresh()
 	toggled.emit(value)
 
@@ -76,10 +142,16 @@ func refresh() -> void:
 		return
 	for i in Inventory.SIZE:
 		Hud.fill_slot(_buttons[i], _world.inventory.slots[i])
-		_buttons[i].modulate = Color(1.3, 1.25, 0.7) if i == _from else Color.WHITE
-	_info.text = "Click to move. Right click splits. I closes"
-	if _from >= 0 and _world.inventory.slots[_from] != null:
-		_info.text = "Moving %d %s" % [_amount, ItemDefs.display_name(_world.inventory.slots[_from][0])]
+		Hud.mark_slot(_buttons[i], i == _from)
+	var worn: String = GameState.worn
+	Hud.fill_slot(_body, [worn, 1] if worn != "" else null)
+	_worn_name.text = ItemDefs.display_name(worn) if worn != "" else "nothing"
+	var held: String = _world.inventory.held()
+	Hud.fill_slot(_hand, [held, 1] if held != "" else null)
+	if _from >= 0 and _world.inventory.slots[_from] == null:
+		_from = -1
+	Hud.fill_slot(_cursor, [_world.inventory.slots[_from][0], _amount] if _from >= 0 else null)
+	_info.text = "Drag to move, right click splits"
 
 
 ## One click on a slot: pick a stack up, or put it down.
@@ -105,15 +177,61 @@ func click(index: int, right: bool = false, shift: bool = false) -> void:
 	refresh()
 
 
+## The press picks up (or puts down); letting go over another slot finishes a drag.
 func _on_slot_input(event: InputEvent, index: int) -> void:
 	var mouse := event as InputEventMouseButton
 	if mouse != null and mouse.pressed and mouse.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		var picking := _from < 0
 		click(index, mouse.button_index == MOUSE_BUTTON_RIGHT, mouse.shift_pressed)
+		_press = index if picking and _from == index else -1
+
+
+func _input(event: InputEvent) -> void:
+	var mouse := event as InputEventMouseButton
+	if not is_open or mouse == null or mouse.pressed or _press < 0:
+		return
+	var start := _press
+	_press = -1
+	if _from != start:
+		return
+	var at := _root.get_global_mouse_position()
+	if _buttons[start].get_global_rect().has_point(at):
+		return  # a plain click: keep carrying it
+	for i in Inventory.SIZE:
+		if _buttons[i].get_global_rect().has_point(at):
+			click(i)
+			return
+	var id: String = _world.inventory.slots[start][0]
+	if _body.get_global_rect().has_point(at) and id in Survival.CLOTHES:
+		_world.survival.wear(id)
+	_from = -1  # dropped on nothing: it goes back
+	refresh()
+
+
+## Keeps the carried stack and the item name under the mouse, with no delay.
+func _process(_delta: float) -> void:
+	if not is_open:
+		return
+	var at := _root.get_global_mouse_position()
+	_cursor.visible = _from >= 0
+	_cursor.position = at - Vector2(10, 10)
+	var id := ""
+	for i in Inventory.SIZE:
+		if _buttons[i].get_global_rect().has_point(at) and _world.inventory.slots[i] != null:
+			id = _world.inventory.slots[i][0]
+	if _body.get_global_rect().has_point(at):
+		id = GameState.worn
+	elif _hand.get_global_rect().has_point(at):
+		id = _world.inventory.held()
+	_tip.visible = id != "" and _from < 0
+	if _tip.visible:
+		_tip_text.text = ItemDefs.display_name(id)
+		_tip.reset_size()
+		_tip.position = (at + Vector2(8, -14)).clamp(Vector2.ZERO, _root.size - _tip.size)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_I:
+	if event.is_action_pressed("inventory"):
 		set_open(not is_open)
 	elif is_open and event.is_action_pressed("ui_cancel"):
 		set_open(false)

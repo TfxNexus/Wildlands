@@ -32,6 +32,7 @@ func _init(world: Node2D) -> void:
 func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.theme = Hud.make_theme()
+	_root.theme.default_font = Hud.title_font()  # its columns need fixed-width letters
 	_root.visible = false
 	add_child(_root)
 	var dim := ColorRect.new()

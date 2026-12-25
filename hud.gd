@@ -3,9 +3,9 @@ extends CanvasLayer
 ## Pixel-art HUD built entirely in code: hearts, hunger, item hotbar, hints, toasts, death screen.
 
 const ICONS_PATH := "res://assets/art/pack/icons.png"
-const PANEL_PATH := "res://assets/art/ui_panel.png"
-const SLOT_PATH := "res://assets/art/ui_slot.png"
-const FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"
+const FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"  # big headings
+const TEXT_FONT_PATH := "res://assets/fonts/wildpixel.fnt"        # everything else
+const SLOT := 20
 const ICON := 16
 const ICON_HEART_FULL := 3   # columns in icons.png (0-2 are items, see ItemDefs)
 const ICON_HEART_HALF := 4
@@ -25,19 +25,6 @@ const MINIMAP_SPACE := 66
 const TEXT_COLOR := Color("f4efe6")
 const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
 const HELP_HINT := "F1 Controls"
-const HELP := """WASD Move   Shift Run
-L-click Hit R-click Use
-1-9/Wheel Hotbar
-I Inventory C Craft
-Z Smart aim M Map
-E Use       Q Place
-X Take back V Pick
-F/T Eat/Sip
-H/G Heal/Wear
-Space Swing
-Tab Stats   Esc Menu
-F1 Hide"""
-
 var _inventory: Inventory
 var _stats: SurvivalStats
 var _icons: Texture2D = load(ICONS_PATH)
@@ -46,7 +33,10 @@ var _root := Control.new()
 var _health_bar: ColorRect
 var _hunger_bar: ColorRect
 var _thirst_bar: ColorRect
-var _help: Label
+var _help_panel: PanelContainer
+var _help_grid := GridContainer.new()
+var _worn: Label
+var _smart: Label
 var _stamina_bar: ColorRect
 var _warmth_bar: ColorRect
 var _warmth_icon := TextureRect.new()
@@ -59,7 +49,7 @@ var _end_text := Label.new()
 var _end_tint := ColorRect.new()
 var _clock := Label.new()
 var _clock_night := false
-var _toast := Label.new()
+var _toast: Label
 var _toast_tween: Tween
 var _held: Label
 
@@ -75,8 +65,7 @@ func _ready() -> void:
 	_build_clock()
 	_build_hint_panel()
 	_build_hotbar()
-	_build_toast()
-	_build_held()
+	_build_messages()
 	_build_death_screen()
 
 
@@ -117,7 +106,16 @@ func show_sailing(island: int) -> void:
 
 ## F1: shows or hides the list of controls.
 func toggle_help() -> void:
-	_help.text = HELP if _help.text == HELP_HINT else HELP_HINT
+	if not _help_panel.visible:
+		_fill_help()
+	_help_panel.visible = not _help_panel.visible
+
+
+func set_smart(on: bool) -> void:
+	var text := "%s Smart aim: %s" % [Keybinds.name_of("smart_aim"), "ON" if on else "off"]
+	if _smart.text != text:
+		_smart.text = text
+		_smart.add_theme_color_override("font_color", Color("ffd23c") if on else Color("8d8298"))
 
 
 ## Top-centre clock, e.g. "Day 2  19:30". Turns blue at night.
@@ -134,42 +132,52 @@ func set_time(day: int, clock_text: String, night: bool, island: int = 1) -> voi
 
 # --- Building the UI ----------------------------------------------------------
 
+static func title_font() -> FontFile:
+	var font := (load(FONT_PATH) as FontFile).duplicate() as FontFile
+	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	font.hinting = TextServer.HINTING_NONE
+	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	return font
+
+
+## A flat box with a thin border: every panel, button and slot is one of these.
+static func box(bg: Color, border: Color, width: int = 1, mx: int = 4, my: int = 2) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(width)
+	sb.content_margin_left = mx
+	sb.content_margin_right = mx
+	sb.content_margin_top = my
+	sb.content_margin_bottom = my
+	return sb
+
+
+static func panel_style(margin: int = 6) -> StyleBoxFlat:
+	return box(Color("241821f5"), Color("9a6a3a"), 1, margin, margin)
+
+
 static func make_theme() -> Theme:
 	var th := Theme.new()
-	var font := load(FONT_PATH) as FontFile
-	if font != null:
-		font = font.duplicate() as FontFile
-		font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-		font.hinting = TextServer.HINTING_NONE
-		font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-		th.default_font = font
+	var font := load(TEXT_FONT_PATH) as Font
+	th.default_font = font if font != null else title_font()
 	th.default_font_size = 8
-	th.set_stylebox("normal", "Button", _button_style("ui_button"))
-	th.set_stylebox("disabled", "Button", _button_style("ui_button", Color(0.55, 0.55, 0.55)))
+	th.set_stylebox("normal", "Button", box(Color("4a2e26"), Color("8a5a30"), 1, 6, 2))
+	th.set_stylebox("disabled", "Button", box(Color("2c2128"), Color("4a3a40"), 1, 6, 2))
 	for state in ["hover", "pressed"]:
-		th.set_stylebox(state, "Button", _button_style("ui_button_focus"))
-	var focus := _button_style("ui_button_focus")
+		th.set_stylebox(state, "Button", box(Color("6a422c"), Color("ffd870"), 1, 6, 2))
+	var focus := box(Color.TRANSPARENT, Color("ffd870"), 1, 6, 2)
 	focus.draw_center = false  # drawn on top of the button, so keep its text visible
 	th.set_stylebox("focus", "Button", focus)
 	th.set_color("font_color", "Button", TEXT_COLOR)
-	th.set_stylebox("normal", "LineEdit", _button_style("ui_button", Color(0.75, 0.75, 0.75)))
-	var typing := _button_style("ui_button_focus")
-	typing.draw_center = false
-	th.set_stylebox("focus", "LineEdit", typing)
+	th.set_color("font_disabled_color", "Button", Color("7d6f78"))
+	th.set_stylebox("normal", "LineEdit", box(Color("1a1218"), Color("8a5a30"), 1, 6, 2))
+	th.set_stylebox("focus", "LineEdit", focus)
 	th.set_color("font_color", "LineEdit", TEXT_COLOR)
 	th.set_color("font_placeholder_color", "LineEdit", Color("cfc4e0", 0.6))
 	for key in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
 		th.set_color(key, "Button", Color("fff2b0"))
 	return th
-
-
-static func _button_style(art: String, tint: Color = Color.WHITE) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = load("res://assets/art/%s.png" % art)
-	sb.set_texture_margin_all(6)
-	sb.set_content_margin_all(6)
-	sb.modulate_color = tint
-	return sb
 
 
 func _icon(index: int) -> AtlasTexture:
@@ -193,23 +201,9 @@ func _label(text: String, size: int = 8, color: Color = TEXT_COLOR) -> Label:
 	return l
 
 
-func _panel_style() -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = load(PANEL_PATH)
-	sb.texture_margin_left = 6
-	sb.texture_margin_right = 6
-	sb.texture_margin_top = 6
-	sb.texture_margin_bottom = 6
-	sb.content_margin_left = 7
-	sb.content_margin_right = 7
-	sb.content_margin_top = 6
-	sb.content_margin_bottom = 6
-	return sb
-
-
 func _panel() -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _panel_style())
+	p.add_theme_stylebox_override("panel", panel_style(4))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
 
@@ -295,62 +289,106 @@ func _build_clock() -> void:
 
 
 func _build_hint_panel() -> void:
-	var p := _panel()
-	p.anchor_left = 1.0
-	p.anchor_right = 1.0
-	p.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	p.offset_left = -4
-	p.offset_right = -4
-	p.offset_top = MINIMAP_SPACE  # the minimap sits above
-	_help = _label(HELP_HINT, 8, Color("cfc4e0"))
-	p.add_child(_help)
-	# shrink back when the list is hidden
-	_help.minimum_size_changed.connect(func() -> void: p.reset_size.call_deferred())
-	_root.add_child(p)
+	var column := VBoxContainer.new()
+	column.anchor_left = 1.0
+	column.anchor_right = 1.0
+	column.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	column.offset_left = -4
+	column.offset_right = -4
+	column.offset_top = MINIMAP_SPACE  # the minimap sits above
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hint := _chip("%s Controls" % Keybinds.name_of("help"), Color("cfc4e0"))
+	hint.size_flags_horizontal = Control.SIZE_SHRINK_END
+	column.add_child(hint)
+	_help_panel = _panel()
+	_help_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_help_panel.visible = false
+	_help_grid.columns = 2
+	_help_grid.add_theme_constant_override("h_separation", 8)
+	_help_grid.add_theme_constant_override("v_separation", 0)
+	_help_panel.add_child(_help_grid)
+	column.add_child(_help_panel)
+	# keys can be rebound while playing, so the hint is refreshed with the list
+	_help_panel.visibility_changed.connect(func() -> void: hint.text = "%s Controls" % Keybinds.name_of("help"))
+	_root.add_child(column)
+
+
+func _fill_help() -> void:
+	for child in _help_grid.get_children():
+		_help_grid.remove_child(child)
+		child.queue_free()
+	var k := func(action: String) -> String: return Keybinds.name_of(action)
+	var moves: String = k.call("move_up") + k.call("move_left") + k.call("move_down") + k.call("move_right")
+	var rows := [[moves, "Move"], [k.call("sprint"), "Run"], ["L-click", "Hit"], ["R-click", "Use held"],
+		["1-9 / wheel", "Hotbar"]]
+	for action: String in ["interact", "place", "attack", "inventory", "craft", "map", "smart_aim"]:
+		for entry: Array in Keybinds.ACTIONS:
+			if entry[0] == action:
+				rows.append([k.call(action), entry[1]])
+	rows.append([k.call("eat") + " / " + k.call("drink"), "Eat / sip"])
+	rows.append(["Esc", "Menu, all keys"])
+	for row: Array in rows:
+		_help_grid.add_child(_label(row[0], 8, Color("ffd870")))
+		_help_grid.add_child(_label(row[1]))
+
+
+## A label on its own dark box, so it can be read over any ground.
+func _chip(text: String, color: Color) -> Label:
+	var label := _label(text, 8, color)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_stylebox_override("normal", box(Color("1c121ce6"), Color("5a4038"), 1, 4, 1))
+	return label
 
 
 func _build_hotbar() -> void:
+	var strip := PanelContainer.new()
+	strip.add_theme_stylebox_override("panel", box(Color("1c121c"), Color("c08a48"), 1, 1, 1))
+	strip.anchor_left = 0.5
+	strip.anchor_right = 0.5
+	strip.anchor_top = 1.0
+	strip.anchor_bottom = 1.0
+	strip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	strip.offset_top = -3
+	strip.offset_bottom = -3
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 1)
-	row.anchor_left = 0.5
-	row.anchor_right = 0.5
-	row.anchor_top = 1.0
-	row.anchor_bottom = 1.0
-	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	row.offset_top = -3
-	row.offset_bottom = -3
+	row.add_theme_constant_override("separation", 0)
+	strip.add_child(row)
 	for i in Inventory.HOTBAR:
 		var slot := make_slot()
 		slot.pressed.connect(func() -> void: _inventory.select(i))
 		row.add_child(slot)
 		_hotbar.append(slot)
-	_root.add_child(row)
+	_root.add_child(strip)
 
 
-## One inventory square: used by the hotbar and the inventory screen.
+## One inventory square: used by the hotbar and the inventory screen. Squares touch.
 static func make_slot() -> Button:
 	var slot := Button.new()
-	slot.custom_minimum_size = Vector2(22, 22)
+	slot.custom_minimum_size = Vector2(SLOT, SLOT)
 	slot.focus_mode = Control.FOCUS_NONE
-	var back := StyleBoxTexture.new()
-	back.texture = load(SLOT_PATH)
-	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		slot.add_theme_stylebox_override(state, back)
+	mark_slot(slot, false)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
-	icon.position = Vector2(3, 3)
+	icon.position = Vector2(2, 2)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(icon)
 	var count := Label.new()
 	count.name = "Count"
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	count.position = Vector2(-4, 14)
-	count.size = Vector2(26, 8)
+	count.position = Vector2(0, 10)
+	count.size = Vector2(SLOT - 1, 10)
 	count.add_theme_color_override("font_shadow_color", SHADOW_COLOR)
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(count)
 	return slot
+
+
+## The thick white frame around the chosen slot.
+static func mark_slot(slot: Button, on: bool) -> void:
+	var style := box(Color("5a4250"), Color.WHITE, 2, 0, 0) if on else box(Color("37262f"), Color("6e5560"), 1, 0, 0)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		slot.add_theme_stylebox_override(state, style)
 
 
 ## `stack` is null or [item id, amount].
@@ -359,41 +397,45 @@ static func fill_slot(slot: Button, stack: Variant) -> void:
 	var count: Label = slot.get_node("Count")
 	icon.texture = null
 	count.text = ""
-	slot.tooltip_text = ""
 	if stack == null:
 		return
 	var atlas := AtlasTexture.new()
 	atlas.atlas = load(ICONS_PATH)
 	atlas.region = Rect2(ItemDefs.icon_index(stack[0]) * ICON, 0, ICON, ICON)
 	icon.texture = atlas
-	slot.tooltip_text = ItemDefs.display_name(stack[0])
 	if int(stack[1]) > 1:
 		count.text = str(stack[1])
 
 
-func _build_toast() -> void:
-	_toast = _label("", 8, Color("ffe9a8"))
-	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.anchor_left = 0.0
-	_toast.anchor_right = 1.0
-	_toast.anchor_top = 1.0
-	_toast.anchor_bottom = 1.0
-	_toast.offset_top = -52
-	_toast.offset_bottom = -42
+## Stacked above the hotbar: messages, what you wear, what you hold. Plus smart aim, bottom left.
+func _build_messages() -> void:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	column.anchor_left = 0.5
+	column.anchor_right = 0.5
+	column.anchor_top = 1.0
+	column.anchor_bottom = 1.0
+	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	column.offset_top = -28
+	column.offset_bottom = -28
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast = _chip("", Color("ffe9a8"))
 	_toast.modulate.a = 0.0
-	_root.add_child(_toast)
-
-
-## The name of the item in your hand, above the hotbar.
-func _build_held() -> void:
-	_held = _label("", 8, Color("cfc4e0"))
-	_held.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_held.anchor_right = 1.0
-	_held.anchor_top = 1.0
-	_held.anchor_bottom = 1.0
-	_held.offset_top = -38
-	_held.offset_bottom = -28
-	_root.add_child(_held)
+	_worn = _chip("", Color("ffe9a8"))
+	_held = _chip("", TEXT_COLOR)
+	for label: Label in [_toast, _worn, _held]:
+		label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		column.add_child(label)
+	_root.add_child(column)
+	_smart = _chip("", Color("ffd23c"))
+	_smart.anchor_top = 1.0
+	_smart.anchor_bottom = 1.0
+	_smart.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_smart.offset_left = 3
+	_smart.offset_top = -3
+	_smart.offset_bottom = -3
+	_root.add_child(_smart)
 
 
 func _build_death_screen() -> void:
@@ -411,6 +453,7 @@ func _build_death_screen() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	_death_title = _label("YOU STARVED", 16, Color("ff6a7a"))
+	_death_title.add_theme_font_override("font", title_font())
 	vb.add_child(_death_title)
 	_end_text = _label("", 8)
 	vb.add_child(_end_text)
@@ -428,9 +471,10 @@ func _refresh_inventory() -> void:
 		return
 	for i in Inventory.HOTBAR:
 		fill_slot(_hotbar[i], _inventory.slots[i])
-		_hotbar[i].modulate = Color(1.45, 1.35, 0.6) if i == _inventory.selected else Color.WHITE
+		mark_slot(_hotbar[i], i == _inventory.selected)
 	var id := _inventory.held()
 	_held.text = ItemDefs.display_name(id) if id != "" else ""
+	_held.visible = id != ""
 
 
 func _refresh_stats() -> void:
@@ -454,5 +498,8 @@ func _refresh_stats() -> void:
 		color = Color("ff7a3c")
 	_warmth_icon.texture = _icon(icon)
 	_warmth_bar.color = color
+	_worn.visible = GameState.worn != ""
+	if _worn.visible:
+		_worn.text = "Wearing: %s" % ItemDefs.display_name(GameState.worn)
 	_effects.position.y = _stats_box.position.y + _stats_box.size.y + 2
 	_effects.text = "\n".join(_stats.effects())

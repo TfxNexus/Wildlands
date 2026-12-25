@@ -86,9 +86,9 @@ func _initialize() -> void:
 	_check(w.creative_menu.BRUSHES.all(func(n: String) -> bool: return TileDefs._ids.has(n)),
 		"every creative brush is a real tile")
 
-	_check(w.hud._help.text == Hud.HELP_HINT, "controls start hidden")
+	_check(not w.hud._help_panel.visible, "controls start hidden")
 	w.hud.toggle_help()
-	_check(w.hud._help.text == Hud.HELP, "F1 shows them")
+	_check(w.hud._help_panel.visible, "F1 shows them")
 
 	var layout: Array = inv.layout()
 	var hand: int = inv.selected

@@ -84,5 +84,5 @@ func _draw() -> void:
 	draw_arc(center, 13.0, _swing_dir.angle() - 1.4, angle, 10, Color(1, 1, 1, 0.55), 2.0)
 	if _tool != "":
 		draw_set_transform(center + Vector2.from_angle(angle) * 11.0, angle + PI / 4.0, Vector2.ONE)
-		draw_texture_rect_region(_icons, Rect2(-6, -6, 12, 12), Rect2(ItemDefs.icon_index(_tool) * 16, 0, 16, 16))
+		draw_texture_rect_region(_icons, Rect2(-8, -8, 16, 16), Rect2(ItemDefs.icon_index(_tool) * 16, 0, 16, 16))
 		draw_set_transform(Vector2.ZERO)

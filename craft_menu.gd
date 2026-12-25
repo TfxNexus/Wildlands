@@ -56,7 +56,7 @@ func _ready() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style())
+	panel.add_theme_stylebox_override("panel", Hud.panel_style(8))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(panel)
 	var vb := VBoxContainer.new()
@@ -73,7 +73,7 @@ func _ready() -> void:
 	_note = _label("", LACKING_COLOR)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(_note)
-	vb.add_child(_label("A/D Tab  W/S Pick  E Craft  C Close", HINT_COLOR))
+	vb.add_child(_label("%s/%s Tab  %s/%s Pick  %s Craft  %s Close" % [Keybinds.name_of("move_left"), Keybinds.name_of("move_right"), Keybinds.name_of("move_up"), Keybinds.name_of("move_down"), Keybinds.name_of("interact"), Keybinds.name_of("craft")], HINT_COLOR))
 
 
 func setup(inventory: Inventory) -> void:
@@ -219,17 +219,3 @@ func _label(text: String, color: Color = TEXT_COLOR) -> Label:
 	l.add_theme_constant_override("shadow_offset_y", 1)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
-
-
-func _panel_style() -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = load(PANEL_PATH)
-	sb.texture_margin_left = 6
-	sb.texture_margin_right = 6
-	sb.texture_margin_top = 6
-	sb.texture_margin_bottom = 6
-	sb.content_margin_left = 8
-	sb.content_margin_right = 8
-	sb.content_margin_top = 6
-	sb.content_margin_bottom = 6
-	return sb

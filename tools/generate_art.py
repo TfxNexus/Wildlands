@@ -10,6 +10,7 @@ tweak the art. Everything is deterministic (fixed random seeds), so re-running
 produces identical files. To replace any asset with hand-made art, just overwrite
 the PNG with one of the same size/layout (see docs/ART_GUIDE.md).
 """
+import tool_art
 import math
 import os
 import random
@@ -1322,11 +1323,11 @@ def build_icons():
         wood_icon(), stone_icon(), berries_icon(),
         heart("full"), heart("half"), heart("empty"),
         drumstick("full"), drumstick("half"), drumstick("empty"),
-        axe_icon(), pickaxe_icon(), campfire_icon(),
-        meat_icon(), fish_icon(), rod_icon(),
+        tool_art.icon("axe"), tool_art.icon("pickaxe"), campfire_icon(),
+        meat_icon(), fish_icon(), tool_art.icon("rod"),
         fiber_icon(), resin_icon(), hide_icon(), rope_icon(), raft_icon(),
         mushroom_icon(), coconut_icon(), herb_icon(), salve_icon(), ore_icon(),
-        iron_tool(axe_icon()), iron_tool(pickaxe_icon()),
+        tool_art.icon("iron_axe"), tool_art.icon("iron_pickaxe"),
         # M13: cooked food, drinks, clothing, shelter, then the HUD's thirst, stamina and warmth
         tinted(meat_icon(), (0.72, 0.55, 0.45)), tinted(fish_icon(), (1.3, 0.8, 0.45)),
         bowl_icon("c4682c"), bowl_icon("8fbf4a"), waterskin_icon(), drop_icon("full"),

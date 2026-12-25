@@ -43,7 +43,7 @@ RUIN_CELL = 112
 BUSH_ROW = ["Bush_simple1_2", "Bush_simple2_2"]
 CACTUS_ROW = ["Cactus1_1", "Cactus1_2", "Cactus2_2", "Cactus2_1"]
 # column in icons.png -> pack icon (everything else stays hand drawn)
-ICON_MAP = {0: "Icon75_1", 10: "Icon58_1", 12: "Icon72_1", 13: "Icon97_1", 15: "Icon73_1", 22: "Icon99_1", 23: "Icon48_1", 26: "Icon53_1",
+ICON_MAP = {0: "Icon75_1", 12: "Icon72_1", 13: "Icon97_1", 15: "Icon73_1", 22: "Icon99_1", 23: "Icon48_1", 
             27: "Icon71_1", 29: "Icon112_1", 30: "Icon100_1", 31: "Icon63_1", 32: "Icon49_1", 33: "Icon39_1",
             34: "Icon37_1", 39: "Icon8_1", 40: "Icon5_1", 41: "Icon41_1", 42: "Icon3_1"}
 HUNGER_ICON = "Icon70_1"

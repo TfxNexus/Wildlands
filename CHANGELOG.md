@@ -2,6 +2,14 @@
 
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
+## [Unreleased]
+- Hotbar is one continuous strip; new inventory panel with gear slots, drag and drop and instant item names.
+- Flat, compact buttons and panels; narrower readable pixel font; small F1 controls panel.
+- Title screen: How to Play, Records, Credits and tips.
+- Rebindable keys (Settings > Controls).
+- Smart aim reaches further, works bare-handed and shows its target.
+- Health bars over creatures; new tool icons.
+
 ## [1.1.0] - In progress (Endless world)
 - New games have an endless map, generated and unloaded in chunks as you walk. Older saves keep their island.
 - Hot and cold lands are large regions. Ruins, wrecks, caves and chests appear throughout the world.

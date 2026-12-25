@@ -25,7 +25,7 @@ func board(cell: Vector2i) -> void:
 	_world.player.set_boating(true)
 	_world.player.position = _world.ground.map_to_local(cell)
 	_world.audio.play("craft")
-	_world.hud.toast("WASD to steer. Face land and press Q to go ashore", 4.0)
+	_world.hud.toast("Steer to land, face it and press %s to go ashore" % Keybinds.name_of("place"), 4.0)
 
 
 ## Q aboard: step onto the land you face.
@@ -51,7 +51,7 @@ func try_sail(cell: Vector2i) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _asked_at > CONFIRM_MSEC:
 		_asked_at = now
-		_world.hud.toast("Your base stays behind. Q again to sail", CONFIRM_MSEC / 1000.0)
+		_world.hud.toast("Your base stays behind. %s again to sail" % Keybinds.name_of("place"), CONFIRM_MSEC / 1000.0)
 		return
 	_sail(cell)
 
@@ -83,12 +83,12 @@ func on_died() -> void:
 	_world.audio.play_music("")
 	GameState.count("deaths")
 	Totals.save()
-	var hint := "R to start over\nEsc for title"
+	var hint := "%s to start over\nEsc for title" % Keybinds.name_of("restart")
 	if GameState.hardcore:
 		SaveSystem.delete()
 		hint = "Hardcore: this run is gone\n" + hint
 	elif GameState.has_bed():
-		hint = "R to wake at your bed\n(half your materials are lost)\nEsc for title"
+		hint = "%s to wake at your bed\n(half your materials are lost)\nEsc for title" % Keybinds.name_of("restart")
 	_world.hud.show_death(CAUSES.get(_world.stats.last_cause, "YOU DIED"), summary() + "\n\n" + hint)
 
 

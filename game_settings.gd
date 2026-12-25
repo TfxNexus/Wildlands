@@ -8,6 +8,7 @@ static var path := "user://settings.cfg"  # a variable so the tests can use thei
 static var music := STEPS
 static var effects := STEPS
 static var fullscreen := false
+static var keys := {}  # action -> physical keycode, only the rebound ones (see keybinds.gd)
 static var _loaded := false
 
 
@@ -21,6 +22,7 @@ static func load_once() -> void:
 	music = clampi(int(file.get_value("audio", "music", STEPS)), 0, STEPS)
 	effects = clampi(int(file.get_value("audio", "effects", STEPS)), 0, STEPS)
 	fullscreen = bool(file.get_value("display", "fullscreen", false))
+	keys = file.get_value("input", "keys", {})
 
 
 static func save() -> void:
@@ -28,6 +30,7 @@ static func save() -> void:
 	file.set_value("audio", "music", music)
 	file.set_value("audio", "effects", effects)
 	file.set_value("display", "fullscreen", fullscreen)
+	file.set_value("input", "keys", keys)
 	file.save(path)
 
 
