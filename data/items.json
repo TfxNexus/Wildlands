@@ -43,6 +43,10 @@
 		{"id": "iron_helmet", "name": "Iron helmet", "icon": 53, "max": 1, "hide_empty": true, "slot": "head", "defense": 3},
 		{"id": "iron_chestplate", "name": "Iron chestplate", "icon": 54, "max": 1, "hide_empty": true, "slot": "body", "defense": 5},
 		{"id": "iron_boots", "name": "Iron boots", "icon": 55, "max": 1, "hide_empty": true, "slot": "feet", "defense": 2},
-		{"id": "gel", "name": "Slime gel", "icon": 56, "hide_empty": true}
+		{"id": "gel", "name": "Slime gel", "icon": 56, "hide_empty": true},
+		{"id": "slime_crown", "name": "Slime crown", "icon": 57, "max": 1, "summons": "slime_king", "info": "Right click to call the Slime King", "hide_empty": true},
+		{"id": "boar_bait", "name": "Boar bait", "icon": 58, "max": 1, "summons": "great_boar", "info": "Right click to call the Great Boar", "hide_empty": true},
+		{"id": "king_blade", "name": "King's blade", "icon": 59, "max": 1, "damage": 11, "hide_empty": true},
+		{"id": "tusk_armor", "name": "Tusk armour", "icon": 60, "max": 1, "slot": "body", "defense": 7, "insulation": 8, "hide_empty": true}
 	]
 }

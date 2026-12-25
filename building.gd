@@ -84,7 +84,7 @@ func can_place(id: String, cell: Vector2i) -> bool:
 		return false
 	if _world.world_to_cell(_world.player.position) == cell:
 		return false
-	for creature: Node2D in _world.spawner.enemies() + _world.animals.animals():
+	for creature: Node2D in _world.creatures():
 		if _world.world_to_cell(creature.position) == cell:
 			return false
 	return true

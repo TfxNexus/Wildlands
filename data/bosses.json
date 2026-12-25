@@ -1,0 +1,4 @@
+[
+	{"id": "slime_king", "name": "Slime King", "lure": "slime_crown", "sprite": "res://assets/art/enemy.png", "row": 0, "frames": [0, 0, 0, 1, 2, 3, 3, 4, 5], "scale": 3, "tint": "ffe070", "hp": 90, "damage": 16, "speed": 26, "charge_speed": 100, "charge_every": 3.5, "minions": 3},
+	{"id": "great_boar", "name": "Great Boar", "lure": "boar_bait", "sprite": "res://assets/art/creatures.png", "row": 0, "frames": [2, 0, 3, 0], "scale": 2, "tint": "ff9a8a", "hp": 130, "damage": 22, "speed": 34, "charge_speed": 150, "charge_every": 3.0, "minions": 0}
+]

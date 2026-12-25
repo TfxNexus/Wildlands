@@ -7,13 +7,39 @@ COLUMNS = {"axe": 9, "pickaxe": 10, "rod": 14, "iron_axe": 25, "iron_pickaxe": 2
 INK = (35, 27, 40, 255)
 # columns added after the first 48, in this order
 EXTRA = ["wood_sword", "stone_sword", "iron_sword", "hide_cap", "hide_boots",
-         "iron_helmet", "iron_chestplate", "iron_boots", "gel"]
+         "iron_helmet", "iron_chestplate", "iron_boots", "gel",
+         "slime_crown", "boar_bait", "king_blade", "tusk_armor"]
 COLUMNS.update({name: 48 + i for i, name in enumerate(EXTRA)})
 
 
 def _gear(d, name):
     """Swords, armour and slime gel."""
     hide = ((110, 74, 48), (163, 120, 80), (210, 176, 130))
+    gold = ((168, 112, 40), (244, 190, 60), (255, 238, 150))
+    if name == "slime_crown":
+        d.polygon([(2, 12), (2, 4), (5, 8), (7, 3), (8, 3), (10, 8), (13, 4), (13, 12)], fill=gold[1])
+        d.line([(2, 12), (13, 12)], fill=gold[0])
+        d.rectangle([7, 9, 8, 10], fill=(92, 190, 100))
+        return
+    if name == "boar_bait":
+        d.ellipse([3, 6, 12, 13], fill=(160, 62, 60))
+        d.ellipse([5, 7, 8, 9], fill=(226, 118, 104))
+        d.pieslice([6, 2, 13, 9], 180, 360, fill=(214, 72, 72))
+        d.rectangle([9, 6, 10, 8], fill=(239, 230, 208))
+        return
+    if name == "king_blade":
+        d.line([(5, 10), (12, 3)], fill=gold[1], width=2)
+        d.line([(5, 9), (13, 1)], fill=gold[2])
+        d.line([(7, 11), (14, 3)], fill=gold[0])
+        d.line([(3, 8), (8, 13)], fill=(92, 190, 100), width=2)
+        d.line([(2, 13), (4, 11)], fill=(122, 80, 48), width=2)
+        return
+    if name == "tusk_armor":
+        d.polygon([(2, 3), (5, 2), (7, 4), (8, 4), (10, 2), (13, 3), (13, 7), (11, 7), (11, 13), (4, 13), (4, 7), (2, 7)], fill=hide[0])
+        d.line([(4, 4), (6, 8)], fill=(239, 230, 208), width=2)
+        d.line([(11, 4), (9, 8)], fill=(239, 230, 208), width=2)
+        d.line([(4, 13), (11, 13)], fill=hide[1])
+        return
     iron = ((74, 118, 140), (150, 208, 220), (236, 255, 255))
     if name.endswith("sword"):
         dark, mid, light = {"wood": ((122, 80, 48), (190, 134, 76), (226, 184, 120)),

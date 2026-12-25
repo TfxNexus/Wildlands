@@ -108,17 +108,27 @@ func on_fishing_finished(caught: bool) -> void:
 	_give([{"item": "fish", "min": 1, "max": 1}])
 
 
-func on_animal_killed(creature: Dictionary) -> void:
+func on_animal_killed(creature: Dictionary, elite: bool = false) -> void:
 	if creature["id"] == "rabbit":
 		GameState.rabbits_hunted += 1
 	GameState.count("animals")
-	_give(DropTables.roll(creature["id"]))
+	_give(_loot(creature["id"], elite))
 
 
-func on_slime_slain() -> void:
+func on_slime_slain(elite: bool = false) -> void:
 	GameState.slimes_slain += 1
 	GameState.count("slimes")
-	_give(DropTables.roll("slime"))
+	_give(_loot("slime", elite))
+
+
+## An elite drops its table twice, plus something from the "elite" table.
+func _loot(table: String, elite: bool) -> Array:
+	var drops := DropTables.roll(table)
+	if elite:
+		GameState.count("elites")
+		drops.append_array(DropTables.roll(table))
+		drops.append_array(DropTables.roll("elite"))
+	return drops
 
 
 ## Hands the player a list of drops (used by loot chests too).
@@ -149,7 +159,7 @@ func _is_occupied(cell: Vector2i) -> bool:
 	var pos: Vector2 = _world.ground.map_to_local(cell)
 	if _world.player.position.distance_to(pos) < _world.TILE * 2:
 		return true
-	for creature: Node2D in _world.spawner.enemies() + _world.animals.animals():
+	for creature: Node2D in _world.creatures():
 		if creature.position.distance_to(pos) < _world.TILE:
 			return true
 	return false

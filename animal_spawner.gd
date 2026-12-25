@@ -3,7 +3,7 @@ extends Node
 ## Keeps a few creatures around the player (which kind depends on the biome) and resolves
 ## attacks on them. Wildlife is not saved.
 
-signal animal_killed(creature: Dictionary)
+signal animal_killed(creature: Dictionary, elite: bool)
 signal animal_touched_player(amount: float)
 signal animal_poisoned(seconds: float)
 
@@ -49,7 +49,9 @@ func _process(delta: float) -> void:
 	var cell: Vector2i = _world.world_to_cell(_world.player.global_position + offset)
 	var kind := kind_for(TileDefs.get_def(_world.get_tile(cell)).get("biome", ""))
 	if kind != "":
-		spawn_at(cell, kind)
+		# only hunters come as elites
+		var elite: bool = _defs[kind]["behaviour"] == "chase" and Creature.roll_elite(_world.difficulty_level())
+		spawn_at(cell, kind, elite)
 
 
 ## The living animals (freed ones are dropped from the list).
@@ -63,18 +65,20 @@ func animals() -> Array[Animal]:
 
 
 ## Spawns a creature on a walkable cell outside any safe zone. Returns it, or null.
-func spawn_at(cell: Vector2i, kind: String = "rabbit") -> Animal:
+func spawn_at(cell: Vector2i, kind: String = "rabbit", elite: bool = false) -> Animal:
 	var pos: Vector2 = _world.ground.map_to_local(cell)
 	if not _world.can_spawn_at(cell):
 		return null
 	var a := Animal.new()
 	a.setup(_world, _defs[kind])
 	a.position = pos
-	a.killed.connect(func() -> void: animal_killed.emit(a.def))
+	a.killed.connect(func() -> void: animal_killed.emit(a.def, a.elite))
 	a.touched_player.connect(func(amount: float) -> void:
 		animal_touched_player.emit(amount * Difficulty.damage_scale(_world.difficulty_level()))
 		if a.def.has("poison"):
 			animal_poisoned.emit(float(a.def["poison"])))
+	if elite:
+		a.make_elite()
 	_world.add_child(a)
 	_animals.append(a)
 	return a
@@ -82,10 +86,4 @@ func spawn_at(cell: Vector2i, kind: String = "rabbit") -> Animal:
 
 ## Hits every animal in front of `origin`. Returns how many were hit.
 func attack(origin: Vector2, facing: Vector2i, damage: int) -> int:
-	var hits := 0
-	var center := origin + Vector2(facing) * ATTACK_REACH
-	for a in animals():
-		if a.global_position.distance_to(center) <= ATTACK_RADIUS:
-			a.hurt(damage)
-			hits += 1
-	return hits
+	return Creature.hit_all(animals(), origin, origin + Vector2(facing) * ATTACK_REACH, ATTACK_RADIUS, damage)

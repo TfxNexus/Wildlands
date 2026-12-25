@@ -66,6 +66,7 @@ var animals: AnimalSpawner
 var fishing: Fishing
 var clock: DayNight
 var spawner: EnemySpawner
+var bosses: BossManager
 var lights: CampfireLights
 var landmarks: Landmarks
 var hazards: Hazards
@@ -184,6 +185,8 @@ func _ready() -> void:
 	spawner.enemy_touched_player.connect(_on_enemy_touched)
 	spawner.enemy_slain.connect(_gathering.on_slime_slain)
 	spawner.active = clock.is_night()
+	bosses = BossManager.new(self)
+	add_child(bosses)
 	effects = HandEffects.new(self)
 	add_child(effects)
 	controls = HandControls.new(self)
@@ -404,8 +407,8 @@ func _points_of_interest() -> Array[Vector2]:
 		if get_tile(cell) == T.LEANTO:
 			points.append(ground.map_to_local(cell))
 	for child in get_children():
-		if child is Animal:
-			points.append((child as Animal).position)
+		if child is Animal or child is Boss:
+			points.append((child as Node2D).position)
 	return points.filter(func(p: Vector2) -> bool: return p.distance_to(player.position) < FADE_REACH)
 
 
@@ -471,7 +474,17 @@ func _on_poisoned(seconds: float) -> void:
 
 
 func _on_enemy_touched(amount: float) -> void:
-	if is_over() or in_safe_zone(player.global_position):
+	if not in_safe_zone(player.global_position):
+		_take_hit(amount)
+
+
+## A campfire doesn't stop a boss.
+func _on_boss_touched(amount: float) -> void:
+	_take_hit(amount)
+
+
+func _take_hit(amount: float) -> void:
+	if is_over():
 		return
 	player.flash_hurt()
 	audio.play("hurt")
@@ -484,6 +497,19 @@ func _on_player_attacked() -> void:
 	var hit := attack_damage()
 	spawner.attack(player.global_position, player.facing, hit)
 	animals.attack(player.global_position, player.facing, hit)
+	if bosses.alive():
+		var at := player.global_position
+		Creature.hit_all([bosses.boss], at, at + Vector2(player.facing) * EnemySpawner.ATTACK_REACH, EnemySpawner.ATTACK_RADIUS, hit)
+
+
+## Every slime, animal and boss that is around.
+func creatures() -> Array:
+	var out: Array = []
+	out.append_array(spawner.enemies())
+	out.append_array(animals.animals())
+	if bosses.alive():
+		out.append(bosses.boss)
+	return out
 
 
 ## What a swing does with the item in your hand.

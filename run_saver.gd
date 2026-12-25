@@ -20,7 +20,7 @@ func save() -> bool:
 	var slimes: Array = []
 	for e in _world.spawner.enemies():
 		if not e.is_dying():
-			slimes.append([e.position.x, e.position.y, e.hp])
+			slimes.append([e.position.x, e.position.y, e.hp, int(e.elite)])
 	GameState.enemies = slimes
 	return GameState.save_game()
 
@@ -38,4 +38,4 @@ func restore_campfires_and_slimes() -> void:
 		if _world.get_tile(cell) == _world.T.CAMPFIRE:
 			_world.lights.add(cell)
 	for row in GameState.enemies:
-		_world.spawner.restore(Vector2(row[0], row[1]), int(row[2]))
+		_world.spawner.restore(Vector2(row[0], row[1]), int(row[2]), row.size() > 3 and int(row[3]) == 1)

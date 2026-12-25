@@ -115,3 +115,7 @@ Not built yet. See `docs/ROADMAP.md`.
 - `data/drops.json`: drop tables (`slime`, creature ids, `chest_<biome>`) and rarities. `drop_tables.gd` rolls them.
 - `item_stats.gd` turns item data into the text shown in menus.
 - `Inventory.data` holds per-item quality; `GameState.storage_data` holds it for chests; `GameState.equipment` holds the worn slots. All optional keys in the save.
+
+## Combat (1.3)
+- `creature.gd`: base class of `Enemy` (slime), `Animal` and `Boss`: health, hits, health bar, elites.
+- `boss.gd`, `boss_manager.gd`, `data/bosses.json`: summoned bosses. Loot is in `data/drops.json` under the boss id; the `elite` table is extra elite loot.

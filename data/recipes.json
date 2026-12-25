@@ -9,6 +9,8 @@
 		{"id": "wood_sword", "tab": "Weapons", "inputs": {"wood": 5}, "output": {"wood_sword": 1}},
 		{"id": "stone_sword", "tab": "Weapons", "inputs": {"wood": 2, "stone": 5}, "output": {"stone_sword": 1}},
 		{"id": "iron_sword", "tab": "Weapons", "inputs": {"wood": 2, "ore": 6}, "output": {"iron_sword": 1}},
+		{"id": "slime_crown", "tab": "Weapons", "inputs": {"gel": 8, "ore": 2}, "output": {"slime_crown": 1}},
+		{"id": "boar_bait", "tab": "Weapons", "inputs": {"meat": 4, "mushroom": 3}, "output": {"boar_bait": 1}},
 		{"id": "coat", "tab": "Armour", "inputs": {"hide": 4}, "output": {"coat": 1}},
 		{"id": "sun_wrap", "tab": "Armour", "inputs": {"fiber": 4}, "output": {"sun_wrap": 1}},
 		{"id": "hide_cap", "tab": "Armour", "inputs": {"hide": 2}, "output": {"hide_cap": 1}},
