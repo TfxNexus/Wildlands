@@ -112,6 +112,7 @@ func pick_up() -> void:
 	if layers.is_empty():
 		GameState.under.erase(cell)
 	GameState.storage.erase(cell)
+	GameState.storage_data.erase(cell)
 	_world.set_tile(cell, below)
 	_world.inventory.add(id, 1)
 	_world.audio.play("chop")

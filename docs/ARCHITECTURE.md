@@ -109,3 +109,9 @@ Not built yet. See `docs/ROADMAP.md`.
 - **Loot:** drops in `creatures.json` are guaranteed and slimes drop nothing. Add shared drop tables with chances.
 - **Enemies:** `enemy.gd` and `animal.gd` are separate. Merge them before adding elites.
 - Avoid per-frame loops over the whole map. Use dictionaries and signals.
+
+## Items and gear (1.2)
+- `data/items.json`: stats per item (`damage`, `slot`, `defense`, `insulation`, `bonus`, food values, `info`).
+- `data/drops.json`: drop tables (`slime`, creature ids, `chest_<biome>`) and rarities. `drop_tables.gd` rolls them.
+- `item_stats.gd` turns item data into the text shown in menus.
+- `Inventory.data` holds per-item quality; `GameState.storage_data` holds it for chests; `GameState.equipment` holds the worn slots. All optional keys in the save.

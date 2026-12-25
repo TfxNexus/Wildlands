@@ -77,9 +77,19 @@ func _give(drops: Array) -> void:
 			continue
 		if drop.has("bonus"):
 			amount += ItemDefs.tool_bonus(drop["bonus"], _world.inventory)
-		_world.inventory.add(drop["item"], amount)
-		parts.append("+%d %s" % [amount, ItemDefs.display_name(drop["item"])])
-	_world.hud.toast(" ".join(parts))
+		var id: String = drop["item"]
+		var quality := int(drop.get("quality", 0))
+		var cap := ItemDefs.max_stack(id)
+		if cap > 0:
+			amount = mini(amount, cap - _world.inventory.count(id))
+			# already carried: a better find replaces it, anything else is left behind
+			if amount <= 0 and quality <= _world.inventory.quality(id):
+				continue
+		_world.inventory.add(id, amount)
+		_world.inventory.set_quality(id, quality)
+		parts.append("+%d %s%s" % [maxi(amount, 1), ItemStats.quality_prefix(quality), ItemDefs.display_name(id)])
+	if not parts.is_empty():
+		_world.hud.toast(" ".join(parts))
 
 
 func _fish(cell: Vector2i) -> void:
@@ -102,7 +112,13 @@ func on_animal_killed(creature: Dictionary) -> void:
 	if creature["id"] == "rabbit":
 		GameState.rabbits_hunted += 1
 	GameState.count("animals")
-	_give(creature["drops"])
+	_give(DropTables.roll(creature["id"]))
+
+
+func on_slime_slain() -> void:
+	GameState.slimes_slain += 1
+	GameState.count("slimes")
+	_give(DropTables.roll("slime"))
 
 
 ## Hands the player a list of drops (used by loot chests too).

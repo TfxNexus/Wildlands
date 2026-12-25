@@ -159,11 +159,11 @@ func _initialize() -> void:
 	w.player.position = w.ground.map_to_local(far[1])
 	w._on_enemy_touched(10.0)
 	_check("contact damage outside the safe zone", w.stats.health == 90.0)
-	_check("slime dies on the third hit", _hits_to_kill(enemy) == 3)
+	_check("slime dies on the fourth bare-handed hit", _hits_to_kill(enemy) == 4)
 	var e2: Enemy = sp.spawn_at(far[0])
 	w.player.position = e2.position + Vector2(0, -8)
 	w.player.facing = Vector2i(0, 1)
-	_check("attack hits a slime in front", sp.attack(w.player.global_position, w.player.facing, 1) == 1 and e2.hp == 2)
+	_check("attack hits a slime in front", sp.attack(w.player.global_position, w.player.facing, 1) == 1 and e2.hp == 7)
 	w.player.facing = Vector2i(0, -1)
 	_check("attack misses behind the player", sp.attack(w.player.global_position, w.player.facing, 1) == 0)
 	sp.despawn_all()
@@ -250,8 +250,8 @@ func _initialize() -> void:
 	_check("rabbit spawns on open ground", rabbit != null)
 	var meat_before: int = w.inventory.count("meat")
 	var origin: Vector2 = rabbit.position + Vector2(0, -8)
-	w.animals.attack(origin, Vector2i(0, 1), 1)
-	w.animals.attack(origin, Vector2i(0, 1), 1)
+	w.animals.attack(origin, Vector2i(0, 1), 2)
+	w.animals.attack(origin, Vector2i(0, 1), 2)
 	_check("hunting a rabbit gives meat", w.inventory.count("meat") == meat_before + 1)
 
 	print("Chunks")
@@ -379,7 +379,7 @@ func _initialize() -> void:
 	var wolf: Animal = w.animals.spawn_at(far[0], "wolf")
 	var hides: int = w.inventory.count("hide")
 	for i in 3:
-		wolf.hurt(1)
+		wolf.hurt(2)
 	_check("a wolf drops two hides", w.inventory.count("hide") == hides + 2)
 	for kind in ["boar", "scorpion", "snake", "goat", "crab"]:
 		_check("%s spawns" % kind, w.animals.spawn_at(far[0], kind) != null)
@@ -400,6 +400,7 @@ func _initialize() -> void:
 	await _test_survival(w, far, spot)
 
 	print("Pause")
+	_test_gear(w)
 	w.pause_menu.set_open(true)
 	_check("pause menu freezes the game", paused and w.pause_menu.is_open)
 	w.pause_menu.set_open(false)
@@ -693,7 +694,7 @@ func _test_survival(w, far: Array, spot: Array) -> void:
 	w._actions.craft(_recipe("waterskin"))
 	w._actions.craft(_recipe("leanto"))
 	_check("waterskin and lean-to craft", inv.count("waterskin") == 1 and inv.count("leanto") == 1)
-	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 4 and Crafting.tabs().all(func(t: String) -> bool:
+	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 6 and Crafting.tabs().all(func(t: String) -> bool:
 		return Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["tab"] == t).size() <= 7))
 	_check("every recipe names real items", Crafting.recipes().all(func(r: Dictionary) -> bool:
 		return (r["inputs"].keys() + r["output"].keys()).all(func(i: String) -> bool: return ItemDefs.has_item(i))))
@@ -964,19 +965,19 @@ func _test_building() -> void:
 
 func _test_difficulty() -> void:
 	print("Difficulty (M14)")
-	_check("day 1 is as before", Difficulty.level(1, 1) == 0 and Difficulty.max_slimes(0) == 6 and Difficulty.slime_hp(0) == 3
+	_check("day 1 is as before", Difficulty.level(1, 1) == 0 and Difficulty.max_slimes(0) == 6 and Difficulty.slime_hp(0) == 8
 		and Difficulty.damage_scale(0) == 1.0 and Difficulty.spawn_seconds(0) == 3.0)
-	_check("later days are harder", Difficulty.max_slimes(10) > 6 and Difficulty.slime_hp(10) > 3
+	_check("later days are harder", Difficulty.max_slimes(10) > 6 and Difficulty.slime_hp(10) > 8
 		and Difficulty.damage_scale(10) > 1.0 and Difficulty.spawn_seconds(10) < 3.0)
 	_check("a new island counts too", Difficulty.level(1, 2) == 3)
-	_check("it tops out", Difficulty.max_slimes(999) == 14 and Difficulty.slime_hp(999) == 6
+	_check("it tops out", Difficulty.max_slimes(999) == 14 and Difficulty.slime_hp(999) == 16
 		and Difficulty.damage_scale(999) == 2.0 and Difficulty.spawn_seconds(999) == 1.5)
 	var w = await _new_world()
 	w.clock.set_clock(11, 0.5)
 	var far := _find_far(w, Vector2i.ZERO, 30.0)
 	w.player.position = w.ground.map_to_local(far[1])
 	var slime: Enemy = w.spawner.spawn_at(far[0])
-	_check("day 11 slimes are tougher", slime.hp == 5 and slime.damage == 15.0)
+	_check("day 11 slimes are tougher", slime.hp == 12 and slime.damage == 15.0)
 	await _close(w)
 
 
@@ -1091,10 +1092,42 @@ func _find(w, type: int, stand_on: Array) -> Array:
 
 
 ## Hits a slime until it dies; returns how many hits that took (max 10).
+## 1.2: item stats, weapons, armour and drop tables. Leaves the inventory as it found it.
+func _test_gear(w) -> void:
+	print("Gear (1.2)")
+	var gs = root.get_node("GameState")
+	var inv: Inventory = w.inventory
+	var before: Dictionary = inv.all()
+	var worn_before: Dictionary = gs.equipment.duplicate()
+	_check("every item shows stats", ItemDefs.order().all(func(id: String) -> bool: return not ItemStats.lines(id).is_empty()))
+	_check("an axe hits harder than a pickaxe, a sword harder still", ItemDefs.damage("axe") > ItemDefs.damage("pickaxe")
+		and ItemDefs.damage("iron_sword") > ItemDefs.damage("iron_axe") and ItemDefs.damage("wood") == ItemDefs.damage(""))
+	_check("every drop names a real item", DropTables.tables().values().all(func(t: Array) -> bool:
+		return t.all(func(d: Dictionary) -> bool: return ItemDefs.has_item(d["item"]))))
+	gs.equipment.clear()
+	for id in ["iron_helmet", "iron_chestplate", "iron_boots"]:
+		inv.add(id, 1)
+		w.survival.wear(id)
+	_check("three slots add up", w.survival.defense() >= 10 and w.survival.damage_blocked() >= 0.5)
+	inv.remove("iron_boots", 1)
+	inv.add("iron_boots", 1)
+	w._gathering.give([{"item": "iron_boots", "min": 1, "max": 1, "quality": 2}])
+	_check("a better find upgrades what you carry", inv.count("iron_boots") == 1 and inv.quality("iron_boots") == 2)
+	w.storage_menu.cell = Vector2i(999, 999)
+	w.storage_menu.put("iron_boots", 1)
+	_check("a chest remembers good gear", inv.quality("iron_boots") == 0 and gs.storage_data.has(Vector2i(999, 999)))
+	w.storage_menu.take("iron_boots", 1)
+	_check("and gives it back", inv.quality("iron_boots") == 2 and not gs.storage_data.has(Vector2i(999, 999)))
+	for id: String in inv.all():
+		if not before.has(id):
+			inv.remove(id, inv.count(id))
+	gs.equipment = worn_before
+
+
 func _hits_to_kill(e: Enemy) -> int:
 	var n := 0
 	while not e.is_dying() and n < 10:
-		e.hurt(1, Vector2.UP)
+		e.hurt(2, Vector2.UP)  # a bare hand
 		n += 1
 	return n
 

@@ -5,13 +5,58 @@ from PIL import Image, ImageDraw
 
 COLUMNS = {"axe": 9, "pickaxe": 10, "rod": 14, "iron_axe": 25, "iron_pickaxe": 26}
 INK = (35, 27, 40, 255)
+# columns added after the first 48, in this order
+EXTRA = ["wood_sword", "stone_sword", "iron_sword", "hide_cap", "hide_boots",
+         "iron_helmet", "iron_chestplate", "iron_boots", "gel"]
+COLUMNS.update({name: 48 + i for i, name in enumerate(EXTRA)})
+
+
+def _gear(d, name):
+    """Swords, armour and slime gel."""
+    hide = ((110, 74, 48), (163, 120, 80), (210, 176, 130))
+    iron = ((74, 118, 140), (150, 208, 220), (236, 255, 255))
+    if name.endswith("sword"):
+        dark, mid, light = {"wood": ((122, 80, 48), (190, 134, 76), (226, 184, 120)),
+                            "stone": ((104, 104, 122), (164, 168, 182), (228, 230, 238)),
+                            "iron": iron}[name.split("_")[0]]
+        d.line([(5, 10), (12, 3)], fill=mid, width=2)
+        d.line([(5, 9), (13, 1)], fill=light)
+        d.line([(7, 11), (14, 3)], fill=dark)
+        d.line([(3, 8), (8, 13)], fill=(214, 170, 70), width=2)
+        d.line([(2, 13), (4, 11)], fill=(122, 80, 48), width=2)
+        return
+    if name == "gel":
+        d.ellipse([3, 5, 12, 13], fill=(92, 190, 100))
+        d.ellipse([5, 6, 8, 9], fill=(190, 245, 180))
+        return
+    dark, mid, light = iron if name.startswith("iron") else hide
+    if name.endswith(("cap", "helmet")):
+        d.pieslice([3, 3, 12, 14], 180, 360, fill=mid)
+        d.rectangle([3, 9, 12, 10], fill=dark)
+        d.line([(5, 5), (7, 4)], fill=light)
+        if name.endswith("helmet"):
+            d.rectangle([3, 11, 4, 12], fill=dark)
+            d.rectangle([11, 11, 12, 12], fill=dark)
+    elif name.endswith("boots"):
+        for x in (2, 9):
+            d.rectangle([x + 1, 4, x + 3, 11], fill=mid)
+            d.rectangle([x, 10, x + 4, 12], fill=dark)
+            d.line([(x + 1, 4), (x + 3, 4)], fill=light)
+    else:  # chestplate
+        d.polygon([(2, 3), (5, 2), (7, 4), (8, 4), (10, 2), (13, 3), (13, 7), (11, 7), (11, 13), (4, 13), (4, 7), (2, 7)], fill=mid)
+        d.line([(7, 6), (7, 12)], fill=dark)
+        d.line([(3, 3), (5, 3)], fill=light)
+        d.line([(4, 13), (11, 13)], fill=dark)
+
 
 def icon(name):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     iron = name.startswith("iron")
     dark, mid, light = ((74, 118, 140), (150, 208, 220), (236, 255, 255)) if iron else ((104, 104, 122), (164, 168, 182), (228, 230, 238))
-    if name == "rod":
+    if name in EXTRA:
+        _gear(d, name)
+    elif name == "rod":
         d.line([(2, 13), (13, 2)], fill=(190, 134, 76))
         d.line([(3, 13), (13, 3)], fill=(122, 80, 48))
         d.line([(1, 14), (4, 11)], fill=(196, 64, 64), width=2)
@@ -45,6 +90,11 @@ if __name__ == "__main__":
     art = os.path.join(os.path.dirname(__file__), "..", "assets", "art")
     for path in (os.path.join(art, "icons.png"), os.path.join(art, "pack", "icons.png")):
         sheet = Image.open(path).convert("RGBA")
+        wide = (48 + len(EXTRA)) * 16
+        if sheet.width < wide:
+            bigger = Image.new("RGBA", (wide, 16), (0, 0, 0, 0))
+            bigger.paste(sheet, (0, 0))
+            sheet = bigger
         for name, col in COLUMNS.items():
             sheet.paste(icon(name), (col * 16, 0))
         sheet.save(path)

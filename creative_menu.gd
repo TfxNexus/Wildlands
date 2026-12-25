@@ -85,9 +85,16 @@ func _build() -> void:
 			_button(time, "Night", _creative.set_time.bind(Creative.NIGHT))
 			_button(time, "Next day", _creative.next_day)
 		"Items":
-			var grid := _grid(5)
+			var scroll := ScrollContainer.new()
+			scroll.custom_minimum_size = Vector2(400, 150)
+			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			_body.add_child(scroll)
+			var grid := GridContainer.new()
+			grid.columns = 5
+			grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			scroll.add_child(grid)
 			for id in ItemDefs.order():
-				_button(grid, ItemDefs.display_name(id), _creative.give.bind(id, 10))
+				_button(grid, ItemDefs.display_name(id), _creative.give.bind(id, 10)).tooltip_text = ItemStats.describe(id)
 			_button(_row(), "Give everything", _creative.give_all)
 		"Spawn":
 			var grid := _grid(3)

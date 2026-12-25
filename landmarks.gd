@@ -14,15 +14,6 @@ const SITE_PERCENT := 60
 const SITE_TRIES := 40
 ## Cells each one blocks: width, then rows going up from its foot.
 const FOOTPRINT := {"ruin": Vector2i(5, 3), "cave": Vector2i(5, 2), "wreck": Vector2i(5, 2), "chest": Vector2i(1, 1)}
-const LOOT := {
-	"beach": [["coconut", 2, 3], ["wood", 6, 10]],
-	"grassland": [["berries", 3, 5], ["rope", 1, 1]],
-	"forest": [["mushroom", 3, 4], ["wood", 8, 12]],
-	"desert": [["fiber", 4, 7], ["stone", 3, 5]],
-	"snow": [["resin", 2, 3], ["hide", 1, 2]],
-	"swamp": [["salve", 1, 1], ["herb", 2, 4]],
-	"mountains": [["ore", 3, 5], ["stone", 4, 8]],
-}
 ## Plain ground a site is cleared to.
 const FLOOR := {"beach": "SAND", "grassland": "GRASS", "forest": "FOREST_FLOOR", "desert": "DESERT",
 	"snow": "SNOW", "swamp": "SWAMP", "mountains": "MOUNTAIN"}
@@ -288,7 +279,4 @@ func _open(site: Dictionary) -> void:
 	GameState.count("chests")
 	(_chests[cell] as Sprite2D).region_rect.position.x = 3 * 16
 	_world.audio.play("craft")
-	var drops: Array = []
-	for row: Array in LOOT[site["biome"]]:
-		drops.append({"item": row[0], "min": row[1], "max": row[2]})
-	_world.give_loot(drops)
+	_world.give_loot(DropTables.roll("chest_" + String(site["biome"])))

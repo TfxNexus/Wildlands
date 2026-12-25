@@ -32,6 +32,7 @@ var _tabs: Array[String] = []
 var _tab := 0
 var _tab_row := HBoxContainer.new()
 var _note: Label
+var _stats: Label  # what the chosen recipe makes
 var _fire_was := false
 var _icons: Texture2D = load(ICONS_PATH)
 var _icon_cache := {}
@@ -70,6 +71,11 @@ func _ready() -> void:
 	vb.add_child(_tab_row)
 	_list.add_theme_constant_override("separation", 2)
 	vb.add_child(_list)
+	_stats = _label("", TITLE_COLOR)
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stats.custom_minimum_size = Vector2(220, 0)
+	vb.add_child(_stats)
 	_note = _label("", LACKING_COLOR)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(_note)
@@ -158,6 +164,7 @@ func _refresh() -> void:
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
+	_stats.text = "" if _recipes.is_empty() else ", ".join(ItemStats.lines(Crafting.output_id(_recipes[_selected])))
 	if _recipes.is_empty():
 		_list.add_child(_label("No recipes", LACKING_COLOR))
 		return

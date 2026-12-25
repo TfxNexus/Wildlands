@@ -1,0 +1,76 @@
+class_name ItemStats
+extends RefCounted
+## The text that describes an item, worked out from its entry in data/items.json.
+
+
+static func title(id: String, inventory: Inventory = null) -> String:
+	var quality := inventory.quality(id) if inventory != null else 0
+	return quality_prefix(quality) + ItemDefs.display_name(id)
+
+
+static func quality_prefix(quality: int) -> String:
+	return "Superb " if quality >= 2 else ("Fine " if quality == 1 else "")
+
+
+## One line per stat. Every item has at least one.
+static func lines(id: String, inventory: Inventory = null) -> PackedStringArray:
+	var out := PackedStringArray()
+	var quality := inventory.quality(id) if inventory != null else 0
+	var slot := ItemDefs.slot(id)
+	if quality > 0:
+		out.append("Epic" if quality >= 2 else "Rare")
+	if slot != "":
+		out.append("Armour (%s)" % slot)
+		out.append("Defence %d" % ItemDefs.defense(id, quality))
+		var insulation := int(ItemDefs.value(id, "insulation"))
+		if insulation != 0:
+			out.append("Warmth %+d" % insulation)
+	if ItemDefs.value(id, "damage") > 0.0:
+		out.append("Damage %d" % ItemDefs.damage(id, quality))
+	match ItemDefs.tool_kind(id):
+		"chop": out.append("Chop power +%d" % int(ItemDefs.value(id, "bonus")))
+		"mine": out.append("Mine power +%d" % int(ItemDefs.value(id, "bonus")))
+		"fish": out.append("Catches fish")
+	for stat: Array in [["food", "Hunger +%d"], ["drink", "Thirst +%d"], ["heal", "Health +%d"],
+			["well_fed", "Well fed %ds"], ["warm", "Warms +%d"]]:
+		var amount := int(ItemDefs.value(id, stat[0]))
+		if amount > 0:
+			out.append(stat[1] % amount)
+	if ItemDefs.value(id, "risk") > 0.0:
+		out.append("%d%% poison risk" % roundi(ItemDefs.value(id, "risk") * 100.0))
+	if ItemDefs.cures(id):
+		out.append("Cures poison")
+	var info := ItemDefs.info(id)
+	if info != "":
+		out.append(info)
+	var uses := _uses(id)
+	if not uses.is_empty():
+		if out.is_empty():
+			out.append("Material")
+		out.append("Used in %d recipe%s" % [uses.size(), "" if uses.size() == 1 else "s"])
+		out.append("e.g. " + ", ".join(uses.slice(0, 2)))
+	return out
+
+
+## Names of the things this item helps to craft.
+static func _uses(id: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for recipe in Crafting.recipes():
+		var name := Crafting.display_name(recipe)
+		if recipe["inputs"].has(id) and not out.has(name):
+			out.append(name)
+	return out
+
+
+## Name and stats in one block, for tooltips.
+static func describe(id: String, inventory: Inventory = null) -> String:
+	return title(id, inventory) + "\n" + "\n".join(lines(id, inventory))
+
+
+## The short form shown above the hotbar.
+static func summary(id: String, inventory: Inventory = null) -> String:
+	var parts := lines(id, inventory)
+	var quality := inventory.quality(id) if inventory != null else 0
+	if quality > 0:
+		parts.remove_at(0)  # the name already says it
+	return "%s  %s" % [title(id, inventory), ", ".join(parts.slice(0, 2))]

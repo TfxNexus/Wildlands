@@ -22,6 +22,7 @@ var _side := 0          # 0 = pack, 1 = chest
 var _selected := [0, 0]
 var _root := Control.new()
 var _columns: Array[VBoxContainer] = []
+var _stats := Label.new()  # what the chosen item does
 var _icons: Texture2D = load(ICONS_PATH)
 
 
@@ -60,6 +61,10 @@ func _ready() -> void:
 		column.custom_minimum_size = Vector2(COLUMN_WIDTH, (ROWS + 1) * (ICON + 1))
 		row.add_child(column)
 		_columns.append(column)
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stats.add_theme_color_override("font_color", TITLE_COLOR)
+	box.add_child(_stats)
 	var hint := Label.new()
 	hint.text = "%s/%s Side  %s/%s Pick  %s Move one\n%s Move all  Esc Close" % [Keybinds.name_of("move_left"), Keybinds.name_of("move_right"), Keybinds.name_of("move_up"), Keybinds.name_of("move_down"), Keybinds.name_of("interact"), Keybinds.name_of("eat")]
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -95,6 +100,11 @@ func put(id: String, amount: int) -> int:
 	if n <= 0 or NOT_STORABLE.has(id):
 		return 0
 	var box := contents()
+	var quality: int = _world.inventory.quality(id)
+	if quality > 0:
+		var kept: Dictionary = GameState.storage_data.get(cell, {})
+		kept[id] = {"quality": maxi(quality, _quality(id))}
+		GameState.storage_data[cell] = kept
 	_world.inventory.remove(id, n)
 	box[id] = int(box.get(id, 0)) + n
 	GameState.storage[cell] = box
@@ -116,7 +126,17 @@ func take(id: String, amount: int) -> int:
 	if box.is_empty():
 		GameState.storage.erase(cell)
 	_world.inventory.add(id, n)
+	var quality := _quality(id)
+	if quality > 0:
+		_world.inventory.set_quality(id, maxi(quality, _world.inventory.quality(id)))
+		GameState.storage_data[cell].erase(id)
+		if GameState.storage_data[cell].is_empty():
+			GameState.storage_data.erase(cell)
 	return n
+
+
+func _quality(id: String) -> int:
+	return int(GameState.storage_data.get(cell, {}).get(id, {}).get("quality", 0))
 
 
 ## Moves the selected item to the other side.
@@ -176,6 +196,7 @@ func _step(by: int) -> void:
 
 
 func refresh() -> void:
+	_stats.text = ""
 	for side in 2:
 		var column := _columns[side]
 		for child in column.get_children():
@@ -194,6 +215,9 @@ func refresh() -> void:
 			continue
 		var at: int = clampi(_selected[side], 0, ids.size() - 1)
 		_selected[side] = at
+		if side == _side:
+			var quality: int = _world.inventory.quality(ids[at]) if side == 0 else _quality(ids[at])
+			_stats.text = ItemStats.quality_prefix(quality) + ", ".join(ItemStats.lines(ids[at]))
 		var first := clampi(at - ROWS / 2, 0, maxi(0, ids.size() - ROWS))
 		for i in range(first, mini(first + ROWS, ids.size())):
 			var n: int = _world.inventory.count(ids[i]) if side == 0 else int(contents()[ids[i]])

@@ -10,6 +10,11 @@ extends RefCounted
 ##   "max"   most you can carry (used to stop duplicate tools)
 ##   "tool"  "chop" or "mine": having it in the inventory counts as using it
 ##   "bonus" extra items gained per gather action while the tool is owned
+##   "damage"  hit strength when held (anything without it hits like a bare hand)
+##   "slot"    "head", "body" or "feet": can be worn
+##   "defense" blocks part of each attack; "insulation" warms (+) or cools (-) while worn
+##   "info"    extra line in the item's description
+## Tools and armour never break.
 ## The order of the entries is the order of the HUD hotbar.
 
 const DATA_PATH := "res://data/items.json"
@@ -110,6 +115,27 @@ static func hide_empty(id: String) -> bool:
 static func max_stack(id: String) -> int:
 	_load()
 	return int(_items.get(id, {}).get("max", 0))
+
+
+## "head", "body", "feet", or "" if it can't be worn.
+static func slot(id: String) -> String:
+	_load()
+	return String(_items.get(id, {}).get("slot", ""))
+
+
+static func info(id: String) -> String:
+	_load()
+	return String(_items.get(id, {}).get("info", ""))
+
+
+## How hard a hit with this in your hand is. `quality` is from found gear.
+static func damage(id: String, quality: int = 0) -> int:
+	var own := int(value(id, "damage"))
+	return own + quality if own > 0 else int(Balance.num("combat", "hand_damage"))
+
+
+static func defense(id: String, quality: int = 0) -> int:
+	return int(value(id, "defense")) + quality if slot(id) != "" else 0
 
 
 ## "chop", "mine", "fish" or "".
