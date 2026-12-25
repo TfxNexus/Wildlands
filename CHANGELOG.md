@@ -3,6 +3,10 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **New default keys:** E is the inventory and closes any screen, right click uses what you hold, F is "use" for players without a mouse. F (eat), T, H, G, V, Q and I are no longer default keys; they can still be bound in Settings.
+- In a chest, F moves one and Shift+F moves all.
+- Saved custom keys from older versions are converted.
+- Removed an unused CraftPix folder and the script for it.
 
 ## [1.3.0] - 2026-12-25
 - Underground, first part: cave mouths lead to a dark cave layer; copper, coal, iron and gold ores with pickaxe tiers; furnace and ingots; copper and gold tools; torches. Endless maps only.

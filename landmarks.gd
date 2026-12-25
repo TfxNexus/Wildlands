@@ -259,7 +259,7 @@ func mark_at(cell: Vector2i) -> String:
 	return _marks.get(cell, "")
 
 
-## E on a landmark. Returns true if there was one there.
+## Use on a landmark. Returns true if there was one there.
 func interact(cell: Vector2i) -> bool:
 	if not _blocked.has(cell):
 		return false

@@ -271,10 +271,11 @@ Owner's call. No durability on tools, weapons or armour. Items differ by their s
 ## D-038: Bosses are summoned
 A crafted lure calls a boss, so you choose when to fight. The lure is used up only on victory. Campfires don't protect against bosses. Boss art is a scaled and tinted creature sprite until there is real art. Boss health is not saved: quitting mid-fight ends the fight.
 
-## D-039: E is the inventory, right click uses (planned, 1.4)
+## D-039: E is the inventory, right click uses (built in 1.4)
 - **Status:** Accepted (owner asked)
 - **Decision:** E opens the inventory and closes screens. Right click interacts or uses the held item. Q drops (1.5). The F, T, H, G, V, Q-place and X defaults go; F becomes a keyboard "use".
 - **Consequences:** Saved custom keys need converting. Tests, help panel and README change. Right click has a fixed order: target, held item, shield.
+- **As built:** dropped actions have no default key but can still be bound. In a chest, Shift+F moves all. X stays until broken pieces give their item back.
 
 ## D-040: A swing hits everything in its area (planned, 1.4)
 - **Status:** Accepted (owner asked)

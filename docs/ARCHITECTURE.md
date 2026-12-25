@@ -1,6 +1,6 @@
 # Architecture
 
-How the code works **today** (version 1.3.0: the 1.3 features and the first part of the underground). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
+How the code works **today** (version 1.4.0, in progress: the 1.3 features and the first part of the underground). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
 
 ## 1. File map
 
@@ -20,8 +20,6 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `balance`, `climate`, `biomes` (older maps) |
 | Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tests/` (`smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`) |
-
-`pack_art.gd` is left over from an earlier art setup and nothing uses it.
 
 ## 2. Runtime scene tree
 
@@ -80,7 +78,7 @@ Everything below `Main` is created in code.
 - All-time totals are in `user://totals.json` and settings in `user://settings.cfg`.
 
 ### Input
-`Player._setup_input()` registers the actions (D-004). The keys are listed in `README.md`.
+`Player._setup_input()` registers the actions (D-004) from `keybinds.gd`, which also converts older saved keys (`upgrade()`). E on another screen closes it (`bag_menu.gd`). The keys are listed in `README.md`.
 
 ## 4. Conventions
 

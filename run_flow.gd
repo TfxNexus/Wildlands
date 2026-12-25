@@ -3,7 +3,7 @@ extends RefCounted
 ## The big moments of a run: sailing to a new island, dying, waking at a bed, hardcore saving.
 
 const RAFT_PATH := "res://assets/art/raft.png"
-const CONFIRM_MSEC := 4000   # press Q twice within this to sail
+const CONFIRM_MSEC := 4000   # right click twice within this to sail
 const SAIL_SECONDS := 2.5
 const CAUSES := {"starved": "YOU STARVED", "thirst": "DIED OF THIRST", "froze": "YOU FROZE",
 	"heat": "HEATSTROKE", "poison": "POISONED"}
@@ -18,17 +18,17 @@ func _init(world: Node2D) -> void:
 
 # --- The raft on the endless map ----------------------------------------------
 
-## Q facing water with a raft: step aboard. The raft stays in your inventory.
+## Right click water with a raft: step aboard. The raft stays in your inventory.
 func board(cell: Vector2i) -> void:
 	_world.fishing.cancel()
 	GameState.boating = true
 	_world.player.set_boating(true)
 	_world.player.position = _world.ground.map_to_local(cell)
 	_world.audio.play("craft")
-	_world.hud.toast("Steer to land, face it and press %s to go ashore" % Keybinds.name_of("place"), 4.0)
+	_world.hud.toast("Steer to land and right click it to go ashore", 4.0)
 
 
-## Q aboard: step onto the land you face.
+## Right click from aboard: step onto the land you face.
 func go_ashore(cell: Vector2i) -> void:
 	var pos: Vector2 = _world.ground.map_to_local(cell)
 	if not _world.is_walkable(pos):
@@ -43,7 +43,7 @@ func go_ashore(cell: Vector2i) -> void:
 
 # --- Sailing (old fixed islands) ----------------------------------------------
 
-## Q with a raft, facing water. The first press warns, the second sails.
+## Right click water with a raft. The first press warns, the second sails.
 func try_sail(cell: Vector2i) -> void:
 	if not _world._actions.reaches_open_sea(cell):
 		_world.hud.toast("This water doesn't reach the sea")
@@ -51,7 +51,7 @@ func try_sail(cell: Vector2i) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _asked_at > CONFIRM_MSEC:
 		_asked_at = now
-		_world.hud.toast("Your base stays behind. %s again to sail" % Keybinds.name_of("place"), CONFIRM_MSEC / 1000.0)
+		_world.hud.toast("Your base stays behind. Right click again to sail", CONFIRM_MSEC / 1000.0)
 		return
 	_sail(cell)
 

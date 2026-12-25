@@ -1,6 +1,6 @@
 class_name StorageMenu
 extends CanvasLayer
-## A storage chest, opened with E: your pack on the left, the chest on the right.
+## A storage chest, opened with right click: your pack on the left, the chest on the right.
 ## Contents live in GameState.storage. The game keeps running while it is open.
 
 signal toggled(open: bool)
@@ -66,7 +66,7 @@ func _ready() -> void:
 	_stats.add_theme_color_override("font_color", TITLE_COLOR)
 	box.add_child(_stats)
 	var hint := Label.new()
-	hint.text = "%s/%s Side  %s/%s Pick  %s Move one\n%s Move all  Esc Close" % [Keybinds.name_of("move_left"), Keybinds.name_of("move_right"), Keybinds.name_of("move_up"), Keybinds.name_of("move_down"), Keybinds.name_of("interact"), Keybinds.name_of("eat")]
+	hint.text = "%s/%s Side  %s/%s Pick  %s Move one\nShift+%s Move all  %s Close" % [Keybinds.name_of("move_left"), Keybinds.name_of("move_right"), Keybinds.name_of("move_up"), Keybinds.name_of("move_down"), Keybinds.name_of("interact"), Keybinds.name_of("interact"), Keybinds.name_of("inventory")]
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_color_override("font_color", HINT_COLOR)
 	box.add_child(hint)
@@ -180,9 +180,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("move_down") or event.is_action_pressed("ui_down"):
 		_step(1)
 	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
-		move_selected(false)
-	elif event.is_action_pressed("eat"):
-		move_selected(true)
+		var key := event as InputEventKey
+		move_selected(key != null and key.shift_pressed)
 	elif not (event.is_action_pressed("craft") or event.is_action_pressed("map")):
 		return
 	get_viewport().set_input_as_handled()

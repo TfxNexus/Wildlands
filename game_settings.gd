@@ -23,6 +23,8 @@ static func load_once() -> void:
 	effects = clampi(int(file.get_value("audio", "effects", STEPS)), 0, STEPS)
 	fullscreen = bool(file.get_value("display", "fullscreen", false))
 	keys = file.get_value("input", "keys", {})
+	if int(file.get_value("input", "version", 1)) < Keybinds.VERSION:
+		keys = Keybinds.upgrade(keys)
 
 
 static func save() -> void:
@@ -31,6 +33,7 @@ static func save() -> void:
 	file.set_value("audio", "effects", effects)
 	file.set_value("display", "fullscreen", fullscreen)
 	file.set_value("input", "keys", keys)
+	file.set_value("input", "version", Keybinds.VERSION)
 	file.save(path)
 
 

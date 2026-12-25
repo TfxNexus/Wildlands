@@ -274,7 +274,7 @@ func _start() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("ui_cancel") or _main.visible:
+	if not (event.is_action_pressed("ui_cancel") or event.is_action_pressed("inventory")) or _main.visible:
 		return
 	get_viewport().set_input_as_handled()
 	if _setup.visible:

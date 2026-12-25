@@ -1,6 +1,6 @@
 class_name BagMenu
 extends CanvasLayer
-## The inventory screen (I). Click a stack then a slot to move it, right click to split,
+## The inventory screen (E). Click a stack then a slot to move it, right click to split,
 ## shift click to jump between the hotbar and the bag. UI only.
 
 signal toggled(open: bool)
@@ -239,9 +239,26 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory"):
-		set_open(not is_open)
+		if is_open or not _close_other_screen():
+			set_open(not is_open)
 	elif is_open and event.is_action_pressed("ui_cancel"):
 		set_open(false)
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## E with another screen open closes it instead. (Stats and pause freeze the game, so
+## they listen for E themselves.)
+func _close_other_screen() -> bool:
+	if _world.craft_menu.is_open:
+		_world.craft_menu.set_open(false)
+	elif _world.storage_menu.is_open:
+		_world.storage_menu.set_open(false)
+	elif _world.minimap.full_open:
+		_world.minimap.set_full(false)
+	elif _world.creative_menu.is_open:
+		_world.creative_menu.set_open(false)
+	else:
+		return false
+	return true

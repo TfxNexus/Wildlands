@@ -34,7 +34,7 @@ func enter(mouth: Vector2i) -> void:
 		_world.set_tile(ladder, _world.T.CAVE_EXIT)
 	_arrive(ladder + Vector2i.DOWN)
 	GameState.count("caves")
-	_world.hud.toast("Down into the dark. %s on the ladder to leave" % Keybinds.name_of("interact"), 3.0)
+	_world.hud.toast("Down into the dark. Right click the ladder to leave", 3.0)
 
 
 ## Climbs the ladder on this cell. Returns true if there was one.

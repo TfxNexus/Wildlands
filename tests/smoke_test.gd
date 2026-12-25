@@ -49,13 +49,13 @@ func _initialize() -> void:
 	_check("forest blocks movement", not w.is_walkable(w.ground.map_to_local(forest[0])))
 	await process_frame
 	var ev := InputEventKey.new()
-	ev.physical_keycode = KEY_E
+	ev.physical_keycode = KEY_F
 	ev.pressed = true
 	Input.parse_input_event(ev)
 	await process_frame
 	await process_frame
 	var wood: int = w.inventory.count("wood")
-	_check("E chops forest: 2-4 wood", wood >= 2 and wood <= 4)
+	_check("F chops forest: 2-4 wood", wood >= 2 and wood <= 4)
 	_check("chopped tile becomes walkable forest floor", w.get_tile(forest[0]) == T.FOREST_FLOOR and w.is_walkable(w.ground.map_to_local(forest[0])))
 	_check("tree sprite removed", not w._chunks.objects.has(forest[0]))
 	_face(w, rock)
@@ -273,7 +273,7 @@ func _initialize() -> void:
 		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
 
 	print("Textures")
-	_check("project version is 1.3.0", ProjectSettings.get_setting("application/config/version") == "1.3.0")
+	_check("project version is 1.4.0", ProjectSettings.get_setting("application/config/version") == "1.4.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):
 		for y in range(-1, 2):

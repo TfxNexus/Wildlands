@@ -11,7 +11,7 @@ A pixel-art survival game with an endless procedurally generated world, built wi
 ## Goal
 There is no win screen. Stay alive for as long as you can: every day is more dangerous than the last.
 
-Craft a raft, face water and press **Q** to board. Steer with WASD, then face open land and press **Q** to go ashore. (Saves from before 1.1 still use it to sail to a new island.) The raft needs:
+Craft a raft, point at water with the raft in hand and right click to board. Steer with WASD, then point at open land and right click to go ashore. (Saves from before 1.1 still use it to sail to a new island.) The raft needs:
 - 40 wood
 - 5 rope (3 fiber each, from cacti in the southern desert)
 - 6 resin (from snowy trees in the north)
@@ -33,7 +33,7 @@ Craft a raft, face water and press **Q** to board. Steer with WASD, then face op
 - Original sound effects and day/night music, with volume and fullscreen settings
 
 ## Controls
-These are the current controls. They change in 1.4 (E for inventory, right click to use); see the roadmap.
+All keys can be changed in Settings > Controls. 1.4 is in progress; see the roadmap.
 
 Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopped by hand, slowly; rocks need a pickaxe.
 
@@ -45,17 +45,11 @@ Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopp
 | Left click | Hit a creature; chop or mine (hold to repeat) |
 | Right click | Use what you point at, or what you hold: place, eat, drink, heal, wear, fish, board |
 | 1-9, wheel | Choose the hotbar slot in your hand |
-| I | Inventory (click to move, right click to split, shift click to jump) |
+| E | Inventory (click to move, right click to split, shift click to jump); closes any open screen |
+| F | Use without a mouse: chop, mine or pick what you face; drink; fish; open a chest; set your bed |
 | Z | Smart aim on or off |
 | F1 | Show or hide the controls on screen |
-| E | Chop, mine or pick what you face; drink at a pond; fish; open a chest; set your bed |
-| F | Eat (safe food first) |
-| T | Drink from the waterskin, or a coconut |
-| G | Change clothes |
-| H | Use a salve |
-| C | Crafting menu (A/D tab, W/S select, E craft) |
-| V | Choose which piece to place |
-| Q | Place it, or board and leave the raft |
+| C | Crafting menu (A/D tab, W/S select, F craft) |
 | B | Creative tools (creative mode only) |
 | X | Take back something you placed |
 | Space | Attack |
@@ -64,7 +58,7 @@ Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopp
 | Esc | Pause menu (resume, save, settings, quit to title) |
 | R | After dying, wake at your bed or start over |
 
-In a storage chest: **A/D** switch side, **W/S** select, **E** move one, **F** move all, **Esc** close.
+In a storage chest: **A/D** switch side, **W/S** select, **F** move one, **Shift+F** move all, **E** close.
 
 Progress is saved when you choose **Save** in the pause menu. Hardcore runs also save themselves at the start, at each dawn and when you quit, and are deleted when you die.
 

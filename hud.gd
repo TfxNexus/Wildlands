@@ -353,13 +353,12 @@ func _fill_help() -> void:
 		child.queue_free()
 	var k := func(action: String) -> String: return Keybinds.name_of(action)
 	var moves: String = k.call("move_up") + k.call("move_left") + k.call("move_down") + k.call("move_right")
-	var rows := [[moves, "Move"], [k.call("sprint"), "Run"], ["L-click", "Hit"], ["R-click", "Use held"],
+	var rows := [[moves, "Move"], [k.call("sprint"), "Run"], ["L-click", "Hit"], ["R-click", "Use / place"],
 		["1-9 / wheel", "Hotbar"]]
-	for action: String in ["interact", "place", "attack", "inventory", "craft", "map", "smart_aim"]:
+	for action: String in ["interact", "attack", "inventory", "craft", "map", "smart_aim", "pickup", "stats"]:
 		for entry: Array in Keybinds.ACTIONS:
 			if entry[0] == action:
 				rows.append([k.call(action), entry[1]])
-	rows.append([k.call("eat") + " / " + k.call("drink"), "Eat / sip"])
 	rows.append(["Esc", "Menu, all keys"])
 	for row: Array in rows:
 		_help_grid.add_child(_label(row[0], 8, Color("ffd870")))
