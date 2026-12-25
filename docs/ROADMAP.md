@@ -43,8 +43,8 @@ Sizes are relative (S smallest), not time estimates.
 - [x] Old saved key settings upgrade cleanly
 - [x] Remove the smart aim dotted line; keep the corner marker on the target
 - [x] One swing hits **every** target in its area: creatures and the tree behind them (D-040)
-- [ ] Punch with a bare hand or almost any held item: trees, plants, weak built pieces and floors. Rock and ore still need a pickaxe (D-041)
-- [ ] Broken built pieces give the item back (replaces **X** take back)
+- [x] Punch with a bare hand or almost any held item: trees, plants, weak built pieces and floors. Rock and ore still need a pickaxe (D-041)
+- [x] Broken built pieces give the item back (replaces **X** take back)
 - [ ] I-frames: a short invulnerable window after being hit, with blinking and knockback, so five slimes can't all hit at once (D-042)
 - [ ] Update help panel, How to Play, README and tests
 

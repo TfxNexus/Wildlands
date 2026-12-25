@@ -48,7 +48,7 @@ The other test files (`controls_test.gd`, `creative_test.gd`, `endless_test.gd`,
 - [ ] Camera follows the player smoothly
 - [ ] Pixels look crisp (not blurry)
 - [ ] Title screen: pick a slot, start a game; Esc pauses; Save, quit, Continue restores the run
-- [ ] Build a wall and a door, take one back with X, open a chest
+- [ ] Build a wall and a door, break one by hand and get it back, open a chest
 - [ ] Dying shows the run summary and R works
 - [ ] A save from the previous release still loads
 - [ ] Features from the current milestone work as described in their acceptance criteria

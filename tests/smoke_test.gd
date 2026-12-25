@@ -932,8 +932,8 @@ func _test_building() -> void:
 	_check("Esc closes the chest, not into the pause menu", not menu.is_open and not w.player.locked
 		and not w.pause_menu.is_open and w.craft_menu.enabled)
 	_face(w, [box, mid + Vector2i(0, -1)])
-	w.building.pick_up()
-	_check("a chest with things in it can't be picked up", w.get_tile(box) == T.STORAGE)
+	_break(w)
+	_check("a chest with things in it can't be broken", w.get_tile(box) == T.STORAGE)
 
 	_check("save with a base", w._saver.save())
 	var grid: Dictionary = w._grid.duplicate()
@@ -943,24 +943,34 @@ func _test_building() -> void:
 	_check("walls, door, bed and chest come back", w2._grid == grid and gs.bed == spot and gs.storage[box] == {"axe": 1}
 		and w2.has_floor(spot) and w2.ground_type(spot) == T.GRASS)
 
-	# taking things back
+	# breaking things gives them back
 	_face(w2, [box, mid + Vector2i(0, -1)])
 	w2.storage_menu.open_chest(box)
 	w2.inventory.remove("axe", 1)
 	w2.storage_menu.take("axe", 1)
 	w2.storage_menu.set_open(false)
-	w2.building.pick_up()
-	_check("X picks up an empty chest", w2.get_tile(box) == T.GRASS and w2.inventory.count("storage") == 1)
+	_break(w2)
+	_check("breaking an empty chest gives it back", w2.get_tile(box) == T.GRASS and w2.inventory.count("storage") == 1)
 	_face(w2, [spot, mid + Vector2i(0, -1)])
-	w2.building.pick_up()
-	_check("picking up a bed leaves its floor", w2.get_tile(spot) == T.FLOOR and not gs.has_bed())
-	w2.building.pick_up()
+	_break(w2)
+	_check("breaking a bed leaves its floor", w2.get_tile(spot) == T.FLOOR and not gs.has_bed())
+	_break(w2)
 	_check("then the floor, leaving the ground", w2.get_tile(spot) == T.GRASS and not gs.under.has(spot))
 	var held: Dictionary = w2.inventory.all()
-	w2.building.pick_up()
-	_check("X ignores the island itself", w2.inventory.all() == held)
+	_break(w2)
+	_check("breaking ignores the island itself", w2.inventory.all() == held)
 	await _close(w2)
 	SaveSystem.delete()
+
+
+## Hits the built piece you face until it breaks (or clearly won't).
+func _break(w) -> void:
+	var cell: Vector2i = w.target_cell()
+	var type: int = w.get_tile(cell)
+	for i in 8:
+		w.building.strike(cell)
+		if w.get_tile(cell) != type:
+			return
 
 
 func _test_difficulty() -> void:

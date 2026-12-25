@@ -14,7 +14,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles) |
 | Player and items | `player.gd`, `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
-| Building and run | `building.gd` (place, take back, rooms, beds), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
+| Building and run | `building.gd` (place, break, rooms, beds), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
 | Creatures | `enemy.gd`, `enemy_spawner.gd` (slimes), `animal.gd`, `animal_spawner.gd` |
 | Saving | `game_state.gd` (autoload `GameState`), `save_system.gd`, `run_saver.gd`, `totals.gd`, `game_settings.gd` |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |
@@ -60,7 +60,7 @@ Everything below `Main` is created in code.
 
 ### Building
 - Placeable items are listed in `Building.PIECES`, and their tiles have `"built": true` in `tiles.json`.
-- Placing pushes the old tile onto `GameState.under[cell]`; taking back pops it.
+- Placing pushes the old tile onto `GameState.under[cell]`; breaking pops it and returns the item (`Building.strike()`, hits in `Building.HITS`).
 - A room is a space of at most 64 cells closed by walls and doors. Nothing spawns in one, and it counts as indoors for temperature.
 - Walls choose one of 16 pictures from their neighbours. Doors draw open while you stand in them.
 
@@ -135,6 +135,6 @@ Rules for all new work:
 - `Inventory.data` holds per-item quality; `GameState.storage_data` holds it for chests; `GameState.equipment` holds the worn slots. All optional keys in the save.
 
 ## Combat (1.3)
-- A swing (`HandControls.attack()`) hits creatures (`world._on_player_attacked()`), then the tile (`Gathering.strike()`).
+- A swing (`HandControls.attack()`) hits creatures (`world._on_player_attacked()`), then the tile (`Building.strike()` for built pieces, otherwise `Gathering.strike()`).
 - `creature.gd`: base class of `Enemy` (slime), `Animal` and `Boss`: health, hits, health bar, elites.
 - `boss.gd`, `boss_manager.gd`, `data/bosses.json`: summoned bosses. Loot is in `data/drops.json` under the boss id; the `elite` table is extra elite loot.

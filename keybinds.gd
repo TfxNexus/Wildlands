@@ -5,7 +5,7 @@ extends RefCounted
 
 const VERSION := 2  # of the default keys: see upgrade()
 ## Actions whose default changed in version 2 (D-039).
-const CHANGED_IN_2: Array[String] = ["interact", "inventory", "eat", "drink", "heal", "clothes", "place", "cycle"]
+const CHANGED_IN_2: Array[String] = ["interact", "inventory", "eat", "drink", "heal", "clothes", "place", "cycle", "pickup"]
 
 # [action, label, default key]
 const ACTIONS := [
@@ -17,7 +17,7 @@ const ACTIONS := [
 	["map", "Map", KEY_M], ["smart_aim", "Smart aim", KEY_Z],
 	["eat", "Eat", KEY_NONE], ["drink", "Sip", KEY_NONE],
 	["heal", "Heal", KEY_NONE], ["clothes", "Wear", KEY_NONE],
-	["cycle", "Pick piece", KEY_NONE], ["pickup", "Take back", KEY_X],
+	["cycle", "Pick piece", KEY_NONE],
 	["stats", "Stats", KEY_TAB], ["help", "Controls", KEY_F1],
 	["creative", "Creative", KEY_B], ["restart", "Restart", KEY_R],
 ]

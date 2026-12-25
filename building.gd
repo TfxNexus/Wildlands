@@ -1,11 +1,14 @@
 class_name Building
 extends RefCounted
 ## Things you put down: walls, doors, floors, beds, chests, campfires and lean-tos.
-## Placing (Q), choosing (V), taking back (X), using (E), rooms and the bed you wake in.
+## Placing, choosing, breaking (which gives the item back), using, rooms and the bed you wake in.
 
 ## Items that can be placed, and the tile each one becomes.
 const PIECES := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
 	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH"}
+## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
+const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
+	"furnace": 5, "torch": 2}
 const ROOM_LIMIT := 64     # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 
@@ -65,6 +68,7 @@ func place() -> void:
 	var layers: Array = GameState.under.get(cell, [])
 	layers.append(_world.get_tile(cell))
 	GameState.under[cell] = layers
+	_world.effects.clear(cell)  # hits on a floor don't carry over to what stands on it
 	_world.set_tile(cell, TileDefs.id_of(PIECES[id]))
 	_world.audio.play("chop")
 	if id == "bed":
@@ -90,23 +94,36 @@ func can_place(id: String, cell: Vector2i) -> bool:
 	return true
 
 
-# --- Taking back --------------------------------------------------------------
+# --- Breaking -----------------------------------------------------------------
 
-## X: picks up the piece you face.
-func pick_up() -> void:
-	if _world.is_over():
-		return
-	var cell: Vector2i = _world.target_cell()
+## One hit on the piece on a cell. The last hit breaks it. Does nothing to anything else.
+## `quiet` leaves out the messages about why it did not work.
+func strike(cell: Vector2i, quiet: bool = false) -> void:
 	var id := piece_at(cell)
 	if id == "":
-		_world.hud.toast("Nothing of yours there")
 		return
+	var why := ""
 	if id == "storage" and not GameState.storage.get(cell, {}).is_empty():
-		_world.hud.toast("Empty the chest first")
+		why = "Empty the chest first"
+	elif _world.world_to_cell(_world.player.position) == cell and id != "floor":
+		why = "Step out of it first"
+	if why != "":
+		if not quiet:
+			_world.hud.toast(why)
 		return
-	if _world.world_to_cell(_world.player.position) == cell and id != "floor":
-		_world.hud.toast("Step out of it first")
-		return
+	if _world.effects.strike(cell, hits_needed(id)):
+		_take_back(cell, id)
+	else:
+		_world.audio.play("chop")
+
+
+## An axe in hand needs fewer hits, but never only one.
+func hits_needed(id: String) -> int:
+	return maxi(2, int(HITS[id]) - mini(2, ItemDefs.tool_bonus("chop", _world.inventory)))
+
+
+## Removes a piece, puts back what was under it and returns the item.
+func _take_back(cell: Vector2i, id: String) -> void:
 	var layers: Array = GameState.under.get(cell, [])
 	var below: int = layers.pop_back() if not layers.is_empty() else _bare_ground(cell)
 	if layers.is_empty():
