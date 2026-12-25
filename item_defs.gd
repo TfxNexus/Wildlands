@@ -14,6 +14,7 @@ extends RefCounted
 ##   "slot"    "head", "body" or "feet": can be worn
 ##   "defense" blocks part of each attack; "insulation" warms (+) or cools (-) while worn
 ##   "info"    extra line in the item's description
+##   "summons" boss id (data/bosses.json) called by right clicking with it
 ## Tools and armour never break.
 ## The order of the entries is the order of the HUD hotbar.
 
@@ -121,6 +122,11 @@ static func max_stack(id: String) -> int:
 static func slot(id: String) -> String:
 	_load()
 	return String(_items.get(id, {}).get("slot", ""))
+
+
+static func summons(id: String) -> String:
+	_load()
+	return String(_items.get(id, {}).get("summons", ""))
 
 
 static func info(id: String) -> String:

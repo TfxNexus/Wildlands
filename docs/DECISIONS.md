@@ -265,3 +265,6 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ## D-037: Gear has stats and never breaks
 Owner's call. No durability on tools, weapons or armour. Items differ by their stats. Good finds carry per-item data (`quality`, +1 or +2 damage or defence), kept only for gear you carry one of. Worn pieces stay in the backpack; the slot points at them.
+
+## D-038: Bosses are summoned
+A crafted lure calls a boss, so you choose when to fight. The lure is used up only on victory. Campfires don't protect against bosses. Boss art is a scaled and tinted creature sprite until there is real art. Boss health is not saved: quitting mid-fight ends the fight.

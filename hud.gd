@@ -48,6 +48,9 @@ var _death_title := Label.new()
 var _end_text := Label.new()
 var _end_tint := ColorRect.new()
 var _clock := Label.new()
+var _boss_box := VBoxContainer.new()
+var _boss_name: Label
+var _boss_fill := ColorRect.new()
 var _clock_night := false
 var _toast: Label
 var _toast_tween: Tween
@@ -63,6 +66,7 @@ func _ready() -> void:
 	_build_vignette()
 	_build_stats_panel()
 	_build_clock()
+	_build_boss_bar()
 	_build_hint_panel()
 	_build_hotbar()
 	_build_messages()
@@ -102,6 +106,13 @@ func show_sailing(island: int) -> void:
 	_end_tint.color = Color(0.05, 0.2, 0.4, 0.85)
 	_end_text.text = "Island %d lies ahead" % island
 	_death.visible = true
+
+
+## The boss bar under the clock. An empty name hides it; `share` is 0 to 1.
+func set_boss(boss_name: String, share: float) -> void:
+	_boss_box.visible = boss_name != ""
+	_boss_name.text = boss_name
+	_boss_fill.size.x = ceilf(120.0 * clampf(share, 0.0, 1.0))
 
 
 ## F1: shows or hides the list of controls.
@@ -286,6 +297,29 @@ func _build_clock() -> void:
 	_clock = _label("Day 1  00:00")
 	p.add_child(_clock)
 	_root.add_child(p)
+
+
+func _build_boss_bar() -> void:
+	_boss_box.anchor_left = 0.5
+	_boss_box.anchor_right = 0.5
+	_boss_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_boss_box.offset_top = 22
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_box.visible = false
+	_boss_name = _chip("", Color("ffd23c"))
+	_boss_name.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_boss_box.add_child(_boss_name)
+	var back := ColorRect.new()
+	back.color = SHADOW_COLOR
+	back.custom_minimum_size = Vector2(122, 6)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_fill.color = Color("ff5466")
+	_boss_fill.position = Vector2(1, 1)
+	_boss_fill.size = Vector2(120, 4)
+	_boss_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_child(_boss_fill)
+	_boss_box.add_child(back)
+	_root.add_child(_boss_box)
 
 
 func _build_hint_panel() -> void:

@@ -6,7 +6,7 @@ const ROWS := [  # label, key in the totals, how to show it
 	["Best day", "best_day", ""], ["Time", "seconds", "time"], ["Walked", "distance", "tiles"],
 	["Trees", "trees", ""], ["Rocks", "rocks", ""], ["Picked", "plants", ""],
 	["Meals", "meals", ""], ["Drinks", "drinks", ""], ["Cooked", "cooked", ""], ["Crafted", "crafted", ""],
-	["Chests", "chests", ""], ["Slimes", "slimes", ""], ["Hunted", "animals", ""],
+	["Chests", "chests", ""], ["Slimes", "slimes", ""], ["Hunted", "animals", ""], ["Elites", "elites", ""], ["Bosses", "bosses", ""],
 	["Runs", "runs", ""], ["Deaths", "deaths", ""], ["Islands", "sailed", ""],
 ]
 const TITLE_COLOR := Color("ffe9a8")

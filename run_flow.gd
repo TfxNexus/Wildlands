@@ -65,6 +65,7 @@ func _sail(cell: Vector2i) -> void:
 	_world.sailing = true
 	_stop_the_world()
 	_world.spawner.despawn_all()
+	_world.bosses.dismiss()
 	_world.player.locked = true
 	_world.audio.play("craft")
 	GameState.count("sailed")

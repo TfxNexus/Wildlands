@@ -82,8 +82,8 @@ static func toward(from: Vector2, to: Vector2) -> Vector2i:
 func _near_creature() -> Node2D:
 	var best: Node2D = null
 	var best_d := ENEMY_REACH
-	for creature: Node2D in _world.spawner.enemies() + _world.animals.animals():
-		var d := creature.position.distance_to(_world.player.position)
+	for creature: Node2D in _world.creatures():
+		var d: float = creature.position.distance_to(_world.player.position) - (creature as Creature).hit_radius
 		if d < best_d:
 			best = creature
 			best_d = d
@@ -128,6 +128,8 @@ func secondary() -> void:
 	var id := held()
 	if _world.player.boating or id == "raft":
 		_world._actions.place()
+	elif ItemDefs.summons(id) != "":
+		_world.bosses.summon(ItemDefs.summons(id))
 	elif Building.PIECES.has(id):
 		GameState.build_choice = id
 		_world._actions.place()

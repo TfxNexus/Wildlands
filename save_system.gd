@@ -182,7 +182,8 @@ static func _check(data: Variant) -> String:
 		if typeof(rows) != TYPE_ARRAY:
 			return DAMAGED
 		for row in rows:
-			if not _is_row(row, 3):
+			# a slime has a fourth number if it is an elite (1.3)
+			if not _is_row(row, 3) and not (key == "enemies" and _is_row(row, 4)):
 				return DAMAGED
 	return ""
 

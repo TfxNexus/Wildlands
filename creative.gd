@@ -16,6 +16,7 @@ var costless := true           # crafting and placing cost nothing
 var fast := false
 var noclip := false
 var frozen := false            # the clock stands still
+var elite := false             # the Spawn tab makes elites
 var brush := ""                # tile name painted with the mouse, "" = off
 
 var _world: Node2D
@@ -77,8 +78,8 @@ func spawn(kind: String) -> bool:
 		for x in range(-reach, reach + 1):
 			for y in [-reach, reach]:
 				var cell := here + Vector2i(x, y)
-				var made: Node = _world.spawner.spawn_at(cell) if kind == "slime" \
-					else _world.animals.spawn_at(cell, kind)
+				var made: Node = _world.spawner.spawn_at(cell, elite) if kind == "slime" \
+					else _world.animals.spawn_at(cell, kind, elite)
 				if made != null:
 					return true
 	_world.hud.toast("No open ground here")
@@ -87,6 +88,7 @@ func spawn(kind: String) -> bool:
 
 func clear_enemies() -> void:
 	_world.spawner.despawn_all()
+	_world.bosses.dismiss()
 	for animal: Node in _world.animals.animals():
 		animal.queue_free()
 

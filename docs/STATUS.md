@@ -1,6 +1,6 @@
 # Project Status (handoff file)
 
-> **1.2 build tasks done (stats, swords, armour, drop tables). Untested in Godot.** Next: run the tests and play it, then 1.3.
+> **1.3 build tasks done (shared creatures, elites, two bosses). Untested in Godot.** **1.2 build tasks done (stats, swords, armour, drop tables). Untested in Godot.** Next: run the tests and play 1.2 and 1.3, then 1.4.
 
 > UI rework, key rebinding, smart aim, health bars and tool icons added. **Untested in Godot**: run it and the tests.
 

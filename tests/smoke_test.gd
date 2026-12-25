@@ -401,6 +401,7 @@ func _initialize() -> void:
 
 	print("Pause")
 	_test_gear(w)
+	_test_combat(w, far)
 	w.pause_menu.set_open(true)
 	_check("pause menu freezes the game", paused and w.pause_menu.is_open)
 	w.pause_menu.set_open(false)
@@ -673,7 +674,6 @@ func _test_survival(w, far: Array, spot: Array) -> void:
 	w._actions.consume("tea")
 	_check("herb tea cures poison too", s.poison == 0.0)
 	reset.call()
-	seed(1)
 	var sick := 0
 	for i in 40:
 		s.poison = 0.0
@@ -1122,6 +1122,40 @@ func _test_gear(w) -> void:
 		if not before.has(id):
 			inv.remove(id, inv.count(id))
 	gs.equipment = worn_before
+
+
+## 1.3: the shared creature system, elites and bosses. Leaves the inventory as it found it.
+func _test_combat(w, far: Array) -> void:
+	print("Combat (1.3)")
+	var inv: Inventory = w.inventory
+	var before: Dictionary = inv.all()
+	var spot_before: Vector2 = w.player.position
+	w.player.position = w.ground.map_to_local(far[1])
+	var plain: Enemy = w.spawner.spawn_at(far[0])
+	var elite: Enemy = w.spawner.spawn_at(far[0], true)
+	_check("an elite slime is tougher", elite.elite and elite.hp > plain.hp and elite.damage > plain.damage)
+	var gel: int = inv.count("gel")
+	for i in 10:
+		var victim: Enemy = w.spawner.spawn_at(far[0], true)
+		victim.hurt(999)
+	_check("elites drop loot", inv.count("gel") > gel)
+	w.spawner.despawn_all()
+	_check("there is no elite on day 1", not Creature.roll_elite(0))
+	inv.add("slime_crown", 1)
+	_check("the crown calls the Slime King", w.bosses.summon("slime_king") and w.bosses.alive())
+	_check("one boss at a time", not w.bosses.summon("great_boar"))
+	var king: Boss = w.bosses.boss
+	var slimes: int = w.spawner.count()
+	king.hurt(ceili(king.max_hp / 2.0))
+	_check("at half health it calls slimes", w.spawner.count() > slimes and inv.count("slime_crown") == 1)
+	king.hurt(999)
+	_check("beating it gives its blade and uses the crown", inv.count("king_blade") == 1
+		and inv.count("slime_crown") == 0 and not w.bosses.alive())
+	w.spawner.despawn_all()
+	for id: String in inv.all():
+		if not before.has(id):
+			inv.remove(id, inv.count(id))
+	w.player.position = spot_before
 
 
 func _hits_to_kill(e: Enemy) -> int:

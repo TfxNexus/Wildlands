@@ -3,7 +3,7 @@ extends Node
 ## Spawns slimes just off-screen while `active` (night), keeps the list, resolves player attacks.
 
 signal enemy_touched_player(amount: float)
-signal enemy_slain
+signal enemy_slain(elite: bool)
 
 const SPAWN_MIN_DIST := 140.0   # px from the player (the screen is 480 wide)
 const SPAWN_MAX_DIST := 190.0
@@ -63,35 +63,37 @@ func _try_spawn() -> void:
 	for i in SPAWN_TRIES:
 		var pos := origin + Vector2.from_angle(randf() * TAU) * randf_range(SPAWN_MIN_DIST, SPAWN_MAX_DIST)
 		var cell: Vector2i = _world.world_to_cell(pos)
-		if spawn_at(cell) != null:
+		if spawn_at(cell, Creature.roll_elite(_world.difficulty_level())) != null:
 			return
 
 
 ## Spawns a slime on a cell if it is open ground, outdoors and not in a safe zone. Returns it, or null.
-func spawn_at(cell: Vector2i) -> Enemy:
+func spawn_at(cell: Vector2i, elite: bool = false) -> Enemy:
 	var pos: Vector2 = _world.ground.map_to_local(cell)
 	if not _world.can_spawn_at(cell):
 		return null
-	return _add(pos)
+	return _add(pos, elite)
 
 
 ## Puts a saved slime back exactly where it was.
-func restore(pos: Vector2, hp: int) -> void:
-	var e := _add(pos)
+func restore(pos: Vector2, hp: int, elite: bool = false) -> void:
+	var e := _add(pos, elite)
 	e.max_hp = e.hp
 	e.hp = clampi(hp, 1, e.hp)
 
 
-func _add(pos: Vector2) -> Enemy:
+func _add(pos: Vector2, elite: bool) -> Enemy:
 	var e := Enemy.new()
 	e.setup(_world)
 	e.position = pos
 	var level: int = _world.difficulty_level()
 	e.hp = Difficulty.slime_hp(level)
 	e.damage = Enemy.DAMAGE * Difficulty.damage_scale(level)
+	if elite:
+		e.make_elite()
 	_world.add_child(e)
 	e.touched_player.connect(func(amount: float) -> void: enemy_touched_player.emit(amount))
-	e.died.connect(func() -> void: enemy_slain.emit())
+	e.died.connect(func() -> void: enemy_slain.emit(e.elite))
 	_enemies.append(e)
 	return e
 
@@ -104,10 +106,4 @@ func despawn_all() -> void:
 
 ## Hits every slime in front of `origin`. Returns how many were hit.
 func attack(origin: Vector2, facing: Vector2i, damage: int) -> int:
-	var hits := 0
-	var center := origin + Vector2(facing) * ATTACK_REACH
-	for e in enemies():
-		if not e.is_dying() and e.global_position.distance_to(center) <= ATTACK_RADIUS:
-			e.hurt(damage, e.global_position - origin)
-			hits += 1
-	return hits
+	return Creature.hit_all(enemies(), origin, origin + Vector2(facing) * ATTACK_REACH, ATTACK_RADIUS, damage)

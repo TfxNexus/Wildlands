@@ -87,9 +87,10 @@ Foundations come first: each one below makes the later content much cheaper.
 **Done when:** adding a new item or drop is a data change.
 
 ### 1.3: Enemies and combat
-- [ ] One shared system for slimes and creatures
-- [ ] Weapons, armour (swords and armour arrived in 1.2; no durability, D-037)
-- [ ] Elite variants with better drops, then bosses
+- [x] One shared system for slimes and creatures (`creature.gd`)
+- [x] Weapons, armour (swords and armour arrived in 1.2; no durability, D-037)
+- [x] Elite variants with better drops, then bosses
+- [ ] Owner playtest **[Godot]**
 
 **Done when:** fighting something harder is worth it for what it drops.
 

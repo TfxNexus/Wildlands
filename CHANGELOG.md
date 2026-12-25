@@ -3,6 +3,9 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- Elite slimes and hunters from day 2: golden, three times the health, hit harder, drop more.
+- Two bosses, the Slime King and the Great Boar, summoned with a craftable lure. They charge, have a health bar at the top of the screen and drop their own gear.
+- Slimes, animals and bosses now share one creature system.
 - Every item shows its stats (inventory tooltip, hotbar, crafting menu, storage chest).
 - Weapons hit for different amounts: sword beats axe, axe beats pickaxe, pickaxe beats a bare hand. New wood, stone and iron swords.
 - Armour: head, body and feet slots; hide and iron pieces reduce attack damage. Nothing ever breaks.

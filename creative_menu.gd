@@ -102,7 +102,12 @@ func _build() -> void:
 			for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
 				var id: String = def["id"]
 				_button(grid, id.capitalize(), _creative.spawn.bind(id))
-			_button(_row(), "Remove all creatures", _creative.clear_enemies)
+			var bosses := _row()
+			for id: String in _world.bosses.ids():
+				_button(bosses, _world.bosses.display_name(id), _travel.bind(_world.bosses.summon.bind(id)))
+			var last := _row()
+			_button(last, "Elite: %s" % ("On" if _creative.elite else "Off"), _flip.bind("elite"))
+			_button(last, "Remove all creatures", _creative.clear_enemies)
 		"Travel":
 			var biomes := _grid(3)
 			for biome: String in BIOMES:
