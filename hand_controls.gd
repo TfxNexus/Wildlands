@@ -90,32 +90,42 @@ func _near_creature() -> Node2D:
 	return best
 
 
-## A swing at whatever is in front (or, with smart aim, at the closest creature, even behind).
+## One swing hits every creature in its arc and also the tree, rock or plant it reaches
+## (D-040). With smart aim it turns to the closest creature, even one behind you.
 func attack() -> void:
 	if _world.is_over():
 		return
 	var near: Node2D = _near_creature() if smart else null
+	var cell := target_cell()
+	var way: Vector2i = _world.player.facing
 	if near != null:
-		_world.player.facing = toward(_world.player.position, near.position)
-	_world.effects.swing(held(), _world.player.facing)
-	_world._on_player_attacked()
+		way = toward(_world.player.position, near.position)
+		# smart aim may hold something far off or on the other side: take what is in front
+		if not _in_swing(cell, way):
+			cell = _world.world_to_cell(_world.player.position) + way
+	elif not TileDefs.harvest(_world.get_tile(cell)).is_empty():
+		way = toward(_world.player.position, _world.ground.map_to_local(cell))
+	_world.player.facing = way
+	_world.effects.swing(held(), way)
+	var hits: int = _world._on_player_attacked()
+	# in a fight, don't nag about a rock you have no pickaxe for
+	_world._gathering.strike(cell, hits > 0)
 
 
-## Left click: hit a creature, chop or mine, otherwise swing.
+func _in_swing(cell: Vector2i, way: Vector2i) -> bool:
+	var away: Vector2i = cell - _world.world_to_cell(_world.player.position)
+	return maxi(absi(away.x), absi(away.y)) <= REACH \
+		and toward(_world.player.position, _world.ground.map_to_local(cell)) == way
+
+
+## Left click: swing towards the mouse.
 func primary() -> void:
 	if _world.is_over() or _world.player.locked:
 		return
 	_wait = REPEAT
 	if mouse_aim:
 		_world.player.facing = toward(_world.player.position, _world.get_global_mouse_position())
-	var near := _near_creature()
-	var facing_it: bool = near != null and toward(_world.player.position, near.position) == _world.player.facing
-	var cell := target_cell()
-	if not (facing_it or (smart and near != null)) and not TileDefs.harvest(_world.get_tile(cell)).is_empty():
-		_world.effects.swing(held(), toward(_world.player.position, _world.ground.map_to_local(cell)))
-		_world._gathering.interact()
-	else:
-		attack()
+	attack()
 
 
 ## Right click: use what you point at, otherwise what you hold.

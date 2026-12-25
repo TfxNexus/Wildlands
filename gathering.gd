@@ -1,6 +1,6 @@
 class_name Gathering
 extends RefCounted
-## Pressing E: harvesting (rules in data/tiles.json), fishing, hunting rewards and regrowth.
+## Using and swinging: harvesting (rules in data/tiles.json), fishing, hunting rewards and regrowth.
 
 const REGROW_RETRY_SECONDS := 10.0  # when something is standing where a tree wants to grow
 
@@ -22,20 +22,29 @@ func interact() -> void:
 		if not _world.survival.use_water(cell):
 			_fish(cell)
 		return
-	var rule := TileDefs.harvest(type)
+	strike(cell)
+
+
+## One hit on whatever can be harvested on a cell. Does nothing to anything else.
+## `quiet` leaves out the messages about why it did not work.
+func strike(cell: Vector2i, quiet: bool = false) -> void:
+	var rule := TileDefs.harvest(_world.get_tile(cell))
 	if rule.is_empty():
 		return
 	if rule.has("tool") and not ItemDefs.has_tool(rule["tool"], _world.inventory):
-		_world.hud.toast("Hold your tool (1-9)" if ItemDefs.owns_tool(rule["tool"], _world.inventory) \
-			else String(rule["missing_tool"]).replace("(C ", "(%s " % Keybinds.name_of("craft")))
+		if not quiet:
+			_world.hud.toast("Hold your tool (1-9)" if ItemDefs.owns_tool(rule["tool"], _world.inventory) \
+				else String(rule["missing_tool"]).replace("(C ", "(%s " % Keybinds.name_of("craft")))
 		return
 	if ItemDefs.tool_tier("mine", _world.inventory) < int(rule.get("tier", 0)):
-		_world.hud.toast("Too hard. Needs %s pick" % ["a copper", "a copper", "an iron"][int(rule["tier"])])
+		if not quiet:
+			_world.hud.toast("Too hard. Needs %s pick" % ["a copper", "a copper", "an iron"][int(rule["tier"])])
 		return
 	var need := hits_needed(rule)
 	var cost := stamina_cost(rule) / need
 	if cost > 0.0 and not _world.stats.spend_stamina(cost):
-		_world.hud.toast("Too tired. Rest a moment")
+		if not quiet:
+			_world.hud.toast("Too tired. Rest a moment")
 		return
 	if not _world.effects.strike(cell, need):
 		if rule.has("sound"):

@@ -20,15 +20,11 @@ enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPF
 ## Outline drawn on the tile the player is facing.
 class TargetMarker extends Node2D:
 	var locked := false             # smart aim has a target
-	var from := Vector2.ZERO        # the player, relative to the marker
 
 
 	func _draw() -> void:
 		if locked:
-			# a dotted line to the target and pulsing gold corners
-			var length := from.length()
-			for i in range(1, int(length / 5.0) - 1):
-				draw_rect(Rect2(from.move_toward(Vector2.ZERO, i * 5.0) - Vector2.ONE, Vector2(2, 2)), Color(1, 0.85, 0.25, 0.8))
+			# pulsing gold corners
 			var r := 9.0 + roundf(absf(sin(Time.get_ticks_msec() / 180.0)) * 2.0)
 			for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 				var corner := side * r
@@ -271,7 +267,6 @@ func _process(delta: float) -> void:
 	marker.visible = in_bounds(cell)
 	marker.position = ground.map_to_local(cell)
 	marker.locked = controls != null and controls.locked_on
-	marker.from = player.position + Vector2(0, -4) - marker.position
 	marker.queue_redraw()
 
 
@@ -496,15 +491,17 @@ func _take_hit(amount: float) -> void:
 	stats.damage(amount * (1.0 - survival.damage_blocked()), "attack")
 
 
-func _on_player_attacked() -> void:
+## Hits every creature in front of the player. Returns how many were hit.
+func _on_player_attacked() -> int:
 	if is_over():
-		return
+		return 0
 	var hit := attack_damage()
-	spawner.attack(player.global_position, player.facing, hit)
-	animals.attack(player.global_position, player.facing, hit)
+	var hits := spawner.attack(player.global_position, player.facing, hit)
+	hits += animals.attack(player.global_position, player.facing, hit)
 	if bosses.alive():
 		var at := player.global_position
-		Creature.hit_all([bosses.boss], at, at + Vector2(player.facing) * EnemySpawner.ATTACK_REACH, EnemySpawner.ATTACK_RADIUS, hit)
+		hits += Creature.hit_all([bosses.boss], at, at + Vector2(player.facing) * EnemySpawner.ATTACK_REACH, EnemySpawner.ATTACK_RADIUS, hit)
+	return hits
 
 
 ## Every slime, animal and boss that is around.

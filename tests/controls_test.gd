@@ -61,6 +61,39 @@ func _initialize() -> void:
 	c.primary()
 	_check(w.get_tile(target) != forest and not w.effects.damage.has(target), "third hit fells it")
 
+	# one swing hits the creature and the tree it stands by (D-040)
+	for smart: bool in [true, false]:
+		c.smart = smart
+		c.mouse_aim = false
+		w.set_tile(tree, forest)
+		w.effects.clear(tree)
+		w.player.facing = Vector2i.RIGHT
+		w.player.position = w.ground.map_to_local(here)
+		var slime = w.spawner._add(w.ground.map_to_local(tree), false)
+		slime.hp = 99
+		var stamina: float = w.stats.stamina
+		var cost: float = w._gathering.stamina_cost(TileDefs.harvest(forest)) / 3.0
+		if smart:
+			c.primary()
+		else:
+			_key(KEY_SPACE)
+		_check(slime.hp < 99 and w.effects.damage.get(tree, {}).get("hits", 0) == 1,
+			"one %s hits the slime and the tree" % ("click" if smart else "Space"))
+		_check(is_equal_approx(w.stats.stamina, stamina - cost), "stamina is charged once")
+		slime.free()
+		w.effects.clear(tree)
+
+	# a slime behind you: smart aim turns to it and leaves the tree alone
+	c.smart = true
+	w.player.facing = Vector2i.RIGHT
+	var behind = w.spawner._add(w.ground.map_to_local(here + Vector2i.LEFT), false)
+	behind.hp = 99
+	w.set_tile(here + Vector2i.LEFT, TileDefs.id_of("GRASS"))
+	c.primary()
+	_check(behind.hp < 99 and not w.effects.damage.has(tree), "no chopping on the other side of the swing")
+	behind.free()
+	w.set_tile(tree, TileDefs.id_of("GRASS"))
+
 	# a rock needs the pickaxe in your hand
 	var rock := here + Vector2i.DOWN
 	w.set_tile(rock, TileDefs.id_of("ROCK"))
