@@ -3,6 +3,11 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- Every item shows its stats (inventory tooltip, hotbar, crafting menu, storage chest).
+- Weapons hit for different amounts: sword beats axe, axe beats pickaxe, pickaxe beats a bare hand. New wood, stone and iron swords.
+- Armour: head, body and feet slots; hide and iron pieces reduce attack damage. Nothing ever breaks.
+- Drop tables (`data/drops.json`): slimes now drop things; creatures and chests can give rare and epic gear with better stats. New slime gel.
+- Slime and creature health and damage numbers rescaled (bare-handed, a slime now takes 4 hits).
 - Hotbar is one continuous strip; new inventory panel with gear slots, drag and drop and instant item names.
 - Flat, compact buttons and panels; narrower readable pixel font; small F1 controls panel.
 - Title screen: How to Play, Records, Credits and tips.

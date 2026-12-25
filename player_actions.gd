@@ -105,8 +105,9 @@ func craft(recipe: Dictionary) -> void:
 	if Crafting.craft(recipe, _world.inventory):
 		_world.audio.play("craft")
 		GameState.count("cooked" if recipe.get("near", "") == "fire" else "crafted")
-		if Crafting.output_id(recipe) in Survival.CLOTHES:
-			_world.survival.wear(Crafting.output_id(recipe))
+		var made := Crafting.output_id(recipe)
+		if ItemDefs.slot(made) != "" and _world.survival.is_upgrade(made):
+			_world.survival.wear(made)
 			return
 		if Crafting.output_id(recipe) == "raft":
 			_world.hud.toast("Face %s and press %s!" % ["water" if _world.map != null else "the sea", Keybinds.name_of("place")], 4.0)

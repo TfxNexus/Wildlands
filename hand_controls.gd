@@ -145,7 +145,7 @@ func secondary() -> void:
 			_world.hud.toast("You're full")
 		else:
 			_world._actions.consume(id)
-	elif id in Survival.CLOTHES:
+	elif ItemDefs.slot(id) != "":
 		_world.survival.wear(id)
 	else:
 		_world._gathering.interact()

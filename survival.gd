@@ -3,7 +3,7 @@ extends Node
 ## Ties the stats to the world: temperature from the surroundings, sprinting, drinking
 ## and clothing. The rules that don't need the world are in SurvivalStats.
 
-const CLOTHES: Array[String] = ["coat", "sun_wrap"]  # item ids that can be worn
+const SLOTS: Array[String] = ["head", "body", "feet"]
 const WARNINGS := {"cold": "You're cold. Find a fire or shelter", "hot": "It's scorching. Watch your thirst",
 	"thirsty": "You're thirsty. Find fresh water", "hungry": "You're hungry", "tired": "Out of breath"}
 
@@ -50,7 +50,8 @@ func ambient() -> float:
 		_biome = biome
 	var here: Dictionary = rules["biomes"][_biome]
 	var temp := float(here["day"]) - float(here["night_drop"]) * CampfireLights.darkness(_world.clock.color)
-	temp += Balance.section("clothing").get(GameState.worn, 0.0)
+	for id: String in GameState.equipment.values():
+		temp += ItemDefs.value(id, "insulation")
 	if is_indoors():
 		temp = lerpf(temp, float(rules["comfort"]), float(rules["room_share"]))
 	elif is_sheltered():
@@ -87,15 +88,15 @@ func is_sheltered() -> bool:
 	return false
 
 
-# --- Clothing -----------------------------------------------------------------
+# --- Clothing and armour ------------------------------------------------------
 
-## G: puts on the next piece of clothing you own, then nothing, and round again.
+## G: puts on the next body piece you own, then nothing, and round again.
 func change_clothes() -> void:
 	if _world.is_over():
 		return
 	var choices: Array[String] = [""]
-	for id in CLOTHES:
-		if _world.inventory.count(id) > 0:
+	for id in ItemDefs.order():
+		if ItemDefs.slot(id) == "body" and _world.inventory.count(id) > 0:
 			choices.append(id)
 	if choices.size() == 1:
 		_world.hud.toast("No clothes yet (%s to craft)" % Keybinds.name_of("craft"))
@@ -103,15 +104,49 @@ func change_clothes() -> void:
 	wear(choices[(choices.find(GameState.worn) + 1) % choices.size()])
 
 
+## Puts an item in its slot. "" takes off the body piece.
 func wear(id: String) -> void:
-	GameState.worn = id
-	_world.hud.toast("Wearing: %s" % (ItemDefs.display_name(id) if id != "" else "nothing extra"))
+	if id == "":
+		unequip("body")
+		return
+	var slot := ItemDefs.slot(id)
+	if slot == "":
+		return
+	GameState.equipment[slot] = id
+	_world.hud.toast("Wearing: %s" % ItemStats.title(id, _world.inventory))
 	_world.stats.changed.emit()
 
 
+func unequip(slot: String) -> void:
+	GameState.equipment.erase(slot)
+	_world.hud.toast("Took off your %s gear" % slot)
+	_world.stats.changed.emit()
+
+
+func defense() -> int:
+	var total := 0
+	for id: String in GameState.equipment.values():
+		total += ItemDefs.defense(id, _world.inventory.quality(id))
+	return total
+
+
+## The share of an attack your armour stops.
+func damage_blocked() -> float:
+	return minf(defense() * Balance.num("combat", "defense_per_point"), Balance.num("combat", "defense_max"))
+
+
+## True if this is at least as protective as what is in its slot now.
+func is_upgrade(id: String) -> bool:
+	var now := String(GameState.equipment.get(ItemDefs.slot(id), ""))
+	return now == "" or ItemDefs.defense(id, _world.inventory.quality(id)) \
+		>= ItemDefs.defense(now, _world.inventory.quality(now))
+
+
 func _check_worn() -> void:
-	if GameState.worn != "" and _world.inventory.count(GameState.worn) == 0:
-		GameState.worn = ""
+	for slot: String in GameState.equipment.keys():
+		if _world.inventory.count(GameState.equipment[slot]) == 0:
+			GameState.equipment.erase(slot)
+			_world.stats.changed.emit()
 
 
 # --- Drinking -----------------------------------------------------------------

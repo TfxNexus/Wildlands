@@ -1,0 +1,87 @@
+{
+	"rarities": {
+		"common": {"quality": 0, "color": "f4efe6"},
+		"uncommon": {"quality": 0, "color": "8fe07a"},
+		"rare": {"quality": 1, "color": "6ab4ff"},
+		"epic": {"quality": 2, "color": "d08aff"}
+	},
+	"tables": {
+		"rabbit": [
+			{"item": "meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"boar": [
+			{"item": "meat", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "hide_cap", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"}
+		],
+		"wolf": [
+			{"item": "meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "hide", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "hide_boots", "min": 1, "max": 1, "chance": 0.08, "rarity": "rare"}
+		],
+		"scorpion": [
+			{"item": "meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"snake": [
+			{"item": "meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"goat": [
+			{"item": "meat", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "hide_boots", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"}
+		],
+		"crab": [
+			{"item": "meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"slime": [
+			{"item": "gel", "min": 1, "max": 2, "chance": 0.75, "rarity": "common"},
+			{"item": "resin", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"},
+			{"item": "ore", "min": 1, "max": 1, "chance": 0.08, "rarity": "uncommon"},
+			{"item": "stone_sword", "min": 1, "max": 1, "chance": 0.03, "rarity": "rare"},
+			{"item": "iron_sword", "min": 1, "max": 1, "chance": 0.005, "rarity": "epic"}
+		],
+		"chest_beach": [
+			{"item": "coconut", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "wood", "min": 6, "max": 10, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_boots", "min": 1, "max": 1, "chance": 0.15, "rarity": "rare"},
+			{"item": "iron_boots", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
+		],
+		"chest_grassland": [
+			{"item": "berries", "min": 3, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "rope", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "stone_sword", "min": 1, "max": 1, "chance": 0.3, "rarity": "rare"},
+			{"item": "stone_sword", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
+		],
+		"chest_forest": [
+			{"item": "mushroom", "min": 3, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "wood", "min": 8, "max": 12, "chance": 1.0, "rarity": "common"},
+			{"item": "axe", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
+			{"item": "axe", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
+		],
+		"chest_desert": [
+			{"item": "fiber", "min": 4, "max": 7, "chance": 1.0, "rarity": "common"},
+			{"item": "stone", "min": 3, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_sword", "min": 1, "max": 1, "chance": 0.2, "rarity": "rare"},
+			{"item": "iron_sword", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
+		],
+		"chest_snow": [
+			{"item": "resin", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "hide", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_helmet", "min": 1, "max": 1, "chance": 0.2, "rarity": "rare"},
+			{"item": "iron_helmet", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
+		],
+		"chest_swamp": [
+			{"item": "salve", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "herb", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_chestplate", "min": 1, "max": 1, "chance": 0.15, "rarity": "rare"},
+			{"item": "iron_chestplate", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
+		],
+		"chest_mountains": [
+			{"item": "ore", "min": 3, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "stone", "min": 4, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_pickaxe", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
+			{"item": "iron_pickaxe", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
+		]
+	}
+}

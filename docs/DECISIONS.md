@@ -262,3 +262,6 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Accepted
 - **Decision:** Plan to sell the game at some point. Store and price are not decided.
 - **Consequences:** Every asset must allow commercial use. Steam requires disclosure of AI-generated content that players see or hear.
+
+## D-037: Gear has stats and never breaks
+Owner's call. No durability on tools, weapons or armour. Items differ by their stats. Good finds carry per-item data (`quality`, +1 or +2 damage or defence), kept only for gear you carry one of. Worn pieces stay in the backpack; the slot points at them.

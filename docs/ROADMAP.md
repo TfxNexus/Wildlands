@@ -79,15 +79,16 @@ Foundations come first: each one below makes the later content much cheaper.
 
 ### 1.2: Inventory and loot
 - [x] Slots and stacks, inventory screen, hotbar (D-036)
-- [ ] Equipment slots
-- [ ] Items that can carry their own data (durability, stats)
-- [ ] Drop tables with chances and rarities for creatures, slimes and chests
+- [x] Equipment slots (head, body, feet)
+- [x] Items that can carry their own data (stats and quality; no durability, D-037)
+- [x] Drop tables with chances and rarities for creatures, slimes and chests
+- [ ] Owner playtest **[Godot]**
 
 **Done when:** adding a new item or drop is a data change.
 
 ### 1.3: Enemies and combat
 - [ ] One shared system for slimes and creatures
-- [ ] Weapons, armour, durability
+- [ ] Weapons, armour (swords and armour arrived in 1.2; no durability, D-037)
 - [ ] Elite variants with better drops, then bosses
 
 **Done when:** fighting something harder is worth it for what it drops.

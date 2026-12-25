@@ -473,7 +473,7 @@ func _refresh_inventory() -> void:
 		fill_slot(_hotbar[i], _inventory.slots[i])
 		mark_slot(_hotbar[i], i == _inventory.selected)
 	var id := _inventory.held()
-	_held.text = ItemDefs.display_name(id) if id != "" else ""
+	_held.text = ItemStats.summary(id, _inventory) if id != "" else ""
 	_held.visible = id != ""
 
 

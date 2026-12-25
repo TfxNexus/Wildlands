@@ -9,7 +9,6 @@ const MAP_H := 192
 const OCEAN_COLOR := Color("215590")
 const CAMPFIRE_SAFE_RADIUS := 64.0   # px (4 tiles): no enemy damage, slimes keep out
 const PLAYER_LIGHT_RADIUS := 44.0
-const ATTACK_DAMAGE := 1
 const FADE_REACH := 300.0            # px: about one screen around the player
 const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
@@ -183,7 +182,7 @@ func _ready() -> void:
 	add_child(spawner)
 	spawner.setup(self)
 	spawner.enemy_touched_player.connect(_on_enemy_touched)
-	spawner.enemy_slain.connect(func() -> void: GameState.slimes_slain += 1)
+	spawner.enemy_slain.connect(_gathering.on_slime_slain)
 	spawner.active = clock.is_night()
 	effects = HandEffects.new(self)
 	add_child(effects)
@@ -222,7 +221,6 @@ func _ready() -> void:
 	creative_menu.toggled.connect(_on_storage_toggled)
 	pause_menu.creative_requested.connect(_on_creative_requested)
 	pause_menu.show_creative(GameState.creative, not GameState.hardcore)
-	spawner.enemy_slain.connect(func() -> void: GameState.count("slimes"))
 	if not restoring:
 		GameState.count("runs")
 	if restoring:
@@ -477,14 +475,21 @@ func _on_enemy_touched(amount: float) -> void:
 		return
 	player.flash_hurt()
 	audio.play("hurt")
-	stats.damage(amount, "attack")
+	stats.damage(amount * (1.0 - survival.damage_blocked()), "attack")
 
 
 func _on_player_attacked() -> void:
 	if is_over():
 		return
-	spawner.attack(player.global_position, player.facing, ATTACK_DAMAGE)
-	animals.attack(player.global_position, player.facing, ATTACK_DAMAGE)
+	var hit := attack_damage()
+	spawner.attack(player.global_position, player.facing, hit)
+	animals.attack(player.global_position, player.facing, hit)
+
+
+## What a swing does with the item in your hand.
+func attack_damage() -> int:
+	var held := inventory.held()
+	return ItemDefs.damage(held, inventory.quality(held))
 
 
 func _on_died() -> void:

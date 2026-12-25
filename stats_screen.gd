@@ -101,6 +101,7 @@ func refresh() -> void:
 		"Body    %.1f C" % (37.0 + (stats.warmth - 50.0) * 0.1),
 		"Air     %s" % _describe(_world.survival.ambient()),
 		"Wearing", " " + (ItemDefs.display_name(GameState.worn) if GameState.worn != "" else "nothing extra"),
+		"Attack  %d" % _world.attack_damage(), "Defence %d" % _world.survival.defense(),
 		"Near", " " + _nearby(), "Effects"])
 	var effects := stats.effects()
 	for effect in (effects if not effects.is_empty() else (["none"] as Array[String])):

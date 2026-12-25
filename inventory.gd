@@ -12,6 +12,9 @@ const STACK := 99
 
 var selected := 0  # hotbar slot in the player's hand
 var slots: Array = []  # each null, or [item id, amount]
+## What makes one item differ from others of its kind: {item id: {"quality": int}}.
+## Only used for gear you carry one of. Saved with the run.
+var data: Dictionary = {}
 
 var _items: Dictionary = {}
 
@@ -35,6 +38,7 @@ func remove(item_id: String, amount: int = 1) -> bool:
 	var left: int = count(item_id) - amount
 	if left == 0:
 		_items.erase(item_id)
+		data.erase(item_id)
 	else:
 		_items[item_id] = left
 	# take from the hand first, then from the last slots
@@ -54,6 +58,17 @@ func remove(item_id: String, amount: int = 1) -> bool:
 
 func count(item_id: String) -> int:
 	return int(_items.get(item_id, 0))
+
+
+## 0 for ordinary gear, higher for good finds.
+func quality(item_id: String) -> int:
+	return int(data.get(item_id, {}).get("quality", 0))
+
+
+func set_quality(item_id: String, level: int) -> void:
+	if level > 0 and count(item_id) > 0:
+		data[item_id] = {"quality": level}
+		changed.emit()
 
 
 ## Returns a copy, so callers can't modify the inventory by accident.

@@ -14,9 +14,9 @@ var _from := -1
 var _amount := 0
 var _press := -1          # slot the mouse went down on, while dragging
 var _info := Label.new()
-var _body: Button
+var _gear := {}           # slot name -> Button
 var _hand: Button
-var _worn_name := Label.new()
+var _totals := Label.new()  # your damage and defence
 var _cursor: Button       # the stack being carried, under the mouse
 var _tip := PanelContainer.new()
 var _tip_text := Label.new()
@@ -50,16 +50,20 @@ func _ready() -> void:
 	gear.custom_minimum_size = Vector2(56, 0)
 	columns.add_child(gear)
 	_heading(gear, "GEAR")
-	gear.add_child(_centered("Body"))
-	_body = _gear_slot(gear)
-	_body.pressed.connect(func() -> void:
-		if _from < 0 and GameState.worn != "":
-			_world.survival.wear("")
-			refresh())
-	gear.add_child(_worn_name)
-	_worn_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	gear.add_child(_centered("Hand"))
-	_hand = _gear_slot(gear)
+	var list := GridContainer.new()
+	list.columns = 2
+	gear.add_child(list)
+	for slot_name: String in Survival.SLOTS:
+		var slot := _gear_slot(list)
+		slot.pressed.connect(func() -> void:
+			if _from < 0 and GameState.equipment.has(slot_name):
+				_world.survival.unequip(slot_name)
+				refresh())
+		_gear[slot_name] = slot
+		list.add_child(_centered(slot_name.capitalize()))
+	_hand = _gear_slot(list)
+	list.add_child(_centered("Hand"))
+	gear.add_child(_totals)
 	columns.add_child(VSeparator.new())
 
 	var box := VBoxContainer.new()
@@ -143,9 +147,10 @@ func refresh() -> void:
 	for i in Inventory.SIZE:
 		Hud.fill_slot(_buttons[i], _world.inventory.slots[i])
 		Hud.mark_slot(_buttons[i], i == _from)
-	var worn: String = GameState.worn
-	Hud.fill_slot(_body, [worn, 1] if worn != "" else null)
-	_worn_name.text = ItemDefs.display_name(worn) if worn != "" else "nothing"
+	for slot_name: String in _gear:
+		var id: String = GameState.equipment.get(slot_name, "")
+		Hud.fill_slot(_gear[slot_name], [id, 1] if id != "" else null)
+	_totals.text = "Damage %d\nDefence %d" % [_world.attack_damage(), _world.survival.defense()]
 	var held: String = _world.inventory.held()
 	Hud.fill_slot(_hand, [held, 1] if held != "" else null)
 	if _from >= 0 and _world.inventory.slots[_from] == null:
@@ -202,7 +207,8 @@ func _input(event: InputEvent) -> void:
 			click(i)
 			return
 	var id: String = _world.inventory.slots[start][0]
-	if _body.get_global_rect().has_point(at) and id in Survival.CLOTHES:
+	var onto: Button = _gear.get(ItemDefs.slot(id))
+	if onto != null and onto.get_global_rect().has_point(at):
 		_world.survival.wear(id)
 	_from = -1  # dropped on nothing: it goes back
 	refresh()
@@ -219,15 +225,16 @@ func _process(_delta: float) -> void:
 	for i in Inventory.SIZE:
 		if _buttons[i].get_global_rect().has_point(at) and _world.inventory.slots[i] != null:
 			id = _world.inventory.slots[i][0]
-	if _body.get_global_rect().has_point(at):
-		id = GameState.worn
-	elif _hand.get_global_rect().has_point(at):
+	for slot_name: String in _gear:
+		if _gear[slot_name].get_global_rect().has_point(at):
+			id = GameState.equipment.get(slot_name, "")
+	if _hand.get_global_rect().has_point(at):
 		id = _world.inventory.held()
 	_tip.visible = id != "" and _from < 0
 	if _tip.visible:
-		_tip_text.text = ItemDefs.display_name(id)
+		_tip_text.text = ItemStats.describe(id, _world.inventory)
 		_tip.reset_size()
-		_tip.position = (at + Vector2(8, -14)).clamp(Vector2.ZERO, _root.size - _tip.size)
+		_tip.position = (at + Vector2(8, -14)).clamp(Vector2.ZERO, (_root.size - _tip.size).max(Vector2.ZERO))
 
 
 func _unhandled_input(event: InputEvent) -> void:

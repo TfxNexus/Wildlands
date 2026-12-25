@@ -131,6 +131,17 @@ static func _check(data: Variant) -> String:
 	for flag: String in ["boating", "creative"]:  # optional
 		if typeof(data.get(flag, false)) != TYPE_BOOL:
 			return DAMAGED
+	if typeof(data.get("equipment", {})) != TYPE_DICTIONARY:  # optional (1.2)
+		return DAMAGED
+	if not _is_item_data(data.get("item_data", {})):  # optional
+		return DAMAGED
+	var chest_data: Variant = data.get("storage_data", [])  # optional
+	if typeof(chest_data) != TYPE_ARRAY:
+		return DAMAGED
+	for row in chest_data:
+		if typeof(row) != TYPE_ARRAY or row.size() != 3 or not _is_number(row[0]) \
+				or not _is_number(row[1]) or not _is_item_data(row[2]):
+			return DAMAGED
 	var seen_chunks: Variant = data.get("explored_chunks", [])  # optional (endless map)
 	if typeof(seen_chunks) != TYPE_ARRAY:
 		return DAMAGED
@@ -174,6 +185,16 @@ static func _check(data: Variant) -> String:
 			if not _is_row(row, 3):
 				return DAMAGED
 	return ""
+
+
+## {item id: {"quality": number}}
+static func _is_item_data(value: Variant) -> bool:
+	if typeof(value) != TYPE_DICTIONARY:
+		return false
+	for entry in value.values():
+		if typeof(entry) != TYPE_DICTIONARY or not _is_number(entry.get("quality", 0)):
+			return false
+	return true
 
 
 static func _is_number(value: Variant) -> bool:

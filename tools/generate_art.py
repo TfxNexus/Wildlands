@@ -1318,7 +1318,7 @@ def build_buildings():
 
 
 def build_icons():
-    img = sheet(48, 1)
+    img = sheet(48 + len(tool_art.EXTRA), 1)
     for i, ic in enumerate([
         wood_icon(), stone_icon(), berries_icon(),
         heart("full"), heart("half"), heart("empty"),
@@ -1336,6 +1336,7 @@ def build_icons():
         shape_icon(BOLT, "ffd23c"), shape_icon(FLAKE, "a8d4f0"), shape_icon(FLAME, "f0a020"), shape_icon(SUN, "ffb030"),
         # M14: wall, door, floor, bed, chest
         wall_icon(), door_icon(), floor_tile(), bed_icon(), chest_icon(),
+        *[tool_art.icon(name) for name in tool_art.EXTRA],
     ]):
         paste(img, ic, i, 0)
     img.save(os.path.join(OUT, "icons.png"))
