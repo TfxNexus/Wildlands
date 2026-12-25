@@ -13,7 +13,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build"]  # sit exactly on the grid
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave"]  # sit exactly on the grid
 const FLOOR_PICTURE := Vector2i(0, 0)
 
 var objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes) in drawn chunks

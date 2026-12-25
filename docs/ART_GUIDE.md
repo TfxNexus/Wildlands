@@ -24,7 +24,7 @@ All art lives in `assets/art/`. Every file can be replaced with hand-drawn art (
 | `props.png` | 64×16 | Mushrooms ×2, loot chest closed and open |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `hazards.png` | 96×16 | Bramble, thin ice, quicksand, bog, vent, urchins |
-| `icons.png` | 768×16 | 48 icons (below) |
+| `icons.png` | 976×16 | 61 icons (below) |
 | `raft.png`, `bobber.png` | 32×24, 8×8 | Launched raft, fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
 | `ui_panel.png`, `ui_button*.png` | 24×24 | 9-slice with 6 px margins |
@@ -32,12 +32,25 @@ All art lives in `assets/art/`. Every file can be replaced with hand-drawn art (
 
 In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it overlaps the tile behind.
 
-**Icon columns:** 0-2 wood, stone, berries; 3-8 heart and hunger (full, half, empty); 9-19 axe, pickaxe, campfire, meat, fish, rod, fiber, resin, hide, rope, raft; 20-26 mushroom, coconut, herb, salve, ore, iron axe, iron pickaxe; 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst; 39 stamina; 40-42 cold, mild, hot; 43-47 wall, door, floor, bed, chest.
+**Icon columns:** 0-2 wood, stone, berries; 3-8 heart and hunger (full, half, empty); 9-19 axe, pickaxe, campfire, meat, fish, rod, fiber, resin, hide, rope, raft; 20-26 mushroom, coconut, herb, salve, ore, iron axe, iron pickaxe; 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst; 39 stamina; 40-42 cold, mild, hot; 43-47 wall, door, floor, bed, chest; 48-60 swords, armour and 1.3 items (ids in `data/items.json`).
 
 ## Pack sheets (`assets/art/pack/`)
 `trees.png` (64 px cells), `rocks.png` (32 px), `plants.png` (48 px), `landmarks.png` (112 px, six ruins), `decor.png` (16 px), `icons.png` (same columns as above, some replaced by pack icons), `title_bg.png` (480×270). The game loads these versions of the icons, decoration and title picture.
 
 `edges.png`, `shore.png`, `terrain.png`, `objects_large.png` and `assets/art/title_bg.png` are not loaded by the game.
+
+## Matching the scenery (D-049, for new and redrawn art)
+The reference is `assets/art/pack/` (trees, rocks, bushes).
+- Three-quarter top-down view, light from the top left.
+- A thin dark outline in a darkened local colour.
+- Three to five shades per material, with texture clusters, not flat fills.
+- A soft ground shadow under anything standing.
+- Check each new sprite in game beside a tree and a rock before accepting it.
+
+Known weak spots to redo in 1.7: ore rocks (they read as burrows), cave entrance, shipwreck, walls and furniture, creatures, hazards.
+
+## Planned art (not drawn yet)
+Boat in 4 directions with paddle and wake; extra player frames; torch, furnace, anvil, shovel, shields, bow and arrows; cave tiles; ore tiers and bars; water creatures; crops; NPCs; wires and machines; waypoint icons; chest screen buttons. Sources and ratings are in `docs/ASSET_PLAN.md`.
 
 ## Adding an item icon
 1. Add the icon to `build_icons()` in `tools/generate_art.py`, widen the sheet, and run both art scripts.

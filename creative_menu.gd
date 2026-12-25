@@ -8,7 +8,8 @@ const BIOMES := ["grassland", "beach", "desert", "snow", "mountains"]
 const SITES := ["ruin", "wreck", "cave"]
 const BRUSHES := ["GRASS", "FOREST_FLOOR", "SAND", "DESERT", "SNOW", "STONE_FLOOR",
 	"WATER", "FOREST", "SNOW_FOREST", "PALM", "BUSH", "ROCK", "ORE", "CACTUS",
-	"FLOOR", "WALL", "DOOR", "BED", "STORAGE", "CAMPFIRE", "LEANTO"]
+	"FLOOR", "WALL", "DOOR", "BED", "STORAGE", "CAMPFIRE", "LEANTO",
+	"FURNACE", "TORCH", "CAVE_WALL", "CAVE_FLOOR", "COPPER_ORE", "COAL", "IRON_ORE", "GOLD_ORE"]
 const TABS := ["Cheats", "Items", "Spawn", "Travel", "Build"]
 
 var is_open := false
@@ -118,6 +119,8 @@ func _build() -> void:
 			var more := _row()
 			_button(more, "Back to start", _travel.bind(_creative.go_home))
 			_button(more, "Reveal map", _creative.reveal_map)
+			if _world.map != null:
+				_button(more, "Underground / surface", _travel.bind(_world.caves.toggle))
 			_note("Or open the map (M) and click where you want to be.")
 		"Build":
 			var grid := _grid(4)

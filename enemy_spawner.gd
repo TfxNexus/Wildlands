@@ -14,6 +14,8 @@ const ATTACK_RADIUS := 14.0
 
 ## Turn on at night, off at dawn.
 var active := false
+## Slimes live in the dark at any hour.
+var underground := false
 
 var _world
 var _enemies: Array[Enemy] = []
@@ -26,7 +28,7 @@ func setup(world) -> void:
 
 func _process(delta: float) -> void:
 	_prune()
-	if not active or _world.player.dead:
+	if not (active or underground) or _world.player.dead:
 		return
 	_timer += delta
 	var level: int = _world.difficulty_level()

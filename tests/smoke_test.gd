@@ -200,10 +200,10 @@ func _initialize() -> void:
 	s.health = 100.0
 	s.hunger = 100.0
 	s.changed.emit()
-	_check("a full health bar at full health", w.hud._health_bar.size.x == Hud.BAR.x)
+	_check("a full health bar at full health", w.hud._health_bar.size.x == w.hud.BAR.x)
 	s.health = 55.0
 	s.changed.emit()
-	_check("55 hp fills just over half the bar", w.hud._health_bar.size.x == ceilf(Hud.BAR.x * 0.55))
+	_check("55 hp fills just over half the bar", w.hud._health_bar.size.x == ceilf(w.hud.BAR.x * 0.55))
 
 	print("Audio")
 	var audio: GameAudio = w.audio
@@ -273,7 +273,7 @@ func _initialize() -> void:
 		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
 
 	print("Textures")
-	_check("project version is 1.1.0", ProjectSettings.get_setting("application/config/version") == "1.1.0")
+	_check("project version is 1.4.0", ProjectSettings.get_setting("application/config/version") == "1.4.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):
 		for y in range(-1, 2):
@@ -372,7 +372,7 @@ func _initialize() -> void:
 	_check("salve can be crafted", Crafting.craft(_recipe("salve"), w.inventory))
 	w._actions.heal()
 	_check("H uses the salve", w.stats.health == 75.0 and w.inventory.count("salve") == 0)
-	w.inventory.add("ore", 8)
+	w.inventory.add("iron_ingot", 6)
 	w.inventory.add("wood", 6)
 	_check("iron tools can be crafted", Crafting.craft(_recipe("iron_axe"), w.inventory) and Crafting.craft(_recipe("iron_pickaxe"), w.inventory)
 		and ItemDefs.tool_bonus("chop", w.inventory) == 4 and ItemDefs.tool_bonus("mine", w.inventory) == 3)
@@ -694,8 +694,8 @@ func _test_survival(w, far: Array, spot: Array) -> void:
 	w._actions.craft(_recipe("waterskin"))
 	w._actions.craft(_recipe("leanto"))
 	_check("waterskin and lean-to craft", inv.count("waterskin") == 1 and inv.count("leanto") == 1)
-	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 6 and Crafting.tabs().all(func(t: String) -> bool:
-		return Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["tab"] == t).size() <= 7))
+	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 7 and Crafting.tabs().all(func(t: String) -> bool:
+		return Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["tab"] == t).size() <= 9))
 	_check("every recipe names real items", Crafting.recipes().all(func(r: Dictionary) -> bool:
 		return (r["inputs"].keys() + r["output"].keys()).all(func(i: String) -> bool: return ItemDefs.has_item(i))))
 	_check("scorpions and snakes are venomous", w.animals._defs["snake"].has("poison") and w.animals._defs["scorpion"].has("poison"))
@@ -855,7 +855,7 @@ func _test_building() -> void:
 	inv.add("hide", 2)
 	_check("building pieces can be crafted", ["wall", "door", "floor", "bed", "storage"].all(func(id: String) -> bool:
 		return Crafting.craft(_recipe(id), inv)) and inv.count("wall") == 2 and inv.count("floor") == 3)
-	_check("the HUD icons exist", (load(Hud.ICONS_PATH) as Texture2D).get_width() >= 48 * 16)
+	_check("the HUD icons exist", (load(w.hud.ICONS_PATH) as Texture2D).get_width() >= 48 * 16)
 	for id in ["wall", "door", "floor", "bed", "storage"]:
 		inv.remove(id, inv.count(id))
 	_check("V does nothing with no pieces", w.building.choice() == "")

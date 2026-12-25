@@ -30,7 +30,7 @@ Explore → Gather → Craft tools, food and gear → Build a base
 - **Platform:** Windows 64-bit (primary). Linux and macOS exports are optional later.
 - **Distribution:** GitHub Releases (zip with a single exe, embedded PCK). itch.io is optional later.
 - **Audience:** friends following progress, recruiters or peers, and later paying players.
-- **Input:** keyboard; mouse is optional for menus.
+- **Input:** keyboard and mouse (keyboard-only play should stay possible).
 
 ## 5. In scope for 1.0 (built)
 
@@ -47,31 +47,38 @@ Explore → Gather → Craft tools, food and gear → Build a base
 
 ## 6. Out of scope (non-goals)
 
-- Multiplayer or networking
 - 3D or physics-heavy gameplay
-- Complex building logistics
-- Dialogue or quest systems, NPC trading
+- Dialogue trees or a story campaign
 - Mobile or console ports
 - Mod support
+- Paid servers or services
 
-These are not planned now. Monetization is no longer a non-goal (D-032).
+Monetization is no longer a non-goal (D-032). Trading, simple requests, automation and possibly multiplayer moved into scope (D-046, D-048, D-050).
 
 ## 6b. Long-term scope (after 1.0)
 
-- A nearly endless world, generated and saved in chunks
-- Full inventory: slots, stacks, equipment, items with their own stats
-- Drop tables with chances and rarities
-- Many enemies, elite variants and bosses
-- More biomes and longer progression (tool, weapon and armour tiers)
-- Farming, weather, underground and dungeons
+Already built (untested by the owner): the endless chunked world, inventory and equipment, drop tables, elites and bosses.
 
-Order and details are in `docs/ROADMAP.md`.
+Planned, in this order (`docs/ROADMAP.md`):
+
+- Better controls and combat feel, items on the ground, a full chest screen
+- Minimap zoom, coordinates, waypoints
+- Consistent art and much more animation
+- Shields and projectiles
+- A cave layer with ores, smelting and torches
+- Water life, farming and gardening
+- NPCs and useful points of interest
+- Electricity and automation
+- Accessories and upgrades
+- Optional cloud saves, and possibly co-op multiplayer
+
+Weather, seasons, dungeons and taming are unscheduled.
 
 ## 7. Constraints
 
 - Solo developer who is learning. Prefer simple, readable code over clever abstractions.
 - Edited in VS Code, with the Godot editor for scenes, running and export.
-- No paid tools or assets for now. Third-party art must allow commercial use and is credited in `CREDITS.md`.
+- No paid tools, assets or hosting for now. Online features use free tiers only. Third-party art must allow commercial use and is credited in `CREDITS.md`.
 - Before selling: check every asset licence, and disclose AI-generated content where the store requires it (D-032).
 - Keep the exported exe small (aim well under 100 MB).
 
@@ -90,7 +97,7 @@ Order and details are in `docs/ROADMAP.md`.
 
 - Resolution: 480×270 internal, integer-scaled
 - Tile size: 16×16, with larger sprites for trees, rocks and ruins
-- Style: top-down, readable silhouettes, short animations
+- Style: top-down, soft-shaded to match the CraftPix scenery (D-049), readable silhouettes, clear animations
 - Audio: short effects; a calm daytime loop and a tense night loop
 
 ## 10. Success criteria for 1.0
@@ -112,6 +119,8 @@ Order and details are in `docs/ROADMAP.md`.
 | Windows SmartScreen scares players | Documented in the README |
 | Save format breaks | Versioned saves with upgrade steps |
 | CraftPix art in a public repo | Accepted for now by the owner (D-031); revisit before release for sale |
+| Multiplayer forces a late rewrite | Don't assume one player in new systems; decide at 2.5 (D-048) |
+| A free online service changes its terms | Local saves stay the default; cloud is optional |
 | AI-made art may have little copyright protection | Consider hand-drawn or commissioned key art before selling |
 
 ## 12. Glossary

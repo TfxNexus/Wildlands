@@ -1,6 +1,6 @@
 # Architecture
 
-How the code works **today** (version 1.0.0). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
+How the code works **today** (version 1.1.0, up to the 1.3 features). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
 
 ## 1. File map
 
@@ -102,12 +102,26 @@ Everything below `Main` is created in code.
 - The endless map generates one chunk per frame ahead of the player. Old islands are generated whole at startup.
 
 ## 7. Where it is heading (D-030)
-Not built yet. See `docs/ROADMAP.md`.
+Not built. Behaviour is in `docs/FEATURE_SPECS.md`. File names below are suggestions.
 
-- **World:** the endless map is in. Open: the raft's purpose.
-- **Inventory:** today it is item id → count. Slots, equipment and per-item data need a new structure and a save migration.
-- **Loot:** drops in `creatures.json` are guaranteed and slimes drop nothing. Add shared drop tables with chances.
-- **Enemies:** `enemy.gd` and `animal.gd` are separate. Merge them before adding elites.
+| Version | Change to the code |
+|---|---|
+| 1.4 | Swing resolves creatures and tile together (`hand_controls.gd`); hardness in `tiles.json`; i-frame timer for the player; key defaults and migration (`keybinds.gd`) |
+| 1.5 | `drops.gd` (world items); chest slots in `GameState`, save version 6; new `storage_menu.gd` reusing the slot widgets of `bag_menu.gd` |
+| 1.6 | `waypoints.gd`, coordinate label, zoom in `minimap.gd`; `show_coords` in `game_settings.gd` |
+| 1.7 | Larger `player.png` and `raft.png` layouts; update `ART_GUIDE.md` with them |
+| 1.8 | `projectile.gd`; off-hand equipment slot |
+| 1.9 | World data keyed by **layer**: tiles, changes, explored, drops, waypoints; `cave_generator.gd` |
+| 2.0 | `farming.gd` with crop state saved per cell and timed by game clock |
+| 2.1 | `npc.gd`, `data/npcs.json` |
+| 2.2 | `power_network.gd`, `machine.gd`, catch-up on chunk load |
+| 2.4 | `cloud_save.gd` around `save_system.gd` |
+| 2.5 | Separate input from simulation; more than one player |
+
+Rules for all new work:
+- `world.gd` is already too big: each feature gets its own script.
+- New content is data in `data/*.json` and appears in creative mode.
+- Avoid code that can only ever handle one player (D-048).
 - Avoid per-frame loops over the whole map. Use dictionaries and signals.
 
 ## Items and gear (1.2)

@@ -24,6 +24,8 @@ Built with **Godot 4 (GDScript)**, edited in **VS Code**, distributed as a **Win
 | 6 | `docs/DECISIONS.md` | Why things are the way they are (don't undo without reason) |
 | 7 | `docs/WORKFLOW.md` | Setup, git, export and release procedures |
 | 8 | `CHANGELOG.md` | History of changes by version |
+| 9 | `docs/FEATURE_SPECS.md` | How each planned feature (1.4+) should behave. Read the section for your milestone |
+| 10 | `docs/ASSET_PLAN.md` | What art to draw or borrow, with licences. Read before any art task |
 
 If the repo contents and these docs disagree, **the code is the truth**. Tell the owner and fix the docs.
 
@@ -44,7 +46,8 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 6. **Use static typing** in GDScript wherever practical, and follow the conventions in `docs/ARCHITECTURE.md`.
 7. **Keep creative mode complete:** anything new must be testable from the B panel (`creative_menu.gd`), without commands.
 8. **One feature at a time.** Finish, test, commit, then start the next. A big scope is intended (D-030); follow the roadmap order.
-9. **Don't rewrite working code** to match personal style. Make the smallest change that meets the task.
+9. **Planned is not built.** `docs/FEATURE_SPECS.md` and decisions marked *planned* describe the future; check the code before relying on them. Don't assume there is only ever one player (D-048).
+9b. **Don't rewrite working code** to match personal style. Make the smallest change that meets the task.
 10. **Never claim something runs** unless you verified it or clearly label it untested. Godot API names change between versions; if unsure, say so.
 
 ## 5. Gotchas (real mistakes already made, so avoid them)
@@ -122,7 +125,7 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Scripts | All in the project root; the full map is in `docs/ARCHITECTURE.md` section 1. Data is in `data/*.json` |
 | Map | Endless, loaded in 16-tile chunks (`world_gen` 4). Older saves keep their 192 × 192 island. 16 px per tile |
 | Internal resolution | 480 × 270, scaled to a 1440 × 810 window |
-| Controls | WASD move, Shift sprint, E use, F eat, T drink, G clothes, H salve, C craft, V choose piece, Q place or sail, X take back, Space attack, M map, Tab stats, Esc pause, R after death |
+| Controls (today; change in 1.4, D-039) | WASD move, Shift sprint, E use, F eat, T drink, G clothes, H salve, C craft, V choose piece, Q place or sail, X take back, Space attack, M map, Tab stats, Esc pause, R after death |
 | Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, and more: the full list is in `data/tiles.json` |
 | Seed | `world_seed` export var on `world.gd`; `0` means random |
 

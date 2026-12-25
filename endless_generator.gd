@@ -6,6 +6,7 @@ extends RefCounted
 const CHUNK := 16
 const CACHE_LIMIT := 200000  # cells; caches only save time, so they can be dropped any time
 
+var _caves: CaveGenerator
 var _seed: int
 var _rules: Dictionary
 var _spacing := {}  # tile id -> [reach, gap tile id]
@@ -22,6 +23,7 @@ var _kept := {}    # cell -> true if its object stays
 
 func _init(world_seed: int) -> void:
 	_seed = world_seed
+	_caves = CaveGenerator.new(world_seed)
 	_rules = JSON.parse_string(FileAccess.get_file_as_string(WorldGenerator.CLIMATE))
 	_height = WorldGenerator._noise(world_seed, 0.03)
 	_height.fractal_octaves = 4
@@ -37,6 +39,8 @@ func _init(world_seed: int) -> void:
 
 ## The finished tile at any cell, however far away.
 func tile_at(cell: Vector2i) -> int:
+	if CaveGenerator.is_under(cell):
+		return _caves.tile_at(cell)
 	var tile := _smoothed(cell)
 	if _spacing.has(tile) and not _is_kept(cell):
 		return _spacing[tile][1]

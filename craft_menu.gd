@@ -24,6 +24,8 @@ var is_open := false
 var enabled := true
 ## Returns true when the player stands by a campfire (set by the world).
 var near_fire := Callable()
+## The same for a furnace.
+var near_furnace := Callable()
 
 var _inventory: Inventory
 var _recipes: Array[Dictionary] = []
@@ -34,6 +36,7 @@ var _tab_row := HBoxContainer.new()
 var _note: Label
 var _stats: Label  # what the chosen recipe makes
 var _fire_was := false
+var _furnace_was := false
 var _icons: Texture2D = load(ICONS_PATH)
 var _icon_cache := {}
 var _root := Control.new()
@@ -100,12 +103,24 @@ func show_tab(index: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if is_open and _by_fire() != _fire_was:
+	if is_open and (_by_fire() != _fire_was or _by_furnace() != _furnace_was):
 		_refresh()
 
 
 func _by_fire() -> bool:
 	return near_fire.is_valid() and near_fire.call()
+
+
+func _by_furnace() -> bool:
+	return Crafting.costless or (near_furnace.is_valid() and near_furnace.call())
+
+
+## False if the recipe needs a fire or furnace that is not here.
+func _station_ok(recipe: Dictionary) -> bool:
+	match String(recipe.get("near", "")):
+		"fire": return _by_fire()
+		"furnace": return _by_furnace()
+	return true
 
 
 func set_open(value: bool) -> void:
@@ -154,13 +169,15 @@ func _refresh() -> void:
 	if not is_open or _inventory == null:
 		return
 	_fire_was = _by_fire()
+	_furnace_was = _by_furnace()
 	for child in _tab_row.get_children():
 		_tab_row.remove_child(child)
 		child.queue_free()
 	for i in _tabs.size():
 		_tab_row.add_child(_label(_tabs[i].to_upper(), TITLE_COLOR if i == _tab else HINT_COLOR.darkened(0.35)))
-	_note.visible = not _fire_was and _recipes.any(func(r: Dictionary) -> bool: return r.get("near", "") == "fire")
-	_note.text = "Needs a campfire nearby"
+	_note.visible = not _recipes.all(_station_ok)
+	_note.text = "Needs a furnace nearby" if _recipes.any(func(r: Dictionary) -> bool: return r.get("near", "") == "furnace") \
+		else "Needs a campfire nearby"
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -198,7 +215,7 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 			var have := _inventory.count(String(id))
 			hb.add_child(_icon_rect(ItemDefs.icon_index(String(id))))
 			hb.add_child(_label("%d/%d" % [have, need], LACKING_COLOR if have < need else TEXT_COLOR))
-	var possible: bool = Crafting.can_craft(recipe, _inventory) and (recipe.get("near", "") != "fire" or _by_fire())
+	var possible: bool = Crafting.can_craft(recipe, _inventory) and _station_ok(recipe)
 	row.modulate.a = 1.0 if possible else UNAFFORDABLE_ALPHA
 	return row
 

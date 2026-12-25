@@ -46,6 +46,7 @@ static func objects_texture() -> Texture2D:
 ## Sprite sheets named by "object.sheet" in tiles.json: texture and cell size.
 static func object_sheet(sheet: String) -> Dictionary:
 	match sheet:
+		"cave": return {"texture": load("res://assets/art/cave.png"), "cell": 24}
 		"camp": return {"texture": load("res://assets/art/camp.png"), "cell": 32}
 		"walls": return {"texture": load("res://assets/art/walls.png"), "cell": 24}
 		"build": return {"texture": load("res://assets/art/furniture.png"), "cell": 24}

@@ -35,6 +35,10 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
   (Use the `_console.exe` build that comes in the Godot zip so you can see the output.) Expect `RESULT: PASS`. Add checks to `tests/smoke_test.gd` when you add features.
 - **Regenerate art** (only if you edit `tools/generate_art.py`): `pip install pillow`, then `python tools/generate_art.py`, then `python tools/import_assets.py path/to/assets.zip` for the pack sheets. Godot re-imports the PNGs automatically.
 
+The other test files (`controls_test.gd`, `creative_test.gd`, `endless_test.gd`, `endless_world_test.gd` in `tests/`) run the same way. Controls tests change with D-039 in 1.4.
+
+**Adding an outside asset pack:** follow "How a pack gets in" in `docs/ASSET_PLAN.md`. Never commit the downloaded zip.
+
 ## 3. Manual smoke test (before every commit or release)
 
 - [ ] Game launches with no red errors in the Debugger
@@ -46,6 +50,7 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
 - [ ] Title screen: pick a slot, start a game; Esc pauses; Save, quit, Continue restores the run
 - [ ] Build a wall and a door, take one back with X, open a chest
 - [ ] Dying shows the run summary and R works
+- [ ] A save from the previous release still loads
 - [ ] Features from the current milestone work as described in their acceptance criteria
 - [ ] (Before releases) exported exe launches and plays the same way
 

@@ -145,6 +145,8 @@ func plan_region(chunk: Vector2i) -> void:
 	if _planned.has(region):
 		return
 	_planned[region] = true
+	if CaveGenerator.is_under(region * REGION * EndlessGenerator.CHUNK):
+		return  # no ruins underground
 	var world_seed: int = _world.world_seed
 	if WorldGenerator.cell_rand(world_seed, region, 23) % 100 >= SITE_PERCENT:
 		return
@@ -264,7 +266,7 @@ func interact(cell: Vector2i) -> bool:
 	var site: Dictionary = sites[_blocked[cell]]
 	match site["type"]:
 		"chest": _open(site)
-		"cave": _world.hud.toast("Too dark to go in... for now", 2.0)
+		"cave": _world.caves.enter(site["cell"])
 		"wreck": _world.hud.toast("An old wreck, picked clean", 2.0)
 		"ruin": _world.hud.toast("Ancient ruins", 2.0)
 	return true

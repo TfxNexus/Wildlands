@@ -172,6 +172,15 @@ static func owns_tool(kind: String, inventory: Inventory) -> bool:
 	return false
 
 
+## Best tier among the tools of this kind that count right now (0 for the basic ones).
+static func tool_tier(kind: String, inventory: Inventory) -> int:
+	var best := 0
+	for id: String in _usable(inventory):
+		if tool_kind(id) == kind:
+			best = maxi(best, int(value(id, "tier")))
+	return best
+
+
 ## Extra items per gather action from the tool in hand (0 if none).
 static func tool_bonus(kind: String, inventory: Inventory) -> int:
 	_load()

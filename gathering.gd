@@ -15,7 +15,7 @@ func interact() -> void:
 	if _world.is_over():
 		return
 	var cell: Vector2i = _world.target_cell()
-	if _world.building.interact(cell) or _world.landmarks.interact(cell):
+	if _world.building.interact(cell) or _world.landmarks.interact(cell) or _world.caves.interact(cell):
 		return
 	var type: int = _world.get_tile(cell)
 	if type == _world.T.WATER:
@@ -28,6 +28,9 @@ func interact() -> void:
 	if rule.has("tool") and not ItemDefs.has_tool(rule["tool"], _world.inventory):
 		_world.hud.toast("Hold your tool (1-9)" if ItemDefs.owns_tool(rule["tool"], _world.inventory) \
 			else String(rule["missing_tool"]).replace("(C ", "(%s " % Keybinds.name_of("craft")))
+		return
+	if ItemDefs.tool_tier("mine", _world.inventory) < int(rule.get("tier", 0)):
+		_world.hud.toast("Too hard. Needs %s pick" % ["a copper", "a copper", "an iron"][int(rule["tier"])])
 		return
 	var need := hits_needed(rule)
 	var cost := stamina_cost(rule) / need

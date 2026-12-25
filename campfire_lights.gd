@@ -9,7 +9,10 @@ const PLAYER_ENERGY := 0.5
 const DAY_SHARE := 0.2  # how much of a campfire's glow remains in full daylight
 const NIGHT_LUMINANCE := 0.32  # DayNight's darkest tint
 
+const TORCH_RADIUS := 56.0
+
 var cells := {}  # Vector2i -> PointLight2D
+var torches := {}  # the same for torches, which light but do not protect
 var player_light: PointLight2D
 var _time := 0.0
 
@@ -23,6 +26,11 @@ func _init(world: Node2D) -> void:
 
 
 func on_tile_changed(cell: Vector2i, old_type: int, new_type: int) -> void:
+	if new_type == _world.T.TORCH:
+		add_torch(cell)
+	elif old_type == _world.T.TORCH and torches.has(cell):
+		(torches[cell] as Node).queue_free()
+		torches.erase(cell)
 	if new_type == _world.T.CAMPFIRE:
 		add(cell)
 	elif old_type == _world.T.CAMPFIRE and cells.has(cell):
@@ -39,6 +47,15 @@ func add(cell: Vector2i) -> void:
 	cells[cell] = light
 
 
+func add_torch(cell: Vector2i) -> void:
+	if torches.has(cell):
+		return
+	var light := make_light(TORCH_RADIUS, 0.9, Color(1.0, 0.82, 0.55))
+	light.position = _world.ground.map_to_local(cell)
+	_world.add_child(light)
+	torches[cell] = light
+
+
 ## 0 in daylight, 1 in the middle of the night.
 static func darkness(tint: Color) -> float:
 	return clampf((1.0 - tint.get_luminance()) / (1.0 - NIGHT_LUMINANCE), 0.0, 1.0)
@@ -50,6 +67,8 @@ func update(delta: float, tint: Color) -> void:
 	var dark := darkness(tint)
 	if player_light:
 		player_light.energy = PLAYER_ENERGY * dark
+	for light: PointLight2D in torches.values():
+		light.energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark)
 	for cell: Vector2i in cells:
 		var flicker := 1.0 + 0.05 * sin(_time * 9.0 + cell.x) + 0.03 * sin(_time * 23.0 + cell.y)
 		(cells[cell] as PointLight2D).energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark) * flicker

@@ -37,5 +37,7 @@ func restore_campfires_and_slimes() -> void:
 	for cell: Vector2i in GameState.changed_tiles:
 		if _world.get_tile(cell) == _world.T.CAMPFIRE:
 			_world.lights.add(cell)
+		elif _world.get_tile(cell) == _world.T.TORCH:
+			_world.lights.add_torch(cell)
 	for row in GameState.enemies:
 		_world.spawner.restore(Vector2(row[0], row[1]), int(row[2]), row.size() > 3 and int(row[3]) == 1)
