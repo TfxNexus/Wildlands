@@ -23,6 +23,7 @@ Craft a raft, face water and press **Q** to board. Steer with WASD, then face op
 - **Endless world:** walk as far as you like; every seed gives a different world, and difficulty rises with days survived
 - **Seven biomes:** grassland, forest, desert, snow, swamp, mountains and beach, each with its own resources, creatures and hazards
 - **Landmarks:** ruins, shipwrecks, cave entrances and loot chests, with a minimap that fills in as you explore
+- **Underground:** go down a cave mouth for ores, smelt them in a furnace into better tools, and light your way with torches
 - **Building:** walls, doors, floors, a bed to wake in, a storage chest, campfires and lean-tos
 - **Survival:** health, hunger, thirst, stamina and body temperature, with poison and well-fed effects
 - **Crafting and cooking:** tools, camp gear, clothing, building pieces and meals, all from data files
@@ -84,7 +85,7 @@ The latest release is `v0.9.0`, which is older than the game described here. To 
 - [ ] Better controls and combat, dropped items, a full chest screen
 - [ ] Map zoom, coordinates and waypoints
 - [ ] Matching art and more animation
-- [ ] Shields, bows, caves and ores
+- [ ] Shields, bows, and the rest of the underground
 - [ ] Water life, farming, NPCs, automation
 - [ ] Cloud saves and possibly co-op
 

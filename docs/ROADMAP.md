@@ -1,6 +1,6 @@
 # Roadmap
 
-Latest release: `v0.9.0`. The project version is `1.1.0`: M10 to M14 and 1.1 to 1.3 are built, and their playtests are open. History is in `CHANGELOG.md`.
+Latest release: `v0.9.0`. The project version is `1.4.0`: M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built, and their playtests are open. History is in `CHANGELOG.md`.
 
 **Direction (D-030):** a big open-world survival sandbox with no final goal.
 
@@ -30,7 +30,7 @@ Details for every 1.4+ item are in `docs/FEATURE_SPECS.md`. Art and asset source
 Sizes are relative (S smallest), not time estimates.
 
 ## 1.3.x: Stabilise (do first)
-- [ ] Run all tests on Godot 4.8 **[Godot]**
+- [x] Run all tests on Godot 4.8 (passed 2026-12-25 on Linux)
 - [ ] Owner playtest of M11 to M14 and 1.1 to 1.3, in one long session **[Godot]**
 - [ ] Fix what the playtest finds
 - [ ] Decide the CraftPix repo question before adding more packs (`docs/ASSET_PLAN.md`, D-031)
@@ -89,12 +89,12 @@ Sizes are relative (S smallest), not time estimates.
 **Done when:** blocking, shooting and recovering arrows all work, and projectiles respect walls and i-frames.
 
 ## 1.9: Underground
-- [ ] A second map layer under the surface, generated from the same seed (D-045)
+- [x] A second map layer under the surface, generated from the same seed (D-045)
 - [ ] **Shovel**: dig down anywhere on open ground, in stages; a ladder takes you back
-- [ ] Cave entrances become ready-made ways down, no shovel needed
-- [ ] Darkness, **torches** (held and placed)
-- [ ] Ores in tiers, needing a pickaxe of a high enough tier
-- [ ] **Furnace** and smelting; anvil; new tool and armour tier
+- [x] Cave entrances become ready-made ways down, no shovel needed
+- [ ] Darkness, **torches** (held and placed). Built: darkness and placed torches
+- [x] Ores in tiers, needing a pickaxe of a high enough tier
+- [ ] **Furnace** and smelting; anvil; new tool and armour tier. Built: furnace, smelting, copper and gold tools
 - [ ] Cave creatures, underground water, at least two cave points of interest
 - [ ] Map, coordinates and waypoints work per layer
 

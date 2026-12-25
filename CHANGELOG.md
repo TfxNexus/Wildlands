@@ -3,6 +3,8 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- Underground, first part: cave mouths lead to a dark cave layer; copper, coal, iron and gold ores with pickaxe tiers; furnace and ingots; copper and gold tools; torches. Endless maps only.
+- All six test files pass on Godot 4.8 (1.3.x Stabilise); docs updated to match the code.
 - Docs: new roadmap from 1.3.x to 2.5, feature specs, asset plan and decisions D-039 to D-050. No code changes.
 - Elite slimes and hunters from day 2: golden, three times the health, hit harder, drop more.
 - Two bosses, the Slime King and the Great Boar, summoned with a craftable lure. They charge, have a health bar at the top of the screen and drop their own gear.
