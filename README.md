@@ -42,7 +42,7 @@ Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopp
 | WASD | Move |
 | Shift | Sprint |
 | Mouse | Aim (walking backwards keeps you facing it) |
-| Left click | Hit a creature; chop or mine (hold to repeat) |
+| Left click | Swing: hits creatures and chops or mines at once (hold to repeat) |
 | Right click | Use what you point at, or what you hold: place, eat, drink, heal, wear, fish, board |
 | 1-9, wheel | Choose the hotbar slot in your hand |
 | E | Inventory (click to move, right click to split, shift click to jump); closes any open screen |
@@ -52,7 +52,7 @@ Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopp
 | C | Crafting menu (A/D tab, W/S select, F craft) |
 | B | Creative tools (creative mode only) |
 | X | Take back something you placed |
-| Space | Attack |
+| Space | Swing, like left click |
 | M | Island map (pink ruin, orange wreck, black cave, yellow chest) |
 | Tab | Stats screen |
 | Esc | Pause menu (resume, save, settings, quit to title) |

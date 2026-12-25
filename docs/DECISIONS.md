@@ -277,10 +277,11 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Consequences:** Saved custom keys need converting. Tests, help panel and README change. Right click has a fixed order: target, held item, shield.
 - **As built:** dropped actions have no default key but can still be bound. In a chest, Shift+F moves all. X stays until broken pieces give their item back.
 
-## D-040: A swing hits everything in its area (planned, 1.4)
+## D-040: A swing hits everything in its area (built in 1.4)
 - **Status:** Accepted (owner asked)
 - **Decision:** One swing damages every creature in the arc and the target tile. Stamina is charged once.
 - **Consequences:** Fighting near your base can damage it, so built pieces take several hits.
+- **As built:** left click and Space swing the same way. With a creature near, the tile must be on the same side and within 2 tiles. F (use) does not hit creatures.
 
 ## D-041: Punching and hardness (planned, 1.4)
 - **Status:** Proposed

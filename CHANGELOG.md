@@ -5,6 +5,8 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 ## [Unreleased]
 - **New default keys:** E is the inventory and closes any screen, right click uses what you hold, F is "use" for players without a mouse. F (eat), T, H, G, V, Q and I are no longer default keys; they can still be bound in Settings.
 - In a chest, F moves one and Shift+F moves all.
+- One swing (left click or Space) now hits every creature in reach and the tree, rock or plant too.
+- Smart aim no longer draws a dotted line; the gold corners still mark the target.
 - Saved custom keys from older versions are converted.
 - Removed an unused CraftPix folder and the script for it.
 

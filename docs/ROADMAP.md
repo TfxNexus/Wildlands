@@ -41,8 +41,8 @@ Sizes are relative (S smallest), not time estimates.
 ## 1.4: Controls and combat feel
 - [x] New default controls: **E** inventory (and closes any menu), **right click** uses (eat, drink, heal, wear, place, board, open, interact), **Q** drop (active from 1.5) (D-039)
 - [x] Old saved key settings upgrade cleanly
-- [ ] Remove the smart aim dotted line; keep the corner marker on the target
-- [ ] One swing hits **every** target in its area: creatures and the tree behind them (D-040)
+- [x] Remove the smart aim dotted line; keep the corner marker on the target
+- [x] One swing hits **every** target in its area: creatures and the tree behind them (D-040)
 - [ ] Punch with a bare hand or almost any held item: trees, plants, weak built pieces and floors. Rock and ore still need a pickaxe (D-041)
 - [ ] Broken built pieces give the item back (replaces **X** take back)
 - [ ] I-frames: a short invulnerable window after being hit, with blinking and knockback, so five slimes can't all hit at once (D-042)

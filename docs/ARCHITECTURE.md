@@ -135,5 +135,6 @@ Rules for all new work:
 - `Inventory.data` holds per-item quality; `GameState.storage_data` holds it for chests; `GameState.equipment` holds the worn slots. All optional keys in the save.
 
 ## Combat (1.3)
+- A swing (`HandControls.attack()`) hits creatures (`world._on_player_attacked()`), then the tile (`Gathering.strike()`).
 - `creature.gd`: base class of `Enemy` (slime), `Animal` and `Boss`: health, hits, health bar, elites.
 - `boss.gd`, `boss_manager.gd`, `data/bosses.json`: summoned bosses. Loot is in `data/drops.json` under the boss id; the `elite` table is extra elite loot.
