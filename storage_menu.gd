@@ -167,7 +167,7 @@ func _ids(side: int) -> Array[String]:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open:
 		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pickup"):
+	if event.is_action_pressed("ui_cancel"):
 		set_open(false)
 	elif event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
 		_side = 0

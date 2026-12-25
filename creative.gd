@@ -198,7 +198,7 @@ func paint(cell: Vector2i) -> void:
 	GameState.storage_data.erase(cell)
 	GameState.under.erase(cell)
 	if brush in ["WALL", "DOOR", "FLOOR", "BED", "STORAGE", "CAMPFIRE", "LEANTO", "FURNACE", "TORCH"]:
-		GameState.under[cell] = [_world.get_tile(cell)]  # so X can take it back
+		GameState.under[cell] = [_world.get_tile(cell)]  # so breaking it leaves this
 	_change(cell, type)
 
 

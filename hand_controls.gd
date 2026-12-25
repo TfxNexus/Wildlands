@@ -49,8 +49,8 @@ func _lock_on(here: Vector2i, plain: Vector2i) -> Variant:
 	var bare := held() == ""
 	if not smart or not (bare or kind == "chop" or kind == "mine"):
 		return null
-	# a bare hand must still reach water and things you built
-	if bare and (_world.get_tile(plain) == _world.T.WATER or TileDefs.get_def(_world.get_tile(plain)).get("built", false)):
+	# never skip past something you built; a bare hand must also reach water
+	if _world.building.piece_at(plain) != "" or (bare and _world.get_tile(plain) == _world.T.WATER):
 		return null
 	var aim: Vector2 = _world.get_global_mouse_position() if mouse_aim \
 		else _world.player.position + Vector2(_world.player.facing) * _world.TILE
@@ -91,7 +91,7 @@ func _near_creature() -> Node2D:
 
 
 ## One swing hits every creature in its arc and also the tree, rock or plant it reaches
-## (D-040). With smart aim it turns to the closest creature, even one behind you.
+## (D-040), or a piece you built. With smart aim it turns to the closest creature, even one behind you.
 func attack() -> void:
 	if _world.is_over():
 		return
@@ -103,13 +103,16 @@ func attack() -> void:
 		# smart aim may hold something far off or on the other side: take what is in front
 		if not _in_swing(cell, way):
 			cell = _world.world_to_cell(_world.player.position) + way
-	elif not TileDefs.harvest(_world.get_tile(cell)).is_empty():
+	elif _world.building.piece_at(cell) != "" or not TileDefs.harvest(_world.get_tile(cell)).is_empty():
 		way = toward(_world.player.position, _world.ground.map_to_local(cell))
 	_world.player.facing = way
 	_world.effects.swing(held(), way)
 	var hits: int = _world._on_player_attacked()
 	# in a fight, don't nag about a rock you have no pickaxe for
-	_world._gathering.strike(cell, hits > 0)
+	if _world.building.piece_at(cell) != "":
+		_world.building.strike(cell, hits > 0)
+	else:
+		_world._gathering.strike(cell, hits > 0)
 
 
 func _in_swing(cell: Vector2i, way: Vector2i) -> bool:

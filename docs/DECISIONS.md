@@ -283,10 +283,11 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Consequences:** Fighting near your base can damage it, so built pieces take several hits.
 - **As built:** left click and Space swing the same way. With a creature near, the tile must be on the same side and within 2 tiles. F (use) does not hit creatures.
 
-## D-041: Punching and hardness (planned, 1.4)
+## D-041: Punching and hardness (built in 1.4)
 - **Status:** Proposed
 - **Decision:** Bare hands and most held items can break trees, plants and weak built pieces. Rock and ore need a pickaxe. Hardness is tile data.
 - **Consequences:** Replaces the X take-back key.
+- **As built:** by hand, wall and door take 4 hits, floor, bed, chest and lean-to 3, campfire and torch 2, furnace 5. An axe needs fewer, never under 2. No stamina cost. F (use) never damages them.
 
 ## D-042: Invulnerability after a hit (planned, 1.4)
 - **Status:** Accepted (owner asked)

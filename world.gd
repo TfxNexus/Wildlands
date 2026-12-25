@@ -142,7 +142,6 @@ func _ready() -> void:
 	player.ate.connect(_actions.eat)
 	player.placed.connect(_actions.place)
 	player.cycled_piece.connect(building.cycle)
-	player.picked_up.connect(building.pick_up)
 	player.healed.connect(_actions.heal)
 	survival = Survival.new(self)
 	player.drank.connect(survival.drink)

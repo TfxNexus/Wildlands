@@ -114,6 +114,52 @@ func _initialize() -> void:
 	c.secondary()
 	_check(w.get_tile(spot) == w.T.WALL and inv.count("wall") == 0, "right click places the held piece")
 
+	# punching built pieces gives them back (D-041). The wall above is still there.
+	c.smart = true
+	c.mouse_aim = false
+	w.player.position = w.ground.map_to_local(here)
+	inv.select(7)
+	_check(inv.held() == "", "an empty hand")
+	w.player.facing = Vector2i.LEFT
+	w._gathering.interact()
+	_check(not w.effects.damage.has(spot), "F (use) never damages a wall")
+	for i in 3:
+		c.primary()
+	_check(w.get_tile(spot) == w.T.WALL and w.effects.damage[spot]["hits"] == 3, "a wall survives 3 punches")
+	c.primary()
+	_check(w.get_tile(spot) == w.T.GRASS and inv.count("wall") == 1, "the 4th breaks it and returns it")
+	for id: String in w.building.HITS:
+		var had: int = inv.count(id)
+		w.set_tile(spot, TileDefs.id_of(w.building.PIECES[id]))
+		for i in w.building.HITS[id]:
+			w.player.facing = Vector2i.LEFT
+			c.primary()
+		_check(w.get_tile(spot) != TileDefs.id_of(w.building.PIECES[id]) and inv.count(id) == had + 1,
+			"%s breaks by hand and comes back" % id)
+		w.set_tile(spot, TileDefs.id_of("GRASS"))
+	_check(w.building.HITS.keys().size() == w.building.PIECES.size(), "every piece can be broken")
+
+	# an axe is faster, and smart aim stays on the wall you face, not a tree further off
+	for i in inv.slots.size():
+		if inv.slots[i] != null and inv.slots[i][0] == "axe":
+			inv.select(i)
+	w.set_tile(spot, w.T.WALL)
+	w.set_tile(here + Vector2i(0, -2), forest)
+	w.player.facing = Vector2i.LEFT
+	_check(w.building.hits_needed("wall") < 4 and w.building.hits_needed("floor") >= 2, "an axe needs fewer hits")
+	_check(c.target_cell() == spot, "smart aim does not skip past a wall")
+	w.set_tile(here + Vector2i(0, -2), TileDefs.id_of("GRASS"))
+
+	state.storage[spot] = {"stone": 1}
+	w.set_tile(spot, w.T.STORAGE)
+	for i in 5:
+		c.primary()
+	_check(w.get_tile(spot) == w.T.STORAGE and not w.effects.damage.has(spot), "a full chest can't be broken")
+	state.storage.erase(spot)
+	w.set_tile(spot, w.T.WALL)
+	w.effects.clear(spot)
+	_check(not InputMap.has_action("pickup"), "X take back is gone")
+
 	for name: String in w.creative_menu.BRUSHES:
 		TileDefs.id_of(name)
 	_check(w.creative_menu.BRUSHES.all(func(n: String) -> bool: return TileDefs._ids.has(n)),
