@@ -475,7 +475,7 @@ func _on_poisoned(seconds: float) -> void:
 	if is_over() or in_safe_zone(player.global_position):
 		return
 	stats.add_poison(seconds)
-	hud.toast("Poisoned! %s uses a salve" % Keybinds.name_of("heal"), 2.0)
+	hud.toast("Poisoned! Hold a salve and right click", 2.0)
 
 
 func _on_enemy_touched(amount: float) -> void:

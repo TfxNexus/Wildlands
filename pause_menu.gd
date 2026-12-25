@@ -83,7 +83,8 @@ func show_status(text: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and (is_open or enabled):
+	if (event.is_action_pressed("ui_cancel") and (is_open or enabled)) \
+			or (event.is_action_pressed("inventory") and is_open):
 		get_viewport().set_input_as_handled()
 		if _settings.visible:
 			_show_settings(false)

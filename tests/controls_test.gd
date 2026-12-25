@@ -90,6 +90,48 @@ func _initialize() -> void:
 	w.hud.toggle_help()
 	_check(w.hud._help_panel.visible, "F1 shows them")
 
+	# default keys (D-039)
+	_check(Keybinds.name_of("inventory") == "E" and Keybinds.name_of("interact") == "F"
+		and Keybinds.name_of("eat") == "-" and InputMap.action_get_events("eat").is_empty(),
+		"E is the inventory, F uses, eating has no key")
+	_key(KEY_E)
+	_check(w.bag.is_open, "E opens the inventory")
+	_key(KEY_E)
+	_check(not w.bag.is_open and not w.player.locked, "E closes it")
+	for screen: Array in [["crafting", KEY_C], ["the map", KEY_M], ["stats", KEY_TAB], ["pause", KEY_ESCAPE]]:
+		_key(screen[1])
+		await process_frame
+		_key(KEY_E)
+		await process_frame
+		_check(not (w.craft_menu.is_open or w.minimap.full_open or w.stats_screen.is_open
+			or w.pause_menu.is_open or w.bag.is_open or paused), "E closes %s" % screen[0])
+	w.storage_menu.open_chest(spot)
+	_key(KEY_E)
+	_check(not w.storage_menu.is_open and not w.bag.is_open, "E closes a chest")
+	inv.add("wood", 1)
+	w.storage_menu.open_chest(spot)
+	w.storage_menu._side = 0
+	var carried: int = inv.count("wood")
+	_key(KEY_F)
+	_check(inv.count("wood") == carried - 1, "F moves one into a chest")
+	_key(KEY_F, true)
+	_check(inv.count("wood") == 0, "Shift+F moves all")
+	w.storage_menu.take("wood", 999)
+	w.storage_menu.set_open(false)
+	inv.add("berries", 1)
+	for i in inv.slots.size():
+		if inv.slots[i] != null and inv.slots[i][0] == "berries":
+			w.bag.click(i)
+			w.bag.click(8)
+	inv.select(8)
+	w.stats.hunger = 50.0
+	c.secondary()
+	_check(inv.count("berries") == 0 and w.stats.hunger > 50.0, "right click eats")
+
+	# keys saved by an older version
+	_check(Keybinds.upgrade({"interact": KEY_E, "map": KEY_N}) == {"map": KEY_N}, "old Use key dropped, own keys kept")
+	_check(Keybinds.upgrade({"move_up": KEY_E, "move_down": KEY_W, "interact": KEY_S}).is_empty(), "clashing old keys reset")
+
 	var layout: Array = inv.layout()
 	var hand: int = inv.selected
 	_check(w._saver.save(), "saves")
@@ -102,9 +144,11 @@ func _initialize() -> void:
 	quit(1 if _failed else 0)
 
 
-func _key(code: int) -> void:
+func _key(code: int, shift: bool = false) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = code
+	event.keycode = code
+	event.shift_pressed = shift
 	event.pressed = true
 	root.push_input(event)
 

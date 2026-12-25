@@ -28,7 +28,7 @@ func held() -> Array[String]:
 	return out
 
 
-## The piece Q places: the chosen one while you still have it, otherwise the first you carry.
+## The piece that gets placed: the chosen one while you still have it, otherwise the first you carry.
 func choice() -> String:
 	var pieces := held()
 	if pieces.has(GameState.build_choice):
@@ -45,7 +45,7 @@ func cycle() -> void:
 		_world.hud.toast("Nothing to place")
 		return
 	GameState.build_choice = pieces[(pieces.find(choice()) + 1) % pieces.size()]
-	_world.hud.toast("Q places: %s" % ItemDefs.display_name(GameState.build_choice))
+	_world.hud.toast("Placing: %s" % ItemDefs.display_name(GameState.build_choice))
 
 
 ## Q: puts the chosen piece on the tile you face.
@@ -147,7 +147,7 @@ func _choose_other_bed() -> void:
 
 # --- Using --------------------------------------------------------------------
 
-## E on something you built. Returns true if there was something to do.
+## Use on something you built. Returns true if there was something to do.
 func interact(cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	if type == _world.T.STORAGE:

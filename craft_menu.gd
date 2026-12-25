@@ -1,6 +1,6 @@
 class_name CraftMenu
 extends CanvasLayer
-## Crafting window (toggle with C). UI only: pressing E on a recipe emits craft_requested
+## Crafting window (toggle with C). UI only: using a recipe emits craft_requested
 ## and the world does the crafting. Recipes come from Crafting (data/recipes.json).
 ## The game keeps running while the menu is open.
 

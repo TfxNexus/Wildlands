@@ -1,6 +1,6 @@
 # Roadmap
 
-Latest release: `v1.3.0`. M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built and playtested. History is in `CHANGELOG.md`.
+Latest release: `v1.3.0`. 1.4 is in progress (project version `1.4.0`). M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built and playtested. History is in `CHANGELOG.md`.
 
 **Direction (D-030):** a big open-world survival sandbox with no final goal.
 
@@ -39,8 +39,8 @@ Sizes are relative (S smallest), not time estimates.
 **Done when:** the current game plays without errors and is tagged.
 
 ## 1.4: Controls and combat feel
-- [ ] New default controls: **E** inventory (and closes any menu), **right click** uses (eat, drink, heal, wear, place, board, open, interact), **Q** drop (active from 1.5) (D-039)
-- [ ] Old saved key settings upgrade cleanly
+- [x] New default controls: **E** inventory (and closes any menu), **right click** uses (eat, drink, heal, wear, place, board, open, interact), **Q** drop (active from 1.5) (D-039)
+- [x] Old saved key settings upgrade cleanly
 - [ ] Remove the smart aim dotted line; keep the corner marker on the target
 - [ ] One swing hits **every** target in its area: creatures and the tree behind them (D-040)
 - [ ] Punch with a bare hand or almost any held item: trees, plants, weak built pieces and floors. Rock and ore still need a pickaxe (D-041)

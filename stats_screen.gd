@@ -86,7 +86,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# not on top of the pause menu
 		if is_open or not get_tree().paused:
 			set_open(not is_open)
-	elif is_open and event.is_action_pressed("ui_cancel"):
+	elif is_open and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("inventory")):
 		set_open(false)
 	else:
 		return

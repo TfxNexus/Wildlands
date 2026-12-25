@@ -161,7 +161,7 @@ func _check_worn() -> void:
 
 # --- Drinking -----------------------------------------------------------------
 
-## E on water. Drinks and fills the waterskin at a fresh pond. Returns true if it did
+## Use on water. Drinks and fills the waterskin at a fresh pond. Returns true if it did
 ## something (otherwise the caller may fish).
 func use_water(cell: Vector2i) -> bool:
 	var stats: SurvivalStats = _world.stats
@@ -203,4 +203,4 @@ func drink() -> void:
 		if _world.inventory.count(id) > 0:
 			_world._actions.consume(id)
 			return
-	_world.hud.toast("Nothing to drink. E at a pond")
+	_world.hud.toast("Nothing to drink. Right click a pond")

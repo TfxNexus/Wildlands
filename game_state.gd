@@ -41,7 +41,7 @@ var bed := NO_BED        # where you wake up after dying
 var under := {}          # Vector2i -> [tile types] buried under what you built
 var storage := {}        # Vector2i -> {item id: count}, one per placed chest
 var storage_data := {}   # Vector2i -> {item id: item data} for good gear in a chest
-var build_choice := ""   # the piece Q places (V changes it)
+var build_choice := ""   # the building piece last held or picked
 # chosen on the title screen for the next new run; not part of a run
 var setup_seed := 0      # 0 = random
 var setup_hardcore := false
