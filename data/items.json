@@ -18,9 +18,9 @@
 		{"id": "coconut", "name": "Coconut", "icon": 21, "food": 14, "hide_empty": true, "drink": 30},
 		{"id": "herb", "name": "Herb", "icon": 22, "hide_empty": true},
 		{"id": "salve", "name": "Salve", "icon": 23, "heal": 35, "hide_empty": true},
-		{"id": "ore", "name": "Ore", "icon": 24, "hide_empty": true},
+		{"id": "ore", "name": "Iron ore", "icon": 24, "hide_empty": true},
 		{"id": "iron_axe", "name": "Iron axe", "icon": 25, "max": 1, "tool": "chop", "bonus": 4, "hide_empty": true, "damage": 5},
-		{"id": "iron_pickaxe", "name": "Iron pick", "icon": 26, "max": 1, "tool": "mine", "bonus": 3, "hide_empty": true, "damage": 4},
+		{"id": "iron_pickaxe", "name": "Iron pick", "icon": 26, "max": 1, "tool": "mine", "tier": 2, "bonus": 3, "hide_empty": true, "damage": 4},
 		{"id": "cooked_meat", "name": "Cooked meat", "icon": 27, "food": 40, "well_fed": 60, "hide_empty": true},
 		{"id": "cooked_fish", "name": "Cooked fish", "icon": 28, "food": 34, "well_fed": 60, "hide_empty": true},
 		{"id": "stew", "name": "Stew", "icon": 29, "food": 55, "drink": 15, "well_fed": 150, "warm": 15, "hide_empty": true},
@@ -47,6 +47,19 @@
 		{"id": "slime_crown", "name": "Slime crown", "icon": 57, "max": 1, "summons": "slime_king", "info": "Right click to call the Slime King", "hide_empty": true},
 		{"id": "boar_bait", "name": "Boar bait", "icon": 58, "max": 1, "summons": "great_boar", "info": "Right click to call the Great Boar", "hide_empty": true},
 		{"id": "king_blade", "name": "King's blade", "icon": 59, "max": 1, "damage": 11, "hide_empty": true},
-		{"id": "tusk_armor", "name": "Tusk armour", "icon": 60, "max": 1, "slot": "body", "defense": 7, "insulation": 8, "hide_empty": true}
+		{"id": "tusk_armor", "name": "Tusk armour", "icon": 60, "max": 1, "slot": "body", "defense": 7, "insulation": 8, "hide_empty": true},
+		{"id": "copper_ore", "name": "Copper ore", "icon": 61, "hide_empty": true},
+		{"id": "coal", "name": "Coal", "icon": 62, "hide_empty": true},
+		{"id": "gold_ore", "name": "Gold ore", "icon": 63, "hide_empty": true},
+		{"id": "copper_ingot", "name": "Copper ingot", "icon": 64, "hide_empty": true},
+		{"id": "iron_ingot", "name": "Iron ingot", "icon": 65, "hide_empty": true},
+		{"id": "gold_ingot", "name": "Gold ingot", "icon": 66, "hide_empty": true},
+		{"id": "copper_pickaxe", "name": "Copper pick", "icon": 67, "max": 1, "tool": "mine", "tier": 1, "bonus": 2, "damage": 3, "hide_empty": true},
+		{"id": "copper_axe", "name": "Copper axe", "icon": 68, "max": 1, "tool": "chop", "bonus": 3, "damage": 4, "hide_empty": true},
+		{"id": "copper_sword", "name": "Copper sword", "icon": 69, "max": 1, "damage": 7, "hide_empty": true},
+		{"id": "gold_pickaxe", "name": "Gold pick", "icon": 70, "max": 1, "tool": "mine", "tier": 3, "bonus": 4, "damage": 5, "hide_empty": true},
+		{"id": "gold_sword", "name": "Gold sword", "icon": 71, "max": 1, "damage": 10, "hide_empty": true},
+		{"id": "furnace", "name": "Furnace", "icon": 72, "info": "Smelts ore into ingots", "hide_empty": true},
+		{"id": "torch", "name": "Torch", "icon": 73, "info": "Light for dark places", "hide_empty": true}
 	]
 }

@@ -1,6 +1,6 @@
 # M12 asset list: borrowed and original
 
-> A record of M12. Art added since is listed in `CREDITS.md` and `docs/ART_GUIDE.md`.
+> A record of M12. Art added since is listed in `CREDITS.md` and `docs/ART_GUIDE.md`. For planned art and new sources, see `docs/ASSET_PLAN.md`.
 
 **Borrowed** = from the CraftPix free packs in `assets.zip` (cut out by `tools/import_assets.py`).
 **Original** = drawn in code by `tools/generate_art.py` for this project.

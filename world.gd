@@ -14,7 +14,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH }
 
 
 ## Outline drawn on the tile the player is facing.
@@ -74,6 +74,7 @@ var minimap: Minimap
 var survival: Survival
 var stats_screen: StatsScreen
 var building: Building
+var caves: Caves
 var storage_menu: StorageMenu
 var flow: RunFlow
 var creative: Creative
@@ -108,6 +109,7 @@ func _ready() -> void:
 	_saver = RunSaver.new(self)
 	building = Building.new(self)
 	flow = RunFlow.new(self)
+	caves = Caves.new(self)
 	ground.tile_set = TileArt.water_tileset()
 	ground.z_index = -2
 	shore.tile_set = TileArt.foam_tileset()
@@ -162,6 +164,7 @@ func _ready() -> void:
 	craft_menu = CraftMenu.new()
 	add_child(craft_menu)
 	craft_menu.near_fire = survival.near_fire
+	craft_menu.near_furnace = survival.near_furnace
 	craft_menu.setup(inventory)
 	craft_menu.toggled.connect(_on_craft_menu_toggled)
 	craft_menu.craft_requested.connect(_actions.craft)
@@ -252,6 +255,7 @@ func _process(delta: float) -> void:
 	if Building.PIECES.has(inventory.held()):
 		GameState.build_choice = inventory.held()
 	refresh_view()
+	caves.update()
 	if map != null:
 		map.update(world_to_cell(player.position))
 	_chunks.fade_around(player.position, _points_of_interest())
@@ -453,8 +457,9 @@ func _on_night_started() -> void:
 
 func _on_dawn_started() -> void:
 	spawner.active = false
-	spawner.despawn_all()
-	audio.play_music("day")
+	if not caves.under:
+		spawner.despawn_all()
+		audio.play_music("day")
 	var level := difficulty_level()
 	var worse := Difficulty.max_slimes(level) > Difficulty.max_slimes(maxi(0, level - 1)) \
 		and level % 4 == 0 or Difficulty.slime_hp(level) > Difficulty.slime_hp(maxi(0, level - 1))

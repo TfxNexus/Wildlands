@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- Docs: new roadmap from 1.3.x to 2.5, feature specs, asset plan and decisions D-039 to D-050. No code changes.
 - Elite slimes and hunters from day 2: golden, three times the health, hit harder, drop more.
 - Two bosses, the Slime King and the Great Boar, summoned with a craftable lure. They charge, have a health bar at the top of the screen and drop their own gear.
 - Slimes, animals and bosses now share one creature system.

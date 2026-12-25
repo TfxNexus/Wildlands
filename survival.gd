@@ -65,6 +65,16 @@ func near_fire() -> bool:
 	return _world.in_safe_zone(_world.player.position)
 
 
+## A furnace within a couple of tiles.
+func near_furnace() -> bool:
+	var here: Vector2i = _world.world_to_cell(_world.player.position)
+	for x in range(-2, 3):
+		for y in range(-2, 3):
+			if _world.get_tile(here + Vector2i(x, y)) == _world.T.FURNACE:
+				return true
+	return false
+
+
 ## Inside a room closed off by walls and doors.
 func is_indoors() -> bool:
 	return _world.building.is_enclosed(_world.world_to_cell(_world.player.position))

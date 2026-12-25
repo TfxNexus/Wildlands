@@ -102,6 +102,9 @@ func craft(recipe: Dictionary) -> void:
 	if recipe.get("near", "") == "fire" and not Crafting.costless and not _world.survival.near_fire():
 		_world.hud.toast("Stand by a campfire to cook")
 		return
+	if recipe.get("near", "") == "furnace" and not Crafting.costless and not _world.survival.near_furnace():
+		_world.hud.toast("Stand by a furnace to smelt")
+		return
 	if Crafting.craft(recipe, _world.inventory):
 		_world.audio.play("craft")
 		GameState.count("cooked" if recipe.get("near", "") == "fire" else "crafted")

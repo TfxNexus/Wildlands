@@ -123,7 +123,8 @@ func secondary() -> void:
 	if _world.is_over() or _world.player.locked:
 		return
 	var cell := target_cell()
-	if not _world.player.boating and (_world.building.interact(cell) or _world.landmarks.interact(cell)):
+	if not _world.player.boating and (_world.building.interact(cell) or _world.landmarks.interact(cell) \
+			or _world.caves.interact(cell)):
 		return
 	var id := held()
 	if _world.player.boating or id == "raft":

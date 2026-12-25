@@ -14,10 +14,12 @@ const NIGHT_COLOR := Color(0.27, 0.31, 0.55)
 const DAWN_COLOR := Color(0.95, 0.72, 0.62)
 const DAY_COLOR := Color(1, 1, 1)
 const DUSK_COLOR := Color(1.0, 0.7, 0.52)
+const CAVE_COLOR := Color(0.52, 0.5, 0.64)  # dark at any hour
 
 var time := START_TIME
 var day := 1
 var running := true
+var underground := false
 
 var _gradient := Gradient.new()
 
@@ -47,7 +49,17 @@ func advance(seconds: float) -> void:
 	elif was_night and not now_night:
 		day += 1
 		dawn_started.emit()
-	color = _gradient.sample(time)
+	_tint()
+
+
+func set_underground(value: bool) -> void:
+	if value != underground:
+		underground = value
+		_tint()
+
+
+func _tint() -> void:
+	color = CAVE_COLOR if underground else _gradient.sample(time)
 
 
 func is_night() -> bool:
@@ -58,7 +70,7 @@ func is_night() -> bool:
 func set_clock(new_day: int, new_time: float) -> void:
 	day = maxi(1, new_day)
 	time = fposmod(new_time, 1.0)
-	color = _gradient.sample(time)
+	_tint()
 
 
 ## "HH:MM" for the HUD.

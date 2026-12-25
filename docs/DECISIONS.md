@@ -92,6 +92,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Context:** ROADMAP M4 says rocks require a pickaxe. If the pickaxe needed stone, the game would soft-lock.
 - **Decision:** Owning a tool is enough (no equip step). Axe: +2 wood per chop. Pickaxe: +1 stone per mine, and mining is impossible without one. The pickaxe recipe uses wood only (6). The axe (3 wood + 3 stone) and campfire (5 wood + 3 stone) need stone, so the order is forced: pickaxe first. Tools have `max: 1`. This also refines the example recipe in `docs/ARCHITECTURE.md`.
 - **Consequences:** No durability or speed system. Faster gathering would need a hit-count system (see D-006).
+- **Later:** Extended by D-041 (punching with held items). Rock and ore still need a pickaxe.
 
 ## D-017: Campfire is a placed tile
 - **Status:** Accepted
@@ -255,6 +256,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Accepted
 - **Decision:** A 9-slot hotbar and 27-slot bag, stacks of 99. Tools work only when held. Mouse aim, left click to hit, right click to use. Smart aim (Z) locks tools and swings on to what is close. Trees and rocks take several hits.
 - **Consequences:** `Inventory` counts still drive the rules; `slots` only says where stacks sit. Older tests set `ItemDefs.classic_tools`.
+- **Later:** Keys change in D-039 (planned for 1.4).
 
 ---
 
@@ -268,3 +270,64 @@ Owner's call. No durability on tools, weapons or armour. Items differ by their s
 
 ## D-038: Bosses are summoned
 A crafted lure calls a boss, so you choose when to fight. The lure is used up only on victory. Campfires don't protect against bosses. Boss art is a scaled and tinted creature sprite until there is real art. Boss health is not saved: quitting mid-fight ends the fight.
+
+## D-039: E is the inventory, right click uses (planned, 1.4)
+- **Status:** Accepted (owner asked)
+- **Decision:** E opens the inventory and closes screens. Right click interacts or uses the held item. Q drops (1.5). The F, T, H, G, V, Q-place and X defaults go; F becomes a keyboard "use".
+- **Consequences:** Saved custom keys need converting. Tests, help panel and README change. Right click has a fixed order: target, held item, shield.
+
+## D-040: A swing hits everything in its area (planned, 1.4)
+- **Status:** Accepted (owner asked)
+- **Decision:** One swing damages every creature in the arc and the target tile. Stamina is charged once.
+- **Consequences:** Fighting near your base can damage it, so built pieces take several hits.
+
+## D-041: Punching and hardness (planned, 1.4)
+- **Status:** Proposed
+- **Decision:** Bare hands and most held items can break trees, plants and weak built pieces. Rock and ore need a pickaxe. Hardness is tile data.
+- **Consequences:** Replaces the X take-back key.
+
+## D-042: Invulnerability after a hit (planned, 1.4)
+- **Status:** Accepted (owner asked)
+- **Decision:** 0.8 s after a creature or projectile hit, with blink and knockback. Damage over time ignores it.
+- **Consequences:** Groups are less deadly, so slime numbers may need retuning.
+
+## D-043: Items drop into the world (planned, 1.5)
+- **Status:** Accepted (owner asked)
+- **Decision:** Drops are saved world objects with a small pickup radius stored as a stat. Q drops an item.
+- **Consequences:** Needs a loose-drop cap and merging. Chests move to slots (save version 6).
+
+## D-044: Off-hand shield (planned, 1.8)
+- **Status:** Accepted (owner asked)
+- **Decision:** New off-hand slot; hold right click to block what is in front, at a stamina cost.
+- **Consequences:** Blocking only works when nothing else claims the right click.
+
+## D-045: Underground is a second layer (planned, 1.9)
+- **Status:** Accepted (owner left the choice to the assistant)
+- **Context:** Cave sites are rare on the endless map, so entrances alone would be hard to find.
+- **Decision:** One cave layer under the whole world. Dig down with a shovel on open ground; cave entrances are ready-made shortcuts. No height levels within a layer.
+- **Consequences:** Changed tiles, explored map, drops and waypoints are all keyed by layer. A save migration is needed.
+
+## D-046: NPCs, trading and simple requests are in scope (planned, 2.1)
+- **Status:** Accepted (owner asked)
+- **Decision:** Removes the old non-goal for NPC trading and quests. No dialogue trees, no story.
+- **Consequences:** Needs character art (`docs/ASSET_PLAN.md`).
+
+## D-047: Cloud saves use a free tier only (planned, 2.4)
+- **Status:** Proposed (service not chosen)
+- **Decision:** Local saves stay the default; cloud is optional. Try Epic Online Services first. No paid hosting.
+- **Consequences:** Probably needs an add-on, which needs the owner's approval (AGENTS.md rule 4).
+
+## D-048: Multiplayer may come later (planned, 2.5)
+- **Status:** Proposed
+- **Decision:** No longer a non-goal, but not committed. Small co-op, host in charge. Until decided, new systems should not assume there is only ever one player.
+- **Consequences:** A large rewrite if done.
+
+## D-049: CraftPix scenery is the art reference (planned, 1.7)
+- **Status:** Proposed
+- **Decision:** New and script-drawn art is matched to the CraftPix scenery. Where scripts can't do that, use an outside pack listed in `docs/ASSET_PLAN.md`.
+- **Consequences:** More third-party art, so D-031 should be settled first.
+
+## D-050: Power and automation are in scope (planned, 2.2)
+- **Status:** Accepted (owner asked)
+- **Decision:** Removes the old non-goal for complex building logistics.
+- **Consequences:** Machines must be calculable for time their chunk was unloaded.

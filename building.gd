@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Items that can be placed, and the tile each one becomes.
 const PIECES := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
-	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE"}
+	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH"}
 const ROOM_LIMIT := 64     # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 
