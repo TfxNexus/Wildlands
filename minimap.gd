@@ -24,6 +24,7 @@ var _dot := ColorRect.new()
 var _big_dot := ColorRect.new()
 var _cell := Vector2i(-999, -999)
 var _dirty := false
+var _big_map: TextureRect
 var _origin := Vector2i.ZERO     # the cell at the top left of the picture
 var _pictures := {}              # endless map: chunk -> Image of its explored cells
 
@@ -91,6 +92,7 @@ func _build_big() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_big.add_child(dim)
 	var map := TextureRect.new()
+	_big_map = map
 	map.texture = _texture
 	for side in ["anchor_left", "anchor_right", "anchor_top", "anchor_bottom"]:
 		map.set(side, 0.5)
@@ -116,6 +118,13 @@ func set_full(open: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("map") and not _world.is_over():
 		set_full(not full_open)
+	elif full_open and GameState.creative and event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		var at := _big_map.get_local_mouse_position()
+		if not Rect2(Vector2.ZERO, Vector2(SIZE, SIZE)).has_point(at):
+			return
+		set_full(false)
+		_world.creative.teleport(Vector2i(at) + _origin)
 	elif full_open and event.is_action_pressed("ui_cancel"):
 		set_full(false)
 	else:
@@ -129,6 +138,21 @@ func _process(_delta: float) -> void:
 
 
 ## A new run (or a damaged save) leaves the memory empty: make it the right size.
+## Creative mode: marks everything around a cell as seen.
+func reveal_area(center: Vector2i, radius: int) -> void:
+	for x in range(-radius, radius + 1):
+		for y in range(-radius, radius + 1):
+			var cell := center + Vector2i(x, y)
+			if x * x + y * y > radius * radius or (_world.map == null and not _inside(cell)) or is_explored(cell):
+				continue
+			if _world.map == null:
+				GameState.explored[cell.y * SIZE + cell.x] = 1
+			else:
+				_remember(cell)
+			_paint(cell)
+	_dirty = true
+
+
 func _ensure_memory() -> void:
 	if GameState.explored.size() != CELLS:
 		GameState.explored = PackedByteArray()

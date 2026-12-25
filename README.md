@@ -18,6 +18,7 @@ Craft a raft, face water and press **Q** to board. Steer with WASD, then face op
 - 4 hides (from animals)
 
 ## Features
+- **Creative mode:** choose it for a new game, or switch it on from the Esc menu
 - **Raft:** build it and steer across water
 - **Endless world:** walk as far as you like; every seed gives a different world, and difficulty rises with days survived
 - **Seven biomes:** grassland, forest, desert, snow, swamp, mountains and beach, each with its own resources, creatures and hazards
@@ -43,6 +44,7 @@ Craft a raft, face water and press **Q** to board. Steer with WASD, then face op
 | C | Crafting menu (A/D tab, W/S select, E craft) |
 | V | Choose which piece to place |
 | Q | Place it, or board and leave the raft |
+| B | Creative tools (creative mode only) |
 | X | Take back something you placed |
 | Space | Attack |
 | M | Island map (pink ruin, orange wreck, black cave, yellow chest) |

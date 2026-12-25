@@ -42,9 +42,10 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 4. **Do not add third-party addons or dependencies** without asking the owner and recording a decision in `docs/DECISIONS.md`.
 5. **Art:** PNGs in `assets/art/` come from `tools/generate_art.py`; PNGs in `assets/art/pack/` come from `tools/import_assets.py` (run the first one first). To change art, edit the script and re-run it (or overwrite a PNG with hand-made art of the same layout, see `docs/ART_GUIDE.md`). Don't add third-party art without recording the license in `CREDITS.md`.
 6. **Use static typing** in GDScript wherever practical, and follow the conventions in `docs/ARCHITECTURE.md`.
-7. **One feature at a time.** Finish, test, commit, then start the next. A big scope is intended (D-030); follow the roadmap order.
-8. **Don't rewrite working code** to match personal style. Make the smallest change that meets the task.
-9. **Never claim something runs** unless you verified it or clearly label it untested. Godot API names change between versions; if unsure, say so.
+7. **Keep creative mode complete:** anything new must be testable from the B panel (`creative_menu.gd`), without commands.
+8. **One feature at a time.** Finish, test, commit, then start the next. A big scope is intended (D-030); follow the roadmap order.
+9. **Don't rewrite working code** to match personal style. Make the smallest change that meets the task.
+10. **Never claim something runs** unless you verified it or clearly label it untested. Godot API names change between versions; if unsure, say so.
 
 ## 5. Gotchas (real mistakes already made, so avoid them)
 

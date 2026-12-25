@@ -8,6 +8,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 
 | Area | Files |
 |---|---|
+| Creative | `creative.gd` (cheats and tile painting), `creative_menu.gd` (panel) |
 | World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd`, `minimap.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
 | Player and items | `player.gd`, `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |

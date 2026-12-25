@@ -60,7 +60,13 @@ static func is_capped(recipe: Dictionary, inventory: Inventory) -> bool:
 	return false
 
 
+## Creative mode: recipes cost nothing.
+static var costless := false
+
+
 static func can_craft(recipe: Dictionary, inventory: Inventory) -> bool:
+	if costless:
+		return not is_capped(recipe, inventory)
 	var inputs: Dictionary = recipe["inputs"]
 	for id in inputs:
 		if inventory.count(String(id)) < int(inputs[id]):
@@ -73,8 +79,9 @@ static func craft(recipe: Dictionary, inventory: Inventory) -> bool:
 	if not can_craft(recipe, inventory):
 		return false
 	var inputs: Dictionary = recipe["inputs"]
-	for id in inputs:
-		inventory.remove(String(id), int(inputs[id]))
+	if not costless:
+		for id in inputs:
+			inventory.remove(String(id), int(inputs[id]))
 	var out: Dictionary = recipe["output"]
 	for id in out:
 		inventory.add(String(id), int(out[id]))

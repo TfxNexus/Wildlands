@@ -99,7 +99,7 @@ func place() -> void:
 func craft(recipe: Dictionary) -> void:
 	if _world.is_over():
 		return
-	if recipe.get("near", "") == "fire" and not _world.survival.near_fire():
+	if recipe.get("near", "") == "fire" and not Crafting.costless and not _world.survival.near_fire():
 		_world.hud.toast("Stand by a campfire to cook")
 		return
 	if Crafting.craft(recipe, _world.inventory):

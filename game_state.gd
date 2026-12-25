@@ -26,6 +26,8 @@ var worn := ""           # item id of the clothing being worn, or ""
 var totals := {}         # this run's numbers, for the stats screen
 var island := 1
 var boating := false     # on the raft (endless map)
+var creative := false    # creative mode (creative.gd)
+var setup_creative := false
 var hardcore := false    # dying deletes the save, and beds don't bring you back
 var bed := NO_BED        # where you wake up after dying
 var under := {}          # Vector2i -> [tile types] buried under what you built
@@ -61,6 +63,7 @@ func new_run() -> void:
 	totals = {}
 	island = 1
 	boating = false
+	creative = false
 	hardcore = false
 	bed = NO_BED
 	under = {}
@@ -102,7 +105,8 @@ func next_island(from_day: int) -> void:
 ## Adds to this run's numbers and the all-time ones.
 func count(key: String, amount: float = 1.0) -> void:
 	totals[key] = float(totals.get(key, 0.0)) + amount
-	Totals.add(key, amount)
+	if not creative:  # cheated runs stay out of the all-time records
+		Totals.add(key, amount)
 
 
 func save_game() -> bool:
@@ -129,6 +133,7 @@ func save_game() -> bool:
 		"explored_chunks": seen_chunks,
 		"island": island,
 		"boating": boating,
+		"creative": creative,
 		"hardcore": hardcore,
 		"bed": [bed.x, bed.y],
 		"under": buried,
@@ -205,6 +210,7 @@ func load_game() -> String:
 	rabbits_hunted = int(data.get("rabbits_hunted", 0))
 	island = int(data["island"])
 	boating = bool(data.get("boating", false))  # optional
+	creative = bool(data.get("creative", false))
 	hardcore = bool(data["hardcore"])
 	bed = Vector2i(int(data["bed"][0]), int(data["bed"][1]))
 	if world_gen < 4 and bed == Vector2i(-1, -1):  # how older saves wrote "no bed"
