@@ -1,16 +1,30 @@
 class_name Inventory
 extends RefCounted
-## Simple item container. Item ids are lowercase strings, e.g. "wood".
+## Item container. Item ids are lowercase strings, e.g. "wood".
+## Counts are what the game rules use; `slots` is where the items sit on screen
+## (the first HOTBAR slots are the hotbar).
 
 signal changed
 
+const HOTBAR := 9
+const SIZE := 36
+const STACK := 99
+
+var selected := 0  # hotbar slot in the player's hand
+var slots: Array = []  # each null, or [item id, amount]
+
 var _items: Dictionary = {}
+
+
+func _init() -> void:
+	slots.resize(SIZE)
 
 
 func add(item_id: String, amount: int = 1) -> void:
 	if amount <= 0:
 		return
 	_items[item_id] = count(item_id) + amount
+	_arrange()
 	changed.emit()
 
 
@@ -23,6 +37,17 @@ func remove(item_id: String, amount: int = 1) -> bool:
 		_items.erase(item_id)
 	else:
 		_items[item_id] = left
+	# take from the hand first, then from the last slots
+	var order: Array = [selected]
+	order.append_array(range(SIZE - 1, -1, -1))
+	for i: int in order:
+		if amount > 0 and slots[i] != null and slots[i][0] == item_id:
+			var taken: int = mini(amount, slots[i][1])
+			slots[i][1] -= taken
+			amount -= taken
+			if slots[i][1] == 0:
+				slots[i] = null
+	_arrange()
 	changed.emit()
 	return true
 
@@ -34,3 +59,92 @@ func count(item_id: String) -> int:
 ## Returns a copy, so callers can't modify the inventory by accident.
 func all() -> Dictionary:
 	return _items.duplicate()
+
+
+## The item id in the player's hand, or "".
+func held() -> String:
+	return slots[selected][0] if slots[selected] != null else ""
+
+
+func select(index: int) -> void:
+	selected = posmod(index, HOTBAR)
+	changed.emit()
+
+
+## Moves up to `amount` from one slot to another: stacks, fills, or swaps.
+func move(from: int, to: int, amount: int = STACK) -> void:
+	if from == to or slots[from] == null:
+		return
+	var source: Array = slots[from]
+	amount = mini(amount, source[1])
+	if slots[to] == null:
+		slots[to] = [source[0], amount]
+		source[1] -= amount
+	elif slots[to][0] == source[0]:
+		var fits: int = mini(amount, STACK - int(slots[to][1]))
+		slots[to][1] += fits
+		source[1] -= fits
+	elif amount == source[1]:
+		slots[from] = slots[to]
+		slots[to] = source
+		changed.emit()
+		return
+	if source[1] == 0:
+		slots[from] = null
+	changed.emit()
+
+
+## Shift-click: between the hotbar and the bag.
+func quick_move(from: int) -> void:
+	var targets := range(HOTBAR, SIZE) if from < HOTBAR else range(0, HOTBAR)
+	for i: int in targets:
+		if slots[from] != null and slots[i] != null and slots[i][0] == slots[from][0]:
+			move(from, i)
+	for i: int in targets:
+		if slots[from] != null and slots[i] == null:
+			move(from, i)
+
+
+func layout() -> Array:
+	var out: Array = []
+	for i in SIZE:
+		if slots[i] != null:
+			out.append([i, slots[i][0], slots[i][1]])
+	return out
+
+
+## Puts a saved layout back. Counts stay in charge, so a wrong layout loses nothing.
+func restore_layout(rows: Array, hand: int) -> void:
+	slots.fill(null)
+	for row in rows:
+		if typeof(row) == TYPE_ARRAY and row.size() == 3 and int(row[0]) >= 0 and int(row[0]) < SIZE:
+			slots[int(row[0])] = [String(row[1]), clampi(int(row[2]), 1, STACK)]
+	selected = clampi(hand, 0, HOTBAR - 1)
+	_arrange()
+	changed.emit()
+
+
+## Makes the slots agree with the counts: trims extras, then places what has no slot.
+func _arrange() -> void:
+	var placed := {}
+	for i in SIZE:
+		if slots[i] == null:
+			continue
+		var id: String = slots[i][0]
+		var room: int = count(id) - int(placed.get(id, 0))
+		if room <= 0:
+			slots[i] = null
+			continue
+		slots[i][1] = mini(slots[i][1], room)
+		placed[id] = int(placed.get(id, 0)) + int(slots[i][1])
+	for id: String in _items:
+		var loose: int = count(id) - int(placed.get(id, 0))
+		for i in SIZE:
+			if loose > 0 and slots[i] != null and slots[i][0] == id:
+				var fits: int = mini(loose, STACK - int(slots[i][1]))
+				slots[i][1] += fits
+				loose -= fits
+		for i in SIZE:
+			if loose > 0 and slots[i] == null:
+				slots[i] = [id, mini(loose, STACK)]
+				loose -= slots[i][1]

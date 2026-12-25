@@ -18,6 +18,10 @@ static var _items: Dictionary = {}
 static var _order: Array[String] = []
 static var _loaded := false
 
+## Tools work from the bag and blocks break in one hit (the rules before the hotbar).
+## Only the older tests use this.
+static var classic_tools := false
+
 
 ## Reads a JSON file. Returns null (and logs an error) if it is missing or invalid.
 static func load_json(path: String) -> Variant:
@@ -108,20 +112,39 @@ static func max_stack(id: String) -> int:
 	return int(_items.get(id, {}).get("max", 0))
 
 
-## True if the inventory holds at least one tool of this kind ("chop" or "mine").
+## "chop", "mine", "fish" or "".
+static func tool_kind(id: String) -> String:
+	_load()
+	return String(_items.get(id, {}).get("tool", ""))
+
+
+## The tools that count right now: the one in your hand.
+static func _usable(inventory: Inventory) -> Array:
+	return inventory.all().keys() if classic_tools else [inventory.held()]
+
+
+## True if you are holding a tool of this kind ("chop", "mine" or "fish").
 static func has_tool(kind: String, inventory: Inventory) -> bool:
 	_load()
-	for id in _order:
-		if String(_items[id].get("tool", "")) == kind and inventory.count(id) > 0:
+	for id: String in _usable(inventory):
+		if tool_kind(id) == kind:
 			return true
 	return false
 
 
-## Extra items per gather action from the best owned tool of this kind (0 if none).
+## True if a tool of this kind is anywhere in the inventory.
+static func owns_tool(kind: String, inventory: Inventory) -> bool:
+	for id: String in inventory.all():
+		if tool_kind(id) == kind:
+			return true
+	return false
+
+
+## Extra items per gather action from the tool in hand (0 if none).
 static func tool_bonus(kind: String, inventory: Inventory) -> int:
 	_load()
 	var best := 0
-	for id in _order:
-		if String(_items[id].get("tool", "")) == kind and inventory.count(id) > 0:
+	for id: String in _usable(inventory):
+		if tool_kind(id) == kind:
 			best = maxi(best, int(_items[id].get("bonus", 0)))
 	return best

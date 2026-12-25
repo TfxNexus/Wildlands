@@ -251,6 +251,13 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ---
 
+## D-036: Minecraft-style hands
+- **Status:** Accepted
+- **Decision:** A 9-slot hotbar and 27-slot bag, stacks of 99. Tools work only when held. Mouse aim, left click to hit, right click to use. Smart aim (Z) locks tools and swings on to what is close. Trees and rocks take several hits.
+- **Consequences:** `Inventory` counts still drive the rules; `slots` only says where stacks sit. Older tests set `ItemDefs.classic_tools`.
+
+---
+
 ## D-032: The game may be monetized later
 - **Status:** Accepted
 - **Decision:** Plan to sell the game at some point. Store and price are not decided.

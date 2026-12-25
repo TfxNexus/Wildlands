@@ -1,0 +1,193 @@
+class_name HandControls
+extends Node
+## Mouse and hotbar controls: aiming, left and right click, 1-9, smart aim (Z).
+
+const REACH := 2           # tiles the mouse can reach
+const SMART_REACH := 2.5   # tiles smart aim looks for something to lock on to
+const ENEMY_REACH := 34.0  # pixels smart aim turns to hit a creature
+const REPEAT := 0.32       # seconds between swings while the button is held
+const MOUSE_IDLE := 3.0    # after this long without moving it, the keys aim again
+
+var mouse_aim := false
+var smart := not ItemDefs.classic_tools
+
+var _world: Node2D
+var _idle := 0.0
+var _wait := 0.0
+var _holding := false
+
+
+func _init(world: Node2D) -> void:
+	_world = world
+
+
+func held() -> String:
+	return _world.inventory.held()
+
+
+## The cell that E, Q and the mouse buttons act on.
+func target_cell() -> Vector2i:
+	var here: Vector2i = _world.world_to_cell(_world.player.global_position)
+	var cell: Vector2i = here + _world.player.facing
+	if mouse_aim:
+		var at: Vector2i = _world.world_to_cell(_world.get_global_mouse_position())
+		var away := at - here
+		if maxi(absi(away.x), absi(away.y)) <= REACH and away != Vector2i.ZERO:
+			cell = at
+		elif away != Vector2i.ZERO:
+			cell = here + Vector2i(Vector2(away).normalized().round())
+	var locked: Variant = _lock_on(here)
+	return locked if locked != null else cell
+
+
+## Smart aim: with an axe or pickaxe in hand, the nearest thing it works on.
+func _lock_on(here: Vector2i) -> Variant:
+	var kind := ItemDefs.tool_kind(held())
+	if not smart or (kind != "chop" and kind != "mine"):
+		return null
+	var aim: Vector2 = _world.get_global_mouse_position() if mouse_aim \
+		else _world.player.position + Vector2(_world.player.facing) * _world.TILE
+	var best: Variant = null
+	var best_d := INF
+	for x in range(-2, 3):
+		for y in range(-2, 3):
+			if Vector2(x, y).length() > SMART_REACH:
+				continue
+			var cell := here + Vector2i(x, y)
+			var rule := TileDefs.harvest(_world.get_tile(cell))
+			if rule.get("sound", "") != kind:
+				continue
+			var d: float = _world.ground.map_to_local(cell).distance_to(aim)
+			if d < best_d:
+				best = cell
+				best_d = d
+	return best
+
+
+static func toward(from: Vector2, to: Vector2) -> Vector2i:
+	var way := to - from
+	if absf(way.x) > absf(way.y):
+		return Vector2i(int(signf(way.x)), 0)
+	return Vector2i(0, int(signf(way.y)) if way.y != 0.0 else 1)
+
+
+## The closest creature a swing could turn to, or null.
+func _near_creature() -> Node2D:
+	var best: Node2D = null
+	var best_d := ENEMY_REACH
+	for creature: Node2D in _world.spawner.enemies() + _world.animals.animals():
+		var d := creature.position.distance_to(_world.player.position)
+		if d < best_d:
+			best = creature
+			best_d = d
+	return best
+
+
+## A swing at whatever is in front (or, with smart aim, at the closest creature, even behind).
+func attack() -> void:
+	if _world.is_over():
+		return
+	var near: Node2D = _near_creature() if smart else null
+	if near != null:
+		_world.player.facing = toward(_world.player.position, near.position)
+	_world.effects.swing(held(), _world.player.facing)
+	_world._on_player_attacked()
+
+
+## Left click: hit a creature, chop or mine, otherwise swing.
+func primary() -> void:
+	if _world.is_over() or _world.player.locked:
+		return
+	_wait = REPEAT
+	if mouse_aim:
+		_world.player.facing = toward(_world.player.position, _world.get_global_mouse_position())
+	var near := _near_creature()
+	var facing_it: bool = near != null and toward(_world.player.position, near.position) == _world.player.facing
+	var cell := target_cell()
+	if not (facing_it or (smart and near != null)) and not TileDefs.harvest(_world.get_tile(cell)).is_empty():
+		_world.effects.swing(held(), toward(_world.player.position, _world.ground.map_to_local(cell)))
+		_world._gathering.interact()
+	else:
+		attack()
+
+
+## Right click: use what you point at, otherwise what you hold.
+func secondary() -> void:
+	if _world.is_over() or _world.player.locked:
+		return
+	var cell := target_cell()
+	if not _world.player.boating and (_world.building.interact(cell) or _world.landmarks.interact(cell)):
+		return
+	var id := held()
+	if _world.player.boating or id == "raft":
+		_world._actions.place()
+	elif Building.PIECES.has(id):
+		GameState.build_choice = id
+		_world._actions.place()
+	elif id == "water" or id == "waterskin":
+		if _world.get_tile(cell) == _world.T.WATER:
+			_world._gathering.interact()
+		else:
+			_world.survival.drink()
+	elif ItemDefs.heal_value(id) > 0.0:
+		_world._actions.heal()
+	elif ItemDefs.food_value(id) > 0.0 or ItemDefs.value(id, "drink") > 0.0:
+		var full: bool = _world.stats.hunger >= SurvivalStats.MAX_HUNGER \
+			and _world.stats.thirst >= SurvivalStats.MAX_THIRST
+		if full and not ItemDefs.cures(id):
+			_world.hud.toast("You're full")
+		else:
+			_world._actions.consume(id)
+	elif id in Survival.CLOTHES:
+		_world.survival.wear(id)
+	else:
+		_world._gathering.interact()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		mouse_aim = true
+		_idle = 0.0
+		return
+	if _world.is_over():
+		return
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo:
+		if key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
+			_world.inventory.select(key.physical_keycode - KEY_1)
+		elif key.physical_keycode == KEY_Z:
+			smart = not smart
+			_world.hud.toast("Smart aim %s" % ("on" if smart else "off"))
+		elif key.physical_keycode == KEY_F1:
+			_world.hud.toggle_help()
+		return
+	var click := event as InputEventMouseButton
+	if click == null or _world.player.locked or _world.minimap.full_open or _world.creative.brush != "":
+		return
+	if click.button_index == MOUSE_BUTTON_LEFT:
+		_holding = click.pressed
+		mouse_aim = true
+		if click.pressed:
+			primary()
+	elif click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
+		mouse_aim = true
+		secondary()
+	elif click.pressed and click.button_index == MOUSE_BUTTON_WHEEL_UP:
+		_world.inventory.select(_world.inventory.selected - 1)
+	elif click.pressed and click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		_world.inventory.select(_world.inventory.selected + 1)
+
+
+func _process(delta: float) -> void:
+	_wait -= delta
+	_idle += delta
+	if _idle > MOUSE_IDLE and not _holding \
+			and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO:
+		mouse_aim = false
+	# facing follows the mouse, so you can back away and keep hitting what chases you
+	_world.player.aim = toward(_world.player.position, _world.get_global_mouse_position()) \
+		if mouse_aim and not _world.player.locked else Vector2i.ZERO
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_holding = false
+	elif _holding and _wait <= 0.0:
+		primary()

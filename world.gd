@@ -61,6 +61,9 @@ var building: Building
 var storage_menu: StorageMenu
 var flow: RunFlow
 var creative: Creative
+var controls: HandControls
+var effects: HandEffects
+var bag: BagMenu
 var creative_menu: CreativeMenu
 var _dead := false
 var sailing := false  # leaving for the next island
@@ -166,7 +169,11 @@ func _ready() -> void:
 	spawner.enemy_touched_player.connect(_on_enemy_touched)
 	spawner.enemy_slain.connect(func() -> void: GameState.slimes_slain += 1)
 	spawner.active = clock.is_night()
-	player.attacked.connect(_on_player_attacked)
+	effects = HandEffects.new(self)
+	add_child(effects)
+	controls = HandControls.new(self)
+	add_child(controls)
+	player.attacked.connect(controls.attack)
 	audio = GameAudio.new()
 	add_child(audio)
 	audio.play_music("night" if clock.is_night() else "day")
@@ -188,6 +195,9 @@ func _ready() -> void:
 	stats_screen = StatsScreen.new(self)
 	add_child(stats_screen)
 	animals.animal_poisoned.connect(_on_poisoned)
+	bag = BagMenu.new(self)
+	add_child(bag)
+	bag.toggled.connect(_on_storage_toggled)
 	creative = Creative.new(self)
 	add_child(creative)
 	# added last, so its panel hears B and Esc first
@@ -222,8 +232,8 @@ func _process(delta: float) -> void:
 		Totals.best("best_day", clock.day)
 	RenderingServer.set_default_clear_color(OCEAN_COLOR * clock.color)  # the sea darkens too
 	hud.set_time(clock.day, clock.clock_text(), clock.is_night(), GameState.island)
-	var piece := building.choice()
-	hud.set_piece(piece, inventory.count(piece) if piece != "" else 0)
+	if Building.PIECES.has(inventory.held()):
+		GameState.build_choice = inventory.held()
 	refresh_view()
 	if map != null:
 		map.update(world_to_cell(player.position))
@@ -233,7 +243,7 @@ func _process(delta: float) -> void:
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta)
-	if fishing.active and (target_cell() != fishing.cell or player.position.distance_to(fishing.position) > 2.0):
+	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):
 		fishing.cancel()
 		hud.toast("Stopped fishing")
 	var cell := target_cell()
@@ -257,6 +267,8 @@ func world_to_cell(world_pos: Vector2) -> Vector2i:
 
 ## The cell the player is currently facing.
 func target_cell() -> Vector2i:
+	if controls != null:
+		return controls.target_cell()
 	return world_to_cell(player.global_position) + player.facing
 
 

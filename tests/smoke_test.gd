@@ -18,6 +18,7 @@ func _initialize() -> void:
 		SaveSystem.use_slot(slot)
 		SaveSystem.delete()
 	SaveSystem.use_slot(1)
+	ItemDefs.classic_tools = true  # and for tools used from the bag, one hit per block
 	SaveSystem.new_gen = 3  # these checks are written for the fixed island
 	GameSettings.path = "user://smoke_test_settings.cfg"
 	Totals.path = "user://smoke_test_totals.json"
@@ -78,7 +79,7 @@ func _initialize() -> void:
 
 	print("Crafting")
 	_check("recipes loaded from data", Crafting.recipes().size() >= 3 and not _recipe("axe").is_empty() and not _recipe("campfire").is_empty())
-	_check("items loaded from data", ItemDefs.order().size() >= 6 and w.hud._slots.size() == ItemDefs.order().size())
+	_check("items loaded from data", ItemDefs.order().size() >= 6 and w.hud._hotbar.size() == 9)
 	var empty := Inventory.new()
 	_check("can't craft without materials", not Crafting.can_craft(_recipe("axe"), empty) and not Crafting.craft(_recipe("axe"), empty))
 	_check("failed craft changes nothing", empty.all().is_empty())
@@ -199,10 +200,10 @@ func _initialize() -> void:
 	s.health = 100.0
 	s.hunger = 100.0
 	s.changed.emit()
-	_check("10 full hearts at full health", _count_tex(w.hud._hearts, w.hud._icon(Hud.ICON_HEART_FULL)) == 10)
+	_check("a full health bar at full health", w.hud._health_bar.size.x == Hud.BAR.x)
 	s.health = 55.0
 	s.changed.emit()
-	_check("55 hp = 5 full + 1 half heart", _count_tex(w.hud._hearts, w.hud._icon(Hud.ICON_HEART_FULL)) == 5 and _count_tex(w.hud._hearts, w.hud._icon(Hud.ICON_HEART_HALF)) == 1)
+	_check("55 hp fills just over half the bar", w.hud._health_bar.size.x == ceilf(Hud.BAR.x * 0.55))
 
 	print("Audio")
 	var audio: GameAudio = w.audio

@@ -26,11 +26,17 @@ func interact() -> void:
 	if rule.is_empty():
 		return
 	if rule.has("tool") and not ItemDefs.has_tool(rule["tool"], _world.inventory):
-		_world.hud.toast(rule["missing_tool"])
+		_world.hud.toast("Hold your tool (1-9)" if ItemDefs.owns_tool(rule["tool"], _world.inventory) \
+			else rule["missing_tool"])
 		return
-	var cost := stamina_cost(rule)
+	var need := hits_needed(rule)
+	var cost := stamina_cost(rule) / need
 	if cost > 0.0 and not _world.stats.spend_stamina(cost):
 		_world.hud.toast("Too tired. Rest a moment")
+		return
+	if not _world.effects.strike(cell, need):
+		if rule.has("sound"):
+			_world.audio.play(rule["sound"])
 		return
 	var job := {"chop": "trees", "mine": "rocks"}
 	GameState.count(job.get(rule.get("sound", ""), "plants"))
@@ -40,6 +46,14 @@ func interact() -> void:
 	if rule.has("sound"):
 		_world.audio.play(rule["sound"])
 	_give(rule["drops"])
+
+
+## Trees and rocks take several hits; a better tool in hand needs fewer. Plants take one.
+func hits_needed(rule: Dictionary) -> int:
+	var kind: String = rule.get("sound", "")
+	if ItemDefs.classic_tools or (kind != "chop" and kind != "mine"):
+		return 1
+	return 5 - mini(3, ItemDefs.tool_bonus(kind, _world.inventory))
 
 
 ## Chopping and mining tire you out; a good tool makes it easier. Picking is free.
