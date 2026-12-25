@@ -98,7 +98,7 @@ func change_clothes() -> void:
 		if _world.inventory.count(id) > 0:
 			choices.append(id)
 	if choices.size() == 1:
-		_world.hud.toast("No clothes yet (C to craft)")
+		_world.hud.toast("No clothes yet (%s to craft)" % Keybinds.name_of("craft"))
 		return
 	wear(choices[(choices.find(GameState.worn) + 1) % choices.size()])
 

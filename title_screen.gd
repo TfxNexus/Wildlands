@@ -9,6 +9,13 @@ var _menu := MenuList.new()
 var _continue: Button
 var _message := Label.new()
 var _settings := SettingsPanel.new()
+var _how := VBoxContainer.new()
+var _records := VBoxContainer.new()
+var _credits := VBoxContainer.new()
+var _tip := Label.new()
+
+const TIPS := ["Hold an axe to fell trees faster.", "A campfire keeps slimes away.", "Cook meat and fish before eating.",
+	"Build a bed to set where you wake.", "A raft carries you across water."]
 var _main := VBoxContainer.new()
 var _slots := MenuList.new()
 var _setup := VBoxContainer.new()
@@ -40,17 +47,15 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	var panel := PanelContainer.new()
-	var style := StyleBoxTexture.new()
-	style.texture = load("res://assets/art/ui_panel.png")
-	style.set_texture_margin_all(6)
-	style.set_content_margin_all(12)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", Hud.panel_style(8))
 	center.add_child(panel)
 	panel.add_child(box)
 	var title := _label("WILDLANDS")
+	title.add_theme_font_override("font", Hud.title_font())
 	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", Color("ffe9a8"))
 	box.add_child(title)
+	box.add_child(_label("Gather. Build. Survive. Explore."))
 	_build_main(box)
 	box.add_child(_slots)
 	_slots.visible = false
@@ -60,6 +65,18 @@ func _ready() -> void:
 	_settings.closed.connect(_show_main)
 	var version := _label("v" + String(ProjectSettings.get_setting("application/config/version", "")))
 	box.add_child(version)
+	for page: VBoxContainer in [_how, _records, _credits]:
+		page.visible = false
+		page.add_theme_constant_override("separation", 4)
+		box.add_child(page)
+		box.move_child(page, version.get_index())
+	_tip.text = "Tip: " + TIPS.pick_random()
+	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tip.add_theme_color_override("font_outline_color", Color.BLACK)
+	_tip.add_theme_constant_override("outline_size", 2)
+	_tip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_tip.offset_top = -13
+	add_child(_tip)
 	GameSettings.load_once()
 	GameSettings.apply_display()
 	_show_main()
@@ -81,7 +98,10 @@ func _build_main(box: VBoxContainer) -> void:
 	_main.add_child(_menu)
 	_menu.add_option("New Game", _show_slots.bind(false))
 	_continue = _menu.add_option("Continue", _show_slots.bind(true))
+	_menu.add_option("How to Play", _show_info.bind(_how))
+	_menu.add_option("Records", _show_info.bind(_records))
 	_menu.add_option("Settings", _show_settings)
+	_menu.add_option("Credits", _show_info.bind(_credits))
 	_menu.add_option("Quit", func() -> void: get_tree().quit())
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_main.add_child(_message)
@@ -109,7 +129,7 @@ func _build_setup(box: VBoxContainer) -> void:
 
 
 func _show_page(page: Control) -> void:
-	for other: Control in [_main, _slots, _setup, _settings]:
+	for other: Control in [_main, _slots, _setup, _settings, _how, _records, _credits]:
 		other.visible = other == page
 
 
@@ -127,6 +147,35 @@ func _show_main() -> void:
 	_continue.focus_mode = Control.FOCUS_ALL if any else Control.FOCUS_NONE
 	_message.text = problem if not any else ""
 	_menu.focus_first()
+
+
+func _info_text(page: Control) -> String:
+	var k := func(action: String) -> String: return Keybinds.name_of(action)
+	if page == _how:
+		return "Gather wood and stone, craft tools,\nstay warm and fed.\n\n%s%s%s%s move, %s run\nLeft click hit, right click use\n1-9 hotbar, %s inventory\n%s craft, %s map, %s smart aim\n\nBuild a bed to set where you wake.\nCraft a raft to cross water." % [
+			k.call("move_up"), k.call("move_left"), k.call("move_down"), k.call("move_right"), k.call("sprint"),
+			k.call("inventory"), k.call("craft"), k.call("map"), k.call("smart_aim")]
+	if page == _records:
+		var all := Totals.all()
+		var lines := PackedStringArray()
+		for row: Array in [["best_day", "Longest survival (day)"], ["trees", "Trees felled"], ["rocks", "Rocks mined"],
+				["plants", "Plants picked"], ["animals", "Animals hunted"], ["crafted", "Things crafted"], ["meals", "Meals eaten"]]:
+			lines.append("%s: %d" % [row[1], int(all.get(row[0], 0))])
+		lines.append("Time played: %d min" % int(float(all.get("seconds", 0)) / 60.0))
+		return "\n".join(lines)
+	return "Wildlands by TfxNexus\n\nFont: Press Start 2P (OFL)\nArt: original and CraftPix packs\nSound and music: original\nMade with Godot Engine"
+
+
+func _show_info(page: VBoxContainer) -> void:
+	for child in page.get_children():
+		page.remove_child(child)
+		child.queue_free()
+	page.add_child(_label(_info_text(page)))
+	var menu := MenuList.new()
+	page.add_child(menu)
+	menu.add_option("Back", _show_main)
+	_show_page(page)
+	menu.focus_first()
 
 
 func _show_settings() -> void:
@@ -202,7 +251,7 @@ func _refresh_mode() -> void:
 	_creative_button.text = "Creative: %s" % ("On" if _creative else "Off")
 	_mode_note.text = "One life. Saves itself." if _hardcore else "Save from the Esc menu."
 	if _creative:
-		_mode_note.text = "Press B in game for tools."
+		_mode_note.text = "Press %s in game for tools." % Keybinds.name_of("creative")
 
 
 ## "" is 0 (random). Numbers are used as they are; words are turned into a number.

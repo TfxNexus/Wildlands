@@ -43,13 +43,9 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 	var panel := PanelContainer.new()
-	var style := StyleBoxTexture.new()
-	style.texture = load("res://assets/art/ui_panel.png")
-	style.set_texture_margin_all(6)
-	style.set_content_margin_all(8)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", Hud.panel_style(8))
 	center.add_child(panel)
-	_body.custom_minimum_size = Vector2(360, 200)
+	_body.custom_minimum_size = Vector2(270, 0)
 	_body.add_theme_constant_override("separation", 4)
 	panel.add_child(_body)
 
@@ -116,7 +112,7 @@ func _build() -> void:
 			for tile: String in BRUSHES:
 				_button(grid, tile.capitalize(), _pick_brush.bind(tile))
 			_note("Pick a tile, then paint with the mouse.")
-	_note("B or Esc closes")
+	_note("%s or Esc closes" % Keybinds.name_of("creative"))
 
 
 func _row() -> HBoxContainer:
@@ -137,6 +133,7 @@ func _grid(columns: int) -> GridContainer:
 func _button(parent: Control, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
+	button.custom_minimum_size = Vector2(46, 0)
 	button.focus_mode = Control.FOCUS_NONE  # game keys must not press buttons
 	button.pressed.connect(action)
 	parent.add_child(button)
@@ -173,7 +170,7 @@ func _pick_brush(tile: String) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	var toggle: bool = key != null and key.pressed and not key.echo and key.physical_keycode == KEY_B
+	var toggle: bool = key != null and key.pressed and not key.echo and event.is_action_pressed("creative")
 	if toggle and _creative.enabled():
 		set_open(not is_open)
 	elif event.is_action_pressed("ui_cancel") and (is_open or _creative.brush != ""):

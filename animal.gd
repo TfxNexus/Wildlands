@@ -98,10 +98,20 @@ func _move(step: Vector2) -> void:
 			global_position = target
 
 
+## Health bar: always on hunters, on harmless animals once hurt.
+func _draw() -> void:
+	var full := int(def["hp"])
+	if def["behaviour"] != "chase" and hp >= full:
+		return
+	draw_rect(Rect2(-8, -18, 16, 4), Color(0.07, 0.04, 0.12, 0.9))
+	draw_rect(Rect2(-7, -17, 14.0 * clampf(float(hp) / full, 0.0, 1.0), 2), Color("ff5466"))
+
+
 func hurt(amount: int) -> void:
 	if hp <= 0:
 		return
 	hp -= amount
+	queue_redraw()
 	_scared = SCARED_SECONDS
 	_think = 0.0
 	_sprite.modulate = Color(2, 2, 2)

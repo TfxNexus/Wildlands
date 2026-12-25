@@ -20,7 +20,23 @@ enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPF
 
 ## Outline drawn on the tile the player is facing.
 class TargetMarker extends Node2D:
+	var locked := false             # smart aim has a target
+	var from := Vector2.ZERO        # the player, relative to the marker
+
+
 	func _draw() -> void:
+		if locked:
+			# a dotted line to the target and pulsing gold corners
+			var length := from.length()
+			for i in range(1, int(length / 5.0) - 1):
+				draw_rect(Rect2(from.move_toward(Vector2.ZERO, i * 5.0) - Vector2.ONE, Vector2(2, 2)), Color(1, 0.85, 0.25, 0.8))
+			var r := 9.0 + roundf(absf(sin(Time.get_ticks_msec() / 180.0)) * 2.0)
+			for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+				var corner := side * r
+				for end: Vector2 in [corner - Vector2(side.x * 5.0, 0), corner - Vector2(0, side.y * 5.0)]:
+					draw_line(corner, end, Color(0.1, 0.05, 0.05), 4.0)
+					draw_line(corner, end, Color("ffd23c"), 2.0)
+			return
 		draw_rect(Rect2(-8, -8, 16, 16), Color(0, 0, 0, 0.55), false, 3.0)
 		draw_rect(Rect2(-8, -8, 16, 16), Color(1, 1, 1, 0.95), false, 1.0)
 
@@ -249,6 +265,9 @@ func _process(delta: float) -> void:
 	var cell := target_cell()
 	marker.visible = in_bounds(cell)
 	marker.position = ground.map_to_local(cell)
+	marker.locked = controls != null and controls.locked_on
+	marker.from = player.position + Vector2(0, -4) - marker.position
+	marker.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -411,7 +430,7 @@ func _on_storage_toggled(open: bool) -> void:
 func _on_creative_requested() -> void:
 	creative.set_enabled(not creative.enabled())
 	pause_menu.show_creative(creative.enabled(), not GameState.hardcore)
-	pause_menu.show_status("Press B for creative tools" if creative.enabled() else "Creative mode off")
+	pause_menu.show_status("Press %s for creative tools" % Keybinds.name_of("creative") if creative.enabled() else "Creative mode off")
 
 
 func _on_save_requested() -> void:
@@ -450,7 +469,7 @@ func _on_poisoned(seconds: float) -> void:
 	if is_over() or in_safe_zone(player.global_position):
 		return
 	stats.add_poison(seconds)
-	hud.toast("Poisoned! H uses a salve", 2.0)
+	hud.toast("Poisoned! %s uses a salve" % Keybinds.name_of("heal"), 2.0)
 
 
 func _on_enemy_touched(amount: float) -> void:

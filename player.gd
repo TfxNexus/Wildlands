@@ -78,30 +78,7 @@ func _ready() -> void:
 
 
 func _setup_input() -> void:
-	var keys := {
-		"move_left": KEY_A, "move_right": KEY_D,
-		"move_up": KEY_W, "move_down": KEY_S,
-		"interact": KEY_E,
-		"eat": KEY_F,
-		"place": KEY_Q,
-		"craft": KEY_C,
-		"attack": KEY_SPACE,
-		"restart": KEY_R,
-		"heal": KEY_H,
-		"map": KEY_M,
-		"sprint": KEY_SHIFT,
-		"drink": KEY_T,
-		"clothes": KEY_G,
-		"stats": KEY_TAB,
-		"cycle": KEY_V,
-		"pickup": KEY_X,
-	}
-	for action in keys:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-			var ev := InputEventKey.new()
-			ev.physical_keycode = keys[action]
-			InputMap.action_add_event(action, ev)
+	Keybinds.apply()
 
 
 func _build_sprite() -> void:

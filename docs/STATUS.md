@@ -1,5 +1,7 @@
 # Project Status (handoff file)
 
+> UI rework, key rebinding, smart aim, health bars and tool icons added. **Untested in Godot**: run it and the tests.
+
 > **Update this file at the end of every work session.**
 
 - **Last updated:** 2026-12-24

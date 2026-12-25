@@ -78,6 +78,7 @@ func spawn_at(cell: Vector2i) -> Enemy:
 ## Puts a saved slime back exactly where it was.
 func restore(pos: Vector2, hp: int) -> void:
 	var e := _add(pos)
+	e.max_hp = e.hp
 	e.hp = clampi(hp, 1, e.hp)
 
 

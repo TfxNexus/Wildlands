@@ -3,6 +3,8 @@
 ## Font
 - **Press Start 2P** by Cody "CodeMan38" Boisclair. Licensed under the SIL Open Font License 1.1. See `assets/fonts/OFL.txt`.
 
+- **WildPixel** (menu and HUD text): built by `tools/generate_font.py` from the classic public-domain 5x7 LCD font.
+
 ## Art
 - Sprites and tiles directly in `assets/art/` are original to this project, drawn by `tools/generate_art.py`.
 - The sheets in `assets/art/pack/` are built by `tools/import_assets.py` from free **CraftPix** packs, cut up and partly redrawn (berries on the bushes, half and empty hunger icons):

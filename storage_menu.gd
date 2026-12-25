@@ -46,11 +46,7 @@ func _ready() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(center)
 	var panel := PanelContainer.new()
-	var style := StyleBoxTexture.new()
-	style.texture = load("res://assets/art/ui_panel.png")
-	style.set_texture_margin_all(6)
-	style.set_content_margin_all(8)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", Hud.panel_style(8))
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -65,7 +61,7 @@ func _ready() -> void:
 		row.add_child(column)
 		_columns.append(column)
 	var hint := Label.new()
-	hint.text = "A/D Side  W/S Pick  E Move one\nF Move all  Esc Close"
+	hint.text = "%s/%s Side  %s/%s Pick  %s Move one\n%s Move all  Esc Close" % [Keybinds.name_of("move_left"), Keybinds.name_of("move_right"), Keybinds.name_of("move_up"), Keybinds.name_of("move_down"), Keybinds.name_of("interact"), Keybinds.name_of("eat")]
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_color_override("font_color", HINT_COLOR)
 	box.add_child(hint)

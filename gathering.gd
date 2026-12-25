@@ -27,7 +27,7 @@ func interact() -> void:
 		return
 	if rule.has("tool") and not ItemDefs.has_tool(rule["tool"], _world.inventory):
 		_world.hud.toast("Hold your tool (1-9)" if ItemDefs.owns_tool(rule["tool"], _world.inventory) \
-			else rule["missing_tool"])
+			else String(rule["missing_tool"]).replace("(C ", "(%s " % Keybinds.name_of("craft")))
 		return
 	var need := hits_needed(rule)
 	var cost := stamina_cost(rule) / need
@@ -84,7 +84,7 @@ func _give(drops: Array) -> void:
 
 func _fish(cell: Vector2i) -> void:
 	if not ItemDefs.has_tool("fish", _world.inventory):
-		_world.hud.toast("Need a fishing rod (C to craft)")
+		_world.hud.toast("Need a fishing rod (%s to craft)" % Keybinds.name_of("craft"))
 	elif not _world.fishing.active:
 		_world.fishing.start(cell, _world.player.position)
 		_world.hud.toast("Fishing... stand still")
