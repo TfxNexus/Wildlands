@@ -21,6 +21,7 @@ var poison := 0.0        # seconds left
 var well_fed := 0.0      # seconds left
 var exhausted := false   # ran out of stamina: no sprinting until it recovers a bit
 var is_dead := false
+var pickup_radius := Balance.num("loot", "pickup_radius")  # px; a stat so it can be raised (D-043)
 var invincible := false   # creative mode: nothing drains or hurts
 var last_cause := ""     # what did the most recent damage, for the death screen
 

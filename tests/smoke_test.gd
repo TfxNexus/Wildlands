@@ -13,6 +13,7 @@ func _check(name: String, ok: bool) -> void:
 
 
 func _initialize() -> void:
+	Drops.instant = true  # loot goes straight to the bag; drops_test.gd covers the ground
 	SaveSystem.base = "user://smoke_test_save"  # never touch the real saves
 	for slot in range(1, SaveSystem.SLOTS + 1):
 		SaveSystem.use_slot(slot)

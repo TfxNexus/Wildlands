@@ -3,7 +3,7 @@ extends Node
 ## Spawns slimes just off-screen while `active` (night), keeps the list, resolves player attacks.
 
 signal enemy_touched_player(amount: float, from: Vector2)
-signal enemy_slain(elite: bool)
+signal enemy_slain(elite: bool, at: Vector2)
 
 const SPAWN_MIN_DIST := 140.0   # px from the player (the screen is 480 wide)
 const SPAWN_MAX_DIST := 190.0
@@ -95,7 +95,7 @@ func _add(pos: Vector2, elite: bool) -> Enemy:
 		e.make_elite()
 	_world.add_child(e)
 	e.touched_player.connect(func(amount: float, from: Vector2) -> void: enemy_touched_player.emit(amount, from))
-	e.died.connect(func() -> void: enemy_slain.emit(e.elite))
+	e.died.connect(func() -> void: enemy_slain.emit(e.elite, e.position))
 	_enemies.append(e)
 	return e
 

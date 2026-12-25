@@ -51,9 +51,9 @@ Sizes are relative (S smallest), not time estimates.
 **Done when:** you can play with mouse, WASD and E; standing in a pile of slimes hurts once per window; a swing damages a slime and the tree it stands on.
 
 ## 1.5: Loot on the ground and chests
-- [ ] Drops appear as items in the world, with a small pickup radius kept as a stat (D-043)
+- [x] Drops appear as items in the world, with a small pickup radius kept as a stat (D-043)
 - [ ] **Q** drops one from your hand, **Ctrl+Q** the stack; dragging outside the inventory drops too
-- [ ] Dropped items merge, survive save and load, and never vanish from a full inventory
+- [x] Dropped items merge, survive save and load, and never vanish from a full inventory
 - [ ] Chest screen: chest grid and your whole inventory together; **E** or **Esc** closes
 - [ ] Chest buttons: sort (name, type, amount), search, take all, deposit all, quick stack to chest, quick stack to inventory
 - [ ] Chests store slots, with a save migration (version 6)
