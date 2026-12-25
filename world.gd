@@ -472,19 +472,20 @@ func _on_poisoned(seconds: float) -> void:
 	hud.toast("Poisoned! Hold a salve and right click", 2.0)
 
 
-func _on_enemy_touched(amount: float) -> void:
+func _on_enemy_touched(amount: float, from: Vector2) -> void:
 	if not in_safe_zone(player.global_position):
-		_take_hit(amount)
+		_take_hit(amount, from)
 
 
 ## A campfire doesn't stop a boss.
-func _on_boss_touched(amount: float) -> void:
-	_take_hit(amount)
+func _on_boss_touched(amount: float, from: Vector2) -> void:
+	_take_hit(amount, from)
 
 
-func _take_hit(amount: float) -> void:
-	if is_over():
+func _take_hit(amount: float, from: Vector2) -> void:
+	if is_over() or player.is_invulnerable():
 		return
+	player.start_hit_recovery(from)  # before the damage, so dying can clear it
 	player.flash_hurt()
 	audio.play("hurt")
 	stats.damage(amount * (1.0 - survival.damage_blocked()), "attack")

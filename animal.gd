@@ -4,7 +4,7 @@ extends Creature
 ## attack if you come close. The world (parent) provides is_open_to_creatures(), in_safe_zone() and `player`.
 
 signal killed
-signal touched_player(amount: float)
+signal touched_player(amount: float, from: Vector2)
 
 const SHEET_PATH := "res://assets/art/animals.png"       # the rabbit
 const OTHERS_PATH := "res://assets/art/creatures.png"    # one row per other creature
@@ -67,7 +67,7 @@ func _physics_process(delta: float) -> void:
 		_dir = to_player.normalized() if to_player.length() > CONTACT_RANGE * 0.6 else Vector2.ZERO
 		if to_player.length() <= CONTACT_RANGE and _hit_cd <= 0.0:
 			_hit_cd = HIT_COOLDOWN
-			touched_player.emit(damage)
+			touched_player.emit(damage, global_position)
 	elif _think <= 0.0:
 		_think = randf_range(0.8, 2.0)
 		_dir = Vector2.ZERO if randf() < 0.5 else Vector2.from_angle(randf() * TAU)

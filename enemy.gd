@@ -3,7 +3,7 @@ extends Creature
 ## A night slime. Chases the player, hurts on contact, keeps away from campfires.
 ## The world (parent) provides is_open_to_creatures(), in_safe_zone() and `player`.
 
-signal touched_player(amount: float)
+signal touched_player(amount: float, from: Vector2)
 signal died
 
 const SHEET_PATH := "res://assets/art/enemy.png"
@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 		_move(dir * SPEED * delta)
 	if not player.dead and dist <= CONTACT_RANGE and _hit_cd <= 0.0:
 		_hit_cd = HIT_COOLDOWN
-		touched_player.emit(damage)
+		touched_player.emit(damage, global_position)
 	_check_stuck(delta, dir != Vector2.ZERO)
 
 

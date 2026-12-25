@@ -20,7 +20,8 @@
 		"fire_heat": 45, "fire_max": 60, "shelter_share": 0.5, "room_share": 0.8, "shelter_tiles": 2.5, "ruin_tiles": 4.5
 	},
 	"elite": {"from_level": 1, "chance": 0.06, "chance_per_level": 0.005, "chance_max": 0.2, "hp": 3.0, "damage": 1.5},
-	"combat": {"hand_damage": 2, "defense_per_point": 0.05, "defense_max": 0.6},
+	"combat": {"hand_damage": 2, "defense_per_point": 0.05, "defense_max": 0.6,
+		"invulnerable_seconds": 0.8, "knockback_px": 10, "knockback_seconds": 0.12},
 	"effects": {"poison_damage": 1.0, "well_fed_regen": 2.0, "well_fed_stamina": 1.5},
 	"drink": {"fresh_water": 40, "skin_water": 40, "skin_charges": 3},
 	"difficulty": {

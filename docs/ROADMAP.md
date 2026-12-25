@@ -45,7 +45,7 @@ Sizes are relative (S smallest), not time estimates.
 - [x] One swing hits **every** target in its area: creatures and the tree behind them (D-040)
 - [x] Punch with a bare hand or almost any held item: trees, plants, weak built pieces and floors. Rock and ore still need a pickaxe (D-041)
 - [x] Broken built pieces give the item back (replaces **X** take back)
-- [ ] I-frames: a short invulnerable window after being hit, with blinking and knockback, so five slimes can't all hit at once (D-042)
+- [x] I-frames: a short invulnerable window after being hit, with blinking and knockback, so five slimes can't all hit at once (D-042)
 - [ ] Update help panel, How to Play, README and tests
 
 **Done when:** you can play with mouse, WASD and E; standing in a pile of slimes hurts once per window; a swing damages a slime and the tree it stands on.

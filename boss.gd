@@ -3,7 +3,7 @@ extends Creature
 ## A summoned boss (data/bosses.json). It chases you, stops to wind up, then charges.
 ## Campfires don't scare it; walls still stop it.
 
-signal touched_player(amount: float)
+signal touched_player(amount: float, from: Vector2)
 signal half_health
 signal died
 
@@ -69,7 +69,7 @@ func _physics_process(delta: float) -> void:
 				_enter("chase")
 	if to_player.length() <= reach and _cooldown <= 0.0:
 		_cooldown = HIT_COOLDOWN
-		touched_player.emit(damage)
+		touched_player.emit(damage, global_position)
 	_animate(delta)
 
 
