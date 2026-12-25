@@ -121,7 +121,7 @@ func _build() -> void:
 			_button(more, "Reveal map", _creative.reveal_map)
 			if _world.map != null:
 				_button(more, "Underground / surface", _travel.bind(_world.caves.toggle))
-			_note("Or open the map (M) and click where you want to be.")
+			_note("Or open the map (%s) and click where you want to be." % Keybinds.name_of("map"))
 		"Build":
 			var grid := _grid(4)
 			for tile: String in BRUSHES:

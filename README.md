@@ -33,9 +33,11 @@ Craft a raft, point at water with the raft in hand and right click to board. Ste
 - Original sound effects and day/night music, with volume and fullscreen settings
 
 ## Controls
-All keys can be changed in Settings > Controls. Break something you built to get it back. 1.4 is in progress; see the roadmap.
+These are the 1.4 controls; the `v1.3.0` download still has the old ones. Keys can be changed in Settings > Controls (mouse buttons, Esc and 1-9 are fixed).
 
-Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopped by hand, slowly; rocks need a pickaxe.
+Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopped by hand, slowly; rock and ore need a pickaxe. Break something you built to get it back (a chest must be empty first).
+
+One swing hits everything in reach, so a creature and the tree behind it both take damage. After a creature hits you, you are knocked back and safe for a moment.
 
 | Key | Action |
 |---|---|
@@ -43,7 +45,7 @@ Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopp
 | Shift | Sprint |
 | Mouse | Aim (walking backwards keeps you facing it) |
 | Left click | Swing: hits creatures and chops, mines or breaks at once (hold to repeat) |
-| Right click | Use what you point at, or what you hold: place, eat, drink, heal, wear, fish, board |
+| Right click | Use what you point at, or what you hold: open, sleep, place, eat, drink, heal, wear, fish, board |
 | 1-9, wheel | Choose the hotbar slot in your hand |
 | E | Inventory (click to move, right click to split, shift click to jump); closes any open screen |
 | F | Use without a mouse: chop, mine or pick what you face; drink; fish; open a chest; set your bed |
@@ -75,7 +77,8 @@ The latest release is `v1.3.0`. To play from source, open the project in Godot 4
 - [x] Endless survival and shelter building (M14)
 - [x] Playtests for M11 to M14, then the 1.0 release
 - [x] Endless world, inventory and loot, elites and bosses (1.3.0)
-- [ ] Better controls and combat, dropped items, a full chest screen
+- [ ] Better controls and combat (1.4, built, not yet released)
+- [ ] Dropped items and a full chest screen
 - [ ] Map zoom, coordinates and waypoints
 - [ ] Matching art and more animation
 - [ ] Shields, bows, and the rest of the underground

@@ -1,7 +1,7 @@
 class_name PlayerActions
 extends RefCounted
 ## What the player does with what they carry: eating, drinking, healing and crafting.
-## Placing is in building.gd; Q with a raft sails (run_flow.gd).
+## Placing is in building.gd; boarding and sailing are in run_flow.gd.
 
 const SEA_SIZE := 1500  # water tiles
 

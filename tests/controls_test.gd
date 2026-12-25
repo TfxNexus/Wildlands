@@ -169,6 +169,16 @@ func _initialize() -> void:
 	w.hud.toggle_help()
 	_check(w.hud._help_panel.visible, "F1 shows them")
 
+	# How to Play names the current keys
+	var title = load("res://title_screen.gd").new()
+	var how: String = title._info_text(title._how)
+	_check(how.contains("Space: swing") and how.contains("or F: use") and how.contains("E inventory and close")
+		and how.contains("F1 controls"), "How to Play lists the 1.4 controls")
+	Keybinds.bind("interact", KEY_G)
+	_check(title._info_text(title._how).contains("or G: use"), "How to Play follows rebound keys")
+	Keybinds.reset()
+	title.free()
+
 	# default keys (D-039)
 	_check(Keybinds.name_of("inventory") == "E" and Keybinds.name_of("interact") == "F"
 		and Keybinds.name_of("eat") == "-" and InputMap.action_get_events("eat").is_empty(),

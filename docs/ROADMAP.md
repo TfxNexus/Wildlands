@@ -1,6 +1,6 @@
 # Roadmap
 
-Latest release: `v1.3.0`. 1.4 is in progress (project version `1.4.0`). M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built and playtested. History is in `CHANGELOG.md`.
+Latest release: `v1.3.0`. 1.4 is built and awaiting release (project version `1.4.0`). M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built and playtested. History is in `CHANGELOG.md`.
 
 **Direction (D-030):** a big open-world survival sandbox with no final goal.
 
@@ -46,7 +46,7 @@ Sizes are relative (S smallest), not time estimates.
 - [x] Punch with a bare hand or almost any held item: trees, plants, weak built pieces and floors. Rock and ore still need a pickaxe (D-041)
 - [x] Broken built pieces give the item back (replaces **X** take back)
 - [x] I-frames: a short invulnerable window after being hit, with blinking and knockback, so five slimes can't all hit at once (D-042)
-- [ ] Update help panel, How to Play, README and tests
+- [x] Update help panel, How to Play, README and tests
 
 **Done when:** you can play with mouse, WASD and E; standing in a pile of slimes hurts once per window; a swing damages a slime and the tree it stands on.
 
