@@ -289,10 +289,11 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Consequences:** Replaces the X take-back key.
 - **As built:** by hand, wall and door take 4 hits, floor, bed, chest and lean-to 3, campfire and torch 2, furnace 5. An axe needs fewer, never under 2. No stamina cost. F (use) never damages them.
 
-## D-042: Invulnerability after a hit (planned, 1.4)
+## D-042: Invulnerability after a hit (built in 1.4)
 - **Status:** Accepted (owner asked)
 - **Decision:** 0.8 s after a creature or projectile hit, with blink and knockback. Damage over time ignores it.
 - **Consequences:** Groups are less deadly, so slime numbers may need retuning.
+- **As built:** the window and knockback are per player (`player.gd`), with numbers under `combat` in `data/balance.json`. Bosses knock back too. Creatures get no window of their own.
 
 ## D-043: Items drop into the world (planned, 1.5)
 - **Status:** Accepted (owner asked)

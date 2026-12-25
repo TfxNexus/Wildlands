@@ -19,6 +19,7 @@ const FRAME := 16
 const ATTACK_COOLDOWN := 0.4
 const SWIPE_SECONDS := 0.12
 const SWING_SECONDS := 0.22
+const BLINK_SECONDS := 0.1   # one off and on while invulnerable
 # columns of player.png
 const IDLE_COLUMNS: Array[int] = [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2]
 const WALK_COLUMNS: Array[int] = [3, 4, 5, 6, 7, 8]
@@ -59,6 +60,9 @@ var _attack_cd := 0.0
 var _swipe_time := 0.0
 var _swing_time := 0.0  # the arm animation for chopping and attacking
 var _hurt_tween: Tween
+var _invulnerable := 0.0       # seconds left in which creature hits are ignored (D-042)
+var _knock_time := 0.0
+var _knock_velocity := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -139,6 +143,9 @@ func set_boating(on: bool) -> void:
 func set_dead() -> void:
 	dead = true
 	set_physics_process(false)
+	_invulnerable = 0.0
+	_knock_time = 0.0
+	_sprite.self_modulate.a = 1.0
 	_swipe.visible = false
 	if _hurt_tween:
 		_hurt_tween.kill()
@@ -197,6 +204,40 @@ func _try_attack() -> void:
 	attacked.emit()
 
 
+func is_invulnerable() -> bool:
+	return _invulnerable > 0.0
+
+
+## Called after a creature's hit: starts the safe window and shoves the player away
+## from `from`, where the attacker stands.
+func start_hit_recovery(from: Vector2) -> void:
+	_invulnerable = Balance.num("combat", "invulnerable_seconds")
+	var away := (global_position - from).normalized()
+	if away == Vector2.ZERO:
+		away = -Vector2(facing)
+	_knock_time = Balance.num("combat", "knockback_seconds")
+	_knock_velocity = away * Balance.num("combat", "knockback_px") / _knock_time
+
+
+## Counts the safe window down, blinking the sprite, and slides any knockback.
+func _update_hit_recovery(delta: float) -> void:
+	_invulnerable = maxf(0.0, _invulnerable - delta)
+	var hidden := _invulnerable > 0.0 and fmod(_invulnerable, BLINK_SECONDS) > BLINK_SECONDS * 0.5
+	_sprite.self_modulate.a = 0.25 if hidden else 1.0
+	if _knock_time <= 0.0:
+		return
+	var step := _knock_velocity * minf(delta, _knock_time)
+	_knock_time = maxf(0.0, _knock_time - delta)
+	if noclip:
+		position += step
+		return
+	var world := get_parent()
+	if world.can_move_to(global_position + Vector2(step.x, 0)):
+		position.x += step.x
+	if world.can_move_to(global_position + Vector2(0, step.y)):
+		position.y += step.y
+
+
 ## Red flash when an enemy hits the player.
 func flash_hurt() -> void:
 	if dead:
@@ -209,6 +250,7 @@ func flash_hurt() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_update_hit_recovery(delta)  # before the lock check: open menus don't stop it
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_swing_time = maxf(0.0, _swing_time - delta)
 	if _swipe_time > 0.0:

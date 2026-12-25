@@ -4,7 +4,7 @@ extends Node
 ## attacks on them. Wildlife is not saved.
 
 signal animal_killed(creature: Dictionary, elite: bool)
-signal animal_touched_player(amount: float)
+signal animal_touched_player(amount: float, from: Vector2)
 signal animal_poisoned(seconds: float)
 
 const PATH := "res://data/creatures.json"
@@ -73,8 +73,8 @@ func spawn_at(cell: Vector2i, kind: String = "rabbit", elite: bool = false) -> A
 	a.setup(_world, _defs[kind])
 	a.position = pos
 	a.killed.connect(func() -> void: animal_killed.emit(a.def, a.elite))
-	a.touched_player.connect(func(amount: float) -> void:
-		animal_touched_player.emit(amount * Difficulty.damage_scale(_world.difficulty_level()))
+	a.touched_player.connect(func(amount: float, from: Vector2) -> void:
+		animal_touched_player.emit(amount * Difficulty.damage_scale(_world.difficulty_level()), from)
 		if a.def.has("poison"):
 			animal_poisoned.emit(float(a.def["poison"])))
 	if elite:
