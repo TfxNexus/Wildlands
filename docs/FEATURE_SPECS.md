@@ -1,6 +1,6 @@
 # Feature specs (1.4 onwards)
 
-What each roadmap item should do. **Nothing here is built yet.** Numbers are first guesses and belong in `data/balance.json`. "Today" notes come from reading the code on 2026-12-25 and were not run.
+What each roadmap item should do. **1.4 is built; nothing from 1.5 on is.** Numbers are first guesses and belong in `data/balance.json`. "Today" notes come from reading the code on 2026-12-25 and were not run.
 
 ## 1.4 Controls and combat feel
 

@@ -1,12 +1,12 @@
 # Project Status (handoff file)
 
-> **1.4, 7 of 8 tasks built** and passing the tests (Linux). **Not played by hand yet.** Next: help texts, README and tests pass.
+> **1.4, all 8 tasks built** and passing the tests (Linux). Next: check How to Play, then release `v1.4.0`.
 
 > **Update this file at the end of every work session.**
 
 - **Last updated:** 2026-12-25
 - **Current released version:** `v1.3.0` (owner is tagging it). Earlier releases: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`. Not every version got a release
-- **Current milestone:** 1.4 (Controls and combat feel), 7 of 8 tasks. Project version is `1.4.0`
+- **Current milestone:** 1.4 (Controls and combat feel), 8 of 8 tasks. Controls, swing, breaking and i-frames checked by hand by the owner. Project version is `1.4.0`
 - **Godot version in use:** 4.8 stable
 
 ## Done
@@ -25,8 +25,9 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 **M14 checked 2026-12-24 (Linux, Godot 4.8):** smoke test passes (287 checks). A key-driven run went title, build, die, wake at bed, sail, new island, die, new run. House, menus, death screen and title checked in screenshots. Not checked: playing by hand, balance over a real run, and the Windows export.
 
 ## Next up (do this first)
-1. **Owner check** of controls, swing, breaking and i-frames (F5).
-2. **1.4:** the help texts, README and tests pass (`docs/ROADMAP.md`).
+1. **Owner check** of How to Play (title screen).
+2. **Release 1.4:** commit, test the Windows export, tag `v1.4.0` (`docs/WORKFLOW.md`).
+3. Then **1.5:** loot on the ground and chests (`docs/ROADMAP.md`).
 
 Seen in the code while planning (not run):
 - The raft is one still sprite.

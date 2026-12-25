@@ -4,6 +4,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 
 ## [Unreleased]
 - After a creature hits you, you blink, get knocked back and can't be hit again for 0.8 s. Poison, hunger, cold and hazards still hurt during it.
+- How to Play and the README describe the new controls, breaking and the safe window after a hit.
 - **New default keys:** E is the inventory and closes any screen, right click uses what you hold, F is "use" for players without a mouse. F (eat), T, H, G, V, Q and I are no longer default keys; they can still be bound in Settings.
 - In a chest, F moves one and Shift+F moves all.
 - One swing (left click or Space) now hits every creature in reach and the tree, rock or plant too.
