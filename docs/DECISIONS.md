@@ -243,6 +243,14 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 
 ---
 
+## D-035: Creative mode
+- **Status:** Accepted
+- **Context:** The owner wants to test features without commands.
+- **Decision:** A creative mode, chosen for a new game or toggled from the Esc menu (not in hardcore), with tools on B. Creative play is kept out of the all-time records.
+- **Consequences:** New items and creatures show up in it from the data files. New biomes, tiles and landmarks must be added to the lists in `creative_menu.gd`.
+
+---
+
 ## D-032: The game may be monetized later
 - **Status:** Accepted
 - **Decision:** Plan to sell the game at some point. Store and price are not decided.

@@ -60,6 +60,8 @@ var stats_screen: StatsScreen
 var building: Building
 var storage_menu: StorageMenu
 var flow: RunFlow
+var creative: Creative
+var creative_menu: CreativeMenu
 var _dead := false
 var sailing := false  # leaving for the next island
 
@@ -77,6 +79,7 @@ func _ready() -> void:
 			world_seed = GameState.setup_seed if GameState.setup_seed != 0 else randi()
 		GameState.setup_seed = 0  # a restart gets a new island
 		GameState.hardcore = GameState.setup_hardcore
+		GameState.creative = GameState.setup_creative and not GameState.hardcore
 		GameState.world_seed = world_seed
 	inventory = GameState.inventory
 	stats = GameState.stats
@@ -113,7 +116,7 @@ func _ready() -> void:
 		player.facing = GameState.facing
 		# zero means "no saved spot" (just sailed, or a bed with nowhere to stand)
 		player.set_boating(map != null and GameState.boating)
-		if GameState.player_position != Vector2.ZERO and can_move_to(GameState.player_position):
+		if GameState.player_position != Vector2.ZERO and (GameState.creative or can_move_to(GameState.player_position)):
 			player.position = GameState.player_position
 	add_child(player)
 	_chunks = ChunkRenderer.new(self)
@@ -185,6 +188,14 @@ func _ready() -> void:
 	stats_screen = StatsScreen.new(self)
 	add_child(stats_screen)
 	animals.animal_poisoned.connect(_on_poisoned)
+	creative = Creative.new(self)
+	add_child(creative)
+	# added last, so its panel hears B and Esc first
+	creative_menu = CreativeMenu.new(self)
+	add_child(creative_menu)
+	creative_menu.toggled.connect(_on_storage_toggled)
+	pause_menu.creative_requested.connect(_on_creative_requested)
+	pause_menu.show_creative(GameState.creative, not GameState.hardcore)
 	spawner.enemy_slain.connect(func() -> void: GameState.count("slimes"))
 	if not restoring:
 		GameState.count("runs")
@@ -207,7 +218,8 @@ func _process(delta: float) -> void:
 		return
 	GameState.play_seconds += delta
 	GameState.count("seconds", delta)
-	Totals.best("best_day", clock.day)
+	if not GameState.creative:
+		Totals.best("best_day", clock.day)
 	RenderingServer.set_default_clear_color(OCEAN_COLOR * clock.color)  # the sea darkens too
 	hud.set_time(clock.day, clock.clock_text(), clock.is_night(), GameState.island)
 	var piece := building.choice()
@@ -382,6 +394,12 @@ func _on_craft_menu_toggled(open: bool) -> void:
 func _on_storage_toggled(open: bool) -> void:
 	player.locked = open
 	craft_menu.enabled = not open and not is_over()
+
+
+func _on_creative_requested() -> void:
+	creative.set_enabled(not creative.enabled())
+	pause_menu.show_creative(creative.enabled(), not GameState.hardcore)
+	pause_menu.show_status("Press B for creative tools" if creative.enabled() else "Creative mode off")
 
 
 func _on_save_requested() -> void:

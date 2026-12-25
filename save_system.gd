@@ -31,7 +31,7 @@ static func use_slot(slot: int) -> void:
 static func describe(slot: int) -> Dictionary:
 	var keep := path
 	use_slot(slot)
-	var out := {"used": has_save(), "error": "", "day": 0, "island": 0, "hardcore": false}
+	var out := {"used": has_save(), "error": "", "day": 0, "island": 0, "hardcore": false, "creative": false}
 	if out["used"]:
 		var result := read()
 		out["error"] = result["error"]
@@ -39,6 +39,7 @@ static func describe(slot: int) -> Dictionary:
 			var data: Dictionary = result["data"]
 			out["day"] = int(data["day"])
 			out["island"] = int(data["island"])
+			out["creative"] = data.get("creative", false) == true
 			out["hardcore"] = bool(data["hardcore"])
 	path = keep
 	return out
@@ -125,8 +126,9 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	if typeof(data.get("explored", "")) != TYPE_STRING:  # optional (M12)
 		return DAMAGED
-	if typeof(data.get("boating", false)) != TYPE_BOOL:  # optional
-		return DAMAGED
+	for flag: String in ["boating", "creative"]:  # optional
+		if typeof(data.get(flag, false)) != TYPE_BOOL:
+			return DAMAGED
 	var seen_chunks: Variant = data.get("explored_chunks", [])  # optional (endless map)
 	if typeof(seen_chunks) != TYPE_ARRAY:
 		return DAMAGED

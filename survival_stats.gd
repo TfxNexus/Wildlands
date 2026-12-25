@@ -21,6 +21,7 @@ var poison := 0.0        # seconds left
 var well_fed := 0.0      # seconds left
 var exhausted := false   # ran out of stamina: no sprinting until it recovers a bit
 var is_dead := false
+var invincible := false   # creative mode: nothing drains or hurts
 var last_cause := ""     # what did the most recent damage, for the death screen
 
 var _rest := 0.0         # seconds until stamina starts to come back
@@ -29,6 +30,16 @@ var _rest := 0.0         # seconds until stamina starts to come back
 ## `ambient` is the temperature the body is drifting towards (see Survival).
 func tick(delta: float, ambient: float = 50.0, sprinting: bool = false) -> void:
 	if is_dead:
+		return
+	if invincible:
+		health = MAX_HEALTH
+		hunger = MAX_HUNGER
+		thirst = MAX_THIRST
+		stamina = MAX_STAMINA
+		warmth = Balance.num("temperature", "comfort")
+		poison = 0.0
+		exhausted = false
+		changed.emit()
 		return
 	_tick_warmth(delta, ambient)
 	hunger = maxf(0.0, hunger - Balance.num("hunger", "drain") * delta
@@ -96,6 +107,8 @@ func _use(amount: float) -> void:
 
 ## Pays for a chop or a swing of the pickaxe. False (and nothing spent) if too tired.
 func spend_stamina(amount: float) -> bool:
+	if invincible:
+		return true
 	if stamina < amount:
 		return false
 	_use(amount)
@@ -152,7 +165,7 @@ func effects() -> Array[String]:
 
 
 func damage(amount: float, cause: String = "") -> void:
-	if is_dead or amount <= 0.0:
+	if is_dead or invincible or amount <= 0.0:
 		return
 	last_cause = cause
 	health = maxf(0.0, health - amount)
@@ -199,7 +212,7 @@ func drink(amount: float) -> void:
 
 
 func add_poison(seconds: float) -> void:
-	if is_dead or seconds <= 0.0:
+	if is_dead or invincible or seconds <= 0.0:
 		return
 	poison = maxf(poison, seconds)
 	changed.emit()

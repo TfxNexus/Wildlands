@@ -47,6 +47,9 @@ var speed_scale := 1.0
 var sprint_scale := 1.0
 ## True on the raft: moves over water only (see run_flow.gd).
 var boating := false
+## Creative mode cheats (creative.gd).
+var noclip := false
+var cheat_speed := 1.0
 var _raft := Sprite2D.new()
 
 var _sprite := AnimatedSprite2D.new()
@@ -246,9 +249,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
-	var step := dir * SPEED * speed_scale * (BOAT_SPEED if boating else sprint_scale) * delta
+	var step := dir * SPEED * speed_scale * (BOAT_SPEED if boating else sprint_scale) * cheat_speed * delta
 	var world := get_parent()
 	var before := position
+	if noclip:
+		position += step
+		step = Vector2.ZERO
 	if world.can_move_to(global_position + Vector2(step.x, 0)):
 		position.x += step.x
 	if world.can_move_to(global_position + Vector2(0, step.y)):

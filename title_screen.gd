@@ -21,6 +21,8 @@ var _loading := false     # the slot list is for Continue rather than New Game
 var _replace := 0         # slot waiting for a second press before it is overwritten
 var _slot := 1
 var _hardcore := false
+var _creative := false
+var _creative_button: Button
 
 
 func _ready() -> void:
@@ -100,6 +102,7 @@ func _build_setup(box: VBoxContainer) -> void:
 	_setup.add_child(_setup_menu)
 	_setup_menu.add_option("Start", _start)
 	_mode = _setup_menu.add_option("", _toggle_hardcore)
+	_creative_button = _setup_menu.add_option("", _toggle_creative)
 	_setup_menu.add_option("Back", _show_slots.bind(false))
 	_setup.add_child(_mode_note)
 	_mode_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -154,7 +157,8 @@ static func slot_text(info: Dictionary) -> String:
 		return "Empty"
 	if info["error"] != "":
 		return "Damaged"
-	return "Isle %d Day %d%s" % [info["island"], info["day"], " HC" if info["hardcore"] else ""]
+	var tag := " HC" if info["hardcore"] else (" CR" if info.get("creative", false) else "")
+	return "Isle %d Day %d%s" % [info["island"], info["day"], tag]
 
 
 func _choose_slot(slot: int) -> void:
@@ -173,6 +177,7 @@ func _choose_slot(slot: int) -> void:
 		return
 	_slot = slot
 	_hardcore = false
+	_creative = false
 	_seed.text = ""
 	_setup_title.text = "New game, slot %d" % slot
 	_refresh_mode()
@@ -182,12 +187,22 @@ func _choose_slot(slot: int) -> void:
 
 func _toggle_hardcore() -> void:
 	_hardcore = not _hardcore
+	_creative = false
+	_refresh_mode()
+
+
+func _toggle_creative() -> void:
+	_creative = not _creative
+	_hardcore = false
 	_refresh_mode()
 
 
 func _refresh_mode() -> void:
 	_mode.text = "Hardcore: %s" % ("On" if _hardcore else "Off")
+	_creative_button.text = "Creative: %s" % ("On" if _creative else "Off")
 	_mode_note.text = "One life. Saves itself." if _hardcore else "Save from the Esc menu."
+	if _creative:
+		_mode_note.text = "Press B in game for tools."
 
 
 ## "" is 0 (random). Numbers are used as they are; words are turned into a number.
@@ -205,6 +220,7 @@ func _start() -> void:
 	GameState.new_run()
 	GameState.setup_seed = parse_seed(_seed.text)
 	GameState.setup_hardcore = _hardcore
+	GameState.setup_creative = _creative
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 

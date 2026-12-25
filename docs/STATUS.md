@@ -19,6 +19,7 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 - Batch 1 done: `endless_generator.gd`, `tests/endless_test.gd`, `tools/preview_map.gd`. The game does not use it yet.
 - Batch 2 done: new games use the endless map (`world_map.gd`). Saves, landmarks, minimap and water depth work with it. Older saves keep their island. Tested headless and in screenshots, not played by hand.
 - Batch 3 done: the raft is a steerable boat on the endless map (D-034).
+- Creative mode added (D-035): `creative.gd`, `creative_menu.gd`, `tests/creative_test.gd`.
 - Next: owner plays it (stutter, saving, the boat). Then start 1.2 (inventory and loot).
 
 Older items, still open:

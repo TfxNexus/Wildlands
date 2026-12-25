@@ -72,6 +72,7 @@ Foundations come first: each one below makes the later content much cheaper.
 - [x] Coast smoothing and object spacing that give the same result in any load order (`endless_generator.gd`, not in the game yet)
 - [x] Save only changed cells, grouped by chunk; rework the minimap, landmarks and water depth
 - [x] The raft is a boat you steer (D-034)
+- [x] Creative mode for testing and building (D-035)
 - [ ] Owner playtest **[Godot]**
 
 **Done when:** you can walk in one direction for a long time without a border or a long load, and returning shows the same place.

@@ -59,7 +59,8 @@ func place() -> void:
 		_world.hud.toast("Can't place that here")
 		return
 	GameState.build_choice = id  # keep placing the same thing
-	_world.inventory.remove(id, 1)
+	if not Crafting.costless:
+		_world.inventory.remove(id, 1)
 	# remember what is underneath, so taking it back leaves the ground as it was
 	var layers: Array = GameState.under.get(cell, [])
 	layers.append(_world.get_tile(cell))

@@ -5,6 +5,7 @@ extends CanvasLayer
 
 signal save_requested
 signal quit_requested
+signal creative_requested
 
 ## Set to false (e.g. when the player is dead) to stop the menu from opening.
 var enabled := true
@@ -13,6 +14,7 @@ var is_open := false
 var _root := Control.new()
 var _menu := MenuList.new()
 var _status := Label.new()
+var _creative: Button
 var _settings := SettingsPanel.new()
 
 
@@ -40,6 +42,7 @@ func _ready() -> void:
 	box.add_child(_menu)
 	_menu.add_option("Resume", set_open.bind(false))
 	_menu.add_option("Save", func() -> void: save_requested.emit())
+	_creative = _menu.add_option("", func() -> void: creative_requested.emit())
 	_menu.add_option("Settings", _show_settings.bind(true))
 	_menu.add_option("Quit to title", func() -> void: quit_requested.emit())
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -67,6 +70,12 @@ func _show_settings(value: bool) -> void:
 	_status.visible = not value
 	if is_open:
 		(_settings if value else _menu).focus_first()
+
+
+func show_creative(on: bool, allowed: bool) -> void:
+	_creative.text = "Creative: %s" % ("On" if on else "Off")
+	_creative.disabled = not allowed
+	_creative.focus_mode = Control.FOCUS_ALL if allowed else Control.FOCUS_NONE
 
 
 func show_status(text: String) -> void:
