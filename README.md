@@ -72,7 +72,7 @@ Progress is saved when you choose **Save** in the pause menu. Hardcore runs also
 Grab the latest `.zip` from the [Releases](../../releases) page, unzip, and run `Wildlands.exe`.
 Windows may show a SmartScreen warning because the exe is unsigned. Click "More info" then "Run anyway".
 
-The latest release is `v0.9.0`, which is older than the game described here. To play the current version, open the project in Godot 4.8 and press **F5**.
+The latest release is `v1.3.0`. To play from source, open the project in Godot 4.8 and press **F5**.
 
 ## Roadmap
 - [x] Bigger, data-driven world (M10)
@@ -80,8 +80,8 @@ The latest release is `v0.9.0`, which is older than the game described here. To 
 - [x] More biomes and scenery (M12)
 - [x] More survival stats (M13)
 - [x] Endless survival and shelter building (M14)
-- [ ] Playtests for M11 to M14, then the 1.0 release
-- [ ] Endless world, inventory and loot, elites and bosses (built, waiting for playtests)
+- [x] Playtests for M11 to M14, then the 1.0 release
+- [x] Endless world, inventory and loot, elites and bosses (1.3.0)
 - [ ] Better controls and combat, dropped items, a full chest screen
 - [ ] Map zoom, coordinates and waypoints
 - [ ] Matching art and more animation

@@ -1,6 +1,6 @@
 # Architecture
 
-How the code works **today** (version 1.4.0: the 1.3 features and the first part of the underground). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
+How the code works **today** (version 1.3.0: the 1.3 features and the first part of the underground). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
 
 ## 1. File map
 
