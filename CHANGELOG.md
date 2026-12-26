@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **New art (1.7):** wood, fiber, all swords, axes and pickaxes, cave rock, ore veins and built walls are redrawn.
 - **New art (1.7):** campfire, torch, the built and found chests, the furnace, the cave ladder and the six armour icons are redrawn (`tools/draw_gear.py`).
 - **Screen shake slider:** Settings has a slider from Off to 100%, starting at 50%. The shake itself is gentler than first built.
 - **New icons (1.7):** rope, hide and the copper, iron and gold ingots.
