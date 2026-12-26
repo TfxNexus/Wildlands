@@ -194,6 +194,11 @@ func wants_sprint() -> bool:
 		and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
 
 
+## Shifts the picture only, so collisions and the raft are unaffected.
+func lean(by: Vector2) -> void:
+	_sprite.offset = by
+
+
 ## Raises and brings down the arm.
 func play_swing() -> void:
 	_swing_time = SWING_SECONDS

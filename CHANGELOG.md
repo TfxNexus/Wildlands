@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Animations, first batch (1.7):** bare hands punch, axes sweep wide and pickaxes strike from overhead, with the character leaning into each.
 - **Cave and wall detail (1.7):** caves have their own floor (surface stone ground is unchanged), cave rock is shaded boulders, and built walls have grain, knots and log-end posts.
 - **New art (1.7):** wood, fiber, all swords, axes and pickaxes, cave rock, ore veins and built walls are redrawn.
 - **New art (1.7):** campfire, torch, the built and found chests, the furnace, the cave ladder and the six armour icons are redrawn (`tools/draw_gear.py`).

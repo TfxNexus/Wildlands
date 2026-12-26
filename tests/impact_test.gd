@@ -40,6 +40,17 @@ func _run() -> void:
 	w._gathering.strike(cell, true)
 	_check(w.impacts.count() > 0, "chopping a tree throws chips")
 
+	for case: Array in [["", "punch"], ["axe", "chop"], ["pickaxe", "mine"]]:
+		var item: String = case[0]
+		if item != "":
+			item = ItemDefs.order().filter(func(id: String) -> bool: return ItemDefs.tool_kind(id) == case[1])[0]
+		w.effects.swing(item, Vector2i.LEFT)
+		_check(w.effects.motion_for(item) == case[1], "%s has its own motion" % case[1])
+		w.effects._process(0.1)
+		_check(w.player._sprite.offset != Vector2.ZERO, "%s leans the character" % case[1])
+		w.effects._process(1.0)
+		_check(w.player._sprite.offset == Vector2.ZERO, "%s ends upright" % case[1])
+
 	w.impacts.shake(Impacts.BREAK_SHAKE)
 	w.impacts._process(0.02)
 	_check(w.player.camera.offset != Vector2.ZERO, "the camera shakes")

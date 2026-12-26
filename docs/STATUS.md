@@ -5,7 +5,7 @@
 > **Update this file at the end of every work session.**
 
 - **Last updated:** 2026-12-26
-- **Now:** 1.7 is in progress. Newest: campfire, torch, furnace, ladder, chests and armour icons redrawn (`tools/draw_gear.py`), **owner check** needed. Everything on the owner's art list now has new art awaiting a check. Cave rock, cave floor (now terrain 9) and built walls got a second, more detailed pass. `tests/drops_test.gd` failed 6 checks on one first run and passed on reruns (Linux), so it may be flaky.
+- **Now:** 1.7 is in progress. Animations batch 1 (punch, chop, mine) is built, **owner check** needed. Cave walls and floor are **parked**: not approved, redo later. Newest: campfire, torch, furnace, ladder, chests and armour icons redrawn (`tools/draw_gear.py`), **owner check** needed. Everything on the owner's art list now has new art awaiting a check. Cave rock, cave floor (now terrain 9) and built walls got a second, more detailed pass. `tests/drops_test.gd` failed 6 checks on one first run and passed on reruns (Linux), so it may be flaky.
 - **Before that:** The raft is done and approved. Latest: chips, leaves and sparks on hits (`impacts.gd`), a gentler shake with a Settings slider, and new rope, hide and ingot icons. All nine tests pass (Linux, Godot 4.8); **owner check** needed
 - **Current released version:** `v1.3.0` (owner is tagging it). Earlier releases: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`. Not every version got a release
 - **Current milestone:** 1.6 (Map, coordinates, waypoints), 6 of 6 tasks. 1.4 is checked by hand by the owner; 1.5 and 1.6 are not confirmed yet. Project version is `1.7.0`

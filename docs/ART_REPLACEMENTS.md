@@ -35,6 +35,8 @@ The owner's list of art that needs something better (2026-12-26). **Read this be
 
 "Walls" is read as both cave walls and the walls you build.
 
+**Parked (2026-12-26):** the owner still does not like the cave walls and floor. They stay unticked and need a redesign or downloaded art later. Move on to other tasks for now.
+
 ## Where to get the art (free)
 Checked from listing pages on 2026-12-26. Nothing here has been downloaded or compared in game.
 
