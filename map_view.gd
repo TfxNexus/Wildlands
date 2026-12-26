@@ -11,6 +11,7 @@ const ZOOMS: Array[float] = [0.5, 1.0, 2.0, 4.0]  # screen pixels per tile
 const CHUNK := 16
 const PAINT_PER_FRAME := 6  # chunks painted from a loaded save each frame
 const DRAG_SLACK := 3.0
+const SEE_THROUGH := 0.55  # how solid unexplored ground is; explored ground is solid
 
 var zoom := 1
 var centre := Vector2.ZERO  # the tile in the middle of the view
@@ -50,7 +51,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(Minimap.UNSEEN, 1.0))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(Minimap.UNSEEN, SEE_THROUGH))
 	var step := scale_now()
 	var first := WorldMap.chunk_of(cell_at(Vector2.ZERO))
 	var last := WorldMap.chunk_of(cell_at(size))
@@ -76,14 +77,23 @@ func _draw() -> void:
 
 
 func _texture(chunk: Vector2i) -> ImageTexture:
-	var picture := _map.picture(chunk)
 	var version := _map.version_of(chunk)
 	if not _textures.has(chunk):
-		_textures[chunk] = [ImageTexture.create_from_image(picture), version]
+		_textures[chunk] = [ImageTexture.create_from_image(_explored_only(chunk)), version]
 	elif _textures[chunk][1] != version:
-		(_textures[chunk][0] as ImageTexture).update(picture)
+		(_textures[chunk][0] as ImageTexture).update(_explored_only(chunk))
 		_textures[chunk][1] = version
 	return _textures[chunk][0]
+
+
+## The chunk's picture with unexplored pixels clear, so they are not darkened twice.
+func _explored_only(chunk: Vector2i) -> Image:
+	var picture: Image = _map.picture(chunk).duplicate()
+	for x in CHUNK:
+		for y in CHUNK:
+			if picture.get_pixel(x, y).a < 1.0:
+				picture.set_pixel(x, y, Color.TRANSPARENT)
+	return picture
 
 
 func _gui_input(event: InputEvent) -> void:

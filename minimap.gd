@@ -174,6 +174,11 @@ func player_cell() -> Vector2i:
 
 func set_full(open: bool) -> void:
 	full_open = open
+	# the HUD and corner map would show through the see-through map as overlapping text
+	_world.hud.visible = not open
+	for child in get_children():
+		if child != screen:
+			child.visible = not open
 	layer = 11 if open else 9  # the full map covers the HUD
 	if open:
 		screen.visible = true
@@ -201,7 +206,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	update()
 	_marks.queue_redraw()
-	_coords.visible = GameSettings.coordinates
+	_coords.visible = GameSettings.coordinates and not full_open
 	if _coords.visible:
 		var at := Waypoints.coords(_cell, spawn_cell())
 		_coords.text = "%d, %d%s" % [at.x, at.y, " cave" if CaveGenerator.is_under(_cell) else ""]
