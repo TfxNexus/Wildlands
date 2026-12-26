@@ -53,6 +53,8 @@ var noclip := false
 var cheat_speed := 1.0
 ## Set by the mouse (hand_controls.gd): overrides the walking direction. Zero = not aiming.
 var aim := Vector2i.ZERO
+## Public so impacts.gd can shake it.
+var camera := Camera2D.new()
 var _boat := Boat.new()
 var _sprite := AnimatedSprite2D.new()
 var _swipe := Swipe.new()
@@ -74,9 +76,8 @@ func _ready() -> void:
 	_swipe.visible = false
 	_swipe.z_index = 5
 	add_child(_swipe)
-	var cam := Camera2D.new()
-	cam.position_smoothing_enabled = true
-	add_child(cam)
+	camera.position_smoothing_enabled = true
+	add_child(camera)
 
 
 func _setup_input() -> void:

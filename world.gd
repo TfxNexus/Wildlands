@@ -77,6 +77,7 @@ var flow: RunFlow
 var creative: Creative
 var controls: HandControls
 var effects: HandEffects
+var impacts: Impacts
 var bag: BagMenu
 var creative_menu: CreativeMenu
 var _dead := false
@@ -194,6 +195,8 @@ func _ready() -> void:
 	add_child(bosses)
 	effects = HandEffects.new(self)
 	add_child(effects)
+	impacts = Impacts.new(self)
+	add_child(impacts)
 	controls = HandControls.new(self)
 	add_child(controls)
 	player.attacked.connect(controls.attack)
@@ -495,6 +498,7 @@ func _take_hit(amount: float, from: Vector2) -> void:
 		return
 	player.start_hit_recovery(from)  # before the damage, so dying can clear it
 	player.flash_hurt()
+	impacts.shake(Impacts.HURT_SHAKE)
 	audio.play("hurt")
 	stats.damage(amount * (1.0 - survival.damage_blocked()), "attack")
 

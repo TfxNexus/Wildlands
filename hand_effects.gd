@@ -31,6 +31,7 @@ func strike(cell: Vector2i, need: int) -> bool:
 	block["hits"] += 1
 	block["need"] = need
 	block["age"] = 0.0
+	_world.impacts.hit_cell(cell, block["hits"] >= need)
 	if block["hits"] >= need:
 		clear(cell)
 		return true

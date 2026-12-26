@@ -12,7 +12,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Creative | `creative.gd` (cheats and tile painting), `creative_menu.gd` (panel) |
 | World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd`, `minimap.gd`, `map_screen.gd`, `map_view.gd`, `waypoints.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
 | Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles) |
-| Player and items | `player.gd`, `boat.gd` (how the raft looks: heading, paddle, bob, wake), `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
+| Player and items | `player.gd`, `boat.gd` (how the raft looks: heading, paddle, bob, wake), `impacts.gd` (chips, leaves, sparks, camera shake), `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
 | Building and run | `building.gd` (place, break, rooms, beds), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
 | Creatures | `enemy.gd`, `enemy_spawner.gd` (slimes), `animal.gd`, `animal_spawner.gd` |
@@ -22,7 +22,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `balance`, `climate`, `biomes` (older maps) |
-| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tests/` (`smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`) |
+| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tests/` (`smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
 
 ## 2. Runtime scene tree
 
