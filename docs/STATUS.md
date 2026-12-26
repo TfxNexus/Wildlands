@@ -4,7 +4,8 @@
 
 > **Update this file at the end of every work session.**
 
-- **Last updated:** 2026-12-25
+- **Last updated:** 2026-12-26
+- **Now:** 1.7 task 1 (style rules and art audit, `docs/ART_GUIDE.md`) is done. The full map overlap is fixed
 - **Current released version:** `v1.3.0` (owner is tagging it). Earlier releases: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`. Not every version got a release
 - **Current milestone:** 1.6 (Map, coordinates, waypoints), 6 of 6 tasks. 1.4 is checked by hand by the owner; 1.5 and 1.6 are not confirmed yet. Project version is `1.6.0`
 - **Godot version in use:** 4.8 stable
@@ -27,7 +28,7 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 ## Next up (do this first)
 1. **Owner check** of 1.5 and 1.6 (F5): zoom the corner map, drag the full map, make, edit and delete a waypoint, walk away and find it again, die and check the death marker, turn coordinates off and on.
 2. **Release:** test the Windows export, then tag `v1.6.0` (`docs/WORKFLOW.md`).
-3. Then **1.7:** art and animation (`docs/ROADMAP.md`). It needs the owner to pick any outside art packs.
+3. **1.7** (in progress): redraw the ore rocks, cave entrance and shipwreck (audit priority 1). The owner still needs to pick packs for creatures and the player, and decide the CraftPix repo question (D-031).
 
 **Checked for 1.6 (Linux, Godot 4.8):** all eight test files pass, including the new `tests/map_test.gd`. HUD, map, waypoint box, settings, controls list and How to Play checked in screenshots. Not checked: playing by hand, dragging with a real mouse, and the Windows export.
 
