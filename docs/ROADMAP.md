@@ -54,7 +54,7 @@ Sizes are relative (S smallest), not time estimates.
 - [x] Drops appear as items in the world, with a small pickup radius kept as a stat (D-043)
 - [x] **Q** drops one from your hand, **Ctrl+Q** the stack; dragging outside the inventory drops too
 - [x] Dropped items merge, survive save and load, and never vanish from a full inventory
-- [ ] Chest screen: chest grid and your whole inventory together; **E** or **Esc** closes
+- [x] Chest screen: chest grid and your whole inventory together; **E** or **Esc** closes
 - [ ] Chest buttons: sort (name, type, amount), search, take all, deposit all, quick stack to chest, quick stack to inventory
 - [x] Chests store slots, with a save migration (version 6)
 

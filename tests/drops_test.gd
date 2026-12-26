@@ -149,6 +149,51 @@ func _initialize() -> void:
 	_check(w.drops.list().any(func(d: Node) -> bool: return d.id == "iron_boots" and d.quality == 2),
 		"dropped gear keeps its quality")
 
+	# the chest screen
+	state.equipment.clear()
+	for i in Inventory.SIZE:
+		inv.take_from(i, Inventory.STACK)
+	var menu = w.storage_menu
+	var chest: int = menu.CHEST
+	inv.add("wood", 30)
+	inv.add("iron_boots", 1)
+	inv.set_quality("iron_boots", 2)
+	w.survival.wear("iron_boots")
+	var wood_at := 0
+	var boots_at := 0
+	for i in Inventory.SIZE:
+		if inv.slots[i] != null and inv.slots[i][0] == "wood":
+			wood_at = i
+		elif inv.slots[i] != null:
+			boots_at = i
+	menu.open_chest(here)
+	menu.click(wood_at, true)
+	menu.click(chest + 5)
+	_check(inv.count("wood") == 15 and menu.slots()[5] == ["wood", 15, 0], "right click splits into the chest")
+	menu.click(chest + 5)
+	menu.click(chest + 2)
+	_check(menu.slots()[2] == ["wood", 15, 0] and menu.slots()[5] == null, "stacks move inside the chest")
+	menu.click(boots_at)
+	menu.click(chest + 2)
+	_check(menu.slots()[2] == ["iron_boots", 1, 2] and inv.slots[boots_at] == ["wood", 15]
+		and inv.count("wood") == 30, "different stacks swap")
+	_check(not state.equipment.has("feet"), "storing what you wear takes it off")
+	menu.click(chest + 2, false, true)
+	_check(inv.count("iron_boots") == 1 and inv.quality("iron_boots") == 2 and not state.storage.has(here),
+		"shift click brings it back with its quality")
+	menu.send(wood_at, 99)
+	menu.click(chest)
+	menu.click(20)
+	_check(inv.slots[20] != null and inv.slots[20][0] == "wood", "a chest stack goes to the slot you pick")
+	var total: int = inv.count("wood") + int(menu.contents().get("wood", 0))
+	_check(total == 30, "nothing is lost or copied")
+	menu.send(20, 99)
+	menu.click(chest)
+	menu.throw_carried()
+	_check(int(menu.contents().get("wood", 0)) + inv.count("wood") < 30
+		and w.drops.list().any(func(d: Node) -> bool: return d.id == "wood"), "a chest stack can be dropped outside")
+	menu.set_open(false)
+
 	state.equipment.clear()
 	GameSettings.keys = {"map": KEY_Q}
 	_check(Keybinds.name_of("drop") == "-" and Keybinds.upgrade({"map": KEY_Q}) == {"map": KEY_Q},

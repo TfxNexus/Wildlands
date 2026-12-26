@@ -74,6 +74,21 @@ func take_from(index: int, amount: int) -> int:
 	return taken
 
 
+## Adds to one particular slot, if it is empty or holds the same. Returns how many fit.
+func put_at(index: int, id: String, amount: int) -> int:
+	var slot: Variant = slots[index]
+	if amount <= 0 or (slot != null and slot[0] != id):
+		return 0
+	var there := 0 if slot == null else int(slot[1])
+	var n := mini(amount, STACK - there)
+	if n <= 0:
+		return 0
+	slots[index] = [id, there + n]
+	_items[id] = count(id) + n
+	changed.emit()
+	return n
+
+
 func count(item_id: String) -> int:
 	return int(_items.get(item_id, 0))
 
