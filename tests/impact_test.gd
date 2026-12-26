@@ -51,6 +51,25 @@ func _run() -> void:
 		w.effects._process(1.0)
 		_check(w.player._sprite.offset == Vector2.ZERO, "%s ends upright" % case[1])
 
+	w.inventory.add("berries", 1)
+	w._actions.consume("berries")
+	_check(w.effects._motion == "eat", "eating is animated")
+	w.effects._process(0.1)
+	_check(w.player._sprite.offset == Vector2.ZERO, "eating does not lean")
+	w.stats.health = 10.0
+	w.inventory.add("salve", 1)
+	w._actions.heal()
+	_check(w.effects._motion == "heal", "healing is animated")
+	var cap: String = ItemDefs.order().filter(func(id: String) -> bool: return ItemDefs.slot(id) == "head")[0]
+	w.inventory.add(cap, 1)
+	w.survival.wear(cap)
+	_check(w.effects._motion == "wear", "putting on armour is animated")
+	w.inventory.add("water", 1)
+	w.stats.thirst = 10.0
+	w.survival.drink()
+	_check(w.effects._motion == "drink", "drinking is animated")
+	w.effects._process(1.0)
+
 	w.impacts.shake(Impacts.BREAK_SHAKE)
 	w.impacts._process(0.02)
 	_check(w.player.camera.offset != Vector2.ZERO, "the camera shakes")

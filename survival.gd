@@ -123,6 +123,7 @@ func wear(id: String) -> void:
 	if slot == "":
 		return
 	GameState.equipment[slot] = id
+	_world.effects.use("wear", id)
 	_world.hud.toast("Wearing: %s" % ItemStats.title(id, _world.inventory))
 	_world.stats.changed.emit()
 
@@ -189,6 +190,7 @@ func use_water(cell: Vector2i) -> bool:
 		stats.drink(Balance.num("drink", "fresh_water"))
 		GameState.count("drinks")
 		parts.append("Drank")
+		_world.effects.use("drink", "water")
 	if room:
 		_world.inventory.add("water", charges - _world.inventory.count("water"))
 		parts.append("Filled the waterskin")
@@ -205,6 +207,7 @@ func drink() -> void:
 		_world.stats.drink(Balance.num("drink", "skin_water"))
 		GameState.count("drinks")
 		_world.audio.play("eat")
+		_world.effects.use("drink", "water")
 		_world.hud.toast("Drank from the waterskin")
 		return
 	for id in ["coconut", "tea", "berries"]:
