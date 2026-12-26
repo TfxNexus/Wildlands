@@ -1,64 +1,146 @@
-"""Cave rock, ore veins and built walls for draw_gear.py. All original, drawn in code.
+"""Cave floor, cave rock, ore veins and built walls for draw_gear.py. All original, drawn in code.
 
-Both sheets use 24 px cells where the tile is the 16 px square at (4, 8).
+The cave and wall sheets use 24 px cells where the tile is the 16 px square at (4, 8).
+The cave floor is row 9 of ground.png ("terrain": 9 in data/tiles.json).
 """
+import math
+import os
 import random
 
 from PIL import Image
 
-from draw_gear import art, COLOURS
+from draw_gear import ART, COLOURS, art
 
 
 def rgb(text):
     return tuple(int(text[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
-ROCK = [rgb(c) for c in ("251e31", "3b324b", "514664", "655879", "7d6f92")]  # crevice to shine
-STONES = [(3, 2), (11, 1), (7, 6), (14, 7), (2, 10), (10, 11), (5, 14), (14, 14)]
+def _delta(a, b):
+    """Shortest step from b to a on a 16 px loop, so pictures join up."""
+    return (a - b + 8) % 16 - 8
 
 
-def _nearest(x, y, seeds):
-    """(distance, index) of the two closest stones; wraps every 16 px so tiles join."""
-    found = []
-    for i, (sx, sy) in enumerate(seeds):
-        dx, dy = abs(x - sx), abs(y - sy)
-        dx, dy = min(dx, 16 - dx), min(dy, 16 - dy)
-        found.append(((dx * dx + dy * dy) ** 0.5, i))
-    found.sort()
-    return found[0], found[1]
+def _stones(seeds):
+    """For every pixel of a 16 x 16 loop: (stone number or None in a crack, dx, dy from its centre)."""
+    out = {}
+    for y in range(16):
+        for x in range(16):
+            found = sorted((math.hypot(_delta(x, sx), _delta(y, sy)), i) for i, (sx, sy) in enumerate(seeds))
+            i = found[0][1]
+            crack = found[1][0] - found[0][0] < 0.85
+            out[x, y] = (None if crack else i, _delta(x, seeds[i][0]), _delta(y, seeds[i][1]))
+    return out
+
+
+# --- Cave rock ------------------------------------------------------------------
+
+# crevice to glint
+ROCK = [rgb(c) for c in ("16111f", "2a2238", "3d3350", "524667", "6a5c80", "857598", "a796b6")]
+# the first stones touch the tile border and stay put, so the three variants join
+EDGE_STONES = [(1, 1), (8, 0), (0, 8), (15, 13), (7, 15)]
+INNER_STONES = [(6, 5), (12, 4), (5, 11), (11, 10), (13, 8)]
 
 
 def rock(variant):
-    """A block of broken stone: lit boulders on top, a darker front face below."""
+    """A block of broken stone: rounded boulders lit from the top left, over a rough front face."""
     rng = random.Random(70 + variant)
-    seeds = [((x + rng.randrange(-1, 2)) % 16, (y + rng.randrange(-1, 2)) % 16) for x, y in STONES]
-    owner = {}
-    for y in range(16):
-        for x in range(16):
-            (d1, i), (d2, _) = _nearest(x, y, seeds)
-            owner[x, y] = None if d2 - d1 < 0.9 else i
+    seeds = EDGE_STONES + [(x + rng.randrange(-1, 2), y + rng.randrange(-1, 2)) for x, y in INNER_STONES]
+    stones = _stones(seeds)
     img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
     for y in range(2, 18):
         for x in range(16):
             tx, ty = x, (y - 2) % 16
-            stone = owner[tx, ty]
+            stone, dx, dy = stones[tx, ty]
             if stone is None:
-                colour = ROCK[1]
+                level = 1
+                if stones[tx, (ty - 1) % 16][0] is None and stones[(tx - 1) % 16, ty][0] is None:
+                    level = 0
             else:
-                lit = owner[(tx - 1) % 16, ty] != stone or owner[tx, (ty - 1) % 16] != stone
-                dim = owner[(tx + 1) % 16, ty] != stone or owner[tx, (ty + 1) % 16] != stone
-                colour = ROCK[3 if lit and not dim else 1 if dim and not lit else 2]
-                if rng.random() < 0.06:
-                    colour = ROCK[4 if lit else 3]
-            img.putpixel((x + 4, y), colour)
-    for y in range(18, 24):
-        for x in range(16):
-            joint = (x + variant * 3) % 7
-            colour = ROCK[0] if y == 18 or joint == 0 else ROCK[2 if joint == 1 and y < 21 else 1]
-            if y == 23:
-                colour = ROCK[0]
-            img.putpixel((x + 4, y), colour)
+                level = 3 + (stone % 3 == 0) - (stone % 4 == 1)
+                slope = dx + dy  # negative towards the light
+                level += 1 if slope < -1.5 else -1 if slope > 1.5 else 0
+                if stones[tx, (ty - 1) % 16][0] != stone or stones[(tx - 1) % 16, ty][0] != stone:
+                    level += 1  # bright lip
+                elif stones[tx, (ty + 1) % 16][0] != stone:
+                    level -= 1
+                grain = rng.random()
+                level += 1 if grain < 0.07 else -1 if grain > 0.9 else 0
+            img.putpixel((x + 4, y), ROCK[max(0, min(6, level))])
+    # front face: upright slabs with ragged tops
+    x = 0
+    slab = 0
+    while x < 16:
+        width = min(16 - x, (5, 4, 4, 3)[(slab + variant) % 4])
+        drop = (slab + variant) % 2
+        for i in range(width):
+            for y in range(18, 24):
+                level = 2 if i == 1 else 1
+                if i == 0 or y == 23:
+                    level = 0
+                elif y == 18 + drop:
+                    level = 4 if i < width - 1 else 3
+                elif y < 18 + drop:
+                    level = 0
+                elif rng.random() < 0.14:
+                    level += rng.choice((-1, 1))
+                img.putpixel((x + i + 4, y), ROCK[level])
+        x += width
+        slab += 1
     return img
+
+
+# --- Cave floor -------------------------------------------------------------------
+
+# seam, dirt, stone shade, stone, stone light, pebble shine
+FLOOR = [rgb(c) for c in ("4b4453", "58505f", "645b6b", "6e6575", "7b7282", "938a98")]
+SLABS = [(2, 2), (10, 1), (6, 8), (14, 7), (1, 12), (11, 13)]
+
+
+def floor(variant):
+    """Flat worn slabs with grit between them. Quiet, so ores and walls stand out."""
+    rng = random.Random(90 + variant)
+    seeds = [(x, y) if i < 2 else (x + rng.randrange(-1, 2), y + rng.randrange(-1, 2)) for i, (x, y) in enumerate(SLABS)]
+    stones = _stones(seeds)
+    img = Image.new("RGBA", (16, 16))
+    for (x, y), (stone, _, _) in stones.items():
+        if stone is None:
+            level = 1 if rng.random() < 0.6 else 0
+        else:
+            level = 3 - (stone % 3 == 1)
+            if stones[x, (y - 1) % 16][0] is None:
+                level += 1
+            elif stones[x, (y + 1) % 16][0] is None:
+                level -= 1
+            grain = rng.random()
+            level += 1 if grain < 0.06 else -1 if grain > 0.91 else 0
+        img.putpixel((x, y), FLOOR[max(0, min(4, level))])
+    for _ in range(2):  # loose pebbles with a shadow
+        x, y = rng.randrange(1, 13), rng.randrange(1, 13)
+        for dx, dy, level in ((0, 0, 5), (1, 0, 4), (0, 1, 3), (1, 1, 2), (1, 2, 0), (2, 1, 0)):
+            img.putpixel((x + dx, y + dy), FLOOR[level])
+    crack_x, crack_y = rng.randrange(3, 10), rng.randrange(3, 11)
+    for i in range(4):
+        img.putpixel((crack_x + i, crack_y + (i // 2) * (1 if variant % 2 else -1)), FLOOR[0])
+    return img
+
+
+def add_floor_row():
+    """Puts the cave floor under the eight terrains generate_art.py makes."""
+    path = os.path.join(ART, "ground.png")
+    old = Image.open(path).convert("RGBA")
+    sheet = Image.new("RGBA", (old.width, 9 * 16), (0, 0, 0, 0))
+    sheet.paste(old.crop((0, 0, old.width, 8 * 16)), (0, 0))
+    plain = [floor(v) for v in range(8)]
+    # columns 1-15: corner masks (1 NW, 2 NE, 4 SW, 8 SE), 16-23: plain variants
+    for mask in range(1, 16):
+        for y in range(16):
+            for x in range(16):
+                if mask & (1 << ((x >= 8) + 2 * (y >= 8))):
+                    sheet.putpixel((mask * 16 + x, 128 + y), plain[0].getpixel((x, y)))
+    for v, picture in enumerate(plain):
+        sheet.paste(picture, ((16 + v) * 16, 128))
+    sheet.save(path)
 
 
 # --- Ores -----------------------------------------------------------------------
@@ -102,13 +184,24 @@ def ore(column):
 
 # --- Built walls ------------------------------------------------------------------
 
-INK = rgb("2a170c")
-WOOD = [rgb(c) for c in ("452410", "6b3c1c", "92572a", "b9783a", "dca45c")]  # deep to shine
+INK = rgb("241208")
+# deep to shine
+WOOD = [rgb(c) for c in ("38190a", "542a10", "73401c", "935628", "b27238", "cf9350", "ebbb74")]
+IRON = (rgb("2e3040"), rgb("c4c8d8"))
+# a sawn log end with its rings, capping every corner, end and joint
+CAP = [
+    ".kkkk.",
+    "keeeek",
+    "kennek",
+    "kenwnk",
+    "kennnk",
+    ".kkkk.",
+]
 
 
 def wall(mask):
     """A log wall. Mask bits: 1 north, 2 east, 4 south, 8 west neighbour is a wall or door.
-    Same footprint as before: a capped beam on top, round upright logs on the face."""
+    Same footprint as before: planks on top, round upright logs on the face."""
     x0, x1, y0, y1 = 9, 14, 7, 16
     arms = [(x0, x1, 3, y1) if mask & 1 else None, (x0, 19, y0, y1) if mask & 2 else None,
             (x0, x1, y0, 23) if mask & 4 else None, (4, x1, y0, y1) if mask & 8 else None]
@@ -123,36 +216,47 @@ def wall(mask):
 
     img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
     for x, y in cells:
-        depth = next((d for d in range(1, 6) if not inside(x, y + d)), 6)
-        if depth <= 5:  # the face: logs 4 px wide, rounded, with a rope band
-            colour = (WOOD[0], WOOD[3], WOOD[2], WOOD[1])[x % 4]
-            if depth == 5:
-                colour = WOOD[4] if x % 4 else WOOD[2]  # lip of the cap
-            elif depth == 2:
-                colour = WOOD[1] if x % 4 else WOOD[0]  # shadow at the foot
+        depth = next((d for d in range(1, 7) if not inside(x, y + d)), 7)
+        if depth <= 6:  # the face: round logs 4 px wide with bark streaks
+            part = x % 4
+            level = (0, 5, 3, 2)[part]
+            if part and (x * 3 + y // 2) % 5 == 0:
+                level -= 1  # streak
+            if part == 2 and (x // 4 + y) % 7 == 0:
+                level = 1  # knot
+            if depth == 6:
+                level = 6 if part else 4  # lip of the top
+            elif depth == 5:
+                level = max(0, level - 2)  # shade under the lip
             elif depth == 1:
-                colour = WOOD[0]
-        else:  # the top: a beam along the run, lit from the top left
-            along_x = inside(x - 1, y) and inside(x + 1, y) and not (inside(x, y - 1) and inside(x, y + 6))
-            across = (y if along_x else x)
-            colour = WOOD[3]
+                level = 0
+        else:  # the top: planks running along the wall
+            up_down = not (inside(x - 1, y) and inside(x + 1, y)) or (inside(x, y - 1) and inside(x, y + 7))
+            across, along = (x, y) if up_down else (y, x)
+            level = 4 if across % 3 else 3
+            if across % 3 == 1 and (along + across * 3) % 7 < 3:
+                level = 5  # grain
+            if across % 3 == 2 and (along + across * 5) % 9 < 2:
+                level = 2
+            if (along + (across // 3) * 5) % 11 == 0:
+                level = 2  # plank end
             if not inside(x - 1, y) or not inside(x, y - 1):
-                colour = WOOD[4]
+                level = 6
             elif not inside(x + 1, y):
-                colour = WOOD[2]
-            elif across % 4 == 0:
-                colour = WOOD[2]
-            elif (x * 5 + y * 3) % 17 == 0:
-                colour = WOOD[4]
-            if (x if along_x else y) % 8 == 2 and inside(x - 1, y) and inside(x + 1, y):
-                colour = WOOD[1]  # where two beams meet
-        img.putpixel((x, y), colour)
+                level = 2
+        img.putpixel((x, y), WOOD[max(0, level)])
     out = img.copy()
     for y in range(24):
         for x in range(24):
             if (x, y) not in cells and not inside(x, y) and any(
                     (x + a, y + b) in cells for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 out.putpixel((x, y), INK)
+    if mask not in (5, 10):  # straight runs stay plain
+        COLOURS.update({"k": "241208", "e": "ebbb74", "n": "b27238", "w": "73401c"})
+        out.alpha_composite(art(CAP), (9, 4))
+    elif mask == 10:  # an iron nail in the middle of a straight run
+        out.putpixel((11, 8), IRON[1])
+        out.putpixel((12, 9), IRON[0])
     return out
 
 

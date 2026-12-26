@@ -6,13 +6,14 @@ extends RefCounted
 ## four cells, and its bits say which of them it fills (1 NW, 2 NE, 4 SW, 8 SE). That is what
 ## makes the coasts and borders round.
 ##   water.png: 4 animation frames x 17 rows: shallow water, then deep water for masks 0-15
-##   ground.png: one row per terrain (sand, stone, desert, forest, grass, snow, swamp, mountain):
+##   ground.png: one row per terrain (sand, stone, desert, forest, grass, snow, swamp, mountain,
+##               cave floor (added by tools/draw_gear.py)):
 ##               columns 0-15 = masks, columns 16-23 = plain variants
 ##   foam.png: 16 masks of the coast's foam and shallows
 ## objects.png: only row 3 (campfire) is drawn now; trees, rocks and plants come from assets/art/pack/.
 
 const TILE := 16
-const TERRAINS := 8  # land terrains; "terrain" in tiles.json is 0 for water, 1-8 for these
+const TERRAINS := 9  # land terrains; "terrain" in tiles.json is 0 for water, 1-9 for these
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
 const OBJECTS_PATH := "res://assets/art/objects.png"

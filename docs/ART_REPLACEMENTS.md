@@ -29,7 +29,7 @@ The owner's list of art that needs something better (2026-12-26). **Read this be
 | [ ] | Axes: stone, iron, copper | icons 9, 25, 68 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 | [ ] | Pickaxes: stone, iron, copper, gold | icons 10, 26, 67, 70 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 | [ ] | Ingots: copper, iron, gold | icons 64, 65, 66 | new script-drawn art (2026-12-26), awaiting owner check |
-| [ ] | Cave tiles: rock, ore veins, ladder, floor | `pack/cave.png` columns 0-7; floor is row 2 of `ground.png` | rock, ores and ladder redrawn (`tools/draw_gear.py`), awaiting owner check; floor unchanged |
+| [ ] | Cave tiles: rock, ore veins, ladder, floor | `pack/cave.png` columns 0-7; floor is row 9 of `ground.png` | rock, ores and ladder redrawn (`tools/draw_gear.py`), awaiting owner check; new cave floor, row 9 of `ground.png` |
 | [ ] | Walls (cave and built) | `pack/cave.png` columns 0-2, `pack/walls.png`, icon 43 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 | [ ] | Chest | icon 47, `pack/furniture.png` column 5, `pack/props.png` columns 2-3 (loot chest) | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 

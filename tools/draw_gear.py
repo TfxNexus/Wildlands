@@ -440,15 +440,18 @@ def main():
              60: art(TUSK_ARMOUR),
              72: furnace_cell(0).crop((4, 1, 20, 23)).resize((16, 16), Image.NEAREST), 73: torch_icon()}
     icons.update(draw_items.icons())
-    icons[43] = draw_tiles.wall_icon()
     patch("pack/icons.png", {(col, 0): img for col, img in icons.items()}, 16)
     patch("pack/cave.png", draw_tiles.cave_cells(), 24)
-    patch("pack/walls.png", draw_tiles.wall_cells(), 24)
     patch("objects.png", {(0, 3): campfire(0), (1, 3): campfire(1)}, 16)
     patch("pack/cave.png", {(7, 0): ladder_cell(), (8, 0): furnace_cell(0), (9, 0): furnace_cell(1),
                           (10, 0): torch_cell(0), (11, 0): torch_cell(1)}, 24)
     patch("pack/furniture.png", {(5, 0): built}, 24)
     patch("pack/props.png", {(2, 0): loot(LOOT_SHUT), (3, 0): loot(LOOT_OPEN)}, 16)
+    draw_tiles.add_floor_row()
+    before = dict(COLOURS)  # the log ends borrow a few letters
+    patch("pack/walls.png", draw_tiles.wall_cells(), 24)
+    patch("pack/icons.png", {(43, 0): draw_tiles.wall_icon()}, 16)
+    COLOURS.update(before)
     print("gear art written to", os.path.abspath(ART))
 
 
