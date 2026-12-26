@@ -8,6 +8,7 @@ signal closed
 var _music: Button
 var _effects: Button
 var _fullscreen: Button
+var _coordinates: Button
 var _controls := ControlsPanel.new()
 
 
@@ -17,7 +18,12 @@ func _ready() -> void:
 	_music = add_option("", func() -> void: _set_volume("music", (GameSettings.music + 1) % (GameSettings.STEPS + 1)))
 	_effects = add_option("", func() -> void: _set_volume("effects", (GameSettings.effects + 1) % (GameSettings.STEPS + 1)))
 	_fullscreen = add_option("", _toggle_fullscreen)
+	_coordinates = add_option("", func() -> void:
+		GameSettings.coordinates = not GameSettings.coordinates
+		GameSettings.save()
+		_refresh())
 	add_option("Controls", _controls.open)
+	visibility_changed.connect(_refresh)  # the map screen changes a setting too
 	add_option("Back", func() -> void: closed.emit())
 	_refresh()
 
@@ -63,3 +69,4 @@ func _refresh() -> void:
 	_music.text = "Music %d%%" % (GameSettings.music * 10)
 	_effects.text = "Effects %d%%" % (GameSettings.effects * 10)
 	_fullscreen.text = "Fullscreen %s" % ("On" if GameSettings.fullscreen else "Off")
+	_coordinates.text = "Coordinates %s" % ("On" if GameSettings.coordinates else "Off")

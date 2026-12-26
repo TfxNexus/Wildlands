@@ -170,6 +170,8 @@ static func _check(data: Variant) -> String:
 		if typeof(row) != TYPE_ARRAY or row.size() != 3 or not _is_number(row[0]) \
 				or not _is_number(row[1]) or typeof(row[2]) != TYPE_STRING:
 			return DAMAGED
+	if not _is_waypoints(data.get("waypoints", [])):  # optional (1.6)
+		return DAMAGED
 	var chests: Variant = data.get("chests", [])
 	if typeof(chests) != TYPE_ARRAY:
 		return DAMAGED
@@ -207,6 +209,20 @@ static func _check(data: Variant) -> String:
 			if not _is_row(row, 3) and not (key == "enemies" and _is_row(row, 4)):
 				return DAMAGED
 	return ""
+
+
+## [x, y, name, icon, colour, hidden, island, death] per waypoint
+static func _is_waypoints(value: Variant) -> bool:
+	if typeof(value) != TYPE_ARRAY:
+		return false
+	return value.all(func(row: Variant) -> bool:
+		if typeof(row) != TYPE_ARRAY or row.size() != 8:
+			return false
+		for i: int in [0, 1, 4, 6]:
+			if not _is_number(row[i]):
+				return false
+		return typeof(row[2]) == TYPE_STRING and typeof(row[3]) == TYPE_STRING \
+			and typeof(row[5]) == TYPE_BOOL and typeof(row[7]) == TYPE_BOOL)
 
 
 ## {item id: {"quality": number}}

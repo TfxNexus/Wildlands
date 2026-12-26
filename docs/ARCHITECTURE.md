@@ -10,7 +10,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 |---|---|
 | Hands | `hand_controls.gd` (mouse, hotbar keys, smart aim), `hand_effects.gd` (swing, cracks), `bag_menu.gd`, `inventory.gd` |
 | Creative | `creative.gd` (cheats and tile painting), `creative_menu.gd` (panel) |
-| World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd`, `minimap.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
+| World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd`, `minimap.gd`, `map_screen.gd`, `map_view.gd`, `waypoints.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
 | Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles) |
 | Player and items | `player.gd`, `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
@@ -115,7 +115,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md`. File names below are suggest
 |---|---|
 | 1.4 | Swing resolves creatures and tile together (`hand_controls.gd`); hardness in `tiles.json`; i-frame timer for the player; key defaults and migration (`keybinds.gd`) |
 | 1.5 | `drops.gd` (world items); chest slots in `GameState`, save version 6; new `storage_menu.gd` reusing the slot widgets of `bag_menu.gd` |
-| 1.6 | `waypoints.gd`, coordinate label, zoom in `minimap.gd`; `show_coords` in `game_settings.gd` |
+| 1.6 (built) | `minimap.gd` (corner map, zoom, coordinates, chunk pictures), `map_screen.gd` (full map, list, editor), `map_view.gd` (pan and zoom), `waypoints.gd`; `coordinates` and `minimap_zoom` in `game_settings.gd` |
 | 1.7 | Larger `player.png` and `raft.png` layouts; update `ART_GUIDE.md` with them |
 | 1.8 | `projectile.gd`; off-hand equipment slot |
 | 1.9 | Rest of the underground (shovel, anvil, cave creatures, water). Drops and waypoints must work per layer |

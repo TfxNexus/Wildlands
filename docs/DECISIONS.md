@@ -337,3 +337,8 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Status:** Accepted (owner asked)
 - **Decision:** Removes the old non-goal for complex building logistics.
 - **Consequences:** Machines must be calculable for time their chunk was unloaded.
+
+## D-051: Waypoint details (1.6)
+- **Status:** Accepted
+- **Decision:** Waypoints are an optional list in the save (no version bump). The map stays live while open, so only typing a name holds the player still. There is one death marker (the latest), and none in hardcore. Each layer shows only its own markers; the list shows both.
+- **Consequences:** Older builds ignore waypoints, and lose them if they save over the file.

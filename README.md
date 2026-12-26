@@ -55,7 +55,8 @@ One swing hits everything in reach, so a creature and the tree behind it both ta
 | C | Crafting menu (A/D tab, W/S select, F craft) |
 | B | Creative tools (creative mode only) |
 | Space | Swing, like left click |
-| M | Island map (pink ruin, orange wreck, black cave, yellow chest) |
+| M | Full map: drag to pan, wheel to zoom, right click to add a waypoint (pink ruin, orange wreck, black cave, yellow chest) |
+| X | Zoom the corner map (or use its + / - buttons or the wheel over it) |
 | Tab | Stats screen |
 | Esc | Pause menu (resume, save, settings, quit to title) |
 | R | After dying, wake at your bed or start over |
@@ -82,7 +83,7 @@ The latest release is `v1.3.0`. To play from source, open the project in Godot 4
 - [x] Endless world, inventory and loot, elites and bosses (1.3.0)
 - [ ] Better controls and combat (1.4, built, not yet released)
 - [ ] Dropped items and a full chest screen
-- [ ] Map zoom, coordinates and waypoints
+- [x] Map zoom, coordinates and waypoints
 - [ ] Matching art and more animation
 - [ ] Shields, bows, and the rest of the underground
 - [ ] Water life, farming, NPCs, automation
