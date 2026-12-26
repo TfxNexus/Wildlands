@@ -35,16 +35,20 @@ func _init(world: Node2D, map: Minimap) -> void:
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# offsets too: anchors alone would keep the size at 0 and leave the HUD showing
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = Hud.make_theme()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.02, 0.06, 0.96)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.03, 0.02, 0.06, 0.4)  # light, so you can see where you walk
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
-	var frame := ColorRect.new()
-	frame.color = Color("7a4a26")
+	var frame := Panel.new()  # a border only: a filled box would hide the world
+	var border := Hud.box(Color.TRANSPARENT, Color("7a4a26"), 2, 0, 0)
+	border.draw_center = false
+	frame.add_theme_stylebox_override("panel", border)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.position = VIEW.position - Vector2(2, 2)
 	frame.size = VIEW.size + Vector2(4, 4)
 	add_child(frame)
@@ -55,7 +59,8 @@ func _ready() -> void:
 	view.marked.connect(func(cell: Vector2i) -> void: _edit(null, cell))
 	view.zoom_asked.connect(zoom_by)
 	add_child(view)
-	_place.position = Vector2(6, 5)
+	_place.position = Vector2(4, 4)
+	_place.add_theme_stylebox_override("normal", Hud.box(Color("1c121ce6"), Color("5a4038"), 1, 3, 0))
 	add_child(_place)
 	_build_side()
 	_build_editor()

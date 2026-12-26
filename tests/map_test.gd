@@ -75,6 +75,9 @@ func _initialize() -> void:
 	_key(KEY_M)
 	await _frames(2)
 	_check(map.full_open and not w.player.locked, "M opens the full map")
+	var screen_area: Rect2 = map.screen.get_global_rect()
+	_check(screen_area == map.screen.get_viewport_rect(), "the map covers the whole screen")
+	_check(not w.hud.visible and not map._small.visible and not map._coords.visible, "no HUD text behind the map")
 	map.screen._edit(null, spawn)
 	_check(w.player.locked, "typing a name holds the player still")
 	_key(KEY_M)
@@ -99,6 +102,8 @@ func _initialize() -> void:
 	_key(KEY_ESCAPE)
 	await _frames(1)
 	_check(not map.full_open, "Esc closes the map")
+	await _frames(1)
+	_check(w.hud.visible and map._small.visible and map._coords.visible, "and the HUD comes back")
 
 	map.screen.view.centre = Vector2(spawn)
 	var view = map.screen.view
