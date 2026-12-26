@@ -59,6 +59,8 @@ func hurt(amount: int, push: Vector2 = Vector2.ZERO) -> void:
 	_sprite.modulate = Color(2, 2, 2)
 	create_tween().tween_property(_sprite, "modulate", _tint, 0.15)
 	_on_hurt()
+	if _world.impacts != null:
+		_world.impacts.hit_creature(global_position, push, hp <= 0)
 	if hp <= 0:
 		_dying = true
 		_die()

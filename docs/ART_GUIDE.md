@@ -78,7 +78,7 @@ Compared (script-drawn art and the ore rocks) on a flat green sheet at 3x agains
 | 2 | `walls.png`, `furniture.png`, `floor.png` | Flat planks; thin doors are hard to read | Redraw with grain, top face and shadow |
 | 3 | `hazards.png` | Tiny and faint; vent and urchins are unclear | Redraw larger with stronger shapes |
 | 3 | `cave.png` | Flat squares for walls; furnace is a plain box | Pack for walls, redraw furnace |
-| Done | `raft.png` | Was one view | Redrawn in three views with paddle frames; owner check |
+| Done | `raft.png` | Was one view | Redrawn in three views with paddle frames |
 | 3 | `camp.png`, `props.png` | Slightly flat | Add shading when walls are redrawn |
 | Keep | Item icons, UI, torch, ladder | Read well | No change |
 
