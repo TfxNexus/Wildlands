@@ -1,6 +1,6 @@
 # Project Status (handoff file)
 
-> **1.5, 3 of 6 tasks built** and passing the tests (Linux). Next: chests become a slot grid.
+> **1.5, 3 of 6 tasks built** plus animated, stacking, hoverable drops, passing the tests (Linux). Next: chests become a slot grid.
 
 > **Update this file at the end of every work session.**
 

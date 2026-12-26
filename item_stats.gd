@@ -13,9 +13,10 @@ static func quality_prefix(quality: int) -> String:
 
 
 ## One line per stat. Every item has at least one.
-static func lines(id: String, inventory: Inventory = null) -> PackedStringArray:
+## `found` is the quality of one you don't carry (loot on the ground).
+static func lines(id: String, inventory: Inventory = null, found: int = 0) -> PackedStringArray:
 	var out := PackedStringArray()
-	var quality := inventory.quality(id) if inventory != null else 0
+	var quality := inventory.quality(id) if inventory != null else found
 	var slot := ItemDefs.slot(id)
 	if quality > 0:
 		out.append("Epic" if quality >= 2 else "Rare")
