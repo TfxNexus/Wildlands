@@ -3,6 +3,8 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Screen shake slider:** Settings has a slider from Off to 100%, starting at 50%. The shake itself is gentler than first built.
+- **New icons (1.7):** rope, hide and the copper, iron and gold ingots.
 - **Impact feedback (1.7):** hitting trees, rocks, plants, built pieces and creatures throws chips, leaves and sparks, with a small camera shake. Being hit shakes too.
 - **Raft (1.7):** the raft turns to face where you steer (down, up, left, right), you paddle it, it bobs and it leaves a wake. New raft art and icon; the mast and sail are gone.
 - **New art (1.7):** the rabbit, boar (and Great Boar) and wolf are new, bigger sprites with 6-frame walks. The cave mouth, cave rock and ore veins, furnace, doors, bed, walls, floor, mushrooms, some ground decoration and many item icons are redrawn from CraftPix packs (`tools/import_art_17.py`).

@@ -4,9 +4,9 @@ extends Node2D
 ## shake that goes with it. Drawn as single pixels and tiny squares, no textures.
 
 const MAX_BITS := 200
-const SHAKE_SECONDS := 0.12
-const SHAKE_FLIP := 0.03          # seconds between one side and the other
-const HIT_SHAKE := 1.0            # pixels
+const SHAKE_SECONDS := 0.1        # at full strength
+const SHAKE_FLIP := 0.03          # seconds nudged, then seconds back
+const HIT_SHAKE := 1.0            # pixels at full strength (the Settings slider scales them)
 const BREAK_SHAKE := 2.0
 const HURT_SHAKE := 3.0
 
@@ -23,11 +23,13 @@ var _world: Node2D
 var _bits: Array[Dictionary] = []
 var _shake := 0.0
 var _shake_left := 0.0
+var _shake_time := 0.0
 
 
 func _init(world: Node2D) -> void:
 	_world = world
 	z_index = 15
+	GameSettings.load_once()
 
 
 ## One hit on a tree, rock, plant or built piece. Call before the tile changes.
@@ -63,10 +65,15 @@ func hit_creature(at: Vector2, push: Vector2, killed: bool) -> void:
 
 ## The stronger of two shakes wins; they do not add up.
 func shake(pixels: float) -> void:
-	if _shake_left > 0.0 and pixels < _shake:
+	var strength := float(GameSettings.shake) / GameSettings.STEPS
+	if strength <= 0.0:
 		return
-	_shake = pixels
-	_shake_left = SHAKE_SECONDS
+	var nudge := maxf(1.0, roundf(pixels * strength))
+	if _shake_left > 0.0 and nudge < _shake:
+		return
+	_shake = nudge
+	_shake_time = SHAKE_SECONDS * (0.5 + 0.5 * strength)
+	_shake_left = _shake_time
 
 
 func count() -> int:
@@ -122,13 +129,13 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Nudges one way and back, never past the middle, which keeps it gentle.
 func _update_shake(delta: float) -> void:
 	if _shake_left <= 0.0:
 		return
 	_shake_left = maxf(0.0, _shake_left - delta)
-	var side := 1.0 if int(_shake_left / SHAKE_FLIP) % 2 == 0 else -1.0
-	var size := roundf(_shake * ceilf(_shake_left / SHAKE_SECONDS * 2.0) / 2.0)
-	_world.player.camera.offset = Vector2(side, -side * 0.5).round() * size if _shake_left > 0.0 else Vector2.ZERO
+	var nudged := _shake_left > 0.0 and int((_shake_time - _shake_left) / SHAKE_FLIP) % 2 == 0
+	_world.player.camera.offset = Vector2(_shake, 0) if nudged else Vector2.ZERO
 
 
 func _draw() -> void:

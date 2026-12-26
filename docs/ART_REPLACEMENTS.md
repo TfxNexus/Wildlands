@@ -13,8 +13,8 @@ The owner's list of art that needs something better (2026-12-26). **Read this be
 |---|---|---|---|
 | [ ] | Wood | icon 0 | CraftPix icon |
 | [ ] | Fiber | icon 15 | CraftPix icon |
-| [ ] | Hide | icon 17 | script-drawn |
-| [ ] | Rope | icon 18 | script-drawn |
+| [ ] | Hide | icon 17 | new script-drawn art (2026-12-26), awaiting owner check |
+| [ ] | Rope | icon 18 | new script-drawn art (2026-12-26), awaiting owner check |
 | [x] | Raft | icon 19, `assets/art/raft.png` | new script-drawn art, approved by the owner (2026-12-26) |
 | [ ] | Campfire | icon 11, row 3 of `assets/art/objects.png` | script-drawn |
 | [ ] | Torch | icon 73, `pack/cave.png` columns 10-11 | script-drawn |
@@ -28,7 +28,7 @@ The owner's list of art that needs something better (2026-12-26). **Read this be
 | [ ] | Swords: wood, stone, iron, copper, gold, King's blade | icons 48, 49, 50, 69, 71, 59 | 1.7 pack art, recoloured |
 | [ ] | Axes: stone, iron, copper | icons 9, 25, 68 | 1.7 pack art, recoloured |
 | [ ] | Pickaxes: stone, iron, copper, gold | icons 10, 26, 67, 70 | 1.7 pack art, recoloured |
-| [ ] | Ingots: copper, iron, gold | icons 64, 65, 66 | script-drawn |
+| [ ] | Ingots: copper, iron, gold | icons 64, 65, 66 | new script-drawn art (2026-12-26), awaiting owner check |
 | [ ] | Cave tiles: rock, ore veins, ladder, floor | `pack/cave.png` columns 0-7; floor is row 2 of `ground.png` | rock and ores 1.7 pack mix; ladder and floor script-drawn |
 | [ ] | Walls (cave and built) | `pack/cave.png` columns 0-2, `pack/walls.png`, icon 43 | 1.7 pack mix |
 | [ ] | Chest |

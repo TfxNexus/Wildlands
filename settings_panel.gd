@@ -1,6 +1,6 @@
 class_name SettingsPanel
 extends MenuList
-## Volume and fullscreen options, used by the title screen and the pause menu.
+## Volume, fullscreen and screen shake options, used by the title screen and the pause menu.
 ## Enter/E/click steps a value up (wrapping round); A/D or left/right adjust it.
 
 signal closed
@@ -9,6 +9,8 @@ var _music: Button
 var _effects: Button
 var _fullscreen: Button
 var _coordinates: Button
+var _shake_label := Label.new()
+var _shake := HSlider.new()
 var _controls := ControlsPanel.new()
 
 
@@ -22,6 +24,7 @@ func _ready() -> void:
 		GameSettings.coordinates = not GameSettings.coordinates
 		GameSettings.save()
 		_refresh())
+	_add_shake_slider()
 	add_option("Controls", _controls.open)
 	visibility_changed.connect(_refresh)  # the map screen changes a setting too
 	add_option("Back", func() -> void: closed.emit())
@@ -44,7 +47,26 @@ func _input(event: InputEvent) -> void:
 		_set_volume("music", GameSettings.music + step)
 	elif focused == _effects:
 		_set_volume("effects", GameSettings.effects + step)
+	elif focused == _shake:
+		_shake.value += step
 	get_viewport().set_input_as_handled()
+
+
+func _add_shake_slider() -> void:
+	_shake_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_shake_label)
+	_shake.max_value = GameSettings.STEPS
+	_shake.step = 1
+	_shake.custom_minimum_size = Vector2(110, 12)
+	_shake.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_shake.value_changed.connect(func(value: float) -> void:
+		GameSettings.shake = int(value)
+		GameSettings.save()
+		_refresh())
+	# the label lights up so keyboard players can see the slider is selected
+	_shake.focus_entered.connect(func() -> void: _shake_label.modulate = Color("ffd23c"))
+	_shake.focus_exited.connect(func() -> void: _shake_label.modulate = Color.WHITE)
+	add_child(_shake)
 
 
 func _set_volume(which: String, value: int) -> void:
@@ -69,4 +91,6 @@ func _refresh() -> void:
 	_music.text = "Music %d%%" % (GameSettings.music * 10)
 	_effects.text = "Effects %d%%" % (GameSettings.effects * 10)
 	_fullscreen.text = "Fullscreen %s" % ("On" if GameSettings.fullscreen else "Off")
+	_shake.set_value_no_signal(GameSettings.shake)
+	_shake_label.text = "Screen shake %s" % ("Off" if GameSettings.shake == 0 else "%d%%" % (GameSettings.shake * 10))
 	_coordinates.text = "Coordinates %s" % ("On" if GameSettings.coordinates else "Off")
