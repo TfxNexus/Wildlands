@@ -4,8 +4,8 @@ extends RefCounted
 ## only opened chests are saved (GameState.opened_chests).
 
 const RUIN_SHEET := "res://assets/art/pack/landmarks.png"  # 112 px cells
-const BUILT_SHEET := "res://assets/art/structures.png"     # 96 px cells: cave, wreck
-const CHEST_SHEET := "res://assets/art/props.png"          # 16 px: closed in column 2, open in 3
+const BUILT_SHEET := "res://assets/art/pack/structures.png"# 96 px cells: cave, wreck
+const CHEST_SHEET := "res://assets/art/pack/props.png"     # 16 px: closed in column 2, open in 3
 const RUIN_COLUMNS := ["grassland", "forest", "desert", "snow", "swamp", "mountains"]
 const SPACING := 20.0       # tiles between landmarks
 const SPAWN_CLEAR := 14.0   # tiles kept free around the start

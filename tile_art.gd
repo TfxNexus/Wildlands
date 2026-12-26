@@ -46,11 +46,11 @@ static func objects_texture() -> Texture2D:
 ## Sprite sheets named by "object.sheet" in tiles.json: texture and cell size.
 static func object_sheet(sheet: String) -> Dictionary:
 	match sheet:
-		"cave": return {"texture": load("res://assets/art/cave.png"), "cell": 24}
+		"cave": return {"texture": load("res://assets/art/pack/cave.png"), "cell": 24}
 		"camp": return {"texture": load("res://assets/art/camp.png"), "cell": 32}
-		"walls": return {"texture": load("res://assets/art/walls.png"), "cell": 24}
-		"build": return {"texture": load("res://assets/art/furniture.png"), "cell": 24}
-		"props": return {"texture": load("res://assets/art/props.png"), "cell": TILE}
+		"walls": return {"texture": load("res://assets/art/pack/walls.png"), "cell": 24}
+		"build": return {"texture": load("res://assets/art/pack/furniture.png"), "cell": 24}
+		"props": return {"texture": load("res://assets/art/pack/props.png"), "cell": TILE}
 		"trees": return {"texture": load("res://assets/art/pack/trees.png"), "cell": 64}
 		"rocks": return {"texture": load("res://assets/art/pack/rocks.png"), "cell": 32}
 		"plants": return {"texture": load("res://assets/art/pack/plants.png"), "cell": 48}
@@ -66,7 +66,7 @@ static func decor_tileset() -> TileSet:
 		hazards.create_tile(Vector2i(x, 0))
 	tiles.add_source(hazards, 1)
 	var floors := TileSetAtlasSource.new()  # source 2: laid floor
-	floors.texture = load("res://assets/art/floor.png")
+	floors.texture = load("res://assets/art/pack/floor.png")
 	floors.texture_region_size = Vector2i(TILE, TILE)
 	floors.create_tile(Vector2i(0, 0))
 	tiles.add_source(floors, 2)

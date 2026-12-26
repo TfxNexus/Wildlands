@@ -340,7 +340,8 @@ func _initialize() -> void:
 	var strip := func(path: String) -> int: return (load(path) as Texture2D).get_width()
 	_check("sheets are wide enough for every frame", strip.call(Player.SHEET_PATH) >= (Player.STRIKE_COLUMN + 1) * 16
 		and strip.call(Enemy.SHEET_PATH) >= (Enemy.HOP_FRAMES.max() + 1) * 16
-		and strip.call(Animal.SHEET_PATH) >= (Animal.HOP_FRAMES.max() + 1) * 16)
+		and ItemDefs.load_json(AnimalSpawner.PATH).all(func(d: Dictionary) -> bool:
+			return strip.call(d.get("sheet", Animal.SHEET_PATH)) >= (int(d.get("walk", Animal.WALK_FRAMES).max()) + 1) * int(d.get("cell", Animal.FRAME))))
 	var air: AmbientParticles = w.get_children().filter(func(n: Node) -> bool: return n is AmbientParticles)[0]
 	var before_air: Dictionary = w._grid.duplicate()  # put back, so the save test stays small
 	for case in [["snow", T.SNOW], ["desert", T.DESERT], ["forest", T.FOREST]]:

@@ -36,7 +36,8 @@ func setup(world, boss: Dictionary) -> void:
 func _ready() -> void:
 	_sprite.texture = load(String(def["sprite"]))
 	_sprite.region_enabled = true
-	_sprite.offset = Vector2(0, -6)
+	_sprite.offset = Vector2(0, 2 - int(def.get("cell", FRAME)) / 2.0)
+	bar_y = float(def.get("bar_y", bar_y))
 	_sprite.scale = Vector2.ONE * float(def.get("scale", 2))  # whole numbers keep pixels square
 	_sprite.modulate = _tint
 	add_child(_sprite)
@@ -88,7 +89,8 @@ func _animate(delta: float) -> void:
 	_anim += delta
 	var frames: Array = def["frames"]
 	var column := int(frames[int(_anim / ANIM_SECONDS) % frames.size()])
-	_sprite.region_rect = Rect2(column * FRAME, int(def.get("row", 0)) * FRAME, FRAME, FRAME)
+	var cell := int(def.get("cell", FRAME))
+	_sprite.region_rect = Rect2(column * cell, int(def.get("row", 0)) * cell, cell, cell)
 
 
 ## The boss has its bar at the top of the screen instead.
