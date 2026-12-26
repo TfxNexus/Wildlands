@@ -8,6 +8,7 @@ static var path := "user://settings.cfg"  # a variable so the tests can use thei
 static var music := STEPS
 static var effects := STEPS
 static var fullscreen := false
+static var shake := 5           # screen shake, 0 (off) to STEPS
 static var coordinates := true  # shown under the corner map
 static var minimap_zoom := 1    # step in Minimap.SMALL_ZOOMS
 static var keys := {}  # action -> physical keycode, only the rebound ones (see keybinds.gd)
@@ -24,6 +25,7 @@ static func load_once() -> void:
 	music = clampi(int(file.get_value("audio", "music", STEPS)), 0, STEPS)
 	effects = clampi(int(file.get_value("audio", "effects", STEPS)), 0, STEPS)
 	fullscreen = bool(file.get_value("display", "fullscreen", false))
+	shake = clampi(int(file.get_value("display", "shake", 5)), 0, STEPS)
 	coordinates = bool(file.get_value("display", "coordinates", true))
 	minimap_zoom = clampi(int(file.get_value("display", "minimap_zoom", 1)), 0, 2)
 	keys = file.get_value("input", "keys", {})
@@ -37,6 +39,7 @@ static func save() -> void:
 	file.set_value("audio", "effects", effects)
 	file.set_value("display", "fullscreen", fullscreen)
 	file.set_value("display", "coordinates", coordinates)
+	file.set_value("display", "shake", shake)
 	file.set_value("display", "minimap_zoom", minimap_zoom)
 	file.set_value("input", "keys", keys)
 	file.set_value("input", "version", Keybinds.VERSION)

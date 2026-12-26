@@ -364,22 +364,58 @@ def resin_icon():
     return outline(body, hexc("4a2a08"))
 
 
+def from_rows(rows, colours):
+    """A 16x16 picture typed out: one character per pixel, "." is empty."""
+    img = new(T, T)
+    for y, line in enumerate(rows):
+        for x, key in enumerate(line):
+            if key != ".":
+                put(img, x, y, hexc(colours[key]))
+    return img
+
+
 def hide_icon():
-    body = new(T, T)
-    rect(body, 4, 4, 11, 12, hexc("a3826a"))
-    for x, y in ((2, 3), (12, 3), (2, 11), (12, 11)):
-        rect(body, x, y, x + 1, y + 2, hexc("a3826a"))
-    rect(body, 6, 6, 9, 10, hexc("c9a889"))
-    return outline(body)
+    # a stretched pelt: neck at the top, four legs, fur side lit from the top left
+    return from_rows([
+        "................",
+        "......####......",
+        "..##..#ll#..##..",
+        ".#ll###lm###mm#.",
+        ".#lllllmmmmmmd#.",
+        "..#lllmmmmmmd#..",
+        "...#llmddmmm#...",
+        "...#lmmmmmmd#...",
+        "...#lmmmddmd#...",
+        "..#llmmmmmmmd#..",
+        ".#llmmmmmmmmdd#.",
+        ".#mm###md###dd#.",
+        "..##..#md#..##..",
+        ".......##.......",
+        "................",
+        "................",
+    ], {"#": "3a2412", "l": "d3a06a", "m": "a9733f", "d": "7d4f28"})
 
 
 def rope_icon():
-    body = new(T, T)
-    for cy in (6, 8, 10):
-        ellipse(body, 8, cy, 5.5, 3, hexc("b8925a"))
-        ellipse(body, 8, cy - 1, 5.5, 2.4, hexc("e0c08a"))
-    ellipse(body, 8, 5, 2.4, 1.2, hexc("7a5a30"))
-    return outline(body)
+    # a coil seen from above at an angle, with the loose end trailing
+    return from_rows([
+        "................",
+        "................",
+        ".....######.....",
+        "...##llhllh##...",
+        "..#lhl####hlm#..",
+        ".#hl##....##hl#.",
+        ".#lm#......#lm#.",
+        ".#mhl##..##hlm#.",
+        ".#dmmlh##lhmmd#.",
+        "..#ddmmlhmmdd#..",
+        "...##ddmmdd##...",
+        ".....####hl#....",
+        "..........#lm#..",
+        "...........#hd#.",
+        "............##..",
+        "................",
+    ], {"#": "4a3418", "h": "f2dca6", "l": "d6bd7e", "m": "b8925a", "d": "8c6a3a"})
 
 
 def raft_icon():

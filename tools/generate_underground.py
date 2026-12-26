@@ -98,13 +98,41 @@ def lump(name):
     return img
 
 
+# outline, shadow, front, top, shine
+INGOTS = {
+    "copper": ("#4a1f10", "#8f4020", "#c2622f", "#e8894c", "#ffc79a"),
+    "iron": ("#2c2c3a", "#66697c", "#8f94a8", "#bcc1d0", "#f0f2f8"),
+    "gold": ("#5a3a08", "#b07a10", "#e0a81c", "#ffd23c", "#fff3b0"),
+}
+INGOT_ROWS = [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".....########...",
+    "....#sstttttt#..",
+    "...#sttttttts#..",
+    "..#ttttttttsf#..",
+    ".#ssssssssssfd#.",
+    ".#ffffffffffdd#.",
+    ".#ffffffffffd#..",
+    ".#dddddddddd#...",
+    "..##########....",
+    "................",
+    "................",
+    "................",
+]
+
+
 def ingot(name):
+    """A cast bar: lit top face, front face and shaded end."""
     img = Image.new("RGBA", (16, 16))
-    d = ImageDraw.Draw(img)
-    base, light = ORES[name]
-    d.polygon([(1, 11), (4, 6), (13, 6), (15, 11), (15, 13), (1, 13)], fill=base, outline=OUTLINE)
-    d.line((5, 7, 12, 7), fill=light)
-    d.line((2, 11, 14, 11), fill=OUTLINE)
+    colours = dict(zip("#dfts", INGOTS[name]))
+    for y, line in enumerate(INGOT_ROWS):
+        for x, key in enumerate(line):
+            if key != ".":
+                colour = colours[key].lstrip("#")
+                img.putpixel((x, y), tuple(int(colour[i:i + 2], 16) for i in (0, 2, 4)) + (255,))
     return img
 
 
