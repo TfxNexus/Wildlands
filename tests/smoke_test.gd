@@ -286,7 +286,7 @@ func _initialize() -> void:
 		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
 
 	print("Textures")
-	_check("project version is 1.6.0", ProjectSettings.get_setting("application/config/version") == "1.6.0")
+	_check("project version is 1.7.0", ProjectSettings.get_setting("application/config/version") == "1.7.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):
 		for y in range(-1, 2):

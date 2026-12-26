@@ -47,7 +47,31 @@ The reference is `assets/art/pack/` (trees, rocks, bushes).
 - A soft ground shadow under anything standing.
 - Check each new sprite in game beside a tree and a rock before accepting it.
 
-Known weak spots to redo in 1.7: ore rocks (they read as burrows), cave entrance, shipwreck, walls and furniture, creatures, hazards.
+### Checks for a new or redrawn sprite
+1. **Shading:** at least three shades per material, lit from the top left, with small clusters that show what it is made of.
+2. **Outline:** dark local colour (dark brown on wood, dark grey-blue on stone), not one black for everything.
+3. **Shape:** uneven, natural edges on natural things. Avoid perfect circles and rectangles.
+4. **Depth:** show a top and a front face, and a soft shadow if it stands on the ground.
+5. **Reading:** you can tell what it is at 1x, without its name, beside a tree and a rock.
+
+### Audit (1.7 task 1, 2026-12-26)
+Compared (script-drawn art and the ore rocks) on a flat green sheet at 3x against `pack/trees`, `pack/rocks` and `pack/plants`. Not yet judged in game, on each biome or at night.
+
+| Priority | Asset | Problem | Plan |
+|---|---|---|---|
+| 1 | Ore rocks (row 1 of `pack/rocks.png`, CraftPix sprites) | Read as burrows, not rock with ore | Build them in `tools/import_assets.py` from the pack’s plain rocks plus ore flecks |
+| 1 | `structures.png` cave entrance | Round identical blobs, flat grey | Redraw with angular stone and more shades |
+| 1 | `structures.png` shipwreck | Symmetrical flat hull, reads as a whole boat | Redraw tilted and broken, with shaded planks |
+| 2 | `creatures.png`, `animals.png`, `enemy.png` | Small, two or three flat shades, little movement | Outside pack (owner picks) |
+| 2 | `player.png` | Flat shading; few poses for the planned actions | Outside pack or commission; test its size first |
+| 2 | `walls.png`, `furniture.png`, `floor.png` | Flat planks; thin doors are hard to read | Redraw with grain, top face and shadow |
+| 3 | `hazards.png` | Tiny and faint; vent and urchins are unclear | Redraw larger with stronger shapes |
+| 3 | `cave.png` | Flat squares for walls; furnace is a plain box | Pack for walls, redraw furnace |
+| 3 | `raft.png` | One view only | Covered by the boat task |
+| 3 | `camp.png`, `props.png` | Slightly flat | Add shading when walls are redrawn |
+| Keep | Item icons, UI, torch, ladder | Read well | No change |
+
+`objects.png` rows other than the campfire are not used, so they were not judged.
 
 ## Planned art (not drawn yet)
 Boat in 4 directions with paddle and wake; extra player frames; torch, furnace, anvil, shovel, shields, bow and arrows; cave tiles; ore tiers and bars; water creatures; crops; NPCs; wires and machines; waypoint icons; chest screen buttons. Sources and ratings are in `docs/ASSET_PLAN.md`.

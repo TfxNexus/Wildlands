@@ -71,7 +71,7 @@ Sizes are relative (S smallest), not time estimates.
 **Done when:** you can mark your base, walk far away and find your way back using only the map and coordinates.
 
 ## 1.7: Art and animation
-- [ ] Write the style rules and compare every script-drawn asset against them
+- [x] Write the style rules and compare every script-drawn asset against them
 - [ ] Redraw or replace: ore rocks, cave entrance, shipwreck, chest, walls and furniture, creatures, hazards, icons that look off
 - [ ] Boat turns with the player (4 directions at least), with paddling, bobbing and a wake
 - [ ] Animations for: chop, mine, punch, pick, eat, drink, heal, wear, place, break, craft, fish (cast, wait, reel), open chest and door, sleep, hurt, die, item drop and pickup
