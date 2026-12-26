@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- Inventory and chest buttons are now icons with names on hover, and the inventory gained search, filter and sort. Chests show item details in a floating tooltip. Point at a stack and press 1-9 to move it to that hotbar slot. Shift click wears armour. Your character shows in the inventory.
 - Chest buttons: sort chest or backpack, take all, restock, deposit all and quick stack. A search box fades items that don't match.
 - New chest screen: the chest above your whole backpack and hotbar, with click, drag, split, shift click and drop. Shift+F now sends the selected stack, not every stack of that item. Storing armour you are wearing takes it off.
 - Chests now hold 27 slots, so they can fill up. Old chests are converted, with anything over 27 kept in extra slots. **Save version 6:** older builds can't load these saves.

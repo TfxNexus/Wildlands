@@ -106,6 +106,11 @@ func _build_sprite() -> void:
 	_sprite.play("idle_down")
 
 
+## The character standing and facing you, for the inventory screen.
+func portrait() -> SpriteFrames:
+	return _sprite.sprite_frames
+
+
 func _add_animation(frames: SpriteFrames, tex: Texture2D, anim: String, row: int, columns: Array[int], fps: float) -> void:
 	frames.add_animation(anim)
 	frames.set_animation_loop(anim, true)

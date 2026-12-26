@@ -62,7 +62,7 @@ One swing hits everything in reach, so a creature and the tree behind it both ta
 
 In a storage chest, the chest is on top and your backpack below. Click or drag to move stacks, right click to split, shift click to send a stack across, and drag outside to drop it. By keyboard: **WASD** select, **F** send one, **Shift+F** send the stack, **E** or **Esc** close.
 
-Chest buttons (mouse): **Sort** cycles name, type and amount, for the chest or the backpack. **Take all** and **Restock** pull from the chest (Restock only what you already carry). **Deposit** and **Stack** store from the backpack, leaving the hotbar (Stack only what the chest already has). Type in **Search** to fade everything else.
+The inventory and chest have icon buttons (mouse); rest on one to see its name. **Search** (magnifier) and the **filter** (all, tools, armour, food, materials) fade everything else. **Sort** cycles name, type and amount. Chests add **take all**, take what you carry, **deposit all** and deposit what the chest has; deposits leave the hotbar. In either screen, point at a stack and press **1-9** to swap it into that hotbar slot. In the inventory, **shift click** armour to wear or remove it.
 
 Progress is saved when you choose **Save** in the pause menu. Hardcore runs also save themselves at the start, at each dawn and when you quit, and are deleted when you die.
 

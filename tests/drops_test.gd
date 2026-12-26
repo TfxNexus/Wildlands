@@ -235,23 +235,68 @@ func _initialize() -> void:
 	menu.sort_pack()
 	_check(inv.all() == carried and inv.slots.slice(0, Inventory.HOTBAR) == hotbar, "sorting the backpack keeps everything")
 
-	menu._search.text = "woo"
+	menu._tools.toggle_search()
+	menu._tools.search.text = "woo"
 	menu._dim()
 	_check(menu._chest_buttons[0].modulate.a < 1.0 and menu._chest_buttons[1].modulate.a == 1.0,
 		"search fades what doesn't match")
-	menu._search.text = ""
-	menu._search.grab_focus()
-	menu._search.edit()
+	menu._tools.search.text = ""
 	_type(KEY_E, "e")
 	_type(KEY_Q, "q")
 	await _frames(2)
-	_check(menu.is_open and menu._search.text == "eq", "E and Q are letters while searching")
+	_check(menu.is_open and menu._tools.search.text == "eq", "E and Q are letters while searching")
 	_type(KEY_ESCAPE, "")
 	await _frames(2)
-	_check(menu.is_open and not menu._search.has_focus() and not w.pause_menu.is_open, "Esc leaves the search box")
+	_check(menu.is_open and not menu._tools.search.has_focus() and not w.pause_menu.is_open, "Esc leaves the search box")
 	_type(KEY_ESCAPE, "")
 	await _frames(2)
 	_check(not menu.is_open, "Esc again closes the chest")
+
+	# hotkeys, shift click to wear, filter and tooltips
+	for i in Inventory.SIZE:
+		inv.take_from(i, Inventory.STACK)
+	state.equipment.clear()
+	state.storage.erase(here)
+	var bag = w.bag
+	inv.add("wood", 6)
+	inv.add("iron_boots", 1)
+	bag.set_open(true)
+	bag.hotkey(0, 4)
+	_check(inv.slots[4] != null and inv.slots[4][0] == "wood" and inv.slots[0] == null, "a number key moves to that slot")
+	bag.hotkey(1, 4)
+	_check(inv.slots[4][0] == "iron_boots" and inv.slots[1][0] == "wood", "and swaps what was there")
+	bag.hotkey(20, 4)
+	_check(inv.slots[20][0] == "iron_boots" and inv.slots[4] == null, "over an empty slot it brings the hotbar item")
+	bag.click(20, false, true)
+	_check(state.equipment.get("feet", "") == "iron_boots", "shift click wears armour")
+	bag.click(20, false, true)
+	_check(not state.equipment.has("feet") and inv.count("iron_boots") == 1, "and takes it off again")
+	bag._tools.next_filter()
+	bag._tools.next_filter()
+	_check(bag._buttons[1].modulate.a < 1.0 and bag._buttons[20].modulate.a == 1.0, "the filter shows armour only")
+	await _frames(2)
+	await process_frame
+	await process_frame
+	_check(bag._model.texture != null, "the character shows in the inventory")
+	bag.set_open(false)
+	menu.open_chest(here)
+	_check(menu._tools.category == 0, "filters reset when a screen opens")
+	menu.put("wood", 6)
+	menu._hover = chest
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_3
+	press.pressed = true
+	root.push_input(press)
+	_check(inv.slots[2] != null and inv.slots[2][0] == "wood" and not state.storage.has(here),
+		"a number key over a chest item brings it to the hotbar")
+	_check(menu.describe(2).begins_with("Wood"), "slots have a tooltip")
+	menu._tools.tip.visible = false
+	menu._tools._pointed = menu._tools._search_button
+	menu._tools.update_tip("", Vector2.ZERO, Vector2(480, 270), 0.1)
+	_check(not menu._tools.tip.visible, "a button's name waits")
+	menu._tools.update_tip("", Vector2.ZERO, Vector2(480, 270), 0.5)
+	_check(menu._tools.tip.visible and menu._tools._tip_text.text == "Search", "then shows")
+	menu.set_open(false)
 
 	state.equipment.clear()
 	GameSettings.keys = {"map": KEY_Q}

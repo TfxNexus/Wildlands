@@ -17,6 +17,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Building and run | `building.gd` (place, break, rooms, beds), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
 | Creatures | `enemy.gd`, `enemy_spawner.gd` (slimes), `animal.gd`, `animal_spawner.gd` |
 | Saving | `game_state.gd` (autoload `GameState`), `save_system.gd`, `run_saver.gd`, `totals.gd`, `game_settings.gd` |
+| Inventory and chest buttons, search, filter, tooltip | `slot_tools.gd` |
 | Chest contents | `chest_slots.gd`: a list of `[id, count, quality]` slots per chest |
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |

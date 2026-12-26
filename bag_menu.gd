@@ -14,13 +14,14 @@ var _from := -1
 var _panel := PanelContainer.new()
 var _amount := 0
 var _press := -1          # slot the mouse went down on, while dragging
-var _info := Label.new()
 var _gear := {}           # slot name -> Button
 var _hand: Button
 var _totals := Label.new()  # your damage and defence
 var _cursor: Button       # the stack being carried, under the mouse
-var _tip := PanelContainer.new()
-var _tip_text := Label.new()
+var _tools := SlotTools.new()
+var _sort_at := 0
+var _model := TextureRect.new()
+var _model_time := 0.0
 
 
 func _init(world: Node2D) -> void:
@@ -50,6 +51,11 @@ func _ready() -> void:
 	gear.custom_minimum_size = Vector2(56, 0)
 	columns.add_child(gear)
 	_heading(gear, "GEAR")
+	_model.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_model.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_model.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_model.custom_minimum_size = Vector2(56, 52)
+	gear.add_child(_model)
 	var list := GridContainer.new()
 	list.columns = 2
 	gear.add_child(list)
@@ -70,24 +76,22 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 4)
 	columns.add_child(box)
 	_buttons.resize(Inventory.SIZE)
-	_heading(box, "BACKPACK")
+	var title := Label.new()
+	title.text = "BACKPACK"
+	var top := SlotTools.bar(box, title)
+	_tools.add_finders(top, title, _dim)
+	_tools.button(top, "sort", func() -> String: return "Sort backpack by " + ChestSlots.SORTS[_sort_at], sort_pack)
 	box.add_child(_grid(Inventory.HOTBAR, Inventory.SIZE, Color("6e5560")))
 	box.add_child(HSeparator.new())
 	_heading(box, "HOTBAR 1-9")
 	box.add_child(_grid(0, Inventory.HOTBAR, Color("ffd870")))  # gold frame sets it apart
-	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_info)
 
 	_cursor = Hud.make_slot()
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		_cursor.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_cursor)
-	_tip.add_theme_stylebox_override("panel", Hud.box(Color("120a1a"), Color("7a5ac8"), 1, 4, 2))
-	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tip.add_child(_tip_text)
-	_root.add_child(_tip)
+	_root.add_child(_tools.tip)
 	_world.inventory.changed.connect(refresh)
 
 
@@ -137,6 +141,10 @@ func set_open(value: bool) -> void:
 	_root.visible = value
 	_from = -1
 	_press = -1
+	if value:
+		_tools.reset()
+	else:
+		_tools.close_search()
 	refresh()
 	toggled.emit(value)
 
@@ -156,7 +164,55 @@ func refresh() -> void:
 	if _from >= 0 and _world.inventory.slots[_from] == null:
 		_from = -1
 	Hud.fill_slot(_cursor, [_world.inventory.slots[_from][0], _amount] if _from >= 0 else null)
-	_info.text = "Drag out to drop, right click splits"
+	_dim()
+
+
+## Fades what the search and filter leave out.
+func _dim() -> void:
+	for i in Inventory.SIZE:
+		var stack: Variant = _world.inventory.slots[i]
+		_buttons[i].modulate.a = 0.25 if stack != null and not _tools.matches(stack[0]) else 1.0
+
+
+## Orders the backpack; the hotbar stays as you arranged it.
+func sort_pack() -> void:
+	_from = -1
+	_world.inventory.sort_bag(ChestSlots.SORTS[_sort_at])
+	_sort_at = (_sort_at + 1) % ChestSlots.SORTS.size()
+	refresh()
+
+
+## Shift click: wear armour (or take it off), otherwise jump between hotbar and backpack.
+func _quick(index: int) -> void:
+	var stack: Variant = _world.inventory.slots[index]
+	if stack == null:
+		return
+	var slot := ItemDefs.slot(stack[0])
+	if slot == "":
+		_world.inventory.quick_move(index)
+	elif GameState.equipment.get(slot, "") == stack[0]:
+		_world.survival.unequip(slot)
+	else:
+		_world.survival.wear(stack[0])
+
+
+## A number key swaps the pointed-at stack into that hotbar slot, or brings the hotbar
+## stack to an empty one.
+func hotkey(index: int, slot: int) -> void:
+	_from = -1
+	if _world.inventory.slots[index] != null:
+		_world.inventory.move(index, slot)
+	else:
+		_world.inventory.move(slot, index)
+	refresh()
+
+
+func _under_mouse() -> int:
+	var at := _root.get_global_mouse_position()
+	for i in Inventory.SIZE:
+		if _buttons[i].get_global_rect().has_point(at):
+			return i
+	return -1
 
 
 ## One click on a slot: pick a stack up, or put it down.
@@ -164,7 +220,7 @@ func click(index: int, right: bool = false, shift: bool = false) -> void:
 	var inventory: Inventory = _world.inventory
 	if shift:
 		_from = -1
-		inventory.quick_move(index)
+		_quick(index)
 	elif _from < 0:
 		if inventory.slots[index] != null:
 			_from = index
@@ -202,9 +258,19 @@ func _on_slot_input(event: InputEvent, index: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	var mouse := event as InputEventMouseButton
-	if not is_open or mouse == null:
+	if not is_open:
 		return
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and not _tools.search.has_focus() \
+			and key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9 and _under_mouse() >= 0:
+		hotkey(_under_mouse(), key.physical_keycode - KEY_1)
+		get_viewport().set_input_as_handled()
+		return
+	var mouse := event as InputEventMouseButton
+	if mouse == null:
+		return
+	if mouse.pressed and not _tools.search.get_global_rect().has_point(_root.get_global_mouse_position()):
+		_tools.search.release_focus()
 	if mouse.pressed:  # clicking outside the window while carrying drops it
 		if _from >= 0 and mouse.button_index == MOUSE_BUTTON_LEFT \
 				and not _panel.get_global_rect().has_point(_root.get_global_mouse_position()):
@@ -236,7 +302,7 @@ func _input(event: InputEvent) -> void:
 
 
 ## Keeps the carried stack and the item name under the mouse, with no delay.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_open:
 		return
 	var at := _root.get_global_mouse_position()
@@ -251,11 +317,12 @@ func _process(_delta: float) -> void:
 			id = GameState.equipment.get(slot_name, "")
 	if _hand.get_global_rect().has_point(at):
 		id = _world.inventory.held()
-	_tip.visible = id != "" and _from < 0
-	if _tip.visible:
-		_tip_text.text = ItemStats.describe(id, _world.inventory)
-		_tip.reset_size()
-		_tip.position = (at + Vector2(8, -14)).clamp(Vector2.ZERO, (_root.size - _tip.size).max(Vector2.ZERO))
+	_tools.update_tip(ItemStats.describe(id, _world.inventory) if id != "" and _from < 0 else "",
+		at, _root.size, delta)
+	_model_time += delta
+	var frames: SpriteFrames = _world.player.portrait()
+	var frame := int(_model_time * 5.0) % frames.get_frame_count("idle_down")
+	_model.texture = frames.get_frame_texture("idle_down", frame)
 
 
 func _unhandled_input(event: InputEvent) -> void:

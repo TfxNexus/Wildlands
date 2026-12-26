@@ -26,14 +26,14 @@ var _scroll := ScrollContainer.new()
 var _chest_grid := GridContainer.new()
 var _chest_buttons: Array[Button] = []
 var _pack_buttons: Array[Button] = []
-var _info := Label.new()  # what the chosen item does
 var _held: Button         # the stack being carried, under the mouse
 var _from := -1
 var _from_id := ""
 var _amount := 0
 var _press := -1          # address the mouse went down on, while dragging
 var _hover := -1
-var _search := LineEdit.new()
+var _tools := SlotTools.new()
+var _keys := false       # the keyboard moved last, so its slot shows the tooltip
 var _sort_at := [0, 0]   # next sort order for the chest and for the backpack
 
 
@@ -60,21 +60,11 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 2)
 	_panel.add_child(box)
 
-	_search.placeholder_text = "Search"
-	_search.custom_minimum_size = Vector2(COLUMNS * 20 + 8, 0)
-	_search.context_menu_enabled = false
-	_search.text_changed.connect(func(_text: String) -> void: _dim())
-	_search.text_submitted.connect(func(_text: String) -> void: _search.release_focus())
-	_search.gui_input.connect(func(event: InputEvent) -> void:
-		if event.is_action_pressed("ui_cancel"):  # Esc leaves the box, not the chest
-			_search.release_focus()
-			_search.accept_event())
-	box.add_child(_search)
-
-	var top := _bar(box, _title)
-	_button_in(top, "Sort", "Sort the chest: name, type, amount", sort_chest)
-	_button_in(top, "Take all", "Take as much as you can carry", take_all)
-	_button_in(top, "Restock", "Take only what you already carry", restock)
+	var top := SlotTools.bar(box, _title)
+	_tools.add_finders(top, _title, _dim)
+	_tools.button(top, "sort", func() -> String: return "Sort chest by " + ChestSlots.SORTS[_sort_at[0]], _pressed(sort_chest))
+	_tools.button(top, "take_all", func() -> String: return "Take all", _pressed(take_all))
+	_tools.button(top, "restock", func() -> String: return "Take what you already carry", _pressed(restock))
 	_scroll.custom_minimum_size = Vector2(COLUMNS * 20 + 8, SHOWN_ROWS * 20)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_setup_grid(_chest_grid)
@@ -84,10 +74,10 @@ func _ready() -> void:
 
 	var pack := Label.new()
 	pack.text = "BACKPACK"
-	var bottom := _bar(box, pack)
-	_button_in(bottom, "Sort", "Sort the backpack: name, type, amount", sort_pack)
-	_button_in(bottom, "Deposit", "Store the backpack, not the hotbar", deposit_all)
-	_button_in(bottom, "Stack", "Store what the chest already has", quick_stack)
+	var bottom := SlotTools.bar(box, pack)
+	_tools.button(bottom, "sort", func() -> String: return "Sort backpack by " + ChestSlots.SORTS[_sort_at[1]], _pressed(sort_pack))
+	_tools.button(bottom, "deposit", func() -> String: return "Deposit all, keeping the hotbar", _pressed(deposit_all))
+	_tools.button(bottom, "stack", func() -> String: return "Deposit what the chest already has", _pressed(quick_stack))
 	_pack_buttons.resize(Inventory.SIZE)
 	for part: Array in [[Inventory.HOTBAR, Inventory.SIZE], [0, Inventory.HOTBAR]]:
 		var grid := GridContainer.new()
@@ -99,13 +89,6 @@ func _ready() -> void:
 		if part[0] > 0:
 			box.add_child(HSeparator.new())  # the hotbar sits apart
 
-	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.max_lines_visible = 2
-	_info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_info.custom_minimum_size = Vector2(COLUMNS * 20 + 8, 22)
-	_info.add_theme_color_override("font_color", TITLE_COLOR)
-	box.add_child(_info)
 	var hint := Label.new()
 	hint.text = "%s move one, Shift+%s stack, %s close" % [Keybinds.name_of("interact"),
 		Keybinds.name_of("interact"), Keybinds.name_of("inventory")]
@@ -118,30 +101,16 @@ func _ready() -> void:
 		_held.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_held.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_held)
+	_root.add_child(_tools.tip)
 	_world.inventory.changed.connect(refresh)
 
 
-## A heading with room for its buttons on the right.
-func _bar(into: Control, label: Label) -> HBoxContainer:
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 2)
-	label.add_theme_color_override("font_color", TITLE_COLOR)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(label)
-	into.add_child(bar)
-	return bar
-
-
-func _button_in(bar: HBoxContainer, text: String, about: String, action: Callable) -> void:
-	var button := Button.new()
-	button.text = text
-	button.focus_mode = Control.FOCUS_NONE  # the keyboard stays with the slots
-	button.pressed.connect(func() -> void:
+## A button press first puts back whatever you were carrying.
+func _pressed(action: Callable) -> Callable:
+	return func() -> void:
 		_from = -1
-		action.call())
-	button.mouse_entered.connect(func() -> void: _info.text = about)
-	button.mouse_exited.connect(_describe)
-	bar.add_child(button)
+		action.call()
+		refresh()
 
 
 func _setup_grid(grid: GridContainer) -> void:
@@ -155,11 +124,10 @@ func _new_slot(into: GridContainer, address: int) -> Button:
 	button.gui_input.connect(_on_slot_input.bind(address))
 	button.mouse_entered.connect(func() -> void:
 		_hover = address
-		_describe())
+		_keys = false)
 	button.mouse_exited.connect(func() -> void:
 		if _hover == address:
-			_hover = -1
-			_describe())
+			_hover = -1)
 	into.add_child(button)
 	return button
 
@@ -169,7 +137,8 @@ func open_chest(at: Vector2i) -> void:
 	_from = -1
 	_press = -1
 	_hover = -1
-	_search.text = ""
+	_keys = false
+	_tools.reset()
 	cursor = CHEST
 	for address in _order().slice(slots().size()):  # start on your first stack
 		if stack_at(address) != null:
@@ -188,7 +157,7 @@ func set_open(value: bool) -> void:
 	if value:
 		refresh()
 	else:
-		_search.release_focus()
+		_tools.close_search()
 	toggled.emit(value)
 
 
@@ -266,7 +235,6 @@ func take(id: String, amount: int) -> int:
 
 func sort_chest() -> void:
 	_store(_padded(ChestSlots.sorted(slots(), ChestSlots.SORTS[_sort_at[0]])))
-	_info.text = "Chest sorted by " + ChestSlots.SORTS[_sort_at[0]]
 	_sort_at[0] = (_sort_at[0] + 1) % ChestSlots.SORTS.size()
 	_redraw()
 
@@ -275,7 +243,6 @@ func sort_pack() -> void:
 	var mode: String = ChestSlots.SORTS[_sort_at[1]]
 	_sort_at[1] = (_sort_at[1] + 1) % ChestSlots.SORTS.size()
 	_world.inventory.sort_bag(mode)
-	_info.text = "Backpack sorted by " + mode
 
 
 func _padded(stacks: Array) -> Array:
@@ -505,15 +472,15 @@ func _on_slot_input(event: InputEvent, address: int) -> void:
 
 
 ## Finishes a drag, and drops what you carry when you click outside the window.
-func _input(event: InputEvent) -> void:
+func _on_mouse(event: InputEvent) -> void:
 	var mouse := event as InputEventMouseButton
-	if not is_open or mouse == null:
+	if mouse == null:
 		return
 	var at := _root.get_global_mouse_position()
 	var outside := not _panel.get_global_rect().has_point(at)
 	if mouse.pressed:
-		if not _search.get_global_rect().has_point(at):
-			_search.release_focus()
+		if not _tools.search.get_global_rect().has_point(at):
+			_tools.search.release_focus()
 		if _from >= 0 and mouse.button_index == MOUSE_BUTTON_LEFT and outside:
 			throw_carried()
 			get_viewport().set_input_as_handled()
@@ -558,10 +525,39 @@ func _order() -> Array:
 	return out
 
 
+## A number key swaps the pointed-at stack into that hotbar slot, or brings the hotbar
+## stack to an empty one.
+func hotkey(address: int, slot: int) -> void:
+	_from = -1
+	var from := address
+	var to := slot
+	if stack_at(from) == null:
+		from = slot
+		to = address
+	var stack: Variant = stack_at(from)
+	if stack != null:
+		move_stack(from, to, int(stack[1]))
+	refresh()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_open:
+		return
+	var key := event as InputEventKey
+	if key != null:
+		var address := cursor if _keys else _hover
+		if key.pressed and not key.echo and address >= 0 and not _tools.search.has_focus() \
+				and key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
+			hotkey(address, key.physical_keycode - KEY_1)
+			get_viewport().set_input_as_handled()
+		return
+	_on_mouse(event)
+
+
 func _step(by: int) -> void:
 	var order := _order()
 	cursor = order[clampi(order.find(cursor) + by, 0, order.size() - 1)]
-	_hover = -1
+	_keys = true
 	refresh()
 	if cursor >= CHEST:
 		_scroll.ensure_control_visible(_button(cursor))
@@ -592,7 +588,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func refresh() -> void:
 	if is_open:
 		_redraw()
-		_describe()
 
 
 func _redraw() -> void:
@@ -614,36 +609,38 @@ func _redraw() -> void:
 	_dim()
 
 
-## Fades what doesn't match the search box.
+## Fades what the search and filter leave out.
 func _dim() -> void:
-	var wanted := _search.text.strip_edges()
 	for address: int in _order():
 		var button := _button(address)
 		if button == null:
 			continue
 		var stack: Variant = stack_at(address)
-		var miss: bool = wanted != "" and stack != null and not ItemDefs.display_name(stack[0]).containsn(wanted)
+		var miss: bool = stack != null and not _tools.matches(stack[0])
 		button.modulate.a = 0.25 if miss else 1.0
 
 
-## The line under the grids: the item under the mouse, else under the keyboard cursor.
-func _describe() -> void:
-	var address := _hover if _hover >= 0 else cursor
+## The tooltip text for a slot.
+func describe(address: int) -> String:
 	var stack: Variant = stack_at(address)
-	_info.text = ""
 	if stack == null:
-		return
+		return ""
 	var quality: int = int(stack[2]) if address >= CHEST else _world.inventory.quality(stack[0])
 	var about := ItemStats.lines(stack[0], null, quality)
 	if quality > 0:
 		about.remove_at(0)  # the name already says it
-	_info.text = ItemStats.quality_prefix(quality) + ItemDefs.display_name(stack[0])
-	if not about.is_empty():
-		_info.text += ": " + ", ".join(about)
+	var title := ItemStats.quality_prefix(quality) + ItemDefs.display_name(stack[0])
+	return title + ("" if about.is_empty() else "\n" + "\n".join(about))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_open:
 		return
+	var at := _root.get_global_mouse_position()
 	_held.visible = _from >= 0
-	_held.position = _root.get_global_mouse_position() - Vector2(10, 10)
+	_held.position = at - Vector2(10, 10)
+	var address := cursor if _keys else _hover
+	var text := describe(address) if address >= 0 and _from < 0 else ""
+	if _keys and address >= 0 and _button(address) != null:
+		at = _button(address).get_global_rect().end
+	_tools.update_tip(text, at, _root.size, delta)

@@ -78,7 +78,7 @@ static func sorted(slots: Array, mode: String) -> Array:
 		var id: String = stack[0]
 		var group: Variant = 0
 		if mode == "type":
-			group = _group(id)
+			group = ChestSlots.group(id)
 		elif mode == "amount":
 			group = -int(sums[id])
 		var place: Variant = ItemDefs.order().find(id) if mode == "type" else ItemDefs.display_name(id)
@@ -88,7 +88,7 @@ static func sorted(slots: Array, mode: String) -> Array:
 
 
 ## Tools and weapons, then armour, then things to eat or use up, then materials.
-static func _group(id: String) -> int:
+static func group(id: String) -> int:
 	if ItemDefs.tool_kind(id) != "" or ItemDefs.value(id, "damage") > 0.0:
 		return 0
 	if ItemDefs.slot(id) != "":
