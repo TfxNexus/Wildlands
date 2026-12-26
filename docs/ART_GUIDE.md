@@ -25,7 +25,8 @@ All art lives in `assets/art/`. Every file can be replaced with hand-drawn art (
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `hazards.png` | 96×16 | Bramble, thin ice, quicksand, bog, vent, urchins |
 | `icons.png` | 976×16 | 61 icons (below) |
-| `raft.png`, `bobber.png` | 32×24, 8×8 | Launched raft, fishing float |
+| `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
+| `bobber.png` | 8×8 | Fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
 | `ui_panel.png`, `ui_button*.png` | 24×24 | 9-slice with 6 px margins |
 | `ui_slot.png` | 22×22 | Hotbar slot |
@@ -77,7 +78,7 @@ Compared (script-drawn art and the ore rocks) on a flat green sheet at 3x agains
 | 2 | `walls.png`, `furniture.png`, `floor.png` | Flat planks; thin doors are hard to read | Redraw with grain, top face and shadow |
 | 3 | `hazards.png` | Tiny and faint; vent and urchins are unclear | Redraw larger with stronger shapes |
 | 3 | `cave.png` | Flat squares for walls; furnace is a plain box | Pack for walls, redraw furnace |
-| 3 | `raft.png` | One view only | Covered by the boat task |
+| Done | `raft.png` | Was one view | Redrawn in three views with paddle frames; owner check |
 | 3 | `camp.png`, `props.png` | Slightly flat | Add shading when walls are redrawn |
 | Keep | Item icons, UI, torch, ladder | Read well | No change |
 
@@ -89,7 +90,7 @@ Still script-drawn, because the packs on hand have nothing suitable: player, sli
 **What to replace next is the owner's list in `docs/ART_REPLACEMENTS.md`.** Anything not on it stays.
 
 ## Planned art (not drawn yet)
-Boat in 4 directions with paddle and wake; extra player frames; torch, furnace, anvil, shovel, shields, bow and arrows; cave tiles; ore tiers and bars; water creatures; crops; NPCs; wires and machines; waypoint icons; chest screen buttons. Sources and ratings are in `docs/ASSET_PLAN.md`.
+Extra player frames; torch, furnace, anvil, shovel, shields, bow and arrows; cave tiles; ore tiers and bars; water creatures; crops; NPCs; wires and machines; waypoint icons; chest screen buttons. Sources and ratings are in `docs/ASSET_PLAN.md`.
 
 ## Adding an item icon
 1. Add the icon to `build_icons()` in `tools/generate_art.py`, widen the sheet, and run both art scripts.

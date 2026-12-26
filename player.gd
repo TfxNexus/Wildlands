@@ -14,9 +14,9 @@ signal dropped(whole_stack: bool)
 
 const SPEED := 80.0
 const BOAT_SPEED := 1.4   # times walking speed
-const RAFT_PATH := "res://assets/art/raft.png"
 const SHEET_PATH := "res://assets/art/player.png"
 const FRAME := 16
+const SPRITE_OFFSET := Vector2(0, -4)  # feet land near the node's origin
 const ATTACK_COOLDOWN := 0.4
 const SWIPE_SECONDS := 0.12
 const SWING_SECONDS := 0.22
@@ -53,8 +53,7 @@ var noclip := false
 var cheat_speed := 1.0
 ## Set by the mouse (hand_controls.gd): overrides the walking direction. Zero = not aiming.
 var aim := Vector2i.ZERO
-var _raft := Sprite2D.new()
-
+var _boat := Boat.new()
 var _sprite := AnimatedSprite2D.new()
 var _swipe := Swipe.new()
 var _attack_cd := 0.0
@@ -68,11 +67,10 @@ var _knock_velocity := Vector2.ZERO
 
 func _ready() -> void:
 	_setup_input()
-	_raft.texture = load(RAFT_PATH)
-	_raft.position = Vector2(0, 2)
-	_raft.visible = boating
-	add_child(_raft)  # before the sprite, so it is drawn underneath
+	add_child(_boat)  # before the sprite, so the raft is drawn underneath
 	_build_sprite()
+	add_child(_boat.paddle)  # after it, so the paddle is drawn in front
+	_boat.set_aboard(boating, facing)
 	_swipe.visible = false
 	_swipe.z_index = 5
 	add_child(_swipe)
@@ -101,7 +99,7 @@ func _build_sprite() -> void:
 		frames.add_frame(swing, _frame(tex, RAISE_COLUMN, row), 0.8)
 		frames.add_frame(swing, _frame(tex, STRIKE_COLUMN, row), 1.4)
 	_sprite.sprite_frames = frames
-	_sprite.position = Vector2(0, -4)  # feet land near the node's origin
+	_sprite.position = SPRITE_OFFSET
 	add_child(_sprite)
 	_sprite.play("idle_down")
 
@@ -127,12 +125,14 @@ func _frame(tex: Texture2D, col: int, row: int) -> AtlasTexture:
 
 
 func _update_animation(moving: bool) -> void:
+	# paddling, you look where the raft goes; otherwise where you face
+	var look := _boat.heading if boating and _boat.paddling and _swing_time <= 0.0 else facing
 	var dir_name := "down"
-	if facing.y < 0:
+	if look.y < 0:
 		dir_name = "up"
-	elif facing.x != 0:
+	elif look.x != 0:
 		dir_name = "side"
-	_sprite.flip_h = facing.x < 0
+	_sprite.flip_h = look.x < 0
 	var anim: String = ("walk_" if moving else "idle_") + dir_name
 	if _swing_time > 0.0:
 		anim = "swing_" + dir_name
@@ -142,7 +142,8 @@ func _update_animation(moving: bool) -> void:
 
 func set_boating(on: bool) -> void:
 	boating = on
-	_raft.visible = on
+	_boat.set_aboard(on, facing)
+	_sprite.position = SPRITE_OFFSET
 
 
 ## Called by the world when health reaches zero.
@@ -267,6 +268,8 @@ func _physics_process(delta: float) -> void:
 		if _swipe_time <= 0.0:
 			_swipe.visible = false
 	if locked:
+		if boating:
+			_ride(Vector2.ZERO, false, delta)  # keeps bobbing behind open menus
 		_update_animation(false)
 		return
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -288,5 +291,13 @@ func _physics_process(delta: float) -> void:
 		position.x += step.x
 	if world.can_move_to(global_position + Vector2(0, step.y)):
 		position.y += step.y
-	if position != before and not boating:
+	if boating:
+		_ride(dir, position != before, delta)
+	elif position != before:
 		walked.emit(position.distance_to(before) / 16.0)
+
+
+## Moves the raft's picture on one frame and keeps the character riding on it.
+func _ride(input: Vector2, moved: bool, delta: float) -> void:
+	_sprite.position = SPRITE_OFFSET + Vector2(0, _boat.advance(input, moved, delta))
+	_boat.paddle.visible = _swing_time <= 0.0  # hands are busy during a swing

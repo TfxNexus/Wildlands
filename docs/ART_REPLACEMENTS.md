@@ -15,7 +15,7 @@ The owner's list of art that needs something better (2026-12-26). **Read this be
 | [ ] | Fiber | icon 15 | CraftPix icon |
 | [ ] | Hide | icon 17 | script-drawn |
 | [ ] | Rope | icon 18 | script-drawn |
-| [ ] | Raft | icon 19, `assets/art/raft.png` | script-drawn |
+| [ ] | Raft | icon 19, `assets/art/raft.png` | new script-drawn art (2026-12-26), awaiting owner check |
 | [ ] | Campfire | icon 11, row 3 of `assets/art/objects.png` | script-drawn |
 | [ ] | Torch | icon 73, `pack/cave.png` columns 10-11 | script-drawn |
 | [ ] | Furnace | icon 72, `pack/cave.png` columns 8-9 | 1.7 pack mix |
