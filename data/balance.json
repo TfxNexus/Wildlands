@@ -24,7 +24,7 @@
 		"invulnerable_seconds": 0.8, "knockback_px": 10, "knockback_seconds": 0.12},
 	"effects": {"poison_damage": 1.0, "well_fed_regen": 2.0, "well_fed_stamina": 1.5},
 	"drink": {"fresh_water": 40, "skin_water": 40, "skin_charges": 3},
-	"loot": {"pickup_radius": 16, "merge_distance": 14, "max_drops": 200, "despawn_seconds": 600},
+	"loot": {"pickup_radius": 16, "merge_distance": 14, "max_drops": 200, "despawn_seconds": 600, "drop_delay": 1.0},
 	"difficulty": {
 		"levels_per_island": 3,
 		"slimes": 6, "slimes_per_level": 0.5, "slimes_max": 14,

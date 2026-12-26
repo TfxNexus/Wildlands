@@ -10,6 +10,7 @@ signal drank
 signal walked(tiles: float)
 signal changed_clothes
 signal cycled_piece
+signal dropped(whole_stack: bool)
 
 const SPEED := 80.0
 const BOAT_SPEED := 1.4   # times walking speed
@@ -173,6 +174,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		placed.emit()
 	elif event.is_action_pressed("cycle"):
 		cycled_piece.emit()
+	elif event.is_action_pressed("drop"):
+		var key := event as InputEventWithModifiers
+		dropped.emit(key != null and key.ctrl_pressed)
 	elif event.is_action_pressed("attack"):
 		_try_attack()
 

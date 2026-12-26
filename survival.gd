@@ -127,6 +127,14 @@ func wear(id: String) -> void:
 	_world.stats.changed.emit()
 
 
+## Takes off an item you no longer have, without a message.
+func forget(id: String) -> void:
+	for slot: String in GameState.equipment.keys():
+		if GameState.equipment[slot] == id:
+			GameState.equipment.erase(slot)
+			_world.stats.changed.emit()
+
+
 func unequip(slot: String) -> void:
 	GameState.equipment.erase(slot)
 	_world.hud.toast("Took off your %s gear" % slot)

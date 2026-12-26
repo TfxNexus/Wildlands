@@ -56,6 +56,24 @@ func remove(item_id: String, amount: int = 1) -> bool:
 	return true
 
 
+## Takes up to `amount` out of one particular slot. Returns how many came out.
+func take_from(index: int, amount: int) -> int:
+	if slots[index] == null or amount <= 0:
+		return 0
+	var id: String = slots[index][0]
+	var taken := mini(amount, int(slots[index][1]))
+	slots[index][1] -= taken
+	if slots[index][1] == 0:
+		slots[index] = null
+	_items[id] = count(id) - taken
+	if count(id) <= 0:
+		_items.erase(id)
+		data.erase(id)
+	_arrange()
+	changed.emit()
+	return taken
+
+
 func count(item_id: String) -> int:
 	return int(_items.get(item_id, 0))
 

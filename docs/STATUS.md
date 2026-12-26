@@ -1,12 +1,12 @@
 # Project Status (handoff file)
 
-> **1.5 started:** loot on the ground is built and passes the tests (Linux). Next: Q to drop.
+> **1.5, 3 of 6 tasks built** and passing the tests (Linux). Next: chests become a slot grid.
 
 > **Update this file at the end of every work session.**
 
 - **Last updated:** 2026-12-25
 - **Current released version:** `v1.3.0` (owner is tagging it). Earlier releases: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`. Not every version got a release
-- **Current milestone:** 1.5 (Loot on the ground and chests), 2 of 6 tasks. 1.4 is built and checked by hand by the owner. Project version is `1.4.0`
+- **Current milestone:** 1.5 (Loot on the ground and chests), 3 of 6 tasks. 1.4 is built and checked by hand by the owner. Project version is `1.4.0`
 - **Godot version in use:** 4.8 stable
 
 ## Done
@@ -25,8 +25,8 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 **M14 checked 2026-12-24 (Linux, Godot 4.8):** smoke test passes (287 checks). A key-driven run went title, build, die, wake at bed, sail, new island, die, new run. House, menus, death screen and title checked in screenshots. Not checked: playing by hand, balance over a real run, and the Windows export.
 
 ## Next up (do this first)
-1. **Owner check** of loot pickup (F5).
-2. **1.5:** Q drops one, Ctrl+Q the stack, dragging outside the inventory drops (`docs/ROADMAP.md`).
+1. **Owner check** of loot pickup and dropping (F5).
+2. **1.5:** chests become a slot grid, save version 6 (`docs/ROADMAP.md`).
 3. Release 1.4 if not done yet: export, tag `v1.4.0`.
 
 Seen in the code while planning (not run):
