@@ -17,6 +17,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Building and run | `building.gd` (place, break, rooms, beds), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
 | Creatures | `enemy.gd`, `enemy_spawner.gd` (slimes), `animal.gd`, `animal_spawner.gd` |
 | Saving | `game_state.gd` (autoload `GameState`), `save_system.gd`, `run_saver.gd`, `totals.gd`, `game_settings.gd` |
+| Chest contents | `chest_slots.gd`: a list of `[id, count, quality]` slots per chest |
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `balance`, `climate`, `biomes` (older maps) |
@@ -73,7 +74,7 @@ Everything below `Main` is created in code.
 `RunFlow` changes `GameState`, sets `pending_load` and reloads the scene, so the next `world._ready()` builds the new situation the same way it loads a save.
 
 ### Saving
-- JSON, save version 5. Slots are `user://save.json` (slot 1), `save_2.json` and `save_3.json`.
+- JSON, save version 6. Slots are `user://save.json` (slot 1), `save_2.json` and `save_3.json`.
 - Stored: seed, map rules, clock, player, stats, clothing, inventory, changed tiles, bush and tree timers, slimes, explored map, opened chests, run totals, island, hardcore, bed, ground under buildings and chest contents.
 - The world is regenerated from the seed, then the changes are applied. `SaveSystem._migrate()` upgrades saves from version 2 on.
 - All-time totals are in `user://totals.json` and settings in `user://settings.cfg`.
@@ -133,7 +134,7 @@ Rules for all new work:
 - `data/items.json`: stats per item (`damage`, `slot`, `defense`, `insulation`, `bonus`, food values, `info`).
 - `data/drops.json`: drop tables (`slime`, creature ids, `chest_<biome>`) and rarities. `drop_tables.gd` rolls them.
 - `item_stats.gd` turns item data into the text shown in menus.
-- `Inventory.data` holds per-item quality; `GameState.storage_data` holds it for chests; `GameState.equipment` holds the worn slots. All optional keys in the save.
+- `Inventory.data` holds per-item quality; each chest slot (`chest_slots.gd`) carries its own; `GameState.equipment` holds the worn slots. All optional keys in the save.
 
 ## Combat (1.3)
 - A swing (`HandControls.attack()`) hits creatures (`world._on_player_attacked()`), then the tile (`Building.strike()` for built pieces, otherwise `Gathering.strike()`).

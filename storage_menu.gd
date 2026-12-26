@@ -89,9 +89,14 @@ func set_open(value: bool) -> void:
 	toggled.emit(value)
 
 
+## The chest's slots (see ChestSlots).
+func slots() -> Array:
+	return GameState.storage.get(cell, ChestSlots.empty())
+
+
 ## What the chest holds: {item id: count}.
 func contents() -> Dictionary:
-	return GameState.storage.get(cell, {})
+	return ChestSlots.totals(slots())
 
 
 ## Moves up to `amount` of an item from the pack into the chest. Returns how many moved.
@@ -99,44 +104,36 @@ func put(id: String, amount: int) -> int:
 	var n: int = mini(amount, _world.inventory.count(id))
 	if n <= 0 or NOT_STORABLE.has(id):
 		return 0
-	var box := contents()
-	var quality: int = _world.inventory.quality(id)
-	if quality > 0:
-		var kept: Dictionary = GameState.storage_data.get(cell, {})
-		kept[id] = {"quality": maxi(quality, _quality(id))}
-		GameState.storage_data[cell] = kept
-	_world.inventory.remove(id, n)
-	box[id] = int(box.get(id, 0)) + n
-	GameState.storage[cell] = box
+	var box := slots()
+	n = ChestSlots.add(box, id, n, _world.inventory.quality(id))
+	if n > 0:
+		_world.inventory.remove(id, n)
+		GameState.storage[cell] = box
 	return n
 
 
-## Moves up to `amount` from the chest into the pack, never past the carry limit.
+## Moves up to `amount` from the chest into the pack, never past what you can carry.
 func take(id: String, amount: int) -> int:
-	var box := contents()
-	var n: int = mini(amount, int(box.get(id, 0)))
-	var limit := ItemDefs.max_stack(id)
-	if limit > 0:
-		n = mini(n, limit - _world.inventory.count(id))
+	var n: int = mini(amount, mini(int(contents().get(id, 0)), _world.drops.room(id)))
 	if n <= 0:
 		return 0
-	box[id] = int(box[id]) - n
-	if box[id] <= 0:
-		box.erase(id)
-	if box.is_empty():
+	var box := slots()
+	var taken := ChestSlots.remove(box, id, n)
+	if ChestSlots.totals(box).is_empty():
 		GameState.storage.erase(cell)
-	_world.inventory.add(id, n)
-	var quality := _quality(id)
-	if quality > 0:
-		_world.inventory.set_quality(id, maxi(quality, _world.inventory.quality(id)))
-		GameState.storage_data[cell].erase(id)
-		if GameState.storage_data[cell].is_empty():
-			GameState.storage_data.erase(cell)
-	return n
+	_world.inventory.add(id, taken[0])
+	if taken[1] > 0:
+		_world.inventory.set_quality(id, maxi(taken[1], _world.inventory.quality(id)))
+	return taken[0]
 
 
+## The best quality of an item in the chest.
 func _quality(id: String) -> int:
-	return int(GameState.storage_data.get(cell, {}).get(id, {}).get("quality", 0))
+	var best := 0
+	for slot: Variant in slots():
+		if slot != null and slot[0] == id:
+			best = maxi(best, int(slot[2]))
+	return best
 
 
 ## Moves the selected item to the other side.
@@ -148,7 +145,8 @@ func move_selected(all: bool) -> void:
 	var amount := 1_000_000 if all else 1
 	var moved := put(id, amount) if _side == 0 else take(id, amount)
 	if moved == 0:
-		_world.hud.toast("You can't carry more" if _side == 1 else "That stays with you")
+		_world.hud.toast("You can't carry more" if _side == 1
+			else ("That stays with you" if NOT_STORABLE.has(id) else "The chest is full"))
 	else:
 		_world.audio.play("craft")
 	refresh()
@@ -202,7 +200,8 @@ func refresh() -> void:
 			column.remove_child(child)
 			child.queue_free()
 		var title := Label.new()
-		title.text = "PACK" if side == 0 else "CHEST"
+		title.text = "PACK" if side == 0 else "CHEST  %d/%d" % [
+			slots().size() - slots().count(null), ChestSlots.SIZE]
 		title.add_theme_color_override("font_color", TITLE_COLOR if side == _side else HINT_COLOR.darkened(0.35))
 		column.add_child(title)
 		var ids := _ids(side)

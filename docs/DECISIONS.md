@@ -299,7 +299,7 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Status:** Accepted (owner asked)
 - **Decision:** Drops are saved world objects with a small pickup radius stored as a stat. Q drops an item.
 - **Consequences:** Needs a loose-drop cap and merging. Chests move to slots (save version 6).
-- **As built (drops):** `drops.gd`; numbers under `loot` in `data/balance.json`. Saved in an optional `drops` field, so no version change yet. Crafting, chest moves and water still go straight to the inventory.
+- **As built (drops):** `drops.gd`; numbers under `loot` in `data/balance.json`. Saved in an optional `drops` field. Save version 6 came with chest slots (`chest_slots.gd`). Crafting, chest moves and water still go straight to the inventory.
 - **Added at the owner's request:** toss, bob and glow, a hover card at any distance, and piles that stack up to a full stack. Gear never stacks.
 
 ## D-044: Off-hand shield (planned, 1.8)

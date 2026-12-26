@@ -3,7 +3,7 @@ extends RefCounted
 ## Writes and reads the save file (JSON). A missing, damaged or unknown-version file is
 ## reported as an error message; it never crashes the game.
 
-const VERSION := 5      # save format: when it changes, add a step to _migrate()
+const VERSION := 6      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
 const WORLD_GEN := 4    # bump if a seed would produce a different map (1: packed, 2: no moisture,
                         # 3: fixed island with climate, 4: endless)
@@ -102,8 +102,36 @@ static func _migrate(data: Variant) -> Variant:
 	if version == 4:  # v5 adds islands, hardcore, beds, buildings and chests
 		data.merge({"island": 1, "hardcore": false, "bed": [-1, -1], "under": [], "storage": []})
 		version = 5
+	if version == 5:  # v6 turns each chest into a list of slots
+		_migrate_chests(data)
+		version = 6
 	data["version"] = version
 	return data
+
+
+## A damaged row is left as it is, for _check to report.
+static func _migrate_chests(data: Dictionary) -> void:
+	var boxes: Variant = data.get("storage")
+	var extra: Variant = data.get("storage_data", [])
+	if typeof(boxes) != TYPE_ARRAY or typeof(extra) != TYPE_ARRAY:
+		return
+	var kept := {}
+	for row: Variant in extra:
+		if typeof(row) == TYPE_ARRAY and row.size() == 3 and typeof(row[2]) == TYPE_DICTIONARY:
+			kept["%s,%s" % [row[0], row[1]]] = row[2]
+	for box: Variant in boxes:
+		if typeof(box) == TYPE_ARRAY and box.size() == 3 and typeof(box[2]) == TYPE_DICTIONARY \
+				and box[2].values().all(_is_number):
+			box[2] = ChestSlots.from_counts(box[2], kept.get("%s,%s" % [box[0], box[1]], {}))
+	data.erase("storage_data")
+
+
+static func _is_slots(value: Variant) -> bool:
+	if typeof(value) != TYPE_ARRAY:
+		return false
+	return value.all(func(slot: Variant) -> bool:
+		return slot == null or (typeof(slot) == TYPE_ARRAY and slot.size() == 3
+			and typeof(slot[0]) == TYPE_STRING and _is_number(slot[1]) and _is_number(slot[2])))
 
 
 static func _check(data: Variant) -> String:
@@ -135,13 +163,6 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	if not _is_item_data(data.get("item_data", {})):  # optional
 		return DAMAGED
-	var chest_data: Variant = data.get("storage_data", [])  # optional
-	if typeof(chest_data) != TYPE_ARRAY:
-		return DAMAGED
-	for row in chest_data:
-		if typeof(row) != TYPE_ARRAY or row.size() != 3 or not _is_number(row[0]) \
-				or not _is_number(row[1]) or not _is_item_data(row[2]):
-			return DAMAGED
 	var seen_chunks: Variant = data.get("explored_chunks", [])  # optional (endless map)
 	if typeof(seen_chunks) != TYPE_ARRAY:
 		return DAMAGED
@@ -175,7 +196,7 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	for box in boxes:
 		if typeof(box) != TYPE_ARRAY or box.size() != 3 or not _is_number(box[0]) or not _is_number(box[1]) \
-				or typeof(box[2]) != TYPE_DICTIONARY or not box[2].values().all(_is_number):
+				or not _is_slots(box[2]):
 			return DAMAGED
 	for key in ["tiles", "regrow", "enemies", "under"]:
 		var rows: Variant = data.get(key)

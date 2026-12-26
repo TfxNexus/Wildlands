@@ -203,7 +203,6 @@ func paint(cell: Vector2i) -> void:
 	if _world.get_tile(cell) == type or (under_player and not TileDefs.is_walkable(type)):
 		return
 	GameState.storage.erase(cell)
-	GameState.storage_data.erase(cell)
 	GameState.under.erase(cell)
 	if brush in ["WALL", "DOOR", "FLOOR", "BED", "STORAGE", "CAMPFIRE", "LEANTO", "FURNACE", "TORCH"]:
 		GameState.under[cell] = [_world.get_tile(cell)]  # so breaking it leaves this
@@ -218,7 +217,6 @@ func restore(cell: Vector2i) -> void:
 	if _world.get_tile(cell) == type:
 		return
 	GameState.storage.erase(cell)
-	GameState.storage_data.erase(cell)
 	GameState.under.erase(cell)
 	_change(cell, type)
 

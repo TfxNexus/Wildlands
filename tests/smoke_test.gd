@@ -825,7 +825,7 @@ func _test_islands() -> void:
 	_check("raft can be crafted", Crafting.craft(_recipe("raft"), w.inventory))
 	w.inventory.add("axe", 1)
 	gs.opened_chests[Vector2i(1, 1)] = true
-	gs.storage[Vector2i(2, 2)] = {"stone": 3}
+	gs.storage[Vector2i(2, 2)] = [["stone", 3, 0]]
 	gs.bed = Vector2i(3, 3)
 	_face(w, sea)
 	w._actions.place()
@@ -953,7 +953,7 @@ func _test_building() -> void:
 	await _close(w)
 	_check("base loads", gs.load_game() == "")
 	var w2 = await _new_world()
-	_check("walls, door, bed and chest come back", w2._grid == grid and gs.bed == spot and gs.storage[box] == {"axe": 1}
+	_check("walls, door, bed and chest come back", w2._grid == grid and gs.bed == spot and ChestSlots.totals(gs.storage[box]) == {"axe": 1}
 		and w2.has_floor(spot) and w2.ground_type(spot) == T.GRASS)
 
 	# breaking things gives them back
@@ -1097,6 +1097,19 @@ func _test_slots() -> void:
 	_write_test_save(JSON.stringify(v4))
 	_check("a version 4 save loads as island 1", gs.load_game() == "" and gs.island == 1 and not gs.hardcore and not gs.has_bed())
 	gs.pending_load = false
+
+	# version 5 chests were plain counts
+	var v5: Dictionary = v4.duplicate(true)
+	v5.merge({"version": 5, "island": 1, "hardcore": false, "bed": [-1, -1], "under": [],
+		"storage": [[3, 4, {"wood": 3000, "axe": 2}]], "storage_data": [[3, 4, {"axe": {"quality": 1}}]]}, true)
+	_write_test_save(JSON.stringify(v5))
+	var loaded: String = gs.load_game()
+	var old_box: Array = gs.storage.get(Vector2i(3, 4), [])
+	_check("a version 5 chest becomes slots", loaded == "" and ChestSlots.totals(old_box) == {"wood": 3000, "axe": 2})
+	_check("what doesn't fit gets extra slots", old_box.size() > ChestSlots.SIZE and old_box.has(["axe", 1, 1]))
+	var full := ChestSlots.empty()
+	_check("a new chest holds only so much", ChestSlots.add(full, "wood", 5000, 0) == ChestSlots.SIZE * Inventory.STACK)
+	gs.pending_load = false
 	for slot in [1, 2, 3]:
 		SaveSystem.use_slot(slot)
 		SaveSystem.delete()
@@ -1138,9 +1151,9 @@ func _test_gear(w) -> void:
 	_check("a better find upgrades what you carry", inv.count("iron_boots") == 1 and inv.quality("iron_boots") == 2)
 	w.storage_menu.cell = Vector2i(999, 999)
 	w.storage_menu.put("iron_boots", 1)
-	_check("a chest remembers good gear", inv.quality("iron_boots") == 0 and gs.storage_data.has(Vector2i(999, 999)))
+	_check("a chest remembers good gear", inv.quality("iron_boots") == 0 and gs.storage[Vector2i(999, 999)][0] == ["iron_boots", 1, 2])
 	w.storage_menu.take("iron_boots", 1)
-	_check("and gives it back", inv.quality("iron_boots") == 2 and not gs.storage_data.has(Vector2i(999, 999)))
+	_check("and gives it back", inv.quality("iron_boots") == 2 and not gs.storage.has(Vector2i(999, 999)))
 	for id: String in inv.all():
 		if not before.has(id):
 			inv.remove(id, inv.count(id))
