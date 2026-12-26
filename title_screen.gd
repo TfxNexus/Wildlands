@@ -153,7 +153,7 @@ func _show_main() -> void:
 func _info_text(page: Control) -> String:
 	var k := func(action: String) -> String: return Keybinds.name_of(action)
 	if page == _how:
-		return "%s%s%s%s move, %s run\nLeft click or %s: swing\nRight click or %s: use\n1-9 or wheel: hold, %s drop\n%s inventory and close, %s craft\n%s map, %s smart aim, %s controls\n\nRock and ore need a pickaxe.\nBreak what you built to get it back.\nAfter a hit you are safe for a moment.\nBuild a bed to set where you wake.\nCraft a raft to cross water." % [
+		return "%s%s%s%s move, %s run\nLeft click or %s: swing\nRight click or %s: use\n1-9 or wheel: hold, %s drop\n%s inventory and close, %s craft\n%s map, %s smart aim, %s controls\n\nRock and ore need a pickaxe.\nBreak what you built to get it back.\nAfter a hit you are safe for a moment.\nBuild a bed to set where you wake.\nCraft a raft to cross water.\nRight click the map to mark a place." % [
 			k.call("move_up"), k.call("move_left"), k.call("move_down"), k.call("move_right"), k.call("sprint"),
 			k.call("attack"), k.call("interact"), k.call("drop"), k.call("inventory"), k.call("craft"), k.call("map"),
 			k.call("smart_aim"), k.call("help")]

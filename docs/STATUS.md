@@ -1,12 +1,12 @@
 # Project Status (handoff file)
 
-> **1.5, all 6 tasks built** and passing the tests (Linux). Next: owner check, then release `v1.5.0`.
+> **1.6, all 6 tasks built** and passing the tests (Linux). Next: owner check, then release.
 
 > **Update this file at the end of every work session.**
 
 - **Last updated:** 2026-12-25
 - **Current released version:** `v1.3.0` (owner is tagging it). Earlier releases: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`. Not every version got a release
-- **Current milestone:** 1.5 (Loot on the ground and chests), 6 of 6 tasks. 1.4 is built and checked by hand by the owner. Project version is `1.4.0`
+- **Current milestone:** 1.6 (Map, coordinates, waypoints), 6 of 6 tasks. 1.4 is checked by hand by the owner; 1.5 and 1.6 are not confirmed yet. Project version is `1.6.0`
 - **Godot version in use:** 4.8 stable
 
 ## Done
@@ -25,9 +25,11 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 **M14 checked 2026-12-24 (Linux, Godot 4.8):** smoke test passes (287 checks). A key-driven run went title, build, die, wake at bed, sail, new island, die, new run. House, menus, death screen and title checked in screenshots. Not checked: playing by hand, balance over a real run, and the Windows export.
 
 ## Next up (do this first)
-1. **Owner check** of the icon buttons, inventory filter, number keys and shift-click wear (F5).
-2. **Release:** tag `v1.4.0` if not done, then set the version to 1.5.0, test the Windows export and tag `v1.5.0` (`docs/WORKFLOW.md`).
-3. Then **1.6:** map, coordinates, waypoints (`docs/ROADMAP.md`).
+1. **Owner check** of 1.5 and 1.6 (F5): zoom the corner map, drag the full map, make, edit and delete a waypoint, walk away and find it again, die and check the death marker, turn coordinates off and on.
+2. **Release:** test the Windows export, then tag `v1.6.0` (`docs/WORKFLOW.md`).
+3. Then **1.7:** art and animation (`docs/ROADMAP.md`). It needs the owner to pick any outside art packs.
+
+**Checked for 1.6 (Linux, Godot 4.8):** all eight test files pass, including the new `tests/map_test.gd`. HUD, map, waypoint box, settings, controls list and How to Play checked in screenshots. Not checked: playing by hand, dragging with a real mouse, and the Windows export.
 
 Seen in the code while planning (not run):
 - The raft is one still sprite.

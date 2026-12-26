@@ -1,6 +1,6 @@
 # Roadmap
 
-Latest release: `v1.3.0`. 1.4 is built and awaiting release (project version `1.4.0`). M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built and playtested. History is in `CHANGELOG.md`.
+Latest release: `v1.3.0`. 1.4 to 1.6 are built and awaiting release (project version `1.6.0`). M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built and playtested. History is in `CHANGELOG.md`.
 
 **Direction (D-030):** a big open-world survival sandbox with no final goal.
 
@@ -61,12 +61,12 @@ Sizes are relative (S smallest), not time estimates.
 **Done when:** every way of getting an item works through drops or the chest screen, nothing is lost or duplicated, and old chests keep their contents.
 
 ## 1.6: Map, coordinates, waypoints
-- [ ] Zoom the minimap with the scroll wheel over it, with **+ / -** buttons and with a rebindable key
-- [ ] Full map (**M**): zoom and drag to pan
-- [ ] Coordinates relative to world spawn (spawn = 0, 0), small, under the minimap, **on by default** during play
-- [ ] Toggle coordinates on the map screen and in Settings (one shared setting)
-- [ ] Waypoints: add here or by clicking the map, name, icon, colour, rename, delete, hide
-- [ ] Waypoint list with distance and direction; markers on both maps and at the minimap edge
+- [x] Zoom the minimap with the scroll wheel over it, with **+ / -** buttons and with a rebindable key
+- [x] Full map (**M**): zoom and drag to pan
+- [x] Coordinates relative to world spawn (spawn = 0, 0), small, under the minimap, **on by default** during play
+- [x] Toggle coordinates on the map screen and in Settings (one shared setting)
+- [x] Waypoints: add here or by clicking the map, name, icon, colour, rename, delete, hide
+- [x] Waypoint list with distance and direction; markers on both maps and at the minimap edge
 
 **Done when:** you can mark your base, walk far away and find your way back using only the map and coordinates.
 

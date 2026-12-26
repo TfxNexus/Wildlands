@@ -3,6 +3,11 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Map (1.6):** the corner map zooms (+ / - buttons, mouse wheel over it, or X). The full map (M) zooms, pans by dragging and has no edge: everywhere you have explored is there.
+- Coordinates under the corner map, with spawn as 0, 0 (east +X, north +Y). On by default; turn them off on the map screen or in Settings.
+- Waypoints: add one where you stand or right click the map, with a name, icon and colour. The list shows distance and direction, and you can edit, hide or delete them. They appear on both maps, and on the edge of the corner map when far away.
+- Dying leaves a "Where I died" marker (the latest death only).
+- Saves hold waypoints. Older saves load as before.
 - Inventory and chest buttons are now icons with names on hover, and the inventory gained search, filter and sort. Chests show item details in a floating tooltip. Point at a stack and press 1-9 to move it to that hotbar slot. Shift click wears armour. Your character shows in the inventory.
 - Chest buttons: sort chest or backpack, take all, restock, deposit all and quick stack. A search box fades items that don't match.
 - New chest screen: the chest above your whole backpack and hotbar, with click, drag, split, shift click and drop. Shift+F now sends the selected stack, not every stack of that item. Storing armour you are wearing takes it off.

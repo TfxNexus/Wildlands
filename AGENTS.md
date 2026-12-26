@@ -125,7 +125,7 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Scripts | All in the project root; the full map is in `docs/ARCHITECTURE.md` section 1. Data is in `data/*.json` |
 | Map | Endless, loaded in 16-tile chunks (`world_gen` 4). Older saves keep their 192 × 192 island. 16 px per tile |
 | Internal resolution | 480 × 270, scaled to a 1440 × 810 window |
-| Controls | WASD move, Shift sprint, left click hit / break, right click use, E inventory / close, F use, C craft, Space attack, M map, Tab stats, Esc pause, R after death (D-039) |
+| Controls | WASD move, Shift sprint, left click hit / break, right click use, E inventory / close, F use, C craft, Space attack, M map, X map zoom, Tab stats, Esc pause, R after death (D-039) |
 | Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, and more: the full list is in `data/tiles.json` |
 | Seed | `world_seed` export var on `world.gd`; `0` means random |
 

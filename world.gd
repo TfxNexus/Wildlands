@@ -210,6 +210,7 @@ func _ready() -> void:
 	add_child(hazards)
 	minimap = Minimap.new(self)
 	add_child(minimap)
+	minimap.toggled_editing.connect(_on_storage_toggled)
 	fishing = Fishing.new()
 	add_child(fishing)
 	fishing.finished.connect(_gathering.on_fishing_finished)

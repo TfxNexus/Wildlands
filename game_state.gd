@@ -20,6 +20,7 @@ var drops: Array = []    # loot on the ground, rows as in drops.gd
 var explored := PackedByteArray()  # minimap, fixed islands: one byte per cell, 1 = seen
 var explored_chunks := {}  # minimap, endless map: chunk -> PackedByteArray, one byte per cell
 var opened_chests := {}  # Vector2i -> true
+var waypoints: Array = []  # places marked on the map, see waypoints.gd
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
 var rabbits_hunted := 0
@@ -66,6 +67,7 @@ func new_run() -> void:
 	explored = PackedByteArray()
 	explored_chunks = {}
 	opened_chests = {}
+	waypoints = []
 	play_seconds = 0.0
 	slimes_slain = 0
 	rabbits_hunted = 0
@@ -153,6 +155,7 @@ func save_game() -> bool:
 		"storage": boxes,
 		"explored": Marshalls.raw_to_base64(explored.compress()) if not explored.is_empty() else "",
 		"chests": chests,
+		"waypoints": Waypoints.to_rows(),
 		"version": SaveSystem.VERSION,
 		"world_gen": world_gen,
 		"seed": world_seed,
@@ -230,6 +233,7 @@ func load_game() -> String:
 		explored_chunks[Vector2i(int(row[0]), int(row[1]))] = bytes
 	for row in data.get("chests", []):
 		opened_chests[Vector2i(int(row[0]), int(row[1]))] = true
+	waypoints = Waypoints.from_rows(data.get("waypoints", []))  # optional
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))
 	rabbits_hunted = int(data.get("rabbits_hunted", 0))
