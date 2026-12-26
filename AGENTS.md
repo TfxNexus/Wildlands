@@ -43,7 +43,7 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 2. **Do commit** `.uid` files and `export_presets.cfg`. Godot 4.4+ needs the `.uid` files to keep script references stable.
 3. **Move or rename files inside Godot's FileSystem dock**, not in VS Code or Explorer, so references and `.uid` files update. Mention this to the user whenever a restructure is needed.
 4. **Do not add third-party addons or dependencies** without asking the owner and recording a decision in `docs/DECISIONS.md`.
-5. **Art:** PNGs in `assets/art/` come from `tools/generate_art.py`; PNGs in `assets/art/pack/` come from `tools/import_assets.py`, then `generate_underground.py`, then `import_art_17.py` (run `generate_art.py` first). To change art, edit the script and re-run it (or overwrite a PNG with hand-made art of the same layout, see `docs/ART_GUIDE.md`). Don't add third-party art without recording the license in `CREDITS.md`.
+5. **Art:** PNGs in `assets/art/` come from `tools/generate_art.py`; PNGs in `assets/art/pack/` come from `tools/import_assets.py`, then `generate_underground.py`, then `import_art_17.py`, then `draw_gear.py` (run `generate_art.py` first). To change art, edit the script and re-run it (or overwrite a PNG with hand-made art of the same layout, see `docs/ART_GUIDE.md`). Don't add third-party art without recording the license in `CREDITS.md`.
 6. **Use static typing** in GDScript wherever practical, and follow the conventions in `docs/ARCHITECTURE.md`.
 7. **Keep creative mode complete:** anything new must be testable from the B panel (`creative_menu.gd`), without commands.
 8. **One feature at a time.** Finish, test, commit, then start the next. A big scope is intended (D-030); follow the roadmap order.
