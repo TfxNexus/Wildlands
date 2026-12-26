@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Roadmap 1.7: hand-typed pixel art for items on the owner's list (docs/ART_REPLACEMENTS.md):
-campfire, torch, furnace, ladder, chests and the armour icons. All original.
+campfire, torch, furnace, ladder, chests, armour, and (through draw_items.py and
+draw_tiles.py) wood, fiber, tools, cave rock, ores and walls. All original.
 
 Usage (from the repo root):   python tools/draw_gear.py      Requires Pillow. Safe to re-run.
 
@@ -9,6 +10,7 @@ Run it after generate_art.py, import_assets.py, generate_underground.py and
 import_art_17.py. It only replaces the cells listed in main().
 """
 import os
+import sys
 
 from PIL import Image
 
@@ -427,13 +429,21 @@ def patch(name, cells, size):
 
 
 def main():
+    sys.dont_write_bytecode = True  # no __pycache__ in the repo
+    import draw_items  # these two borrow helpers from this file
+    import draw_tiles
+
     built = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
     built.alpha_composite(shadowed(art(CHEST), [(15, 2, 14)]), (4, 8))
     icons = {11: campfire(0), 47: art(CHEST), 51: art(HIDE_CAP), 52: art(HIDE_BOOTS),
              53: art(IRON_HELMET), 54: art(IRON_CHEST), 55: art(IRON_BOOTS),
              60: art(TUSK_ARMOUR),
              72: furnace_cell(0).crop((4, 1, 20, 23)).resize((16, 16), Image.NEAREST), 73: torch_icon()}
+    icons.update(draw_items.icons())
+    icons[43] = draw_tiles.wall_icon()
     patch("pack/icons.png", {(col, 0): img for col, img in icons.items()}, 16)
+    patch("pack/cave.png", draw_tiles.cave_cells(), 24)
+    patch("pack/walls.png", draw_tiles.wall_cells(), 24)
     patch("objects.png", {(0, 3): campfire(0), (1, 3): campfire(1)}, 16)
     patch("pack/cave.png", {(7, 0): ladder_cell(), (8, 0): furnace_cell(0), (9, 0): furnace_cell(1),
                           (10, 0): torch_cell(0), (11, 0): torch_cell(1)}, 24)

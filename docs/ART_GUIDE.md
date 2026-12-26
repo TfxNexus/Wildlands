@@ -37,7 +37,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 
 ## Pack sheets (`assets/art/pack/`)
 
-Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests and armour icons; it also repaints row 3 of `objects.png`).
+Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, and through `draw_items.py` and `draw_tiles.py` the cave rock, ores and walls; it also repaints row 3 of `objects.png`).
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 

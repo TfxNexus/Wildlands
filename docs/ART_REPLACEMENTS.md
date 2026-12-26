@@ -11,8 +11,8 @@ The owner's list of art that needs something better (2026-12-26). **Read this be
 
 | Done | Item | Where it is | In the game now |
 |---|---|---|---|
-| [ ] | Wood | icon 0 | CraftPix icon |
-| [ ] | Fiber | icon 15 | CraftPix icon |
+| [ ] | Wood | icon 0 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
+| [ ] | Fiber | icon 15 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 | [ ] | Hide | icon 17 | new script-drawn art (2026-12-26), awaiting owner check |
 | [ ] | Rope | icon 18 | new script-drawn art (2026-12-26), awaiting owner check |
 | [x] | Raft | icon 19, `assets/art/raft.png` | new script-drawn art, approved by the owner (2026-12-26) |
@@ -25,12 +25,12 @@ The owner's list of art that needs something better (2026-12-26). **Read this be
 | [ ] | Iron chestplate | icon 54 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 | [ ] | Iron boots | icon 55 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 | [ ] | Tusk armour | icon 60 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Swords: wood, stone, iron, copper, gold, King's blade | icons 48, 49, 50, 69, 71, 59 | 1.7 pack art, recoloured |
-| [ ] | Axes: stone, iron, copper | icons 9, 25, 68 | 1.7 pack art, recoloured |
-| [ ] | Pickaxes: stone, iron, copper, gold | icons 10, 26, 67, 70 | 1.7 pack art, recoloured |
+| [ ] | Swords: wood, stone, iron, copper, gold, King's blade | icons 48, 49, 50, 69, 71, 59 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
+| [ ] | Axes: stone, iron, copper | icons 9, 25, 68 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
+| [ ] | Pickaxes: stone, iron, copper, gold | icons 10, 26, 67, 70 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 | [ ] | Ingots: copper, iron, gold | icons 64, 65, 66 | new script-drawn art (2026-12-26), awaiting owner check |
-| [ ] | Cave tiles: rock, ore veins, ladder, floor | `pack/cave.png` columns 0-7; floor is row 2 of `ground.png` | rock and ores 1.7 pack mix; ladder redrawn (`tools/draw_gear.py`), awaiting owner check; floor script-drawn |
-| [ ] | Walls (cave and built) | `pack/cave.png` columns 0-2, `pack/walls.png`, icon 43 | 1.7 pack mix |
+| [ ] | Cave tiles: rock, ore veins, ladder, floor | `pack/cave.png` columns 0-7; floor is row 2 of `ground.png` | rock, ores and ladder redrawn (`tools/draw_gear.py`), awaiting owner check; floor unchanged |
+| [ ] | Walls (cave and built) | `pack/cave.png` columns 0-2, `pack/walls.png`, icon 43 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 | [ ] | Chest | icon 47, `pack/furniture.png` column 5, `pack/props.png` columns 2-3 (loot chest) | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
 
 "Walls" is read as both cave walls and the walls you build.

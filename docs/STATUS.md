@@ -5,7 +5,7 @@
 > **Update this file at the end of every work session.**
 
 - **Last updated:** 2026-12-26
-- **Now:** 1.7 is in progress. Newest: campfire, torch, furnace, ladder, chests and armour icons redrawn (`tools/draw_gear.py`), **owner check** needed. Still unreplaced on the owner's list: wood, fiber, swords, axes, pickaxes, cave tiles, walls. `tests/drops_test.gd` failed 6 checks on one first run and passed on reruns (Linux), so it may be flaky.
+- **Now:** 1.7 is in progress. Newest: campfire, torch, furnace, ladder, chests and armour icons redrawn (`tools/draw_gear.py`), **owner check** needed. Everything on the owner's art list now has new art awaiting a check, except the cave floor. `tests/drops_test.gd` failed 6 checks on one first run and passed on reruns (Linux), so it may be flaky.
 - **Before that:** The raft is done and approved. Latest: chips, leaves and sparks on hits (`impacts.gd`), a gentler shake with a Settings slider, and new rope, hide and ingot icons. All nine tests pass (Linux, Godot 4.8); **owner check** needed
 - **Current released version:** `v1.3.0` (owner is tagging it). Earlier releases: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`. Not every version got a release
 - **Current milestone:** 1.6 (Map, coordinates, waypoints), 6 of 6 tasks. 1.4 is checked by hand by the owner; 1.5 and 1.6 are not confirmed yet. Project version is `1.7.0`
@@ -28,7 +28,7 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 
 ## Next up (do this first)
 1. **Owner check** of 1.5 and 1.6 (F5): zoom the corner map, drag the full map, make, edit and delete a waypoint, walk away and find it again, die and check the death marker, turn coordinates off and on.
-1b. **Owner check of the new gear art** (F5, or give yourself the items in creative): campfire, torch, furnace, cave ladder, both chests and the six armour icons. Tick the ones you like in `docs/ART_REPLACEMENTS.md`.
+1b. **Owner check of the new gear art** (F5, or give yourself the items in creative): campfire, torch, furnace, cave ladder, both chests and the six armour icons; also wood, fiber, swords, axes, pickaxes, walls (build a small house), cave rock and ores. Tick the ones you like in `docs/ART_REPLACEMENTS.md`.
 2. **Owner check of impact feedback** (F5): chop a tree, mine rock and ore, break a wall, hit a slime, get hit. Is the shake comfortable at 50%? Do the new rope, hide and ingot icons pass? If so, tick them in `docs/ART_REPLACEMENTS.md`.
 2b. **Release:** test the Windows export, then tag `v1.6.0` (`docs/WORKFLOW.md`).
 3. **Art:** work from `docs/ART_REPLACEMENTS.md` (owner's list). It overrides the "Left" list below where they differ.
