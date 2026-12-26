@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **New art (1.7):** the rabbit, boar (and Great Boar) and wolf are new, bigger sprites with 6-frame walks. The cave mouth, cave rock and ore veins, furnace, doors, bed, walls, floor, mushrooms, some ground decoration and many item icons are redrawn from CraftPix packs (`tools/import_art_17.py`).
 - Fixed: text on the full map (M) no longer overlaps the HUD. The map is see-through, so you can watch where you walk; the HUD and corner map hide while it is open.
 - **Map (1.6):** the corner map zooms (+ / - buttons, mouse wheel over it, or X). The full map (M) zooms, pans by dragging and has no edge: everywhere you have explored is there.
 - Coordinates under the corner map, with spawn as 0, 0 (east +X, north +Y). On by default; turn them off on the map screen or in Settings.

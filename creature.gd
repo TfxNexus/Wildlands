@@ -17,6 +17,7 @@ var damage := 0.0
 var elite := false
 var hit_radius := 0.0      # extra reach for hitting big creatures
 var knockback := KNOCKBACK
+var bar_y := -18.0         # top of the health bar; taller sprites sit it higher
 
 var _world
 var _sprite := Sprite2D.new()
@@ -91,7 +92,7 @@ func _draw() -> void:
 	if not _shows_bar():
 		return
 	max_hp = maxi(max_hp, hp)
-	draw_rect(Rect2(-8, -18, 16, 4), Color(0.07, 0.04, 0.12, 0.9))
-	draw_rect(Rect2(-7, -17, 14.0 * clampf(float(hp) / maxi(max_hp, 1), 0.0, 1.0), 2), GOLD if elite else RED)
+	draw_rect(Rect2(-8, bar_y, 16, 4), Color(0.07, 0.04, 0.12, 0.9))
+	draw_rect(Rect2(-7, bar_y + 1, 14.0 * clampf(float(hp) / maxi(max_hp, 1), 0.0, 1.0), 2), GOLD if elite else RED)
 	if elite:
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -25), Vector2(3, -22), Vector2(0, -19), Vector2(-3, -22)]), GOLD)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, bar_y - 7), Vector2(3, bar_y - 4), Vector2(0, bar_y - 1), Vector2(-3, bar_y - 4)]), GOLD)

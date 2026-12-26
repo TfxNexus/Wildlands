@@ -12,6 +12,7 @@
   Summary (read the page for the exact terms): use in games, including commercial ones, and modification are allowed; credit is not required; the art files themselves, original or lightly changed, may not be resold or redistributed.
   The original pack downloads are not in this repository.
 
+- 1.7 adds art cut, recoloured or recombined from more free CraftPix packs (`tools/import_art_17.py`), same licence: "Hunt animals sprites" (hare, boar, and the wolf, which is the fox repainted grey), "Main character's home" (cave mouth, cave rock, furnace stone, doors, bed, floor boards, wood colours, grass details, pebbles, red mushroom), "Dungeon objects" (axes, swords, furnace flame), "Crystals" (ore veins and lumps), "Plants for farm" (brown mushroom), "Fantasy icons 16x16" (pickaxes, coconut, chestplate, gel, boar bait).
 - M13 takes food, drink, clothing and HUD status icons from the icon pack. The lean-to is original.
 - M12 adds more from the same packs (ruins, palms, swamp trees, ore rocks, herbs, three icons). The new creatures, hazards, cave, shipwreck and chest are original. Full list: `docs/M12_ASSETS.md`.
 

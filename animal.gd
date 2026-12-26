@@ -6,11 +6,10 @@ extends Creature
 signal killed
 signal touched_player(amount: float, from: Vector2)
 
-const SHEET_PATH := "res://assets/art/animals.png"       # the rabbit
-const OTHERS_PATH := "res://assets/art/creatures.png"    # one row per other creature
+const SHEET_PATH := "res://assets/art/creatures.png"     # script-drawn: one row per creature
+# Creatures with pack art name their own "sheet", "cell" size and "walk" columns in creatures.json.
 const SCARED_SECONDS := 2.0   # keeps running this long after being startled
 const HOP_SECONDS := 0.11     # per frame while moving
-const HOP_FRAMES: Array[int] = [2, 3, 4, 5]  # columns of animals.png: crouch, leap, top, land
 const WALK_FRAMES: Array[int] = [2, 0, 3, 0] # columns of creatures.png
 const TWITCH_EVERY := 2.6     # an ear twitch or look while still
 const TWITCH_SECONDS := 0.18
@@ -23,6 +22,8 @@ var _scared := 0.0
 var _anim := 0.0
 var _hit_cd := 0.0
 var _row := 0
+var _cell := FRAME
+var _walk: Array = WALK_FRAMES
 
 
 func setup(world, creature: Dictionary) -> void:
@@ -34,11 +35,14 @@ func setup(world, creature: Dictionary) -> void:
 
 
 func _ready() -> void:
-	_sprite.texture = load(OTHERS_PATH if def.has("row") else SHEET_PATH)
+	_sprite.texture = load(String(def.get("sheet", SHEET_PATH)))
 	_row = int(def.get("row", 0))
+	_cell = int(def.get("cell", FRAME))
+	_walk = def.get("walk", WALK_FRAMES)
+	bar_y = float(def.get("bar_y", bar_y))
 	_sprite.region_enabled = true
-	_sprite.region_rect = Rect2(0, _row * FRAME, FRAME, FRAME)
-	_sprite.offset = Vector2(0, -6)  # origin = feet
+	_sprite.region_rect = Rect2(0, _row * _cell, _cell, _cell)
+	_sprite.offset = Vector2(0, 2 - _cell / 2.0)  # origin = feet
 	_sprite.modulate = _tint
 	add_child(_sprite)
 
@@ -79,11 +83,10 @@ func _animate(delta: float) -> void:
 	_anim += delta
 	var frame := 0
 	if _dir != Vector2.ZERO:
-		var walk := WALK_FRAMES if def.has("row") else HOP_FRAMES
-		frame = walk[int(_anim / HOP_SECONDS) % walk.size()]
+		frame = int(_walk[int(_anim / HOP_SECONDS) % _walk.size()])
 	elif fmod(_anim, TWITCH_EVERY) < TWITCH_SECONDS:
 		frame = 1
-	_sprite.region_rect = Rect2(frame * FRAME, _row * FRAME, FRAME, FRAME)
+	_sprite.region_rect = Rect2(frame * _cell, _row * _cell, _cell, _cell)
 	if _dir.x != 0.0:
 		_sprite.flip_h = _dir.x < 0.0
 

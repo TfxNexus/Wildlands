@@ -35,6 +35,16 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 **Icon columns:** 0-2 wood, stone, berries; 3-8 heart and hunger (full, half, empty); 9-19 axe, pickaxe, campfire, meat, fish, rod, fiber, resin, hide, rope, raft; 20-26 mushroom, coconut, herb, salve, ore, iron axe, iron pickaxe; 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst; 39 stamina; 40-42 cold, mild, hot; 43-47 wall, door, floor, bed, chest; 48-60 swords, armour and 1.3 items (ids in `data/items.json`).
 
 ## Pack sheets (`assets/art/pack/`)
+
+Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, then `import_art_17.py`.
+
+Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
+
+| File | Layout |
+|---|---|
+| `hare.png`, `boar.png`, `wolf.png` | 32 px cells, one row facing right: idle, idle (look), 6 walk frames. Named per creature in `data/creatures.json` |
+| `cave.png`, `walls.png`, `furniture.png`, `floor.png`, `props.png`, `structures.png` | Same layout as the script-drawn sheet of the same name |
+
 `trees.png` (64 px cells), `rocks.png` (32 px), `plants.png` (48 px), `landmarks.png` (112 px, six ruins), `decor.png` (16 px), `icons.png` (same columns as above, some replaced by pack icons), `title_bg.png` (480×270). The game loads these versions of the icons, decoration and title picture.
 
 `edges.png`, `shore.png`, `terrain.png`, `objects_large.png` and `assets/art/title_bg.png` are not loaded by the game.
@@ -72,6 +82,9 @@ Compared (script-drawn art and the ore rocks) on a flat green sheet at 3x agains
 | Keep | Item icons, UI, torch, ladder | Read well | No change |
 
 `objects.png` rows other than the campfire are not used, so they were not judged.
+
+### After the 1.7 pack swap
+Still script-drawn, because the packs on hand have nothing suitable: player, slime, goat, scorpion, snake, crab, shipwreck, chests, lean-to, campfire, placed torch, ladder, raft, bobber, hazards, ground, water, particles, the UI, and the icons for items like these, rope, hide, hats, boots and ingots.
 
 ## Planned art (not drawn yet)
 Boat in 4 directions with paddle and wake; extra player frames; torch, furnace, anvil, shovel, shields, bow and arrows; cave tiles; ore tiers and bars; water creatures; crops; NPCs; wires and machines; waypoint icons; chest screen buttons. Sources and ratings are in `docs/ASSET_PLAN.md`.
