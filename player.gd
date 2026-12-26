@@ -16,7 +16,8 @@ const SPEED := 80.0
 const BOAT_SPEED := 1.4   # times walking speed
 const SHEET_PATH := "res://assets/art/player.png"
 const FRAME := 16
-const SPRITE_OFFSET := Vector2(0, -4)  # feet land near the node's origin
+const FRAME_HEIGHT := 20
+const SPRITE_OFFSET := Vector2(0, -6)  # feet land near the node's origin
 const ATTACK_COOLDOWN := 0.4
 const SWIPE_SECONDS := 0.12
 const SWING_SECONDS := 0.22
@@ -55,6 +56,11 @@ var cheat_speed := 1.0
 var aim := Vector2i.ZERO
 ## Public so impacts.gd can shake it.
 var camera := Camera2D.new()
+## What is in your hand, and whether an action is using your hands (world.gd sets both).
+var held_item := ""
+var equipment := {}
+var hands_busy := false
+var _look := PlayerLook.new()
 var _boat := Boat.new()
 var _sprite := AnimatedSprite2D.new()
 var _swipe := Swipe.new()
@@ -85,7 +91,7 @@ func _setup_input() -> void:
 
 
 func _build_sprite() -> void:
-	var tex: Texture2D = load(SHEET_PATH)
+	var tex: Texture2D = _look.sheet
 	var frames := SpriteFrames.new()
 	if frames.has_animation("default"):
 		frames.remove_animation("default")
@@ -102,6 +108,7 @@ func _build_sprite() -> void:
 	_sprite.sprite_frames = frames
 	_sprite.position = SPRITE_OFFSET
 	add_child(_sprite)
+	_sprite.add_child(_look)
 	_sprite.play("idle_down")
 
 
@@ -121,7 +128,7 @@ func _add_animation(frames: SpriteFrames, tex: Texture2D, anim: String, row: int
 func _frame(tex: Texture2D, col: int, row: int) -> AtlasTexture:
 	var a := AtlasTexture.new()
 	a.atlas = tex
-	a.region = Rect2(col * FRAME, row * FRAME, FRAME, FRAME)
+	a.region = Rect2(col * FRAME, row * FRAME_HEIGHT, FRAME, FRAME_HEIGHT)
 	return a
 
 
@@ -197,6 +204,17 @@ func _unhandled_input(event: InputEvent) -> void:
 func wants_sprint() -> bool:
 	return not dead and not locked and not boating and Input.is_action_pressed("sprint") \
 		and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
+
+
+## Keeps the worn armour and the held item up to date.
+func _process(_delta: float) -> void:
+	_look.dress(equipment)
+	var frames := _sprite.sprite_frames
+	var shown := frames.get_frame_texture(_sprite.animation, _sprite.frame) as AtlasTexture
+	var empty := hands_busy or dead or boating or _swing_time > 0.0
+	_look.hold("" if empty else held_item, String(_sprite.animation).get_slice("_", 1),
+		int(shown.region.position.x) / FRAME, _sprite.flip_h)
+	_look.position += _sprite.offset   # leaning carries the item along
 
 
 ## Shifts the picture only, so collisions and the raft are unaffected.

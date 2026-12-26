@@ -609,105 +609,13 @@ def shaded(img, x0, y0, x1, y1, base, light=None, dark=None):
             put(img, x0 + 1, y0, light)
 
 
+# The character is drawn by draw_player.py, using these poses.
 # columns of player.png: lifted foot (-1 left, 1 right), body bob, arm swing, extra
 PLAYER_POSES = [
     (0, 0, 0, ""), (0, 1, 0, ""), (0, 0, 0, "blink"),                                    # idle
     (0, 0, 1, ""), (-1, -1, 1, ""), (-1, 0, 0, ""), (0, 0, -1, ""), (1, -1, -1, ""), (1, 0, 0, ""),  # walk
     (0, -1, 0, "raise"), (0, 1, 0, "strike"),                                            # swing
 ]
-
-
-def player_frame(direction, pose):
-    body = new(T, T)
-    step, bob, swing, extra = PLAYER_POSES[pose]
-    top = 1 + bob
-
-    if direction in ("down", "up"):
-        # legs + boots
-        lf = 1 if step == -1 else 0
-        rf = 1 if step == 1 else 0
-        shaded(body, 5, 12, 7, 13 - lf, PANTS[0], None, PANTS[1])
-        shaded(body, 8, 12, 10, 13 - rf, PANTS[0], None, PANTS[1])
-        rect(body, 5, 14 - lf, 7, 14 - lf, BOOT[0]); rect(body, 8, 14 - rf, 10, 14 - rf, BOOT[0])
-        put(body, 5, 14 - lf, BOOT[1]); put(body, 8, 14 - rf, BOOT[1])
-        # torso + arms
-        shaded(body, 5, top + 8, 10, top + 11, TUNIC[0], TUNIC[2], TUNIC[1])
-        rect(body, 5, top + 11, 10, top + 11, BELT)
-        put(body, 8 if direction == "down" else 7, top + 11, BUCKLE)
-        arm_l = max(0, swing)
-        arm_r = max(0, -swing)
-        shaded(body, 4, top + 8 + arm_l, 4, top + 10 + arm_l, TUNIC[1])
-        shaded(body, 11, top + 8 + arm_r, 11, top + 10 + arm_r, TUNIC[1])
-        put(body, 4, top + 11 + arm_l, SKIN[0]); put(body, 11, top + 11 + arm_r, SKIN[0])
-        if extra:  # the right arm swings: up over the shoulder, then down in front
-            ax = 11 if direction == "down" else 4
-            rect(body, ax, top + 8, ax, top + 11, (0, 0, 0, 0))
-            out = 1 if ax == 11 else -1
-            if extra == "raise":
-                rect(body, ax + out, top + 5, ax + out, top + 8, TUNIC[1]); put(body, ax + out, top + 4, SKIN[0])
-            else:
-                rect(body, ax, top + 8, ax + out, top + 9, TUNIC[1])
-                rect(body, ax + out, top + 10, ax + out, top + 12, SKIN[0])
-        # head
-        if direction == "down":
-            rect(body, 5, top + 4, 10, top + 7, SKIN[0])
-            rect(body, 5, top + 7, 10, top + 7, SKIN[1])
-            rect(body, 4, top + 1, 11, top + 3, HAIR[0])
-            rect(body, 5, top, 10, top, HAIR[0])
-            rect(body, 4, top + 4, 4, top + 5, HAIR[0]); rect(body, 11, top + 4, 11, top + 5, HAIR[0])
-            put(body, 5, top + 1, HAIR[1]); put(body, 6, top + 1, HAIR[1]); put(body, 6, top, HAIR[1])
-            rect(body, 5, top + 3, 10, top + 3, HAIR[0])
-            put(body, 6, top + 5, hexc("2a1c33")); put(body, 9, top + 5, hexc("2a1c33"))
-            put(body, 7, top + 7, SKIN[1]); put(body, 8, top + 7, SKIN[1])
-        else:  # up: back of the head + a small pack
-            rect(body, 4, top + 1, 11, top + 7, HAIR[0])
-            rect(body, 5, top, 10, top, HAIR[0])
-            rect(body, 5, top + 7, 10, top + 7, HAIR[0])
-            put(body, 5, top + 1, HAIR[1]); put(body, 6, top + 1, HAIR[1]); put(body, 6, top, HAIR[1]); put(body, 5, top + 2, HAIR[1])
-            rect(body, 7, top + 3, 8, top + 4, HAIR[1])
-            shaded(body, 6, top + 8, 9, top + 10, WOOD[0], WOOD[2], WOOD[3])
-    else:  # side view, facing right
-        lf = 1 if step == -1 else 0
-        rf = 1 if step == 1 else 0
-        shaded(body, 5 + step, 12, 7 + step, 13 - lf, PANTS[0], None, PANTS[1])
-        shaded(body, 8 - step, 12, 10 - step, 13 - rf, PANTS[1], None, PANTS[1])
-        rect(body, 5 + step, 14 - lf, 8 + step, 14 - lf, BOOT[0])
-        rect(body, 8 - step, 14 - rf, 11 - step, 14 - rf, BOOT[0])
-        shaded(body, 5, top + 8, 10, top + 11, TUNIC[0], TUNIC[2], TUNIC[1])
-        rect(body, 5, top + 11, 10, top + 11, BELT); put(body, 9, top + 11, BUCKLE)
-        if not extra:
-            shaded(body, 7 - swing, top + 8, 8 - swing, top + 10, TUNIC[1], TUNIC[2], TUNIC[1])
-            put(body, 8 - swing, top + 11, SKIN[0])
-        # head
-        rect(body, 5, top + 4, 10, top + 7, SKIN[0])
-        rect(body, 5, top + 7, 10, top + 7, SKIN[1])
-        put(body, 11, top + 6, SKIN[0])  # nose
-        rect(body, 4, top + 1, 10, top + 3, HAIR[0])
-        rect(body, 5, top, 9, top, HAIR[0])
-        rect(body, 4, top + 4, 6, top + 6, HAIR[0])
-        put(body, 5, top + 1, HAIR[1]); put(body, 6, top + 1, HAIR[1]); put(body, 6, top, HAIR[1])
-        put(body, 9, top + 5, hexc("2a1c33"))
-        rect(body, 9, top + 3, 10, top + 3, HAIR[0])
-        if extra == "raise":  # drawn last so the arm sits in front of the head
-            rect(body, 4, top + 6, 5, top + 9, TUNIC[1]); put(body, 4, top + 5, SKIN[0]); put(body, 5, top + 5, SKIN[0])
-        elif extra == "strike":
-            rect(body, 8, top + 8, 12, top + 9, TUNIC[1]); rect(body, 13, top + 8, 13, top + 9, SKIN[0])
-    if extra == "blink":
-        for x in (6, 9):
-            if body.getpixel((x, top + 5)) == hexc("2a1c33"):
-                put(body, x, top + 5, SKIN[1])
-    shadow = new(T, T)
-    ellipse(shadow, 8, 14.3, 5.2, 1.5, SHADOW)
-    return composite(shadow, outline(body), body)
-
-
-def build_player():
-    img = sheet(len(PLAYER_POSES), 3)
-    for row, d in enumerate(["down", "up", "side"]):
-        for f in range(len(PLAYER_POSES)):
-            paste(img, player_frame(d, f), f, row)
-    img.save(os.path.join(OUT, "player.png"))
-    return img
 
 
 # ------------------------------------------------------------------ icons
@@ -1829,7 +1737,6 @@ if __name__ == "__main__":
     build_foam()
     build_water()
     build_objects()
-    build_player()
     build_enemy()
     build_animals()
     build_icons()

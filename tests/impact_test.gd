@@ -96,6 +96,23 @@ func _run() -> void:
 	w.player.flash_hurt()
 	_check(w.player._sprite.scale != Vector2.ONE, "being hurt makes you flinch")
 
+	var look = w.player._look
+	var plain: PackedByteArray = look.picture.get_data()
+	look.dress({"head": "iron_helmet"})
+	_check(look.picture.get_data() != plain, "armour changes the character")
+	look.dress({})
+	_check(look.picture.get_data() == plain, "and taking it off changes it back")
+	for id: String in ItemDefs.order():
+		if ItemDefs.slot(id) != "":
+			_check(ResourceLoader.exists("res://assets/art/player_%s.png" % id), "%s has a worn look" % id)
+	w.player.hands_busy = false
+	w.player.held_item = "axe"
+	w.player._process(0.0)
+	_check(look.visible, "the held item shows in the hand")
+	w.player.held_item = ""
+	w.player._process(0.0)
+	_check(not look.visible, "an empty hand shows nothing")
+
 	w.impacts.shake(Impacts.BREAK_SHAKE)
 	w.impacts._process(0.02)
 	_check(w.player.camera.offset != Vector2.ZERO, "the camera shakes")

@@ -12,7 +12,7 @@ All art lives in `assets/art/`. Every file can be replaced with hand-drawn art (
 | `water.png` | 64×272 | 4 animation frames across. Row 0: shallow. Rows 1-16: deep water for corner masks 0-15 |
 | `ground.png` | 384×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor from `draw_gear.py`): columns 0-15 corner masks, 16-23 plain variants |
 | `foam.png` | 256×16 | 16 corner masks of coast foam |
-| `player.png` | 176×48 | 11 columns (idle ×3, walk ×6, raise arm, strike) × 3 rows (down, up, side facing right) |
+| `player.png` | 176×60 | 11 columns (idle ×3, walk ×6, raise arm, strike) × 3 rows (down, up, side facing right) |
 | `enemy.png` | 96×16 | Slime: rest, crouch, spring, air, fall, splat |
 | `animals.png` | 96×16 | Rabbit: sit, ear twitch, crouch, leap, top, land |
 | `creatures.png` | 64×96 | 4 frames × boar, wolf, scorpion, snake, goat, crab (facing right) |
@@ -36,6 +36,8 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 **Icon columns:** 0-2 wood, stone, berries; 3-8 heart and hunger (full, half, empty); 9-19 axe, pickaxe, campfire, meat, fish, rod, fiber, resin, hide, rope, raft; 20-26 mushroom, coconut, herb, salve, ore, iron axe, iron pickaxe; 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst; 39 stamina; 40-42 cold, mild, hot; 43-47 wall, door, floor, bed, chest; 48-60 swords, armour and 1.3 items (ids in `data/items.json`).
 
 ## Pack sheets (`assets/art/pack/`)
+
+The character (`player.png`) and one layer per armour piece (`player_<item id>.png`) come from `tools/draw_player.py`: 16 x 20 frames, 11 poses, rows down, up, side. Run it after changing them; a new armour item needs a layer there.
 
 Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, and through `draw_items.py` and `draw_tiles.py` the cave rock, ores walls, and the cave floor added as row 9 of `ground.png`, so run it after `generate_art.py` or the game cannot build the ground; it also repaints row 3 of `objects.png`).
 

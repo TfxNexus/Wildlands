@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Character (1.7):** taller and more detailed, wears the armour you put on and holds the item you have selected, in the world and in the inventory.
 - **Animations, last batch (1.7):** picking, casting and reeling, using a bed, flinching, falling over, and dropping and picking up items.
 - **Animations, third batch (1.7):** placed pieces land in a puff of dust, broken ones leave dust, crafted items rise overhead, chests spring open and doors fold aside as you pass.
 - **Animations, second batch (1.7):** food and drinks are lifted to the mouth, healing sends up green crosses, and armour drops into place.

@@ -8,7 +8,7 @@ const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "punch": 0.18,
 	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5, "craft": 0.6,
 	"pick": 0.3, "toss": 0.22, "reel": 0.45, "sleep": 1.6}
 const PUFF := 0.3       # seconds of dust where something is put down or broken
-const WEAR_HEIGHT := {"head": -12.0, "body": -3.0, "feet": 3.0}   # from the player node
+const WEAR_HEIGHT := {"head": -15.0, "body": -4.0, "feet": 3.0}   # from the player node
 const WIND_UP := 0.3    # share of a chop or mine spent raising the tool (hits count at once)
 const SKIN := Color("e8b088")
 const FORGET := 6.0     # a half-broken block heals after this long
@@ -158,6 +158,9 @@ func clear(cell: Vector2i) -> void:
 
 
 func _process(delta: float) -> void:
+	_world.player.held_item = _world.inventory.held()
+	_world.player.equipment = GameState.equipment
+	_world.player.hands_busy = _swing_left > 0.0 or _world.fishing.active
 	_swing_left = maxf(0.0, _swing_left - delta)
 	for cell: Vector2i in damage.keys():
 		damage[cell]["age"] += delta
@@ -201,7 +204,7 @@ func _draw() -> void:
 	_draw_line_out()
 	for got in _gained:
 		var done: float = got["age"] / 0.5
-		var at: Vector2 = (_world.player.position + Vector2(0, -12.0 - 10.0 * sin(done * PI / 2.0))).round()
+		var at: Vector2 = (_world.player.position + Vector2(0, -16.0 - 10.0 * sin(done * PI / 2.0))).round()
 		draw_texture_rect_region(_icons, Rect2(at - Vector2(5, 5), Vector2(10, 10)),
 			Rect2(ItemDefs.icon_index(got["id"]) * 16, 0, 16, 16), Color(1, 1, 1, minf(1.0, 3.0 * (1.0 - done))))
 	if _swing_left <= 0.0:
@@ -238,7 +241,7 @@ func _draw() -> void:
 ## Food or a drink lifted to the mouth: food gets smaller with each bite and drops
 ## crumbs, a drink tips up and drips.
 func _draw_mouthful(t: float) -> void:
-	var face: Vector2 = _world.player.position + Vector2(_face_side() * 5.0, -5.0)
+	var face: Vector2 = _world.player.position + Vector2(_face_side() * 5.0, -8.0)
 	var at := (face + Vector2(0, 7.0 * (1.0 - minf(1.0, t / 0.25)))).round()
 	var eating := _motion == "eat"
 	var size := 12.0 if not eating or t < 0.45 else (9.0 if t < 0.75 else 6.0)
@@ -287,7 +290,7 @@ func _draw_wear(t: float) -> void:
 
 ## What you made rises over your head in a ring of sparks.
 func _draw_craft(t: float) -> void:
-	var at: Vector2 = (_world.player.position + Vector2(0, -14.0 - 9.0 * minf(1.0, t / 0.4))).round()
+	var at: Vector2 = (_world.player.position + Vector2(0, -18.0 - 9.0 * minf(1.0, t / 0.4))).round()
 	if t > 0.3 and t < 0.85:
 		var out := 9.0 + 5.0 * (t - 0.3) / 0.55
 		for i in 8:
