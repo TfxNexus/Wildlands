@@ -25,7 +25,7 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 **M14 checked 2026-12-24 (Linux, Godot 4.8):** smoke test passes (287 checks). A key-driven run went title, build, die, wake at bed, sail, new island, die, new run. House, menus, death screen and title checked in screenshots. Not checked: playing by hand, balance over a real run, and the Windows export.
 
 ## Next up (do this first)
-1. **Owner check** of the chest buttons and search (F5).
+1. **Owner check** of the icon buttons, inventory filter, number keys and shift-click wear (F5).
 2. **Release:** tag `v1.4.0` if not done, then set the version to 1.5.0, test the Windows export and tag `v1.5.0` (`docs/WORKFLOW.md`).
 3. Then **1.6:** map, coordinates, waypoints (`docs/ROADMAP.md`).
 
