@@ -4,6 +4,7 @@ extends RefCounted
 ## There are SIZE of them; only a chest converted from an old save can have more.
 
 const SIZE := 27
+const SORTS: Array[String] = ["name", "type", "amount"]
 
 
 static func empty() -> Array:
@@ -64,6 +65,38 @@ static func remove(slots: Array, id: String, amount: int) -> Array:
 	while slots.size() > SIZE and slots[-1] == null:
 		slots.pop_back()
 	return [amount - left, best]
+
+
+## The same stacks, merged and in order, without gaps: by "name", "type" or "amount".
+static func sorted(slots: Array, mode: String) -> Array:
+	var out: Array = []
+	for slot: Variant in slots:
+		if slot != null:
+			add(out, slot[0], int(slot[1]), int(slot[2]), true)
+	var sums := totals(out)
+	var key := func(stack: Array) -> Array:
+		var id: String = stack[0]
+		var group: Variant = 0
+		if mode == "type":
+			group = _group(id)
+		elif mode == "amount":
+			group = -int(sums[id])
+		var place: Variant = ItemDefs.order().find(id) if mode == "type" else ItemDefs.display_name(id)
+		return [group, place, -int(stack[2]), -int(stack[1])]
+	out.sort_custom(func(a: Array, b: Array) -> bool: return key.call(a) < key.call(b))
+	return out
+
+
+## Tools and weapons, then armour, then things to eat or use up, then materials.
+static func _group(id: String) -> int:
+	if ItemDefs.tool_kind(id) != "" or ItemDefs.value(id, "damage") > 0.0:
+		return 0
+	if ItemDefs.slot(id) != "":
+		return 1
+	for stat: String in ["food", "drink", "heal", "cures", "warm"]:
+		if ItemDefs.value(id, stat) > 0.0:
+			return 2
+	return 3
 
 
 ## Version 5 chests were {item id: count}, with quality kept beside them.
