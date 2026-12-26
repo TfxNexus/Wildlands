@@ -22,7 +22,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `balance`, `climate`, `biomes` (older maps) |
-| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tests/` (`smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
+| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py`, `tests/` (`smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
 
 ## 2. Runtime scene tree
 
