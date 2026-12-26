@@ -60,7 +60,7 @@ One swing hits everything in reach, so a creature and the tree behind it both ta
 | Esc | Pause menu (resume, save, settings, quit to title) |
 | R | After dying, wake at your bed or start over |
 
-In a storage chest: **A/D** switch side, **W/S** select, **F** move one, **Shift+F** move all, **E** close.
+In a storage chest, the chest is on top and your backpack below. Click or drag to move stacks, right click to split, shift click to send a stack across, and drag outside to drop it. By keyboard: **WASD** select, **F** send one, **Shift+F** send the stack, **E** or **Esc** close.
 
 Progress is saved when you choose **Save** in the pause menu. Hardcore runs also save themselves at the start, at each dawn and when you quit, and are deleted when you die.
 

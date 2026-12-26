@@ -200,12 +200,15 @@ func _initialize() -> void:
 	_check(not w.storage_menu.is_open and not w.bag.is_open, "E closes a chest")
 	inv.add("wood", 1)
 	w.storage_menu.open_chest(spot)
-	w.storage_menu._side = 0
+	for i in inv.slots.size():
+		if inv.slots[i] != null and inv.slots[i][0] == "wood":
+			w.storage_menu.cursor = i
 	var carried: int = inv.count("wood")
+	var stack: int = inv.slots[w.storage_menu.cursor][1]
 	_key(KEY_F)
 	_check(inv.count("wood") == carried - 1, "F moves one into a chest")
 	_key(KEY_F, true)
-	_check(inv.count("wood") == 0, "Shift+F moves all")
+	_check(inv.count("wood") == carried - stack, "Shift+F moves the stack")
 	w.storage_menu.take("wood", 999)
 	w.storage_menu.set_open(false)
 	inv.add("berries", 1)

@@ -933,8 +933,10 @@ func _test_building() -> void:
 	var menu = w.storage_menu
 	_check("E opens the chest", menu.is_open and w.player.locked and not w.craft_menu.enabled)
 	_check("one item goes in", menu.put("wood", 1) == 1 and inv.count("wood") == 11 and menu.contents()["wood"] == 1)
-	menu.move_selected(true)
-	_check("F moves the whole stack", inv.count("wood") == 0 and menu.contents()["wood"] == 12)
+	for i in inv.slots.size():
+		if inv.slots[i] != null and inv.slots[i][0] == "wood":
+			menu.send(i, Inventory.STACK)
+	_check("a whole stack goes across", inv.count("wood") == 0 and menu.contents()["wood"] == 12)
 	menu.put("axe", 1)
 	inv.add("axe", 1)
 	_check("the carry limit holds when taking out", menu.take("axe", 1) == 0 and menu.contents()["axe"] == 1)
