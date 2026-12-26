@@ -5,7 +5,8 @@ extends Node2D
 ## Seconds each motion takes. All stay under HandControls.REPEAT, so holding the button
 ## never cuts one off.
 const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "punch": 0.18,
-	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5}
+	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5, "craft": 0.6}
+const PUFF := 0.3       # seconds of dust where something is put down or broken
 const WEAR_HEIGHT := {"head": -12.0, "body": -3.0, "feet": 3.0}   # from the player node
 const WIND_UP := 0.3    # share of a chop or mine spent raising the tool (hits count at once)
 const SKIN := Color("e8b088")
@@ -14,6 +15,8 @@ const FORGET := 6.0     # a half-broken block heals after this long
 var damage := {}        # cell -> {"hits", "need", "age"}
 
 var _world: Node2D
+var _puffs: Array[Dictionary] = []   # {"at", "age"}
+var _door: Sprite2D                 # the door being walked through
 var _swing_left := 0.0
 var _swing_time := 0.22
 var _motion := "swing"
@@ -41,6 +44,36 @@ func use(motion: String, id: String) -> void:
 	_motion = motion
 	_swing_time = MOTIONS[motion]
 	_swing_left = _swing_time
+
+
+## Dust around the foot of a tile.
+func puff(cell: Vector2i) -> void:
+	_puffs.append({"at": _world.ground.map_to_local(cell), "age": 0.0})
+
+
+## A quick squash and spring back: something landing, or a chest lid.
+func pop(sprite: Sprite2D) -> void:
+	if sprite == null:
+		return
+	sprite.scale = Vector2(1.3, 0.65)
+	var bounce := sprite.create_tween()
+	bounce.tween_interval(0.1)   # hold the squash long enough to see
+	bounce.tween_property(sprite, "scale", Vector2.ONE, 0.3) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## A door folds aside while you stand in it and shuts behind you.
+func _update_door(delta: float) -> void:
+	var cell: Vector2i = _world.world_to_cell(_world.player.position)
+	var here: Sprite2D = null
+	if _world.get_tile(cell) == _world.T.DOOR:
+		here = _world._chunks.objects.get(cell)
+	if here != _door:
+		if is_instance_valid(_door):
+			_door.create_tween().tween_property(_door, "scale:x", 1.0, 0.15)
+		_door = here
+	if is_instance_valid(_door):
+		_door.scale.x = move_toward(_door.scale.x, 0.25, delta * 6.0)
 
 
 ## Bare hands punch, axes chop, pickaxes mine, anything else keeps the plain swing.
@@ -116,6 +149,11 @@ func _process(delta: float) -> void:
 		damage[cell]["age"] += delta
 		if damage[cell]["age"] > FORGET:
 			clear(cell)
+	for i in range(_puffs.size() - 1, -1, -1):
+		_puffs[i]["age"] += delta
+		if _puffs[i]["age"] >= PUFF:
+			_puffs.remove_at(i)
+	_update_door(delta)
 	var t := 1.0 - _swing_left / _swing_time
 	_world.player.lean(_lean(t) if _swing_left > 0.0 else Vector2.ZERO)
 	queue_redraw()
@@ -136,6 +174,12 @@ func _draw() -> void:
 		var bar := Rect2(at + Vector2(-9, -20), Vector2(18, 4))
 		draw_rect(bar, Color(0.07, 0.04, 0.12, 0.9))
 		draw_rect(Rect2(bar.position + Vector2.ONE, Vector2(16.0 * (1.0 - done), 2)), Color("ffd23c"))
+	for dust in _puffs:
+		var done: float = dust["age"] / PUFF
+		for i in 8:
+			var way := Vector2.from_angle(i * TAU / 8.0) * Vector2(1.0, 0.5)
+			var bit: Vector2 = (dust["at"] + Vector2(0, 4) + way * (6.0 + 9.0 * done)).round()
+			draw_rect(Rect2(bit, Vector2(3, 3)), Color(0.93, 0.87, 0.74, 1.0 - done))
 	if _swing_left <= 0.0:
 		return
 	var t := 1.0 - _swing_left / _swing_time
@@ -151,6 +195,8 @@ func _draw() -> void:
 			_draw_heal(t)
 		"wear":
 			_draw_wear(t)
+		"craft":
+			_draw_craft(t)
 		_:
 			var angle := _swing_dir.angle() + lerpf(-1.4, 1.2, t)
 			draw_arc(center, 13.0, _swing_dir.angle() - 1.4, angle, 10, Color(1, 1, 1, 0.55), 2.0)
@@ -205,6 +251,17 @@ func _draw_wear(t: float) -> void:
 	for i in 4:
 		var way := Vector2.from_angle(PI / 4.0 + i * PI / 2.0)
 		draw_line(on + way * out, on + way * (out + 3.0), Color("fff4b0"), 1.0)
+
+
+## What you made rises over your head in a ring of sparks.
+func _draw_craft(t: float) -> void:
+	var at: Vector2 = (_world.player.position + Vector2(0, -14.0 - 9.0 * minf(1.0, t / 0.4))).round()
+	if t > 0.3 and t < 0.85:
+		var out := 9.0 + 5.0 * (t - 0.3) / 0.55
+		for i in 8:
+			var way := Vector2.from_angle(i * TAU / 8.0)
+			draw_line(at + way * out, at + way * (out + 3.0), Color("ffd23c"), 1.0)
+	draw_texture_rect_region(_icons, Rect2(at - Vector2(7, 7), Vector2(14, 14)), _icon_region())
 
 
 ## Which side of the body things are held on: the way you face, or your right.

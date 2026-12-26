@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Animations, third batch (1.7):** placed pieces land in a puff of dust, broken ones leave dust, crafted items rise overhead, chests spring open and doors fold aside as you pass.
 - **Animations, second batch (1.7):** food and drinks are lifted to the mouth, healing sends up green crosses, and armour drops into place.
 - **Animations, first batch (1.7):** bare hands punch, axes sweep wide and pickaxes strike from overhead, with the character leaning into each.
 - **Cave and wall detail (1.7):** caves have their own floor (surface stone ground is unchanged), cave rock is shaded boulders, and built walls have grain, knots and log-end posts.

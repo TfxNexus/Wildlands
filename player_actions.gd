@@ -111,6 +111,7 @@ func craft(recipe: Dictionary) -> void:
 		_world.audio.play("craft")
 		GameState.count("cooked" if recipe.get("near", "") == "fire" else "crafted")
 		var made := Crafting.output_id(recipe)
+		_world.effects.use("craft", made)
 		if ItemDefs.slot(made) != "" and _world.survival.is_upgrade(made):
 			_world.survival.wear(made)
 			return

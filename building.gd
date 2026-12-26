@@ -70,6 +70,8 @@ func place() -> void:
 	GameState.under[cell] = layers
 	_world.effects.clear(cell)  # hits on a floor don't carry over to what stands on it
 	_world.set_tile(cell, TileDefs.id_of(PIECES[id]))
+	_world.effects.puff(cell)
+	_world.effects.pop(_world._chunks.objects.get(cell))
 	_world.audio.play("chop")
 	if id == "bed":
 		GameState.bed = cell
@@ -130,6 +132,7 @@ func _take_back(cell: Vector2i, id: String) -> void:
 		GameState.under.erase(cell)
 	GameState.storage.erase(cell)
 	_world.set_tile(cell, below)
+	_world.effects.puff(cell)
 	_world.audio.play("chop")
 	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.ground.map_to_local(cell))
 	if GameState.bed == cell:
@@ -166,6 +169,7 @@ func _choose_other_bed() -> void:
 func interact(cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	if type == _world.T.STORAGE:
+		_world.effects.pop(_world._chunks.objects.get(cell))
 		_world.storage_menu.open_chest(cell)
 		return true
 	if type == _world.T.BED:

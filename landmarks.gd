@@ -281,5 +281,7 @@ func _open(site: Dictionary) -> void:
 	GameState.count("chests")
 	(_chests[cell] as Sprite2D).region_rect.position.x = 3 * 16
 	_world.audio.play("craft")
+	_world.effects.pop(_chests[cell])
+	_world.effects.puff(cell)
 	_world.give_loot(DropTables.roll("chest_" + String(site["biome"])),
 		_world.ground.map_to_local(cell))
