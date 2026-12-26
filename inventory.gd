@@ -89,6 +89,19 @@ func put_at(index: int, id: String, amount: int) -> int:
 	return n
 
 
+## Merges and orders the backpack. The hotbar stays as you arranged it.
+func sort_bag(mode: String) -> void:
+	var stacks: Array = []
+	for i in range(HOTBAR, SIZE):
+		if slots[i] != null:
+			stacks.append([slots[i][0], slots[i][1], 0])
+	var ordered := ChestSlots.sorted(stacks, mode)
+	for i in range(HOTBAR, SIZE):
+		var at := i - HOTBAR
+		slots[i] = [ordered[at][0], ordered[at][1]] if at < ordered.size() else null
+	changed.emit()
+
+
 func count(item_id: String) -> int:
 	return int(_items.get(item_id, 0))
 

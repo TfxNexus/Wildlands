@@ -55,7 +55,7 @@ Sizes are relative (S smallest), not time estimates.
 - [x] **Q** drops one from your hand, **Ctrl+Q** the stack; dragging outside the inventory drops too
 - [x] Dropped items merge, survive save and load, and never vanish from a full inventory
 - [x] Chest screen: chest grid and your whole inventory together; **E** or **Esc** closes
-- [ ] Chest buttons: sort (name, type, amount), search, take all, deposit all, quick stack to chest, quick stack to inventory
+- [x] Chest buttons: sort (name, type, amount), search, take all, deposit all, quick stack to chest, quick stack to inventory
 - [x] Chests store slots, with a save migration (version 6)
 
 **Done when:** every way of getting an item works through drops or the chest screen, nothing is lost or duplicated, and old chests keep their contents.

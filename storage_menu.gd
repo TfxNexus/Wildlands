@@ -33,6 +33,8 @@ var _from_id := ""
 var _amount := 0
 var _press := -1          # address the mouse went down on, while dragging
 var _hover := -1
+var _search := LineEdit.new()
+var _sort_at := [0, 0]   # next sort order for the chest and for the backpack
 
 
 func _init(world: Node2D) -> void:
@@ -58,7 +60,21 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 2)
 	_panel.add_child(box)
 
-	_heading(box, _title)
+	_search.placeholder_text = "Search"
+	_search.custom_minimum_size = Vector2(COLUMNS * 20 + 8, 0)
+	_search.context_menu_enabled = false
+	_search.text_changed.connect(func(_text: String) -> void: _dim())
+	_search.text_submitted.connect(func(_text: String) -> void: _search.release_focus())
+	_search.gui_input.connect(func(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_cancel"):  # Esc leaves the box, not the chest
+			_search.release_focus()
+			_search.accept_event())
+	box.add_child(_search)
+
+	var top := _bar(box, _title)
+	_button_in(top, "Sort", "Sort the chest: name, type, amount", sort_chest)
+	_button_in(top, "Take all", "Take as much as you can carry", take_all)
+	_button_in(top, "Restock", "Take only what you already carry", restock)
 	_scroll.custom_minimum_size = Vector2(COLUMNS * 20 + 8, SHOWN_ROWS * 20)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_setup_grid(_chest_grid)
@@ -68,7 +84,10 @@ func _ready() -> void:
 
 	var pack := Label.new()
 	pack.text = "BACKPACK"
-	_heading(box, pack)
+	var bottom := _bar(box, pack)
+	_button_in(bottom, "Sort", "Sort the backpack: name, type, amount", sort_pack)
+	_button_in(bottom, "Deposit", "Store the backpack, not the hotbar", deposit_all)
+	_button_in(bottom, "Stack", "Store what the chest already has", quick_stack)
 	_pack_buttons.resize(Inventory.SIZE)
 	for part: Array in [[Inventory.HOTBAR, Inventory.SIZE], [0, Inventory.HOTBAR]]:
 		var grid := GridContainer.new()
@@ -102,9 +121,27 @@ func _ready() -> void:
 	_world.inventory.changed.connect(refresh)
 
 
-func _heading(into: Control, label: Label) -> void:
+## A heading with room for its buttons on the right.
+func _bar(into: Control, label: Label) -> HBoxContainer:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 2)
 	label.add_theme_color_override("font_color", TITLE_COLOR)
-	into.add_child(label)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(label)
+	into.add_child(bar)
+	return bar
+
+
+func _button_in(bar: HBoxContainer, text: String, about: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE  # the keyboard stays with the slots
+	button.pressed.connect(func() -> void:
+		_from = -1
+		action.call())
+	button.mouse_entered.connect(func() -> void: _info.text = about)
+	button.mouse_exited.connect(_describe)
+	bar.add_child(button)
 
 
 func _setup_grid(grid: GridContainer) -> void:
@@ -132,6 +169,7 @@ func open_chest(at: Vector2i) -> void:
 	_from = -1
 	_press = -1
 	_hover = -1
+	_search.text = ""
 	cursor = CHEST
 	for address in _order().slice(slots().size()):  # start on your first stack
 		if stack_at(address) != null:
@@ -149,6 +187,8 @@ func set_open(value: bool) -> void:
 	_press = -1
 	if value:
 		refresh()
+	else:
+		_search.release_focus()
 	toggled.emit(value)
 
 
@@ -224,8 +264,65 @@ func take(id: String, amount: int) -> int:
 	return taken[0]
 
 
+func sort_chest() -> void:
+	_store(_padded(ChestSlots.sorted(slots(), ChestSlots.SORTS[_sort_at[0]])))
+	_info.text = "Chest sorted by " + ChestSlots.SORTS[_sort_at[0]]
+	_sort_at[0] = (_sort_at[0] + 1) % ChestSlots.SORTS.size()
+	_redraw()
+
+
+func sort_pack() -> void:
+	var mode: String = ChestSlots.SORTS[_sort_at[1]]
+	_sort_at[1] = (_sort_at[1] + 1) % ChestSlots.SORTS.size()
+	_world.inventory.sort_bag(mode)
+	_info.text = "Backpack sorted by " + mode
+
+
+func _padded(stacks: Array) -> Array:
+	while stacks.size() < ChestSlots.SIZE:
+		stacks.append(null)
+	return stacks
+
+
+func take_all() -> void:
+	_send_many(range(CHEST, CHEST + slots().size()), func(_id: String) -> bool: return true)
+
+
+func restock() -> void:
+	var carried: Dictionary = _world.inventory.all()
+	_send_many(range(CHEST, CHEST + slots().size()), func(id: String) -> bool: return carried.has(id))
+
+
+func deposit_all() -> void:
+	_send_many(range(Inventory.HOTBAR, Inventory.SIZE), func(_id: String) -> bool: return true)
+
+
+func quick_stack() -> void:
+	var stored := contents()
+	_send_many(range(Inventory.HOTBAR, Inventory.SIZE), func(id: String) -> bool: return stored.has(id))
+
+
+## Sends every wanted stack at these addresses across, as far as each fits.
+func _send_many(addresses: Array, wanted: Callable) -> void:
+	var left := false
+	var moved := 0
+	for address: int in addresses:
+		var stack: Variant = stack_at(address)
+		if stack == null or not wanted.call(stack[0]) or NOT_STORABLE.has(stack[0]):
+			continue
+		var all := int(stack[1])
+		var went := send(address, all, true)
+		moved += went
+		left = left or went < all
+	if moved > 0:
+		_world.audio.play("craft")
+	if left:
+		_world.hud.toast("Not everything fitted")
+	refresh()
+
+
 ## Sends up to `amount` from one slot to the other side. Returns how many went.
-func send(address: int, amount: int) -> int:
+func send(address: int, amount: int, quiet: bool = false) -> int:
 	var stack: Variant = stack_at(address)
 	if stack == null:
 		return 0
@@ -234,11 +331,13 @@ func send(address: int, amount: int) -> int:
 	var box := slots()
 	if address < CHEST:
 		if NOT_STORABLE.has(id):
-			_world.hud.toast("That stays with you")
+			if not quiet:
+				_world.hud.toast("That stays with you")
 			return 0
 		n = ChestSlots.add(box, id, n, _world.inventory.quality(id))
 		if n == 0:
-			_world.hud.toast("The chest is full")
+			if not quiet:
+				_world.hud.toast("The chest is full")
 			return 0
 		_world.inventory.take_from(address, n)
 		_store(box)
@@ -246,14 +345,16 @@ func send(address: int, amount: int) -> int:
 	else:
 		n = mini(n, _world.drops.room(id))
 		if n <= 0:
-			_world.hud.toast("You can't carry more")
+			if not quiet:
+				_world.hud.toast("You can't carry more")
 			return 0
 		var quality := int(stack[2])
 		_shrink(box, address - CHEST, n)
 		_world.inventory.add(id, n)
 		_gain_quality(id, quality)
-	_world.audio.play("craft")
-	refresh()
+	if not quiet:
+		_world.audio.play("craft")
+		refresh()
 	return n
 
 
@@ -411,6 +512,8 @@ func _input(event: InputEvent) -> void:
 	var at := _root.get_global_mouse_position()
 	var outside := not _panel.get_global_rect().has_point(at)
 	if mouse.pressed:
+		if not _search.get_global_rect().has_point(at):
+			_search.release_focus()
 		if _from >= 0 and mouse.button_index == MOUSE_BUTTON_LEFT and outside:
 			throw_carried()
 			get_viewport().set_input_as_handled()
@@ -487,8 +590,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func refresh() -> void:
-	if not is_open:
-		return
+	if is_open:
+		_redraw()
+		_describe()
+
+
+func _redraw() -> void:
 	var box := slots()
 	while _chest_buttons.size() < box.size():
 		_chest_buttons.append(_new_slot(_chest_grid, CHEST + _chest_buttons.size()))
@@ -504,7 +611,19 @@ func refresh() -> void:
 	if _from >= 0 and (stack_at(_from) == null or stack_at(_from)[0] != _from_id):
 		_from = -1
 	Hud.fill_slot(_held, [_from_id, _amount] if _from >= 0 else null)
-	_describe()
+	_dim()
+
+
+## Fades what doesn't match the search box.
+func _dim() -> void:
+	var wanted := _search.text.strip_edges()
+	for address: int in _order():
+		var button := _button(address)
+		if button == null:
+			continue
+		var stack: Variant = stack_at(address)
+		var miss: bool = wanted != "" and stack != null and not ItemDefs.display_name(stack[0]).containsn(wanted)
+		button.modulate.a = 0.25 if miss else 1.0
 
 
 ## The line under the grids: the item under the mouse, else under the keyboard cursor.

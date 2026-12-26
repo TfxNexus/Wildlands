@@ -192,7 +192,66 @@ func _initialize() -> void:
 	menu.throw_carried()
 	_check(int(menu.contents().get("wood", 0)) + inv.count("wood") < 30
 		and w.drops.list().any(func(d: Node) -> bool: return d.id == "wood"), "a chest stack can be dropped outside")
-	menu.set_open(false)
+
+	# the chest buttons
+	for i in Inventory.SIZE:
+		inv.take_from(i, Inventory.STACK)
+	state.storage.erase(here)
+	inv.add("wood", 5)
+	for i in Inventory.SIZE:
+		if inv.slots[i] != null and i < Inventory.HOTBAR:
+			inv.move(i, 0)
+	inv.add("stone", 8)
+	for i in range(1, Inventory.HOTBAR):
+		if inv.slots[i] != null:
+			inv.move(i, 20)
+	menu.refresh()
+	menu.deposit_all()
+	_check(menu.contents() == {"stone": 8} and inv.count("wood") == 5, "deposit all leaves the hotbar")
+	inv.add("stone", 3)
+	inv.add("fiber", 2)
+	inv.move(1, 9)
+	inv.move(2, 10)
+	menu.quick_stack()
+	_check(menu.contents() == {"stone": 11} and inv.count("fiber") == 2, "stack stores only what the chest has")
+	inv.add("stone", 1)
+	state.storage[here][5] = ["axe", 1, 0]
+	menu.restock()
+	_check(inv.count("stone") == 12 and menu.contents() == {"axe": 1}, "restock takes only what you carry")
+	menu.take_all()
+	_check(inv.count("axe") == 1 and not state.storage.has(here), "take all empties the chest")
+	state.storage[here] = ChestSlots.empty()
+	state.storage[here][4] = ["wood", 3, 0]
+	state.storage[here][8] = ["stone", 9, 0]
+	state.storage[here][20] = ["wood", 4, 0]
+	menu.sort_chest()
+	_check(menu.slots()[0] == ["stone", 9, 0] and menu.slots()[1] == ["wood", 7, 0] and menu.slots()[2] == null,
+		"sort by name merges stacks")
+	menu.sort_chest()
+	menu.sort_chest()
+	_check(menu.slots()[0][0] == "stone" and menu.contents() == {"stone": 9, "wood": 7}, "sort by amount, nothing lost")
+	var carried: Dictionary = inv.all().duplicate()
+	var hotbar: Array = inv.slots.slice(0, Inventory.HOTBAR).duplicate(true)
+	menu.sort_pack()
+	_check(inv.all() == carried and inv.slots.slice(0, Inventory.HOTBAR) == hotbar, "sorting the backpack keeps everything")
+
+	menu._search.text = "woo"
+	menu._dim()
+	_check(menu._chest_buttons[0].modulate.a < 1.0 and menu._chest_buttons[1].modulate.a == 1.0,
+		"search fades what doesn't match")
+	menu._search.text = ""
+	menu._search.grab_focus()
+	menu._search.edit()
+	_type(KEY_E, "e")
+	_type(KEY_Q, "q")
+	await _frames(2)
+	_check(menu.is_open and menu._search.text == "eq", "E and Q are letters while searching")
+	_type(KEY_ESCAPE, "")
+	await _frames(2)
+	_check(menu.is_open and not menu._search.has_focus() and not w.pause_menu.is_open, "Esc leaves the search box")
+	_type(KEY_ESCAPE, "")
+	await _frames(2)
+	_check(not menu.is_open, "Esc again closes the chest")
 
 	state.equipment.clear()
 	GameSettings.keys = {"map": KEY_Q}
@@ -214,6 +273,16 @@ func _key(code: Key, ctrl: bool = false) -> void:
 		event.pressed = down
 		Input.parse_input_event(event)
 	Input.flush_buffered_events()
+
+
+func _type(code: Key, letter: String) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.unicode = letter.unicode_at(0) if letter != "" else 0
+		event.pressed = down
+		root.push_input(event)
 
 
 func _frames(n: int) -> void:
