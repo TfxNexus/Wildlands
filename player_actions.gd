@@ -54,6 +54,7 @@ func consume(id: String) -> void:
 		stats.cure()
 	GameState.count("meals" if ItemDefs.food_value(id) > 0.0 else "drinks")
 	_world.audio.play("eat")
+	_world.effects.use("eat" if ItemDefs.food_value(id) > 0.0 else "drink", id)
 	if randf() < ItemDefs.value(id, "risk"):
 		stats.add_poison(ItemDefs.value(id, "poison"))
 		_world.hud.toast("Ugh, that was bad! Cook it next time", 2.0)
@@ -70,6 +71,7 @@ func heal() -> void:
 			_world.stats.cure()
 			_world.stats.heal(ItemDefs.heal_value(id))
 			_world.audio.play("eat")
+			_world.effects.use("heal", id)
 			_world.hud.toast("Used %s" % ItemDefs.display_name(id))
 			return
 	_world.hud.toast("No salve (craft from herbs)")

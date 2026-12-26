@@ -4,7 +4,9 @@ extends Node2D
 
 ## Seconds each motion takes. All stay under HandControls.REPEAT, so holding the button
 ## never cuts one off.
-const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "punch": 0.18}
+const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "punch": 0.18,
+	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5}
+const WEAR_HEIGHT := {"head": -12.0, "body": -3.0, "feet": 3.0}   # from the player node
 const WIND_UP := 0.3    # share of a chop or mine spent raising the tool (hits count at once)
 const SKIN := Color("e8b088")
 const FORGET := 6.0     # a half-broken block heals after this long
@@ -30,6 +32,14 @@ func swing(id: String, way: Vector2i) -> void:
 	_swing_dir = Vector2(way)
 	_motion = motion_for(id)
 	_swing_time = MOTIONS[_motion]
+	_swing_left = _swing_time
+
+
+## Eating, drinking, healing or putting something on: the item is shown being used.
+func use(motion: String, id: String) -> void:
+	_tool = id
+	_motion = motion
+	_swing_time = MOTIONS[motion]
 	_swing_left = _swing_time
 
 
@@ -63,7 +73,7 @@ static func tool_angle(motion: String, way: Vector2, t: float) -> float:
 
 ## How far the character leans, so the body moves with the arm.
 func _lean(t: float) -> Vector2:
-	if _motion == "swing":
+	if _motion != "punch" and _motion != "chop" and _motion != "mine":
 		return Vector2.ZERO
 	if _motion == "punch":
 		return _swing_dir * roundf(3.0 * sin(t * PI))
@@ -135,10 +145,75 @@ func _draw() -> void:
 			_draw_punch(center, t)
 		"chop", "mine":
 			_draw_tool_swing(center, t)
+		"eat", "drink":
+			_draw_mouthful(t)
+		"heal":
+			_draw_heal(t)
+		"wear":
+			_draw_wear(t)
 		_:
 			var angle := _swing_dir.angle() + lerpf(-1.4, 1.2, t)
 			draw_arc(center, 13.0, _swing_dir.angle() - 1.4, angle, 10, Color(1, 1, 1, 0.55), 2.0)
 			_draw_tool(center + Vector2.from_angle(angle) * 11.0, angle, 1.0)
+
+
+## Food or a drink lifted to the mouth: food gets smaller with each bite and drops
+## crumbs, a drink tips up and drips.
+func _draw_mouthful(t: float) -> void:
+	var face: Vector2 = _world.player.position + Vector2(_face_side() * 5.0, -5.0)
+	var at := (face + Vector2(0, 7.0 * (1.0 - minf(1.0, t / 0.25)))).round()
+	var eating := _motion == "eat"
+	var size := 12.0 if not eating or t < 0.45 else (9.0 if t < 0.75 else 6.0)
+	var tip := 0.0 if eating or t < 0.25 else -0.9 * _face_side()
+	draw_set_transform(at, tip)
+	draw_texture_rect_region(_icons, Rect2(-size / 2.0, -size / 2.0, size, size), _icon_region())
+	draw_set_transform(Vector2.ZERO)
+	if t < 0.3:
+		return
+	var color := Color("e8b45c") if eating else Color("7ccaff")
+	for i in 3:
+		var fall := fmod(t * 3.0 + i / 3.0, 1.0)
+		var bit := (face + Vector2((i - 1) * 3.0, 2.0 + 9.0 * fall)).round()
+		draw_rect(Rect2(bit, Vector2(2, 2)), Color(color, 1.0 - fall))
+
+
+## The remedy held to the chest, then green crosses rising.
+func _draw_heal(t: float) -> void:
+	var here: Vector2 = _world.player.position
+	if t < 0.45:
+		var at := (here + Vector2(_face_side() * 6.0, -3.0)).round()
+		draw_texture_rect_region(_icons, Rect2(at - Vector2(6, 6), Vector2(12, 12)), _icon_region())
+	for i in 3:
+		var rise := clampf((t - 0.2 - i * 0.12) / 0.5, 0.0, 1.0)
+		if rise <= 0.0 or rise >= 1.0:
+			continue
+		var at := (here + Vector2([-8.0, 8.0, 1.0][i], -2.0 - 16.0 * rise)).round()
+		draw_rect(Rect2(at + Vector2(-2, -1), Vector2(5, 3)), Color(0.05, 0.16, 0.08))
+		draw_rect(Rect2(at + Vector2(-1, -2), Vector2(3, 5)), Color(0.05, 0.16, 0.08))
+		draw_rect(Rect2(at + Vector2(-1, 0), Vector2(3, 1)), Color("7dff8a"))
+		draw_rect(Rect2(at + Vector2(0, -1), Vector2(1, 3)), Color("7dff8a"))
+
+
+## The piece comes down onto the head, body or feet, then glints.
+func _draw_wear(t: float) -> void:
+	var on: Vector2 = _world.player.position + Vector2(0, WEAR_HEIGHT.get(ItemDefs.slot(_tool), -3.0))
+	if t < 0.6:
+		var at := (on + Vector2(0, -14.0 * (1.0 - t / 0.6))).round()
+		draw_texture_rect_region(_icons, Rect2(at - Vector2(6, 6), Vector2(12, 12)), _icon_region())
+		return
+	var out := 5.0 + 8.0 * (t - 0.6) / 0.4
+	for i in 4:
+		var way := Vector2.from_angle(PI / 4.0 + i * PI / 2.0)
+		draw_line(on + way * out, on + way * (out + 3.0), Color("fff4b0"), 1.0)
+
+
+## Which side of the body things are held on: the way you face, or your right.
+func _face_side() -> float:
+	return -1.0 if _world.player.facing.x < 0 else 1.0
+
+
+func _icon_region() -> Rect2:
+	return Rect2(ItemDefs.icon_index(_tool) * 16, 0, 16, 16)
 
 
 ## A fist jabbing out and back, with a small burst at full reach.
