@@ -33,6 +33,7 @@ func _initialize() -> void:
 	await _frames(20)
 	_check(w.drops.list().size() == 1 and inv.count("wood") == wood, "loot out of reach stays on the ground")
 	w._gathering.give([{"item": "wood", "min": 2, "max": 2}], far)
+	await _frames(40)
 	_check(w.drops.list().size() == 1 and w.drops.list()[0].amount == 5, "same items merge")
 
 	_check(w._saver.save(), "saving works with loot on the ground")
@@ -71,6 +72,40 @@ func _initialize() -> void:
 	w.set_tile(water, w.T.WATER)
 	var drop = w.drops.spawn("wood", 1, 0, w.ground.map_to_local(water))
 	_check(w.is_walkable(drop.position), "loot never lands in water")
+
+	# stacking
+	for d in w.drops.list():
+		d.free()
+	var spot: Vector2 = w.player.position + Vector2(-48, 0)
+	w.drops.spawn("wood", 60, 0, spot)
+	w.drops.spawn("wood", 60, 0, spot + Vector2(8, 0))
+	await _frames(20)
+	var amounts: Array = w.drops.list().map(func(d: Node) -> int: return d.amount)
+	amounts.sort()
+	_check(amounts == [21, 99], "nearby piles stack until one is full")
+	for d in w.drops.list():
+		d.free()
+	w.drops.spawn("axe", 1, 0, spot)
+	w.drops.spawn("axe", 1, 0, spot)
+	await _frames(20)
+	_check(w.drops.list().size() == 2, "gear doesn't stack")
+
+	# the toss and the hover card
+	for d in w.drops.list():
+		d.free()
+	var tossed = w.drops.spawn("wood", 7, 0, spot, false, w.player.position)
+	_check(not tossed.landed(), "loot arcs to where it lands")
+	await _frames(30)
+	_check(tossed.landed() and w.drops.at_point(tossed.position + tossed.offset) == tossed,
+		"pointing at a far pile finds it")
+	w.drops.set_process(false)
+	w.drops.hover(tossed, 0.0)
+	w.drops.hover(tossed, 0.1)
+	_check(w.drops._card == null, "no card straight away")
+	w.drops.hover(tossed, 0.4)
+	_check(w.drops._card.visible and w.drops._card_text.text.begins_with("Wood x7"), "resting on it shows its details")
+	w.drops.hover(null, 0.1)
+	_check(not w.drops._card.visible, "moving away hides it")
 
 	# dropping things yourself
 	w.set_tile(water, TileDefs.id_of("GRASS"))

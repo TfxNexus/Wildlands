@@ -63,7 +63,7 @@ func apply() -> void:
 func drop_loot() -> void:
 	var at: Vector2 = _world.player.position + Vector2(_world.player.facing) * 40.0
 	for id: String in ["wood", "stone", "berries"]:
-		_world.drops.spawn(id, 5, 0, at)
+		_world.drops.spawn(id, 5, 0, at, false, _world.player.position)
 		at += Vector2(0, 10)
 
 

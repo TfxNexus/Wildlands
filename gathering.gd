@@ -102,7 +102,7 @@ func _give(drops: Array, at: Vector2 = Vector2.INF, pulled: bool = false) -> voi
 				if _world.inventory.count(id) >= cap and quality <= _world.inventory.quality(id):
 					continue
 			# spread different items out a little so each one shows
-			_world.drops.spawn(id, amount, quality, at + Vector2(randf_range(-4, 4), randf_range(-4, 4)), pulled)
+			_world.drops.spawn(id, amount, quality, at + Vector2.from_angle(randf() * TAU) * randf_range(6, 12), pulled, at)
 			continue
 		if cap > 0:
 			amount = mini(amount, cap - _world.inventory.count(id))
