@@ -129,7 +129,6 @@ func _take_back(cell: Vector2i, id: String) -> void:
 	if layers.is_empty():
 		GameState.under.erase(cell)
 	GameState.storage.erase(cell)
-	GameState.storage_data.erase(cell)
 	_world.set_tile(cell, below)
 	_world.audio.play("chop")
 	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.ground.map_to_local(cell))
