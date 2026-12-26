@@ -84,6 +84,18 @@ func _run() -> void:
 	_check(door != null and door.scale.x < 1.0, "a door opens as you pass")
 	w.set_tile(home, was)
 
+	w.effects.gained("berries")
+	_check(w.effects._gained.size() == 1, "pickup is shown")
+	w.effects._process(1.0)
+	_check(w.effects._gained.is_empty(), "and goes away")
+	w.fishing.start(w.world_to_cell(w.player.position) + Vector2i(2, 0), w.player.position)
+	_check(w.fishing.cast_share() == 0.0, "the float starts in your hand")
+	w.fishing.advance(0.5)
+	_check(w.fishing.cast_share() == 1.0, "and lands on the water")
+	w.fishing.cancel()
+	w.player.flash_hurt()
+	_check(w.player._sprite.scale != Vector2.ONE, "being hurt makes you flinch")
+
 	w.impacts.shake(Impacts.BREAK_SHAKE)
 	w.impacts._process(0.02)
 	_check(w.player.camera.offset != Vector2.ZERO, "the camera shakes")

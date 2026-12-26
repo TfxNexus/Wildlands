@@ -7,6 +7,7 @@ signal finished(caught: bool)
 
 const MIN_WAIT := 1.5
 const MAX_WAIT := 3.5
+const CAST_SECONDS := 0.4   # the float flying out; counts as part of the wait
 const BOBBER_PATH := "res://assets/art/bobber.png"
 
 var catch_chance := 0.7  # a variable so the tests can force a catch
@@ -15,6 +16,7 @@ var cell := Vector2i.ZERO
 var position := Vector2.ZERO  # where the player stood when casting
 
 var _time_left := 0.0
+var _age := 0.0
 var _bobber := Sprite2D.new()
 
 
@@ -32,6 +34,27 @@ func start(water_cell: Vector2i, from: Vector2) -> void:
 	_time_left = randf_range(MIN_WAIT, MAX_WAIT)
 	_bobber.position = (Vector2(water_cell) + Vector2(0.5, 0.5)) * TileArt.TILE
 	_bobber.visible = true
+	_age = 0.0
+	_fly()
+
+
+## How far through the cast, 0 to 1.
+func cast_share() -> float:
+	return minf(1.0, _age / CAST_SECONDS)
+
+
+## Where the float is drawn right now.
+func bobber_point() -> Vector2:
+	return _bobber.position + _bobber.offset
+
+
+## Arcs out from the player, then bobs on the waves.
+func _fly() -> void:
+	var share := cast_share()
+	if share >= 1.0:
+		_bobber.offset = Vector2(0, roundf(sin(_time_left * 5.0)))
+		return
+	_bobber.offset = (position - _bobber.position) * (1.0 - share) + Vector2(0, -14.0 * sin(share * PI))
 
 
 func cancel() -> void:
@@ -47,7 +70,8 @@ func advance(delta: float) -> void:
 	if not active:
 		return
 	_time_left -= delta
-	_bobber.offset.y = roundf(sin(_time_left * 5.0))  # bobs on the waves
+	_age += delta
+	_fly()
 	if _time_left <= 0.0:
 		cancel()
 		finished.emit(randf() < catch_chance)

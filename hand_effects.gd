@@ -5,7 +5,8 @@ extends Node2D
 ## Seconds each motion takes. All stay under HandControls.REPEAT, so holding the button
 ## never cuts one off.
 const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "punch": 0.18,
-	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5, "craft": 0.6}
+	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5, "craft": 0.6,
+	"pick": 0.3, "toss": 0.22, "reel": 0.45, "sleep": 1.6}
 const PUFF := 0.3       # seconds of dust where something is put down or broken
 const WEAR_HEIGHT := {"head": -12.0, "body": -3.0, "feet": 3.0}   # from the player node
 const WIND_UP := 0.3    # share of a chop or mine spent raising the tool (hits count at once)
@@ -16,6 +17,7 @@ var damage := {}        # cell -> {"hits", "need", "age"}
 
 var _world: Node2D
 var _puffs: Array[Dictionary] = []   # {"at", "age"}
+var _gained: Array[Dictionary] = []  # {"id", "age"}: loot that just reached your bag
 var _door: Sprite2D                 # the door being walked through
 var _swing_left := 0.0
 var _swing_time := 0.22
@@ -39,11 +41,19 @@ func swing(id: String, way: Vector2i) -> void:
 
 
 ## Eating, drinking, healing or putting something on: the item is shown being used.
-func use(motion: String, id: String) -> void:
+func use(motion: String, id: String, way: Vector2 = Vector2.ZERO) -> void:
 	_tool = id
+	_swing_dir = way.normalized() if way != Vector2.ZERO else Vector2(_world.player.facing)
 	_motion = motion
 	_swing_time = MOTIONS[motion]
 	_swing_left = _swing_time
+
+
+## A small icon that hops over your head when loot reaches your bag.
+func gained(id: String) -> void:
+	_gained.append({"id": id, "age": 0.0})
+	if _gained.size() > 3:
+		_gained.pop_front()
 
 
 ## Dust around the foot of a tile.
@@ -106,6 +116,10 @@ static func tool_angle(motion: String, way: Vector2, t: float) -> float:
 
 ## How far the character leans, so the body moves with the arm.
 func _lean(t: float) -> Vector2:
+	if _motion == "pick":
+		return _swing_dir * roundf(2.0 * sin(t * PI)) + Vector2(0, roundf(2.0 * sin(t * PI)))
+	if _motion == "toss":
+		return _swing_dir * roundf(2.0 * sin(t * PI))
 	if _motion != "punch" and _motion != "chop" and _motion != "mine":
 		return Vector2.ZERO
 	if _motion == "punch":
@@ -153,6 +167,10 @@ func _process(delta: float) -> void:
 		_puffs[i]["age"] += delta
 		if _puffs[i]["age"] >= PUFF:
 			_puffs.remove_at(i)
+	for i in range(_gained.size() - 1, -1, -1):
+		_gained[i]["age"] += delta
+		if _gained[i]["age"] >= 0.5:
+			_gained.remove_at(i)
 	_update_door(delta)
 	var t := 1.0 - _swing_left / _swing_time
 	_world.player.lean(_lean(t) if _swing_left > 0.0 else Vector2.ZERO)
@@ -180,6 +198,12 @@ func _draw() -> void:
 			var way := Vector2.from_angle(i * TAU / 8.0) * Vector2(1.0, 0.5)
 			var bit: Vector2 = (dust["at"] + Vector2(0, 4) + way * (6.0 + 9.0 * done)).round()
 			draw_rect(Rect2(bit, Vector2(3, 3)), Color(0.93, 0.87, 0.74, 1.0 - done))
+	_draw_line_out()
+	for got in _gained:
+		var done: float = got["age"] / 0.5
+		var at: Vector2 = (_world.player.position + Vector2(0, -12.0 - 10.0 * sin(done * PI / 2.0))).round()
+		draw_texture_rect_region(_icons, Rect2(at - Vector2(5, 5), Vector2(10, 10)),
+			Rect2(ItemDefs.icon_index(got["id"]) * 16, 0, 16, 16), Color(1, 1, 1, minf(1.0, 3.0 * (1.0 - done))))
 	if _swing_left <= 0.0:
 		return
 	var t := 1.0 - _swing_left / _swing_time
@@ -197,6 +221,14 @@ func _draw() -> void:
 			_draw_wear(t)
 		"craft":
 			_draw_craft(t)
+		"pick":
+			_draw_hand(center + Vector2(0, 5) + _swing_dir * (4.0 + 7.0 * sin(t * PI)))
+		"toss":
+			_draw_hand(center + _swing_dir * (4.0 + 7.0 * minf(1.0, t * 2.0)) + Vector2(0, -5.0 * sin(t * PI)))
+		"reel":
+			_draw_reel(t)
+		"sleep":
+			_draw_sleep(t)
 		_:
 			var angle := _swing_dir.angle() + lerpf(-1.4, 1.2, t)
 			draw_arc(center, 13.0, _swing_dir.angle() - 1.4, angle, 10, Color(1, 1, 1, 0.55), 2.0)
@@ -271,6 +303,61 @@ func _face_side() -> float:
 
 func _icon_region() -> Rect2:
 	return Rect2(ItemDefs.icon_index(_tool) * 16, 0, 16, 16)
+
+
+func _draw_hand(at: Vector2) -> void:
+	var pos := at.round()
+	draw_rect(Rect2(pos - Vector2(3, 3), Vector2(6, 6)), Color(0.07, 0.04, 0.12))
+	draw_rect(Rect2(pos - Vector2(2, 2), Vector2(4, 4)), SKIN)
+
+
+## Where the rod's tip is, out towards the water.
+func _rod_tip(to: Vector2, raise: float) -> Vector2:
+	var hand: Vector2 = _world.player.position + Vector2(0, -4)
+	return hand + (to - hand).normalized() * 9.0 + Vector2(0, -7.0 - raise)
+
+
+func _draw_rod(tip: Vector2) -> void:
+	var hand: Vector2 = _world.player.position + Vector2(0, -3)
+	draw_line(hand, tip, Color(0.07, 0.04, 0.12), 3.0)
+	draw_line(hand, tip, Color("b8803f"), 1.0)
+
+
+## The rod and line while you cast and wait.
+func _draw_line_out() -> void:
+	var fishing: Fishing = _world.fishing
+	if not fishing.active:
+		return
+	var float_at := fishing.bobber_point()
+	var tip := _rod_tip(float_at, 5.0 * (1.0 - fishing.cast_share()))
+	_draw_rod(tip)
+	draw_line(tip, float_at, Color(1, 1, 1, 0.8), 1.0)
+
+
+## The rod whips up, the line comes back and the water splashes.
+func _draw_reel(t: float) -> void:
+	var water: Vector2 = _world.ground.map_to_local(_world.fishing.cell)
+	var tip := _rod_tip(water, 7.0 * sin(t * PI))
+	_draw_rod(tip)
+	var end := water.lerp(tip, ease(t, 2.0))
+	draw_line(tip, end, Color(1, 1, 1, 0.8), 1.0)
+	for i in 6:
+		var way := Vector2.from_angle(PI + i * PI / 5.0)
+		draw_rect(Rect2((water + way * (3.0 + 9.0 * t)).round(), Vector2(2, 2)), Color(0.75, 0.9, 1.0, 1.0 - t))
+
+
+## Z's drifting up from the bed.
+func _draw_sleep(t: float) -> void:
+	var bed: Vector2 = _world.ground.map_to_local(GameState.bed)
+	for i in 3:
+		var rise := t * 1.5 - i * 0.25
+		if rise <= 0.0 or rise >= 1.0:
+			continue
+		var at := (bed + Vector2(2.0 + 8.0 * rise, -6.0 - 18.0 * rise)).round()
+		var size := 4.0 + 3.0 * rise
+		var z := PackedVector2Array([at, at + Vector2(size, 0), at + Vector2(0, size), at + Vector2(size, size)])
+		draw_polyline(z, Color(0.07, 0.04, 0.12, 1.0 - rise * 0.5), 3.0)
+		draw_polyline(z, Color(0.85, 0.92, 1.0, 1.0 - rise * 0.5), 1.0)
 
 
 ## A fist jabbing out and back, with a small burst at full reach.

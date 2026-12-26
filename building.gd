@@ -174,6 +174,7 @@ func interact(cell: Vector2i) -> bool:
 		return true
 	if type == _world.T.BED:
 		GameState.bed = cell
+		_world.effects.use("sleep", "")
 		_world.hud.toast("No second chances in hardcore" if GameState.hardcore else "You will wake here", 2.0)
 		return true
 	return false

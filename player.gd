@@ -158,9 +158,14 @@ func set_dead() -> void:
 	if _hurt_tween:
 		_hurt_tween.kill()
 	_sprite.stop()
-	_sprite.rotation_degrees = 90
-	_sprite.position = Vector2(0, 2)
-	_sprite.modulate = Color(0.7, 0.7, 0.75)
+	_sprite.offset = Vector2.ZERO
+	_sprite.scale = Vector2.ONE
+	# a hop, then topple over and fade to grey
+	var fall := create_tween()
+	fall.tween_property(_sprite, "position", SPRITE_OFFSET + Vector2(0, -6), 0.15)
+	fall.tween_property(_sprite, "rotation_degrees", 90.0, 0.3).set_ease(Tween.EASE_IN)
+	fall.parallel().tween_property(_sprite, "position", Vector2(0, 2), 0.3).set_ease(Tween.EASE_IN)
+	fall.parallel().tween_property(_sprite, "modulate", Color(0.7, 0.7, 0.75), 0.3)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -263,6 +268,8 @@ func flash_hurt() -> void:
 	_sprite.modulate = Color(1, 0.35, 0.35)
 	_hurt_tween = create_tween()
 	_hurt_tween.tween_property(_sprite, "modulate", Color.WHITE, 0.25)
+	_sprite.scale = Vector2(1.3, 0.75)   # flinch
+	_hurt_tween.parallel().tween_property(_sprite, "scale", Vector2.ONE, 0.2)
 
 
 func _physics_process(delta: float) -> void:

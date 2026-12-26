@@ -165,6 +165,7 @@ func throw(index: int, amount: int) -> void:
 			inventory.remove("water", inventory.count("water"))
 		_world.survival.forget(id)  # you can't wear what you gave up
 	var ahead: Vector2 = _world.player.position + Vector2(_world.player.facing) * 24.0
+	_world.effects.use("toss", id)
 	spawn(id, taken, quality, ahead, false, _world.player.position, _num("drop_delay"))
 
 
@@ -194,6 +195,7 @@ func _take(drop: Drop) -> void:
 	inventory.add(drop.id, taken)
 	inventory.set_quality(drop.id, drop.quality)
 	_world.hud.toast("+%d %s%s" % [maxi(taken, 1), ItemStats.quality_prefix(drop.quality), ItemDefs.display_name(drop.id)])
+	_world.effects.gained(drop.id)
 	drop.amount -= maxi(taken, 1)
 	if drop.amount <= 0:
 		drop.queue_free()

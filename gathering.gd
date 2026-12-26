@@ -46,6 +46,8 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 		if not quiet:
 			_world.hud.toast("Too tired. Rest a moment")
 		return
+	if rule.get("sound", "") != "chop" and rule.get("sound", "") != "mine":
+		_world.effects.use("pick", "", Vector2(cell - _world.world_to_cell(_world.player.position)))
 	if not _world.effects.strike(cell, need):
 		if rule.has("sound"):
 			_world.audio.play(rule["sound"])
@@ -126,6 +128,7 @@ func _fish(cell: Vector2i) -> void:
 
 func on_fishing_finished(caught: bool) -> void:
 	var water: Vector2 = _world.ground.map_to_local(_world.fishing.cell)
+	_world.effects.use("reel", "")
 	if not caught:
 		_world.hud.toast("It got away")
 		return
