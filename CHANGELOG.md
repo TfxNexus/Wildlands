@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- Q drops one of what you hold and Ctrl+Q the whole stack. You can also drag items out of the inventory window. What you drop can be picked up again after a second. If you had already bound Q to something else, set a drop key in Settings > Controls.
 - Loot now lands on the ground and slides to you when you are within a tile. It merges, waits while your bag is full and is saved. Ordinary materials vanish after 10 minutes of play; gear never does. Creative: Spawn > Drop test loot.
 - After a creature hits you, you blink, get knocked back and can't be hit again for 0.8 s. Poison, hunger, cold and hazards still hurt during it.
 - How to Play and the README describe the new controls, breaking and the safe window after a hit.

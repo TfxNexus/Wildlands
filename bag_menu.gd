@@ -11,6 +11,7 @@ var _world: Node2D
 var _root := Control.new()
 var _buttons: Array[Button] = []
 var _from := -1
+var _panel := PanelContainer.new()
 var _amount := 0
 var _press := -1          # slot the mouse went down on, while dragging
 var _info := Label.new()
@@ -39,12 +40,11 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Hud.panel_style(8))
-	center.add_child(panel)
+	_panel.add_theme_stylebox_override("panel", Hud.panel_style(8))
+	center.add_child(_panel)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 8)
-	panel.add_child(columns)
+	_panel.add_child(columns)
 
 	var gear := VBoxContainer.new()
 	gear.custom_minimum_size = Vector2(56, 0)
@@ -156,7 +156,7 @@ func refresh() -> void:
 	if _from >= 0 and _world.inventory.slots[_from] == null:
 		_from = -1
 	Hud.fill_slot(_cursor, [_world.inventory.slots[_from][0], _amount] if _from >= 0 else null)
-	_info.text = "Drag to move, right click splits"
+	_info.text = "Drag out to drop, right click splits"
 
 
 ## One click on a slot: pick a stack up, or put it down.
@@ -182,6 +182,16 @@ func click(index: int, right: bool = false, shift: bool = false) -> void:
 	refresh()
 
 
+## Drops the carried stack on the ground.
+func throw_carried() -> void:
+	if _from < 0:
+		return
+	var from := _from
+	_from = -1
+	_world.drops.throw(from, _amount)
+	refresh()
+
+
 ## The press picks up (or puts down); letting go over another slot finishes a drag.
 func _on_slot_input(event: InputEvent, index: int) -> void:
 	var mouse := event as InputEventMouseButton
@@ -193,7 +203,15 @@ func _on_slot_input(event: InputEvent, index: int) -> void:
 
 func _input(event: InputEvent) -> void:
 	var mouse := event as InputEventMouseButton
-	if not is_open or mouse == null or mouse.pressed or _press < 0:
+	if not is_open or mouse == null:
+		return
+	if mouse.pressed:  # clicking outside the window while carrying drops it
+		if _from >= 0 and mouse.button_index == MOUSE_BUTTON_LEFT \
+				and not _panel.get_global_rect().has_point(_root.get_global_mouse_position()):
+			throw_carried()
+			get_viewport().set_input_as_handled()
+		return
+	if _press < 0:
 		return
 	var start := _press
 	_press = -1
@@ -210,7 +228,10 @@ func _input(event: InputEvent) -> void:
 	var onto: Button = _gear.get(ItemDefs.slot(id))
 	if onto != null and onto.get_global_rect().has_point(at):
 		_world.survival.wear(id)
-	_from = -1  # dropped on nothing: it goes back
+	elif not _panel.get_global_rect().has_point(at):
+		throw_carried()
+		return
+	_from = -1  # let go on the window itself: it goes back
 	refresh()
 
 

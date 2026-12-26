@@ -12,7 +12,7 @@ const ACTIONS := [
 	["move_up", "Move up", KEY_W], ["move_down", "Move down", KEY_S],
 	["move_left", "Move left", KEY_A], ["move_right", "Move right", KEY_D],
 	["sprint", "Run", KEY_SHIFT], ["interact", "Use", KEY_F],
-	["attack", "Swing", KEY_SPACE], ["place", "Place", KEY_NONE],
+	["attack", "Swing", KEY_SPACE], ["drop", "Drop", KEY_Q], ["place", "Place", KEY_NONE],
 	["inventory", "Inventory", KEY_E], ["craft", "Craft", KEY_C],
 	["map", "Map", KEY_M], ["smart_aim", "Smart aim", KEY_Z],
 	["eat", "Eat", KEY_NONE], ["drink", "Sip", KEY_NONE],
@@ -40,6 +40,9 @@ static func apply() -> void:
 static func key_of(action: String) -> int:
 	if GameSettings.keys.has(action):
 		return int(GameSettings.keys[action])
+	# someone who already gave Q to something else keeps it there
+	if action == "drop" and KEY_Q in GameSettings.keys.values():
+		return KEY_NONE
 	for entry: Array in ACTIONS:
 		if entry[0] == action:
 			return entry[2]
@@ -62,6 +65,8 @@ static func upgrade(saved: Dictionary) -> Dictionary:
 	var used := {}
 	for entry: Array in ACTIONS:
 		var key := int(kept.get(entry[0], entry[2]))
+		if entry[0] == "drop" and not kept.has("drop") and KEY_Q in kept.values():
+			continue
 		if key != KEY_NONE and used.has(key):
 			return {}
 		used[key] = true

@@ -72,9 +72,68 @@ func _initialize() -> void:
 	var drop = w.drops.spawn("wood", 1, 0, w.ground.map_to_local(water))
 	_check(w.is_walkable(drop.position), "loot never lands in water")
 
+	# dropping things yourself
+	w.set_tile(water, TileDefs.id_of("GRASS"))
+	for d in w.drops.list():
+		d.free()
+	w.player.position = w.ground.map_to_local(here)
+	w.player.facing = Vector2i.RIGHT
+	inv.take_from(0, Inventory.STACK)
+	var had: int = inv.count("berries")
+	inv.add("berries", 5)
+	var slot := -1
+	for i in Inventory.SIZE:
+		if inv.slots[i] != null and inv.slots[i][0] == "berries":
+			slot = i
+	inv.move(slot, 0)
+	inv.select(0)
+	_key(KEY_Q)
+	await _frames(2)
+	_check(inv.count("berries") == had + 4 and w.drops.list().size() == 1, "Q drops one from your hand")
+	w.player.position = w.drops.list()[0].position
+	await _frames(30)
+	_check(w.drops.list().size() == 1, "what you just dropped waits a second")
+	await _frames(45)
+	_check(w.drops.list().is_empty() and inv.count("berries") == had + 5, "then you can take it back")
+	w.player.position = w.ground.map_to_local(here)
+	_key(KEY_Q, true)
+	await _frames(2)
+	_check(inv.slots[0] == null and w.drops.list()[0].amount == had + 5, "Ctrl+Q drops the stack")
+
+	inv.add("iron_boots", 1)
+	inv.set_quality("iron_boots", 2)
+	w.survival.wear("iron_boots")
+	for i in Inventory.SIZE:
+		if inv.slots[i] != null and inv.slots[i][0] == "iron_boots":
+			slot = i
+	w.bag.set_open(true)
+	w.bag.click(slot)
+	w.bag.throw_carried()
+	w.bag.set_open(false)
+	_check(inv.count("iron_boots") == 0 and not state.equipment.has("feet"), "dropping what you wear takes it off")
+	_check(w.drops.list().any(func(d: Node) -> bool: return d.id == "iron_boots" and d.quality == 2),
+		"dropped gear keeps its quality")
+
+	state.equipment.clear()
+	GameSettings.keys = {"map": KEY_Q}
+	_check(Keybinds.name_of("drop") == "-" and Keybinds.upgrade({"map": KEY_Q}) == {"map": KEY_Q},
+		"a key already on Q is left alone")
+	GameSettings.keys = {}
+
 	SaveSystem.delete()
 	print("RESULT: ", "PASS" if _failed == 0 else "FAIL (%d)" % _failed)
 	quit(1 if _failed > 0 else 0)
+
+
+func _key(code: Key, ctrl: bool = false) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.ctrl_pressed = ctrl
+		event.pressed = down
+		Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _frames(n: int) -> void:

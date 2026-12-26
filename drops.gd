@@ -18,6 +18,7 @@ class Drop extends Sprite2D:
 	var amount := 1
 	var quality := 0
 	var age := 0.0
+	var wait := 0.0      # seconds before it can be picked up (you just dropped it)
 	var pulled := false  # flies to the player from any distance (fishing)
 
 
@@ -57,6 +58,28 @@ func spawn(id: String, amount: int, quality: int, at: Vector2, pulled: bool = fa
 	add_child(drop)
 	_trim()
 	return drop
+
+
+## Drops up to `amount` from an inventory slot just ahead of the player.
+func throw(index: int, amount: int) -> void:
+	var inventory: Inventory = _world.inventory
+	if _world.is_over() or inventory.slots[index] == null:
+		return
+	var id: String = inventory.slots[index][0]
+	if _world.player.boating:
+		_world.hud.toast("It would sink. Go ashore first")
+		return
+	if id == "water":
+		_world.hud.toast("That stays in the waterskin")
+		return
+	var quality := inventory.quality(id)
+	var taken := inventory.take_from(index, amount)
+	if inventory.count(id) == 0:
+		if id == "waterskin":
+			inventory.remove("water", inventory.count("water"))
+		_world.survival.forget(id)  # you can't wear what you gave up
+	var ahead: Vector2 = _world.player.position + Vector2(_world.player.facing) * 24.0
+	spawn(id, taken, quality, ahead).wait = _num("drop_delay")
 
 
 ## How many of an item the player can still take.
@@ -102,6 +125,9 @@ func _physics_process(delta: float) -> void:
 		drop.age += delta
 		if ItemDefs.max_stack(drop.id) <= 0 and drop.age >= _num("despawn_seconds"):
 			drop.queue_free()  # gear never despawns
+			continue
+		if drop.wait > 0.0:
+			drop.wait -= delta
 			continue
 		var away := drop.position.distance_to(target)
 		if not (drop.pulled or away <= _world.stats.pickup_radius) or not _wanted(drop):

@@ -180,6 +180,8 @@ func _ready() -> void:
 	clock.dawn_started.connect(_on_dawn_started)
 	drops = Drops.new(self)
 	add_child(drops)
+	player.dropped.connect(func(whole_stack: bool) -> void:
+		drops.throw(inventory.selected, Inventory.STACK if whole_stack else 1))
 	if restoring:
 		drops.restore(GameState.drops)
 	spawner = EnemySpawner.new()
