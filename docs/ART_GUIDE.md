@@ -10,7 +10,7 @@ All art lives in `assets/art/`. Every file can be replaced with hand-drawn art (
 | File | Size | Layout |
 |---|---|---|
 | `water.png` | 64×272 | 4 animation frames across. Row 0: shallow. Rows 1-16: deep water for corner masks 0-15 |
-| `ground.png` | 384×128 | 8 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain): columns 0-15 corner masks, 16-23 plain variants |
+| `ground.png` | 384×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor from `draw_gear.py`): columns 0-15 corner masks, 16-23 plain variants |
 | `foam.png` | 256×16 | 16 corner masks of coast foam |
 | `player.png` | 176×48 | 11 columns (idle ×3, walk ×6, raise arm, strike) × 3 rows (down, up, side facing right) |
 | `enemy.png` | 96×16 | Slime: rest, crouch, spring, air, fall, splat |
@@ -37,7 +37,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 
 ## Pack sheets (`assets/art/pack/`)
 
-Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, and through `draw_items.py` and `draw_tiles.py` the cave rock, ores and walls; it also repaints row 3 of `objects.png`).
+Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, and through `draw_items.py` and `draw_tiles.py` the cave rock, ores walls, and the cave floor added as row 9 of `ground.png`, so run it after `generate_art.py` or the game cannot build the ground; it also repaints row 3 of `objects.png`).
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 
