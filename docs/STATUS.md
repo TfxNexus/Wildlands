@@ -28,7 +28,8 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 ## Next up (do this first)
 1. **Owner check** of 1.5 and 1.6 (F5): zoom the corner map, drag the full map, make, edit and delete a waypoint, walk away and find it again, die and check the death marker, turn coordinates off and on.
 2. **Release:** test the Windows export, then tag `v1.6.0` (`docs/WORKFLOW.md`).
-3. **1.7** (in progress): script-drawn art that the owner's packs cover is replaced (`tools/import_art_17.py`); **owner check** in game. Left: shipwreck, surface ore rocks (CraftPix, but they read poorly), packs for the player, slime, goat, scorpion, snake and crab, then the boat and animations. Decide the CraftPix repo question (D-031): this adds more pack art.
+3. **Art:** work from `docs/ART_REPLACEMENTS.md` (owner's list). It overrides the "Left" list below where they differ.
+4. **1.7** (in progress): script-drawn art that the owner's packs cover is replaced (`tools/import_art_17.py`); **owner check** in game. Left: shipwreck, surface ore rocks (CraftPix, but they read poorly), packs for the player, slime, goat, scorpion, snake and crab, then the boat and animations. Decide the CraftPix repo question (D-031): this adds more pack art.
 
 **Checked for 1.6 (Linux, Godot 4.8):** all eight test files pass, including the new `tests/map_test.gd`. HUD, map, waypoint box, settings, controls list and How to Play checked in screenshots. Not checked: playing by hand, dragging with a real mouse, and the Windows export.
 

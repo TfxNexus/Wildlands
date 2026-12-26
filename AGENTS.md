@@ -26,6 +26,7 @@ Built with **Godot 4 (GDScript)**, edited in **VS Code**, distributed as a **Win
 | 8 | `CHANGELOG.md` | History of changes by version |
 | 9 | `docs/FEATURE_SPECS.md` | How each planned feature (1.4+) should behave. Read the section for your milestone |
 | 10 | `docs/ASSET_PLAN.md` | What art to draw or borrow, with licences. Read before any art task |
+| 11 | `docs/ART_REPLACEMENTS.md` | The owner's list of art to replace, what is done, and what to leave alone. Read before any art task |
 
 If the repo contents and these docs disagree, **the code is the truth**. Tell the owner and fix the docs.
 

@@ -1,0 +1,50 @@
+# Art to replace (owner's list)
+
+The owner's list of art that needs something better (2026-12-26). **Read this before any art task.**
+
+## Rules
+- Tick an item (`[x]`) when better art is in the game, and fill in "Replaced with". For items with both an icon and a world sprite, tick only when both are done.
+- **Anything not on this list is liked as it is.** Do not replace it unless the owner asks, even if it is script-drawn.
+- "Icon" means the column in `assets/art/pack/icons.png`.
+
+## Items
+
+| Done | Item | Where it is | In the game now |
+|---|---|---|---|
+| [ ] | Wood | icon 0 | CraftPix icon |
+| [ ] | Fiber | icon 15 | CraftPix icon |
+| [ ] | Hide | icon 17 | script-drawn |
+| [ ] | Rope | icon 18 | script-drawn |
+| [ ] | Raft | icon 19, `assets/art/raft.png` | script-drawn |
+| [ ] | Campfire | icon 11, row 3 of `assets/art/objects.png` | script-drawn |
+| [ ] | Torch | icon 73, `pack/cave.png` columns 10-11 | script-drawn |
+| [ ] | Furnace | icon 72, `pack/cave.png` columns 8-9 | 1.7 pack mix |
+| [ ] | Hide cap | icon 51 | script-drawn |
+| [ ] | Hide boots | icon 52 | script-drawn |
+| [ ] | Iron helmet | icon 53 | script-drawn |
+| [ ] | Iron chestplate | icon 54 | 1.7 pack art |
+| [ ] | Iron boots | icon 55 | script-drawn |
+| [ ] | Tusk armour | icon 60 | script-drawn |
+| [ ] | Swords: wood, stone, iron, copper, gold, King's blade | icons 48, 49, 50, 69, 71, 59 | 1.7 pack art, recoloured |
+| [ ] | Axes: stone, iron, copper | icons 9, 25, 68 | 1.7 pack art, recoloured |
+| [ ] | Pickaxes: stone, iron, copper, gold | icons 10, 26, 67, 70 | 1.7 pack art, recoloured |
+| [ ] | Ingots: copper, iron, gold | icons 64, 65, 66 | script-drawn |
+| [ ] | Cave tiles: rock, ore veins, ladder, floor | `pack/cave.png` columns 0-7; floor is row 2 of `ground.png` | rock and ores 1.7 pack mix; ladder and floor script-drawn |
+| [ ] | Walls (cave and built) | `pack/cave.png` columns 0-2, `pack/walls.png`, icon 43 | 1.7 pack mix |
+| [ ] | Chest |
+
+"Walls" is read as both cave walls and the walls you build.
+
+## Where to get the art (free)
+Checked from listing pages on 2026-12-26. Nothing here has been downloaded or compared in game.
+
+| Pack | Covers | Size | Licence | Public repo? |
+|---|---|---|---|---|
+| [PixelQuest Icons](https://happytoonsstudio.itch.io/pixelquest-icons-cc0) | swords, axes, armour, helmets, boots, ores, tools | 16 px | CC0 | Yes |
+| [Medieval Blacksmith Icons](https://reodesuxz.itch.io/free-pixel-medieval-blacksmith-icons-32x32) | ingots, swords, axes, helms, forge | 32 px | free use, no redistribution | No |
+| [48 Crafting & Gathering Icons](https://antahonist.itch.io/48-crafting-gathering-icons) | wood, hides, rope, ores, pickaxe, axe | 32 px | free use, no redistribution | No |
+| [CraftPix Island Adventure kit](https://craftpix.net/freebies/free-island-adventure-pixel-top-down-minigame-kit/) | campfire | not stated | CraftPix | No |
+| [CraftPix 2D Dungeon pack](https://craftpix.net/freebies/free-2d-top-down-pixel-dungeon-asset-pack/) | torches, ladder, maybe wall tiles | not stated | CraftPix | No |
+| [OpenGameArt cave tileset](https://opengameart.org/content/cave-tileset-0) (MrBeast) | cave floor, walls, entrance | 16 px | CC-BY 3.0 (credit needed) | Yes |
+
+Not found yet: a top-down **raft**. Icons are 16 px in game, so 32 px art has to be halved and loses some detail.

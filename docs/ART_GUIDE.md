@@ -86,6 +86,8 @@ Compared (script-drawn art and the ore rocks) on a flat green sheet at 3x agains
 ### After the 1.7 pack swap
 Still script-drawn, because the packs on hand have nothing suitable: player, slime, goat, scorpion, snake, crab, shipwreck, chests, lean-to, campfire, placed torch, ladder, raft, bobber, hazards, ground, water, particles, the UI, and the icons for items like these, rope, hide, hats, boots and ingots.
 
+**What to replace next is the owner's list in `docs/ART_REPLACEMENTS.md`.** Anything not on it stays.
+
 ## Planned art (not drawn yet)
 Boat in 4 directions with paddle and wake; extra player frames; torch, furnace, anvil, shovel, shields, bow and arrows; cave tiles; ore tiers and bars; water creatures; crops; NPCs; wires and machines; waypoint icons; chest screen buttons. Sources and ratings are in `docs/ASSET_PLAN.md`.
 
