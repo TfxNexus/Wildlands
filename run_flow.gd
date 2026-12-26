@@ -2,7 +2,6 @@ class_name RunFlow
 extends RefCounted
 ## The big moments of a run: sailing to a new island, dying, waking at a bed, hardcore saving.
 
-const RAFT_PATH := "res://assets/art/raft.png"
 const CONFIRM_MSEC := 4000   # right click twice within this to sail
 const SAIL_SECONDS := 2.5
 const CAUSES := {"starved": "YOU STARVED", "thirst": "DIED OF THIRST", "froze": "YOU FROZE",
@@ -58,8 +57,7 @@ func try_sail(cell: Vector2i) -> void:
 
 func _sail(cell: Vector2i) -> void:
 	_world.inventory.remove("raft", 1)
-	var raft := Sprite2D.new()
-	raft.texture = load(RAFT_PATH)
+	var raft := Boat.still_sprite(_world.player.facing)
 	raft.position = _world.ground.map_to_local(cell)
 	_world.add_child(raft)
 	_world.sailing = true

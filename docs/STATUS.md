@@ -5,7 +5,7 @@
 > **Update this file at the end of every work session.**
 
 - **Last updated:** 2026-12-26
-- **Now:** 1.7 task 1 (style rules and art audit, `docs/ART_GUIDE.md`) is done. The full map overlap is fixed
+- **Now:** 1.7 is in progress. Latest: the raft turns, paddles, bobs and leaves a wake (`boat.gd`), with new art and icon. All eight tests pass (Linux, Godot 4.8); **owner check** needed
 - **Current released version:** `v1.3.0` (owner is tagging it). Earlier releases: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`. Not every version got a release
 - **Current milestone:** 1.6 (Map, coordinates, waypoints), 6 of 6 tasks. 1.4 is checked by hand by the owner; 1.5 and 1.6 are not confirmed yet. Project version is `1.6.0`
 - **Godot version in use:** 4.8 stable
@@ -27,14 +27,15 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 
 ## Next up (do this first)
 1. **Owner check** of 1.5 and 1.6 (F5): zoom the corner map, drag the full map, make, edit and delete a waypoint, walk away and find it again, die and check the death marker, turn coordinates off and on.
-2. **Release:** test the Windows export, then tag `v1.6.0` (`docs/WORKFLOW.md`).
+2. **Owner check of the raft** (F5, creative: B gives a raft): board, steer all four ways, stop, go ashore. If you like the art, tick Raft in `docs/ART_REPLACEMENTS.md`.
+2b. **Release:** test the Windows export, then tag `v1.6.0` (`docs/WORKFLOW.md`).
 3. **Art:** work from `docs/ART_REPLACEMENTS.md` (owner's list). It overrides the "Left" list below where they differ.
-4. **1.7** (in progress): script-drawn art that the owner's packs cover is replaced (`tools/import_art_17.py`); **owner check** in game. Left: shipwreck, surface ore rocks (CraftPix, but they read poorly), packs for the player, slime, goat, scorpion, snake and crab, then the boat and animations. Decide the CraftPix repo question (D-031): this adds more pack art.
+4. **1.7** (in progress): script-drawn art that the owner's packs cover is replaced (`tools/import_art_17.py`); **owner check** in game. Left: shipwreck, surface ore rocks (CraftPix, but they read poorly), packs for the player, slime, goat, scorpion, snake and crab, then the animations and impact feedback. Decide the CraftPix repo question (D-031): this adds more pack art.
 
 **Checked for 1.6 (Linux, Godot 4.8):** all eight test files pass, including the new `tests/map_test.gd`. HUD, map, waypoint box, settings, controls list and How to Play checked in screenshots. Not checked: playing by hand, dragging with a real mouse, and the Windows export.
 
 Seen in the code while planning (not run):
-- The raft is one still sprite.
+- The raft's picture overlaps the shore when you are right against it (movement checks one point). The old raft did too.
 
 Older items, still open:
 1. Tune `difficulty` and `respawn` in `data/balance.json`, and the Build recipes, when something feels off.

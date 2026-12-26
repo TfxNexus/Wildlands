@@ -342,3 +342,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Status:** Accepted
 - **Decision:** Waypoints are an optional list in the save (no version bump). The map stays live while open, so only typing a name holds the player still. There is one death marker (the latest), and none in hardcore. Each layer shows only its own markers; the list shows both.
 - **Consequences:** Older builds ignore waypoints, and lose them if they save over the file.
+
+## D-052: The raft is paddled
+- **Status:** Proposed
+- **Context:** 1.7 asks for a boat that turns, with paddling, bobbing and a wake.
+- **Decision:** The raft has no mast or sail, so it reads the same from every side and matches the paddle. It faces the steering direction, not the mouse. Art is script-drawn, as no matching pack was found.
+- **Consequences:** A sail could return as a later boat upgrade.

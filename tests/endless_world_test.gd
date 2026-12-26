@@ -75,6 +75,20 @@ func _initialize() -> void:
 	_check(state.island == island and not w2.sailing and w2.inventory.count("raft") == 1,
 		"same world, raft kept")
 	_check(w2.can_move_to(w2.player.position), "the raft moves on water")
+	var boat: Boat = w2.player._boat
+	_check(boat.visible and boat.paddle.visible, "the raft and paddle are shown")
+	for way: Array in [[Vector2.UP, 1, false], [Vector2.DOWN, 0, false],
+			[Vector2.RIGHT, 2, false], [Vector2.LEFT, 2, true]]:
+		boat.advance(way[0], true, 0.05)
+		_check(boat.heading == Vector2i(way[0]) and boat.paddle.region_rect.position.y == way[1] * Boat.CELL
+				and boat.paddle.flip_h == way[2], "the raft turns to %s" % way[0])
+	var first := boat.paddle.region_rect.position.x
+	boat.advance(Vector2.LEFT, true, 1.0 / Boat.STROKE_FPS)
+	_check(boat.paddle.region_rect.position.x != first, "the paddle strokes")
+	boat.advance(Vector2.ZERO, false, 0.05)
+	_check(boat.heading == Vector2i.LEFT
+			and boat.paddle.region_rect.position.x == Boat.STOWED_COLUMN * Boat.CELL,
+			"stopping keeps the heading and stows the paddle")
 	_check(not w2.can_move_to(w2.ground.map_to_local(shore[0])), "but not onto land")
 	_check(w2._saver.save(), "saves aboard")
 	w2.free()
@@ -84,6 +98,7 @@ func _initialize() -> void:
 	w3.player.facing = shore[0] - shore[1]
 	w3._actions.place()
 	_check(not w3.player.boating and w3.world_to_cell(w3.player.position) == shore[0], "Q goes ashore")
+	_check(not w3.player._boat.visible and not w3.player._boat.paddle.visible, "no raft ashore")
 
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))

@@ -384,12 +384,22 @@ def rope_icon():
 
 def raft_icon():
     body = new(T, T)
-    for x in (2, 5, 8, 11):
-        shaded(body, x, 9, x + 2, 13, WOOD[0], WOOD[2], WOOD[3])
-    rect(body, 7, 1, 7, 9, WOOD[3])
-    for k in range(6):
-        rect(body, 8, 2 + k, 8 + k, 2 + k, hexc("f4efe6"))
-    return outline(body)
+    for i, x in enumerate((2, 5, 8)):  # three logs, cut ends towards you
+        top = 3 - (i == 1)
+        rect(body, x, top, x + 2, 13, WOOD[0])
+        rect(body, x, top, x, 13, WOOD[1])
+        rect(body, x + 2, top, x + 2, 13, WOOD[3])
+        rect(body, x, 12, x + 2, 13, hexc("d9a866"))
+        put(body, x + 1, 13, WOOD[3])
+    for y in (5, 9):  # rope
+        rect(body, 2, y, 10, y, hexc("d6bd7e"))
+        put(body, 4, y, hexc("9c8450"))
+        put(body, 7, y, hexc("9c8450"))
+    for i in range(10):  # paddle leaning across
+        put(body, 14 - i // 3, 14 - i, WOOD[2])
+    rect(body, 11, 1, 13, 4, WOOD[1])
+    rect(body, 11, 1, 11, 4, WOOD[2])
+    return outline(body, hexc("3a2412"))
 
 
 # ------------------------------------------------------------------ objects
@@ -810,21 +820,133 @@ SWAMP = [hexc("5a6440"), hexc("4a5234"), hexc("6e7a4c")]
 MOUNTAIN = [hexc("8c8478"), hexc("766e66"), hexc("a39b8e")]
 
 
+# ------------------------------------------------------------------ 1.7: the raft
+# raft.png cells are 32x32: column 0 is the raft, 1-4 a paddle stroke (reach, pull,
+# finish, lift), 5 the paddle laid on the deck. Rows: down, up, side (facing right).
+BOAT_CELL = 32
+LOG_EDGE = hexc("3a2412")     # dark wood outline (D-049)
+LOG_END = hexc("d9a866")
+ROPE_ART = [hexc("d6bd7e"), hexc("9c8450")]
+WET = (16, 34, 66, 90)        # the raft's shadow on the water
+
+
+def _log_along_y(img, x, top, bottom):
+    """A log pointing up and down the screen; its near end shows the grain."""
+    rect(img, x, top, x + 3, bottom, WOOD[0])
+    rect(img, x, top, x, bottom, WOOD[1])
+    rect(img, x + 3, top, x + 3, bottom, WOOD[3])
+    for y in range(top + 2 + x % 3, bottom - 4, 6):
+        rect(img, x + 1, y, x + 1, y + 1, WOOD[3])
+        put(img, x + 2, y + 3, WOOD[1])
+    rect(img, x, bottom - 2, x + 3, bottom, LOG_END)
+    put(img, x + 1, bottom - 1, WOOD[0])
+    put(img, x + 2, bottom - 1, WOOD[3])
+    for y in (top, bottom):  # rounded ends
+        for cx in (x, x + 3):
+            put(img, cx, y, (0, 0, 0, 0))
+
+
+def _log_along_x(img, y, left, right):
+    """A log pointing left and right, lit from above, with a cut face at each end."""
+    rect(img, left, y, right, y + 3, WOOD[0])
+    rect(img, left, y, right, y, WOOD[1])
+    rect(img, left, y + 3, right, y + 3, WOOD[3])
+    for x in range(left + 3 + y % 4, right - 3, 7):
+        rect(img, x, y + 2, x + 2, y + 2, WOOD[3])
+        put(img, x + 3, y + 1, WOOD[1])
+    for x0 in (left, right - 1):
+        rect(img, x0, y, x0 + 1, y + 3, LOG_END)
+        put(img, x0, y + 2, WOOD[0])
+    for x in (left, right):
+        for cy in (y, y + 3):
+            put(img, x, cy, (0, 0, 0, 0))
+
+
+def raft_hull(row):
+    logs = new(BOAT_CELL, BOAT_CELL)
+    if row < 2:  # seen from the front (0, bow at the bottom) or behind (1, bow at the top)
+        for i, x in enumerate((6, 11, 16, 21)):
+            point = 2 if i in (1, 2) else 0  # the middle logs stick out at the bow
+            top = 7 - (point if row == 1 else 0) + (i % 2 if row == 0 else 0)
+            bottom = 26 + (point if row == 0 else 0) - (i % 2 if row == 1 else 0)
+            _log_along_y(logs, x, top, bottom)
+            rect(logs, x + 4, top + 2, x + 4, bottom - 2, LOG_EDGE) if i < 3 else None
+        for y in (11, 21):  # lashed cross beams
+            rect(logs, 6, y, 24, y, ROPE_ART[0])
+            rect(logs, 6, y + 1, 24, y + 1, ROPE_ART[1])
+            for x in (10, 15, 20):
+                put(logs, x, y, ROPE_ART[1])
+    else:  # side on, bow to the right
+        for i, y in enumerate((10, 14, 18, 22)):
+            point = 2 if i in (1, 2) else 0
+            _log_along_x(logs, y, 3 + i % 2, 27 + point)
+        for x in (7, 22):
+            rect(logs, x, 11, x, 24, ROPE_ART[0])
+            rect(logs, x + 1, 11, x + 1, 24, ROPE_ART[1])
+            for y in (13, 17, 21):
+                put(logs, x, y, ROPE_ART[1])
+    logs = outline(logs, LOG_EDGE)
+    img = new(BOAT_CELL, BOAT_CELL)
+    shadow = logs.split()[3].point(lambda a: WET[3] if a > 0 else 0)
+    img.paste(Image.new("RGBA", logs.size, WET), (1, 2), shadow)
+    img.alpha_composite(logs)
+    return img
+
+
+# (grip, blade, blade in the water) for each paddle frame, per row
+PADDLE = [
+    [((19, 13), (27, 23), True), ((20, 13), (28, 19), True),
+     ((20, 12), (27, 13), True), ((20, 11), (29, 10), False)],
+    [((19, 13), (27, 9), True), ((20, 13), (28, 14), True),
+     ((20, 14), (27, 21), True), ((20, 11), (29, 13), False)],
+    [((17, 12), (27, 24), True), ((15, 13), (18, 26), True),
+     ((13, 13), (7, 24), True), ((15, 10), (19, 19), False)],
+]
+STOWED = [((25, 9), (25, 20)), ((25, 23), (25, 12)), ((7, 23), (18, 23))]
+
+
+def _line(img, a, b, c):
+    steps = max(abs(b[0] - a[0]), abs(b[1] - a[1]), 1)
+    for i in range(steps + 1):
+        put(img, round(a[0] + (b[0] - a[0]) * i / steps), round(a[1] + (b[1] - a[1]) * i / steps), c)
+
+
+def paddle(grip, blade, wet):
+    body = new(BOAT_CELL, BOAT_CELL)
+    _line(body, grip, blade, WOOD[2])
+    bx, by = blade
+    dx, dy = bx - grip[0], by - grip[1]
+    along = (0, 1 if dy > 0 else -1) if abs(dy) >= abs(dx) else (1 if dx > 0 else -1, 0)
+    for k in range(-1, 3):  # the blade widens along the shaft
+        cx, cy = bx + along[0] * k, by + along[1] * k
+        for side in (-1, 0, 1):
+            if k == 2 and side:
+                continue
+            put(body, cx + side * abs(along[1]), cy + side * abs(along[0]),
+                WOOD[2] if side < 0 else WOOD[1] if side == 0 else WOOD[0])
+    put(body, grip[0], grip[1], WOOD[3])
+    body = outline(body, LOG_EDGE)
+    if wet:  # foam where the blade breaks the surface
+        for ox, oy in ((-3, 1), (-2, 2), (2, 2), (3, 1), (0, 3)):
+            if 0 <= bx + ox < BOAT_CELL and 0 <= by + oy < BOAT_CELL \
+                    and body.getpixel((bx + ox, by + oy))[3] == 0:
+                put(body, bx + ox, by + oy, FOAM[1])
+    return body
+
+
+def build_boat():
+    sheet = new(BOAT_CELL * 6, BOAT_CELL * 3)
+    for row in range(3):
+        cells = [raft_hull(row)] + [paddle(*frame) for frame in PADDLE[row]]
+        cells.append(paddle(*STOWED[row], False))
+        for col, cell in enumerate(cells):
+            sheet.paste(cell, (col * BOAT_CELL, row * BOAT_CELL))
+    sheet.save(os.path.join(OUT, "raft.png"))
+
+
 def build_water_props():
-    """raft.png (32x24, the launched raft) and bobber.png (8x8, the fishing float)."""
-    raft = new(32, 24)
-    for i, y in enumerate(range(9, 21, 3)):  # four logs, ends staggered
-        x0, x1 = 3 + i % 2, 28 + i % 2
-        rect(raft, x0, y, x1, y + 2, WOOD[0])
-        rect(raft, x0, y, x1, y, WOOD[1])
-        rect(raft, x0, y + 2, x1, y + 2, WOOD[3])
-        rect(raft, x0, y, x0 + 1, y + 2, WOOD[2])  # cut end
-    for x in (8, 23):  # rope lashings
-        rect(raft, x, 9, x + 1, 20, hexc("d6bd7e"))
-    rect(raft, 15, 2, 16, 15, WOOD[3])  # mast
-    for k in range(10):
-        rect(raft, 17, 3 + k, 18 + k, 3 + k, hexc("b0a890") if k % 4 == 3 else hexc("d8d0bc"))
-    outline(raft).save(os.path.join(OUT, "raft.png"))
+    """bobber.png (8x8, the fishing float), and the raft."""
+    build_boat()
 
     bobber = new(8, 8)
     rect(bobber, 2, 2, 5, 3, BERRY[0])

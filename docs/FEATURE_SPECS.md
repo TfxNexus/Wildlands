@@ -84,7 +84,7 @@ Three or four fixed steps for the corner map. Wheel while the pointer is over it
 - Saved per slot, with the layer (and island, for old saves). A death marker is added automatically and can be deleted.
 
 ## 1.7 Art and animation
-- **Boat:** today `raft.png` is one still sprite. Draw down, up and side views (side mirrored), plus a turn step if it reads poorly. The player sits or stands to match, with paddle frames, gentle bob and wake particles.
+- **Boat (built):** down, up and side views (side mirrored), a paddle stroke, gentle bob and wake. The player stands. No turn step; add one if turning reads poorly.
 - **Player animations:** add frames to `player.png` for tool arcs (chop, mine), punch, eat or drink, fishing cast and reel, shield raise, bow draw.
 - **World reactions:** tree shake and fall, rock crumble, bush rustle, chest lid, door swing, crop sway, splash.
 - Short actions (eat, craft at furnace) show a small progress ring so they can be interrupted by damage.
