@@ -51,8 +51,8 @@ func _lock_on(here: Vector2i, plain: Vector2i) -> Variant:
 	var bare := held() == ""
 	if not smart or not (bare or kind == "chop" or kind == "mine"):
 		return null
-	# never skip past something you built; a bare hand must also reach water
-	if _world.building.piece_at(plain) != "" or (bare and _world.get_tile(plain) == _world.T.WATER):
+	# never skip past something you built, or water you are pointing at
+	if _world.building.piece_at(plain) != "" or _world.get_tile(plain) == _world.T.WATER:
 		return null
 	var aim: Vector2 = _world.get_global_mouse_position() if mouse_aim \
 		else _world.player.position + Vector2(_world.player.facing) * _world.TILE
@@ -152,6 +152,10 @@ func secondary() -> bool:
 	var id := held()
 	if id == "torch" and _world.shield.worn() != "" and _threatened():
 		return false  # in a fight the shield comes before placing a light
+	# drinking comes first, even with a torch or food in your hand
+	if not _world.player.boating and id != "raft" and (id == "torch" or not Building.PIECES.has(id)) \
+			and _world.get_tile(cell) == _world.T.WATER and _world.survival.use_water(cell):
+		return true
 	if _world.player.boating or id == "raft":
 		_world._actions.place()
 	elif ItemDefs.summons(id) != "":

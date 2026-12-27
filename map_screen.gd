@@ -15,6 +15,7 @@ var _map: Minimap
 var _list := VBoxContainer.new()
 var _actions := HBoxContainer.new()
 var _coords: Button
+var _layer: Button
 var _delete: Button
 var _show: Button
 var _place := Label.new()
@@ -105,11 +106,18 @@ func _build_side() -> void:
 	var zooms := _row(box)
 	_button(zooms, "-", zoom_by.bind(-1), "Zoom out")
 	_button(zooms, "+", zoom_by.bind(1), "Zoom in")
-	_button(zooms, "Centre", func() -> void: view.centre = Vector2(_map.player_cell()), "Back to you")
+	_button(zooms, "Centre", func() -> void:
+		view.centre = Vector2(_map.player_cell())
+		refresh(), "Back to you")
 	_coords = _button(box, "", func() -> void:
 		GameSettings.coordinates = not GameSettings.coordinates
 		GameSettings.save()
 		refresh(), "Coordinates, also in Settings")
+	_layer = _button(box, "", func() -> void:
+		var down := CaveGenerator.DEPTH if not _viewing_under() else -CaveGenerator.DEPTH
+		view.centre.y += down
+		refresh(), "Look at the surface or underground map")
+	_layer.visible = _world.map != null
 	_button(box, "Add waypoint here", func() -> void: _edit(null, _map.player_cell()), "")
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -127,7 +135,12 @@ func _build_side() -> void:
 	_delete = _button(_actions, "", _on_delete, "")
 
 
+func _viewing_under() -> bool:
+	return CaveGenerator.is_under(Vector2i(view.centre.floor()))
+
+
 func refresh() -> void:
+	_layer.text = "Map: Underground" if _viewing_under() else "Map: Surface"
 	_coords.text = "Coordinates: %s" % ("On" if GameSettings.coordinates else "Off")
 	for child in _list.get_children():
 		_list.remove_child(child)
@@ -168,11 +181,10 @@ func _add_entry(point: Dictionary, here: Vector2i) -> void:
 		Waypoints.draw_icon(entry, point["icon"], point["colour"], Vector2(8, entry.size.y / 2.0)))
 
 
-## Picking an entry also moves the view to it (if it is on this layer).
+## Picking an entry also moves the view to it, on whichever layer it is.
 func _select(point: Dictionary) -> void:
 	_selected = point
-	if CaveGenerator.is_under(point["cell"]) == CaveGenerator.is_under(_map.player_cell()):
-		view.centre = Vector2(point["cell"])
+	view.centre = Vector2(point["cell"])
 	refresh.call_deferred()  # not while the pressed button is still busy
 
 

@@ -3,6 +3,8 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Maps per layer (1.9):** the full map has a button to switch between the surface and underground maps, and picking a waypoint jumps to its layer.
+- **Fixes:** bats no longer fly through walls. You can drink from water while holding a torch, tool or food, and you are told when you are not thirsty.
 - **Life underground (1.9):** bats and cave spiders, underground lakes with fresh water, abandoned mines and crystal grottos with chests. Lakes and places need a new world.
 - **Anvil and gold armour (1.9):** all metal gear is now forged next to an anvil. Gold helmet, chestplate and boots are the new best armour. Metal armour is in a new Forge tab.
 - **Held torches (1.9):** hold a torch to light your way. Placed torches now stop slimes appearing near them. Torches can also be made from slime gel.

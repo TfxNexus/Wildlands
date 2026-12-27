@@ -6,6 +6,6 @@
 	{"id": "snake", "biome": "swamp", "row": 3, "hp": 4, "wander": 14, "speed": 36, "behaviour": "chase", "range": 48, "damage": 9, "poison": 10},
 	{"id": "goat", "biome": "mountains", "row": 4, "hp": 8, "wander": 16, "speed": 46, "behaviour": "chase", "range": 36, "damage": 8},
 	{"id": "crab", "biome": "beach", "row": 5, "hp": 4, "wander": 10, "speed": 26, "behaviour": "chase", "range": 30, "damage": 5}	,
-	{"id": "bat", "biome": "cave", "sheet": "res://assets/art/cave_creatures.png", "row": 0, "hp": 3, "wander": 30, "speed": 56, "behaviour": "chase", "range": 90, "damage": 5, "flies": true},
+	{"id": "bat", "biome": "cave", "sheet": "res://assets/art/cave_creatures.png", "row": 0, "hp": 3, "wander": 30, "speed": 56, "behaviour": "chase", "range": 90, "damage": 5},
 	{"id": "spider", "biome": "cave", "sheet": "res://assets/art/cave_creatures.png", "row": 1, "hp": 7, "wander": 12, "speed": 34, "behaviour": "chase", "range": 70, "damage": 8, "poison": 6}
 ]

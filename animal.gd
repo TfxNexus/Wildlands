@@ -94,7 +94,7 @@ func _animate(delta: float) -> void:
 func _move(step: Vector2) -> void:
 	for axis in [Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
 		var target: Vector2 = global_position + axis
-		if (def.get("flies", false) or _world.is_open_to_creatures(target)) and not (def["behaviour"] == "chase" and _world.in_safe_zone(target)):
+		if _world.is_open_to_creatures(target) and not (def["behaviour"] == "chase" and _world.in_safe_zone(target)):
 			global_position = target
 
 

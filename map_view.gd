@@ -68,9 +68,10 @@ func _draw() -> void:
 			var corner := (Vector2(chunk * CHUNK) - centre) * step + size / 2.0
 			draw_texture_rect(_texture(chunk), Rect2(corner.floor(), Vector2.ONE * CHUNK * step), false)
 	var here := _map.player_cell()
-	for point: Dictionary in Waypoints.shown_with(here):
+	var seen := Vector2i(centre.floor())  # the layer being looked at
+	for point: Dictionary in Waypoints.shown_with(seen):
 		Waypoints.draw_icon(self, point["icon"], point["colour"], point_of(point["cell"]))
-	if fmod(Time.get_ticks_msec() / 400.0, 2.0) < 1.4:
+	if CaveGenerator.is_under(here) == CaveGenerator.is_under(seen) and fmod(Time.get_ticks_msec() / 400.0, 2.0) < 1.4:
 		var at := point_of(here).floor()
 		draw_rect(Rect2(at - Vector2(3, 3), Vector2(6, 6)), Color.BLACK)
 		draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color("ff3040"))

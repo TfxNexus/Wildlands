@@ -6,6 +6,7 @@ extends RefCounted
 var _world: Node2D
 var under := false  # the player is underground
 var _place := ""    # the underground place you are in
+var _told_water := false  # the drinking hint has been shown
 
 
 func _init(world: Node2D) -> void:
@@ -20,6 +21,11 @@ func update() -> void:
 	if now != under:
 		under = now
 		_world.audio.play_music("night" if under or _world.clock.is_night() else "day")
+	var here: Vector2i = _world.world_to_cell(_world.player.position)
+	if under and not _told_water and _world.DIRS4.any(func(d: Vector2i) -> bool:
+			return _world.get_tile(here + d) == _world.T.WATER):
+		_told_water = true
+		_world.hud.toast("Fresh water. Point at it and right click to drink", 4.0)
 	var found := CaveGenerator.place_at(GameState.world_seed, _world.world_to_cell(_world.player.position))
 	var kind: String = "" if found.is_empty() else found[0]
 	if kind != _place:

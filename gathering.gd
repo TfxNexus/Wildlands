@@ -20,7 +20,11 @@ func interact() -> void:
 	var type: int = _world.get_tile(cell)
 	if type == _world.T.WATER:
 		if not _world.survival.use_water(cell):
-			_fish(cell)
+			if ItemDefs.has_tool("fish", _world.inventory) \
+					or (not CaveGenerator.is_under(cell) and _world._actions.reaches_open_sea(cell)):
+				_fish(cell)
+			else:
+				_world.hud.toast("You're not thirsty yet")
 		return
 	strike(cell)
 
