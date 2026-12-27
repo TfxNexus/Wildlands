@@ -37,9 +37,12 @@ LOOKS = {
     "iron_helmet": c("9aa4b8", "d8deea", "626a82", "c4503c"),
     "hide_boots": c("a87444", "cc9860", "74492a", "eadcc0"),
     "iron_boots": c("9aa4b8", "e4e9f4", "626a82", "454a60"),
+    "wood_shield": c("8a5a2c", "b8803f", "3a2412", "9aa0b4"),
+    "iron_shield": c("73a8bc", "96d0dc", "1f3244", "f2c23a"),
 }
 SLOT = {"coat": "body", "sun_wrap": "body", "iron_chestplate": "body", "tusk_armor": "body",
-        "hide_cap": "head", "iron_helmet": "head", "hide_boots": "feet", "iron_boots": "feet"}
+        "hide_cap": "head", "iron_helmet": "head", "hide_boots": "feet", "iron_boots": "feet",
+        "wood_shield": "off", "iron_shield": "off"}
 
 
 def block(img, x0, y0, x1, y1, col):
@@ -209,6 +212,19 @@ def helmet(img, direction, top, item):
             rect(img, 11, top + 3, 11, top + 6, dark); rect(img, 4, top + 6, 11, top + 6, dark)
 
 
+def shield(img, direction, top, item):
+    """Carried on the other arm from the held item."""
+    base, light, rim, boss = LOOKS[item]
+    x = {"down": 2, "up": 10, "side": 5}[direction]
+    y = top + 9
+    rect(img, x, y, x + 3, y + 3, rim)
+    rect(img, x + 1, y + 4, x + 2, y + 4, rim)
+    rect(img, x + 1, y + 1, x + 2, y + 3, base)
+    put(img, x + 1, y + 1, light)
+    if direction != "up":
+        put(img, x + 2, y + 2, boss)
+
+
 def figure(direction, pose, item=None):
     """The whole character, or only what `item` adds; no outline or shadow."""
     step, bob, swing, pose_extra = PLAYER_POSES[pose]
@@ -222,6 +238,8 @@ def figure(direction, pose, item=None):
         torso(img, direction, top, swing, extra, item)
     if slot is None:
         head(img, direction, top, pose_extra == "blink")
+    if slot == "off":
+        shield(img, direction, top, item)
     if slot == "head":
         helmet(img, direction, top, item)
     # an arm reaching up or forward stays in front of the head

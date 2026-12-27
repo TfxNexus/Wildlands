@@ -6,6 +6,7 @@ const REACH := 2           # tiles the mouse can reach
 const SMART_REACH := 4.0   # tiles smart aim looks for something to lock on to
 const ENEMY_REACH := 34.0  # pixels smart aim turns to hit a creature
 const REPEAT := 0.32       # seconds between swings while the button is held
+const GUARD_RANGE := 48.0  # pixels: with a creature this close, plants and rocks give way to the shield
 const MOUSE_IDLE := 3.0    # after this long without moving it, the keys aim again
 
 var mouse_aim := false
@@ -16,6 +17,7 @@ var _world: Node2D
 var _idle := 0.0
 var _wait := 0.0
 var _holding := false
+var _guarding := false  # right button is down for the shield
 
 
 func _init(world: Node2D) -> void:
@@ -131,14 +133,15 @@ func primary() -> void:
 	attack()
 
 
-## Right click: use what you point at, otherwise what you hold.
-func secondary() -> void:
+## Right click: use what you point at, otherwise what you hold. False if there was
+## nothing to do, which leaves the button free for the shield (D-044).
+func secondary() -> bool:
 	if _world.is_over() or _world.player.locked:
-		return
+		return true
 	var cell := target_cell()
 	if not _world.player.boating and (_world.building.interact(cell) or _world.landmarks.interact(cell) \
 			or _world.caves.interact(cell)):
-		return
+		return true
 	var id := held()
 	if _world.player.boating or id == "raft":
 		_world._actions.place()
@@ -164,7 +167,17 @@ func secondary() -> void:
 	elif ItemDefs.slot(id) != "":
 		_world.survival.wear(id)
 	else:
+		var water: bool = _world.get_tile(cell) == _world.T.WATER
+		var plain := not water and TileDefs.harvest(_world.get_tile(cell)).is_empty()
+		if _world.shield.worn() != "" and (plain or (not water and _threatened())):
+			return false
 		_world._gathering.interact()
+	return true
+
+
+func _threatened() -> bool:
+	return _world.creatures().any(func(c: Node2D) -> bool:
+		return c.position.distance_to(_world.player.position) <= GUARD_RANGE)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -194,7 +207,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			primary()
 	elif click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
 		mouse_aim = true
-		secondary()
+		_guarding = not secondary()
+		_world.shield.held = _guarding
 	elif click.pressed and click.button_index == MOUSE_BUTTON_WHEEL_UP:
 		_world.inventory.select(_world.inventory.selected - 1)
 	elif click.pressed and click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -212,6 +226,9 @@ func _process(delta: float) -> void:
 	# facing follows the mouse, so you can back away and keep hitting what chases you
 	_world.player.aim = toward(_world.player.position, _world.get_global_mouse_position()) \
 		if mouse_aim and not _world.player.locked else Vector2i.ZERO
+	if _guarding and (not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or _world.player.locked):
+		_guarding = false
+		_world.shield.held = false
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_holding = false
 	elif _holding and _wait <= 0.0:

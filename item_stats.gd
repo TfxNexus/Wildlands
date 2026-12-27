@@ -20,7 +20,11 @@ static func lines(id: String, inventory: Inventory = null, found: int = 0) -> Pa
 	var slot := ItemDefs.slot(id)
 	if quality > 0:
 		out.append("Epic" if quality >= 2 else "Rare")
-	if slot != "":
+	if slot == "off":
+		out.append("Shield (off hand)")
+		out.append("Blocks %d%%" % roundi(ItemDefs.value(id, "block") * 100.0))
+		out.append("Stamina %d per block" % int(ItemDefs.value(id, "block_cost")))
+	elif slot != "":
 		out.append("Armour (%s)" % slot)
 		out.append("Defence %d" % ItemDefs.defense(id, quality))
 		var insulation := int(ItemDefs.value(id, "insulation"))

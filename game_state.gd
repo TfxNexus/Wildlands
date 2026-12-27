@@ -24,7 +24,7 @@ var waypoints: Array = []  # places marked on the map, see waypoints.gd
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
 var rabbits_hunted := 0
-var equipment := {}      # slot ("head", "body", "feet") -> item id worn there
+var equipment := {}      # slot ("head", "body", "feet", "off") -> item id worn there
 var worn: String:        # the body slot
 	get:
 		return String(equipment.get("body", ""))

@@ -5,7 +5,7 @@ extends Sprite2D
 ## This node is the held item, a child of the character's sprite.
 
 const ART := "res://assets/art/"
-const ORDER: Array[String] = ["body", "feet", "head"]   # drawn bottom to top
+const ORDER: Array[String] = ["body", "feet", "head", "off"]   # drawn bottom to top
 const HELD_SIZE := 10.0
 const ICONS := "res://assets/art/pack/icons.png"
 ## Right hand in the frame facing down, up and side, measured from the frame's middle.

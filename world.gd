@@ -76,6 +76,7 @@ var storage_menu: StorageMenu
 var flow: RunFlow
 var creative: Creative
 var controls: HandControls
+var shield: Shield
 var effects: HandEffects
 var impacts: Impacts
 var bag: BagMenu
@@ -197,6 +198,8 @@ func _ready() -> void:
 	add_child(effects)
 	impacts = Impacts.new(self)
 	add_child(impacts)
+	shield = Shield.new(self)
+	add_child(shield)
 	controls = HandControls.new(self)
 	add_child(controls)
 	player.attacked.connect(controls.attack)
@@ -496,11 +499,13 @@ func _on_boss_touched(amount: float, from: Vector2) -> void:
 func _take_hit(amount: float, from: Vector2) -> void:
 	if is_over() or player.is_invulnerable():
 		return
+	var blocked := shield.block(from)
 	player.start_hit_recovery(from)  # before the damage, so dying can clear it
-	player.flash_hurt()
-	impacts.shake(Impacts.HURT_SHAKE)
-	audio.play("hurt")
-	stats.damage(amount * (1.0 - survival.damage_blocked()), "attack")
+	if blocked <= 0.0:
+		player.flash_hurt()
+		impacts.shake(Impacts.HURT_SHAKE)
+		audio.play("hurt")
+	stats.damage(amount * (1.0 - blocked) * (1.0 - survival.damage_blocked()), "attack")
 
 
 ## Hits every creature in front of the player. Returns how many were hit.

@@ -72,7 +72,7 @@ func _ready() -> void:
 				_world.survival.unequip(slot_name)
 				refresh())
 		_gear[slot_name] = slot
-		list.add_child(_centered(slot_name.capitalize()))
+		list.add_child(_centered("Shield" if slot_name == "off" else slot_name.capitalize()))
 	_hand = _gear_slot(list)
 	list.add_child(_centered("Hand"))
 	gear.add_child(_totals)
@@ -330,7 +330,7 @@ func _process(delta: float) -> void:
 	var frame := int(_model_time * 5.0) % frames.get_frame_count("idle_down")
 	_model.texture = frames.get_frame_texture("idle_down", frame)
 	var held: String = _world.inventory.held()
-	_model_item.visible = held != ""
+	_model_item.visible = held != "" and held != GameState.equipment.get("off", "")
 	if held != "":
 		var icon := AtlasTexture.new()
 		icon.atlas = load(Hud.ICONS_PATH)

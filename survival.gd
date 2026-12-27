@@ -3,7 +3,7 @@ extends Node
 ## Ties the stats to the world: temperature from the surroundings, sprinting, drinking
 ## and clothing. The rules that don't need the world are in SurvivalStats.
 
-const SLOTS: Array[String] = ["head", "body", "feet"]
+const SLOTS: Array[String] = ["head", "body", "feet", "off"]
 const WARNINGS := {"cold": "You're cold. Find a fire or shelter", "hot": "It's scorching. Watch your thirst",
 	"thirsty": "You're thirsty. Find fresh water", "hungry": "You're hungry", "tired": "Out of breath"}
 
@@ -124,7 +124,7 @@ func wear(id: String) -> void:
 		return
 	GameState.equipment[slot] = id
 	_world.effects.use("wear", id)
-	_world.hud.toast("Wearing: %s" % ItemStats.title(id, _world.inventory))
+	_world.hud.toast(("Shield: %s" if slot == "off" else "Wearing: %s") % ItemStats.title(id, _world.inventory))
 	_world.stats.changed.emit()
 
 
@@ -138,7 +138,7 @@ func forget(id: String) -> void:
 
 func unequip(slot: String) -> void:
 	GameState.equipment.erase(slot)
-	_world.hud.toast("Took off your %s gear" % slot)
+	_world.hud.toast("Put your shield away" if slot == "off" else "Took off your %s gear" % slot)
 	_world.stats.changed.emit()
 
 
@@ -157,6 +157,8 @@ func damage_blocked() -> float:
 ## True if this is at least as protective as what is in its slot now.
 func is_upgrade(id: String) -> bool:
 	var now := String(GameState.equipment.get(ItemDefs.slot(id), ""))
+	if now != "" and ItemDefs.slot(id) == "off":
+		return ItemDefs.value(id, "block") >= ItemDefs.value(now, "block")
 	return now == "" or ItemDefs.defense(id, _world.inventory.quality(id)) \
 		>= ItemDefs.defense(now, _world.inventory.quality(now))
 

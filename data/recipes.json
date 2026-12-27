@@ -23,6 +23,8 @@
 		{"id": "iron_helmet", "tab": "Armour", "inputs": {"iron_ingot": 3, "hide": 1}, "output": {"iron_helmet": 1}},
 		{"id": "iron_chestplate", "tab": "Armour", "inputs": {"iron_ingot": 5, "hide": 2}, "output": {"iron_chestplate": 1}},
 		{"id": "iron_boots", "tab": "Armour", "inputs": {"iron_ingot": 2, "hide": 1}, "output": {"iron_boots": 1}},
+		{"id": "wood_shield", "tab": "Armour", "inputs": {"wood": 8, "rope": 1}, "output": {"wood_shield": 1}},
+		{"id": "iron_shield", "tab": "Armour", "inputs": {"iron_ingot": 4, "wood": 2}, "output": {"iron_shield": 1}},
 		{"id": "campfire", "inputs": {"wood": 5, "stone": 3}, "output": {"campfire": 1}, "tab": "Camp"},
 		{"id": "rope", "inputs": {"fiber": 3}, "output": {"rope": 1}, "tab": "Camp"},
 		{"id": "salve", "inputs": {"herb": 3}, "output": {"salve": 1}, "tab": "Camp"},

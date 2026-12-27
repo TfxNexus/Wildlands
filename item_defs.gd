@@ -11,7 +11,8 @@ extends RefCounted
 ##   "tool"  "chop" or "mine": having it in the inventory counts as using it
 ##   "bonus" extra items gained per gather action while the tool is owned
 ##   "damage"  hit strength when held (anything without it hits like a bare hand)
-##   "slot"    "head", "body" or "feet": can be worn
+##   "slot"    "head", "body", "feet" or "off" (shield): can be worn
+##   "block"   share of a hit a shield stops; "block_cost" stamina per block
 ##   "defense" blocks part of each attack; "insulation" warms (+) or cools (-) while worn
 ##   "info"    extra line in the item's description
 ##   "summons" boss id (data/bosses.json) called by right clicking with it
@@ -118,7 +119,7 @@ static func max_stack(id: String) -> int:
 	return int(_items.get(id, {}).get("max", 0))
 
 
-## "head", "body", "feet", or "" if it can't be worn.
+## "head", "body", "feet", "off", or "" if it can't be worn.
 static func slot(id: String) -> String:
 	_load()
 	return String(_items.get(id, {}).get("slot", ""))
@@ -141,7 +142,7 @@ static func damage(id: String, quality: int = 0) -> int:
 
 
 static func defense(id: String, quality: int = 0) -> int:
-	return int(value(id, "defense")) + quality if slot(id) != "" else 0
+	return int(value(id, "defense")) + quality if slot(id) not in ["", "off"] else 0
 
 
 ## "chop", "mine", "fish" or "".

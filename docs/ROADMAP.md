@@ -81,7 +81,7 @@ Sizes are relative (S smallest), not time estimates.
 **Done when:** no asset looks like it came from a different game, the boat faces where it goes, and each action is recognisable with sound off.
 
 ## 1.8: Shields and projectiles
-- [ ] Off-hand slot; wood and iron shields; hold right click to block (D-044)
+- [x] Off-hand slot; wood and iron shields; hold right click to block (D-044)
 - [ ] One shared projectile system
 - [ ] Bow and arrows: hold to draw, release to fire; arrows drop to the ground and can be recovered
 - [ ] At least one creature that shoots, so the shield matters

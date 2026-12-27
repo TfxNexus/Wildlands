@@ -60,6 +60,8 @@ var camera := Camera2D.new()
 var held_item := ""
 var equipment := {}
 var hands_busy := false
+## True while the shield is up (shield.gd): slower, no sprinting.
+var guarding := false
 var _look := PlayerLook.new()
 var _boat := Boat.new()
 var _sprite := AnimatedSprite2D.new()
@@ -202,17 +204,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## True while Shift is held and the player is trying to move.
 func wants_sprint() -> bool:
-	return not dead and not locked and not boating and Input.is_action_pressed("sprint") \
+	return not dead and not locked and not boating and not guarding and Input.is_action_pressed("sprint") \
 		and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
 
 
 ## Keeps the worn armour and the held item up to date.
 func _process(_delta: float) -> void:
-	_look.dress(equipment)
+	var shown_gear := equipment
+	if guarding:  # shield.gd draws it held up instead
+		shown_gear = equipment.duplicate()
+		shown_gear.erase("off")
+	_look.dress(shown_gear)
 	var frames := _sprite.sprite_frames
 	var shown := frames.get_frame_texture(_sprite.animation, _sprite.frame) as AtlasTexture
 	var empty := hands_busy or dead or boating or _swing_time > 0.0
-	_look.hold("" if empty else held_item, String(_sprite.animation).get_slice("_", 1),
+	_look.hold("" if empty or held_item == equipment.get("off", "") else held_item, String(_sprite.animation).get_slice("_", 1),
 		int(shown.region.position.x) / FRAME, _sprite.flip_h)
 	_look.position += _sprite.offset   # leaning carries the item along
 
@@ -220,6 +226,10 @@ func _process(_delta: float) -> void:
 ## Shifts the picture only, so collisions and the raft are unaffected.
 func lean(by: Vector2) -> void:
 	_sprite.offset = by
+
+
+func is_swinging() -> bool:
+	return _swing_time > 0.0
 
 
 ## Raises and brings down the arm.
@@ -310,7 +320,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
-	var step := dir * SPEED * speed_scale * (BOAT_SPEED if boating else sprint_scale) * cheat_speed * delta
+	var step := dir * SPEED * speed_scale * (BOAT_SPEED if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding else 1.0) * cheat_speed * delta
 	var world := get_parent()
 	if aim != Vector2i.ZERO and not dead and not locked:
 		facing = aim

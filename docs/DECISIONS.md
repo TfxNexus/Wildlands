@@ -302,10 +302,11 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **As built (drops):** `drops.gd`; numbers under `loot` in `data/balance.json`. Saved in an optional `drops` field. Save version 6 came with chest slots (`chest_slots.gd`). Crafting, chest moves and water still go straight to the inventory.
 - **Added at the owner's request:** toss, bob and glow, a hover card at any distance, and piles that stack up to a full stack. Gear never stacks.
 
-## D-044: Off-hand shield (planned, 1.8)
+## D-044: Off-hand shield (built in 1.8)
 - **Status:** Accepted (owner asked)
 - **Decision:** New off-hand slot; hold right click to block what is in front, at a stamina cost.
 - **Consequences:** Blocking only works when nothing else claims the right click.
+- **As built:** wood stops 60% for 14 stamina, iron 85% for 10; armour then applies to the rest. A blocked hit still knocks you back and starts the safe window. With a shield on and a creature within 3 tiles, right click on a plant, tree or rock raises the shield instead of gathering it. There is no keyboard block.
 
 ## D-045: Underground is a second layer (planned, 1.9)
 - **Status:** Accepted (owner left the choice to the assistant)

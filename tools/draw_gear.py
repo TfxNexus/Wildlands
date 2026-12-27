@@ -416,6 +416,45 @@ def ladder_cell():
     return img
 
 
+WOOD_SHIELD = [
+    "................",
+    "..kkkkkkkkkkkk..",
+    "..keennnnnnwwk..",
+    "..kIIiiiiiiIIk..",
+    "..knnwdnnwdwwk..",
+    "..knnwdnnwdwwk..",
+    "..knnwdIIwdwwk..",
+    "..knnwIiiIdwwk..",
+    "..knnwdIIwdwwk..",
+    "..knnwdnnwdwwk..",
+    "...knwdnnwdwk...",
+    "...kIIiiiiIIk...",
+    "....knwdnwwk....",
+    ".....knwdwk.....",
+    "......kkkk......",
+    "................",
+]
+
+IRON_SHIELD = [
+    "................",
+    "..QQQQQQQQQQQQ..",
+    "..QUUTTTTTTttQ..",
+    "..QUiiiiiiiiqQ..",
+    "..QTiTTggtttqQ..",
+    "..QTiTTggtttqQ..",
+    "..QTiggGGggtqQ..",
+    "..QTiggGGggtqQ..",
+    "..QTiTTggtttqQ..",
+    "..QTiTTggtttqQ..",
+    "...QiTTggttqQ...",
+    "...QqtTttttqQ...",
+    "....QqttttqQ....",
+    ".....QqttqQ.....",
+    "......QQQQ......",
+    "................",
+]
+
+
 def put_cell(sheet, img, col, row, size):
     sheet.paste(img, (col * size, row * size))  # replaces the cell, transparency and all
 
@@ -423,6 +462,11 @@ def put_cell(sheet, img, col, row, size):
 def patch(name, cells, size):
     path = os.path.join(ART, *name.split("/"))
     sheet = Image.open(path).convert("RGBA")
+    wide = max(col + 1 for col, _ in cells) * size
+    if wide > sheet.width:  # new columns go on the end
+        grown = Image.new("RGBA", (wide, sheet.height), (0, 0, 0, 0))
+        grown.paste(sheet, (0, 0))
+        sheet = grown
     for (col, row), img in cells.items():
         put_cell(sheet, img, col, row, size)
     sheet.save(path)
@@ -438,7 +482,8 @@ def main():
     icons = {11: campfire(0), 47: art(CHEST), 51: art(HIDE_CAP), 52: art(HIDE_BOOTS),
              53: art(IRON_HELMET), 54: art(IRON_CHEST), 55: art(IRON_BOOTS),
              60: art(TUSK_ARMOUR),
-             72: furnace_cell(0).crop((4, 1, 20, 23)).resize((16, 16), Image.NEAREST), 73: torch_icon()}
+             72: furnace_cell(0).crop((4, 1, 20, 23)).resize((16, 16), Image.NEAREST), 73: torch_icon(),
+             74: art(WOOD_SHIELD), 75: art(IRON_SHIELD)}
     icons.update(draw_items.icons())
     patch("pack/icons.png", {(col, 0): img for col, img in icons.items()}, 16)
     patch("pack/cave.png", draw_tiles.cave_cells(), 24)
