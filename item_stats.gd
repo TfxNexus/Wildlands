@@ -62,7 +62,7 @@ static func _uses(id: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	for recipe in Crafting.recipes():
 		var name := Crafting.display_name(recipe)
-		if recipe["inputs"].has(id) and not out.has(name):
+		if (recipe["inputs"].has(id) or recipe["inputs"].has(ItemDefs.group(id))) and not out.has(name):
 			out.append(name)
 	return out
 

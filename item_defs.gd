@@ -102,6 +102,12 @@ static func value(id: String, key: String) -> float:
 	return float(_items.get(id, {}).get(key, 0.0))
 
 
+## Items in a group can stand in for it in recipes (all fish are "fish").
+static func group(id: String) -> String:
+	_load()
+	return String(_items.get(id, {}).get("group", ""))
+
+
 static func cures(id: String) -> bool:
 	_load()
 	return bool(_items.get(id, {}).get("cures", false))

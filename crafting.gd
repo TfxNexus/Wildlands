@@ -60,6 +60,20 @@ static func is_capped(recipe: Dictionary, inventory: Inventory) -> bool:
 	return false
 
 
+## How many of an ingredient you carry. An item's "group" counts too, so any fish can
+## go where a recipe asks for fish.
+static func have(id: String, inventory: Inventory) -> int:
+	var total := 0
+	for each: String in members(id):
+		total += inventory.count(each)
+	return total
+
+
+static func members(id: String) -> Array:
+	return [id] + ItemDefs.order().filter(func(other: String) -> bool:
+		return ItemDefs.group(other) == id and other != id)
+
+
 ## Creative mode: recipes cost nothing.
 static var costless := false
 
@@ -69,7 +83,7 @@ static func can_craft(recipe: Dictionary, inventory: Inventory) -> bool:
 		return not is_capped(recipe, inventory)
 	var inputs: Dictionary = recipe["inputs"]
 	for id in inputs:
-		if inventory.count(String(id)) < int(inputs[id]):
+		if have(String(id), inventory) < int(inputs[id]):
 			return false
 	return not is_capped(recipe, inventory)
 
@@ -81,7 +95,12 @@ static func craft(recipe: Dictionary, inventory: Inventory) -> bool:
 	var inputs: Dictionary = recipe["inputs"]
 	if not costless:
 		for id in inputs:
-			inventory.remove(String(id), int(inputs[id]))
+			var left := int(inputs[id])
+			for each: String in members(String(id)):
+				var take := mini(left, inventory.count(each))
+				if take > 0:
+					inventory.remove(each, take)
+					left -= take
 	var out: Dictionary = recipe["output"]
 	for id in out:
 		inventory.add(String(id), int(out[id]))

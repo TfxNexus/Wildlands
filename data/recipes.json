@@ -31,6 +31,7 @@
 		{"id": "gold_helmet", "tab": "Forge", "inputs": {"gold_ingot": 3, "hide": 1}, "output": {"gold_helmet": 1}, "near": "anvil"},
 		{"id": "gold_chestplate", "tab": "Forge", "inputs": {"gold_ingot": 5, "hide": 2}, "output": {"gold_chestplate": 1}, "near": "anvil"},
 		{"id": "gold_boots", "tab": "Forge", "inputs": {"gold_ingot": 2, "hide": 1}, "output": {"gold_boots": 1}, "near": "anvil"},
+		{"id": "iron_rod", "tab": "Forge", "inputs": {"iron_ingot": 2, "rope": 2}, "output": {"iron_rod": 1}, "near": "anvil"},
 		{"id": "campfire", "inputs": {"wood": 5, "stone": 3}, "output": {"campfire": 1}, "tab": "Camp"},
 		{"id": "rope", "inputs": {"fiber": 3}, "output": {"rope": 1}, "tab": "Camp"},
 		{"id": "salve", "inputs": {"herb": 3}, "output": {"salve": 1}, "tab": "Camp"},

@@ -222,7 +222,7 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 		var inputs: Dictionary = recipe["inputs"]
 		for id in inputs:
 			var need := int(inputs[id])
-			var have := _inventory.count(String(id))
+			var have := Crafting.have(String(id), _inventory)
 			hb.add_child(_icon_rect(ItemDefs.icon_index(String(id))))
 			hb.add_child(_label("%d/%d" % [have, need], LACKING_COLOR if have < need else TEXT_COLOR))
 	var possible: bool = Crafting.can_craft(recipe, _inventory) and _station_ok(recipe)

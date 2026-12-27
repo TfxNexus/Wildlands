@@ -255,9 +255,9 @@ func _initialize() -> void:
 	_check("casting starts", w.fishing.active)
 	_check("a bobber shows while fishing", w.fishing._bobber.visible)
 	w.fishing.catch_chance = 1.0
-	var fish_before: int = w.inventory.count("fish")
+	var fish_before: int = Crafting.have("fish", w.inventory)
 	w.fishing.advance(10.0)
-	_check("a catch gives a fish", w.inventory.count("fish") == fish_before + 1)
+	_check("a catch gives a fish", Crafting.have("fish", w.inventory) == fish_before + 1)
 	_check("the bobber goes away afterwards", not w.fishing._bobber.visible)
 	var rabbit: Animal = w.animals.spawn_at(far[0])
 	_check("rabbit spawns on open ground", rabbit != null)

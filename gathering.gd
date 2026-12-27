@@ -139,7 +139,7 @@ func on_fishing_finished(caught: bool) -> void:
 		_world.hud.toast("It got away")
 		return
 	_world.audio.play("craft")
-	_give([{"item": "fish", "min": 1, "max": 1}], water, true)
+	_give([{"item": Catches.at(_world, _world.fishing.cell), "min": 1, "max": 1}], water, true)
 
 
 func on_animal_killed(creature: Dictionary, elite: bool = false, at: Vector2 = Vector2.INF) -> void:

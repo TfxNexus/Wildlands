@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Kinds of fish (2.0):** what you catch depends on pond, sea or cave, the land you stand on and deep water. Any fish cooks. The iron rod catches rare fish more often.
 - **Maps per layer (1.9):** the full map has a button to switch between the surface and underground maps, and picking a waypoint jumps to its layer.
 - **Fixes:** bats no longer fly through walls. You can drink from water while holding a torch, tool or food, and you are told when you are not thirsty.
 - **Life underground (1.9):** bats and cave spiders, underground lakes with fresh water, abandoned mines and crystal grottos with chests. Lakes and places need a new world.
