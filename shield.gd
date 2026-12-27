@@ -35,7 +35,7 @@ func worn() -> String:
 func is_raised() -> bool:
 	var player: Player = _world.player
 	return held and worn() != "" and not player.dead and not player.locked and not player.boating \
-		and not player.is_swinging() and _world.stats.stamina >= ItemDefs.value(worn(), "block_cost")
+		and not player.is_swinging() and not player.drawing and _world.stats.stamina >= ItemDefs.value(worn(), "block_cost")
 
 
 ## A hit from `from` arrives. Returns the share the shield stops (0 to 1) and pays for it.

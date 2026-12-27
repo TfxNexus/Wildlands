@@ -14,6 +14,8 @@
 		{"id": "copper_sword", "tab": "Weapons", "inputs": {"wood": 2, "copper_ingot": 4}, "output": {"copper_sword": 1}},
 		{"id": "iron_sword", "tab": "Weapons", "inputs": {"wood": 2, "iron_ingot": 4}, "output": {"iron_sword": 1}},
 		{"id": "gold_sword", "tab": "Weapons", "inputs": {"wood": 2, "gold_ingot": 4}, "output": {"gold_sword": 1}},
+		{"id": "bow", "tab": "Weapons", "inputs": {"wood": 6, "rope": 2}, "output": {"bow": 1}},
+		{"id": "arrow", "tab": "Weapons", "inputs": {"wood": 1, "stone": 1, "fiber": 1}, "output": {"arrow": 5}},
 		{"id": "slime_crown", "tab": "Weapons", "inputs": {"gel": 8, "ore": 2}, "output": {"slime_crown": 1}},
 		{"id": "boar_bait", "tab": "Weapons", "inputs": {"meat": 4, "mushroom": 3}, "output": {"boar_bait": 1}},
 		{"id": "coat", "tab": "Armour", "inputs": {"hide": 4}, "output": {"coat": 1}},

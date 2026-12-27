@@ -77,6 +77,7 @@ var flow: RunFlow
 var creative: Creative
 var controls: HandControls
 var shield: Shield
+var archery: Archery
 var effects: HandEffects
 var impacts: Impacts
 var bag: BagMenu
@@ -200,6 +201,8 @@ func _ready() -> void:
 	add_child(impacts)
 	shield = Shield.new(self)
 	add_child(shield)
+	archery = Archery.new(self)
+	add_child(archery)
 	controls = HandControls.new(self)
 	add_child(controls)
 	player.attacked.connect(controls.attack)

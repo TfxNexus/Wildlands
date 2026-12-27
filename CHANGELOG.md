@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Bow and arrows (1.8):** craft both in the Weapons tab. Hold left click to draw and release to shoot. Arrows stop at walls, rocks, trees and doors, and many can be picked up again.
 - **Shields (1.8):** wood and iron shields (Armour tab) go in a new off-hand slot. Hold right click to block hits from in front. Blocking costs stamina and slows you.
 - **Character (1.7):** taller and more detailed, wears the armour you put on and holds the item you have selected, in the world and in the inventory.
 - **Animations, last batch (1.7):** picking, casting and reeling, using a bed, flinching, falling over, and dropping and picking up items.

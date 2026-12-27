@@ -455,6 +455,45 @@ IRON_SHIELD = [
 ]
 
 
+BOW = [
+    "................",
+    "..kkkk..........",
+    "..kennkk........",
+    "...fkkwnk.......",
+    "....f..kwnk.....",
+    ".....f..kwnk....",
+    "......f..kwk....",
+    ".......f..kwk...",
+    "........f.kIk...",
+    ".........fkIk...",
+    "..........fwk...",
+    "..........kfwk..",
+    "..........kwfk..",
+    "..........knkf..",
+    "...........kk...",
+    "................",
+]
+
+ARROW = [
+    "................",
+    "..........QQQQ..",
+    "..........QUTQ..",
+    "...........UtQ..",
+    "..........nQQQ..",
+    ".........nd.....",
+    "........nd......",
+    ".......nd.......",
+    "......nd........",
+    ".....nd.........",
+    "..W.nd..........",
+    "..WWd...........",
+    "..BWWWW.........",
+    "...BBB..........",
+    "................",
+    "................",
+]
+
+
 def put_cell(sheet, img, col, row, size):
     sheet.paste(img, (col * size, row * size))  # replaces the cell, transparency and all
 
@@ -483,7 +522,8 @@ def main():
              53: art(IRON_HELMET), 54: art(IRON_CHEST), 55: art(IRON_BOOTS),
              60: art(TUSK_ARMOUR),
              72: furnace_cell(0).crop((4, 1, 20, 23)).resize((16, 16), Image.NEAREST), 73: torch_icon(),
-             74: art(WOOD_SHIELD), 75: art(IRON_SHIELD)}
+             74: art(WOOD_SHIELD), 75: art(IRON_SHIELD),
+             76: art(BOW), 77: art(ARROW)}
     icons.update(draw_items.icons())
     patch("pack/icons.png", {(col, 0): img for col, img in icons.items()}, 16)
     patch("pack/cave.png", draw_tiles.cave_cells(), 24)

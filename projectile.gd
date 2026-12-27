@@ -1,0 +1,92 @@
+class_name Projectile
+extends Node2D
+## Anything that flies (1.8): arrows now, creature shots and turrets later. It hits creatures
+## when a player fired it, otherwise the player. Stops at walls, rocks, trees and doors.
+
+const STEP := 4.0          # px checked at a time, so fast shots can't skip over things
+const HIT_RADIUS := 7.0
+const LENGTH := 9.0
+const LIFT := Vector2(0, -6)  # drawn at chest height; `position` is over the ground
+
+var velocity := Vector2.ZERO
+var damage := 1
+var from_player := true
+var lifetime := 1.0
+var item := ""             # what can be picked up again, or ""
+
+var _world: Node2D
+var _spent := false
+
+
+func _init(world: Node2D) -> void:
+	_world = world
+	z_index = 4
+
+
+func _physics_process(delta: float) -> void:
+	advance(delta)
+
+
+## One frame of flight (also used by the tests).
+func advance(delta: float) -> void:
+	if _spent:
+		return
+	var time := minf(delta, lifetime)
+	lifetime -= time
+	var way := velocity * time
+	var steps := maxi(1, ceili(way.length() / STEP))
+	for i in steps:
+		var next := position + way / steps
+		if blocked(_world, next):
+			_end(Balance.num("bow", "recover_miss"))
+			return
+		position = next
+		if _hit():
+			return
+	if lifetime <= 0.0:
+		_end(Balance.num("bow", "recover_miss"))
+	queue_redraw()
+
+
+## Water and low plants can be shot over; walls, doors, rocks and trees can't.
+static func blocked(world: Node2D, pos: Vector2) -> bool:
+	var type: int = world.get_tile(world.world_to_cell(pos))
+	if type == world.T.DOOR:
+		return true
+	if TileDefs.is_walkable(type) or type == world.T.CAMPFIRE or type == TileDefs.id_of("TORCH"):
+		return false
+	return TileDefs.get_def(type).get("built", false) \
+		or TileDefs.harvest(type).get("sound", "") in ["chop", "mine"]
+
+
+func _hit() -> bool:
+	if from_player:
+		for creature: Creature in _world.creatures():
+			if not creature.is_dying() and creature.position.distance_to(position) <= HIT_RADIUS + creature.hit_radius:
+				creature.hurt(damage, velocity)
+				_end(Balance.num("bow", "recover_hit"))
+				return true
+	elif not _world.player.dead and _world.player.position.distance_to(position) <= HIT_RADIUS:
+		# "from" lies back along the flight, so a shield facing the shot blocks it
+		_world._take_hit(float(damage), position - velocity.normalized() * 16.0)
+		_end(0.0)
+		return true
+	return false
+
+
+func _end(recover_chance: float) -> void:
+	_spent = true
+	if item != "" and randf() < recover_chance:
+		_world.drops.spawn(item, 1, 0, position)
+	queue_free()
+
+
+func _draw() -> void:
+	var way := velocity.normalized()
+	var tip := LIFT + way * LENGTH * 0.5
+	var tail := LIFT - way * LENGTH * 0.5
+	draw_line(tail, tip, Color(0.1, 0.06, 0.04), 3.0)
+	draw_line(tail, tip, Color("b8803f"), 1.0)
+	draw_line(tip - way * 2.0, tip, Color("ecffff"), 2.0)
+	for side in [-1.0, 1.0]:
+		draw_line(tail + way * 2.0, tail + way.orthogonal() * side * 2.5, Color("fff6e2"), 1.0)

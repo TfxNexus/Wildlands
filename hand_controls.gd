@@ -97,6 +97,9 @@ func _near_creature() -> Node2D:
 func attack() -> void:
 	if _world.is_over():
 		return
+	if held() == "bow":
+		_world.archery.start(false)
+		return
 	var near: Node2D = _near_creature() if smart else null
 	var cell := target_cell()
 	var way: Vector2i = _world.player.facing
@@ -126,6 +129,9 @@ func _in_swing(cell: Vector2i, way: Vector2i) -> bool:
 ## Left click: swing towards the mouse.
 func primary() -> void:
 	if _world.is_over() or _world.player.locked:
+		return
+	if held() == "bow":
+		_world.archery.start(true)
 		return
 	_wait = REPEAT
 	if mouse_aim:
@@ -231,5 +237,5 @@ func _process(delta: float) -> void:
 		_world.shield.held = false
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_holding = false
-	elif _holding and _wait <= 0.0:
+	elif _holding and _wait <= 0.0 and held() != "bow":
 		primary()

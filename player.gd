@@ -62,6 +62,8 @@ var equipment := {}
 var hands_busy := false
 ## True while the shield is up (shield.gd): slower, no sprinting.
 var guarding := false
+## True while the bow is being drawn (archery.gd): slower, no sprinting.
+var drawing := false
 var _look := PlayerLook.new()
 var _boat := Boat.new()
 var _sprite := AnimatedSprite2D.new()
@@ -204,7 +206,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## True while Shift is held and the player is trying to move.
 func wants_sprint() -> bool:
-	return not dead and not locked and not boating and not guarding and Input.is_action_pressed("sprint") \
+	return not dead and not locked and not boating and not guarding and not drawing and Input.is_action_pressed("sprint") \
 		and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
 
 
@@ -241,6 +243,9 @@ func play_swing() -> void:
 
 
 func _try_attack() -> void:
+	if held_item == "bow":
+		attacked.emit()  # no swing: the key draws the bow
+		return
 	if _attack_cd > 0.0:
 		return
 	_attack_cd = ATTACK_COOLDOWN
@@ -320,7 +325,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
-	var step := dir * SPEED * speed_scale * (BOAT_SPEED if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding else 1.0) * cheat_speed * delta
+	var step := dir * SPEED * speed_scale * (BOAT_SPEED if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else 1.0) * cheat_speed * delta
 	var world := get_parent()
 	if aim != Vector2i.ZERO and not dead and not locked:
 		facing = aim

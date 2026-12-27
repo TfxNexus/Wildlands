@@ -4,8 +4,9 @@
 
 > **Update this file at the end of every work session.**
 
-- **Last updated:** 2026-12-26
-- **Now:** 1.8 started (2026-12-26): off-hand slot, wood and iron shields and blocking are built, tests pass on Linux, **owner check** needed. 1.7 art checks below are still unconfirmed.
+- **Last updated:** 2026-12-27
+- **Now (2026-12-27):** the projectile system, bow and arrows are built, tests pass on Linux, **owner check** needed.
+- **1.8 shields (2026-12-26):** off-hand slot, wood and iron shields and blocking are built, tests pass on Linux, **owner check** needed. 1.7 art checks below are still unconfirmed.
 - **1.7 notes:** New character (16 x 20) with visible armour and held item, in the world and inventory: **owner check** needed. Animations batches 1 (punch, chop, mine) 2 (eat, drink, heal, wear) 3 (place, break, craft, chests, doors) and 4 (pick, fish, sleep, hurt, die, item drop and pickup) are built. The animation task is ticked in the roadmap, but **do not move on** until the owner has checked all four and given the green light; **owner check** needed. Cave walls and floor are **parked**: not approved, redo later. Newest: campfire, torch, furnace, ladder, chests and armour icons redrawn (`tools/draw_gear.py`), **owner check** needed. Everything on the owner's art list now has new art awaiting a check. Cave rock, cave floor (now terrain 9) and built walls got a second, more detailed pass. `tests/drops_test.gd` failed 6 checks on one first run and passed on reruns (Linux), so it may be flaky.
 - **Before that:** The raft is done and approved. Latest: chips, leaves and sparks on hits (`impacts.gd`), a gentler shake with a Settings slider, and new rope, hide and ingot icons. All nine tests pass (Linux, Godot 4.8); **owner check** needed
 - **Current released version:** `v1.3.0` (owner is tagging it). Earlier releases: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`. Not every version got a release
@@ -28,6 +29,7 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 **M14 checked 2026-12-24 (Linux, Godot 4.8):** smoke test passes (287 checks). A key-driven run went title, build, die, wake at bed, sail, new island, die, new run. House, menus, death screen and title checked in screenshots. Not checked: playing by hand, balance over a real run, and the Windows export.
 
 ## Next up (do this first)
+- **Owner check of the bow** (F5): craft a bow and arrows, shoot a slime, a tree and a wall, pick arrows up. Next task: a creature that shoots, the last 1.8 item (set `from_player = false` on a `Projectile`).
 0. **Owner check of shields** (F5): craft or give yourself both, wear one, hold right click next to a slime and take hits from the front and from behind. Check stamina, speed and the look. Next task after that: 1.8 projectiles (`docs/ROADMAP.md`).
 1. **Owner check** of 1.5 and 1.6 (F5): zoom the corner map, drag the full map, make, edit and delete a waypoint, walk away and find it again, die and check the death marker, turn coordinates off and on.
 1b. **Owner check of the new gear art** (F5, or give yourself the items in creative): campfire, torch, furnace, cave ladder, both chests and the six armour icons; also wood, fiber, swords, axes, pickaxes, walls (build a small house), cave rock, ores and the new cave floor. Tick the ones you like in `docs/ART_REPLACEMENTS.md`.
