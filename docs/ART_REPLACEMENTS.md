@@ -1,52 +1,55 @@
-# Art to replace (owner's list)
+# Art to replace
 
-The owner's list of art that needs something better (2026-12-26). **Read this before any art task.**
+What needs better art and how far it is. **Read this before any art task.** Rules for the look: `docs/ART_GUIDE.md`. Sources: `docs/ASSET_PLAN.md`.
+
+**Changed 2026-12-27:** the owner now wants one consistent style across the whole game, so this list covers everything, not only the items first named on 2026-12-26.
 
 ## Rules
-- Tick an item (`[x]`) when better art is in the game, and fill in "Replaced with". For items with both an icon and a world sprite, tick only when both are done.
-- **Anything not on this list is liked as it is.** Do not replace it unless the owner asks, even if it is script-drawn.
-- "Icon" means the column in `assets/art/pack/icons.png`.
+- Tick an item (`[x]`) only when the owner has approved it in the game. For items with an icon and a world sprite, both must be done.
+- **Settled, don't replace without asking:** the raft, and the CraftPix trees, rocks (not ore rocks), bushes, cacti and ruins.
+- Art drawn in 1.7 to 2.0 and still unchecked is not wasted: judge it in the 2.2 reference scene first. What passes stays.
 
-## Items
+## Wave 2: people and creatures
 
-| Done | Item | Where it is | In the game now |
+| Done | Item | Where it is | Problem |
 |---|---|---|---|
-| [ ] | Wood | icon 0 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Fiber | icon 15 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Hide | icon 17 | new script-drawn art (2026-12-26), awaiting owner check |
-| [ ] | Rope | icon 18 | new script-drawn art (2026-12-26), awaiting owner check |
-| [x] | Raft | icon 19, `assets/art/raft.png` | new script-drawn art, approved by the owner (2026-12-26) |
-| [ ] | Campfire | icon 11, row 3 of `assets/art/objects.png` | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Torch | icon 73, `pack/cave.png` columns 10-11 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Furnace | icon 72, `pack/cave.png` columns 8-9 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Hide cap | icon 51 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Hide boots | icon 52 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Iron helmet | icon 53 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Iron chestplate | icon 54 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Iron boots | icon 55 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Tusk armour | icon 60 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Swords: wood, stone, iron, copper, gold, King's blade | icons 48, 49, 50, 69, 71, 59 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Axes: stone, iron, copper | icons 9, 25, 68 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Pickaxes: stone, iron, copper, gold | icons 10, 26, 67, 70 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Ingots: copper, iron, gold | icons 64, 65, 66 | new script-drawn art (2026-12-26), awaiting owner check |
-| [ ] | Cave tiles: rock, ore veins, ladder, floor | `pack/cave.png` columns 0-7; floor is row 9 of `ground.png` | rock, ores and ladder redrawn (`tools/draw_gear.py`), awaiting owner check; new cave floor, row 9 of `ground.png` |
-| [ ] | Walls (cave and built) | `pack/cave.png` columns 0-2, `pack/walls.png`, icon 43 | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
-| [ ] | Chest | icon 47, `pack/furniture.png` column 5, `pack/props.png` columns 2-3 (loot chest) | new script-drawn art (`tools/draw_gear.py`), awaiting owner check |
+| [ ] | Player, with every armour layer | `player.png`, `player_*.png` | Flat, thick outline; two frames for every tool action |
+| [ ] | Held tools and shields | drawn from icons in code | Shrunk icons lose pixels (A-21). Needs proper hand-held sprites |
+| [ ] | Slime, spitter | `enemy.png`, `enemy_spitter.png` | Plain balls, no attack frames |
+| [ ] | Slime King, Great Boar | enlarged sprites | Blocky (A-20). Need their own art |
+| [ ] | Goat, scorpion, snake, crab | `creatures.png` | 16 px, flat, hard to read beside the 32 px boar |
+| [ ] | Bat, spider | `cave_creatures.png` | Tiny, dark on dark |
+| [ ] | Shoal, turtle, jellyfish, shark | `water_creatures.png` | Reads well for water shapes, but flat. Check in the reference scene |
+| [ ] | Hare, boar, wolf | `pack/` | Right style. Missing: up and down views, attack, death |
 
-"Walls" is read as both cave walls and the walls you build.
+## Wave 3: things you build and find
 
-**Parked (2026-12-26):** the owner still does not like the cave walls and floor. They stay unticked and need a redesign or downloaded art later. Move on to other tasks for now.
+| Done | Item | Where it is | Problem or state |
+|---|---|---|---|
+| [ ] | Wall, door, floor, bed as one set | `pack/walls.png`, `pack/furniture.png`, `pack/floor.png` | Two styles side by side (A-25) |
+| [ ] | Chests (built, found, cave) | `pack/furniture.png`, `pack/props.png`, `pack/cave.png` | Redrawn in 1.7, awaiting owner check |
+| [ ] | Campfire | `objects.png` row 3 | Redrawn in 1.7, awaiting owner check |
+| [ ] | Torch, furnace, anvil, ladder | `pack/cave.png` | Redrawn in 1.7 to 1.9, awaiting owner check |
+| [ ] | Lean-to | `camp.png` | Flat, thick outline |
+| [ ] | Shipwreck | `pack/structures.png` | Flat side view of a whole boat; should be tilted and broken |
+| [ ] | Cave mouth | `pack/structures.png` | Good picture, wrong idea: becomes part of a cliff in 2.5 |
+| [ ] | Ore rocks on the surface | `pack/rocks.png` row 1 | Read as burrows, not ore |
+| [ ] | Hazards | `hazards.png` | Tiny; the vent and the urchins are unclear |
+| [ ] | Dug earth and hole | `digging.png` | Round stickers on the grass |
+| [ ] | Mine support | `pack/cave.png` column 15 | A flat T shape |
 
-## Where to get the art (free)
-Checked from listing pages on 2026-12-26. Nothing here has been downloaded or compared in game.
+## Wave 4: icons
+All are columns of `pack/icons.png`. Redrawn in 1.7 by script and awaiting the owner's check:
 
-| Pack | Covers | Size | Licence | Public repo? |
-|---|---|---|---|---|
-| [PixelQuest Icons](https://happytoonsstudio.itch.io/pixelquest-icons-cc0) | swords, axes, armour, helmets, boots, ores, tools | 16 px | CC0 | Yes |
-| [Medieval Blacksmith Icons](https://reodesuxz.itch.io/free-pixel-medieval-blacksmith-icons-32x32) | ingots, swords, axes, helms, forge | 32 px | free use, no redistribution | No |
-| [48 Crafting & Gathering Icons](https://antahonist.itch.io/48-crafting-gathering-icons) | wood, hides, rope, ores, pickaxe, axe | 32 px | free use, no redistribution | No |
-| [CraftPix Island Adventure kit](https://craftpix.net/freebies/free-island-adventure-pixel-top-down-minigame-kit/) | campfire | not stated | CraftPix | No |
-| [CraftPix 2D Dungeon pack](https://craftpix.net/freebies/free-2d-top-down-pixel-dungeon-asset-pack/) | torches, ladder, maybe wall tiles | not stated | CraftPix | No |
-| [OpenGameArt cave tileset](https://opengameart.org/content/cave-tileset-0) (MrBeast) | cave floor, walls, entrance | 16 px | CC-BY 3.0 (credit needed) | Yes |
+- [ ] Wood (0), fiber (15), hide (17), rope (18)
+- [ ] Campfire (11), torch (73), furnace (72)
+- [ ] Hide cap (51), hide boots (52), iron helmet (53), iron chestplate (54), iron boots (55), tusk armour (60)
+- [ ] Swords (48, 49, 50, 59, 69, 71), axes (9, 25, 68), pickaxes (10, 26, 67, 70)
+- [ ] Ingots (64, 65, 66), chest (47), wall (43)
+- [x] Raft (19), approved 2026-12-26
 
-Not found yet: a top-down **raft**. Icons are 16 px in game, so 32 px art has to be halved and loses some detail.
+Icons that still mix pack art and script art: door, floor, bed, food, fish, clothing, status symbols. Judge the whole sheet at once, not one icon at a time.
+
+## Milestone 2.7: caves
+- [ ] Cave walls, floor and ore veins (`pack/cave.png` columns 0 to 6, `ground.png` row 9). **Parked** since 2026-12-26: the owner doesn't like them. They get a new design (`docs/WORLD_LAYERS.md`, section 5), not another repaint.
+- [ ] Crystal, cave plants, cave places

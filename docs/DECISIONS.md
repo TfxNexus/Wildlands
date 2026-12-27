@@ -21,6 +21,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Accepted (updated: resolution raised from 320×180)
 - **Decision:** 480×270 internal viewport, 1440×810 window, stretch mode `viewport`, integer scaling (exact 4× on 1080p, 8× on 4K), Nearest texture filter, 2D pixel snapping, 16 px tiles.
 - **Consequences:** All art must be authored at 16 px tile scale. Don't use fractional scaling.
+- **Later:** D-055 proposes a 640 x 360 view with zoom steps. Whole-number scaling and 16 px tiles stay.
 
 ## D-004: Input actions are registered in code
 - **Status:** Accepted (revisit if the action count grows)
@@ -226,6 +227,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Context:** The owner wants to share progress with friends. The CraftPix licence forbids redistributing the art files (D-025).
 - **Decision:** Keep the repository public and the art files in it for now. Maybe make it private once things are finalised.
 - **Consequences:** Known licence risk: anyone, not only friends, can download the files. Making the repository private later does not undo copies already taken. Revisit before selling.
+- **Later:** D-061 proposes moving art that can't be shared out of the public repository before any more is added.
 
 ---
 
@@ -257,6 +259,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Decision:** A 9-slot hotbar and 27-slot bag, stacks of 99. Tools work only when held. Mouse aim, left click to hit, right click to use. Smart aim (Z) locks tools and swings on to what is close. Trees and rocks take several hits.
 - **Consequences:** `Inventory` counts still drive the rules; `slots` only says where stacks sit. Older tests set `ItemDefs.classic_tools`.
 - **Later:** Keys change in D-039 (planned for 1.4).
+- **Later:** D-056 proposes a new aim, where what you point at always wins.
 
 ---
 
@@ -288,6 +291,7 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Decision:** Bare hands and most held items can break trees, plants and weak built pieces. Rock and ore need a pickaxe. Hardness is tile data.
 - **Consequences:** Replaces the X take-back key.
 - **As built:** by hand, wall and door take 4 hits, floor, bed, chest and lean-to 3, campfire and torch 2, furnace 5. An axe needs fewer, never under 2. No stamina cost. F (use) never damages them.
+- **Later:** D-062 proposes a hammer for building and material strengths for breaking.
 
 ## D-042: Invulnerability after a hit (built in 1.4)
 - **Status:** Accepted (owner asked)
@@ -313,31 +317,37 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Cave sites are rare on the endless map, so entrances alone would be hard to find.
 - **Decision:** One cave layer under the whole world. Dig down with a shovel on open ground; cave entrances are ready-made shortcuts. No height levels within a layer.
 - **Consequences:** Changed tiles, explored map, drops and waypoints are all keyed by layer. A save migration is needed.
+- **Later:** D-057 to D-059 propose real levels (three below, three above) in place of one hidden layer, with caves that begin in hillsides.
 
 ## D-046: NPCs, trading and simple requests are in scope (planned, 2.1)
 - **Status:** Accepted (owner asked)
 - **Decision:** Removes the old non-goal for NPC trading and quests. No dialogue trees, no story.
 - **Consequences:** Needs character art (`docs/ASSET_PLAN.md`).
+- **Later:** Moves to milestone 2.8; D-066 adds settlers and towns (3.0).
 
 ## D-047: Cloud saves use a free tier only (planned, 2.4)
 - **Status:** Proposed (service not chosen)
 - **Decision:** Local saves stay the default; cloud is optional. Try Epic Online Services first. No paid hosting.
 - **Consequences:** Probably needs an add-on, which needs the owner's approval (AGENTS.md rule 4).
+- **Later:** Moves to milestone 3.6.
 
 ## D-048: Multiplayer may come later (planned, 2.5)
 - **Status:** Proposed
 - **Decision:** No longer a non-goal, but not committed. Small co-op, host in charge. Until decided, new systems should not assume there is only ever one player.
 - **Consequences:** A large rewrite if done.
+- **Later:** Moves to milestone 3.7.
 
 ## D-049: CraftPix scenery is the art reference (planned, 1.7)
 - **Status:** Proposed
 - **Decision:** New and script-drawn art is matched to the CraftPix scenery. Where scripts can't do that, use an outside pack listed in `docs/ASSET_PLAN.md`.
 - **Consequences:** More third-party art, so D-031 should be settled first.
+- **Later:** D-060 makes this a firm rule for the whole game.
 
 ## D-050: Power and automation are in scope (planned, 2.2)
 - **Status:** Accepted (owner asked)
 - **Decision:** Removes the old non-goal for complex building logistics.
 - **Consequences:** Machines must be calculable for time their chunk was unloaded.
+- **Later:** Moves to milestone 3.2.
 
 ## D-051: Waypoint details (1.6)
 - **Status:** Accepted
@@ -355,3 +365,85 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** The 2.0 spec asks for shoals, turtle, jellyfish and a deep-sea shark, and says hostile ones can hit the boat. The raft has no health of its own.
 - **Decision:** Water creatures stay in water at least their `min_depth` deep. Jellyfish and sharks hurt the player only while aboard: a hit on the raft is a hit on you, with the usual knockback and safe window. Sharks need two tiles of water, so the shallows are safe; they swim off after each bite and are slower than the raft. Shoals can't be hit; a cast within about two tiles of one always bites and gives two fish. Water life is not saved and has no elites, like wildlife. Art is script-drawn (`tools/draw_water_life.py`).
 - **Consequences:** A raft with its own health, or creatures that leave the water (crabs already do), can come later.
+- **Later:** Boats get their own health in 3.1, so hits will land on the boat.
+
+---
+
+> D-054 to D-066 come from the owner's message of 2026-12-27 (art style, building, levels, camera, aim, a livelier world). The goals are the owner's; the solutions are proposals until the owner confirms them.
+
+## D-054: A long-term plan in four acts
+- **Status:** Proposed
+- **Context:** The owner wants a long-term game with a bigger roadmap, and named what feels wrong today.
+- **Decision:** Fix the feel and the art first (2.1, 2.2), then make the world shapeable (2.3 to 2.7), then alive (2.8 to 3.5), then share it (3.6 to 4.0). The game's own idea is one connected world with height and depth in a top-down view.
+- **Consequences:** Farming, NPCs, automation, accessories, cloud saves and multiplayer keep their place in the plan but come later and with new numbers. Replaces the 2.0 to 2.5 order of 2026-12-25.
+
+## D-055: Wider view with zoom steps
+- **Status:** Proposed
+- **Context:** 480 x 270 shows 30 x 17 tiles and feels cramped.
+- **Decision:** 640 x 360 by default, with 480 x 270 and 960 x 540 as steps. All three divide evenly into 1920 x 1080.
+- **Consequences:** Amends D-003. Menus need their own size setting, creatures must appear further out, and Far needs more chunks loaded.
+
+## D-056: Aim hits what you point at
+- **Status:** Proposed
+- **Context:** Smart aim picks its own target up to 4 tiles away and can even replace a ladder with a rock.
+- **Decision:** The thing under the pointer wins, by its picture. Help only nudges within one tile and never past your reach. Off, Light and Strong in Settings.
+- **Consequences:** Amends D-036 and D-040. `tests/controls_test.gd` checks the old behaviour and has to change.
+
+## D-057: A place is x, y and level, with three slots
+- **Status:** Proposed
+- **Context:** One id per tile can't hold a floor, a rug and a chair, and one flat grid can't hold a house above a cave. Caves are stored far to the south in the surface grid.
+- **Decision:** Levels -3 to 3. Each tile has ground, cover and object. One script, `WorldData`, reads and writes them.
+- **Consequences:** Amends D-006 and D-045. Save version 7 with an upgrade. Touches most scripts, so it is its own milestone (2.3) before any new content uses it.
+
+## D-058: Height never shifts the grid
+- **Status:** Proposed
+- **Context:** High ground can be drawn further up the screen (looks tall, hides tiles, confuses aiming) or in place.
+- **Decision:** In place. Height is shown by a one-tile cliff face, rims, shade, shadows and cover that opens up.
+- **Consequences:** Pointing and building stay exact. Cliffs use up a row of tiles, and levels need at least two tiles between them.
+
+## D-059: Caves begin in the hills, and depth is difficulty
+- **Status:** Proposed
+- **Context:** The cave entrance is a lone boulder and the caves have little in them.
+- **Decision:** Hills are solid and can be entered from their side. Three levels below: Caves, Deeps, the Core. What is above decides what is below. Many kinds of ways down, including your own shaft.
+- **Consequences:** Amends D-045. New worlds only (`WORLD_GEN` 6); old worlds stay flat.
+
+## D-060: One art style, one source per category
+- **Status:** Proposed
+- **Context:** Three styles share the screen. The owner likes the CraftPix scenery best.
+- **Decision:** The CraftPix scenery is the standard. Each category has one main source (`docs/ASSET_PLAN.md`). Pixel Crawler Free is the first choice for people and buildings if its terms allow; Ninja Adventure with Puny World (CC0) is the fallback, and then for everything, not mixed in. No enlarged, shrunk or freely turned sprites.
+- **Consequences:** Extends D-049. The player, creatures and building pieces are replaced in 2.2. New art needs the owner's approval in the reference scene.
+
+## D-061: Art that can't be shared leaves the public repository
+- **Status:** Proposed (the owner must choose)
+- **Context:** The CraftPix licence forbids distributing source files, the repository is public (D-031), and 2.2 needs more packs. The owner wants to show the project but not have it taken.
+- **Decision:** Keep the code public and move such art to a private repository, with stand-in art in the public one. Do this before adding any pack.
+- **Consequences:** Amends D-031. One more setup step. Files already in the public history stay there until it is rewritten, which is a separate decision.
+
+## D-062: Building is shapes times materials
+- **Status:** Proposed
+- **Context:** One wall, one door and one floor, from two art styles.
+- **Decision:** Shapes (wall, door, window, floor, roof, stairs, fence, gate, pillar) in full material sets, placed with a hammer, a ghost and dragging. Roofs and upper floors are real and fade when you are under them.
+- **Consequences:** Replaces the crafted wall, door and floor items; old ones become oak or log pieces. Weak walls can be damaged at higher difficulty.
+
+## D-063: Creative mode is built from the data
+- **Status:** Proposed
+- **Context:** Its lists are typed by hand and already miss two biomes and many tiles.
+- **Decision:** The panel reads the data files, a test proves nothing is missing, and it gains real building tools and blueprints.
+- **Consequences:** Extends D-035. Blueprints are also how places are made for 2.7 and 2.8.
+
+## D-064: Minimum animation for anything alive
+- **Status:** Proposed
+- **Decision:** Four directions, walk, attack with a visible wind-up, hurt and die for every creature; real frames for each player action.
+- **Consequences:** Fewer creatures at first, but finished ones. Fights become fairer, so damage numbers need another look.
+
+## D-065: AI art as sketches only
+- **Status:** Proposed
+- **Context:** The owner allows free AI tools as a last resort.
+- **Decision:** Allowed for odd items and creatures, cleaned up by hand, never fed with packs whose licence forbids it, and noted in `CREDITS.md`.
+- **Consequences:** The store page must disclose it (D-032).
+
+## D-066: Settlers and towns
+- **Status:** Proposed
+- **Context:** The owner wants to build an empire of their own.
+- **Decision:** People can live in your settlement, take jobs and defend it. It grows from camp to city. Work away from you is worked out as output over time.
+- **Consequences:** Extends D-046 and D-050. Needs rooms (2.6), people (2.8) and food (2.9) first. Still no story campaign.

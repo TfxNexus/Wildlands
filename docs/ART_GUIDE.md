@@ -1,6 +1,8 @@
 # Art Guide
 
-All art lives in `assets/art/`. Every file can be replaced with hand-drawn art (Aseprite, LibreSprite, Piskel) as long as the **layout and cell size** stay the same. The tile size is **16×16**. Export PNGs with transparency, no antialiasing, no scaling.
+All art lives in `assets/art/`. This file has two halves: how the sheets are laid out **today**, and the look that all art must reach from 2.2 on ("The Wildlands look").
+
+Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel) as long as the **layout and cell size** stay the same. The tile size is **16×16**. Export PNGs with transparency, no antialiasing, no scaling.
 
 - `assets/art/*.png` is drawn by `tools/generate_art.py`.
 - `assets/art/pack/*.png` is built by `tools/import_assets.py` from the CraftPix packs (see `CREDITS.md`). Run `generate_art.py` first.
@@ -24,7 +26,11 @@ All art lives in `assets/art/`. Every file can be replaced with hand-drawn art (
 | `props.png` | 64×16 | Mushrooms ×2, loot chest closed and open |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `hazards.png` | 96×16 | Bramble, thin ice, quicksand, bog, vent, urchins |
-| `icons.png` | 976×16 | 61 icons (below) |
+| `icons.png` | 976×16 | 61 icons (below). The game uses the longer `pack/icons.png`: 1440×16, 90 icons |
+| `enemy_spitter.png` | 96×16 | Spitter slime, same layout as `enemy.png` |
+| `cave_creatures.png` | 64×32 | 4 frames × bat, spider |
+| `water_creatures.png` | 64×64 | 4 frames × shoal, turtle, jellyfish, shark (`tools/draw_water_life.py`) |
+| `digging.png` | 64×16 | Three stages of digging, then the hole |
 | `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
 | `bobber.png` | 8×8 | Fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
@@ -33,7 +39,7 @@ All art lives in `assets/art/`. Every file can be replaced with hand-drawn art (
 
 In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it overlaps the tile behind.
 
-**Icon columns:** 0-2 wood, stone, berries; 3-8 heart and hunger (full, half, empty); 9-19 axe, pickaxe, campfire, meat, fish, rod, fiber, resin, hide, rope, raft; 20-26 mushroom, coconut, herb, salve, ore, iron axe, iron pickaxe; 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst; 39 stamina; 40-42 cold, mild, hot; 43-47 wall, door, floor, bed, chest; 48-60 swords, armour and 1.3 items (ids in `data/items.json`).
+**Icon columns:** 0-2 wood, stone, berries; 3-8 heart and hunger (full, half, empty); 9-19 axe, pickaxe, campfire, meat, fish, rod, fiber, resin, hide, rope, raft; 20-26 mushroom, coconut, herb, salve, ore, iron axe, iron pickaxe; 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst; 39 stamina; 40-42 cold, mild, hot; 43-47 wall, door, floor, bed, chest; then by item: 48 wood sword; 49 stone sword; 50 iron sword; 51 hide cap; 52 hide boots; 53 iron helmet; 54 iron chestplate; 55 iron boots; 56 gel; 57 slime crown; 58 boar bait; 59 king blade; 60 tusk armor; 61 copper ore; 62 coal; 63 gold ore; 64 copper ingot; 65 iron ingot; 66 gold ingot; 67 copper pickaxe; 68 copper axe; 69 copper sword; 70 gold pickaxe; 71 gold sword; 72 furnace; 73 torch; 74 wood shield; 75 iron shield; 76 bow; 77 arrow; 78 shovel; 79 anvil; 80 gold helmet; 81 gold chestplate; 82 gold boots; 83 crystal; 84 sardine; 85 trout; 86 catfish; 87 cave fish; 88 tuna; 89 iron rod. `data/items.json` is the full list.
 
 ## Pack sheets (`assets/art/pack/`)
 
@@ -46,59 +52,71 @@ Since 1.7 the game loads these from `pack/`, not the script-drawn versions above
 | File | Layout |
 |---|---|
 | `hare.png`, `boar.png`, `wolf.png` | 32 px cells, one row facing right: idle, idle (look), 6 walk frames. Named per creature in `data/creatures.json` |
-| `cave.png`, `walls.png`, `furniture.png`, `floor.png`, `props.png`, `structures.png` | Same layout as the script-drawn sheet of the same name |
+| `walls.png`, `furniture.png`, `floor.png`, `props.png`, `structures.png` | Same layout as the script-drawn sheet of the same name |
+| `cave.png` | 24 px cells: cave rock ×3, copper, coal, iron, gold, ladder, furnace ×2, torch ×2, anvil, cave chest closed and open, mine support, crystal |
 
 `trees.png` (64 px cells), `rocks.png` (32 px), `plants.png` (48 px), `landmarks.png` (112 px, six ruins), `decor.png` (16 px), `icons.png` (same columns as above, some replaced by pack icons), `title_bg.png` (480×270). The game loads these versions of the icons, decoration and title picture.
 
 `edges.png`, `shore.png`, `terrain.png`, `objects_large.png` and `assets/art/title_bg.png` are not loaded by the game.
 
-## Matching the scenery (D-049, for new and redrawn art)
-The reference is `assets/art/pack/` (trees, rocks, bushes).
-- Three-quarter top-down view, light from the top left.
-- A thin dark outline in a darkened local colour.
-- Three to five shades per material, with texture clusters, not flat fills.
-- A soft ground shadow under anything standing.
-- Check each new sprite in game beside a tree and a rock before accepting it.
+## The Wildlands look (D-060)
+The reference is the CraftPix scenery in `assets/art/pack/`: trees, rocks, bushes and ruins. New art is brought up to it, never the other way round.
 
-### Checks for a new or redrawn sprite
-1. **Shading:** at least three shades per material, lit from the top left, with small clusters that show what it is made of.
-2. **Outline:** dark local colour (dark brown on wood, dark grey-blue on stone), not one black for everything.
-3. **Shape:** uneven, natural edges on natural things. Avoid perfect circles and rectangles.
-4. **Depth:** show a top and a front face, and a soft shadow if it stands on the ground.
-5. **Reading:** you can tell what it is at 1x, without its name, beside a tree and a rock.
+| Rule | Value |
+|---|---|
+| View | Three-quarter from above: you see the top and the south face of everything |
+| Light | From the top left, always |
+| Tile | 16 x 16. Things that stand are taller than their tile |
+| Outline | 1 px, a dark version of the thing's own colour. Never pure black |
+| Shades | 4 to 6 per material, shifted in hue: shadows cooler, lights warmer |
+| Texture | Small clusters that show what it is made of. No flat fills, no single stray pixels |
+| Shadow | A soft oval on the ground under everything that stands or walks |
+| Pixels | One art pixel is one game pixel. **No enlarging, shrinking or free turning in the game.** Need another size or angle? Draw it |
+| Palette | One shared palette, taken from the scenery (planned in 2.2) |
 
-### Audit (1.7 task 1, 2026-12-26)
-Compared (script-drawn art and the ore rocks) on a flat green sheet at 3x against `pack/trees`, `pack/rocks` and `pack/plants`. Not yet judged in game, on each biome or at night.
+### Sizes
+| Thing | Height in pixels |
+|---|---|
+| Player and people | 24 to 28, about 14 wide |
+| Small creature (slime, crab, hare) | 14 to 20 |
+| Large creature (boar, wolf, goat) | 24 to 32 |
+| Boss | 48 to 96, drawn at that size |
+| Wall | 16 for the top plus 16 for the face |
+| Door | Same height and frame as its wall |
+| Tree | 40 to 64 |
+| Cliff face | 16 for each level (`docs/WORLD_LAYERS.md`) |
 
-| Priority | Asset | Problem | Plan |
-|---|---|---|---|
-| 1 | Ore rocks (row 1 of `pack/rocks.png`, CraftPix sprites) | Read as burrows, not rock with ore | Build them in `tools/import_assets.py` from the pack’s plain rocks plus ore flecks |
-| 1 | `structures.png` cave entrance | Round identical blobs, flat grey | Redraw with angular stone and more shades |
-| 1 | `structures.png` shipwreck | Symmetrical flat hull, reads as a whole boat | Redraw tilted and broken, with shaded planks |
-| 2 | `creatures.png`, `animals.png`, `enemy.png` | Small, two or three flat shades, little movement | Outside pack (owner picks) |
-| 2 | `player.png` | Flat shading; few poses for the planned actions | Outside pack or commission; test its size first |
-| 2 | `walls.png`, `furniture.png`, `floor.png` | Flat planks; thin doors are hard to read | Redraw with grain, top face and shadow |
-| 3 | `hazards.png` | Tiny and faint; vent and urchins are unclear | Redraw larger with stronger shapes |
-| 3 | `cave.png` | Flat squares for walls; furnace is a plain box | Pack for walls, redraw furnace |
-| Done | `raft.png` | Was one view | Redrawn in three views with paddle frames |
-| 3 | `camp.png`, `props.png` | Slightly flat | Add shading when walls are redrawn |
-| Keep | Item icons, UI, torch, ladder | Read well | No change |
+The player is 16 x 20 today. The larger size is a proposal: confirm it in the reference scene.
 
-`objects.png` rows other than the campfire are not used, so they were not judged.
+### Animation (D-064)
+| Who | Directions | Must have |
+|---|---|---|
+| Player | 4 | Idle 4 frames, walk 6, run 6, each tool action 5 or more, hurt 2, die 5 |
+| People | 4 | Idle, walk, one action for their work |
+| Creatures | 4 (left mirrors right) | Idle, walk 4 or more, attack with a visible wind-up, hurt, die |
+| Things | 1 | Open and close, break, sway or flicker where it fits |
 
-### After the 1.7 pack swap
-Still script-drawn, because the packs on hand have nothing suitable: player, slime, goat, scorpion, snake, crab, shipwreck, chests, lean-to, campfire, placed torch, ladder, raft, bobber, hazards, ground, water, particles, the UI, and the icons for items like these, rope, hide, hats, boots and ingots.
+- Every attack has three parts: **wind-up** (slow, you can react), **strike** (fast), **recover**.
+- The tool is part of the drawn frame, or has a drawn picture for each angle.
+- Timing sits in data, so it can be tuned without redrawing.
 
-**What to replace next is the owner's list in `docs/ART_REPLACEMENTS.md`.** Anything not on it stays.
+### Building sets (2.6)
+Wall, door, window, floor, roof, stairs, fence and gate of one material are drawn on **one sheet, in one sitting, from one palette**. A set is not accepted piece by piece.
 
-## Planned art (not drawn yet)
-Extra player frames; torch, furnace, anvil, shovel, shields, bow and arrows; cave tiles; ore tiers and bars; water creatures; crops; NPCs; wires and machines; waypoint icons; chest screen buttons. Sources and ratings are in `docs/ASSET_PLAN.md`.
+### Checks before new art goes in
+1. **Reference scene:** it stands beside a tree, a rock, the player and a house corner at 1x and looks like it belongs.
+2. **Reading:** you can tell what it is at 1x without its name, by day, at night and by torchlight.
+3. **Depth:** it shows a top and a front, and has its shadow.
+4. **Pixels:** no half-size or double-size pixels, no blur.
+5. **Tool:** `tools/check_art.py` passes (planned in 2.2: palette, outline, pixel size, shadow, sheet size).
+6. **[owner]** approves it. Then tick `docs/ART_REPLACEMENTS.md`.
+
+### What each source is for
+Script-drawn art is good at ground, water, icons, interface, particles and simple objects. It is weak at people, creatures and anything organic: use a pack, a hand drawing or a cleaned-up AI sketch for those (`docs/ASSET_PLAN.md`).
 
 ## Adding an item icon
 1. Add the icon to `build_icons()` in `tools/generate_art.py`, widen the sheet, and run both art scripts.
 2. Add the item to `data/items.json` with `"icon": <column>`.
 
-## Style
-- Palette: defined at the top of `tools/generate_art.py`.
-- One light direction (top left), a dark 1 px outline, and y-sorted objects anchored at their base.
-- Changing a sheet layout means updating `tile_art.gd` (or the script that loads it) and this table together.
+## Changing a sheet
+Changing a sheet's layout means updating `tile_art.gd` (or the script that loads it) and the tables above together. In 2.2 icons move from one long row to a grid with names, so that adding one no longer means counting columns.

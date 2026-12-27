@@ -1,6 +1,6 @@
 # Architecture
 
-How the code works **today** (version 1.4.0, in progress: the 1.3 features and the first part of the underground). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
+How the code works **today** (project version 1.7.0, with 1.4 to 1.9 and the water half of 2.0 built). If you change structure, update this file. The reasons behind choices are in `docs/DECISIONS.md`.
 
 ## 1. File map
 
@@ -21,8 +21,8 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Chest contents | `chest_slots.gd`: a list of `[id, count, quality]` slots per chest |
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |
-| Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `balance`, `climate`, `biomes` (older maps) |
-| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`, `draw_tiles.py`), `tools/draw_water_life.py`, `tests/` (`water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
+| Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `water_creatures`, `bosses`, `drops`, `fish`, `balance`, `climate`, `biomes` (older maps) |
+| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`, `draw_tiles.py`), `tools/draw_water_life.py`, `tests/` (19 files, among them `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
 
 ## 2. Runtime scene tree
 
@@ -58,6 +58,7 @@ Everything below `Main` is created in code.
 
 ### Underground
 - The cave layer shares the surface's grid, far to the south: the cave under `(x, y)` is at `(x, y + CaveGenerator.DEPTH)`. So chunks, saving, building and the minimap work unchanged.
+- `CaveGenerator.EDGE` (row 16,384) is where the surface ends and cave rows begin. Real levels replace this in 2.3 (D-057).
 - `Caves` moves the player between a cave mouth and its ladder, and tells the clock and slime spawner when you are under.
 - Ore tiles carry a `tier` in `tiles.json`; the pickaxe must be at least that good. Furnace recipes need a furnace nearby.
 
@@ -108,28 +109,38 @@ Everything below `Main` is created in code.
 ## 6. Performance notes
 - The endless map generates one chunk per frame ahead of the player. Old islands are generated whole at startup.
 
-## 7. Where it is heading (D-030)
-Not built. Behaviour is in `docs/FEATURE_SPECS.md`. File names below are suggestions.
+## 7. Where it is heading (D-054)
+Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. New file names are suggestions.
 
 | Version | Change to the code |
 |---|---|
-| 1.4 | Swing resolves creatures and tile together (`hand_controls.gd`); hardness in `tiles.json`; i-frame timer for the player; key defaults and migration (`keybinds.gd`) |
-| 1.5 | `drops.gd` (world items); chest slots in `GameState`, save version 6; new `storage_menu.gd` reusing the slot widgets of `bag_menu.gd` |
-| 1.6 (built) | `minimap.gd` (corner map, zoom, coordinates, chunk pictures), `map_screen.gd` (full map, list, editor), `map_view.gd` (pan and zoom), `waypoints.gd`; `coordinates` and `minimap_zoom` in `game_settings.gd` |
-| 1.7 | `boat.gd` and the new `raft.png` layout (built); larger `player.png` for animations |
-| 1.8 | `projectile.gd`; off-hand equipment slot |
-| 1.9 | Rest of the underground (shovel, anvil, cave creatures, water). Drops and waypoints must work per layer |
-| 2.0 | `farming.gd` with crop state saved per cell and timed by game clock |
-| 2.1 | `npc.gd`, `data/npcs.json` |
-| 2.2 | `power_network.gd`, `machine.gd`, catch-up on chunk load |
-| 2.4 | `cloud_save.gd` around `save_system.gd` |
-| 2.5 | Separate input from simulation; more than one player |
+| 2.1 | `view_zoom.gd` (view size, interface size, spawn distance); `aim.gd` taken out of `hand_controls.gd`; body boxes in `world.can_move_to()`; landmarks split into parts |
+| 2.2 | Icons by name (`item_defs.gd`, `icons.json`); creature sheets with 4 directions and attack phases (`creature.gd`); held-item sprites; `tools/check_art.py` |
+| 2.3 | `world_data.gd` as the only door to tiles: `(cell, level)` and three slots; `data/materials.json`; save version 7; `TileDefs` split into ground, cover and object |
+| 2.4 | `creative_menu.gd` rebuilt from the data files; `blueprint.gd`; undo list |
+| 2.5 | `level_view.gd` (one per shown level) taken out of `chunk_renderer.gd`; `height_generator.gd`; `cover_fade.gd`; `WORLD_GEN` 6 |
+| 2.6 | `building.gd` becomes shapes times materials; `rooms.gd`; `station.gd` (fuel, queue) |
+| 2.7 | `cave_generator.gd` replaced by regions in `data/regions.json`; places from blueprints |
+| 2.8 | `person.gd`, `data/people.json`, `places.gd` |
+| 2.9 | `farming.gd`, crop state per cell on the game clock |
+| 3.0 | `settlement.gd`, `jobs.gd`; `away_work.gd` (output over time), shared with 3.2 |
+| 3.1 to 3.5 | `boat.gd` with health; `power_network.gd`, `machine.gd`; items as objects in `inventory.gd`; `weather.gd` |
+| 3.6, 3.7 | `cloud_save.gd`; input separated from simulation |
+
+### The order inside 2.3 matters
+1. Write `WorldData` with today's behaviour behind it, and move every direct use of `_grid`, `get_tile` and `set_tile` to it. Tests stay green.
+2. Add slots, still on one level. Upgrade saves.
+3. Add levels, and move the caves from the far south to level -1.
+4. Only then add new blocks and materials.
+
+Each step can be released by itself, so there is never a half-changed game.
 
 Rules for all new work:
 - `world.gd` is already too big: each feature gets its own script.
 - New content is data in `data/*.json` and appears in creative mode.
+- From now on, don't add code that adds or subtracts `CaveGenerator.DEPTH`; ask `Caves` or `CaveGenerator.is_under()`, so 2.3 has fewer places to change.
 - Avoid code that can only ever handle one player (D-048).
-- Avoid per-frame loops over the whole map. Use dictionaries and signals.
+- Avoid loops over the whole map every frame. Use dictionaries and signals.
 
 ## Items and gear (1.2)
 - `data/items.json`: stats per item (`damage`, `slot`, `defense`, `insulation`, `bonus`, food values, `info`).

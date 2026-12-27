@@ -25,6 +25,6 @@
 ## Tools
 - Godot Engine (MIT), Pillow (HPND) for the art script.
 
-Packs being considered for later versions are listed in `docs/ASSET_PLAN.md`. None of those are in the game; credit them here when they are added.
+Packs being considered for later versions are listed in `docs/ASSET_PLAN.md`. Apart from the CraftPix art named above, none of those are in the game; credit them here when they are added. Art made with an AI tool is listed here too, with the tool and date (D-065).
 
 *Add every third-party asset (art, audio, fonts) here with its author, source link and license.*

@@ -5,7 +5,7 @@
 ## 1. What this project is
 
 **Wildlands** is a top-down, pixel-art survival game with procedurally generated islands.
-The long-term goal is a big open-world survival sandbox that may later be sold (`docs/PROJECT_SCOPE.md`, D-030).
+The long-term goal is a big open-world survival sandbox that may later be sold: one connected world with hills, caves and buildings on several levels, one art style, and a camp that can grow into an empire (`docs/PROJECT_SCOPE.md`, D-030, D-054).
 Built with **Godot 4 (GDScript)**, edited in **VS Code**, distributed as a **Windows .exe via GitHub Releases**.
 
 - Owner: TfxNexus (solo developer, learning; explain steps clearly, don't assume Godot expertise)
@@ -24,9 +24,12 @@ Built with **Godot 4 (GDScript)**, edited in **VS Code**, distributed as a **Win
 | 6 | `docs/DECISIONS.md` | Why things are the way they are (don't undo without reason) |
 | 7 | `docs/WORKFLOW.md` | Setup, git, export and release procedures |
 | 8 | `CHANGELOG.md` | History of changes by version |
-| 9 | `docs/FEATURE_SPECS.md` | How each planned feature (1.4+) should behave. Read the section for your milestone |
-| 10 | `docs/ASSET_PLAN.md` | What art to draw or borrow, with licences. Read before any art task |
-| 11 | `docs/ART_REPLACEMENTS.md` | The owner's list of art to replace, what is done, and what to leave alone. Read before any art task |
+| 9 | `docs/FEATURE_SPECS.md` | How each planned feature should behave. Read the section for your milestone |
+| 10 | `docs/AUDIT.md` | Known faults, their causes in the code, and where they get fixed. Read before 2.1 work or any bug fix |
+| 11 | `docs/WORLD_LAYERS.md` | How height, caves and upper floors will work and look. Read before 2.3, 2.5, 2.6 and 2.7 |
+| 12 | `docs/ART_GUIDE.md` | Sheet layouts and the look all art must reach. Read before any art task |
+| 13 | `docs/ASSET_PLAN.md` | Where art comes from, with licences and tools. Read before any art task |
+| 14 | `docs/ART_REPLACEMENTS.md` | What to replace, what is done, and what to leave alone. Read before any art task |
 
 If the repo contents and these docs disagree, **the code is the truth**. Tell the owner and fix the docs.
 
@@ -43,11 +46,11 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 2. **Do commit** `.uid` files and `export_presets.cfg`. Godot 4.4+ needs the `.uid` files to keep script references stable.
 3. **Move or rename files inside Godot's FileSystem dock**, not in VS Code or Explorer, so references and `.uid` files update. Mention this to the user whenever a restructure is needed.
 4. **Do not add third-party addons or dependencies** without asking the owner and recording a decision in `docs/DECISIONS.md`.
-5. **Art:** PNGs in `assets/art/` come from `tools/generate_art.py`; PNGs in `assets/art/pack/` come from `tools/import_assets.py`, then `generate_underground.py`, then `import_art_17.py`, then `draw_gear.py`, `draw_forge.py`, `draw_caves.py`, `draw_fish.py` (run `generate_art.py` first). `tools/draw_water_life.py` makes `assets/art/water_creatures.png` on its own. To change art, edit the script and re-run it (or overwrite a PNG with hand-made art of the same layout, see `docs/ART_GUIDE.md`). Don't add third-party art without recording the license in `CREDITS.md`.
+5. **Art:** PNGs in `assets/art/` come from `tools/generate_art.py`; PNGs in `assets/art/pack/` come from `tools/import_assets.py`, then `generate_underground.py`, then `import_art_17.py`, then `draw_gear.py`, `draw_forge.py`, `draw_caves.py`, `draw_fish.py` (run `generate_art.py` first). `tools/draw_water_life.py` makes `assets/art/water_creatures.png` on its own. To change art, edit the script and re-run it (or overwrite a PNG with hand-made art of the same layout, see `docs/ART_GUIDE.md`). Don't add third-party art without recording the license in `CREDITS.md`, and **don't add any new pack until the owner has decided D-061**. New art must pass the checks in `docs/ART_GUIDE.md` and be approved by the owner next to existing art.
 6. **Use static typing** in GDScript wherever practical, and follow the conventions in `docs/ARCHITECTURE.md`.
 7. **Keep creative mode complete:** anything new must be testable from the B panel (`creative_menu.gd`), without commands.
-8. **One feature at a time.** Finish, test, commit, then start the next. A big scope is intended (D-030); follow the roadmap order.
-9. **Planned is not built.** `docs/FEATURE_SPECS.md` and decisions marked *planned* describe the future; check the code before relying on them. Don't assume there is only ever one player (D-048).
+8. **One feature at a time.** Finish, test, commit, then start the next. A big scope is intended (D-030, D-054); follow the roadmap order, and don't pull later milestones forward.
+9. **Planned is not built.** `docs/FEATURE_SPECS.md` and decisions marked *planned* describe the future; check the code before relying on them. Don't assume there is only ever one player (D-048). Decisions marked *Proposed* still need the owner's yes before you build on them.
 9b. **Don't rewrite working code** to match personal style. Make the smallest change that meets the task.
 10. **Never claim something runs** unless you verified it or clearly label it untested. Godot API names change between versions; if unsure, say so.
 
@@ -75,7 +78,7 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 3. Tell the owner the plan in a few sentences. Say which files change and whether any step is done in the **Godot editor** (scenes, project settings, export) versus **VS Code** (scripts).
 4. Provide **complete file contents** for new files, and clear before/after edits for existing ones. Give exact file paths.
 5. Give a short manual test checklist (what to press, what should happen).
-6. Give a conventional commit message with every zip (below). The owner commits once it works.
+6. Give a conventional commit message with every zip or push (below). The owner commits once it works, unless they ask you to push to `main` yourself.
 7. **Handoff update (required):** update `docs/STATUS.md` and `CHANGELOG.md`. Update `docs/ARCHITECTURE.md` if structure changed, `docs/ROADMAP.md` checkboxes, and `docs/DECISIONS.md` if a design choice was made.
 
 
@@ -96,7 +99,7 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `chore`, `art`. Mark a
 Begin each such reply with one line so the owner always knows where they are:
 
 ```
-📍 Milestone M10 (Foundations) · Task 3/6: split world.gd · Files: world.gd · Docs: STATUS.md
+📍 Milestone 2.1 (Feel and fixes) · Task 1: wider view · Files: player.gd, project.godot · Docs: STATUS.md
 ```
 
 Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on the roadmap, say so (`Off-roadmap: bugfix`). If you're unsure which task applies, check `docs/STATUS.md` and ask.
@@ -124,8 +127,8 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Audio | `audio.gd`; WAVs from `tools/generate_audio.py` |
 | Save | `game_state.gd` (autoload `GameState`), `save_system.gd`, three slots: `user://save.json`, `save_2.json`, `save_3.json` |
 | Scripts | All in the project root; the full map is in `docs/ARCHITECTURE.md` section 1. Data is in `data/*.json` |
-| Map | Endless, loaded in 16-tile chunks (`world_gen` 4). Older saves keep their 192 × 192 island. 16 px per tile |
-| Internal resolution | 480 × 270, scaled to a 1440 × 810 window |
+| Map | Endless, loaded in 16-tile chunks (`world_gen` 5). Caves are stored far to the south in the same grid (levels are planned in 2.3). Older saves keep their 192 × 192 island. 16 px per tile |
+| Internal resolution | 480 × 270, scaled to a 1440 × 810 window (640 × 360 with zoom steps planned in 2.1, D-055) |
 | Controls | WASD move, Shift sprint, left click hit / break, right click use, E inventory / close, F use, C craft, Space attack, M map, X map zoom, Tab stats, Esc pause, R after death (D-039) |
 | Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, and more: the full list is in `data/tiles.json` |
 | Seed | `world_seed` export var on `world.gd`; `0` means random |

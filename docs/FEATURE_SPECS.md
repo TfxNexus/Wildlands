@@ -1,152 +1,259 @@
-# Feature specs (1.4 onwards)
+# Feature specs
 
-What each roadmap item should do. **1.4 is built; nothing from 1.5 on is.** Numbers are first guesses and belong in `data/balance.json`. "Today" notes come from reading the code on 2026-12-25 and were not run.
+How each milestone in `docs/ROADMAP.md` should behave. **Nothing from 2.1 on is built.** Numbers are first guesses and belong in `data/balance.json`. Levels and caves have their own file: `docs/WORLD_LAYERS.md`.
 
-## 1.4 Controls and combat feel
+Rule for all of it: new content is data in `data/*.json`, shows up in creative mode by itself, and never assumes there is only one player (D-048).
 
-### Controls
+---
 
-| Input | Does |
+## What is built (1.4 to 2.0), in short
+The code is the truth; this is only a guide to it.
+
+| Area | How it works now |
 |---|---|
-| WASD, Shift | Move, sprint |
-| Left click | Use the held thing as a tool or weapon: hit, chop, mine, punch, break (hold to repeat) |
-| Right click | Use: interact with what you point at, otherwise use the held item |
-| E | Open inventory; close any open screen |
-| Q | Drop one held item (from 1.5); Ctrl+Q drops the stack |
-| 1-9, wheel | Hotbar (wheel over the minimap zooms it instead, from 1.6) |
-| C, M, Tab, Z, F1, Esc, Space | Craft, map, stats, smart aim, help, pause, swing |
+| Controls | Left click hits, right click uses, E inventory, Q drops, F uses without a mouse. Full list in `README.md` |
+| Swing | One swing hits every creature in the arc and the target tile. Stamina once per swing |
+| Safe window | 0.8 s after a hit, with blink and knockback. Poison, hunger, cold and hazards ignore it |
+| Drops | Loot lies on the ground, slides to you within a tile, merges, is saved. At most 200 piles; ordinary things vanish after 10 minutes, gear never |
+| Chest | 27 slots; sort, search, take all, deposit all, quick stack |
+| Map | Zoom, pan, coordinates from spawn (east +X, north +Y), waypoints per level, death marker |
+| Shield and bow | Off-hand slot, block from the front for stamina; hold to draw, release to shoot |
+| Underground | Shovel, ladder, ore tiers, furnace, anvil, torches, bats, spiders, lakes, mines and grottos |
+| Water | Six fish by water and land, shoals, turtles, jellyfish, sharks that hunt the raft |
 
-- **Right click order:** 1) thing pointed at (chest, door, bed, NPC, ladder) 2) held item's use 3) raise shield (from 1.8).
-- F (eat), T (drink), H (heal), G (wear), V (pick piece), Q (place) and X (take back) stop being default keys. F becomes a keyboard "use" for players without a mouse; I is freed.
-- `keybinds.gd` saves custom keys. Clear or convert old entries so nobody keeps E on "Use".
+---
 
-### Smart aim
-Today `TargetMarker` in `world.gd` draws a dotted line and pulsing gold corners. Remove the line only.
+## 2.1 Feel and fixes
 
-### One swing, many targets
-Today `HandControls.primary()` either attacks or gathers, so a creature in range blocks the tree. New rule: a swing hits every creature in its arc **and** the target tile. Stamina and the swing sound are charged once per swing, not per target.
+### Camera (D-055)
+| Step | View | Tiles | On a 1080p screen |
+|---|---|---|---|
+| Close (today) | 480 x 270 | 30 x 17 | 4 screen pixels per art pixel |
+| **Normal (new default)** | 640 x 360 | 40 x 22 | 3 per art pixel |
+| Far | 960 x 540 | 60 x 34 | 2 per art pixel |
 
-### Punching and breaking
-- Trees and plants can be hit with anything that has no special use on the target; an axe is much faster.
-- Weak built pieces (campfire, lean-to, wall, door, floor, bed, chest) can be broken by hand, slowly. They return their item.
-- A chest with something in it can't be broken (from 1.5 it may spill its contents instead).
-- Rock, ore and peaks need a pickaxe (unchanged from D-016).
-- A floor or wall needs a few hits, so one stray swing does not wreck a base.
+- All steps are whole numbers, so pixels stay square. Key: plus and minus, and a slider in Settings. The mouse wheel stays with the hotbar.
+- On screens where a step isn't a whole number (1440p with Close), show a little more world rather than blur.
+- The camera leans up to 2 tiles towards the pointer (can be switched off).
+- Interface has its own size setting: Small, Normal, Large.
+- Bosses and big buildings may ask for one step further out.
+- Creatures appear 2 to 6 tiles **outside** the current view.
 
-### I-frames
-Today each slime has its own cooldown, so several can hit in the same frame.
-- After a hit from a creature or projectile: 0.8 s invulnerable, sprite blinks, short knockback.
-- Poison, starving, cold and hazard ticks ignore i-frames and do not grant them.
-- Creatures get a very short window too, only if fast weapons make it necessary.
+### Aim (D-056)
+Order for every click:
+1. **What the pointer is on**, using the picture and not only its tile. If the hand can act on it within reach, that is the target.
+2. **Nudge (Light):** otherwise the best target for what you hold within 1 tile of the pointer and within reach.
+3. **The tile you point at**, or the tile in front of you if it is out of reach.
 
-## 1.5 Loot on the ground and chests
+- Reach is 2 tiles for every hand action, checked when the hit lands.
+- Things you use (ladder, chest, door, bed, person) always come before things you harvest on right click.
+- Outline: white works, red doesn't, with a small icon of the tool you need. Nothing is outlined if nothing can happen.
+- Strong help (for playing without a mouse): the nearest useful target in the half circle you face.
+- Swords swing towards the pointer in 8 directions. Fighting never turns you round by itself, except in Strong.
 
-### Dropped items
-- Every source spawns a world drop: harvesting, breaking, creatures, bosses, loot chests, fishing (flies to you).
-- Pickup radius: 1 tile to start, stored as a stat so 2.3 can raise it. Items slide to you when in range.
-- A dropped-by-you item can't be picked up for 1 s.
-- Full inventory: the item stays on the ground.
-- Identical drops merge. Drops keep quality data, are saved, and are never placed in walls or deep water.
-- Performance: cap loose drops (about 200) and merge aggressively. Ordinary resources may despawn after 10 minutes; gear never does.
+### Bodies and depth
+- Walking checks a box 10 px wide and 6 px deep at the feet. Creatures have their own size in `creatures.json`.
+- Each object in `tiles.json` may have a `solid` box smaller than its tile, so you can slip past a trunk. The box moves with the picture's random nudge.
+- Large places are lists of parts (`stone`, `column`, `arch top`), each with its own foot line and solid box. Walk between and under.
+- Things turn see-through only when they really cover you: more than a third of your body.
 
-### Chest screen
-Layout like Core Keeper or Terraria: chest grid on top, your whole backpack and hotbar below.
-
-| Control | Result |
+### Small rule changes
+| Thing | New behaviour |
 |---|---|
-| Sort | Cycle by name, type, amount; merges stacks. Separate button for chest and backpack |
-| Search | Typing dims items that don't match. While typing, E and Q are letters; Esc leaves the box |
-| Take all | Chest to inventory, as much as fits |
-| Deposit all | Backpack to chest; the hotbar is left alone |
-| Quick stack to chest | Move only items the chest already holds |
-| Quick stack to inventory | Take only items you already carry |
-| Shift-click, drag, right click | Jump across, move, split |
-| E or Esc | Close |
+| Felled tree | Leaves a stump. The tree returns after 8 to 12 minutes only if the stump is still there. Dig the stump out for good |
+| Hole | Fill it with the shovel; free in 2.1, costs a block from 2.3 |
+| Bed | Sleep from dusk: skips to dawn if no enemy is near. Hunger and thirst go down as if the night had passed |
+| Campfire | Night creatures won't come within 4 tiles. If something does hit you there, it hurts |
+| Door | One animation; opens for you, and for people later, never for creatures |
 
-- Today a chest is `{item id: count}`. It becomes a list of slots (27 to start). Save version 6 converts old chests; anything over capacity goes into extra slots, never lost.
+---
 
-## 1.6 Map, coordinates, waypoints
+## 2.2 One look
+See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 
-### Zoom
-Three or four fixed steps for the corner map. Wheel while the pointer is over it, **+ / -** buttons beside it, and a rebindable "Map zoom" key that cycles. The full map zooms with the wheel and pans by dragging.
+**Reference scene:** `tests/scenes/look.tscn` (planned) with the player, a person, tree, rock, bush, house corner with door, chest, furnace, slime, boar and cliff, on three grounds, with a day, night and torch switch. Every new sprite is judged there.
 
-### Coordinates
-- `X, Y` in tiles from world spawn. East is +X, north is +Y. Spawn is 0, 0, wherever your bed is.
-- Small text under the corner map, visible during play. Underground adds the layer name.
-- On by default. Toggled from a button on the full map and from Settings; both change one value in `settings.cfg`.
-- Older island saves use that island's start as 0, 0.
+**`tools/check_art.py`:** reports colours outside the palette, black outlines, stray single pixels, wrong sheet size and missing shadows. It warns; the owner decides.
 
-### Waypoints
-- **Create:** "Add waypoint" at your position, or right click a spot on the full map.
-- **Set:** name (up to 20 characters), icon (about 12: home, mine, cave, chest, farm, camp, danger, star, flag, fish, village, ruin), colour.
-- **List:** on the full map, with distance and direction, sorted by distance; rename, change icon, show or hide, delete (with a confirm step).
-- Hidden or off-screen rules: visible waypoints sit on the edge of the corner map pointing the way.
-- Saved per slot, with the layer (and island, for old saves). A death marker is added automatically and can be deleted.
+---
 
-## 1.7 Art and animation
-- **Boat (built):** down, up and side views (side mirrored), a paddle stroke, gentle bob and wake. The player stands. No turn step; add one if turning reads poorly.
-- **Player animations:** add frames to `player.png` for tool arcs (chop, mine), punch, eat or drink, fishing cast and reel, shield raise, bow draw.
-- **World reactions:** tree shake and fall, rock crumble, bush rustle, chest lid, door swing, crop sway, splash.
-- Short actions (eat, craft at furnace) show a small progress ring so they can be interrupted by damage.
+## 2.3 Ground and materials (D-057)
 
-## 1.8 Shields and projectiles
-- Off-hand is a new equipment slot. Shields have `block` (share of damage stopped) and a stamina cost per block; they never break (D-037).
-- Holding right click raises the shield when nothing else claims right click. Blocking slows you and only covers the direction you face. No stamina, no block.
-- Projectiles: one class with speed, damage, owner, lifetime; stops at walls and trees; used by players, creatures and later turrets.
-- Bow in hand: hold **left click** to draw, release to shoot toward the mouse. Right click stays free for blocking only when the off hand holds a shield and the bow is not drawn.
-- Arrows: crafted from wood, stone and fiber; some can be picked up again.
+### Ground you can take and place
+| Tool | Works on | Gives |
+|---|---|---|
+| Shovel | Grass, dirt, sand, clay, mud, gravel, snow | The block |
+| Pickaxe | Stone grounds, ice, bricks | The block |
+| Hoe (2.9) | Grass, dirt | Tilled soil |
+| Axe or hand | Laid planks and paths | The piece back |
+| Bucket | Water, lava (3.5) | A full bucket |
 
-## 1.9 Underground
+- One dig lowers the ground's state: grass becomes dirt, dirt becomes a pit, a pit becomes a hole to the level below. Placing a block goes back up one step.
+- Water next to a pit fills it, up to 7 tiles from its source, so ponds and canals work without flooding the world.
+- Grass creeps back over bare dirt slowly; not under roofs.
+- Digging under a building is blocked with a clear message.
 
-### How you get there (D-045)
-**Shovel anywhere, with cave entrances as shortcuts.** Cave sites only appear in some mountain areas of an endless map, so entrances alone would be hard to find.
-- Dig open ground (not water, not under buildings): three stages of digging, getting darker, then a hole with a ladder.
-- You arrive at the same X, Y on the cave layer in a small cleared pocket. The ladder goes back up.
-- Cave entrances lead straight down and open into larger, richer caves.
-- "Slowly" comes from digging time, stamina cost and a short climb-down animation. There are no height levels within a layer.
+### Material families
+| Family | Kinds | What differs |
+|---|---|---|
+| Wood | Oak, birch, pine, palm, mangrove, charred, glowcap | Colour, planks, strength. Pine gives resin, palm bends for boats, charred burns longest |
+| Stone | Granite, limestone, sandstone, slate, basalt, marble | Colour, bricks, strength, how fast you mine it |
+| Soil | Dirt, sand, clay, mud, gravel, snow, ice | Clay makes bricks and pots, sand makes glass |
+| Metal | Copper, tin, bronze, iron, steel, silver, gold, deep metal (3.5) | Tool level and use: silver hurts night creatures, gold is for trade and fine gear |
+| Fibre and hide | Plant fibre, cotton, wool, silk; hide, thick hide, scales | Ropes, cloth, armour |
+| Gems | Quartz, amber, ruby, sapphire, emerald | Accessories, trade, lamps |
 
-### Contents
-- Layer map: solid rock you mine through, open chambers, underground lakes.
-- Ores by distance from spawn and by chamber: copper, iron, gold, crystal. Existing `ore` becomes iron ore, so old saves keep their items.
-- Pickaxe tiers gate ores: wood mines stone and copper, copper mines iron, iron mines gold and crystal.
-- Torch: wood + resin, or wood + slime gel. Held (lights around you, takes the hand) or placed.
-- Furnace: stone, placed; takes ore + fuel over time into bars. Anvil for metal gear.
-- Darkness is always on; monsters spawn in unlit areas; torches keep spawns away.
-- Temperature is stable underground.
-- Points of interest: abandoned mine, crystal grotto, underground camp.
+- `data/materials.json` holds colour shades, hardness, tool level, burn time and strength.
+- **Items are shapes times materials.** "Plank" is one shape; each wood makes its own plank with a recoloured icon and tile. New materials then cost one data entry and one colour ramp.
+- Recipes ask for a tag (`any_wood`) or a kind (`birch`). Old `wood` items become oak.
+- Which trees give what follows the trees already in the game: two forest shapes for oak and birch, snowy trees for pine, beach palms, swamp trees for mangrove, dead swamp trees for charred.
 
-## 2.0 Water life and farming
-- Water creatures: fish shoals (visual and catchable), turtle, jellyfish, shark in deep sea, crab (exists). Hostile ones can hit the boat.
-- Fishing: species by biome and depth, rarer catches with better rods.
-- Farming: hoe tills grass or forest floor; seeds from wild plants and chests; watering can filled at fresh water; rain can water later.
-- Growth uses in-game time, so it continues while the chunk is unloaded. Unwatered crops pause, they do not die.
+---
 
-## 2.1 NPCs and places
-- NPCs: trader (swap goods, no coins at first), healer, smith, explorer (marks a place on your map). Simple requests ("bring 10 fish"), no dialogue trees.
-- Uses for existing places: ruins hold blueprints; wrecks give salvage and boat upgrades; caves lead underground; chests restock after many days.
-- New places: village (traders), shrine (temporary buff), lookout tower (reveals a large area), fishing dock (boat spot and fish trade), old workshop (parts for 2.2).
+## 2.4 Creative workshop (D-063)
+| Page | Contents |
+|---|---|
+| Things | Every item and block as pictures, by family, with search and favourites |
+| Build | Shapes and materials, brushes, blueprints |
+| Life | Creatures, people, bosses; amount, elite, frozen, friendly |
+| World | Time, weather, seasons, growth, difficulty, spawning |
+| Go | Biomes, places, levels, waypoints, coordinates |
+| Tests | Reference scene, showrooms, speed check, reset area |
 
-## 2.2 Electricity and automation
-- Power: burner generator, water wheel, solar panel. Wires connect tiles; a network has supply and demand.
-- Devices: lamp, switch, pressure plate, conveyor, auto-miner (on ore only), auto-furnace, sprinkler, harvester, turret.
-- Machines are simulated as production over time, not item by item while unloaded: on load, add what would have been made, limited by fuel and storage.
+- Tools: brush (1, 3, 5, 9), line, box, fill, replace, pick, select, copy, paste, turn, mirror, undo (50 steps).
+- Choose the slot (ground, cover, object) and the level you work on.
+- Fly with double tap Space; level up and down on Page Up and Page Down; hide roofs with H.
+- A blueprint is a small JSON file: size, levels, and slot lists with names, not ids.
+- Lists come from the data files. A test compares them, so nothing can be forgotten again (A-27).
 
-## 2.3 Accessories and upgrades
-Two or three accessory slots. Examples: magnet ring (pickup radius), swift boots, miner's lamp, warm charm, quiver. Found in points of interest and boss drops.
+---
 
-## 2.4 Cloud saves
-Free options checked on 2026-12-25 (terms can change, re-check before building):
+## 2.5 Heights and ways down
+All in `docs/WORLD_LAYERS.md`.
+
+---
+
+## 2.6 Homes and halls (D-062)
+
+### Building
+- Hold the **hammer** and a wheel of shapes opens: wall, half wall, door, window, floor, roof, stairs, fence, gate, pillar. Pick the material from what you carry or have in chests nearby.
+- A ghost shows the piece in place, green or red with the reason. Drag draws a line or a room. R turns it. Ctrl+Z takes back the last placement and returns the material.
+- Hit a wall with better material in hand to upgrade it in place. Taking down returns everything.
+- Placing costs material directly; there is no separate step of crafting walls.
+
+### Walls, roofs and floors
+- A wall fills its tile: top face, front face, joins on all sides. Doors and windows sit **inside** the wall and take its frame.
+- A roof covers a closed room by itself when you choose "roof", with your material and one of three shapes. From outside you see it; inside it fades.
+- An upper floor needs a wall or pillar within 4 tiles below. Stairs join the levels.
+- Cellars: dig down inside the house, line the walls, add stairs.
+
+### Rooms
+| Room | Needs | Gives |
+|---|---|---|
+| Bedroom | Bed, light, door | Better rest |
+| Kitchen | Oven or fire, table | Meals last longer |
+| Workshop | Two stations, storage | Faster work |
+| Hall | 40 tiles, table, six seats, two banners | Meeting place for settlers (3.0) |
+| Greenhouse | Glass roof, soil | Crops in winter |
+
+A room is closed by walls and doors, up to 400 tiles. Beauty is counted simply from matching sets and decorations.
+
+### Stations take time
+Furnace, oven and kiln take fuel and a queue, and work while you are elsewhere. Crafting uses materials from chests within 8 tiles. The crafting window shows pictures, what you can make now, and what you are missing.
+
+---
+
+## 2.7 Underground reborn
+Regions and look: `docs/WORLD_LAYERS.md`, section 5. Life and finds:
+
+| Region | Plant | Ore or gem | Creatures | Places |
+|---|---|---|---|---|
+| Root caves | Lantern root | Copper, amber | Bat, root crawler, burrower | Camp, giant nest |
+| Ice caves | Frost lily | Tin, sapphire | Ice slime, frozen miner, white bat | Frozen ship, ice shrine |
+| Sandstone halls | Dry reed | Copper, ruby | Scorpion, sand worm, mummy | Tomb, buried market |
+| Fungus bogs | Puffball | Iron, emerald | Spore slime, snake, toad | Hermit's hut, fungus ring |
+| Sea caves | Kelp | Silver, pearl | Crab, eel, drowned sailor | Smugglers' den, wreck |
+| Granite caves | Moss | Coal, iron | Spider, golem, bat | Collapsed mine, forge |
+| Glowcap forest | Glowcap | Silver, quartz | Glow moth, shroom folk, stalker | Village of shroom folk |
+| Crystal fields | Crystal bud | All gems | Crystal golem, shard bat, mimic | Library |
+| Sunless sea | Pale weed | Gold, pearl | Blind fish, serpent, lantern jelly | Lighthouse |
+| Buried city | Ivy | Steel scrap, gold | Guardian, rat, ghost | Great hall, vault |
+
+- Danger follows light: creatures avoid lit places, so torches and lamps are how you claim ground.
+- Cracked rock looks cracked and drops when hit nearby, with a second of warning.
+- Rails are placed like floor; a cart carries you or a chest.
+
+---
+
+## 2.8 People and places
+- A person has: name, look, home, work, daily routine, likes, and what they think of you (0 to 5 hearts). All in `data/people.json`.
+- Routines are simple: home at night, work by day, a meeting place at noon. When you are far away they are placed where they should be, not simulated.
+- Talk is short lines chosen by weather, place, time and hearts. No dialogue trees, no story campaign.
+- Trade is swapping at first, with coins from 3.0. Stock changes every few days and depends on the biome.
+- Requests: bring, find, build, escort, defeat. One at a time per person, none that expire while you are away.
+- Existing places get a use: ruins hold blueprints and a puzzle, wrecks give salvage and boat parts, old chests refill after many days.
+- Places are made from blueprints (2.4), with loot, people and creatures in data.
+- **Density goal:** something to notice on every screen, a small place every 60 to 100 tiles, a large one every 300 to 500.
+
+---
+
+## 2.9 Farming and food
+- Growth uses game time, so it goes on while the area is not loaded. Unwatered crops pause.
+- Soil quality from clay, compost and manure. Each crop has two good biomes and seasons later (3.4).
+- Animals need food, water and a shed; they breed slowly. Neglect stops produce, it doesn't kill.
+- Meals: base plus extras decide the effect, so players can experiment. Food spoils only if the player switches that on.
+
+---
+
+## 3.0 Your empire
+| Rank | Needs | Opens |
+|---|---|---|
+| Camp | Banner, fire, bed | First settler |
+| Village | 4 settlers, storage, kitchen | Jobs, trader visits |
+| Town | 10 settlers, wall, workshop, hall | Trade routes, guards, second settlement |
+| City | 25 settlers, three districts, a great project | Titles, rare settlers, world projects |
+
+- **Jobs:** farmer, woodcutter, miner, cook, smith, builder, hauler, guard, fisher, healer. A settler works from a station or zone and uses shared chests.
+- **Needs:** bed, food, safety, and something they like. Shown as one face, with the reason one click away.
+- **Raids:** a day's warning, sized to the town's rank, with a prize. Off, normal or hard in Settings.
+- **Away time:** work is worked out as output over time when you return, limited by storage and supplies, the same way as machines (3.2).
+- At most 25 settlers move at once in view; the rest are shown at work.
+
+## 3.1 The sea
+- Clear water shows the seabed to about 3 tiles deep. Diving moves you to level -1 under water; air lasts 40 s, longer with gear.
+- Boats are placed things with health and a hold. Sharks and rocks damage the boat, not you (changes D-053).
+- Fishing: watch for the bite, click in time, then keep the line in the green while the fish pulls. Better rods make it easier.
+
+## 3.2 Power and automation
+- Networks have supply and demand; too little power slows machines rather than stopping them.
+- While an area is not loaded, machines are worked out as output over time, limited by fuel and storage.
+- Water wheels need a river, windmills like high ground (2.5).
+
+## 3.3 Fighting and gear
+- Each weapon has reach, arc, speed, stamina cost and one special move on a held click.
+- Enemy families share a role system, so a biome's enemies work together.
+- Every item can be its own object with its own stats, so you may own several swords (A-17).
+- Accessories: three slots. Examples: magnet ring, swift boots, miner's lamp, warm charm, quiver.
+
+## 3.4 Weather, seasons, companions
+- A season lasts 10 days. Weather is per region and moves across the map.
+- Taming: feed, wait, name. Pets fetch, warn or carry; mounts need a saddle and can jump one-level drops.
+
+## 3.5 The Core
+- Reached by the deepest shafts and the volcano. Heat replaces cold as the danger.
+- Dungeons are built from room blueprints and always have a way back out.
+
+## 3.6 Cloud saves
+Free options checked on 2026-12-25 (check again before building):
 
 | Option | For | Against |
 |---|---|---|
-| Epic Online Services, Player Data Storage | Free; same service can do multiplayer relay | Needs an add-on (EOSG, MIT) and an Epic developer account; per-player size cap; players may need to sign in to carry a save across PCs |
-| Talo (open source, has a Godot plugin with saves) | Simpler to set up | Free-tier limits not checked |
-| Supabase | Full database | Free projects are reported to pause after about a week idle |
+| Epic Online Services, Player Data Storage | Free; the same service can link players online | Needs an add-on and a developer account; size limit per player |
+| Talo (open source, has a Godot plugin with saves) | Simpler to set up | Free limits not checked |
+| Supabase | Full database | Free projects are reported to pause after about a week unused |
 
-Suggested: try Epic first. Upload on manual save and quit, ask which to keep on conflict, never delete the local file.
+Upload on manual save and quit; ask which to keep on a conflict; never delete the local file.
 
-## 2.5 Multiplayer
-- Godot's built-in high-level multiplayer is free (LAN or direct IP, which may need port forwarding). Epic's relay could remove that need.
-- Host-authoritative: the host owns the world and saves it; clients send inputs.
-- This touches nearly every script, because they assume one player (`world.player`). From 1.4 on, write new systems to take "which player" as an argument so the change stays possible.
+## 3.7 Co-op
+- Godot's built-in multiplayer is free (LAN or direct address). The host owns and saves the world; others send what they press.
 - No free dedicated servers are planned.

@@ -14,7 +14,7 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
 5. Open Godot, click **Import**, and pick `project.godot` in the cloned folder. Wait for the first import to finish.
 6. In Godot: *Editor > Editor Settings > Text Editor > External*, enable **Use External Editor**, set the Exec Path to your `Code.exe` and the Exec Flags to `{project} --goto {file}:{line}:{col}`.
 7. Open the same folder in VS Code. Keep the Godot editor open while coding.
-8. Press **F5** in Godot. You should see an island and be able to walk with WASD.
+8. Press **F5** in Godot. You should see the title screen; start a game and walk with WASD.
 
 ## 2. Daily development loop
 
@@ -35,20 +35,25 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
   (Use the `_console.exe` build that comes in the Godot zip so you can see the output.) Expect `RESULT: PASS`. Add checks to `tests/smoke_test.gd` when you add features.
 - **Regenerate art** (only if you edit `tools/generate_art.py`): `pip install pillow`, then `python tools/generate_art.py`, then `python tools/import_assets.py path/to/assets.zip` for the pack sheets. Godot re-imports the PNGs automatically.
 
-The other test files (`controls_test.gd`, `creative_test.gd`, `endless_test.gd`, `endless_world_test.gd` in `tests/`) run the same way. Controls tests change with D-039 in 1.4.
+Every other file in `tests/` runs the same way; run them all before a release. The smart aim checks in `controls_test.gd` change in 2.1 (D-056).
 
-**Adding an outside asset pack:** follow "How a pack gets in" in `docs/ASSET_PLAN.md`. Never commit the downloaded zip.
+When you fix an entry in `docs/AUDIT.md`, add a check for it where you can, then tick the entry.
+
+**Adding an outside asset pack:** settle D-061 first, then follow "How a pack gets in" in `docs/ASSET_PLAN.md`. Never commit the downloaded zip.
+
+**Accepting new art:** go through "Checks before new art goes in" in `docs/ART_GUIDE.md`. The owner approves it in the game, then it is ticked in `docs/ART_REPLACEMENTS.md`.
 
 ## 3. Manual smoke test (before every commit or release)
 
 - [ ] Game launches with no red errors in the Debugger
-- [ ] Island is visible (animated water with foam shores, sand, grass, trees, rocks, bushes)
-- [ ] Player spawns on grass near the center
+- [ ] The world is visible (animated water with foam shores, sand, grass, trees, rocks, bushes)
+- [ ] Player spawns on open grass
 - [ ] WASD moves the player. Water, trees, rocks and bushes block movement. Sliding along edges works
 - [ ] Camera follows the player smoothly
 - [ ] Pixels look crisp (not blurry)
 - [ ] Title screen: pick a slot, start a game; Esc pauses; Save, quit, Continue restores the run
 - [ ] Build a wall and a door, break one by hand and get it back, open a chest
+- [ ] Go down a cave or a dug hole and back up
 - [ ] Dying shows the run summary and R works
 - [ ] A save from the previous release still loads
 - [ ] Features from the current milestone work as described in their acceptance criteria
@@ -85,9 +90,11 @@ Semantic-ish versioning: `v0.MINOR.PATCH` until 1.0 (so `v0.10.0` follows `v0.9.
 
 | Change | Bump |
 |---|---|
-| Milestone completed (new feature set) | MINOR (`v0.2.0`) |
-| Bug fix or small tweak after a release | PATCH (`v0.2.1`) |
-| Full game complete | `v1.0.0` |
+| A new act or a change of shape (3.0, 4.0) | MAJOR (`v3.0.0`) |
+| Milestone completed (new feature set) | MINOR (`v2.1.0`) |
+| Bug fix or small tweak after a release | PATCH (`v2.1.1`) |
+
+Long milestones may release in waves (2.2 does): use PATCH numbers for them (`v2.2.1`, `v2.2.2`).
 
 Record each version in `CHANGELOG.md`.
 
@@ -172,5 +179,7 @@ jobs:
 - [ ] `CHANGELOG.md`: under *Unreleased*
 - [ ] `docs/ROADMAP.md`: tick finished tasks
 - [ ] `docs/ARCHITECTURE.md`: if files, scenes, or systems changed
-- [ ] `docs/DECISIONS.md`: if a design choice was made
+- [ ] `docs/DECISIONS.md`: if a design choice was made, or the owner confirmed a *Proposed* one
+- [ ] `docs/AUDIT.md`: tick fixed faults, add new ones
+- [ ] `docs/ART_REPLACEMENTS.md`: tick approved art
 - [ ] `README.md`: features and controls if they changed

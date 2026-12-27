@@ -1,218 +1,351 @@
 # Roadmap
 
-Latest release: `v1.3.0`. 1.4 to 1.6 are built and awaiting release (project version `1.6.0`). M10 to M14, 1.1 to 1.3 and part of 1.9 (Underground) are built and playtested. History is in `CHANGELOG.md`.
+Rewritten 2026-12-27 for a long-term game. Latest release: `v1.3.0`. Everything up to 1.9 and the first half of 2.0 is built and waiting for the owner's check (`docs/STATUS.md`). Older milestones are at the bottom, history is in `CHANGELOG.md`.
 
-**Direction (D-030):** a big open-world survival sandbox with no final goal.
+**Direction (D-030, D-054):** a big open-world survival sandbox with no final goal, where you can cut into the land, build upwards and downwards, and grow a camp into an empire.
 
-**Rules:** one milestone at a time, in order. Each ends playable, passes the tests, is playable from creative mode where it adds content, and gets a tagged release. New ideas go to the backlog.
-**[Godot]** = needs the editor. Everything else is VS Code.
+**What makes Wildlands its own game (proposed, D-054):** one connected world seen from above. The hill you walk over is the hill you can dig into, the cave you find in it leads down into the deep, and the tower you build on top is just as real.
 
-Details for every 1.4+ item are in `docs/FEATURE_SPECS.md`. Art and asset sources are in `docs/ASSET_PLAN.md`.
+## Rules
+1. One milestone at a time, in order. **Each one ends playable**, passes the tests, and gets a tagged release.
+2. Everything new is reachable from creative mode in the same milestone.
+3. **No new content in an old style.** From 2.2 on, art that fails the checks in `docs/ART_GUIDE.md` does not ship.
+4. New ideas go to the backlog, not into the current milestone.
+5. Changes that break saves are grouped, so players are asked to accept a big change rarely (2.3 is the big one).
 
-## The plan from here
+Sizes are relative (S smallest), not time estimates. **[owner]** = needs the owner's choice or hands. **[Godot]** = needs the editor.
+
+Behaviour is in `docs/FEATURE_SPECS.md`, height and depth in `docs/WORLD_LAYERS.md`, art in `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`, known faults in `docs/AUDIT.md`.
+
+## The plan at a glance
 
 | Version | Name | Why it sits here | Size |
 |---|---|---|---|
-| 1.3.x | Stabilise | Untested code should not be built on | S |
-| 1.4 | Controls and combat feel | Every later feature uses these controls | M |
-| 1.5 | Loot on the ground and chests | Changes how items move, so it comes before new content | L |
-| 1.6 | Map, coordinates, waypoints | Self-contained, and needed before caves | M |
-| 1.7 | Art and animation | Sets the style before much new art is needed | L |
-| 1.8 | Shields and projectiles | Needs the 1.4 controls and 1.5 drops | M |
-| 1.9 | Underground | The biggest new system | XL |
-| 2.0 | Water life and farming | Uses drops, tools and art from earlier | L |
-| 2.1 | NPCs and places worth visiting | Needs farming, ores and fish to trade | L |
-| 2.2 | Electricity and automation | Needs ores, smelting and farming to automate | XL |
-| 2.3 | Accessories and upgrades | Rewards built on everything above | M |
-| 2.4 | Cloud saves | Save format has settled by now | M |
-| 2.5 | Multiplayer (optional) | Hardest; decide again when you get here | XXL |
+| **Act I** | **Make it feel right** | | |
+| 2.0 | Water life | Nearly done. Close it and release | S |
+| 2.1 | Feel and fixes | Camera, aim and clipping spoil everything built on top of them | M |
+| 2.2 | One look | Every later milestone adds art, so the style comes first | XL |
+| **Act II** | **A world you can shape** | | |
+| 2.3 | Ground and materials | The one big change to world data. Heights, homes and caves need it | L |
+| 2.4 | Creative workshop | Makes building and checking the next milestones much faster | M |
+| 2.5 | Heights and ways down | Hills, cliffs, bridges, and caves that start in hillsides | XL |
+| 2.6 | Homes and halls | Real building needs materials (2.3) and levels (2.5) | XL |
+| 2.7 | Underground reborn | Needs levels and the new art | XL |
+| **Act III** | **A living world** | | |
+| 2.8 | People and places | Characters need homes, roads and places to live in | L |
+| 2.9 | Farming and food | Needs ground you can work, and people who want food | L |
+| 3.0 | Your empire | Settlers, jobs, defence and trade on top of 2.6, 2.8 and 2.9 | XL |
+| 3.1 | The sea | Boats, seabed and islands | L |
+| 3.2 | Power and automation | Needs ores, farms and towns to supply | XL |
+| 3.3 | Fighting and gear | Uses heights, levels and every biome | L |
+| 3.4 | Weather, seasons, companions | Makes the finished world change over time | L |
+| 3.5 | The Core | The deepest level, dungeons and late game | L |
+| **Act IV** | **Share it** | | |
+| 3.6 | Cloud saves | The save format has settled | M |
+| 3.7 | Co-op (optional) | Hardest. Decide again when you get here | XXL |
+| 4.0 | Store release | Licences, polish, languages, controller | L |
 
-Sizes are relative (S smallest), not time estimates.
+---
 
-## 1.3.x: Stabilise (do first)
-- [x] Run all tests on Godot 4.8 (passed 2026-12-25 on Linux)
-- [x] Owner playtest of M11 to M14 and 1.1 to 1.3, in one long session (2026-12-25)
-- [x] Fix what the playtest finds (nothing to fix)
-- [ ] Decide the CraftPix repo question before adding more packs (`docs/ASSET_PLAN.md`, D-031)
-- [ ] Commit, export, tag
+# Act I: Make it feel right
 
-**Done when:** the current game plays without errors and is tagged.
+## 2.0: Water life (finish)
+- [x] Fish of several kinds by biome and water size
+- [x] Passive and hostile water creatures: shoals, turtles, jellyfish, sharks (D-053)
+- [ ] **[owner]** Work through the check list in `docs/STATUS.md` (1.5 to 2.0)
+- [ ] Fix what the checks find, test the Windows export, tag a release
 
-## 1.4: Controls and combat feel
-- [x] New default controls: **E** inventory (and closes any menu), **right click** uses (eat, drink, heal, wear, place, board, open, interact), **Q** drop (active from 1.5) (D-039)
-- [x] Old saved key settings upgrade cleanly
-- [x] Remove the smart aim dotted line; keep the corner marker on the target
-- [x] One swing hits **every** target in its area: creatures and the tree behind them (D-040)
-- [x] Punch with a bare hand or almost any held item: trees, plants, weak built pieces and floors. Rock and ore still need a pickaxe (D-041)
-- [x] Broken built pieces give the item back (replaces **X** take back)
-- [x] I-frames: a short invulnerable window after being hit, with blinking and knockback, so five slimes can't all hit at once (D-042)
-- [x] Update help panel, How to Play, README and tests
+Farming moves to 2.9. Seabed decoration and collecting from the boat move to 3.1, where the sea gets proper depth.
 
-**Done when:** you can play with mouse, WASD and E; standing in a pile of slimes hurts once per window; a swing damages a slime and the tree it stands on.
+**Done when:** the current game is checked by hand and released, so 2.1 starts from a known good build.
 
-## 1.5: Loot on the ground and chests
-- [x] Drops appear as items in the world, with a small pickup radius kept as a stat (D-043)
-- [x] **Q** drops one from your hand, **Ctrl+Q** the stack; dragging outside the inventory drops too
-- [x] Dropped items merge, survive save and load, and never vanish from a full inventory
-- [x] Chest screen: chest grid and your whole inventory together; **E** or **Esc** closes
-- [x] Chest buttons: sort (name, type, amount), search, take all, deposit all, quick stack to chest, quick stack to inventory
-- [x] Chests store slots, with a save migration (version 6)
+## 2.1: Feel and fixes
+No new content. Numbers in brackets are entries in `docs/AUDIT.md`.
 
-**Done when:** every way of getting an item works through drops or the chest screen, nothing is lost or duplicated, and old chests keep their contents.
+**Camera**
+- [ ] Wider default view: 640 x 360 (40 x 22 tiles, today 30 x 17) (A-01, D-055)
+- [ ] Three zoom steps on a key and in Settings: Close (480 x 270), Normal, Far (960 x 540), all pixel-perfect on a 1080p screen
+- [ ] Menus and HUD keep a readable size of their own, separate from the world zoom
+- [ ] Creatures appear outside the view at every zoom step (A-02)
 
-## 1.6: Map, coordinates, waypoints
-- [x] Zoom the minimap with the scroll wheel over it, with **+ / -** buttons and with a rebindable key
-- [x] Full map (**M**): zoom and drag to pan
-- [x] Coordinates relative to world spawn (spawn = 0, 0), small, under the minimap, **on by default** during play
-- [x] Toggle coordinates on the map screen and in Settings (one shared setting)
-- [x] Waypoints: add here or by clicking the map, name, icon, colour, rename, delete, hide
-- [x] Waypoint list with distance and direction; markers on both maps and at the minimap edge
+**Aim (D-056)**
+- [ ] What you point at always wins. You can point at any part of a tree, not only its trunk tile (A-03)
+- [ ] Help only nudges: nearest useful target within one tile of the pointer, never beyond your reach, never behind you (A-04, A-05)
+- [ ] Ladders, holes and loot chests can never lose to a rock or tree nearby (A-06)
+- [ ] The real object is outlined: white when it works, red with the reason when it doesn't
+- [ ] Settings: aim help Off, Light (default), Strong (for keyboard play). Swings in 8 directions
 
-**Done when:** you can mark your base, walk far away and find your way back using only the map and coordinates.
+**Clipping**
+- [ ] The player and creatures get a body width instead of a single point (A-07)
+- [ ] An object's solid area follows its picture, including its random nudge (A-08)
+- [ ] Ruins, wrecks and cave mouths are cut into parts that sort on their own, so you walk between the stones (A-09)
+- [ ] Soft contact shadow under everything that stands or walks
 
-## 1.7: Art and animation
-- [x] Write the style rules and compare every script-drawn asset against them
-- [ ] Redraw or replace: ore rocks, cave entrance, shipwreck, chest, walls and furniture, creatures, hazards, icons that look off
-- [x] Boat turns with the player (4 directions at least), with paddling, bobbing and a wake
-- [x] Animations for: chop, mine, punch, pick, eat, drink, heal, wear, place, break, craft, fish (cast, wait, reel), open chest and door, sleep, hurt, die, item drop and pickup
-- [x] Impact feedback: chips, leaves, sparks and a small shake
-- [ ] Owner picks which outside packs to use **[owner]**
+**Odd mechanics**
+- [ ] Fix every other entry marked 2.1 in `docs/AUDIT.md` (trees that jump when hit, doubled door movement, trees growing back in your yard, holes that can't be filled, sleep that doesn't pass the night, and so on)
+- [ ] A test for each fixed fault
 
-**Done when:** no asset looks like it came from a different game, the boat faces where it goes, and each action is recognisable with sound off.
+**Done when:** you can walk round every object without overlapping it, hit exactly what you point at, see trouble coming, and no audit entry marked 2.1 is open.
 
-## 1.8: Shields and projectiles
-- [x] Off-hand slot; wood and iron shields; hold right click to block (D-044)
-- [x] One shared projectile system
-- [x] Bow and arrows: hold to draw, release to fire; arrows drop to the ground and can be recovered
-- [x] At least one creature that shoots, so the shield matters
+## 2.2: One look
+The biggest complaint about the game today, so it comes before new content. Released in waves, each one playable. Direction and sources: `docs/ASSET_PLAN.md`. Checks: `docs/ART_GUIDE.md`.
 
-**Done when:** blocking, shooting and recovering arrows all work, and projectiles respect walls and i-frames.
+**Wave 1: decide and prepare**
+- [ ] **[owner]** Read the Pixel Crawler terms and settle the source (D-060)
+- [ ] **[owner]** Choose where art that can't be shared lives (D-061), before any new pack is added
+- [ ] One test scene: player, tree, rock, house corner, chest, slime and wolf side by side. **[owner]** approves it as the reference picture
+- [ ] One shared palette and `tools/check_art.py` (palette, outline, pixel size, shadow)
+- [ ] Icons looked up by name instead of column number, in a grid sheet
 
-## 1.9: Underground
-- [x] A second map layer under the surface, generated from the same seed (D-045)
-- [x] **Shovel**: dig down anywhere on open ground, in stages; a ladder takes you back
-- [x] Cave entrances become ready-made ways down, no shovel needed
-- [x] Darkness, **torches** (held and placed)
-- [x] Ores in tiers, needing a pickaxe of a high enough tier
-- [x] **Furnace** and smelting; anvil; new tool and armour tier
-- [x] Cave creatures, underground water, at least two cave points of interest
-- [x] Map, coordinates and waypoints work per layer
+**Wave 2: people and creatures**
+- [ ] Player with real 4-direction frames for walk, run, chop, mine, dig, pick, fish, water, carry, swing, draw, block, hurt, die
+- [ ] Every creature: 4 directions, walk, attack with a wind-up, hurt, die (D-064)
+- [ ] Bosses drawn at their own size, not enlarged sprites (A-20)
 
-**Done when:** a trip underground takes preparation (torches, food, gear) and pays off with things the surface lacks.
+**Wave 3: things you build and find**
+- [ ] Matching set of wall, door, floor, bed, chest and stations (the full building system is 2.6)
+- [ ] Shipwreck, chests, hazards, campfire, lean-to, dug earth, raft check
+- [ ] Water, coast and ground edges reviewed beside the new art
 
-## 2.0: Water life and farming
-- [x] Fish of several kinds by biome and water size; passive and hostile water creatures
-- [ ] Seabed decoration and things to collect from the boat
-- [ ] Hoe, seeds, tilled soil, watering, growth stages, harvest
-- [ ] At least six crops, new meals; crops keep growing while you are away
+**Wave 4: icons and interface**
+- [ ] Every icon redrawn or replaced to one set of rules, plus the first 150 new ones (`docs/ART_GUIDE.md`)
+- [ ] Recolour tool: one grey master icon, many materials
+- [ ] Panels, buttons and slots in the same style
 
-**Done when:** a farm can feed you, and the sea has reasons to visit.
+**Done when:** any screenshot could come from one artist, every action is readable with sound off, and `check_art.py` passes on every sheet.
 
-## 2.1: NPCs and places worth visiting
-- [ ] NPCs with talk, trade and simple requests (D-046)
-- [ ] Every existing landmark gets a use
-- [ ] New places: village, travelling merchant, shrine, abandoned mine, lookout tower, fishing dock, old workshop
-- [ ] Found places are added to the map automatically
+---
 
-**Done when:** each kind of place gives something you can't get by wandering.
+# Act II: A world you can shape
 
-## 2.2: Electricity and automation
-- [ ] Power sources, wires, switches and lamps
-- [ ] Item pipes or conveyors, auto-miner, auto-furnace, sprinkler, auto-harvester
-- [ ] Machines catch up correctly when their chunk was unloaded
+## 2.3: Ground and materials
+**This is the one planned save-breaking change** (save version 7, with an upgrade for old saves). D-057.
 
-**Done when:** a built machine line keeps your base supplied without breaking saves or frame rate.
+- [ ] Every place in the world has a level and three slots: **ground**, **cover** (floor, path, rug) and **object**. `docs/WORLD_LAYERS.md`, section 6
+- [ ] Break any ground with a shovel, pick up the block, and put it down somewhere else: grass, dirt, sand, clay, mud, gravel, snow, ice, stone kinds
+- [ ] Fill water and holes; dig ponds and channels
+- [ ] Paths, planks, cobbles and bricks as covers you lay and lift
+- [ ] Wood kinds from the trees already in the game: oak, birch, pine, palm, mangrove, charred, later glowcap (each with its own colour, plank and use)
+- [ ] Stone kinds: granite, limestone, sandstone, slate, basalt, marble
+- [ ] More of each family: fibres, hides, clays, gems, metals (tin and bronze, silver, steel). Full table in `docs/FEATURE_SPECS.md`
+- [ ] Recipes take "any wood" or a named one
+- [ ] Tool rules by material: hardness, best tool, level needed
 
-## 2.3: Accessories and upgrades
-- [ ] Accessory slots; pickup magnet (larger pickup radius), boots, lamps and similar
-- [ ] Permanent or gear upgrades from rare finds
+**Done when:** you can dig up a beach, carry it home and lay it as a path, a birch house looks different from a pine one, and an old save opens with nothing lost.
 
-**Done when:** two players with different accessories play noticeably differently.
+## 2.4: Creative workshop
+- [ ] The panel is built from the game's data files, so a new item, tile, creature, place or biome appears by itself (D-063)
+- [ ] Picture grid with search, categories and favourites, instead of text buttons
+- [ ] Build tools: brush sizes, line, rectangle, fill, replace, pick from the world, copy and paste, undo and redo
+- [ ] Save a selection as a blueprint file; the same format is used for places in 2.7 and 2.8
+- [ ] Fly mode, free camera, level up and down keys, hide roofs
+- [ ] World controls: time, day length, weather (later), spawning on or off, growth speed, difficulty
+- [ ] Creature tools: spawn any kind with options, freeze, follow, clear by kind
+- [ ] Test rooms: art reference scene, all items, all buildings, all creatures
 
-## 2.4: Cloud saves (free tier only)
+**Done when:** a small village can be built in creative mode without typing a command or placing tiles one by one, and a test proves that every item, tile and creature in the data files is listed.
+
+## 2.5: Heights and ways down
+The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
+
+- [ ] Hills and mountains with up to three levels above the ground, with cliff faces, ramps and ledges you can drop from
+- [ ] New worlds only: old worlds stay flat but can be dug and built up
+- [ ] Cliffs can be mined into anywhere; hill interiors open up as you enter
+- [ ] Stairs, ladders, rope and bridges; walk under and over a bridge
+- [ ] New ways down: hillside caves, sinkholes with daylight falling in, wells, crevasses, hollow trees, mine heads, dug shafts (replaces the lone boulder entrance)
+- [ ] Waterfalls and rivers that follow the slope; rivers that run into caves
+- [ ] High ground matters: see further, shoot further, colder peaks
+- [ ] Map shows height with shading; the level you are on is shown beside the coordinates
+
+**Done when:** you can climb a mountain, enter a cave in its side, come out through a sinkhole, and always know which level you are on without reading any text.
+
+## 2.6: Homes and halls
+Replaces today's single wall, door and floor. D-062.
+
+- [ ] Material sets: thatch, log, plank, timber frame, cobble, brick, sandstone, marble, iron. Each has wall, door, window, floor, roof, stairs, fence, gate and pillar **drawn together so they match**
+- [ ] See a ghost of the piece before placing; drag for a line or a rectangle; rotate; undo the last placement; upgrade a wall in place
+- [ ] Roofs that appear outside and fade when you walk in; upper floors and cellars; balconies and towers
+- [ ] Rooms are recognised by what is in them (bedroom, kitchen, workshop, hall) and give small bonuses. No 64-tile limit (A-14)
+- [ ] Furniture: 60 pieces to start, in matching sets
+- [ ] Hang things on walls: torches, banners, shelves, trophies
+- [ ] Creatures can damage weak walls at higher difficulty, so stone matters (can be switched off)
+- [ ] Twelve starter blueprints, and your own
+
+**Done when:** you can build a two-storey stone house with a cellar and a matching door in a few minutes, and want to show it to someone.
+
+## 2.7: Underground reborn
+Design: `docs/WORLD_LAYERS.md`, section 5.
+
+- [ ] Two full levels down: **Caves** (-1) and **Deeps** (-2). The third, the Core, comes in 3.5
+- [ ] New rock: dark tops, a lit front face, rounded corners, a different look per region
+- [ ] Caves follow the land above: root caves under forest, ice caves under snow, sandstone halls under desert, fungus bogs under swamp, sea caves under coasts
+- [ ] Deeps regions: glowcap forest, crystal fields, sunless sea, buried city
+- [ ] Shapes worth exploring: halls, winding passages, chasms, underground rivers, bridges
+- [ ] Every region has its own plants, ore, three creatures, two places and light colour
+- [ ] Ten new underground places built from blueprints, among them camp, collapsed mine, shrine, nest, library and forge
+- [ ] Mine carts and rails; lifts between levels
+- [ ] Cave-ins only where the rock looks cracked, never at random
+
+**Done when:** two trips in different regions look and play differently, and there is always something to see within two screens.
+
+---
+
+# Act III: A living world
+
+## 2.8: People and places
+- [ ] Characters with names, looks, a home and a daily routine: farmer, fisher, smith, healer, trader, explorer, hermit, guard (D-046)
+- [ ] Talk, trade and simple requests; they remember what you did for them. No dialogue trees
+- [ ] Villages that fit their biome, with roads between them
+- [ ] Every existing landmark gets a use (A-15)
+- [ ] At least 20 new surface places: travelling merchant, shrine, watchtower, abandoned farm, fishing dock, standing stones, windmill, bandit camp, giant skeleton, hot spring, old workshop, graveyard and more
+- [ ] Life between places: birds, butterflies, frogs, deer herds, travelling traders, fishing boats
+- [ ] Found places go on the map by themselves, and in a journal
+
+**Done when:** walking in any direction brings you to something new within a couple of minutes, and one village feels lived in.
+
+## 2.9: Farming and food
+- [ ] Hoe, tilled soil, watering, seeds, growth stages, harvest
+- [ ] Twelve crops, six fruit trees, flowers; best soil and biome for each
+- [ ] Crops keep growing while you are away; unwatered crops pause, they don't die
+- [ ] Animals to keep: hens, goats, bees; feed, shelter, produce
+- [ ] Kitchen: cooking pot, oven, 30 meals, preserving
+- [ ] Scarecrows, sprinklers (hand-filled until 3.2), greenhouse
+
+**Done when:** a farm can feed you and still leaves something to sell.
+
+## 3.0: Your empire
+- [ ] Plant a banner to claim land; the settlement grows from camp to village, town and city
+- [ ] Invite settlers from 2.8. They need a bed, food and safety, and choose or are given a job: farm, chop, mine, cook, craft, guard, haul
+- [ ] Shared storage zones; settlers use chests and stations
+- [ ] Needs and mood kept simple: happy settlers work better, unhappy ones leave
+- [ ] Defence: gates, towers, traps, guards. Raids announced a day ahead, and optional
+- [ ] Trade routes and second settlements, with roads or boats between them
+- [ ] Town projects that change the world: harbour, market, wall, great hall, lighthouse
+- [ ] A map view of everything you own
+
+**Done when:** your town runs for several days with you away exploring, and coming home feels like coming home.
+
+## 3.1: The sea
+- [ ] Seabed you can see through clear water: sand, weed, coral, wrecks; things to collect from the boat
+- [ ] Diving down to the seabed (level -1 under water), with air to manage
+- [ ] Boats: canoe, sailing boat, cargo boat; each can be upgraded and has health
+- [ ] Docks, harbours, lighthouses, currents
+- [ ] Island chains with their own creatures; a sea boss
+
+**Done when:** a sea journey is something you prepare for, and coming back with a full hold pays off.
+
+## 3.2: Power and automation
+- [ ] Water wheel, windmill, burner, solar; wires, switches, lamps
+- [ ] Conveyors, hoppers, auto-miner, sawmill, auto-furnace, sprinkler, harvester
+- [ ] Doors, lifts, carts and traps run on the same power
+- [ ] Machines catch up correctly when their area was not loaded (D-050)
+
+**Done when:** a machine line keeps a town supplied without breaking saves or frame rate.
+
+## 3.3: Fighting and gear
+- [ ] Weapon kinds that play differently: sword, spear, hammer, dagger, bow, crossbow, staff, throwing
+- [ ] Enemy families per biome with roles (rusher, guard, shooter, healer, digger), all with clear wind-ups
+- [ ] Accessory slots; magnet ring, boots, lamps, quiver and more
+- [ ] Upgrades, enchantments, gear sets; several of the same tool with different stats (A-17)
+- [ ] A boss per biome, each with a home you find or build
+
+**Done when:** two players with different gear play noticeably differently.
+
+## 3.4: Weather, seasons, companions
+- [ ] Rain, fog, storms, snowfall, sandstorms, heat; effects on farming, fire, travel and sailing
+- [ ] Four seasons with their own colours, crops and events (can be switched off)
+- [ ] Tame animals: pets that help, mounts, pack animals
+- [ ] World events: meteor, aurora, migration, night of slimes
+
+**Done when:** the same valley is worth visiting in every season.
+
+## 3.5: The Core
+- [ ] Level -3: magma, obsidian, ancient machines, its own metals and creatures
+- [ ] Dungeons made of rooms, with keys, traps and a boss
+- [ ] Portals between places you have built
+- [ ] A collection book: fish, plants, creatures, places, blueprints
+
+**Done when:** a player with the best surface gear still has somewhere to be afraid of.
+
+---
+
+# Act IV: Share it
+
+## 3.6: Cloud saves (free tier only)
 - [ ] Choose the service (D-047, owner approval needed for an add-on)
-- [ ] Upload and download a slot; handle offline and conflicts; local save stays the default
+- [ ] Upload and download a slot; handle offline and conflicts; the local save stays the default
 
 **Done when:** a save made on one PC continues on another, and the game still works with no internet.
 
-## 2.5: Multiplayer (optional)
-- [ ] Decide whether to do it at all
-- [ ] Co-op for 2 to 4, host is in charge of the world
-- [ ] LAN or direct connect first; online relay second
+## 3.7: Co-op (optional)
+- [ ] **[owner]** Decide whether to do it at all (D-048)
+- [ ] 2 to 4 players, the host is in charge of the world; LAN or direct connect first, online relay second
 
-**Done when:** two players on two PCs can play a session without the world drifting apart.
+**Done when:** two players on two PCs can play a session without the worlds drifting apart.
+
+## 4.0: Store release
+- [ ] Check every asset licence once more; settle the CraftPix question for good (D-031, D-061)
+- [ ] Write the store's AI content disclosure; decide on hand-drawn or commissioned key art
+- [ ] First hour: gentle guidance, difficulty options, good defaults
+- [ ] Controller support, text size, colour-blind options, Vietnamese and other languages
+- [ ] Sound and music per biome and per level
+- [ ] Trailer, store page, demo
+
+**Done when:** a stranger can buy it, start it and still be playing an hour later without help.
+
+---
 
 ## Where each request lives
+From the owner's message of 2026-12-27.
 
-| Request | Milestone |
+| Request | Where |
 |---|---|
-| Minimap scroll zoom and button | 1.6 |
-| Waypoints: create, name, icon, list | 1.6 |
-| Coordinates (spawn 0,0; always on; toggles) | 1.6 |
-| New art matching the old style | 1.7, then every milestone |
-| Torches, furnaces, ores, caves | 1.9 |
-| Boat turning and animation | 1.7 |
-| Animations for interactions | 1.7 |
-| Punching with held items; ores need pickaxe | 1.4 |
-| Chest screen, sorting, search, quick stack | 1.5 |
-| E for inventory, right click to use | 1.4 |
-| Smart aim dotted line | 1.4 |
-| Hit creature and tree together | 1.4 |
-| Dropped items, pickup radius, Q to drop | 1.5 |
-| Shield and blocking | 1.8 |
-| I-frames | 1.4 |
-| Projectiles, bow and arrows | 1.8 |
-| Accessories and upgrades | 2.3 |
-| Cloud saves | 2.4 |
-| Multiplayer | 2.5 |
-| Electricity and automation | 2.2 |
-| Farming and gardening | 2.0 |
-| Shovel and cave layer | 1.9 |
-| Water creatures | 2.0 |
-| NPCs and useful POIs | 2.1 |
+| Inconsistent art style | 2.2, D-060, `docs/ART_GUIDE.md`, `docs/ASSET_PLAN.md` |
+| Clipping when standing over props | 2.1 (A-07 to A-09) |
+| House building unsatisfying, few options for an empire | 2.6, then 3.0 |
+| Door doesn't match the wall | 2.2 wave 3, then full sets in 2.6 |
+| Game feels too zoomed in | 2.1, D-055 |
+| Mechanics wired oddly | `docs/AUDIT.md`, mostly 2.1 |
+| Large amount of icons | 2.2 wave 4, then a batch in every milestone |
+| Creative mode overhaul | 2.4, D-063 |
+| Sloppy animations | 2.2 wave 2, D-064 |
+| Smart aim | 2.1, D-056 |
+| New places and characters other than mobs | 2.8, then 3.0 |
+| Cave and underground rework | 2.5 (ways in), 2.7 (what is there), 3.5 |
+| More types of everything, more than one wood | 2.3, then every milestone |
+| Ground you can break, pick up and place | 2.3 |
+| How overworld and caves connect | 2.5, `docs/WORLD_LAYERS.md` section 4 |
+| More height than one surface | 2.5 and 2.6, `docs/WORLD_LAYERS.md` |
 
-## Later (unscheduled)
-More biomes, seasons and weather, dungeons with bosses, taming animals.
+Earlier requests that are still to come: farming 2.9, NPCs 2.8, electricity 3.2, accessories 3.3, cloud saves 3.6, multiplayer 3.7.
 
-## Before selling
-- [ ] Check every asset licence, including CraftPix art in the public repo (D-031)
-- [ ] Decide on hand-drawn or commissioned key art
-- [ ] Write the store's AI content disclosure
-
-## Backlog
-Gamepad, Linux/macOS exports, automated release (GitHub Actions), itch.io page.
+## Backlog (not scheduled)
+Linux and macOS exports, automated releases (GitHub Actions), itch.io page, photo mode, custom world settings, player-made blueprints to share, museum, minigames at festivals, data packs.
 
 ---
 
 # Completed milestones
 
-## M10: Foundations (v0.10.0)
-- [x] Embed PCK; smoke test on Godot 4.8; split `world.gd`; data files for tiles and biomes; chunked rendering; save migration; owner playtest
+## Built, waiting for release (1.4 to 1.9)
+Boxes marked done passed the tests on Linux. The owner's hand checks are listed in `docs/STATUS.md`.
 
-## M11: Texture overhaul (v0.11.0)
-- [x] Style guide, autotiling, multi-tile objects, ground decoration, particles and light, better animation
-- [x] Owner playtest
+- **1.4 Controls and combat feel** (checked by the owner): E inventory, right click uses, one swing hits everything, punching, safe window after a hit (D-039 to D-042)
+- **1.5 Loot and chests:** drops in the world, Q to drop, chest screen with sort, search and quick stack (D-043)
+- **1.6 Map:** zoom, pan, coordinates, waypoints (D-051)
+- **1.7 Art and animation:** new raft (approved), character, action animations, impact feedback, many redrawn icons. Its goal of one consistent style was **not** reached and moves to 2.2
+- **1.8 Shields and projectiles:** off-hand shields, bow and arrows, spitter slime (D-044)
+- **1.9 Underground:** shovel, torches, ores, furnace, anvil, gold gear, bats and spiders, lakes, mines and grottos, map per layer (D-045). Reworked in 2.5 and 2.7
 
-## M12: Biomes and scenery (v0.12.0)
-- [x] Climate biomes, per-biome resources and hazards, landmarks, explored minimap
-- [x] Owner playtest
+## Released
 
-## M13: Survival stats (v0.13.0)
-- [x] Stamina, thirst, temperature, status effects, clothing, cooking, stats screen, balance file
-- [x] Owner playtest
-
-## M14: Endless survival (v1.0.0)
-- [x] Sailing to new islands, rising difficulty, building, chest, death screen, hardcore, save slots, seed entry
-- [x] Owner playtest
-
-## 1.1: Endless world
-- [x] Chunked generation, continuous land with seas, changed cells saved, steerable boat, creative mode
-- [x] Owner playtest
-
-## 1.2: Inventory and loot
-- [x] Slots, stacks, hotbar, equipment, per-item quality, drop tables
-- [x] Owner playtest
-
-## 1.3: Enemies and combat
-- [x] Shared creature system, armour and swords, elites, two bosses, key rebinding
-- [x] Owner playtest
+| Milestone | Contents |
+|---|---|
+| M10 Foundations (0.10) | Data files for tiles and biomes, chunked drawing, save upgrades |
+| M11 Texture overhaul (0.11) | Autotiling, large objects, decoration, particles, light |
+| M12 Biomes and scenery (0.12) | Climate biomes, resources, hazards, landmarks, minimap |
+| M13 Survival stats (0.13) | Stamina, thirst, temperature, effects, clothing, cooking |
+| M14 Endless survival (1.0) | Difficulty, building, chest, death screen, hardcore, slots |
+| 1.1 Endless world | Chunked generation, seas, steerable raft, creative mode |
+| 1.2 Inventory and loot | Slots, stacks, hotbar, equipment, quality, drop tables |
+| 1.3 Enemies and combat | Shared creature system, armour, elites, two bosses, key rebinding |
+| 1.3.x Stabilise | Tests on Godot 4.8, owner playtest of M11 to 1.3 |

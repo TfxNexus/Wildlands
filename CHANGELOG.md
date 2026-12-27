@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Docs:** the whole plan is rewritten for a long-term game: a four-act roadmap from 2.0 to 4.0, new scope and specs, one art direction with licences and free tools checked, an audit of what feels wrong and why (`docs/AUDIT.md`), and a design for hills, caves and upper floors (`docs/WORLD_LAYERS.md`). New decisions D-054 to D-066 are proposals. No game code changed.
 - **Water creatures (2.0):** fish shoals, turtles and jellyfish swim in the water around you, and sharks hunt in deep sea. Cast near a shoal for a sure bite and two fish. Jellyfish sting and poison a raft that bumps them; sharks chase the raft, bite and swim off. Nothing in the water can reach you on land, and sharks stay out of the shallows. Turtles give meat, jellyfish gel, sharks meat and sometimes a tuna. Creative: Spawn tab.
 - **Kinds of fish (2.0):** what you catch depends on pond, sea or cave, the land you stand on and deep water. Any fish cooks. The iron rod catches rare fish more often.
 - **Maps per layer (1.9):** the full map has a button to switch between the surface and underground maps, and picking a waypoint jumps to its layer.

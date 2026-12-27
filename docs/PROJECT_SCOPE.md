@@ -1,133 +1,127 @@
 # Project Scope: Wildlands
 
+Rewritten 2026-12-27 for the long-term plan. Order of work: `docs/ROADMAP.md`.
+
 ## 1. Vision
 
-A big pixel-art survival sandbox: a nearly endless world (Minecraft-like in size) filled with a deep pool of items and enemies (Terraria-like). There is no goal to beat. You explore, gather, craft, build, fight and keep getting stronger.
+A big, beautiful pixel-art survival sandbox seen from above. You wash up in an endless wild land, survive it, learn it, and slowly make it yours: first a fire, then a house, then a town with people in it, then an empire of roads, harbours and mines.
 
-This is a long-term project. It is fine for it to be unfinished for a long time; development keeps going. It is meant to be sold at some point, and is also a portfolio piece.
+There is no goal to beat. It is a long-term project that is always playable and never has to be "finished". It is meant to be sold at some point, and is also a portfolio piece.
 
-Today's game (seeded islands you sail between) is the starting point, not the final shape (D-030).
+**What makes it different (proposed, D-054):** one connected world with real height and depth in a top-down view. The mountain you climb is the mountain you dig into; the cave inside it leads down to a sunless sea; the tower on top is yours, and so is the cellar under it.
 
 ## 2. Design pillars
 
-1. **Always playable.** The whole game may stay unfinished, but every milestone ends in a working build.
-2. **Big and deep.** More biomes, items, enemies and progression are welcome, added in roadmap order.
-3. **Procedural.** The same seed always gives the same world, whatever order you explore it in.
-4. **Data-driven.** New items, enemies, drops and biomes should mostly mean editing `data/*.json`.
-5. **Readable pixel art.** 16 px tiles, a limited palette, crisp integer scaling.
-6. **Simple systems that interlock.** Gather → craft → survive → build → explore further.
+1. **One look.** Every picture could be by the same artist. Consistent beats plentiful.
+2. **One connected world.** Peaks, ground, caves and buildings are one place, not separate screens.
+3. **You can change everything.** Dig it up, carry it home, build with it.
+4. **Building is the reward.** Making a place you are proud of matters as much as fighting.
+5. **The world is alive.** People, animals and weather go about their day whether you watch or not.
+6. **It does what you meant.** Controls hit what you point at. If something can't be done, the game says why.
+7. **Always playable.** Every milestone ends in a working build.
+8. **Data-driven.** New items, creatures, materials and places mostly mean editing `data/*.json`. The same seed always gives the same world.
 
-## 3. Core loop
+When two wishes conflict, the higher one wins.
+
+## 3. Core loops
 
 ```
-Explore → Gather → Craft tools, food and gear → Build a base
-   → Survive the nights (they get worse) → Explore further, find better loot, repeat
-   (today: build a raft and sail to a new island)
+Minutes:  explore -> gather -> craft or build -> survive the night
+Hours:    find a new region or level -> new materials -> better home and gear -> reach further
+Weeks:    camp -> village -> town -> empire, and down from the caves to the Core
 ```
 
-## 4. Target platform and audience
+## 4. Platform and audience
 
-- **Platform:** Windows 64-bit (primary). Linux and macOS exports are optional later.
-- **Distribution:** GitHub Releases (zip with a single exe, embedded PCK). itch.io is optional later.
-- **Audience:** friends following progress, recruiters or peers, and later paying players.
-- **Input:** keyboard and mouse (keyboard-only play should stay possible).
+- **Platform:** Windows 64-bit first. Linux and macOS exports are in the backlog.
+- **Distribution:** GitHub Releases now; a store at 4.0.
+- **Audience:** people who like Terraria, Stardew Valley, Core Keeper and Necesse; until then, friends, recruiters and peers.
+- **Input:** keyboard and mouse. Keyboard-only play stays possible. Controller at 4.0.
 
-## 5. In scope for 1.0 (built)
+## 5. Where it stands
 
-| Area | Included |
+Built: endless seeded world with seven biomes, survival stats, crafting, simple building, chests, creatures, elites, two bosses, shields, bow, raft, fishing, water life, one cave level with ores and smelting, map with waypoints, creative mode, three save slots.
+
+Not good enough yet, in the owner's words: the art style is inconsistent, building is unsatisfying, the view is cramped, aiming is unintuitive, animations are uneven, and there is little to find underground. `docs/AUDIT.md` lists the causes.
+
+## 6. In scope, by act
+
+| Act | Contents |
 |---|---|
-| World | Seeded 192×192 islands, seven biomes, landmarks, minimap, chunked drawing |
-| Survival | Health, hunger, thirst, stamina, temperature, status effects, clothing, cooking |
-| Crafting and building | Data-driven recipes; walls, doors, floor, bed, chest, campfire, lean-to |
-| Danger | Night slimes, wild creatures, hazards, difficulty that rises over time |
-| Progress | Sailing to new islands, run summary, all-time totals, hardcore mode |
-| Persistence | Three save slots, seed entry, upgrades from older saves |
-| Art and audio | Pixel art (generated and CraftPix), generated sound effects and music |
-| Release | Tagged GitHub Releases with a Windows exe |
+| I. Make it feel right | Camera, aim, clipping, fixes, one art style |
+| II. A world you can shape | Ground and materials, creative workshop, hills and levels, real building, new underground |
+| III. A living world | People and places, farming, empire, sea, automation, combat depth, weather and seasons, the Core |
+| IV. Share it | Cloud saves, optional co-op, store release |
 
-## 6. Out of scope (non-goals)
+## 7. Out of scope
 
-- 3D or physics-heavy gameplay
+- 3D, a rotating camera, or physics-heavy play
 - Dialogue trees or a story campaign
-- Mobile or console ports
-- Mod support
+- Free building height: seven levels, not hundreds
+- Mobile or console versions
+- Mod support beyond sharing blueprints
 - Paid servers or services
 
-Monetization is no longer a non-goal (D-032). Trading, simple requests, automation and possibly multiplayer moved into scope (D-046, D-048, D-050).
+## 8. Constraints
 
-## 6b. Long-term scope (after 1.0)
+- Solo developer who is learning. Simple, readable code over clever code.
+- VS Code for scripts; the Godot editor for scenes, running and export.
+- Free tools, free assets and free tiers only for now. Third-party art must allow commercial use and is credited in `CREDITS.md`.
+- Before selling: check every licence, and disclose AI-made content where the store asks (D-032).
+- The exported game stays well under 200 MB.
+- Speed target: 60 frames a second on an ordinary laptop with a town of 50 houses in view.
 
-Already built (untested by the owner): the endless chunked world, inventory and equipment, drop tables, elites and bosses.
-
-Planned, in this order (`docs/ROADMAP.md`):
-
-- Better controls and combat feel, items on the ground, a full chest screen
-- Minimap zoom, coordinates, waypoints
-- Consistent art and much more animation
-- Shields and projectiles
-- A cave layer with ores, smelting and torches
-- Water life, farming and gardening
-- NPCs and useful points of interest
-- Electricity and automation
-- Accessories and upgrades
-- Optional cloud saves, and possibly co-op multiplayer
-
-Weather, seasons, dungeons and taming are unscheduled.
-
-## 7. Constraints
-
-- Solo developer who is learning. Prefer simple, readable code over clever abstractions.
-- Edited in VS Code, with the Godot editor for scenes, running and export.
-- No paid tools, assets or hosting for now. Online features use free tiers only. Third-party art must allow commercial use and is credited in `CREDITS.md`.
-- Before selling: check every asset licence, and disclose AI-generated content where the store requires it (D-032).
-- Keep the exported exe small (aim well under 100 MB).
-
-## 8. Technical stack
+## 9. Technical stack
 
 | Layer | Choice |
 |---|---|
 | Engine | Godot 4.8 (standard build) |
 | Language | GDScript, statically typed where practical |
-| Editor | VS Code + `godot-tools` |
-| Version control | Git + GitHub |
-| Release | GitHub Releases (manual first, GitHub Actions later) |
-| Art and audio | Python scripts in `tools/` (Pillow for art), CraftPix free packs |
+| Editor | VS Code with `godot-tools` |
+| Version control | Git and GitHub |
+| Release | GitHub Releases by hand; GitHub Actions later |
+| Art and audio | Free packs, drawings, and Python scripts in `tools/` |
 
-## 9. Art and audio direction
+## 10. Art and audio direction
 
-- Resolution: 480×270 internal, integer-scaled
-- Tile size: 16×16, with larger sprites for trees, rocks and ruins
-- Style: top-down, soft-shaded to match the CraftPix scenery (D-049), readable silhouettes, clear animations
-- Audio: short effects; a calm daytime loop and a tense night loop
+- 16 x 16 tiles, whole-number scaling, 640 x 360 view by default from 2.1 (480 x 270 today).
+- The CraftPix scenery sets the standard; everything else is brought up to it (`docs/ART_GUIDE.md`).
+- Height is shown by faces, rims, shade and see-through cover, never by shifting the grid (`docs/WORLD_LAYERS.md`).
+- Audio: short effects now; music and background sound per biome and level later.
 
-## 10. Success criteria for 1.0
+## 11. How we know it works
 
-- A new player can download the zip, run the exe and understand what to do within 2 minutes
-- A player has goals of their own after day 10
-- No crashes in normal play
-- The docs let a new contributor or AI assistant continue without asking basic questions
-- The README has a screenshot, GIFs, a download link and controls
+- A new player understands what to do within 2 minutes, and has goals of their own by day 10.
+- Someone shown three random screenshots believes they are from one game.
+- Players know which level they are on without reading it.
+- Players show others what they built.
+- No crashes in normal play, and old saves still open.
+- The docs let a new contributor or AI assistant continue without basic questions.
 
-## 11. Risks and mitigations
+## 12. Risks
 
-| Risk | Mitigation |
+| Risk | Plan |
 |---|---|
-| A very large scope | Follow the roadmap order; foundations before content; every milestone playable |
-| Looking like any other survival game | Find one thing that sets Wildlands apart (open question in `docs/STATUS.md`) |
-| Losing motivation | Small, playable milestones; release often |
-| Godot API changes | Pin the Godot version in the docs and verify API names |
-| Windows SmartScreen scares players | Documented in the README |
-| Save format breaks | Versioned saves with upgrade steps |
-| CraftPix art in a public repo | Accepted for now by the owner (D-031); revisit before release for sale |
-| Multiplayer forces a late rewrite | Don't assume one player in new systems; decide at 2.5 (D-048) |
-| A free online service changes its terms | Local saves stay the default; cloud is optional |
-| AI-made art may have little copyright protection | Consider hand-drawn or commissioned key art before selling |
+| The scope is enormous | Follow the order; every milestone is a game worth playing on its own; stopping at any point still leaves a whole game |
+| Losing motivation in the long art milestone | 2.2 is split into four waves, each with a visible win and a release |
+| Styles drift apart again | Reference scene, `check_art.py`, one source per category, owner approval |
+| Art licences in a public repo | Decide D-061 before adding any pack; settle for good before selling |
+| The change to levels breaks things | One planned save change (2.3), moved behind one script, with tests and an upgrade path, before any hill exists |
+| Building and settlers slow the game down | Speed test scene early (2.4), a cap on active settlers, work done as output over time |
+| Looks like every other survival game | Lean on the connected levels; show them in the first hour |
+| Multiplayer forces a late rewrite | New systems never assume one player (D-048) |
+| Godot changes | Pin the version; check API names |
+| AI-made art may have little copyright protection | Use it as sketches, not final key art; commission key art before selling |
 
-## 12. Glossary
+## 13. Glossary
 
-- **Tile:** one 16×16 cell of the world. **Cell:** its integer grid coordinate (`Vector2i`).
-- **Seed:** the number that determines the generated world.
-- **Falloff:** a gradient that lowers noise values toward the map edge so the land forms an island.
-- **PCK:** Godot's packed game data, embedded into the exe on export.
-- **Autoload:** a script loaded as a global singleton.
-- **Milestone (M#):** a playable chunk of work in `docs/ROADMAP.md`.
+- **Tile:** one 16 x 16 square of the world. **Cell:** its grid position.
+- **Level:** height, from -3 (the Core) to 3 (peaks). Not a player level.
+- **Slot:** one of the three things a tile holds: ground, cover, object.
+- **Face:** the visible front of a cliff or wall.
+- **Region:** a kind of underground area, like a biome.
+- **Set:** all building pieces of one material, drawn together.
+- **Blueprint:** a saved piece of building or place.
+- **Seed:** the number that decides the generated world.
+- **Milestone:** a playable chunk of work in `docs/ROADMAP.md`. **Act:** a group of milestones.
+- **PCK:** Godot's packed game data inside the exe. **Autoload:** a script loaded for the whole game.
