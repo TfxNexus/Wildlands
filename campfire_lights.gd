@@ -10,9 +10,10 @@ const DAY_SHARE := 0.2  # how much of a campfire's glow remains in full daylight
 const NIGHT_LUMINANCE := 0.32  # DayNight's darkest tint
 
 const TORCH_RADIUS := 56.0
+const HELD_TORCH_RADIUS := 80.0
 
 var cells := {}  # Vector2i -> PointLight2D
-var torches := {}  # the same for torches, which light but do not protect
+var torches := {}  # the same for torches, which light and stop slimes appearing, but don't protect
 var player_light: PointLight2D
 var _time := 0.0
 
@@ -66,12 +67,31 @@ func update(delta: float, tint: Color) -> void:
 	_time += delta
 	var dark := darkness(tint)
 	if player_light:
-		player_light.energy = PLAYER_ENERGY * dark
+		_update_player_light(dark)
 	for light: PointLight2D in torches.values():
 		light.energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark)
 	for cell: Vector2i in cells:
 		var flicker := 1.0 + 0.05 * sin(_time * 9.0 + cell.x) + 0.03 * sin(_time * 23.0 + cell.y)
 		(cells[cell] as PointLight2D).energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark) * flicker
+
+
+## Your own faint glow, or a flickering torch while you hold one (1.9).
+func _update_player_light(dark: float) -> void:
+	var torch: bool = _world.inventory.held() == "torch" and not _world.player.dead
+	var radius: float = HELD_TORCH_RADIUS if torch else _world.PLAYER_LIGHT_RADIUS
+	player_light.texture_scale = radius / (TEXTURE_SIZE / 2.0)
+	player_light.color = Color(1.0, 0.82, 0.55) if torch else Color(1.0, 0.92, 0.8)
+	var flicker := 1.0 + 0.05 * sin(_time * 11.0) + 0.03 * sin(_time * 27.0)
+	player_light.energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark) * flicker if torch \
+		else PLAYER_ENERGY * dark
+
+
+## True if a placed torch lights this point.
+func torch_lit(pos: Vector2) -> bool:
+	for cell: Vector2i in torches:
+		if pos.distance_to(_world.ground.map_to_local(cell)) <= TORCH_RADIUS:
+			return true
+	return false
 
 
 ## True if a point is within any campfire's safe radius.

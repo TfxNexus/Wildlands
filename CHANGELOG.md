@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Held torches (1.9):** hold a torch to light your way. Placed torches now stop slimes appearing near them. Torches can also be made from slime gel.
 - **Shovel (1.9):** dig open ground in four strikes to make a hole with a ladder, then right click it to climb down to the same place underground. New worlds only. The raft recipe moved to the Camp tab.
 - **Spitter slime (1.8):** about one night slime in four is now orange. It keeps its distance and spits after swelling up. Use cover or a shield.
 - **Bow and arrows (1.8):** craft both in the Weapons tab. Hold left click to draw and release to shoot. Arrows stop at walls, rocks, trees and doors, and many can be picked up again.

@@ -65,6 +65,8 @@ func _try_spawn() -> void:
 	for i in SPAWN_TRIES:
 		var pos := origin + Vector2.from_angle(randf() * TAU) * randf_range(SPAWN_MIN_DIST, SPAWN_MAX_DIST)
 		var cell: Vector2i = _world.world_to_cell(pos)
+		if _world.lights.torch_lit(pos):
+			continue  # slimes don't appear in torchlight
 		var spits := randf() < Balance.num("spitter", "share")
 		if spawn_at(cell, Creature.roll_elite(_world.difficulty_level()), spits) != null:
 			return

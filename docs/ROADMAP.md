@@ -92,7 +92,7 @@ Sizes are relative (S smallest), not time estimates.
 - [x] A second map layer under the surface, generated from the same seed (D-045)
 - [x] **Shovel**: dig down anywhere on open ground, in stages; a ladder takes you back
 - [x] Cave entrances become ready-made ways down, no shovel needed
-- [ ] Darkness, **torches** (held and placed). Built: darkness and placed torches
+- [x] Darkness, **torches** (held and placed)
 - [x] Ores in tiers, needing a pickaxe of a high enough tier
 - [ ] **Furnace** and smelting; anvil; new tool and armour tier. Built: furnace, smelting, copper and gold tools
 - [ ] Cave creatures, underground water, at least two cave points of interest

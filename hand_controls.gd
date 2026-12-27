@@ -150,6 +150,8 @@ func secondary() -> bool:
 			or _world.caves.interact(cell)):
 		return true
 	var id := held()
+	if id == "torch" and _world.shield.worn() != "" and _threatened():
+		return false  # in a fight the shield comes before placing a light
 	if _world.player.boating or id == "raft":
 		_world._actions.place()
 	elif ItemDefs.summons(id) != "":

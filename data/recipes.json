@@ -45,6 +45,7 @@
 		{"id": "tea", "tab": "Cook", "inputs": {"herb": 2, "water": 1}, "output": {"tea": 1}, "near": "fire"},
 		{"id": "furnace", "tab": "Build", "inputs": {"stone": 12, "wood": 4}, "output": {"furnace": 1}},
 		{"id": "torch", "tab": "Camp", "inputs": {"wood": 1, "coal": 1}, "output": {"torch": 3}},
+		{"id": "gel_torch", "tab": "Camp", "inputs": {"wood": 1, "gel": 1}, "output": {"torch": 3}},
 		{"id": "copper_ingot", "tab": "Smelt", "inputs": {"copper_ore": 2, "wood": 1}, "output": {"copper_ingot": 1}, "near": "furnace"},
 		{"id": "iron_ingot", "tab": "Smelt", "inputs": {"ore": 2, "wood": 2}, "output": {"iron_ingot": 1}, "near": "furnace"},
 		{"id": "gold_ingot", "tab": "Smelt", "inputs": {"gold_ore": 2, "coal": 1}, "output": {"gold_ingot": 1}, "near": "furnace"}
