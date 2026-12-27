@@ -37,11 +37,15 @@ LOOKS = {
     "iron_helmet": c("9aa4b8", "d8deea", "626a82", "c4503c"),
     "hide_boots": c("a87444", "cc9860", "74492a", "eadcc0"),
     "iron_boots": c("9aa4b8", "e4e9f4", "626a82", "454a60"),
+    "gold_helmet": c("e4a428", "ffd048", "b8761c", "c4503c"),
+    "gold_chestplate": c("e4a428", "ffd048", "b8761c", "563410"),
+    "gold_boots": c("e4a428", "fff6c4", "b8761c", "563410"),
     "wood_shield": c("8a5a2c", "b8803f", "3a2412", "9aa0b4"),
     "iron_shield": c("73a8bc", "96d0dc", "1f3244", "f2c23a"),
 }
 SLOT = {"coat": "body", "sun_wrap": "body", "iron_chestplate": "body", "tusk_armor": "body",
         "hide_cap": "head", "iron_helmet": "head", "hide_boots": "feet", "iron_boots": "feet",
+        "gold_helmet": "head", "gold_chestplate": "body", "gold_boots": "feet",
         "wood_shield": "off", "iron_shield": "off"}
 
 
@@ -131,7 +135,7 @@ def torso(img, direction, top, swing, extra, item):
         for i in range(4):                            # a red sash across the chest
             put(img, 6 + i if direction != "up" else 9 - i, y + i, col[3])
         rect(img, 5, y + 4, 10, y + 4, col[2])
-    elif item == "iron_chestplate":
+    elif item in ("iron_chestplate", "gold_chestplate"):
         rect(img, 5, y + 4, 10, y + 4, col[3])
         if direction == "down":
             rect(img, 7, y + 1, 7, y + 3, col[1])

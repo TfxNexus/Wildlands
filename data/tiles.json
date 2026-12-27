@@ -45,5 +45,6 @@
 	{"id": 43, "name": "DIG_1", "walkable": true, "terrain": 2, "biome": "", "map": "3a2818", "dig": 0, "dig_next": "DIG_2"},
 	{"id": 44, "name": "DIG_2", "walkable": true, "terrain": 2, "biome": "", "map": "3a2818", "dig": 1, "dig_next": "DIG_3"},
 	{"id": 45, "name": "DIG_3", "walkable": true, "terrain": 2, "biome": "", "map": "3a2818", "dig": 2, "dig_next": "DUG_HOLE"},
-	{"id": 46, "name": "DUG_HOLE", "walkable": false, "terrain": 2, "biome": "", "map": "3a2818", "dig": 3}
+	{"id": 46, "name": "DUG_HOLE", "walkable": false, "terrain": 2, "biome": "", "map": "3a2818", "dig": 3},
+	{"id": 47, "name": "ANVIL", "walkable": false, "built": true, "terrain": 2, "biome": "", "map": "8890a8", "object": {"sheet": "cave", "row": 0, "col": 12, "variants": 1}}
 ]

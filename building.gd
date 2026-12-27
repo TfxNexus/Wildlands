@@ -5,10 +5,11 @@ extends RefCounted
 
 ## Items that can be placed, and the tile each one becomes.
 const PIECES := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
-	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH"}
+	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH",
+	"anvil": "ANVIL"}
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
-	"furnace": 5, "torch": 2}
+	"furnace": 5, "torch": 2, "anvil": 5}
 const ROOM_LIMIT := 64     # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 

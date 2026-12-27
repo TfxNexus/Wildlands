@@ -14,7 +14,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL }
 
 
 ## Outline drawn on the tile the player is facing.
@@ -165,6 +165,7 @@ func _ready() -> void:
 	add_child(craft_menu)
 	craft_menu.near_fire = survival.near_fire
 	craft_menu.near_furnace = survival.near_furnace
+	craft_menu.near_anvil = survival.near_anvil
 	craft_menu.setup(inventory)
 	craft_menu.toggled.connect(_on_craft_menu_toggled)
 	craft_menu.craft_requested.connect(_actions.craft)

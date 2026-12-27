@@ -26,6 +26,7 @@ var enabled := true
 var near_fire := Callable()
 ## The same for a furnace.
 var near_furnace := Callable()
+var near_anvil := Callable()
 
 var _inventory: Inventory
 var _recipes: Array[Dictionary] = []
@@ -37,6 +38,7 @@ var _note: Label
 var _stats: Label  # what the chosen recipe makes
 var _fire_was := false
 var _furnace_was := false
+var _anvil_was := false
 var _icons: Texture2D = load(ICONS_PATH)
 var _icon_cache := {}
 var _root := Control.new()
@@ -103,7 +105,7 @@ func show_tab(index: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if is_open and (_by_fire() != _fire_was or _by_furnace() != _furnace_was):
+	if is_open and (_by_fire() != _fire_was or _by_furnace() != _furnace_was or _by_anvil() != _anvil_was):
 		_refresh()
 
 
@@ -115,11 +117,16 @@ func _by_furnace() -> bool:
 	return Crafting.costless or (near_furnace.is_valid() and near_furnace.call())
 
 
-## False if the recipe needs a fire or furnace that is not here.
+func _by_anvil() -> bool:
+	return Crafting.costless or (near_anvil.is_valid() and near_anvil.call())
+
+
+## False if the recipe needs a fire, furnace or anvil that is not here.
 func _station_ok(recipe: Dictionary) -> bool:
 	match String(recipe.get("near", "")):
 		"fire": return _by_fire()
 		"furnace": return _by_furnace()
+		"anvil": return _by_anvil()
 	return true
 
 
@@ -170,14 +177,17 @@ func _refresh() -> void:
 		return
 	_fire_was = _by_fire()
 	_furnace_was = _by_furnace()
+	_anvil_was = _by_anvil()
 	for child in _tab_row.get_children():
 		_tab_row.remove_child(child)
 		child.queue_free()
 	for i in _tabs.size():
 		_tab_row.add_child(_label(_tabs[i].to_upper(), TITLE_COLOR if i == _tab else HINT_COLOR.darkened(0.35)))
 	_note.visible = not _recipes.all(_station_ok)
-	_note.text = "Needs a furnace nearby" if _recipes.any(func(r: Dictionary) -> bool: return r.get("near", "") == "furnace") \
-		else "Needs a campfire nearby"
+	var missing := _recipes.filter(func(r: Dictionary) -> bool: return not _station_ok(r))
+	if not missing.is_empty():
+		_note.text = {"furnace": "Needs a furnace nearby", "anvil": "Metal gear needs an anvil nearby"} \
+			.get(missing[0].get("near", ""), "Needs a campfire nearby")
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()

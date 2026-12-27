@@ -9,7 +9,7 @@ const SITES := ["ruin", "wreck", "cave"]
 const BRUSHES := ["GRASS", "FOREST_FLOOR", "SAND", "DESERT", "SNOW", "STONE_FLOOR",
 	"WATER", "FOREST", "SNOW_FOREST", "PALM", "BUSH", "ROCK", "ORE", "CACTUS",
 	"FLOOR", "WALL", "DOOR", "BED", "STORAGE", "CAMPFIRE", "LEANTO",
-	"FURNACE", "TORCH", "CAVE_WALL", "CAVE_FLOOR", "COPPER_ORE", "COAL", "IRON_ORE", "GOLD_ORE"]
+	"FURNACE", "TORCH", "ANVIL", "CAVE_WALL", "CAVE_FLOOR", "COPPER_ORE", "COAL", "IRON_ORE", "GOLD_ORE"]
 const TABS := ["Cheats", "Items", "Spawn", "Travel", "Build"]
 
 var is_open := false

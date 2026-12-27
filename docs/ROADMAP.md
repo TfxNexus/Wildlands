@@ -94,7 +94,7 @@ Sizes are relative (S smallest), not time estimates.
 - [x] Cave entrances become ready-made ways down, no shovel needed
 - [x] Darkness, **torches** (held and placed)
 - [x] Ores in tiers, needing a pickaxe of a high enough tier
-- [ ] **Furnace** and smelting; anvil; new tool and armour tier. Built: furnace, smelting, copper and gold tools
+- [x] **Furnace** and smelting; anvil; new tool and armour tier
 - [ ] Cave creatures, underground water, at least two cave points of interest
 - [ ] Map, coordinates and waypoints work per layer
 

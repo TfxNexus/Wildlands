@@ -39,7 +39,7 @@ func hit_cell(cell: Vector2i, broke: bool) -> void:
 	var kind: String = TileDefs.harvest(type).get("sound", "")
 	var at: Vector2 = _world.ground.map_to_local(cell)
 	var more := 3 if broke else 1
-	if kind == "mine" or tile == "FURNACE":
+	if kind == "mine" or tile == "FURNACE" or tile == "ANVIL":
 		_burst(at, STONE, 6 * more, 70.0)
 		_burst(at + Vector2(0, -3), SPARK, 3 * more, 90.0, 0.22, 1, 0.0)
 		if ORES.has(tile):

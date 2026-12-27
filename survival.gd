@@ -67,10 +67,18 @@ func near_fire() -> bool:
 
 ## A furnace within a couple of tiles.
 func near_furnace() -> bool:
+	return _near(_world.T.FURNACE)
+
+
+func near_anvil() -> bool:
+	return _near(_world.T.ANVIL)
+
+
+func _near(tile: int) -> bool:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	for x in range(-2, 3):
 		for y in range(-2, 3):
-			if _world.get_tile(here + Vector2i(x, y)) == _world.T.FURNACE:
+			if _world.get_tile(here + Vector2i(x, y)) == tile:
 				return true
 	return false
 
