@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Spitter slime (1.8):** about one night slime in four is now orange. It keeps its distance and spits after swelling up. Use cover or a shield.
 - **Bow and arrows (1.8):** craft both in the Weapons tab. Hold left click to draw and release to shoot. Arrows stop at walls, rocks, trees and doors, and many can be picked up again.
 - **Shields (1.8):** wood and iron shields (Armour tab) go in a new off-hand slot. Hold right click to block hits from in front. Blocking costs stamina and slows you.
 - **Character (1.7):** taller and more detailed, wears the armour you put on and holds the item you have selected, in the world and in the inventory.

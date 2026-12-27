@@ -84,7 +84,7 @@ Sizes are relative (S smallest), not time estimates.
 - [x] Off-hand slot; wood and iron shields; hold right click to block (D-044)
 - [x] One shared projectile system
 - [x] Bow and arrows: hold to draw, release to fire; arrows drop to the ground and can be recovered
-- [ ] At least one creature that shoots, so the shield matters
+- [x] At least one creature that shoots, so the shield matters
 
 **Done when:** blocking, shooting and recovering arrows all work, and projectiles respect walls and i-frames.
 

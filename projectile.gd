@@ -13,6 +13,7 @@ var damage := 1
 var from_player := true
 var lifetime := 1.0
 var item := ""             # what can be picked up again, or ""
+var look := "arrow"        # "arrow" or "glob"
 
 var _world: Node2D
 var _spent := false
@@ -82,6 +83,11 @@ func _end(recover_chance: float) -> void:
 
 
 func _draw() -> void:
+	if look == "glob":
+		draw_circle(LIFT, 3.5, Color(0.1, 0.06, 0.04))
+		draw_circle(LIFT, 2.5, Color("f0862a"))
+		draw_circle(LIFT + Vector2(-1, -1), 1.0, Color("ffe0a0"))
+		return
 	var way := velocity.normalized()
 	var tip := LIFT + way * LENGTH * 0.5
 	var tail := LIFT - way * LENGTH * 0.5

@@ -65,27 +65,28 @@ func _try_spawn() -> void:
 	for i in SPAWN_TRIES:
 		var pos := origin + Vector2.from_angle(randf() * TAU) * randf_range(SPAWN_MIN_DIST, SPAWN_MAX_DIST)
 		var cell: Vector2i = _world.world_to_cell(pos)
-		if spawn_at(cell, Creature.roll_elite(_world.difficulty_level())) != null:
+		var spits := randf() < Balance.num("spitter", "share")
+		if spawn_at(cell, Creature.roll_elite(_world.difficulty_level()), spits) != null:
 			return
 
 
 ## Spawns a slime on a cell if it is open ground, outdoors and not in a safe zone. Returns it, or null.
-func spawn_at(cell: Vector2i, elite: bool = false) -> Enemy:
+func spawn_at(cell: Vector2i, elite: bool = false, spits: bool = false) -> Enemy:
 	var pos: Vector2 = _world.ground.map_to_local(cell)
 	if not _world.can_spawn_at(cell):
 		return null
-	return _add(pos, elite)
+	return _add(pos, elite, spits)
 
 
 ## Puts a saved slime back exactly where it was.
-func restore(pos: Vector2, hp: int, elite: bool = false) -> void:
-	var e := _add(pos, elite)
+func restore(pos: Vector2, hp: int, elite: bool = false, spits: bool = false) -> void:
+	var e := _add(pos, elite, spits)
 	e.max_hp = e.hp
 	e.hp = clampi(hp, 1, e.hp)
 
 
-func _add(pos: Vector2, elite: bool) -> Enemy:
-	var e := Enemy.new()
+func _add(pos: Vector2, elite: bool, spits: bool = false) -> Enemy:
+	var e: Enemy = Spitter.new() if spits else Enemy.new()
 	e.setup(_world)
 	e.position = pos
 	var level: int = _world.difficulty_level()

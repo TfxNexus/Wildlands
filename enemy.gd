@@ -60,14 +60,20 @@ func _physics_process(delta: float) -> void:
 	if _detour_time > 0.0:
 		_detour_time -= delta
 		dir = _detour_dir
-	elif not player.dead and dist <= AGGRO_RANGE and dist > CONTACT_RANGE * 0.6:
-		dir = to_player / dist
+	elif not player.dead and dist <= AGGRO_RANGE:
+		dir = _heading(to_player)
 	if dir != Vector2.ZERO:
 		_move(dir * SPEED * delta)
 	if not player.dead and dist <= CONTACT_RANGE and _hit_cd <= 0.0:
 		_hit_cd = HIT_COOLDOWN
 		touched_player.emit(damage, global_position)
 	_check_stuck(delta, dir != Vector2.ZERO)
+
+
+## Which way to hop: straight at the player.
+func _heading(to_player: Vector2) -> Vector2:
+	var dist := to_player.length()
+	return to_player / dist if dist > CONTACT_RANGE * 0.6 else Vector2.ZERO
 
 
 ## Moves one axis at a time (so it slides along walls). Walls count as "stuck",
