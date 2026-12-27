@@ -71,6 +71,12 @@ static func decor_tileset() -> TileSet:
 	floors.texture_region_size = Vector2i(TILE, TILE)
 	floors.create_tile(Vector2i(0, 0))
 	tiles.add_source(floors, 2)
+	var dug := TileSetAtlasSource.new()  # source 3: digging
+	dug.texture = load("res://assets/art/digging.png")
+	dug.texture_region_size = Vector2i(TILE, TILE)
+	for x in 4:
+		dug.create_tile(Vector2i(x, 0))
+	tiles.add_source(dug, 3)
 	return tiles
 
 

@@ -90,7 +90,7 @@ Sizes are relative (S smallest), not time estimates.
 
 ## 1.9: Underground
 - [x] A second map layer under the surface, generated from the same seed (D-045)
-- [ ] **Shovel**: dig down anywhere on open ground, in stages; a ladder takes you back
+- [x] **Shovel**: dig down anywhere on open ground, in stages; a ladder takes you back
 - [x] Cave entrances become ready-made ways down, no shovel needed
 - [ ] Darkness, **torches** (held and placed). Built: darkness and placed torches
 - [x] Ores in tiers, needing a pickaxe of a high enough tier

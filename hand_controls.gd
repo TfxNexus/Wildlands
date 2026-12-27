@@ -108,7 +108,8 @@ func attack() -> void:
 		# smart aim may hold something far off or on the other side: take what is in front
 		if not _in_swing(cell, way):
 			cell = _world.world_to_cell(_world.player.position) + way
-	elif _world.building.piece_at(cell) != "" or not TileDefs.harvest(_world.get_tile(cell)).is_empty():
+	elif _world.building.piece_at(cell) != "" or not TileDefs.harvest(_world.get_tile(cell)).is_empty() \
+			or TileDefs.get_def(_world.get_tile(cell)).has("dig"):
 		way = toward(_world.player.position, _world.ground.map_to_local(cell))
 	_world.player.facing = way
 	_world.effects.swing(held(), way)

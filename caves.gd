@@ -30,7 +30,12 @@ func enter(mouth: Vector2i) -> void:
 	if _world.get_tile(ladder) != _world.T.CAVE_EXIT:
 		for x in range(-2, 3):
 			for y in range(-1, 3):
-				_world.set_tile(ladder + Vector2i(x, y), _world.T.CAVE_FLOOR)
+				# only clear rock, so nothing you built or could still mine is lost
+				var cell := ladder + Vector2i(x, y)
+				_world.map.ensure(cell)
+				var landing: bool = Vector2i(x, y) == Vector2i.DOWN and not TileDefs.get_def(_world.get_tile(cell)).get("built", false)
+				if landing or _world.get_tile(cell) == _world.T.CAVE_WALL:
+					_world.set_tile(cell, _world.T.CAVE_FLOOR)
 		_world.set_tile(ladder, _world.T.CAVE_EXIT)
 	_arrive(ladder + Vector2i.DOWN)
 	GameState.count("caves")
@@ -39,10 +44,28 @@ func enter(mouth: Vector2i) -> void:
 
 ## Climbs the ladder on this cell. Returns true if there was one.
 func interact(cell: Vector2i) -> bool:
+	if _world.get_tile(cell) == _world.T.DUG_HOLE:
+		enter(cell)
+		_fade_in()
+		return true
 	if _world.get_tile(cell) != _world.T.CAVE_EXIT:
 		return false
 	_arrive(cell - Vector2i(0, CaveGenerator.DEPTH) + Vector2i.DOWN)
 	return true
+
+
+## The climb down: the screen comes back from black.
+func _fade_in() -> void:
+	var layer := CanvasLayer.new()
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(black)
+	_world.add_child(layer)
+	var tween := layer.create_tween()
+	tween.tween_property(black, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(layer.queue_free)
 
 
 ## Creative mode: straight down from here, or straight back up.

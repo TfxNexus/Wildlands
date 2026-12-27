@@ -64,6 +64,7 @@
 		{"id": "wood_shield", "name": "Wood shield", "icon": 74, "max": 1, "hide_empty": true, "slot": "off", "block": 0.6, "block_cost": 14},
 		{"id": "iron_shield", "name": "Iron shield", "icon": 75, "max": 1, "hide_empty": true, "slot": "off", "block": 0.85, "block_cost": 10},
 		{"id": "bow", "name": "Bow", "icon": 76, "max": 1, "hide_empty": true, "damage": 2, "info": "Hold left click to draw, release to shoot"},
-		{"id": "arrow", "name": "Arrow", "icon": 77, "hide_empty": true, "info": "Ammunition for the bow"}
+		{"id": "arrow", "name": "Arrow", "icon": 77, "hide_empty": true, "info": "Ammunition for the bow"},
+		{"id": "shovel", "name": "Shovel", "icon": 78, "max": 1, "hide_empty": true, "tool": "dig", "damage": 2, "info": "Dig down on open ground"}
 	]
 }

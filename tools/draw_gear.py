@@ -494,6 +494,26 @@ ARROW = [
 ]
 
 
+SHOVEL = [
+    "................",
+    "...........kk...",
+    "..........kwnk..",
+    "...........knk..",
+    "..........nd....",
+    ".........nd.....",
+    "........nd......",
+    ".......nd.......",
+    "...QQ.nd........",
+    "..QUTQd.........",
+    ".QUTTTQ.........",
+    ".QTTTTtQ........",
+    ".QTTTtQ.........",
+    "..QttQ..........",
+    "...QQ...........",
+    "................",
+]
+
+
 def put_cell(sheet, img, col, row, size):
     sheet.paste(img, (col * size, row * size))  # replaces the cell, transparency and all
 
@@ -523,7 +543,8 @@ def main():
              60: art(TUSK_ARMOUR),
              72: furnace_cell(0).crop((4, 1, 20, 23)).resize((16, 16), Image.NEAREST), 73: torch_icon(),
              74: art(WOOD_SHIELD), 75: art(IRON_SHIELD),
-             76: art(BOW), 77: art(ARROW)}
+             76: art(BOW), 77: art(ARROW),
+             78: art(SHOVEL)}
     icons.update(draw_items.icons())
     patch("pack/icons.png", {(col, 0): img for col, img in icons.items()}, 16)
     patch("pack/cave.png", draw_tiles.cave_cells(), 24)

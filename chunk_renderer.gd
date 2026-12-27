@@ -253,6 +253,8 @@ func _render_cell(cell: Vector2i) -> void:
 		_decor.set_cell(cell, 2, FLOOR_PICTURE)
 	elif def.get("built", false):
 		pass  # no grass tufts poking through furniture
+	elif def.has("dig"):
+		_decor.set_cell(cell, 3, Vector2i(int(def["dig"]), 0))
 	elif def.has("overlay"):
 		_decor.set_cell(cell, 1, Vector2i(int(def["overlay"]), 0))
 	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):

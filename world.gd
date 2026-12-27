@@ -14,7 +14,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE }
 
 
 ## Outline drawn on the tile the player is facing.
@@ -78,6 +78,7 @@ var creative: Creative
 var controls: HandControls
 var shield: Shield
 var archery: Archery
+var digging: Digging
 var effects: HandEffects
 var impacts: Impacts
 var bag: BagMenu
@@ -201,6 +202,7 @@ func _ready() -> void:
 	add_child(impacts)
 	shield = Shield.new(self)
 	add_child(shield)
+	digging = Digging.new(self)
 	archery = Archery.new(self)
 	add_child(archery)
 	controls = HandControls.new(self)
@@ -310,7 +312,10 @@ func target_cell() -> Vector2i:
 ## The ground a cell stands on: under anything you built, otherwise the tile itself.
 func ground_type(cell: Vector2i) -> int:
 	var layers: Array = GameState.under.get(cell, [])
-	return int(layers[0]) if not layers.is_empty() else get_tile(cell)
+	if not layers.is_empty():
+		return int(layers[0])
+	var type := get_tile(cell)
+	return original_tile(cell) if TileDefs.get_def(type).has("dig") else type  # dug earth keeps its ground
 
 
 ## True if there is a laid floor here, showing or under a piece of furniture.

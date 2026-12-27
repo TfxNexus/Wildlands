@@ -5,7 +5,7 @@
 > **Update this file at the end of every work session.**
 
 - **Last updated:** 2026-12-27
-- **Now (2026-12-27):** all four 1.8 tasks are built, including the spitter slime, **owner check** needed. the projectile system, bow and arrows are built, tests pass on Linux, **owner check** needed.
+- **Now (2026-12-27):** 1.9 started: the shovel is built, tests pass on Linux, **owner check** needed. all four 1.8 tasks are built, including the spitter slime, **owner check** needed. the projectile system, bow and arrows are built, tests pass on Linux, **owner check** needed.
 - **1.8 shields (2026-12-26):** off-hand slot, wood and iron shields and blocking are built, tests pass on Linux, **owner check** needed. 1.7 art checks below are still unconfirmed.
 - **1.7 notes:** New character (16 x 20) with visible armour and held item, in the world and inventory: **owner check** needed. Animations batches 1 (punch, chop, mine) 2 (eat, drink, heal, wear) 3 (place, break, craft, chests, doors) and 4 (pick, fish, sleep, hurt, die, item drop and pickup) are built. The animation task is ticked in the roadmap, but **do not move on** until the owner has checked all four and given the green light; **owner check** needed. Cave walls and floor are **parked**: not approved, redo later. Newest: campfire, torch, furnace, ladder, chests and armour icons redrawn (`tools/draw_gear.py`), **owner check** needed. Everything on the owner's art list now has new art awaiting a check. Cave rock, cave floor (now terrain 9) and built walls got a second, more detailed pass. `tests/drops_test.gd` failed 6 checks on one first run and passed on reruns (Linux), so it may be flaky.
 - **Before that:** The raft is done and approved. Latest: chips, leaves and sparks on hits (`impacts.gd`), a gentler shake with a Settings slider, and new rope, hide and ingot icons. All nine tests pass (Linux, Godot 4.8); **owner check** needed
@@ -29,6 +29,7 @@ M0 to M9: island generation, gathering, pixel art, survival, crafting, day/night
 **M14 checked 2026-12-24 (Linux, Godot 4.8):** smoke test passes (287 checks). A key-driven run went title, build, die, wake at bed, sail, new island, die, new run. House, menus, death screen and title checked in screenshots. Not checked: playing by hand, balance over a real run, and the Windows export.
 
 ## Next up (do this first)
+- **Owner check of the shovel** (F5): craft it, dig on grass, sand and snow, climb down and back. Next task: 1.9 held torches (`docs/ROADMAP.md`).
 - **Owner check of the spitter** (F5): at night, find an orange slime, dodge, use cover and block its shot. 1.8 is then complete. Do not start 1.9 until the owner has checked shields, bow and spitter.
 - **Owner check of the bow** (F5): craft a bow and arrows, shoot a slime, a tree and a wall, pick arrows up. Next task: a creature that shoots, the last 1.8 item (set `from_player = false` on a `Projectile`).
 0. **Owner check of shields** (F5): craft or give yourself both, wear one, hold right click next to a slime and take hits from the front and from behind. Check stamina, speed and the look. Next task after that: 1.8 projectiles (`docs/ROADMAP.md`).

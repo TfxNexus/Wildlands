@@ -2,7 +2,7 @@
 	"health": {"regen": 0.8, "regen_min_hunger": 60, "regen_min_thirst": 40},
 	"hunger": {"drain": 0.30, "starve_damage": 2.0, "cold_multiplier": 1.4},
 	"thirst": {"drain": 0.28, "parched_damage": 1.5, "hot_multiplier": 2.0, "sprint_multiplier": 1.5},
-	"stamina": {"sprint_speed": 1.45, "sprint_drain": 20, "regen": 16, "regen_delay": 0.8, "recover_at": 25,
+	"stamina": {"dig_cost": 6, "sprint_speed": 1.45, "sprint_drain": 20, "regen": 16, "regen_delay": 0.8, "recover_at": 25,
 		"chop_cost": 9, "mine_cost": 11, "tool_cost_factor": 0.6, "weak_below": 25, "weak_regen_factor": 0.5},
 	"temperature": {
 		"comfort": 50, "cold_below": 25, "freezing_below": 10, "hot_above": 75, "overheating_above": 92,
