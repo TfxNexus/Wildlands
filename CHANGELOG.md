@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Water creatures (2.0):** fish shoals, turtles and jellyfish swim in the water around you, and sharks hunt in deep sea. Cast near a shoal for a sure bite and two fish. Jellyfish sting and poison a raft that bumps them; sharks chase the raft, bite and swim off. Nothing in the water can reach you on land, and sharks stay out of the shallows. Turtles give meat, jellyfish gel, sharks meat and sometimes a tuna. Creative: Spawn tab.
 - **Kinds of fish (2.0):** what you catch depends on pond, sea or cave, the land you stand on and deep water. Any fish cooks. The iron rod catches rare fish more often.
 - **Maps per layer (1.9):** the full map has a button to switch between the surface and underground maps, and picking a waypoint jumps to its layer.
 - **Fixes:** bats no longer fly through walls. You can drink from water while holding a torch, tool or food, and you are told when you are not thirsty.

@@ -60,6 +60,7 @@ var craft_menu: CraftMenu
 var pause_menu: PauseMenu
 var audio: GameAudio
 var animals: AnimalSpawner
+var water_life: WaterLife
 var fishing: Fishing
 var clock: DayNight
 var spawner: EnemySpawner
@@ -219,6 +220,12 @@ func _ready() -> void:
 	animals.setup(self)
 	animals.animal_killed.connect(_gathering.on_animal_killed)
 	animals.animal_touched_player.connect(_on_enemy_touched)
+	water_life = WaterLife.new()
+	add_child(water_life)
+	water_life.setup(self)
+	water_life.killed.connect(_gathering.on_animal_killed)
+	water_life.touched_player.connect(_on_enemy_touched)
+	water_life.poisoned.connect(_on_poisoned)
 	hazards = Hazards.new(self)
 	add_child(hazards)
 	minimap = Minimap.new(self)
@@ -525,6 +532,7 @@ func _on_player_attacked() -> int:
 	var hit := attack_damage()
 	var hits := spawner.attack(player.global_position, player.facing, hit)
 	hits += animals.attack(player.global_position, player.facing, hit)
+	hits += water_life.attack(player.global_position, player.facing, hit)
 	if bosses.alive():
 		var at := player.global_position
 		hits += Creature.hit_all([bosses.boss], at, at + Vector2(player.facing) * EnemySpawner.ATTACK_REACH, EnemySpawner.ATTACK_RADIUS, hit)
@@ -536,6 +544,8 @@ func creatures() -> Array:
 	var out: Array = []
 	out.append_array(spawner.enemies())
 	out.append_array(animals.animals())
+	if water_life != null:
+		out.append_array(water_life.hittable())
 	if bosses.alive():
 		out.append(bosses.boss)
 	return out

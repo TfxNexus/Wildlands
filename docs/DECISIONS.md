@@ -349,3 +349,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** 1.7 asks for a boat that turns, with paddling, bobbing and a wake.
 - **Decision:** The raft has no mast or sail, so it reads the same from every side and matches the paddle. It faces the steering direction, not the mouse. Art is script-drawn, as no matching pack was found.
 - **Consequences:** A sail could return as a later boat upgrade.
+
+## D-053: Water creatures only reach you on the raft (2.0)
+- **Status:** Proposed
+- **Context:** The 2.0 spec asks for shoals, turtle, jellyfish and a deep-sea shark, and says hostile ones can hit the boat. The raft has no health of its own.
+- **Decision:** Water creatures stay in water at least their `min_depth` deep. Jellyfish and sharks hurt the player only while aboard: a hit on the raft is a hit on you, with the usual knockback and safe window. Sharks need two tiles of water, so the shallows are safe; they swim off after each bite and are slower than the raft. Shoals can't be hit; a cast within about two tiles of one always bites and gives two fish. Water life is not saved and has no elites, like wildlife. Art is script-drawn (`tools/draw_water_life.py`).
+- **Consequences:** A raft with its own health, or creatures that leave the water (crabs already do), can come later.

@@ -103,6 +103,10 @@ func _build() -> void:
 			for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
 				var id: String = def["id"]
 				_button(grid, id.capitalize(), _creative.spawn.bind(id))
+			var water := _grid(4)
+			for def: Dictionary in WaterLife.defs():
+				var id: String = def["id"]
+				_button(water, id.capitalize(), _creative.spawn.bind(id))
 			var bosses := _row()
 			for id: String in _world.bosses.ids():
 				_button(bosses, _world.bosses.display_name(id), _travel.bind(_world.bosses.summon.bind(id)))

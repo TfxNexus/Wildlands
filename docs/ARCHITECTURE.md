@@ -15,14 +15,14 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Player and items | `player.gd`, `boat.gd` (how the raft looks: heading, paddle, bob, wake), `impacts.gd` (chips, leaves, sparks, camera shake), `shield.gd` (off-hand blocking), `archery.gd` (drawing the bow), `projectile.gd` (anything that flies), `spitter.gd` (the slime that shoots), `digging.gd` (the shovel), `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
 | Building and run | `building.gd` (place, break, rooms, beds), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
-| Creatures | `enemy.gd`, `enemy_spawner.gd` (slimes), `animal.gd`, `animal_spawner.gd` |
+| Creatures | `enemy.gd`, `enemy_spawner.gd` (slimes), `animal.gd`, `animal_spawner.gd`, `water_creature.gd`, `water_life.gd` (shoals, turtles, jellyfish, sharks; `data/water_creatures.json`) |
 | Saving | `game_state.gd` (autoload `GameState`), `save_system.gd`, `run_saver.gd`, `totals.gd`, `game_settings.gd` |
 | Inventory and chest buttons, search, filter, tooltip | `slot_tools.gd` |
 | Chest contents | `chest_slots.gd`: a list of `[id, count, quality]` slots per chest |
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `balance`, `climate`, `biomes` (older maps) |
-| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`, `draw_tiles.py`), `tests/` (`smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
+| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`, `draw_tiles.py`), `tools/draw_water_life.py`, `tests/` (`water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
 
 ## 2. Runtime scene tree
 
@@ -38,8 +38,8 @@ Main (Node2D, y_sort_enabled)          world.gd
 ├─ Player                              sprite, attack swipe, light, Camera2D
 ├─ Hud, PauseMenu, CraftMenu, StorageMenu, StatsScreen, Minimap   (CanvasLayers)
 ├─ DayNight (CanvasModulate)
-├─ EnemySpawner, AnimalSpawner, Hazards, Fishing, AmbientParticles, Survival, GameAudio
-└─ Enemy × N, Animal × N, PointLight2D per campfire
+├─ EnemySpawner, AnimalSpawner, WaterLife, Hazards, Fishing, AmbientParticles, Survival, GameAudio
+└─ Enemy × N, Animal × N, WaterCreature × N (z=-1), PointLight2D per campfire
 ```
 
 Everything below `Main` is created in code.
@@ -139,5 +139,6 @@ Rules for all new work:
 
 ## Combat (1.3)
 - A swing (`HandControls.attack()`) hits creatures (`world._on_player_attacked()`), then the tile (`Building.strike()` for built pieces, otherwise `Gathering.strike()`).
-- `creature.gd`: base class of `Enemy` (slime), `Animal` and `Boss`: health, hits, health bar, elites.
+- `creature.gd`: base class of `Enemy` (slime), `Animal`, `WaterCreature` and `Boss`: health, hits, health bar, elites.
+- `water_life.gd` keeps up to six water creatures near the player (not underground), chosen by pond or sea and `world.water_depth()`. They move only on water at least their `min_depth`, and the hostile ones only hurt you on the raft (D-053). Shoals are not in `world.creatures()`; `Gathering.on_fishing_finished()` asks `WaterLife.shoal_near()` for the sure bite. Kills go through `Gathering.on_animal_killed()`, so loot is in `data/drops.json` under the id.
 - `boss.gd`, `boss_manager.gd`, `data/bosses.json`: summoned bosses. Loot is in `data/drops.json` under the boss id; the `elite` table is extra elite loot.

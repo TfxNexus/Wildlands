@@ -79,8 +79,14 @@ func give_all() -> void:
 		give(id, 99)
 
 
-## "slime" or an id from data/creatures.json, a few tiles from the player.
+## "slime" or an id from data/creatures.json, a few tiles from the player, or one from
+## data/water_creatures.json on the nearest water deep enough for it.
 func spawn(kind: String) -> bool:
+	if _world.water_life.has_kind(kind):
+		if _world.water_life.spawn_near(kind) != null:
+			return true
+		_world.hud.toast("No water deep enough nearby")
+		return false
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	for reach in range(3, 9):
 		for x in range(-reach, reach + 1):
@@ -99,6 +105,7 @@ func clear_enemies() -> void:
 	_world.bosses.dismiss()
 	for animal: Node in _world.animals.animals():
 		animal.queue_free()
+	_world.water_life.clear()
 
 
 # --- Time ---------------------------------------------------------------------

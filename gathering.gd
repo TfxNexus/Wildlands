@@ -135,11 +135,19 @@ func _fish(cell: Vector2i) -> void:
 func on_fishing_finished(caught: bool) -> void:
 	var water: Vector2 = _world.ground.map_to_local(_world.fishing.cell)
 	_world.effects.use("reel", "")
-	if not caught:
+	# a float dropped near a shoal always gets a bite, and two fish (2.0)
+	var shoal: WaterCreature = _world.water_life.shoal_near(water) if _world.water_life != null else null
+	if not caught and shoal == null:
 		_world.hud.toast("It got away")
 		return
 	_world.audio.play("craft")
-	_give([{"item": Catches.at(_world, _world.fishing.cell), "min": 1, "max": 1}], water, true)
+	var fish: Array = []
+	for i in (2 if shoal != null else 1):
+		fish.append({"item": Catches.at(_world, _world.fishing.cell), "min": 1, "max": 1})
+	_give(fish, water, true)
+	if shoal != null:
+		shoal.scatter()
+		_world.hud.toast("Two fish from the shoal!")
 
 
 func on_animal_killed(creature: Dictionary, elite: bool = false, at: Vector2 = Vector2.INF) -> void:

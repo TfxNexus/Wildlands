@@ -101,7 +101,7 @@ Sizes are relative (S smallest), not time estimates.
 **Done when:** a trip underground takes preparation (torches, food, gear) and pays off with things the surface lacks.
 
 ## 2.0: Water life and farming
-- [ ] Fish of several kinds by biome and water size; passive and hostile water creatures
+- [x] Fish of several kinds by biome and water size; passive and hostile water creatures
 - [ ] Seabed decoration and things to collect from the boat
 - [ ] Hoe, seeds, tilled soil, watering, growth stages, harvest
 - [ ] At least six crops, new meals; crops keep growing while you are away

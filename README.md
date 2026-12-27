@@ -29,6 +29,7 @@ Craft a raft, point at water with the raft in hand and right click to board. Ste
 - **Crafting and cooking:** tools, camp gear, clothing, building pieces and meals, all from data files
 - **Day and night:** slimes come out after dark; fight them, stay by a fire or close your door
 - **Food from the wild:** berry bushes, mushrooms, coconuts, hunting and fishing
+- **Water life:** fish shoals, turtles and jellyfish, and sharks that hunt your raft in deep sea
 - **Saves:** three slots, seed entry, optional hardcore mode, a run summary when you die, and a stats screen with all-time totals
 - Original sound effects and day/night music, with volume and fullscreen settings
 
