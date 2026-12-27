@@ -44,4 +44,6 @@ func _why_not(cell: Vector2i) -> String:
 	_world.map.ensure(below)
 	if TileDefs.get_def(_world.get_tile(below)).get("built", false):
 		return "You built something right below"
+	if _world.get_tile(below) == _world.T.CAVE_CHEST:
+		return "Something is in the way"
 	return ""

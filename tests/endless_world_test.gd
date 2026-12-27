@@ -20,7 +20,7 @@ func _initialize() -> void:
 	Totals.path = "user://endless_test_totals.json"
 	var w = await _open(12345)
 	var state = root.get_node("GameState")
-	_check(w.map != null and state.world_gen == 4, "a new game uses the endless map")
+	_check(w.map != null and state.world_gen == 5, "a new game uses the endless map")
 	_check(w.is_walkable(w.player.position), "the start is walkable")
 	_check(not state.has_bed(), "no bed at the start")
 

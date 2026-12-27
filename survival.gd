@@ -190,7 +190,7 @@ func use_water(cell: Vector2i) -> bool:
 	var room: bool = has_skin and _world.inventory.count("water") < charges
 	if not thirsty and not room:
 		return false
-	if _world._actions.reaches_open_sea(cell):
+	if not CaveGenerator.is_under(cell) and _world._actions.reaches_open_sea(cell):
 		if ItemDefs.has_tool("fish", _world.inventory):
 			return false  # fishing in the sea matters more than a reminder
 		_world.hud.toast("Salt water. Find a pond")

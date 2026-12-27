@@ -13,6 +13,7 @@ const MAX_ANIMALS := 5
 const SPAWN_INTERVAL := 4.0
 const SPAWN_MIN_DIST := 170.0
 const SPAWN_MAX_DIST := 260.0
+const CAVE_MIN_DIST := 130.0
 const FAR_DISTANCE := 420.0
 const ATTACK_REACH := 12.0
 const ATTACK_RADIUS := 14.0
@@ -31,10 +32,8 @@ func setup(world) -> void:
 
 ## The creature that lives in a biome, or "" if none does.
 func kind_for(biome: String) -> String:
-	for id: String in _defs:
-		if _defs[id]["biome"] == biome:
-			return id
-	return ""
+	var kinds: Array = _defs.keys().filter(func(id: String) -> bool: return _defs[id]["biome"] == biome)
+	return "" if kinds.is_empty() else String(kinds.pick_random())
 
 
 func _process(delta: float) -> void:
@@ -45,8 +44,17 @@ func _process(delta: float) -> void:
 	if _timer < SPAWN_INTERVAL or _animals.size() >= MAX_ANIMALS:
 		return
 	_timer = 0.0
-	var offset := Vector2.from_angle(randf() * TAU) * randf_range(SPAWN_MIN_DIST, SPAWN_MAX_DIST)
-	var cell: Vector2i = _world.world_to_cell(_world.player.global_position + offset)
+	var under: bool = CaveGenerator.is_under(_world.world_to_cell(_world.player.global_position))
+	var cell := Vector2i.ZERO
+	for attempt in (8 if under else 1):  # much of a cave is rock, so look harder
+		var offset := Vector2.from_angle(randf() * TAU) \
+			* randf_range(CAVE_MIN_DIST if under else SPAWN_MIN_DIST, SPAWN_MAX_DIST)
+		cell = _world.world_to_cell(_world.player.global_position + offset)
+		if not under or (_world.can_spawn_at(cell) and not _world.lights.torch_lit(_world.ground.map_to_local(cell))):
+			break
+		cell = _world.world_to_cell(_world.player.global_position)  # a cell nothing can spawn on
+	if under and _world.lights.torch_lit(_world.ground.map_to_local(cell)):
+		return
 	var kind := kind_for(TileDefs.get_def(_world.get_tile(cell)).get("biome", ""))
 	if kind != "":
 		# only hunters come as elites
@@ -67,7 +75,7 @@ func animals() -> Array[Animal]:
 ## Spawns a creature on a walkable cell outside any safe zone. Returns it, or null.
 func spawn_at(cell: Vector2i, kind: String = "rabbit", elite: bool = false) -> Animal:
 	var pos: Vector2 = _world.ground.map_to_local(cell)
-	if not _world.can_spawn_at(cell):
+	if not _world.can_spawn_at(cell) or cell == _world.world_to_cell(_world.player.position):
 		return null
 	var a := Animal.new()
 	a.setup(_world, _defs[kind])

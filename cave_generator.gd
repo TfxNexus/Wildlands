@@ -6,10 +6,23 @@ extends RefCounted
 
 const DEPTH := 32768   # tiles between a cave mouth and the ladder below it
 const EDGE := 16384    # every row from here on is underground
+const REGION := 32     # tiles: each region may hold one place
+const PLACE_PERCENT := 45
+const PLACE_NAMES := {"mine": "an abandoned mine", "grotto": "a crystal grotto"}
+# . floor  # support  i iron  c coal  * crystal  w water  C chest
+const PLACES := {
+	"mine": [".........", ".#.....#.", "..i...c..", ".#..C..#.", "..c...i..", ".#.....#.", "........."],
+	"grotto": [".**...**.", "**.....**", "*..www..*", "...www.C.", "*..www..*", "**.....**", ".**...**."],
+}
+const KEY := {".": "CAVE_FLOOR", "#": "SUPPORT", "i": "IRON_ORE", "c": "COAL", "*": "CRYSTAL", "w": "WATER", "C": "CAVE_CHEST"}
+
+## The world_gen of the run: lakes and places appear from 5, so older caves don't change.
+static var rules := 5
 
 var _seed: int
 var _tunnels: FastNoiseLite
 var _rooms: FastNoiseLite
+var _lakes: FastNoiseLite
 var _veins := {}  # tile name -> [noise, threshold]
 
 
@@ -17,6 +30,7 @@ func _init(world_seed: int) -> void:
 	_seed = world_seed
 	_tunnels = WorldGenerator._noise(world_seed + 11, 0.045)
 	_rooms = WorldGenerator._noise(world_seed + 12, 0.06)
+	_lakes = WorldGenerator._noise(world_seed + 20, 0.05)
 	# rarest first; a higher threshold means smaller, rarer veins
 	var salt := 13
 	for rule: Array in [["GOLD_ORE", 0.62], ["IRON_ORE", 0.55], ["COPPER_ORE", 0.48], ["COAL", 0.48]]:
@@ -28,8 +42,31 @@ static func is_under(cell: Vector2i) -> bool:
 	return cell.y >= EDGE
 
 
+## The place covering a cell, as [kind, layout key], or [] if there is none.
+static func place_at(world_seed: int, cell: Vector2i) -> Array:
+	if rules < 5:
+		return []
+	var region := Vector2i(floori(float(cell.x) / REGION), floori(float(cell.y) / REGION))
+	var roll := hash(Vector3i(region.x, region.y, world_seed))
+	if roll % 100 >= PLACE_PERCENT:
+		return []
+	var kind := "mine" if (roll >> 7) & 1 else "grotto"
+	var at := cell - region * REGION - Vector2i(4 + (roll >> 8) % 18, 4 + (roll >> 16) % 18)
+	var layout: Array = PLACES[kind]
+	if at.x < 0 or at.y < 0 or at.y >= layout.size() or at.x >= String(layout[0]).length():
+		return []
+	return [kind, String(layout[at.y])[at.x]]
+
+
 func tile_at(cell: Vector2i) -> int:
+	var place := place_at(_seed, cell)
+	if not place.is_empty():
+		return TileDefs.id_of(KEY[place[1]])
 	if absf(_tunnels.get_noise_2d(cell.x, cell.y)) < 0.09 or _rooms.get_noise_2d(cell.x, cell.y) > 0.33:
+		# lakes only fill rooms, so tunnels always stay walkable
+		if rules >= 5 and _rooms.get_noise_2d(cell.x, cell.y) > 0.4 and _lakes.get_noise_2d(cell.x, cell.y) > 0.25 \
+				and absf(_tunnels.get_noise_2d(cell.x, cell.y)) >= 0.09:
+			return TileDefs.id_of("WATER")
 		return TileDefs.id_of("CAVE_FLOOR")
 	for tile: String in _veins:
 		if (_veins[tile][0] as FastNoiseLite).get_noise_2d(cell.x, cell.y) > float(_veins[tile][1]):

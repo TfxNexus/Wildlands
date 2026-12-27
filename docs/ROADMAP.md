@@ -95,7 +95,7 @@ Sizes are relative (S smallest), not time estimates.
 - [x] Darkness, **torches** (held and placed)
 - [x] Ores in tiers, needing a pickaxe of a high enough tier
 - [x] **Furnace** and smelting; anvil; new tool and armour tier
-- [ ] Cave creatures, underground water, at least two cave points of interest
+- [x] Cave creatures, underground water, at least two cave points of interest
 - [ ] Map, coordinates and waypoints work per layer
 
 **Done when:** a trip underground takes preparation (torches, food, gear) and pays off with things the surface lacks.

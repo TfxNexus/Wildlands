@@ -5,6 +5,7 @@ extends RefCounted
 
 var _world: Node2D
 var under := false  # the player is underground
+var _place := ""    # the underground place you are in
 
 
 func _init(world: Node2D) -> void:
@@ -19,6 +20,12 @@ func update() -> void:
 	if now != under:
 		under = now
 		_world.audio.play_music("night" if under or _world.clock.is_night() else "day")
+	var found := CaveGenerator.place_at(GameState.world_seed, _world.world_to_cell(_world.player.position))
+	var kind: String = "" if found.is_empty() else found[0]
+	if kind != _place:
+		_place = kind
+		if kind != "":
+			_world.hud.toast("You found %s" % CaveGenerator.PLACE_NAMES[kind], 3.0)
 
 
 ## Climbs down below a surface cell. The first visit digs out a landing with a ladder.
@@ -34,7 +41,7 @@ func enter(mouth: Vector2i) -> void:
 				var cell := ladder + Vector2i(x, y)
 				_world.map.ensure(cell)
 				var landing: bool = Vector2i(x, y) == Vector2i.DOWN and not TileDefs.get_def(_world.get_tile(cell)).get("built", false)
-				if landing or _world.get_tile(cell) == _world.T.CAVE_WALL:
+				if landing or _world.get_tile(cell) in [_world.T.CAVE_WALL, _world.T.WATER]:
 					_world.set_tile(cell, _world.T.CAVE_FLOOR)
 		_world.set_tile(ladder, _world.T.CAVE_EXIT)
 	_arrive(ladder + Vector2i.DOWN)
@@ -47,6 +54,13 @@ func interact(cell: Vector2i) -> bool:
 	if _world.get_tile(cell) == _world.T.DUG_HOLE:
 		enter(cell)
 		_fade_in()
+		return true
+	if _world.get_tile(cell) == _world.T.CAVE_CHEST:
+		var place := CaveGenerator.place_at(GameState.world_seed, cell)
+		_world.set_tile(cell, _world.T.CAVE_CHEST_OPEN)
+		_world.audio.play("craft")
+		_world._gathering.give(DropTables.roll("grotto_chest" if not place.is_empty() and place[0] == "grotto"
+			else "mine_chest"), _world.ground.map_to_local(cell + Vector2i.DOWN))
 		return true
 	if _world.get_tile(cell) != _world.T.CAVE_EXIT:
 		return false

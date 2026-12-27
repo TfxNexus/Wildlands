@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Life underground (1.9):** bats and cave spiders, underground lakes with fresh water, abandoned mines and crystal grottos with chests. Lakes and places need a new world.
 - **Anvil and gold armour (1.9):** all metal gear is now forged next to an anvil. Gold helmet, chestplate and boots are the new best armour. Metal armour is in a new Forge tab.
 - **Held torches (1.9):** hold a torch to light your way. Placed torches now stop slimes appearing near them. Torches can also be made from slime gel.
 - **Shovel (1.9):** dig open ground in four strikes to make a hole with a ladder, then right click it to climb down to the same place underground. New worlds only. The raft recipe moved to the Camp tab.

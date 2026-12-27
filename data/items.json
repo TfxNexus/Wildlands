@@ -60,6 +60,7 @@
 		{"id": "gold_pickaxe", "name": "Gold pick", "icon": 70, "max": 1, "tool": "mine", "tier": 3, "bonus": 4, "damage": 5, "hide_empty": true},
 		{"id": "gold_sword", "name": "Gold sword", "icon": 71, "max": 1, "damage": 10, "hide_empty": true},
 		{"id": "furnace", "name": "Furnace", "icon": 72, "info": "Smelts ore into ingots", "hide_empty": true},
+		{"id": "crystal", "name": "Crystal", "icon": 83, "hide_empty": true, "info": "A rare find. Nothing uses it yet"},
 		{"id": "anvil", "name": "Anvil", "icon": 79, "info": "Stand by it to forge metal gear", "hide_empty": true},
 		{"id": "gold_helmet", "name": "Gold helmet", "icon": 80, "max": 1, "hide_empty": true, "slot": "head", "defense": 4},
 		{"id": "gold_chestplate", "name": "Gold chestplate", "icon": 81, "max": 1, "hide_empty": true, "slot": "body", "defense": 6},

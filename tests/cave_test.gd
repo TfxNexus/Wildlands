@@ -43,7 +43,7 @@ func _initialize() -> void:
 			found[w.get_tile(ladder + Vector2i(x, y))] = true
 	for tile in [T.CAVE_WALL, T.CAVE_FLOOR, T.COPPER_ORE, T.COAL, T.IRON_ORE, T.GOLD_ORE]:
 		_check(found.has(tile), "underground has %s" % TileDefs.get_def(tile)["name"])
-	_check(not found.has(T.WATER) and not found.has(T.GRASS), "and nothing from the surface")
+	_check(not found.has(T.GRASS), "and nothing from the surface")
 
 	# tool tiers: the ore stays until the pick is good enough
 	var spot := ladder + Vector2i(2, 1)

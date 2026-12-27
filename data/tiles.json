@@ -46,5 +46,9 @@
 	{"id": 44, "name": "DIG_2", "walkable": true, "terrain": 2, "biome": "", "map": "3a2818", "dig": 1, "dig_next": "DIG_3"},
 	{"id": 45, "name": "DIG_3", "walkable": true, "terrain": 2, "biome": "", "map": "3a2818", "dig": 2, "dig_next": "DUG_HOLE"},
 	{"id": 46, "name": "DUG_HOLE", "walkable": false, "terrain": 2, "biome": "", "map": "3a2818", "dig": 3},
-	{"id": 47, "name": "ANVIL", "walkable": false, "built": true, "terrain": 2, "biome": "", "map": "8890a8", "object": {"sheet": "cave", "row": 0, "col": 12, "variants": 1}}
+	{"id": 47, "name": "ANVIL", "walkable": false, "built": true, "terrain": 2, "biome": "", "map": "8890a8", "object": {"sheet": "cave", "row": 0, "col": 12, "variants": 1}},
+	{"id": 48, "name": "CAVE_CHEST", "walkable": false, "terrain": 9, "biome": "cave", "map": "ffe040", "object": {"sheet": "cave", "row": 0, "col": 13, "variants": 1}},
+	{"id": 49, "name": "CAVE_CHEST_OPEN", "walkable": false, "terrain": 9, "biome": "cave", "map": "8a6a30", "object": {"sheet": "cave", "row": 0, "col": 14, "variants": 1}},
+	{"id": 50, "name": "SUPPORT", "walkable": false, "terrain": 9, "biome": "cave", "map": "a46e3c", "object": {"sheet": "cave", "row": 0, "col": 15, "variants": 1}, "harvest": {"becomes": "CAVE_FLOOR", "sound": "chop", "drops": [{"item": "wood", "min": 2, "max": 3}]}},
+	{"id": 51, "name": "CRYSTAL", "walkable": false, "terrain": 9, "biome": "cave", "map": "80d8ff", "object": {"sheet": "cave", "row": 0, "col": 16, "variants": 1}, "harvest": {"becomes": "CAVE_FLOOR", "sound": "mine", "tool": "mine", "missing_tool": "Need a pickaxe (C to craft)", "tier": 2, "drops": [{"item": "crystal", "min": 1, "max": 2}]}}
 ]

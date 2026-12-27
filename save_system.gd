@@ -5,7 +5,7 @@ extends RefCounted
 
 const VERSION := 6      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
-const WORLD_GEN := 4    # bump if a seed would produce a different map (1: packed, 2: no moisture,
+const WORLD_GEN := 5    # bump if a seed would produce a different map (1: packed, 2: no moisture,
                         # 3: fixed island with climate, 4: endless)
 
 const SLOTS := 3
