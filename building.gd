@@ -1,15 +1,16 @@
 class_name Building
 extends RefCounted
-## Things you put down: walls, doors, floors, beds, chests, campfires and lean-tos.
+## Things you put down: walls, doors, floors, paths, beds, chests, campfires and lean-tos.
 ## Placing, choosing, breaking (which gives the item back), using, rooms and the bed you wake in.
 
 ## Items that can be placed, and the tile each one becomes.
 const PIECES := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
 	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH",
-	"anvil": "ANVIL"}
+	"anvil": "ANVIL", "stepping_stones": "STEPPING_STONES", "boardwalk": "BOARDWALK", "cobbles": "COBBLES",
+	"bricks": "BRICKS"}
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
-	"furnace": 5, "torch": 2, "anvil": 5}
+	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2}
 const ROOM_LIMIT := 64     # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 
@@ -30,6 +31,11 @@ func held() -> Array[String]:
 		if PIECES.has(id) and _world.inventory.count(id) > 0:
 			out.append(id)
 	return out
+
+
+## Floors and paths: they lie flat, and other pieces can stand on them.
+static func is_cover(id: String) -> bool:
+	return PIECES.has(id) and WorldData.slot_of(TileDefs.id_of(PIECES[id])) == WorldData.COVER
 
 
 ## The piece that gets placed: the chosen one while you still have it, otherwise the first you carry.
@@ -65,10 +71,8 @@ func place() -> void:
 	GameState.build_choice = id  # keep placing the same thing
 	if not Crafting.costless:
 		_world.inventory.remove(id, 1)
-	# remember what is underneath, so taking it back leaves the ground as it was
-	var layers: Array = GameState.under.get(cell, [])
-	layers.append(_world.get_tile(cell))
-	GameState.under[cell] = layers
+	if is_cover(id) and _world.cover_at(cell) != WorldData.NOTHING:
+		_give(piece_at(cell), cell)  # the old floor or path makes room
 	_world.effects.clear(cell)  # hits on a floor don't carry over to what stands on it
 	_world.set_tile(cell, TileDefs.id_of(PIECES[id]))
 	_world.effects.puff(cell)
@@ -87,8 +91,8 @@ func can_place(id: String, cell: Vector2i) -> bool:
 	var def := TileDefs.get_def(type)
 	if not def["walkable"] or def.has("hazard") or type == _world.T.DOOR or _world.landmarks.blocks(cell):
 		return false
-	if id == "floor" and type == _world.T.FLOOR:
-		return false
+	if is_cover(id):  # it goes under your feet
+		return type != TileDefs.id_of(PIECES[id]) and not def.has("dig")
 	if _world.world_to_cell(_world.player.position) == cell:
 		return false
 	for creature: Node2D in _world.creatures():
@@ -108,7 +112,7 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	var why := ""
 	if id == "storage" and not GameState.storage.get(cell, {}).is_empty():
 		why = "Empty the chest first"
-	elif _world.world_to_cell(_world.player.position) == cell and id != "floor":
+	elif _world.world_to_cell(_world.player.position) == cell and not is_cover(id):
 		why = "Step out of it first"
 	if why != "":
 		if not quiet:
@@ -127,17 +131,17 @@ func hits_needed(id: String) -> int:
 
 ## Removes a piece, puts back what was under it and returns the item.
 func _take_back(cell: Vector2i, id: String) -> void:
-	var layers: Array = GameState.under.get(cell, [])
-	var below: int = layers.pop_back() if not layers.is_empty() else _bare_ground(cell)
-	if layers.is_empty():
-		GameState.under.erase(cell)
 	GameState.storage.erase(cell)
-	_world.set_tile(cell, below)
+	_world.set_tile(cell, _world.data.below_top(cell))
 	_world.effects.puff(cell)
 	_world.audio.play("chop")
-	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+	_give(id, cell)
 	if GameState.bed == cell:
 		_choose_other_bed()
+
+
+func _give(id: String, cell: Vector2i) -> void:
+	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.ground.map_to_local(cell))
 
 
 ## The item id of the placed piece on a cell, or "".
@@ -149,18 +153,11 @@ func piece_at(cell: Vector2i) -> String:
 	return ""
 
 
-## For pieces placed before buildings remembered the ground.
-func _bare_ground(cell: Vector2i) -> int:
-	var original: int = _world.original_tile(cell)
-	var def := TileDefs.get_def(original)
-	return original if def["walkable"] and not def.has("hazard") else TileDefs.id_of("STONE_FLOOR")
-
-
 func _choose_other_bed() -> void:
 	GameState.bed = GameState.NO_BED
 	var bed := TileDefs.id_of("BED")
-	for cell: Vector2i in GameState.changed_tiles:
-		if GameState.changed_tiles[cell] == bed:
+	for cell: Vector2i in GameState.places:
+		if GameState.places[cell][WorldData.OBJECT] == bed:
 			GameState.bed = cell
 
 

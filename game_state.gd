@@ -9,7 +9,7 @@ var world_seed := 0
 var world_gen := SaveSystem.new_gen  # which map rules this run was started with
 var inventory := Inventory.new()
 var stats := SurvivalStats.new()
-var changed_tiles := {}  # Vector2i -> tile type, only where it differs from the generated map
+var places := {}         # Vector2i -> [ground, cover, object], only where it differs from the generated map (world_data.gd)
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
 var time := DayNight.START_TIME
@@ -41,7 +41,6 @@ var creative := false    # creative mode (creative.gd)
 var setup_creative := false
 var hardcore := false    # dying deletes the save, and beds don't bring you back
 var bed := NO_BED        # where you wake up after dying
-var under := {}          # Vector2i -> [tile types] buried under what you built
 var laid := {}           # Vector2i -> [block ids] below ground you laid, see ground_blocks.gd
 var storage := {}        # Vector2i -> slots (see ChestSlots), one per placed chest
 var build_choice := ""   # the building piece last held or picked
@@ -59,7 +58,7 @@ func new_run() -> void:
 	world_gen = SaveSystem.new_gen
 	inventory = Inventory.new()
 	stats = SurvivalStats.new()
-	changed_tiles = {}
+	places = {}
 	regrow = {}
 	day = 1
 	time = DayNight.START_TIME
@@ -81,7 +80,6 @@ func new_run() -> void:
 	creative = false
 	hardcore = false
 	bed = NO_BED
-	under = {}
 	laid = {}
 	storage = {}
 	build_choice = ""
@@ -100,9 +98,8 @@ func next_island(from_day: int) -> void:
 	while world_seed == old_seed or world_seed == 0:
 		world_seed = randi()
 	world_gen = SaveSystem.new_gen
-	changed_tiles = {}
+	places = {}
 	regrow = {}
-	under = {}
 	laid = {}
 	storage = {}
 	bed = NO_BED
@@ -128,19 +125,12 @@ func count(key: String, amount: float = 1.0) -> void:
 
 
 func save_game() -> bool:
-	var tiles: Array = []
-	for cell: Vector2i in changed_tiles:
-		tiles.append([cell.x, cell.y, changed_tiles[cell]])
 	var timers: Array = []
 	for cell: Vector2i in regrow:
 		timers.append([cell.x, cell.y, regrow[cell]])
 	var chests: Array = []
 	for cell: Vector2i in opened_chests:
 		chests.append([cell.x, cell.y])
-	var buried: Array = []  # one row per layer, oldest first
-	for cell: Vector2i in under:
-		for type: int in under[cell]:
-			buried.append([cell.x, cell.y, type])
 	var ground: Array = []
 	for cell: Vector2i in laid:
 		ground.append([cell.x, cell.y, laid[cell]])
@@ -160,7 +150,6 @@ func save_game() -> bool:
 		"creative": creative,
 		"hardcore": hardcore,
 		"bed": [bed.x, bed.y],
-		"under": buried,
 		"laid": ground,
 		"storage": boxes,
 		"explored": Marshalls.raw_to_base64(explored.compress()) if not explored.is_empty() else "",
@@ -185,7 +174,7 @@ func save_game() -> bool:
 		"player": [player_position.x, player_position.y],
 		"facing": [facing.x, facing.y],
 		"inventory": inventory.all(),
-		"tiles": tiles,
+		"tiles": WorldData.to_rows(places),
 		"regrow": timers,
 		"enemies": enemies,
 		"drops": drops,
@@ -228,8 +217,7 @@ func load_game() -> String:
 	var found: Dictionary = data.get("item_data", {})  # optional
 	for id in found:
 		inventory.set_quality(String(id), int(found[id].get("quality", 0)))
-	for row in data["tiles"]:
-		changed_tiles[Vector2i(int(row[0]), int(row[1]))] = int(row[2])
+	places = WorldData.from_rows(data["tiles"])
 	for row in data["regrow"]:
 		regrow[Vector2i(int(row[0]), int(row[1]))] = float(row[2])
 	enemies = data["enemies"]
@@ -255,11 +243,6 @@ func load_game() -> String:
 	bed = Vector2i(int(data["bed"][0]), int(data["bed"][1]))
 	if world_gen < 4 and bed == Vector2i(-1, -1):  # how older saves wrote "no bed"
 		bed = NO_BED
-	for row in data["under"]:
-		var cell := Vector2i(int(row[0]), int(row[1]))
-		if not under.has(cell):
-			under[cell] = []
-		under[cell].append(int(row[2]))
 	for row in data.get("laid", []):  # optional (2.3)
 		laid[Vector2i(int(row[0]), int(row[1]))] = row[2].filter(func(id: Variant) -> bool: return GroundBlocks.is_block(str(id)))
 	for row in data["storage"]:

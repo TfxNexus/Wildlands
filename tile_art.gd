@@ -20,6 +20,7 @@ const TERRAINS := 14  # land terrains; "terrain" in tiles.json is 0 for water, 1
 ## lower. The ones you dig up (10 dirt, 11 clay, 12 mud, 13 gravel, 14 ice) fit in between.
 const ORDER: Array[int] = [1, 2, 3, 13, 11, 12, 10, 4, 5, 6, 7, 8, 14, 9]
 const DUG_SOILS := 9  # rows of digging.png: only natural ground has soil of its own
+const PATHS := 4       # kinds in paths.png ("cover" in tiles.json)
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
 const TORCH_PATH := "res://assets/art/pack/torch.png"   # placed and in the hand
@@ -116,6 +117,13 @@ static func decor_tileset() -> TileSet:
 		for y in DUG_SOILS:  # soil of its own for every kind of ground
 			dug.create_tile(Vector2i(x, y))
 	tiles.add_source(dug, 3)
+	var paths := TileSetAtlasSource.new()  # source 4: paths, see tools/draw_paths.py
+	paths.texture = load("res://assets/art/paths.png")
+	paths.texture_region_size = Vector2i(TILE, TILE)
+	for x in 16:
+		for y in PATHS * 4:
+			paths.create_tile(Vector2i(x, y))
+	tiles.add_source(paths, 4)
 	return tiles
 
 

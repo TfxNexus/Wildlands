@@ -112,6 +112,10 @@
 		{"id": "mud_block", "name": "Mud", "hide_empty": true, "info": "Right click to lay it"},
 		{"id": "gravel_block", "name": "Gravel", "hide_empty": true, "info": "Right click to lay it"},
 		{"id": "rock_block", "name": "Rocky ground", "hide_empty": true, "info": "Right click to lay it"},
-		{"id": "stone_block", "name": "Stone ground", "hide_empty": true, "info": "Right click to lay it"}
+		{"id": "stone_block", "name": "Stone ground", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "stepping_stones", "name": "Stepping stones", "hide_empty": true, "info": "Flat stones to walk on. The ground shows between them"},
+		{"id": "boardwalk", "name": "Boardwalk", "hide_empty": true, "info": "Weathered planks for a path"},
+		{"id": "cobbles", "name": "Cobbles", "hide_empty": true, "info": "A paved road or yard"},
+		{"id": "bricks", "name": "Brick paving", "hide_empty": true, "info": "Baked clay for a neat path or floor"}
 	]
 }

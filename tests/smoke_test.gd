@@ -739,7 +739,7 @@ func _test_survival(w, far: Array, spot: Array) -> void:
 	w._actions.craft(_recipe("waterskin"))
 	w._actions.craft(_recipe("leanto"))
 	_check("waterskin and lean-to craft", inv.count("waterskin") == 1 and inv.count("leanto") == 1)
-	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 8 and Crafting.tabs().all(func(t: String) -> bool:
+	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 9 and Crafting.tabs().all(func(t: String) -> bool:
 		return Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["tab"] == t).size() <= 9))
 	_check("every recipe names real items", Crafting.recipes().all(func(r: Dictionary) -> bool:
 		return (r["inputs"].keys() + r["output"].keys()).all(func(i: String) -> bool: return ItemDefs.has_item(i))))
@@ -872,7 +872,7 @@ func _test_islands() -> void:
 	_check("a different island", w2.world_seed != old_seed and gs.island == 2 and not w2.is_over())
 	_check("you start on land in daylight", w2.is_walkable(w2.player.position) and not w2.clock.is_night() and w2.clock.day == 2)
 	_check("what you carry comes along", w2.inventory.count("axe") == 1 and w2.inventory.count("wood") == 7)
-	_check("the old base and map stay behind", gs.changed_tiles.is_empty() and gs.storage.is_empty()
+	_check("the old base and map stay behind", gs.places.is_empty() and gs.storage.is_empty()
 		and gs.opened_chests.is_empty() and not gs.has_bed())
 	_check("the clock shows the island", w2.hud._clock.text.begins_with("Isle 2"))
 	_check("the new island saves and loads", w2._saver.save() and gs.load_game() == "" and gs.island == 2
@@ -950,9 +950,9 @@ func _test_building() -> void:
 	# floor, bed and chest
 	var spot := mid + Vector2i(-1, -1)
 	_give_and_place(w, "floor", spot, mid + Vector2i(0, -1))
-	_check("a floor is laid", w.get_tile(spot) == T.FLOOR and w.has_floor(spot) and w._chunks._decor.get_cell_source_id(spot) == 2)
+	_check("a floor is laid", w.get_tile(spot) == T.FLOOR and w.cover_at(spot) == T.FLOOR and w._chunks._decor.get_cell_source_id(spot) == 2)
 	_give_and_place(w, "bed", spot, mid + Vector2i(0, -1))
-	_check("a bed goes on the floor and sets your wake point", w.get_tile(spot) == T.BED and w.has_floor(spot)
+	_check("a bed goes on the floor and sets your wake point", w.get_tile(spot) == T.BED and w.cover_at(spot) == T.FLOOR
 		and gs.bed == spot and w._chunks._decor.get_cell_source_id(spot) == 2)
 	_check("you wake inside the room", w.building.wake_position() != Vector2.ZERO
 		and w.building.is_enclosed(w.world_to_cell(w.building.wake_position())))
@@ -990,7 +990,7 @@ func _test_building() -> void:
 	_check("base loads", gs.load_game() == "")
 	var w2 = await _new_world()
 	_check("walls, door, bed and chest come back", w2._grid == grid and gs.bed == spot and ChestSlots.totals(gs.storage[box]) == {"axe": 1}
-		and w2.has_floor(spot) and w2.ground_type(spot) == T.GRASS)
+		and w2.cover_at(spot) == T.FLOOR and w2.ground_type(spot) == T.GRASS)
 
 	# breaking things gives them back
 	_face(w2, [box, mid + Vector2i(0, -1)])
@@ -1004,7 +1004,7 @@ func _test_building() -> void:
 	_break(w2)
 	_check("breaking a bed leaves its floor", w2.get_tile(spot) == T.FLOOR and not gs.has_bed())
 	_break(w2)
-	_check("then the floor, leaving the ground", w2.get_tile(spot) == T.GRASS and not gs.under.has(spot))
+	_check("then the floor, leaving the ground", w2.get_tile(spot) == T.GRASS and w2.cover_at(spot) == -1)
 	var held: Dictionary = w2.inventory.all()
 	_break(w2)
 	_check("breaking ignores the island itself", w2.inventory.all() == held)

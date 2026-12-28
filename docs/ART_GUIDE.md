@@ -25,6 +25,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
 | `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |
 | `digging.png` | 64×144 | Columns: three dig stages and the hole. One row per natural terrain (1 to 9), so the soil fits the ground |
+| `paths.png` | 256×256 | Four paths (stepping stones, boardwalk, cobbles, bricks), 4 rows each: the quarters of a pattern of 2 × 2 tiles. Columns: the sides where the path goes on (1 north, 2 east, 4 south, 8 west). `draw_paths.py`, which also makes the icons |
 | `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
 | `bobber.png` | 8×8 | Fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
@@ -55,7 +56,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 
 **Most icons that need more than an outline, and the wreck,** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`) and `tools/draw_wreck.py` (column 1 of `structures.png`).
 
-Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_item_icons.py`, `draw_shelter.py`, then `build_icons.py` and last `draw_held.py`.
+Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_paths.py`, `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_item_icons.py`, `draw_shelter.py`, then `build_icons.py` and last `draw_held.py`.
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 

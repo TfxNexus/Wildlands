@@ -14,6 +14,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles) |
 | Player and items | `player.gd`, `boat.gd` (how the raft looks: heading, paddle, bob, wake), `impacts.gd` (chips, leaves, sparks, camera shake), `shield.gd` (off-hand blocking), `archery.gd` (drawing the bow), `projectile.gd` (anything that flies), `spitter.gd` (the slime that shoots), `digging.gd` (the shovel), `ground_blocks.gd` (which block a ground gives, laying blocks, water running into pits; what lies below laid ground is in `GameState.laid`), `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
+| What is on every tile | `world_data.gd`: ground, cover and object per tile, and the save rows; `world.gd` passes on `get_tile()` (the topmost thing), `ground_type()` and `cover_at()` |
 | Building and run | `building.gd` (place, break, rooms, beds), `sleeping.gd` (skip the night), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
 | Creatures | `enemy.gd`, `enemy_spawner.gd` (slimes), `animal.gd`, `animal_spawner.gd`, `water_creature.gd`, `water_life.gd` (shoals, turtles, jellyfish, sharks; `data/water_creatures.json`) |
 | Saving | `game_state.gd` (autoload `GameState`), `save_system.gd`, `run_saver.gd`, `totals.gd`, `game_settings.gd` |
@@ -26,7 +27,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Character | `character_art.gd` stacks a look (names from `data/characters.json`) and the worn items into one sheet; `player_look.gd` shows it and the held item; `data/character_poses.json` says where the head and hand are in each pose |
 | Icons | `icons.gd` looks up item and status icons by name (`data/icons.json`, `pack/icon_grid.png`) |
 | Art checks | `tests/scenes/look.tscn` (reference scene), `tools/check_art.py`, `tools/make_palette.py`, `tools/build_icons.py` |
-| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`), `tools/import_pixel_crawler.py`, `tools/draw_walls.py`, `tools/draw_hazards.py`, `tools/draw_creatures.py`, `tools/draw_soils.py`, `tests/` (30 files, among them `view`, `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
+| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`), `tools/import_pixel_crawler.py`, `tools/draw_walls.py`, `tools/draw_hazards.py`, `tools/draw_creatures.py`, `tools/draw_soils.py`, `tools/draw_paths.py`, `tests/` (31 files, among them `view`, `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
 
 ## 2. Runtime scene tree
 
@@ -52,7 +53,7 @@ Everything below `Main` is created in code.
 
 ### World
 - Cells are 16 px, held in `world._grid` (cell → tile id). Drawing is in 16-tile chunks.
-- New games (`world_gen` 4) are endless: `WorldMap` fills `_grid` from `EndlessGenerator` when a cell is first asked for, re-applies `GameState.changed_tiles`, and drops far chunks. Older saves have a whole 192 × 192 island in memory (`world.map == null`).
+- New games (`world_gen` 4) are endless: `WorldMap` fills `_grid` from `EndlessGenerator` when a cell is first asked for, re-applies `GameState.places` (through `world_data.gd`), and drops far chunks. Older saves have a whole 192 × 192 island in memory (`world.map == null`).
 - `WorldGenerator` builds it from the seed using `data/climate.json` (temperature, moisture, height). `GameState.world_gen` keeps older saves on older rules (`data/biomes.json`). Coasts are smoothed and objects are spaced out so they never touch.
 - `Landmarks` places ruins, wrecks, caves and chests from the seed. They are not tiles.
 - Ground is drawn on a grid shifted by half a tile, which gives round coasts and borders.
@@ -68,7 +69,7 @@ Everything below `Main` is created in code.
 
 ### Building
 - Placeable items are listed in `Building.PIECES`, and their tiles have `"built": true` in `tiles.json`.
-- Placing pushes the old tile onto `GameState.under[cell]`; breaking pops it and returns the item (`Building.strike()`, hits in `Building.HITS`).
+- Placing fills the cover or object slot of the tile (`world_data.gd`); breaking empties it, shows what is below and returns the item (`Building.strike()`, hits in `Building.HITS`).
 - A room is a space of at most 64 cells closed by walls and doors. Nothing spawns in one, and it counts as indoors for temperature.
 - Walls choose one of 16 pictures from their neighbours. Doors draw open while you stand in them.
 
@@ -80,7 +81,7 @@ Everything below `Main` is created in code.
 `RunFlow` changes `GameState`, sets `pending_load` and reloads the scene, so the next `world._ready()` builds the new situation the same way it loads a save.
 
 ### Saving
-- JSON, save version 6. Slots are `user://save.json` (slot 1), `save_2.json` and `save_3.json`.
+- JSON, save version 7. Slots are `user://save.json` (slot 1), `save_2.json` and `save_3.json`.
 - Stored: seed, map rules, clock, player, stats, clothing, inventory, changed tiles, bush and tree timers, slimes, explored map, opened chests, run totals, island, hardcore, bed, ground under buildings and chest contents.
 - The world is regenerated from the seed, then the changes are applied. `SaveSystem._migrate()` upgrades saves from version 2 on.
 - All-time totals are in `user://totals.json` and settings in `user://settings.cfg`.

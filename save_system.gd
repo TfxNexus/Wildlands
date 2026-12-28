@@ -3,7 +3,7 @@ extends RefCounted
 ## Writes and reads the save file (JSON). A missing, damaged or unknown-version file is
 ## reported as an error message; it never crashes the game.
 
-const VERSION := 6      # save format: when it changes, add a step to _migrate()
+const VERSION := 7      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
 const WORLD_GEN := 5    # bump if a seed would produce a different map (1: packed, 2: no moisture,
                         # 3: fixed island with climate, 4: endless)
@@ -47,7 +47,7 @@ static func describe(slot: int) -> Dictionary:
 
 ## Removes the slot being played (a hardcore death).
 static func delete() -> void:
-	for suffix in ["", ".tmp", ".bak"]:
+	for suffix in ["", ".tmp", ".bak", ".old"]:
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(path + suffix)
 
@@ -61,6 +61,8 @@ static func write(data: Dictionary) -> bool:
 	# keep a copy of a file we can't read instead of destroying it
 	if has_save() and read()["error"] != "":
 		DirAccess.rename_absolute(path, path + ".bak")
+	elif has_save() and _version_of(path) < VERSION:
+		DirAccess.copy_absolute(path, path + ".old")  # as it was before the upgrade
 	var tmp := path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
@@ -105,6 +107,9 @@ static func _migrate(data: Variant) -> Variant:
 	if version == 5:  # v6 turns each chest into a list of slots
 		_migrate_chests(data)
 		version = 6
+	if version == 6:  # v7 gives every tile a ground, a cover and an object
+		_migrate_tiles(data)
+		version = 7
 	data["version"] = version
 	return data
 
@@ -124,6 +129,24 @@ static func _migrate_chests(data: Dictionary) -> void:
 				and box[2].values().all(_is_number):
 			box[2] = ChestSlots.from_counts(box[2], kept.get("%s,%s" % [box[0], box[1]], {}))
 	data.erase("storage_data")
+
+
+## A damaged row is left as it is, for _check to report.
+static func _migrate_tiles(data: Dictionary) -> void:
+	var tops: Variant = data.get("tiles")
+	var under: Variant = data.get("under")
+	if typeof(tops) != TYPE_ARRAY or typeof(under) != TYPE_ARRAY:
+		return
+	if (tops + under).all(func(row: Variant) -> bool: return _is_row(row, 3)):
+		data["tiles"] = WorldData.rows_from_v6(tops, under)
+	data.erase("under")
+
+
+static func _version_of(file: String) -> int:
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(file)) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		return VERSION
+	return int(json.data.get("version", VERSION))
 
 
 static func _is_slots(value: Variant) -> bool:
@@ -208,13 +231,13 @@ static func _check(data: Variant) -> String:
 		if typeof(row) != TYPE_ARRAY or row.size() != 3 or not _is_number(row[0]) or not _is_number(row[1]) \
 				or typeof(row[2]) != TYPE_ARRAY:
 			return DAMAGED
-	for key in ["tiles", "regrow", "enemies", "under"]:
+	for key in ["tiles", "regrow", "enemies"]:
 		var rows: Variant = data.get(key)
 		if typeof(rows) != TYPE_ARRAY:
 			return DAMAGED
 		for row in rows:
 			# a slime has a fourth number if it is an elite (1.3)
-			if not _is_row(row, 3) and not (key == "enemies" and _is_row(row, 4)):
+			if not _is_row(row, 5 if key == "tiles" else 3) and not (key == "enemies" and _is_row(row, 4)):
 				return DAMAGED
 	return ""
 

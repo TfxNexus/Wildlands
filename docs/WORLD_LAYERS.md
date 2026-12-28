@@ -110,7 +110,9 @@ Each region needs, before it counts as finished: floor and wall set, two decorat
 - The generator gives each surface tile a natural height from 0 to 3. Everything under that height is solid until dug. Only changes are saved, as today.
 - `WorldData` is the only script that reads or writes tiles: `get_tile(cell, level)`, `set_slot(cell, level, slot, id)`, `height(cell)`.
 
-**Old saves (version 6 to 7):** cave tiles move to level -1; the `under` list becomes `ground` and `cover`; the visible tile becomes `object`. Old worlds keep their flat land and can be built and dug in. New worlds get hills (`WORLD_GEN` 6).
+**Built in 2.3 (D-075):** the three slots, in `world_data.gd`, and save version 7. Trees, ore and pits stay part of their ground for now. Levels and the move of the caves come in 2.5 as their own save upgrade.
+
+**Old saves (the plan as a whole):** cave tiles move to level -1; the `under` list becomes `ground` and `cover`; the visible tile becomes `object`. Old worlds keep their flat land and can be built and dug in. New worlds get hills (`WORLD_GEN` 6).
 
 ## 7. How it is drawn (Godot)
 

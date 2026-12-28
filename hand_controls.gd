@@ -5,7 +5,7 @@ extends Node
 
 const ENEMY_REACH := 34.0  # pixels: how close a creature must be to aim a swing at it
 const REPEAT := 0.32       # seconds between swings while the button is held
-const LAY_REPEAT := 0.18   # seconds between ground blocks while the right button is held
+const LAY_REPEAT := 0.18   # seconds between ground blocks or paths while the right button is held
 const GUARD_RANGE := 48.0  # pixels: with a creature this close, plants and rocks give way to the shield
 const MOUSE_IDLE := 3.0    # after this long without moving it, the keys aim again
 
@@ -197,7 +197,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			primary()
 	elif click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
 		mouse_aim = true
-		_laying = GroundBlocks.is_block(held())
+		_laying = GroundBlocks.is_block(held()) or Building.is_cover(held())
 		_wait = LAY_REPEAT * 1.5
 		_guarding = not secondary()
 		_world.shield.held = _guarding
@@ -225,7 +225,10 @@ func _process(delta: float) -> void:
 		_laying = false
 	elif _laying and _wait <= 0.0:  # draw a path with the button held
 		_wait = LAY_REPEAT
-		_lay(target_cell())
+		if Building.is_cover(held()) and _world.building.can_place(held(), target_cell()):
+			secondary()
+		else:
+			_lay(target_cell())
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_holding = false
 		_world.digging.let_go()

@@ -57,9 +57,7 @@ func _load(chunk: Vector2i) -> void:
 	var cells := generator.generate_chunk(chunk)
 	_world.landmarks.clear_ground(cells)
 	_world._base.merge(cells, true)
-	for cell: Vector2i in GameState.changed_tiles:
-		if cells.has(cell) and TileDefs.exists(GameState.changed_tiles[cell]):
-			cells[cell] = GameState.changed_tiles[cell]
+	WorldData.apply_changes(cells, GameState.places)
 	_world._grid.merge(cells, true)
 
 

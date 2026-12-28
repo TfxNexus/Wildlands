@@ -3,17 +3,17 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-28
-- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes) and 2.2 (One look) are built and released, but not every owner check below is ticked. 2.3 (Ground and materials) has started: ground blocks are built, not released. The plan is in `docs/ROADMAP.md`.
+- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes) and 2.2 (One look) are built and released, but not every owner check below is ticked. 2.3 (Ground and materials) has started: ground blocks and paths are built, not released. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.2.0` on 2026-12-28 (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.2.0`.
-- **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 6.
-- **Tests:** 30 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
+- **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 7.
+- **Tests:** 31 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds and release it as `v2.2.1`.
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
-5. **2.3 Ground and materials**: digging up, carrying and laying ground, and shaping water, is built (D-074). Next: paths, planks, cobbles and bricks as covers you lay and lift, which needs the new storage (D-057).
+5. **2.3 Ground and materials**: digging up, carrying and laying ground, and shaping water, is built (D-074), and so are paths and the new storage (D-075). Next: wood kinds and stone kinds, with recipes that take "any wood".
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -23,12 +23,10 @@
 ## Owner check list
 Built and passing the tests, but not confirmed by hand.
 
-**2.3**
-- [ ] Dig up a beach, carry it home and lay it as a path (hold a block, right click; keep the button down to draw)
-- [ ] Dig a hole, then fill it with four blocks
-- [ ] Dig a channel from a pond, two strikes per tile, and make land in water with a block
-- [ ] Do dirt, clay, mud, gravel and ice fit next to the old grounds? (Creative lists the tiles and the blocks)
-- [ ] Open your old save: nothing lost?
+**2.3** (ground blocks and water confirmed by the owner on 2026-12-28)
+- [ ] Craft each path (Crafting, Paths) and draw one with the button held; lift it again; lay another kind over it
+- [ ] A path under a wall, bed or chest: is it still there when you take that away?
+- [ ] Open your old save: is your base complete? (After saving, older versions can't open it; the old file stays as `.old`)
 
 **2.2**
 - [ ] Helmets and fur cap on both characters, also while carrying something

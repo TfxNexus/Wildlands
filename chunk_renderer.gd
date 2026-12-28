@@ -114,9 +114,11 @@ func refresh(cell: Vector2i) -> void:
 	for offset in QUAD:
 		if is_drawn(cell - offset):
 			_render_corner(cell - offset)
-	# walls and doors join up with their neighbours
+	# walls, doors and paths join up with their neighbours
 	for step: Vector2i in _world.DIRS4:
 		var next := cell + step
+		if is_drawn(next) and _world.cover_at(next) != WorldData.NOTHING:
+			_draw_cover(next)
 		var def := TileDefs.get_def(_world.get_tile(next))
 		if def.get("connects", false) and is_drawn(next):
 			_set_object(next, def)
@@ -291,8 +293,8 @@ func _render_cell(cell: Vector2i) -> void:
 	_world.ground.set_cell(cell, 0, Vector2i.ZERO)
 	_set_object(cell, def)
 	_decor.erase_cell(cell)
-	if _world.has_floor(cell):
-		_decor.set_cell(cell, 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT)))
+	if _world.cover_at(cell) != WorldData.NOTHING:
+		_draw_cover(cell)
 	elif def.get("built", false) or _world.landmarks.under_picture.has(cell):
 		pass  # no grass tufts poking through furniture or ruins
 	elif def.has("dig"):
@@ -302,6 +304,19 @@ func _render_cell(cell: Vector2i) -> void:
 		_decor.set_cell(cell, 1, TileArt.hazard_picture(int(def["overlay"]), _rand(cell, 7)))
 	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):
 		_decor.set_cell(cell, 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
+
+
+## A floor or path. Paths have an edge on the sides where nothing is laid.
+func _draw_cover(cell: Vector2i) -> void:
+	var def := TileDefs.get_def(_world.cover_at(cell))
+	if not def.has("cover"):
+		_decor.set_cell(cell, 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT)))
+		return
+	var mask := 0
+	for i in 4:
+		if _world.cover_at(cell + _world.DIRS4[i]) != WorldData.NOTHING:
+			mask |= 1 << i
+	_decor.set_cell(cell, 4, Vector2i(mask, int(def["cover"]) * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2)))
 
 
 func _set_object(cell: Vector2i, def: Dictionary) -> void:

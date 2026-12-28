@@ -182,6 +182,8 @@ func _refresh() -> void:
 	if not missing.is_empty():
 		_note.text = {"furnace": "Needs a furnace nearby", "anvil": "Metal gear needs an anvil nearby"} \
 			.get(missing[0].get("near", ""), "Needs a campfire nearby")
+		if missing.size() == 1 and _recipes.size() > 1:  # the others can be made right here
+			_note.text = _note.text.replace("Metal gear needs", "Needs").replace("Needs", Crafting.display_name(missing[0], _inventory) + " needs")
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()

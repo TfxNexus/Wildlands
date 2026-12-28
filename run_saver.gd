@@ -27,16 +27,8 @@ func save() -> bool:
 	return GameState.save_game()
 
 
-## Puts the saved tiles over the freshly generated map (before anything is drawn).
-func apply_saved_tiles(grid: Dictionary) -> void:
-	for cell: Vector2i in GameState.changed_tiles:
-		var type: int = GameState.changed_tiles[cell]
-		if grid.has(cell) and TileDefs.exists(type):
-			grid[cell] = type
-
-
 func restore_campfires_and_slimes() -> void:
-	for cell: Vector2i in GameState.changed_tiles:
+	for cell: Vector2i in GameState.places:
 		if _world.get_tile(cell) == _world.T.CAMPFIRE:
 			_world.lights.add(cell)
 		elif _world.get_tile(cell) == _world.T.TORCH:

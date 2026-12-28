@@ -269,5 +269,9 @@
 	"grass_block",
 	"rock_block",
 	"stone_block",
-	"swamp_block"
+	"swamp_block",
+	"boardwalk",
+	"bricks",
+	"cobbles",
+	"stepping_stones"
 ]

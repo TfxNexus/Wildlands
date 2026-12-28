@@ -396,6 +396,7 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** One id per tile can't hold a floor, a rug and a chair, and one flat grid can't hold a house above a cave. Caves are stored far to the south in the surface grid.
 - **Decision:** Levels -3 to 3. Each tile has ground, cover and object. One script, `WorldData`, reads and writes them.
 - **Consequences:** Amends D-006 and D-045. Save version 7 with an upgrade. Touches most scripts, so it is its own milestone (2.3) before any new content uses it.
+- **Later:** D-075: the slots are built in 2.3, levels follow in 2.5.
 
 ## D-058: Height never shifts the grid
 - **Status:** Proposed
@@ -497,3 +498,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** 2.3 plans a new world format with levels and three slots (D-057, save version 7). Digging up and laying ground doesn't need it: every ground is already a tile of its own.
 - **Decision:** A laid ground is an ordinary changed tile. One optional list in the save (`laid`) keeps which blocks lie below it. Natural ground is described in `data/tiles.json` (`block`, `soil`). New grounds get the next free ids. Water flows once, when a pit is dug or freed; nothing is simulated all the time. The new format comes later in 2.3, before covers and heights need it.
 - **Consequences:** The save version stays 6 and old saves open as they are. A version before 2.3 that opens a newer save ignores the new grounds. The order in which grounds overlap is now a list (`TileArt.ORDER`), no longer the row in the sheet.
+
+## D-075: Three slots now, levels with the hills
+- **Status:** Accepted and built in 2.3 (changes the order planned in D-057)
+- **Context:** D-057 wanted slots and levels in one save change. Paths need slots; nothing uses levels before 2.5.
+- **Decision:** `world_data.gd` keeps `[ground, cover, object]` per changed tile (`GameState.places`). `world.get_tile()` still gives the topmost thing, so other scripts did not change. Natural things (trees, ore, pits) stay one tile with their ground. Save version 7 upgrades version 6 by itself and keeps the old file as `.old`. Levels follow in 2.5 with their own upgrade.
+- **Consequences:** Two small save upgrades instead of one big one, each easy to test. Checked with copies of the owner's three real saves: every tile, floor and item came back.

@@ -7,9 +7,11 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Ground blocks (2.3):** every strike with the shovel now gives you what you dug up. 13 kinds: turf, forest turf, moss turf, dirt, sand, desert sand, snow, ice, clay, mud, gravel, rocky ground and stone ground. Clay, gravel, mud and ice lie below the surface of some grounds.
 - **Lay them anywhere outdoors (2.3):** hold a block and right click, or keep the button down to draw a path. On open ground it swaps with what is there (you need a shovel for that). In a hole it fills one step, and the hole remembers what you put in.
 - **Shape water (2.3):** a block laid in water makes land. Water runs into a pit two strikes deep beside it, up to 7 tiles from a natural sea or pond, so you can dig channels and ponds.
+- **Paths (2.3):** stepping stones, boardwalk, cobbles and brick paving, on a new "Paths" tab in the crafting menu together with the floor. Lay them with right click (keep the button down to draw), hit them to get them back, or lay another kind over them. They join up, close their edges, and furniture and walls can stand on them. Bricks are made from clay by a furnace.
+- **Every tile now keeps its ground, what lies on it and what stands on it apart (2.3).** Saves become version 7 and are upgraded by themselves when you next save; the old file is kept beside it as `.old`. Older versions of the game can't open an upgraded save.
 - **Five new grounds (2.3):** dirt, clay, mud, gravel and ice, with the same ragged edges as the others.
 - **Changed:** filling a hole costs blocks (four to close it) instead of three free strikes with the shovel.
-- Old saves open unchanged. Laid ground does not change the climate of a place.
+- Old saves open with everything in place. Laid ground does not change the climate of a place.
 
 ## [2.2.0] - 2026-12-28 (One look)
 Everything since 1.3.0. The downloads `v1.4.0` and `v1.6.0` already had the parts marked up to 1.6.

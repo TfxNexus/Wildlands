@@ -128,13 +128,13 @@ The biggest complaint about the game today, so it comes before new content. Rele
 # Act II: A world you can shape
 
 ## 2.3: Ground and materials
-**This is the one planned save-breaking change** (save version 7, with an upgrade for old saves). D-057.
+Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 
-- [ ] Every place in the world has a level and three slots: **ground**, **cover** (floor, path, rug) and **object**. `docs/WORLD_LAYERS.md`, section 6
+- [x] Every tile has three slots: **ground**, **cover** (floor, path, rug) and **object**. `docs/WORLD_LAYERS.md`, section 6. (Levels come with the hills in 2.5, D-075)
 - [x] Break any ground with a shovel, pick up the block, and put it down somewhere else: grass, dirt, sand, clay, mud, gravel, snow, ice, stone ground (D-074; the named stone kinds come with their line below)
 - [x] Fill water and holes; dig ponds and channels
 - [ ] Ground blocks in caves too; grass creeps back over bare dirt
-- [ ] Paths, planks, cobbles and bricks as covers you lay and lift
+- [x] Paths, planks, cobbles and bricks as covers you lay and lift
 - [ ] Wood kinds from the trees already in the game: oak, birch, pine, palm, mangrove, charred, later glowcap (each with its own colour, plank and use)
 - [ ] Stone kinds: granite, limestone, sandstone, slate, basalt, marble
 - [ ] More of each family: fibres, hides, clays, gems, metals (tin and bronze, silver, steel). Full table in `docs/FEATURE_SPECS.md`
@@ -158,6 +158,7 @@ The biggest complaint about the game today, so it comes before new content. Rele
 ## 2.5: Heights and ways down
 The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
 
+- [ ] A place is x, y and level: caves move from the far south to level -1, with a save upgrade (D-057, D-075)
 - [ ] Hills and mountains with up to three levels above the ground, with cliff faces, ramps and ledges you can drop from
 - [ ] New worlds only: old worlds stay flat but can be dug and built up
 - [ ] Cliffs can be mined into anywhere; hill interiors open up as you enter

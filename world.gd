@@ -13,7 +13,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL, STUMP, SNOW_STUMP, PALM_STUMP, SWAMP_STUMP, CACTUS_STUMP, DIRT, CLAY, MUD, GRAVEL, ICE }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL, STUMP, SNOW_STUMP, PALM_STUMP, SWAMP_STUMP, CACTUS_STUMP, DIRT, CLAY, MUD, GRAVEL, ICE, STEPPING_STONES, BOARDWALK, COBBLES, BRICKS }
 
 
 @export var world_seed: int = 0
@@ -25,8 +25,13 @@ var inventory: Inventory  # owned by GameState
 var stats: SurvivalStats  # owned by GameState
 var drops: Drops
 
-var _grid := {}     # Vector2i -> T
-var _base := {}     # the map as generated, to work out which tiles changed
+var data := WorldData.new()  # what is on every tile
+var _grid: Dictionary:       # Vector2i -> T, the topmost thing on each loaded tile
+	get:
+		return data.tiles
+var _base: Dictionary:       # the map as generated, to work out which tiles changed
+	get:
+		return data.base
 var _depth := {}    # water Vector2i -> distance to land (1 = touching land)
 var map: WorldMap   # loads the endless map by chunk; null on the old fixed islands
 var _chunks: ChunkRenderer
@@ -91,6 +96,7 @@ func _ready() -> void:
 	inventory = GameState.inventory
 	stats = GameState.stats
 	regrow_timers = GameState.regrow
+	data.places = GameState.places
 	_gathering = Gathering.new(self)
 	_actions = PlayerActions.new(self)
 	_saver = RunSaver.new(self)
@@ -110,12 +116,12 @@ func _ready() -> void:
 		map = WorldMap.new(self)
 		map.spawn = map.find_spawn()
 	else:
-		_grid = WorldGenerator.generate(world_seed, MAP_W, MAP_H, GameState.world_gen)
+		data.tiles = WorldGenerator.generate(world_seed, MAP_W, MAP_H, GameState.world_gen)
 		if GameState.world_gen >= 3:
 			landmarks.plan(_grid, world_seed, world_to_cell(_find_spawn()))
-		_base = _grid.duplicate()
+		data.base = _grid.duplicate()
 		if restoring:
-			_saver.apply_saved_tiles(_grid)
+			WorldData.apply_changes(_grid, GameState.places)
 		_depth = WorldGenerator.water_depths(_grid)
 	marker = AimMarker.new(self)
 	add_child(marker)
@@ -305,8 +311,8 @@ func target_cell() -> Vector2i:
 
 ## The ground a cell stands on: under anything you built, otherwise the tile itself.
 func ground_type(cell: Vector2i) -> int:
-	var layers: Array = GameState.under.get(cell, [])
-	var type := get_tile(cell) if layers.is_empty() else int(layers[0])
+	var top := get_tile(cell)  # loads the map there
+	var type := data.ground(cell) if GameState.places.has(cell) else top
 	return original_tile(cell) if TileDefs.get_def(type).has("dig") else type  # dug earth keeps its ground
 
 
@@ -317,9 +323,9 @@ func biome_at(cell: Vector2i) -> String:
 	return TileDefs.get_def(type).get("biome", "")
 
 
-## True if there is a laid floor here, showing or under a piece of furniture.
-func has_floor(cell: Vector2i) -> bool:
-	return get_tile(cell) == T.FLOOR or GameState.under.get(cell, []).has(int(T.FLOOR))
+## The floor or path laid here, showing or under a piece of furniture, or -1.
+func cover_at(cell: Vector2i) -> int:
+	return data.cover(cell)
 
 
 ## Grows with days survived and islands reached.
@@ -376,11 +382,7 @@ func set_tile(cell: Vector2i, type: int) -> void:
 	if not _grid.has(cell):
 		return
 	var old := get_tile(cell)
-	_grid[cell] = type
-	if type == int(_base[cell]):
-		GameState.changed_tiles.erase(cell)
-	else:
-		GameState.changed_tiles[cell] = type
+	data.put(cell, type)
 	if map != null and (old == T.WATER) != (type == T.WATER):  # how deep the water around it is
 		for x in range(-3, 4):
 			for y in range(-3, 4):

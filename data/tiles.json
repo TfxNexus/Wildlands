@@ -30,7 +30,7 @@
 	{"id": 28, "name": "LEANTO", "walkable": false, "built": true, "terrain": 4, "biome": "", "map": "c89050", "object": {"sheet": "camp", "row": 0, "col": 0, "variants": 1, "shadow": 34, "solid": [24, 13, 1]}},
 	{"id": 29, "name": "WALL", "walkable": false, "terrain": 5, "biome": "", "map": "6a4020", "built": true, "connects": true, "object": {"sheet": "walls", "row": 0, "col": 0, "variants": 1}},
 	{"id": 30, "name": "DOOR", "walkable": true, "terrain": 5, "biome": "", "map": "d09a50", "built": true, "connects": true, "object": {"sheet": "build", "row": 0, "col": 0, "variants": 1}},
-	{"id": 31, "name": "FLOOR", "walkable": true, "terrain": 5, "biome": "", "map": "b8803f", "built": true},
+	{"id": 31, "name": "FLOOR", "slot": "cover", "walkable": true, "terrain": 5, "biome": "", "map": "b8803f", "built": true},
 	{"id": 32, "name": "BED", "walkable": false, "terrain": 5, "biome": "", "map": "ff3060", "built": true, "object": {"sheet": "stations", "row": 0, "col": 0, "variants": 1, "shadow": 20}},
 	{"id": 33, "name": "STORAGE", "walkable": false, "terrain": 5, "biome": "", "map": "ffd040", "built": true, "object": {"sheet": "stations", "row": 0, "col": 1, "variants": 1, "shadow": 18}},
 	{"id": 34, "name": "CAVE_WALL", "walkable": false, "terrain": 9, "biome": "cave", "map": "5a4f6a", "rock": true, "object": {"sheet": "cave_rock", "row": 0, "col": 0, "variants": 1}, "harvest": {"becomes": "CAVE_FLOOR", "sound": "mine", "tool": "mine", "missing_tool": "Need a pickaxe (C to craft)", "drops": [{"item": "stone", "min": 1, "max": 2, "bonus": "mine"}]}},
@@ -60,5 +60,9 @@
 	{"id": 58, "name": "CLAY", "dig_next": "DIG_1", "block": "clay_block", "walkable": true, "terrain": 11, "biome": "", "map": "c67a58"},
 	{"id": 59, "name": "MUD", "dig_next": "DIG_1", "block": "mud_block", "walkable": true, "terrain": 12, "biome": "", "map": "524232"},
 	{"id": 60, "name": "GRAVEL", "dig_next": "DIG_1", "block": "gravel_block", "walkable": true, "terrain": 13, "biome": "", "map": "6e6c74"},
-	{"id": 61, "name": "ICE", "dig_next": "DIG_1", "block": "ice_block", "walkable": true, "terrain": 14, "biome": "", "map": "98d8f2"}
+	{"id": 61, "name": "ICE", "dig_next": "DIG_1", "block": "ice_block", "walkable": true, "terrain": 14, "biome": "", "map": "98d8f2"},
+	{"id": 62, "name": "STEPPING_STONES", "slot": "cover", "cover": 0, "walkable": true, "terrain": 5, "biome": "", "map": "8e94a0", "built": true},
+	{"id": 63, "name": "BOARDWALK", "slot": "cover", "cover": 1, "walkable": true, "terrain": 5, "biome": "", "map": "a5835a", "built": true},
+	{"id": 64, "name": "COBBLES", "slot": "cover", "cover": 2, "walkable": true, "terrain": 5, "biome": "", "map": "7e818c", "built": true},
+	{"id": 65, "name": "BRICKS", "slot": "cover", "cover": 3, "walkable": true, "terrain": 5, "biome": "", "map": "a85a42", "built": true}
 ]
