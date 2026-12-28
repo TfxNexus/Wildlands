@@ -191,6 +191,22 @@ func revive(new_health: float, new_hunger: float, new_thirst: float) -> void:
 	changed.emit()
 
 
+## A night's sleep of `seconds`: hungrier and thirstier, but rested. It never kills you.
+func sleep(seconds: float) -> void:
+	if is_dead or invincible:
+		return
+	if can_regenerate():
+		health = minf(MAX_HEALTH, health + Balance.num("health", "regen") * seconds)
+	health = maxf(minf(health, 1.0), health - Balance.num("effects", "poison_damage") * minf(poison, seconds))
+	poison = maxf(0.0, poison - seconds)
+	well_fed = maxf(0.0, well_fed - seconds)
+	hunger = maxf(0.0, hunger - Balance.num("hunger", "drain") * seconds)
+	thirst = maxf(0.0, thirst - Balance.num("thirst", "drain") * seconds)
+	stamina = MAX_STAMINA
+	exhausted = false
+	changed.emit()
+
+
 func heal(amount: float) -> void:
 	if is_dead:
 		return

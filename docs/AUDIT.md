@@ -32,20 +32,20 @@ Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked 
 | [x] | A-07 | Your body overlaps walls, trees and props from the side | Walking checks one point at your feet, not your width, so half of you can be inside a solid tile (`world.can_move_to()`). Creatures do the same | 2.1 |
 | [x] | A-08 | Trees and rocks overlap you unevenly | Their pictures are moved by up to 4 px at random, but the solid tile stays where it was (`chunk_renderer.gd`, `_set_object()`) | 2.1 |
 | [x] | A-09 | You walk over the top of ruins and stones | A ruin is one picture 7 tiles tall, but only the lowest 3 rows are solid. Wrecks and cave mouths are 6 tiles tall with 2 solid rows. The whole picture is in front of you or behind you, never both (`landmarks.gd`, `FOOTPRINT`) | 2.1 |
-| [ ] | A-10 | A tree jumps sideways when first hit | The shake ends at the middle of the tile, not at the tree's own nudged place (`hand_effects.gd`, `strike()`) | 2.1 |
-| [ ] | A-11 | Doors look odd as you pass | Two pieces of code open the door at once: one swaps in the open picture, the other squeezes that picture to a quarter of its width (`chunk_renderer.gd` `open_doors()`, `hand_effects.gd` `_update_door()`) | 2.1 |
+| [x] | A-10 | A tree jumps sideways when first hit | The shake ends at the middle of the tile, not at the tree's own nudged place (`hand_effects.gd`, `strike()`) | 2.1 |
+| [x] | A-11 | Doors look odd as you pass | Two pieces of code open the door at once: one swaps in the open picture, the other squeezes that picture to a quarter of its width (`chunk_renderer.gd` `open_doors()`, `hand_effects.gd` `_update_door()`) | 2.1 |
 
 ## Rules that don't do what you expect
 
 | Done | No. | What you notice | Cause | Fix in |
 |---|---|---|---|---|
-| [ ] | A-12 | Trees grow back in the yard you cleared | Every felled tree returns after 8 minutes if its tile is bare. Plan: leave a stump; a tree only returns while the stump is there | 2.1 |
-| [ ] | A-13 | Digging gives nothing, and a hole is forever | The shovel changes the tile and drops no item; nothing fills a finished hole. Filling comes in 2.1, blocks you can carry in 2.3 | 2.1, 2.3 |
+| [x] | A-12 | Trees grow back in the yard you cleared | Every felled tree returns after 8 minutes if its tile is bare. Plan: leave a stump; a tree only returns while the stump is there | 2.1 |
+| [ ] | A-13 | Digging gives nothing, and a hole is forever | The shovel changes the tile and drops no item; nothing fills a finished hole. Filling was built in 2.1; blocks you can carry come in 2.3 | 2.3 |
 | [ ] | A-14 | Monsters appear inside a big hall | A room larger than 64 tiles doesn't count as indoors (`Building.ROOM_LIMIT`) | 2.6 |
 | [ ] | A-15 | Ruins and wrecks are only scenery | Using one shows a line of text (`landmarks.gd`, `interact()`) | 2.8 |
-| [ ] | A-16 | Sleeping doesn't pass the night | A bed only sets where you wake after dying (`building.gd`, `interact()`) | 2.1 |
+| [x] | A-16 | Sleeping doesn't pass the night | A bed only sets where you wake after dying (`building.gd`, `interact()`) | 2.1 |
 | [ ] | A-17 | You can't own two different swords of a kind | Quality is stored per kind of item, and tools are limited to one | 3.3 |
-| [ ] | A-18 | A campfire makes you untouchable | Within 4 tiles creatures can't hurt you, but you can still hit them (`world._on_enemy_touched()`). Plan: fire keeps night creatures away; it doesn't switch off damage | 2.1 |
+| [x] | A-18 | A campfire makes you untouchable | Within 4 tiles creatures can't hurt you, but you can still hit them (`world._on_enemy_touched()`). Plan: fire keeps night creatures away; it doesn't switch off damage | 2.1 |
 | [ ] | A-19 | Hits feel unfair | Slimes and animals hurt by touching you, with no wind-up to react to. Only the spitter and the bosses warn you | 2.2 |
 | [ ] | A-23 | Smelting and cooking are instant | The furnace and the fire are only places to stand near; there is no fuel, time or queue | 2.6 |
 | [ ] | A-26 | Fishing is a coin flip | After a few seconds there is a 70% chance, with nothing for you to do. Plan: react to the bite, then a short reeling game | 3.1 |
@@ -89,5 +89,5 @@ The player is in the last group and always on screen, so it goes first.
 
 ## Smaller notes
 - [ ] A-34: water depth is measured once and not refreshed when the coast changes, so sharks may treat a new shore as the old one (2.3).
-- [ ] A-35: `TileDefs.ground_rows()` reads a field that `tiles.json` no longer has, and nothing calls it. Remove it (2.1).
-- [ ] A-36: `tests/drops_test.gd` failed once and passed on reruns. Find out why (2.1).
+- [x] A-35: `TileDefs.ground_rows()` reads a field that `tiles.json` no longer has, and nothing calls it. Removed (2.1).
+- [x] A-36: `tests/drops_test.gd` failed once and passed on reruns. Cause: loot lands 6 to 12 px away in a random direction, so about one time in twenty two piles lay too far apart to merge. The game is fine; the test now puts the first pile in place (2.1).

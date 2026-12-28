@@ -82,8 +82,8 @@ No new content. Numbers in brackets are entries in `docs/AUDIT.md`.
 - [x] Soft contact shadow under everything that stands or walks
 
 **Odd mechanics**
-- [ ] Fix every other entry marked 2.1 in `docs/AUDIT.md` (trees that jump when hit, doubled door movement, trees growing back in your yard, holes that can't be filled, sleep that doesn't pass the night, and so on)
-- [ ] A test for each fixed fault
+- [x] Fix every other entry marked 2.1 in `docs/AUDIT.md` (trees that jump when hit, doubled door movement, trees growing back in your yard, holes that can't be filled, sleep that doesn't pass the night, and so on)
+- [x] A test for each fixed fault
 
 **Done when:** you can walk round every object without overlapping it, hit exactly what you point at, see trouble coming, and no audit entry marked 2.1 is open.
 

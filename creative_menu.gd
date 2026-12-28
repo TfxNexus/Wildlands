@@ -7,7 +7,7 @@ signal toggled(open: bool)
 const BIOMES := ["grassland", "beach", "desert", "snow", "mountains"]
 const SITES := ["ruin", "wreck", "cave"]
 const BRUSHES := ["GRASS", "FOREST_FLOOR", "SAND", "DESERT", "SNOW", "STONE_FLOOR",
-	"WATER", "FOREST", "SNOW_FOREST", "PALM", "BUSH", "ROCK", "ORE", "CACTUS",
+	"WATER", "FOREST", "SNOW_FOREST", "PALM", "BUSH", "ROCK", "ORE", "CACTUS", "STUMP",
 	"FLOOR", "WALL", "DOOR", "BED", "STORAGE", "CAMPFIRE", "LEANTO",
 	"FURNACE", "TORCH", "ANVIL", "CAVE_WALL", "CAVE_FLOOR", "COPPER_ORE", "COAL", "IRON_ORE", "GOLD_ORE"]
 const TABS := ["Cheats", "Items", "Spawn", "Travel", "Build"]

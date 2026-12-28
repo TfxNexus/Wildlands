@@ -14,7 +14,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles) |
 | Player and items | `player.gd`, `boat.gd` (how the raft looks: heading, paddle, bob, wake), `impacts.gd` (chips, leaves, sparks, camera shake), `shield.gd` (off-hand blocking), `archery.gd` (drawing the bow), `projectile.gd` (anything that flies), `spitter.gd` (the slime that shoots), `digging.gd` (the shovel), `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
-| Building and run | `building.gd` (place, break, rooms, beds), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
+| Building and run | `building.gd` (place, break, rooms, beds), `sleeping.gd` (skip the night), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
 | Creatures | `enemy.gd`, `enemy_spawner.gd` (slimes), `animal.gd`, `animal_spawner.gd`, `water_creature.gd`, `water_life.gd` (shoals, turtles, jellyfish, sharks; `data/water_creatures.json`) |
 | Saving | `game_state.gd` (autoload `GameState`), `save_system.gd`, `run_saver.gd`, `totals.gd`, `game_settings.gd` |
 | Inventory and chest buttons, search, filter, tooltip | `slot_tools.gd` |

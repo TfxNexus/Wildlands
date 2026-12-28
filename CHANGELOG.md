@@ -3,6 +3,11 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Stumps (2.1):** a felled tree or cactus leaves a stump and grows back after 8 to 12 minutes. Dig the stump out with a shovel (three strikes, one wood) and it stays gone, or build over it. In older saves, trees you had already felled stay gone.
+- **Sleep (2.1):** right click a bed from dusk to skip to dawn, if no enemy is near. Behind walls and doors only what is in the room counts. You wake hungrier and thirstier, but rested.
+- **Holes can be filled (2.1):** three strikes with a shovel close a dug hole and remove its ladder. Let go of the button first, so digging never fills a hole by accident.
+- **Campfires no longer make you untouchable (2.1).** Slimes and animals still won't come near a fire, but whatever does hit you there hurts.
+- **Fixed (2.1):** trees no longer jump sideways when hit, and doors open in one way instead of being squeezed as well.
 - **You no longer walk through the sides of things (2.1):** you and every creature now have a width, so walls, trees and rocks stop you at their edge. Walking straight into a corner slides you round it, so doors and narrow gaps stay easy.
 - **Solid areas follow the pictures (2.1):** trees, rocks and plants are solid at their foot, where they are drawn, so you can pass close by them.
 - **Ruins, wrecks and cave mouths are cut into parts (2.1):** walk under arches, between standing stones, into the round tower and into a cave's mouth. Only the part that covers you turns see-through. Trees and rocks no longer grow through a ruin, also in worlds you already have.

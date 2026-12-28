@@ -29,9 +29,11 @@ func _initialize() -> void:
 	var far: Vector2 = w.player.position + Vector2(48, 0)
 
 	var wood: int = inv.count("wood")
+	# loot lands 6 to 12 px away in any direction, so two throws can miss each other (A-36)
 	w._gathering.give([{"item": "wood", "min": 3, "max": 3}], far)
 	await _frames(20)
 	_check(w.drops.list().size() == 1 and inv.count("wood") == wood, "loot out of reach stays on the ground")
+	w.drops.list()[0].position = far
 	w._gathering.give([{"item": "wood", "min": 2, "max": 2}], far)
 	await _frames(40)
 	_check(w.drops.list().size() == 1 and w.drops.list()[0].amount == 5, "same items merge")

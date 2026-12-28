@@ -455,3 +455,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** One point at the feet let half a body into walls and trees (A-07 to A-09).
 - **Decision:** Walkers are a small box at the feet. Natural objects have a `solid` box under their picture, and big places are cut into parts with their own boxes (`bodies.gd`, `data/places.json`). Building, digging, spawning and world generation still think in tiles, and built pieces fill their tile.
 - **Consequences:** Old worlds and saves are unchanged, except that trees and rocks inside a ruin's picture are gone. You may slip between two trees one above the other. Something that already overlaps you never traps you.
+
+## D-068: Stumps, sleep and fire
+- **Status:** Accepted and built in 2.1 (Odd mechanics)
+- **Context:** Trees grew back in cleared yards, beds only mattered after dying, and a campfire switched off all damage (A-12, A-16, A-18).
+- **Decision:** A tree returns only while its stump is there. You can step over a stump, so felling still opens a path. Sleeping works from dusk, skips to dawn and costs the food and water of the night. Fire keeps creatures away but does not protect you from what hits you.
+- **Consequences:** Five new tiles (ids 52 to 56), so older builds can't open these saves. In older saves, trees felled before this stay gone. Spitters still hold their fire at someone beside a campfire.

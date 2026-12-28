@@ -14,7 +14,7 @@ var _records := VBoxContainer.new()
 var _credits := VBoxContainer.new()
 var _tip := Label.new()
 
-const TIPS := ["Hold an axe to fell trees faster.", "A campfire keeps slimes away.", "Cook meat and fish before eating.",
+const TIPS := ["Hold an axe to fell trees faster.", "A campfire keeps slimes away.", "Dig out a stump and the tree stays gone.", "Sleep in a bed to skip the night.", "Cook meat and fish before eating.",
 	"Build a bed to set where you wake.", "A raft carries you across water."]
 var _main := VBoxContainer.new()
 var _slots := MenuList.new()

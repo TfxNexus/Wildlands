@@ -60,11 +60,11 @@ Order for every click:
 - Large places are lists of parts in `data/places.json` (`stone`, `column`, `arch top`), each with its own foot line and solid box. Walk between and under.
 - Things turn see-through only when they really cover you: more than a third of your body.
 
-### Small rule changes
+### Small rule changes (built in 2.1)
 | Thing | New behaviour |
 |---|---|
-| Felled tree | Leaves a stump. The tree returns after 8 to 12 minutes only if the stump is still there. Dig the stump out for good |
-| Hole | Fill it with the shovel; free in 2.1, costs a block from 2.3 |
+| Felled tree or cactus | Leaves a stump you can step over and build on. The tree returns after 8 to 12 minutes only if the stump is still there. Dig the stump out for good |
+| Hole | Fill it with the shovel (three strikes, after letting go of the button); free in 2.1, costs a block from 2.3 |
 | Bed | Sleep from dusk: skips to dawn if no enemy is near. Hunger and thirst go down as if the night had passed |
 | Campfire | Night creatures won't come within 4 tiles. If something does hit you there, it hurts |
 | Door | One animation; opens for you, and for people later, never for creatures |

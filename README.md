@@ -24,7 +24,7 @@ Craft a raft, point at water with the raft in hand and right click to board. Ste
 - **Seven biomes:** grassland, forest, desert, snow, swamp, mountains and beach, each with its own resources, creatures and hazards
 - **Landmarks:** ruins, shipwrecks, cave entrances and loot chests, with a minimap that fills in as you explore
 - **Underground:** go down a cave mouth for ores, smelt them in a furnace into better tools, and light your way with torches
-- **Building:** walls, doors, floors, a bed to wake in, a storage chest, campfires and lean-tos
+- **Building:** walls, doors, floors, a bed to sleep and wake in, a storage chest, campfires and lean-tos
 - **Survival:** health, hunger, thirst, stamina and body temperature, with poison and well-fed effects
 - **Crafting and cooking:** tools, camp gear, clothing, building pieces and meals, all from data files
 - **Day and night:** slimes come out after dark; fight them, stay by a fire or close your door
@@ -51,7 +51,7 @@ One swing hits everything in reach, so a creature and the tree behind it both ta
 | 1-9, wheel | Choose the hotbar slot in your hand |
 | Q, Ctrl+Q | Drop one of what you hold, or the whole stack. In the inventory, drag an item outside the window |
 | E | Inventory (click to move, right click to split, shift click to jump); closes any open screen |
-| F | Use without a mouse: chop, mine or pick what you face; drink; fish; open a chest; set your bed |
+| F | Use without a mouse: chop, mine or pick what you face; drink; fish; open a chest; sleep in your bed |
 | Z | Aim help: Off, Light or Strong (Strong suits playing without a mouse) |
 | F1 | Show or hide the controls on screen |
 | C | Crafting menu (A/D tab, W/S select, F craft) |

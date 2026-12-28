@@ -12,7 +12,7 @@
 		{"id": "pickaxe", "name": "Pickaxe", "icon": 10, "max": 1, "tool": "mine", "bonus": 1, "damage": 3},
 		{"id": "axe", "name": "Axe", "icon": 9, "max": 1, "tool": "chop", "bonus": 2, "damage": 4},
 		{"id": "rod", "name": "Rod", "icon": 14, "max": 1, "tool": "fish", "damage": 2},
-		{"id": "campfire", "name": "Campfire", "icon": 11, "info": "Light, heat, cooking, safe zone"},
+		{"id": "campfire", "name": "Campfire", "icon": 11, "info": "Light, heat, cooking. Keeps slimes away"},
 		{"id": "raft", "name": "Raft", "icon": 19, "max": 1, "info": "Sails across water"},
 		{"id": "mushroom", "name": "Mushroom", "icon": 20, "food": 9, "hide_empty": true, "risk": 0.15, "poison": 6},
 		{"id": "coconut", "name": "Coconut", "icon": 21, "food": 14, "hide_empty": true, "drink": 30},
@@ -33,7 +33,7 @@
 		{"id": "wall", "name": "Wall", "icon": 43, "hide_empty": true, "info": "Blocks movement, makes rooms"},
 		{"id": "door", "name": "Door", "icon": 44, "hide_empty": true, "info": "Only you can walk through"},
 		{"id": "floor", "name": "Floor", "icon": 45, "hide_empty": true, "info": "Laid ground for your base"},
-		{"id": "bed", "name": "Bed", "icon": 46, "hide_empty": true, "info": "Wake here after dying"},
+		{"id": "bed", "name": "Bed", "icon": 46, "hide_empty": true, "info": "Sleep from dusk to dawn, and wake here after dying"},
 		{"id": "storage", "name": "Chest", "icon": 47, "hide_empty": true, "info": "Stores your items"},
 		{"id": "wood_sword", "name": "Wood sword", "icon": 48, "max": 1, "hide_empty": true, "damage": 5},
 		{"id": "stone_sword", "name": "Stone sword", "icon": 49, "max": 1, "hide_empty": true, "damage": 6},
@@ -76,6 +76,6 @@
 		{"id": "iron_shield", "name": "Iron shield", "icon": 75, "max": 1, "hide_empty": true, "slot": "off", "block": 0.85, "block_cost": 10},
 		{"id": "bow", "name": "Bow", "icon": 76, "max": 1, "hide_empty": true, "damage": 2, "info": "Hold left click to draw, release to shoot"},
 		{"id": "arrow", "name": "Arrow", "icon": 77, "hide_empty": true, "info": "Ammunition for the bow"},
-		{"id": "shovel", "name": "Shovel", "icon": 78, "max": 1, "hide_empty": true, "tool": "dig", "damage": 2, "info": "Dig down on open ground"}
+		{"id": "shovel", "name": "Shovel", "icon": 78, "max": 1, "hide_empty": true, "tool": "dig", "damage": 2, "info": "Dig down, fill holes, dig out stumps"}
 	]
 }

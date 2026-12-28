@@ -156,7 +156,7 @@ func _fade_covering(pos: Vector2) -> void:
 	for x in range(-2, 3):
 		for y in range(0, 5):
 			var s: Sprite2D = objects.get(here + Vector2i(x, y))
-			if s == null or s.region_rect.size.y <= TILE or s.position.y <= pos.y:
+			if s == null or s.z_index < 0 or s.region_rect.size.y <= TILE or s.position.y <= pos.y:
 				continue
 			if _world.controls != null and _world.controls.aim.hides(s, pos):
 				s.modulate.a = FADE_ALPHA
@@ -286,6 +286,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.material = _wind
 	if art.has("frames"):
 		_animated[cell] = [col, int(art["frames"])]
+	if art.get("flat", false):
+		s.z_index = -1  # low enough to step over: always under your feet
 	if art.has("shadow"):
 		s.add_child(ContactShadow.new(int(art["shadow"]), 0.0))
 	_world.add_child(s)

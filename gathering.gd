@@ -5,6 +5,7 @@ extends RefCounted
 const REGROW_RETRY_SECONDS := 10.0  # when something is standing where a tree wants to grow
 
 var _world: Node2D
+var _told_stump := false  # the hint about stumps has been shown
 
 
 func _init(world: Node2D) -> void:
@@ -61,10 +62,13 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	var job := {"chop": "trees", "mine": "rocks"}
 	GameState.count(job.get(rule.get("sound", ""), "plants"))
 	if rule.has("regrow_seconds"):
-		_world.regrow_timers[cell] = float(rule["regrow_seconds"])
+		_world.regrow_timers[cell] = randf_range(rule["regrow_seconds"], rule.get("regrow_seconds_max", rule["regrow_seconds"]))
 	_world.set_tile(cell, TileDefs.id_of(rule["becomes"]))
 	if rule.has("sound"):
 		_world.audio.play(rule["sound"])
+	if not _told_stump and TileDefs.get_def(_world.get_tile(cell)).has("stump"):
+		_told_stump = true
+		_world.hud.toast("It grows back. Dig the stump out to stop it", 3.0)
 	_give(rule["drops"], _world.ground.map_to_local(cell))
 
 

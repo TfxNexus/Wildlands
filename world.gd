@@ -13,7 +13,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL, STUMP, SNOW_STUMP, PALM_STUMP, SWAMP_STUMP, CACTUS_STUMP }
 
 
 @export var world_seed: int = 0
@@ -61,6 +61,7 @@ var view_zoom: ViewZoom
 var shield: Shield
 var archery: Archery
 var digging: Digging
+var sleeping: Sleeping
 var effects: HandEffects
 var bodies := Bodies.new(self)
 var impacts: Impacts
@@ -189,6 +190,7 @@ func _ready() -> void:
 	shield = Shield.new(self)
 	add_child(shield)
 	digging = Digging.new(self)
+	sleeping = Sleeping.new(self)
 	archery = Archery.new(self)
 	add_child(archery)
 	controls = HandControls.new(self)
@@ -481,18 +483,17 @@ func _exit_tree() -> void:
 
 
 func _on_poisoned(seconds: float) -> void:
-	if is_over() or in_safe_zone(player.global_position):
+	if is_over():
 		return
 	stats.add_poison(seconds)
 	hud.toast("Poisoned! Hold a salve and right click", 2.0)
 
 
+## Fire keeps slimes and animals away, but whatever does reach you hurts (A-18).
 func _on_enemy_touched(amount: float, from: Vector2) -> void:
-	if not in_safe_zone(player.global_position):
-		_take_hit(amount, from)
+	_take_hit(amount, from)
 
 
-## A campfire doesn't stop a boss.
 func _on_boss_touched(amount: float, from: Vector2) -> void:
 	_take_hit(amount, from)
 

@@ -18,7 +18,6 @@ var damage := {}        # cell -> {"hits", "need", "age"}
 var _world: Node2D
 var _puffs: Array[Dictionary] = []   # {"at", "age"}
 var _gained: Array[Dictionary] = []  # {"id", "age"}: loot that just reached your bag
-var _door: Sprite2D                 # the door being walked through
 var _swing_left := 0.0
 var _swing_time := 0.22
 var _motion := "swing"
@@ -70,20 +69,6 @@ func pop(sprite: Sprite2D) -> void:
 	bounce.tween_interval(0.1)   # hold the squash long enough to see
 	bounce.tween_property(sprite, "scale", Vector2.ONE, 0.3) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-
-## A door folds aside while you stand in it and shuts behind you.
-func _update_door(delta: float) -> void:
-	var cell: Vector2i = _world.world_to_cell(_world.player.position)
-	var here: Sprite2D = null
-	if _world.get_tile(cell) == _world.T.DOOR:
-		here = _world._chunks.objects.get(cell)
-	if here != _door:
-		if is_instance_valid(_door):
-			_door.create_tween().tween_property(_door, "scale:x", 1.0, 0.15)
-		_door = here
-	if is_instance_valid(_door):
-		_door.scale.x = move_toward(_door.scale.x, 0.25, delta * 6.0)
 
 
 ## Bare hands punch, axes chop, pickaxes mine, anything else keeps the plain swing.
@@ -143,7 +128,8 @@ func strike(cell: Vector2i, need: int) -> bool:
 	var sprite: Sprite2D = _world._chunks.objects.get(cell)
 	if sprite != null:
 		sprite.self_modulate = Color.WHITE.darkened(0.45 * block["hits"] / need)
-		var home: float = _world.ground.map_to_local(cell).x
+		var art: Dictionary = TileDefs.get_def(_world.get_tile(cell)).get("object", {})
+		var home: float = _world._chunks.foot_of(cell, art.get("sheet", "")).x  # its own nudged place (A-10)
 		var shake := sprite.create_tween()
 		shake.tween_property(sprite, "position:x", home + 2.0 * signf(_swing_dir.x + 0.1), 0.05)
 		shake.tween_property(sprite, "position:x", home, 0.08)
@@ -174,7 +160,6 @@ func _process(delta: float) -> void:
 		_gained[i]["age"] += delta
 		if _gained[i]["age"] >= 0.5:
 			_gained.remove_at(i)
-	_update_door(delta)
 	var t := 1.0 - _swing_left / _swing_time
 	_world.player.lean(_lean(t) if _swing_left > 0.0 else Vector2.ZERO)
 	queue_redraw()

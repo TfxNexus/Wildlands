@@ -79,9 +79,12 @@ func _run() -> void:
 	var home: Vector2i = w.world_to_cell(w.player.position)
 	var was: int = w.get_tile(home)
 	w.set_tile(home, TileDefs.id_of("DOOR"))
-	w.effects._process(0.1)
 	var door: Sprite2D = w._chunks.objects.get(home)
-	_check(door != null and door.scale.x < 1.0, "a door opens as you pass")
+	var shut: float = door.region_rect.position.x
+	w.effects._process(0.1)
+	w._chunks.open_doors(w.player.position)
+	_check(door.region_rect.position.x == shut + door.region_rect.size.x and door.scale == Vector2.ONE,
+		"a door opens as you pass, in one way only")
 	w.set_tile(home, was)
 
 	w.effects.gained("berries")

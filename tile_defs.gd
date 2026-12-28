@@ -39,13 +39,3 @@ static func is_walkable(type: int) -> bool:
 ## What pressing E does to this tile (see data/tiles.json), or {} if nothing.
 static func harvest(type: int) -> Dictionary:
 	return get_def(type).get("harvest", {})
-
-
-## Rows of terrain.png used by ordinary ground tiles.
-static func ground_rows() -> Array[int]:
-	_load()
-	var rows: Array[int] = []
-	for def: Dictionary in _by_id.values():
-		if typeof(def["ground"]) != TYPE_STRING and not rows.has(int(def["ground"])):
-			rows.append(int(def["ground"]))
-	return rows

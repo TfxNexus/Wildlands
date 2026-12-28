@@ -88,7 +88,8 @@ func judge(cell: Vector2i) -> Target:
 	if _world.building.piece_at(cell) != "":
 		return Target.new(cell, "ok")
 	var def := TileDefs.get_def(_world.get_tile(cell))
-	if ItemDefs.tool_kind(_world.inventory.held()) == "dig" and def.has("dig_next"):
+	if ItemDefs.tool_kind(_world.inventory.held()) == "dig" \
+			and (def.has("dig_next") or _world.get_tile(cell) == _world.T.DUG_HOLE):
 		return Target.new(cell, "ok")
 	var rule := TileDefs.harvest(_world.get_tile(cell))
 	if rule.is_empty():
