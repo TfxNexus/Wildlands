@@ -24,7 +24,7 @@ Craft a raft, point at water with the raft in hand and right click to board. Ste
 - **Seven biomes:** grassland, forest, desert, snow, swamp, mountains and beach, each with its own resources, creatures and hazards
 - **Landmarks:** ruins, shipwrecks, cave entrances and loot chests, with a minimap that fills in as you explore
 - **Underground:** go down a cave mouth for ores, smelt them in a furnace into better tools, and light your way with torches
-- **Building:** walls, doors, floors, a bed to sleep and wake in, a storage chest, campfires and lean-tos
+- **Building:** walls, doors, floors, a bed to sleep and wake in, a storage chest, campfires and leaf shelters
 - **Survival:** health, hunger, thirst, stamina and body temperature, with poison and well-fed effects
 - **Crafting and cooking:** tools, camp gear, clothing, building pieces and meals, all from data files
 - **Day and night:** slimes come out after dark; fight them, stay by a fire or close your door

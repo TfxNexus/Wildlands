@@ -111,7 +111,7 @@ The biggest complaint about the game today, so it comes before new content. Rele
 - [x] New underground: rock, floor, ores, crystals, mine supports (pulled forward from 2.7)
 - [x] Hazards and surface ore rocks
 - [x] Shipwreck
-- [ ] Chests, campfire, lean-to, dug earth, raft check
+- [ ] Chests, campfire, dug earth, raft check
 - [ ] Water, coast and ground edges reviewed beside the new art
 
 **Wave 4: icons and interface**

@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock"]  # sit exactly on the grid
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "camp"]  # sit exactly on the grid
 const FLOOR_PICTURE := Vector2i(0, 0)
 # the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
 const ROCK_AROUND: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
@@ -315,6 +315,9 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	s.region_rect = Rect2(col * size, row * size, size, size)
 	s.position = foot_of(cell, sheet_name)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
+	var lift := _sort_lift(cell, s.position.y)
+	s.position.y -= lift
+	s.offset.y += lift
 	if _is_nudged(sheet_name):
 		s.flip_h = _rand(cell, 8) % 2 == 0
 	if art.get("sway", false):
@@ -324,7 +327,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	if art.get("flat", false):
 		s.z_index = -1  # low enough to step over: always under your feet
 	if art.has("shadow"):
-		s.add_child(ContactShadow.new(int(art["shadow"]), 0.0))
+		s.add_child(ContactShadow.new(int(art["shadow"]), lift))
 	if sheet_name == "cave_rock" and rock & 4:  # not on the face of a wall
 		for ore: Vector2i in _lit.get(cell, {}):
 			_light_rock(s, cell, ore, _lit[cell][ore])
@@ -362,7 +365,7 @@ func _light_rock(s: Sprite2D, cell: Vector2i, ore: Vector2i, kind: int) -> void:
 	glow.region_enabled = true
 	var part := (cell - ore + Vector2i(GLOW_TILES, GLOW_TILES)) * TILE
 	glow.region_rect = Rect2(kind * GLOW_SIZE + part.x, part.y, TILE, TILE)
-	glow.position = Vector2(0, -6)   # the middle of the tile
+	glow.position = Vector2(0, s.offset.y + s.region_rect.size.y / 2.0 - 8.0)   # the middle of the tile
 	s.add_child(glow)
 	s.move_child(glow, 0)            # under the ore itself
 
@@ -395,6 +398,18 @@ func foot_of(cell: Vector2i, sheet_name: String) -> Vector2:
 		var reach := 2 if sheet_name == "rocks" else 4
 		foot += Vector2(_rand(cell, 6) % (reach * 2 + 1) - reach, _rand(cell, 9) % 5 - 2)
 	return foot
+
+
+## How far north of its foot an underground object is sorted. The caves are half a million
+## pixels south of the start, and Godot's y-sort takes two heights as equal when they differ
+## by less than a hundred-thousandth: 5 px down there. Sorted by its foot, a rock was drawn
+## over you when you stood right in front of it. The middle of its solid part is always
+## further away than that.
+func _sort_lift(cell: Vector2i, foot: float) -> float:
+	if not CaveGenerator.is_under(cell):
+		return 0.0
+	var solid: Rect2 = _world.bodies.solid_box(cell)
+	return roundf(foot - solid.get_center().y) if solid.has_area() else 0.0
 
 
 func _sheet(sheet_name: String) -> Dictionary:

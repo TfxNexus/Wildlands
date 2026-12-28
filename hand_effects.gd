@@ -210,8 +210,6 @@ func _draw() -> void:
 		_:
 			var angle := _swing_dir.angle() + lerpf(-1.4, 1.2, t)
 			draw_arc(center, 16.0, _swing_dir.angle() - 1.4, angle, 10, Color(1, 1, 1, 0.55), 2.0)
-			if CharacterArt.material_of(_tool) < 0:   # the others are in the character's hands
-				_draw_tool(center + Vector2.from_angle(angle) * 13.0, angle, 1.0)
 
 
 ## Food or a drink lifted to the mouth: food gets smaller with each bite and drops
@@ -349,18 +347,3 @@ func _draw_tool_swing(center: Vector2, t: float) -> void:
 	if t > WIND_UP and t < 0.75:
 		var back := tool_angle(_motion, _swing_dir, maxf(WIND_UP, t - 0.2))
 		draw_arc(center, 18.0, back, back + angle_difference(back, angle), 10, Color(1, 1, 1, 0.6), 2.0)
-	if CharacterArt.material_of(_tool) >= 0:
-		return
-	var turn := signf(angle_difference(tool_angle(_motion, _swing_dir, WIND_UP), tool_angle(_motion, _swing_dir, 1.0)))
-	_draw_tool(center + Vector2.from_angle(angle) * 11.0, angle, -turn)
-
-
-## The held item's icon, head pointing along `angle`. `side` -1 mirrors it, so an axe
-## blade can face the way it is travelling.
-func _draw_tool(at: Vector2, angle: float, side: float) -> void:
-	if _tool == "":
-		return
-	draw_set_transform_matrix(Transform2D(angle, at) * Transform2D.FLIP_Y.scaled(Vector2(1, -side)) \
-		* Transform2D(PI / 4.0, Vector2.ZERO))
-	draw_texture_rect_region(_icons, Rect2(-8, -8, 16, 16), Icons.region(_tool))
-	draw_set_transform(Vector2.ZERO)

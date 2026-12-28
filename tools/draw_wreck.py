@@ -236,6 +236,54 @@ for i in range(12):
         if (i + k) % 3 == 0 or (i - k) % 3 == 0:
             put(12 + i, int(near(14)) + 1 + k, rgb("c8b48a") if k < 5 else rgb("8f7c5c"))
 
+# --- the stern: its outline leans back at the top and curves in to the keel, and you see a
+# strip of its back, turned away from the light
+def stern(y):
+    if y < 50:
+        return 93.0 - max(0, y - 14) * 0.12            # the cabin leans back
+    return 88.7 - 13.0 * ((y - 50) / 40.0) ** 2.3      # the hull curves in
+
+
+BACK = 8
+for y in range(12, 91):
+    edge = stern(y)
+    corner = edge - BACK * (1.0 if y < 50 else 1.0 - 0.55 * (y - 50) / 40.0)
+    near_edge = [px[x, y] for x in range(int(corner) - 2, int(corner) + 1)]
+    if y < 24 and not any(c[3] for c in near_edge):
+        continue
+    for x in range(int(corner), C):
+        if x > edge:
+            if x < 95:
+                px[x, y] = (0, 0, 0, 0)
+            continue
+        if y < 24:
+            continue                                    # the open railing on the roof
+        if x <= corner + 1:
+            px[x, y] = WOOD[6 if y < 50 else 5] if x < corner + 0.5 else WOOD[4]     # the corner post
+            continue
+        plank = int(y + (x - corner) * 0.5)             # planks run round the corner
+        tone = (2.4, 1.9, 1.7, 0.6)[plank % 4] - (y - 24) / 90.0 - (0.5 if x > edge - 1.5 else 0)
+        px[x, y] = pick(WOOD, tone)
+for y, t in ((49, 5), (50, 4), (51, 1), (36, 4), (37, 1)):       # carved bands across the back
+    for x in range(int(stern(y)) - BACK + 2, int(stern(y)) + 1):
+        px[x, y + (x - int(stern(y)) + BACK) // 3] = WOOD[t]
+for y in range(40, 46):                                 # its window, seen from the side
+    for x in range(int(stern(y)) - 4, int(stern(y)) - 1):
+        px[x, y] = VOID if y > 40 else WOOD[5]
+for y in range(58, 92):                                 # the rudder, hanging from two iron pins
+    x0 = int(stern(y)) + 1
+    wide = 2 + (y - 58) // 9
+    for x in range(x0, min(C - 1, x0 + wide)):
+        px[x, y] = WOOD[(4, 3, 2, 2, 1, 1)[min(5, x - x0)]]
+    if y in (63, 64, 76, 77):
+        for x in range(x0 - 3, min(C - 1, x0 + 2)):
+            px[x, y] = IRON[2 if y in (63, 76) else 0]
+for dy, row in enumerate((".ii.", "ijji", "iyYi", "iYyi", "ijji", ".ii.")):      # the stern lantern
+    for dx, ch in enumerate(row):
+        if ch != ".":
+            put(89 + dx, 8 + dy, {"i": IRON[0], "j": IRON[2], "y": rgb("d8b45c"), "Y": rgb("f4dc94")}[ch])
+put(90, 14, IRON[1]); put(90, 15, IRON[1])
+
 # --- outline, then sand, cargo and shadow
 out = Image.new("RGBA", (C, C))
 o = out.load()

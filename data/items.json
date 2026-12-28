@@ -29,7 +29,7 @@
 		{"id": "water", "name": "Water", "max": 3, "hide_empty": true, "info": "A sip restores thirst"},
 		{"id": "coat", "name": "Fur coat", "max": 1, "hide_empty": true, "slot": "body", "defense": 2, "insulation": 24},
 		{"id": "sun_wrap", "name": "Sun wrap", "max": 1, "hide_empty": true, "slot": "body", "defense": 1, "insulation": -22},
-		{"id": "leanto", "name": "Lean-to", "hide_empty": true, "info": "Shelter from heat and cold"},
+		{"id": "leanto", "name": "Leaf shelter", "hide_empty": true, "info": "Put it down and stand beside it: out of the heat and cold"},
 		{"id": "wall", "name": "Wall", "hide_empty": true, "info": "Blocks movement, makes rooms"},
 		{"id": "door", "name": "Door", "hide_empty": true, "info": "Only you can walk through"},
 		{"id": "floor", "name": "Floor", "hide_empty": true, "info": "Laid ground for your base"},

@@ -69,6 +69,23 @@ func _run() -> void:
 	w.set_tile(at, TileDefs.id_of("COAL"))
 	_check(chunks.rock_mask(at + Vector2i(0, -1)) == 255, "ore joins up with plain rock")
 
+	print("In front and behind")
+	# Godot's y-sort sees two heights as equal within a hundred-thousandth: 5 px down here
+	for tile: String in ["CAVE_WALL", "COAL", "STORAGE", "FURNACE", "ANVIL", "CRYSTAL", "LEANTO"]:
+		for x in range(-2, 3):
+			for y in range(-3, 4):
+				w.set_tile(at + Vector2i(x, y), w.T.CAVE_FLOOR)
+		w.set_tile(at, TileDefs.id_of(tile))
+		var solid: Rect2 = w.bodies.solid_box(at)
+		var clear := true
+		for way: float in [1.0, -1.0]:
+			var spot := solid.get_center() + Vector2(0, 40.0 * way)
+			while w.can_move_to(spot - Vector2(0, way)):
+				spot.y -= way
+			var apart: float = (spot.y - chunks.objects[at].position.y) * way
+			clear = clear and apart > absf(spot.y) * 0.00001 + 0.5
+		_check(clear, "you are clearly in front of or behind %s" % tile)
+
 	print("Dangerous ground")
 	var source: TileSetAtlasSource = chunks._decor.tile_set.get_source(1)
 	for overlay in 6:

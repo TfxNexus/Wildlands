@@ -3,6 +3,11 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Fixed: cave rock drawn over you (2.2).** Standing right in front of a rock underground, you could still end up behind it. Caves lie so far south in the world that Godot could no longer tell who was in front. The same goes for chests, furnaces and crystals down there.
+- **Items are held properly (2.2):** tools sit in a closed fist and point away from the body, in the game and in the bag. Every item has its own picture for the hand instead of a shrunk icon, and the bow is held upright. The shovel swings from the hand.
+- **New faces (2.2):** bigger eyes, eyebrows, a mouth and a little colour on the cheeks.
+- **Shipwreck (2.2):** the stern leans back and curves in to the keel, with a rudder, a lantern and a shaded back, instead of ending in a straight line.
+- **Redrawn (2.2):** bow, iron shield, and the lean-to, which is now a **Leaf shelter**: two crossed poles, a roof of leaves and a bed inside. It is bigger, and its description says what it is for.
 - **New character, and a choice of two (2.2):** play as a man or a woman, picked when you start a new game and saved with it. They are taller (30 pixels instead of 20) and have real poses: walking, running, chopping, mining, punching, thrusting a sword, picking things up, eating, holding a rod out, being hurt and falling. Bodies and poses come from the free Pixel Crawler pack; faces, hair, helmets and clothes are ours. All armour is redrawn to fit. Older saves get the man; Creative (B, Cheats) can switch.
 - **Punching is a real punch (2.2)** with the whole body, instead of a brown square on a stick. Axes, pickaxes and swords are drawn in the hands in every pose, in the colour of their metal.
 - **Ore in solid rock (2.2)** lights the stone around it, faintly and less and less until it is dark, instead of floating in black.

@@ -17,11 +17,14 @@ const SHIELD_CELL := Vector2i(11, 13)
 const SHIELD_AT: Array[Vector2i] = [Vector2i(26, 25), Vector2i(20, 25), Vector2i(10, 25)]   # by row
 const INK := Color("1d1626")
 const BELT: Array[Color] = [Color("4a2e18"), Color("5a3820"), Color("8a5a2c")]
+const BLUSH := Color("ee6a62")
+const LIPS := Color("8c2f38")
 const AREAS: Array[String] = ["line", "skin", "shirt", "legs", "boots", "belt", "skirt"]   # as in the tool script
 const FRONT := 128                     # an arm in front of the face
 # the letters of character_parts.py, as drawn into the part sheets
 const KEYS := {"000000": "line", "404040": 0, "808080": 1, "c0c0c0": 2, "ff0000": "accent",
-	"0000ff": "iris", "000080": "pupil", "ffffff": "white", "00ff00": "skin", "008000": "shade"}
+	"0000ff": "iris", "000080": "pupil", "ffffff": "white", "00ff00": "skin", "008000": "shade",
+	"ff00ff": "blush", "800000": "mouth"}
 
 static var _data := {}
 static var _poses := {}
@@ -106,7 +109,8 @@ static func build(look: Dictionary, equipment: Dictionary) -> Image:
 	var chest: String = look["shirt"]
 	var chest_accent := accent
 	var paint := {"line": INK, "accent": accent, "pupil": eyes[0], "iris": eyes[1], "white": Color.WHITE,
-		"skin": ramps["skin"][1], "shade": ramps["skin"][0]}
+		"skin": ramps["skin"][1], "shade": ramps["skin"][0],
+		"blush": (ramps["skin"][1] as Color).lerp(BLUSH, 0.4), "mouth": (ramps["skin"][0] as Color).lerp(LIPS, 0.55)}
 	var heads: Array = [[look["face"], hair, paint], [look["hair"], hair, paint]]
 	var shield := {}
 	for slot: String in equipment:

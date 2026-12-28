@@ -30,7 +30,7 @@ What needs better art and how far it is. **Read this before any art task.** Rule
 | [ ] | Chests (built, found, cave) | `pack/furniture.png`, `pack/props.png`, `pack/cave.png` | Redrawn in 1.7, awaiting owner check |
 | [ ] | Campfire | `objects.png` row 3 | Redrawn in 1.7, awaiting owner check |
 | [ ] | Torch, furnace, anvil, ladder | `pack/cave.png` | Redrawn in 1.7 to 1.9, awaiting owner check |
-| [ ] | Lean-to | `camp.png` | Flat, thick outline |
+| [x] | Lean-to (now Leaf shelter) | `camp.png` | Flat, thick outline |
 | [x] | Shipwreck | `pack/structures.png` | Flat side view of a whole boat; should be tilted and broken |
 | [ ] | Cave mouth | `pack/structures.png` | Good picture, wrong idea: becomes part of a cliff in 2.5 |
 | [ ] | Ore rocks on the surface | `pack/rocks.png` row 1 | Redrawn 2026-12-28 as boulders with iron, awaiting owner check |

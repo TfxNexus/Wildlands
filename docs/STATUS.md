@@ -24,6 +24,9 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.2**
+- [ ] Caves: stand right below and right above rocks, chests and crystals. You should never be covered from below (fixed 2026-12-28)
+- [ ] Hold a pickaxe, sword, shovel, bow, rod, torch and some food, facing all four ways, and look at yourself in the bag
+- [ ] New faces, the wreck's right side, bow, iron shield, and the Leaf shelter (it was called Lean-to)
 - [ ] New game: pick the man or the woman. Do both look right, standing, walking, sprinting (Shift), with armour and a shield?
 - [ ] Punch, chop, mine and stab in all four directions. Eat, pick a plant, fish, get hurt, die
 - [ ] Tools in the hand while walking: right size and place?

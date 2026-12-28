@@ -22,6 +22,7 @@ var _tools := SlotTools.new()
 var _sort_at := 0
 var _model := TextureRect.new()
 var _model_item := TextureRect.new()
+var _model_fist := TextureRect.new()
 var _model_time := 0.0
 
 
@@ -57,11 +58,16 @@ func _ready() -> void:
 	_model.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_model.custom_minimum_size = Vector2(56, 72)   # twice the character
 	gear.add_child(_model)
-	_model_item.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_model_item.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_model_item.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_model_item.size = Vector2(24, 24)
-	_model.add_child(_model_item)
+	for part: TextureRect in [_model_item, _model_fist]:   # the held item, and the fingers over it
+		part.texture = AtlasTexture.new()
+		part.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		part.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_model.add_child(part)
+	(_model_item.texture as AtlasTexture).atlas = load(PlayerLook.HELD_PATH)
+	_model_item.size = Vector2.ONE * PlayerLook.HELD_CELL * 2.0
+	_model_item.flip_h = true
+	_model_fist.size = PlayerLook.FIST * 2.0
 	var list := GridContainer.new()
 	list.columns = 2
 	gear.add_child(list)
@@ -330,11 +336,15 @@ func _process(delta: float) -> void:
 	_model.texture = _world.player.portrait(frame)
 	var held: String = _world.inventory.held()
 	_model_item.visible = held != "" and held != GameState.equipment.get("off", "")
+	_model_fist.visible = _model_item.visible
 	if held != "":
-		_model_item.texture = Icons.texture(held)
+		(_model_item.texture as AtlasTexture).region = PlayerLook.held_region(held)
+		(_model_fist.texture as AtlasTexture).atlas = _model.texture.atlas
+		(_model_fist.texture as AtlasTexture).region = PlayerLook.fist_region("down", frame)
 		# in the hand, at the same spot as in the world (2 screen px per art px)
 		var frame_middle := _model.size / 2.0 + (Vector2.ONE * Player.FRAME / 2.0 - Player.PORTRAIT.get_center()) * 2.0
-		_model_item.position = frame_middle + (PlayerLook.hand("down", frame) + Vector2(-2, -1)) * 2.0 - _model_item.size / 2.0
+		for part: TextureRect in [_model_item, _model_fist]:
+			part.position = frame_middle + PlayerLook.hand("down", frame) * 2.0 - part.size / 2.0
 
 
 func _unhandled_input(event: InputEvent) -> void:

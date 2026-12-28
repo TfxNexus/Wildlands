@@ -289,7 +289,7 @@ def main(source):
     tools.save(os.path.join(OUT, "tools.png"))
     grey = {"#": (0, 0, 0, 255), "d": (64, 64, 64, 255), "b": (128, 128, 128, 255), "l": (192, 192, 192, 255),
             "r": (255, 0, 0, 255), "e": (0, 0, 255, 255), "E": (0, 0, 128, 255), "w": (255, 255, 255, 255),
-            "t": (0, 255, 0, 255), "T": (0, 128, 0, 255)}
+            "t": (0, 255, 0, 255), "T": (0, 128, 0, 255), "p": (255, 0, 255, 255), "m": (128, 0, 0, 255)}
     places["heads"] = list(HEADS)
     places["chests"] = list(CHESTS)
     text_cells(list(HEADS), HEADS, 21, 26, grey, 2).save(os.path.join(OUT, "heads.png"))

@@ -1228,15 +1228,6 @@ def leanto_art(size):
     return outline(body)
 
 
-def build_camp():
-    """camp.png: 32 px cells. Column 0 is the lean-to."""
-    img = sheet(1, 1, 32)
-    shadow = new(32, 32)
-    ellipse(shadow, 16, 29, 14, 2.6, SHADOW)
-    paste(img, composite(shadow, leanto_art(32)), 0, 0, 32)
-    img.save(os.path.join(OUT, "camp.png"))
-
-
 FLAKE = ["....X....", ".X..X..X.", "..X.X.X..", "...XXX...", "XXXXXXXXX", "...XXX...", "..X.X.X..", ".X..X..X.", "....X...."]
 SUN = ["....X....", ".X.....X.", "...XXX...", "..XXXXX..", "X.XXXXX.X", "..XXXXX..", "...XXX...", ".X.....X.", "....X...."]
 BOLT = [".....XX.", "....XX..", "...XX...", "..XXXXX.", ".....XX.", "....XX..", "...XX...", "..XX....", "..X....."]
@@ -1739,6 +1730,5 @@ if __name__ == "__main__":
     build_structures()
     build_hazards()
     build_creatures()
-    build_camp()
     build_buildings()
     print("Art written to", os.path.abspath(OUT))

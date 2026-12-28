@@ -473,3 +473,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** The old character was one drawing with a finished layer per armour piece. Every new hair style or colour would have meant redrawing every pose.
 - **Decision:** A look is a list of names (skin, face, eyes, hair, hair colour, shirt, legs, boots...). `character_art.gd` puts the parts together in the game, with colours from `data/characters.json`. The save stores the whole look, not "man" or "woman", so looks made later in a character maker need no new save version. Bodies and poses come from Pixel Crawler at their own size, 30 pixels.
 - **Consequences:** A new hair style is three small pictures, a new colour is one line. Old saves get the first character. Both people share one body for now; another body shape needs its own `body.png`.
+
+## D-071: Cave objects are sorted by their middle
+- **Status:** Accepted and built in 2.2
+- **Context:** Caves are stored 32,768 tiles south (D-069 and before). Godot's y-sort compares heights with a relative margin, about 5 px at that distance, so a rock was drawn over a player standing 5 px in front of it.
+- **Decision:** Underground, an object's sorting point moves from its foot to the middle of its solid part (`_sort_lift()`). The body box keeps you further away than the margin on both sides. Moving the caves closer would have changed every saved cave.
+- **Consequences:** When 2.3 gives the world real levels, caves should sit at their own small coordinates, and this can go.

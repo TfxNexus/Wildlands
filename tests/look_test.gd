@@ -49,7 +49,7 @@ func _run() -> void:
 	look.set_torches(false)
 	_check(not w.clock.is_night() and w.spawner.enemies().size() == 3, "and back to day")
 	var dropped = look.add_picture(ProjectSettings.globalize_path("res://assets/art/camp.png"))
-	_check(dropped != null and dropped.scale == Vector2.ONE and dropped.texture.get_size() == Vector2(32, 32), "a dropped picture stands at its real size")
+	_check(dropped != null and dropped.scale == Vector2.ONE and dropped.texture.get_size() == Vector2(48, 48), "a dropped picture stands at its real size")
 	look.clear_pictures()
 	_check(look.newcomers.is_empty(), "and can be cleared")
 	look.free()

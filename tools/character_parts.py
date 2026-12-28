@@ -1,7 +1,7 @@
 """Hand-drawn parts of the character: faces, hair, helmets, shirt details (original art).
 Used by draw_character.py. Letters: # outline, d b l dark/middle/light of the part's colour,
 r the accent colour (hair band, trim), e E iris and pupil, w white of the eye,
-t T skin and skin in shadow. A dot is see-through.
+t T skin and skin in shadow, p blush, m mouth. A dot is see-through.
 
 A head picture is 21 x 26; the skull is in columns 4 to 15, rows 4 to 17. `pic` takes
 {row: text} so only the used rows are typed.
@@ -19,20 +19,20 @@ def pic(rows, w=21, h=26):
 
 NONE = pic({})
 SKULL_DOWN = {4: ".......######", 5: "......#TttttT#", 6: ".....#TttttttT#", 7: "....#TttttttttT#",
-              8: "....#TttttttttT#", 9: "....#TttttttttT#", 10: "....#TttttttttT#", 11: "....#tttttttttt#",
-              12: "....#tttttttttt#", 13: "....#twEttttEwt#", 14: "....#TwettttewT#", 15: ".....#tttttttt#",
+              8: "....#TttttttttT#", 9: "....#TttttttttT#", 10: "....#TTTTTTTTTT#", 11: "....#tddttttddt#",
+              12: "....#tEEttttEEt#", 13: "....#tweTttTwet#", 14: "....#teetttteet#", 15: ".....#pttmmttp#",
               16: "......#TttttT#", 17: "......########"}
 SKULL_SIDE = {4: "......#######", 5: ".....#ttttttt#", 6: "....#ttttttttt#", 7: "...#Ttttttttttt#",
-              8: "...#TTttttttttt#", 9: "...#TTTtttttttt#", 10: "...#TTTtttttttt#", 11: "...#TTTTTtttttt#",
-              12: "...#TTTTttttttt#", 13: "....#TTTtttttEw#"[:15] + "#", 14: ".....#TTtttttew#"[:15] + "#",
-              15: "......#TTtttttt#", 16: ".......#TTtttt#", 17: "......########"}
+              8: "...#TTtttttttTt#", 9: "...#TTTttttttTt#", 10: "...#TTTtttTTTTT#", 11: "...#TTTTTttttdd#",
+              12: "...#TTTTttttEEt#", 13: "....#TTTttttwet#", 14: ".....#TTttttee#", 15: "......#TTtpttm#",
+              16: ".......#TTtttt#", 17: "........######"}
 SKULL_UP = {4: ".......######", 5: "......#tttttt#", 6: ".....#tttttttt#", 7: "....#TttttttttT#", 8: "....#TttttttttT#",
             9: "....#TttttttttT#", 10: "....#TTttttttTT#", 11: "....#TTTTTTTTTT#", 12: "....#TTTTTTTTTT#",
             13: "....#TTTTTTTTTT#", 14: "....#TTTTTTTTTT#", 15: ".....#TTTTTTTT#", 16: "......#TTTTTT#", 17: "......########"}
 LASHES_DOWN = dict(SKULL_DOWN)
-LASHES_DOWN[12] = "....#tEEttttEEt#"
+LASHES_DOWN.update({11: "....#tttttttttt#", 12: "....#EEEttttEEE#", 13: "....#tweTttTwet#", 15: ".....#pttmmttp#"})
 LASHES_SIDE = dict(SKULL_SIDE)
-LASHES_SIDE[12] = "...#TTTTtttttEE#"
+LASHES_SIDE.update({11: "...#TTTTttttttt#", 12: "...#TTTTtttEEEt#", 15: "......#TTtpttm#"})
 
 SHORT_DOWN = pic({2: ".......######", 3: ".....##bllbbb##", 4: "....#bblllbbbbb#", 5: "...#bbllbbbbbbbd#",
                   6: "...#bllbbbbbbbbd#", 7: "...#blbbbbbbbbbd#", 8: "...#bbbbbdbbbbbd#", 9: "...#bbdbbdbbdbdd#",

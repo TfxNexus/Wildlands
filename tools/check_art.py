@@ -28,7 +28,7 @@ MAX_BLUR = 5.0    # % of see-through pixels that are not a dark shadow
 SHEETS = {
     "character/tools": (64, True), "enemy": (16, True), "enemy_spitter": (16, True),
     "creatures": (16, True), "cave_creatures": (16, True), "water_creatures": (16, True),
-    "camp": (32, True), "raft": (32, True), "stumps": (32, True), "digging": (16, False),
+    "camp": (48, True), "raft": (32, True), "stumps": (32, True), "digging": (16, False),
     "hazards": (16, False), "ground": (16, False), "water": (16, False),
     "pack/hare": (32, True), "pack/boar": (32, True), "pack/wolf": (32, True),
     "pack/trees": (64, True), "pack/rocks": (32, True), "pack/plants": (48, True),

@@ -50,6 +50,13 @@ func _run() -> void:
 		if ItemDefs.tool_kind(id) in ["chop", "mine"]:
 			_check(CharacterArt.material_of(id) >= 0, "%s has its own picture in the hand" % id)
 
+	var held: Image = load(PlayerLook.HELD_PATH).get_image()
+	var bare := PackedStringArray()
+	for id: String in ItemDefs.order():
+		if held.get_region(Rect2i(PlayerLook.held_region(id))).is_invisible():
+			bare.append(id)
+	_check(bare.is_empty(), "every item has a picture for the hand %s" % ", ".join(bare))
+
 	print("Mending")
 	_check(CharacterArt.repaired({}) == man, "no look at all gives the first character")
 	var odd := CharacterArt.repaired({"skin": "dark", "hair": "no such hair", "eyes": 7})
@@ -75,6 +82,15 @@ func _run() -> void:
 	w._saver.save()
 	state.look = {}
 	_check(state.load_game() == "" and state.look == CharacterArt.look_of("woman"), "it is saved with the game")
+
+	print("Holding")
+	var hand: PlayerLook = w.player._look
+	hand.hold("shovel", "idle", "down", 0, false)
+	_check(hand.position == PlayerLook.hand("down", 0) and hand.flip_h and hand._fist.visible, "facing you, in the right hand and pointing away from the body")
+	hand.hold("shovel", "idle", "side", 0, true)
+	_check(hand.position.x < 0.0 and hand.flip_h and hand.scale == Vector2.ONE, "mirrored to the left, at its drawn size")
+	hand.hold("shovel", "punch", "side", int(poses["poses"]["punch"][0]) + 1, false)
+	_check(hand.visible and hand.flip_v, "and it comes down in a swing")
 
 	print("Poses")
 	for pose: String in ["chop", "mine", "punch"]:

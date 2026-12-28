@@ -18,7 +18,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `animals.png` | 96×16 | Rabbit: sit, ear twitch, crouch, leap, top, land |
 | `creatures.png` | 64×96 | 4 frames × boar, wolf, scorpion, snake, goat, crab (facing right) |
 | `objects.png` | 64×96 | Only row 3 (campfire, 2 frames) is used |
-| `camp.png` | 32×32 | Lean-to |
+| `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
 | `walls.png` | 384×24 | 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
 | `furniture.png` | 144×24 | 24 px cells: door east-west shut and open, door north-south shut and open, bed, chest |
 | `floor.png` | 16×16 | Laid floor |
@@ -49,6 +49,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 | `body.png` | 48 px cells, 40 poses × 3 rows (down, side, up). Not a picture: red says which part a pixel is (skin, shirt, legs, boots, belt), green the same with a skirt, blue the place on the chest |
 | `heads.png` | 21×26 cells: faces, hair, helmets. Three directions; two rows each, in front of the body and behind it |
 | `chests.png`, `shield.png` | Collars, buttons and belts; the shield on the arm |
+| `held.png` | 32 px cells, one per icon in the order of `icon_grid.png`: the item in a hand. The fist closes around the middle of the cell. Made from the icons by `tools/draw_held.py`, after `build_icons.py` |
 | `tools.png` | 64 px cells: axe, pickaxe and sword in the 12 swinging poses, in 6 materials |
 
 - **New hair, face or helmet:** type three small pictures in `HEADS`, run the script, add its name to a look or to `worn` in `data/characters.json`. It follows the head in all 40 poses by itself.
@@ -56,7 +57,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 
 **Five icons and the wreck** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`) and `tools/draw_wreck.py` (column 1 of `structures.png`).
 
-Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_item_icons.py` and last `build_icons.py`.
+Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_item_icons.py`, `draw_shelter.py`, then `build_icons.py` and last `draw_held.py`.
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 
