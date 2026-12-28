@@ -108,4 +108,4 @@ func despawn_all() -> void:
 
 ## Hits every slime in front of `origin`. Returns how many were hit.
 func attack(origin: Vector2, facing: Vector2i, damage: int) -> int:
-	return Creature.hit_all(enemies(), origin, origin + Vector2(facing) * ATTACK_REACH, ATTACK_RADIUS, damage)
+	return Creature.hit_all(enemies(), origin, origin + Vector2(facing).normalized() * ATTACK_REACH, ATTACK_RADIUS, damage)

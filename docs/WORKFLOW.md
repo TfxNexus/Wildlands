@@ -35,7 +35,7 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
   (Use the `_console.exe` build that comes in the Godot zip so you can see the output.) Expect `RESULT: PASS`. Add checks to `tests/smoke_test.gd` when you add features.
 - **Regenerate art** (only if you edit `tools/generate_art.py`): `pip install pillow`, then `python tools/generate_art.py`, then `python tools/import_assets.py path/to/assets.zip` for the pack sheets. Godot re-imports the PNGs automatically.
 
-Every other file in `tests/` runs the same way; run them all before a release. The smart aim checks in `controls_test.gd` change in 2.1 (D-056).
+Every other file in `tests/` runs the same way; run them all before a release.
 
 When you fix an entry in `docs/AUDIT.md`, add a check for it where you can, then tick the entry.
 

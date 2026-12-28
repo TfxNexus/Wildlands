@@ -17,13 +17,13 @@ A wider view makes A-02 worse, so fix both together: spawn just outside the view
 
 | Done | No. | What you notice | Cause | Fix in |
 |---|---|---|---|---|
-| [ ] | A-03 | You click a tree and hit something else | Only the trunk's own tile counts as the tree. The picture is up to three tiles taller, so pointing at the leaves aims at the ground behind (`hand_controls.gd`, `target_cell()`) | 2.1 |
-| [ ] | A-04 | Smart aim picks its own target | With an axe, a pickaxe or an empty hand, it always jumps to the harvestable thing nearest the pointer, even when you point at something else (`_lock_on()`) | 2.1 |
-| [ ] | A-05 | You chop things you are not next to, or hit behind you | Smart aim looks 4 tiles out although your reach is 2, and nothing checks the distance before the hit counts. It also turns you towards the nearest creature, wherever the mouse is (`attack()`, `gathering.gd` `strike()`) | 2.1 |
-| [ ] | A-06 | Right clicking a ladder mines a rock instead | Smart aim swaps the target before the ladder, hole or loot chest is checked, so with a pickaxe in hand a nearby rock wins. Only pieces you built and water are protected (`secondary()`, `_lock_on()`) | 2.1 |
-| [ ] | A-32 | Swings feel stiff | Facing and swings have 4 directions, while the bow aims freely | 2.1 |
+| [x] | A-03 | You click a tree and hit something else | Only the trunk's own tile counts as the tree. The picture is up to three tiles taller, so pointing at the leaves aims at the ground behind (`hand_controls.gd`, `target_cell()`) | 2.1 |
+| [x] | A-04 | Smart aim picks its own target | With an axe, a pickaxe or an empty hand, it always jumps to the harvestable thing nearest the pointer, even when you point at something else (`_lock_on()`) | 2.1 |
+| [x] | A-05 | You chop things you are not next to, or hit behind you | Smart aim looks 4 tiles out although your reach is 2, and nothing checks the distance before the hit counts. It also turns you towards the nearest creature, wherever the mouse is (`attack()`, `gathering.gd` `strike()`) | 2.1 |
+| [x] | A-06 | Right clicking a ladder mines a rock instead | Smart aim swaps the target before the ladder, hole or loot chest is checked, so with a pickaxe in hand a nearby rock wins. Only pieces you built and water are protected (`secondary()`, `_lock_on()`) | 2.1 |
+| [x] | A-32 | Swings feel stiff | Facing and swings have 4 directions, while the bow aims freely | 2.1 |
 
-`tests/controls_test.gd` checks today's behaviour ("smart aim locks on to a tree behind you"), so those checks change with the design (D-056).
+Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked by `tests/aim_test.gd`.
 
 ## Clipping and depth
 

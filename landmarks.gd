@@ -20,6 +20,8 @@ const FLOOR := {"beach": "SAND", "grassland": "GRASS", "forest": "FOREST_FLOOR",
 
 var sites: Array[Dictionary] = []  # {"type", "cell" (bottom middle), "biome"}
 
+var pictures: Array = []           # [Sprite2D, its site], for pointing at them
+
 var _world: Node2D
 var _blocked := {}  # Vector2i -> site index
 var _marks := {}    # Vector2i -> type, for the minimap
@@ -229,6 +231,7 @@ func _add_sprite(site: Dictionary) -> void:
 	s.position = _world.ground.map_to_local(site["cell"]) + Vector2(0, 6)
 	s.offset = Vector2(0, 2 - size / 2.0)
 	_world.add_child(s)
+	pictures.append([s, site])
 	if size > 16:
 		_big.append(s)
 
@@ -248,6 +251,33 @@ func chest_points() -> Array[Vector2]:
 	for chest: Sprite2D in _chests.values():
 		points.append(chest.position)
 	return points
+
+
+## "ruin", "wreck", "cave" or "chest" if one stands on this cell, else "".
+func type_at(cell: Vector2i) -> String:
+	return sites[_blocked[cell]]["type"] if _blocked.has(cell) else ""
+
+
+## The picture of the place on a cell, or null.
+func picture_at(cell: Vector2i) -> Sprite2D:
+	if _blocked.has(cell):
+		for place: Array in pictures:
+			if is_same(place[1], sites[_blocked[cell]]):
+				return place[0]
+	return null
+
+
+## The solid cell of a place that is closest to `from`.
+func closest_cell(site: Dictionary, from: Vector2i) -> Vector2i:
+	var best: Vector2i = site["cell"]
+	var size: Vector2i = FOOTPRINT[site["type"]]
+	for x in range(-size.x, size.x + 1):
+		for y in range(-size.y, size.y + 1):
+			var cell: Vector2i = site["cell"] + Vector2i(x, y)
+			if _blocked.has(cell) and is_same(sites[_blocked[cell]], site) \
+					and (cell - from).length_squared() < (best - from).length_squared():
+				best = cell
+	return best
 
 
 func blocks(cell: Vector2i) -> bool:

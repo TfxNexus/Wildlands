@@ -88,4 +88,4 @@ func spawn_at(cell: Vector2i, kind: String = "rabbit", elite: bool = false) -> A
 
 ## Hits every animal in front of `origin`. Returns how many were hit.
 func attack(origin: Vector2, facing: Vector2i, damage: int) -> int:
-	return Creature.hit_all(animals(), origin, origin + Vector2(facing) * ATTACK_REACH, ATTACK_RADIUS, damage)
+	return Creature.hit_all(animals(), origin, origin + Vector2(facing).normalized() * ATTACK_REACH, ATTACK_RADIUS, damage)

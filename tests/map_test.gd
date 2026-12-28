@@ -43,6 +43,8 @@ func _initialize() -> void:
 	GameSettings.path = "user://map_test_settings.cfg"
 	DirAccess.remove_absolute(GameSettings.path)
 	Totals.path = "user://map_test_totals.json"
+	await process_frame
+	root.size = Vector2i(1440, 810)  # without a display the window is tiny
 	var state = root.get_node("GameState")
 	var w = load("res://main.tscn").instantiate()
 	root.add_child(w)

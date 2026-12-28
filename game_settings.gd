@@ -13,6 +13,7 @@ static var coordinates := true  # shown under the corner map
 static var minimap_zoom := 1    # step in Minimap.SMALL_ZOOMS
 static var view := 1            # zoom step in ViewZoom.NAMES
 static var interface_size := 1  # step in ViewZoom.INTERFACE_NAMES
+static var aim_help := 1        # step in Aim.HELP_NAMES
 static var lean := true         # the camera leans towards the pointer
 static var keys := {}  # action -> physical keycode, only the rebound ones (see keybinds.gd)
 static var _loaded := false
@@ -33,6 +34,7 @@ static func load_once() -> void:
 	minimap_zoom = clampi(int(file.get_value("display", "minimap_zoom", 1)), 0, 2)
 	view = clampi(int(file.get_value("display", "view", 1)), 0, 2)
 	interface_size = clampi(int(file.get_value("display", "interface_size", 1)), 0, 2)
+	aim_help = clampi(int(file.get_value("input", "aim_help", 1)), 0, 2)
 	lean = bool(file.get_value("display", "lean", true))
 	keys = file.get_value("input", "keys", {})
 	if int(file.get_value("input", "version", 1)) < Keybinds.VERSION:
@@ -50,6 +52,7 @@ static func save() -> void:
 	file.set_value("display", "view", view)
 	file.set_value("display", "interface_size", interface_size)
 	file.set_value("display", "lean", lean)
+	file.set_value("input", "aim_help", aim_help)
 	file.set_value("input", "keys", keys)
 	file.set_value("input", "version", Keybinds.VERSION)
 	file.save(path)

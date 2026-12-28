@@ -162,7 +162,7 @@ func shoal_near(point: Vector2) -> WaterCreature:
 
 ## Hits every water creature in front of `origin`. Returns how many were hit.
 func attack(origin: Vector2, facing: Vector2i, damage: int) -> int:
-	return Creature.hit_all(hittable(), origin, origin + Vector2(facing) * ATTACK_REACH, ATTACK_RADIUS, damage)
+	return Creature.hit_all(hittable(), origin, origin + Vector2(facing).normalized() * ATTACK_REACH, ATTACK_RADIUS, damage)
 
 
 ## Everything in the water fades away.

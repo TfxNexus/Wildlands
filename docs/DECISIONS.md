@@ -259,7 +259,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Decision:** A 9-slot hotbar and 27-slot bag, stacks of 99. Tools work only when held. Mouse aim, left click to hit, right click to use. Smart aim (Z) locks tools and swings on to what is close. Trees and rocks take several hits.
 - **Consequences:** `Inventory` counts still drive the rules; `slots` only says where stacks sit. Older tests set `ItemDefs.classic_tools`.
 - **Later:** Keys change in D-039 (planned for 1.4).
-- **Later:** D-056 proposes a new aim, where what you point at always wins.
+- **Later:** D-056 replaces smart aim: what you point at always wins.
 
 ---
 
@@ -381,14 +381,15 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Status:** Accepted and built in 2.1 (the owner asked for the task on 2026-12-28; the default is still to be judged in play)
 - **Context:** 480 x 270 shows 30 x 17 tiles and feels cramped.
 - **Decision:** 640 x 360 by default, with 480 x 270 and 960 x 540 as steps. All three divide evenly into 1920 x 1080.
-- **How:** stretch mode is `canvas_items`. The window's content scale sets the interface size and the camera zoom sets the world size, each a whole number of screen pixels (`view_zoom.gd`). The world is drawn at screen resolution, so the camera can move by less than an art pixel.
+- **How:** stretch mode is `canvas_items`. The window's content scale sets the interface size and the camera zoom sets the world size, (`view_zoom.gd`). The world is always a whole number of screen pixels. The interface is too where possible, but small windows use halves (or the exact fit) so that its three sizes always differ; the stretch scale mode is therefore `fractional`. The world is drawn at screen resolution, so the camera can move by less than an art pixel.
 - **Consequences:** Amends D-003. Menus need their own size setting, creatures must appear further out, and Far needs more chunks loaded.
 
 ## D-056: Aim hits what you point at
-- **Status:** Proposed
+- **Status:** Accepted and built in 2.1 (the owner asked for the task on 2026-12-28; the Light default is still to be judged in play)
 - **Context:** Smart aim picks its own target up to 4 tiles away and can even replace a ladder with a rock.
 - **Decision:** The thing under the pointer wins, by its picture. Help only nudges within one tile and never past your reach. Off, Light and Strong in Settings.
-- **Consequences:** Amends D-036 and D-040. `tests/controls_test.gd` checks the old behaviour and has to change.
+- **Consequences:** Amends D-036 and D-040. `tests/aim_test.gd` checks it.
+- **As built:** `aim.gd` chooses, `aim_marker.gd` draws the outline. Z steps the help. Weapons, food and pieces to build get no nudge.
 
 ## D-057: A place is x, y and level, with three slots
 - **Status:** Proposed

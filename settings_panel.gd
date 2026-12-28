@@ -12,6 +12,7 @@ var _coordinates: Button
 var _view: Button
 var _interface: Button
 var _lean: Button
+var _aim: Button
 var _shake_label := Label.new()
 var _shake := HSlider.new()
 var _controls := ControlsPanel.new()
@@ -33,6 +34,10 @@ func _ready() -> void:
 	_lean = add_option("", func() -> void:
 		GameSettings.lean = not GameSettings.lean
 		_view_changed())
+	_aim = add_option("", func() -> void:
+		GameSettings.aim_help = (GameSettings.aim_help + 1) % Aim.HELP_NAMES.size()
+		GameSettings.save()
+		_refresh())
 	_coordinates = add_option("", func() -> void:
 		GameSettings.coordinates = not GameSettings.coordinates
 		GameSettings.save()
@@ -109,6 +114,7 @@ func _view_changed() -> void:
 func _refresh() -> void:
 	_view.text = "View %s" % ViewZoom.NAMES[GameSettings.view]
 	_interface.text = "Interface %s" % ViewZoom.INTERFACE_NAMES[GameSettings.interface_size]
+	_aim.text = "Aim help %s" % Aim.HELP_NAMES[GameSettings.aim_help]
 	_lean.text = "Camera lean %s" % ("On" if GameSettings.lean else "Off")
 	_music.text = "Music %d%%" % (GameSettings.music * 10)
 	_effects.text = "Effects %d%%" % (GameSettings.effects * 10)

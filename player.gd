@@ -234,6 +234,14 @@ func is_swinging() -> bool:
 	return _swing_time > 0.0
 
 
+## Turns the slash that Space shows to the direction of the swing (one of eight).
+func point_swipe(way: Vector2i) -> void:
+	var to := Vector2(way).normalized()
+	_swipe.angle = to.angle()
+	_swipe.position = to * 10.0 + Vector2(0, -4)
+	_swipe.queue_redraw()
+
+
 ## Raises and brings down the arm.
 func play_swing() -> void:
 	_swing_time = SWING_SECONDS

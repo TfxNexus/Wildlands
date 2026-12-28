@@ -41,7 +41,7 @@ Zoom is a setting with three choices, not a slider. No boss or building asks for
 - Bosses and big buildings may ask for one step further out.
 - Creatures appear 2 to 6 tiles **outside** the current view.
 
-### Aim (D-056)
+### Aim (D-056, built in 2.1)
 Order for every click:
 1. **What the pointer is on**, using the picture and not only its tile. If the hand can act on it within reach, that is the target.
 2. **Nudge (Light):** otherwise the best target for what you hold within 1 tile of the pointer and within reach.

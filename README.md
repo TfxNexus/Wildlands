@@ -52,7 +52,7 @@ One swing hits everything in reach, so a creature and the tree behind it both ta
 | Q, Ctrl+Q | Drop one of what you hold, or the whole stack. In the inventory, drag an item outside the window |
 | E | Inventory (click to move, right click to split, shift click to jump); closes any open screen |
 | F | Use without a mouse: chop, mine or pick what you face; drink; fish; open a chest; set your bed |
-| Z | Smart aim on or off |
+| Z | Aim help: Off, Light or Strong (Strong suits playing without a mouse) |
 | F1 | Show or hide the controls on screen |
 | C | Crafting menu (A/D tab, W/S select, F craft) |
 | B | Creative tools (creative mode only) |

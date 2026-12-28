@@ -16,25 +16,6 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL }
 
 
-## Outline drawn on the tile the player is facing.
-class TargetMarker extends Node2D:
-	var locked := false             # smart aim has a target
-
-
-	func _draw() -> void:
-		if locked:
-			# pulsing gold corners
-			var r := 9.0 + roundf(absf(sin(Time.get_ticks_msec() / 180.0)) * 2.0)
-			for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-				var corner := side * r
-				for end: Vector2 in [corner - Vector2(side.x * 5.0, 0), corner - Vector2(0, side.y * 5.0)]:
-					draw_line(corner, end, Color(0.1, 0.05, 0.05), 4.0)
-					draw_line(corner, end, Color("ffd23c"), 2.0)
-			return
-		draw_rect(Rect2(-8, -8, 16, 16), Color(0, 0, 0, 0.55), false, 3.0)
-		draw_rect(Rect2(-8, -8, 16, 16), Color(1, 1, 1, 0.95), false, 1.0)
-
-
 @export var world_seed: int = 0
 
 var ground := TileMapLayer.new()  # the water under everything
@@ -53,7 +34,7 @@ var _gathering: Gathering
 var _actions: PlayerActions
 var _saver: RunSaver
 var regrow_timers := {}   # Vector2i -> seconds until a picked bush regrows
-var marker := TargetMarker.new()
+var marker: AimMarker
 var hud: Hud
 var craft_menu: CraftMenu
 var pause_menu: PauseMenu
@@ -132,7 +113,7 @@ func _ready() -> void:
 		if restoring:
 			_saver.apply_saved_tiles(_grid)
 		_depth = WorldGenerator.water_depths(_grid)
-	marker.z_index = 10
+	marker = AimMarker.new(self)
 	add_child(marker)
 	landmarks.draw()
 	player.position = _find_spawn()
@@ -293,11 +274,6 @@ func _process(delta: float) -> void:
 	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):
 		fishing.cancel()
 		hud.toast("Stopped fishing")
-	var cell := target_cell()
-	marker.visible = in_bounds(cell)
-	marker.position = ground.map_to_local(cell)
-	marker.locked = controls != null and controls.locked_on
-	marker.queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -314,7 +290,7 @@ func world_to_cell(world_pos: Vector2) -> Vector2i:
 	return ground.local_to_map(ground.to_local(world_pos))
 
 
-## The cell the player is currently facing.
+## The cell that the player's hands act on.
 func target_cell() -> Vector2i:
 	if controls != null:
 		return controls.target_cell()
@@ -528,17 +504,18 @@ func _take_hit(amount: float, from: Vector2) -> void:
 	stats.damage(amount * (1.0 - blocked) * (1.0 - survival.damage_blocked()), "attack")
 
 
-## Hits every creature in front of the player. Returns how many were hit.
-func _on_player_attacked() -> int:
+## Hits every creature on the side of the swing (`way`, one of eight directions). Returns how
+## many were hit.
+func _on_player_attacked(way: Vector2i = player.facing) -> int:
 	if is_over():
 		return 0
 	var hit := attack_damage()
-	var hits := spawner.attack(player.global_position, player.facing, hit)
-	hits += animals.attack(player.global_position, player.facing, hit)
-	hits += water_life.attack(player.global_position, player.facing, hit)
+	var hits := spawner.attack(player.global_position, way, hit)
+	hits += animals.attack(player.global_position, way, hit)
+	hits += water_life.attack(player.global_position, way, hit)
 	if bosses.alive():
 		var at := player.global_position
-		hits += Creature.hit_all([bosses.boss], at, at + Vector2(player.facing) * EnemySpawner.ATTACK_REACH, EnemySpawner.ATTACK_RADIUS, hit)
+		hits += Creature.hit_all([bosses.boss], at, at + Vector2(way).normalized() * EnemySpawner.ATTACK_REACH, EnemySpawner.ATTACK_RADIUS, hit)
 	return hits
 
 

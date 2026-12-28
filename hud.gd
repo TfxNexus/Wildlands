@@ -122,11 +122,11 @@ func toggle_help() -> void:
 	_help_panel.visible = not _help_panel.visible
 
 
-func set_smart(on: bool) -> void:
-	var text := "%s Smart aim: %s" % [Keybinds.name_of("smart_aim"), "ON" if on else "off"]
+func set_aim_help(level: int) -> void:
+	var text := "%s Aim help: %s" % [Keybinds.name_of("smart_aim"), Aim.HELP_NAMES[level]]
 	if _smart.text != text:
 		_smart.text = text
-		_smart.add_theme_color_override("font_color", Color("ffd23c") if on else Color("8d8298"))
+		_smart.add_theme_color_override("font_color", Color("ffd23c") if level > 0 else Color("8d8298"))
 
 
 ## Top-centre clock, e.g. "Day 2  19:30". Turns blue at night.
@@ -441,7 +441,7 @@ static func fill_slot(slot: Button, stack: Variant) -> void:
 		count.text = str(stack[1])
 
 
-## Stacked above the hotbar: messages, what you wear, what you hold. Plus smart aim, bottom left.
+## Stacked above the hotbar: messages, what you wear, what you hold. Plus the aim help, bottom left.
 func _build_messages() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)

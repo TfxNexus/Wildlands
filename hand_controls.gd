@@ -1,17 +1,15 @@
 class_name HandControls
 extends Node
-## Mouse and hotbar controls: aiming, left and right click, 1-9, smart aim (Z).
+## Mouse and hotbar controls: left and right click, 1-9, aim help (Z). What they act on is
+## decided in aim.gd.
 
-const REACH := 2           # tiles the mouse can reach
-const SMART_REACH := 4.0   # tiles smart aim looks for something to lock on to
-const ENEMY_REACH := 34.0  # pixels smart aim turns to hit a creature
+const ENEMY_REACH := 34.0  # pixels: how close a creature must be to aim a swing at it
 const REPEAT := 0.32       # seconds between swings while the button is held
 const GUARD_RANGE := 48.0  # pixels: with a creature this close, plants and rocks give way to the shield
 const MOUSE_IDLE := 3.0    # after this long without moving it, the keys aim again
 
 var mouse_aim := false
-var smart := not ItemDefs.classic_tools
-var locked_on := false  # smart aim is holding a target (the marker shows it)
+var aim: Aim
 
 var _world: Node2D
 var _idle := 0.0
@@ -22,55 +20,22 @@ var _guarding := false  # right button is down for the shield
 
 func _init(world: Node2D) -> void:
 	_world = world
+	aim = Aim.new(world)
 
 
 func held() -> String:
 	return _world.inventory.held()
 
 
-## The cell that E, Q and the mouse buttons act on.
+## Where the mouse points in the world, or null while the keys aim.
+func pointer() -> Variant:
+	return _world.get_global_mouse_position() if mouse_aim else null
+
+
+## The cell that right click and the use and place keys act on.
 func target_cell() -> Vector2i:
-	var here: Vector2i = _world.world_to_cell(_world.player.global_position)
-	var cell: Vector2i = here + _world.player.facing
-	if mouse_aim:
-		var at: Vector2i = _world.world_to_cell(_world.get_global_mouse_position())
-		var away := at - here
-		if maxi(absi(away.x), absi(away.y)) <= REACH and away != Vector2i.ZERO:
-			cell = at
-		elif away != Vector2i.ZERO:
-			cell = here + Vector2i(Vector2(away).normalized().round())
-	var locked: Variant = _lock_on(here, cell)
-	locked_on = locked != null
-	return locked if locked != null else cell
-
-
-## Smart aim: the nearest thing the held tool works on. With an empty hand, anything
-## that can be gathered without a tool (bushes, herbs, trees).
-func _lock_on(here: Vector2i, plain: Vector2i) -> Variant:
-	var kind := ItemDefs.tool_kind(held())
-	var bare := held() == ""
-	if not smart or not (bare or kind == "chop" or kind == "mine"):
-		return null
-	# never skip past something you built, or water you are pointing at
-	if _world.building.piece_at(plain) != "" or _world.get_tile(plain) == _world.T.WATER:
-		return null
-	var aim: Vector2 = _world.get_global_mouse_position() if mouse_aim \
-		else _world.player.position + Vector2(_world.player.facing) * _world.TILE
-	var best: Variant = null
-	var best_d := INF
-	for x in range(-4, 5):
-		for y in range(-4, 5):
-			if Vector2(x, y).length() > SMART_REACH:
-				continue
-			var cell := here + Vector2i(x, y)
-			var rule := TileDefs.harvest(_world.get_tile(cell))
-			if rule.is_empty() or (rule.has("tool") if bare else rule.get("sound", "") != kind):
-				continue
-			var d: float = _world.ground.map_to_local(cell).distance_to(aim)
-			if d < best_d:
-				best = cell
-				best_d = d
-	return best
+	aim.pointer = pointer()
+	return aim.use().cell
 
 
 static func toward(from: Vector2, to: Vector2) -> Vector2i:
@@ -80,41 +45,36 @@ static func toward(from: Vector2, to: Vector2) -> Vector2i:
 	return Vector2i(0, int(signf(way.y)) if way.y != 0.0 else 1)
 
 
-## The closest creature a swing could turn to, or null.
-func _near_creature() -> Node2D:
-	var best: Node2D = null
-	var best_d := ENEMY_REACH
-	for creature: Node2D in _world.creatures():
-		var d: float = creature.position.distance_to(_world.player.position) - (creature as Creature).hit_radius
-		if d < best_d:
-			best = creature
-			best_d = d
-	return best
-
-
-## One swing hits every creature in its arc and also the tree, rock or plant it reaches
-## (D-040), or a piece you built. With smart aim it turns to the closest creature, even one behind you.
+## One swing goes in one of eight directions. It hits every creature in its arc and also
+## the tree, rock, plant or built piece you aim at (D-040, D-056).
 func attack() -> void:
 	if _world.is_over():
 		return
 	if held() == "bow":
 		_world.archery.start(false)
 		return
-	var near: Node2D = _near_creature() if smart else null
-	var cell := target_cell()
-	var way: Vector2i = _world.player.facing
+	aim.pointer = pointer()
+	var target := aim.hit()
+	var cell := target.cell
+	var here: Vector2i = _world.world_to_cell(_world.player.position)
+	var near := aim.creature(ENEMY_REACH)
+	var to := aim.way()
 	if near != null:
-		way = toward(_world.player.position, near.position)
-		# smart aim may hold something far off or on the other side: take what is in front
-		if not _in_swing(cell, way):
-			cell = _world.world_to_cell(_world.player.position) + way
-	elif _world.building.piece_at(cell) != "" or not TileDefs.harvest(_world.get_tile(cell)).is_empty() \
-			or TileDefs.get_def(_world.get_tile(cell)).has("dig"):
-		way = toward(_world.player.position, _world.ground.map_to_local(cell))
-	_world.player.facing = way
+		to = near.position - _world.player.position
+	elif target.state != "":
+		to = _world.ground.map_to_local(cell) - _world.player.position
+	var way := Aim.eight(to)
+	if near != null and not _in_swing(cell, way):
+		cell = here + way  # what stands behind the creature, but never your own walls
+		if _world.building.piece_at(cell) != "":
+			cell = here
+	_world.player.facing = toward(Vector2.ZERO, to)
+	_world.player.point_swipe(way)
 	_world.effects.swing(held(), way)
-	var hits: int = _world._on_player_attacked()
+	var hits: int = _world._on_player_attacked(way)
 	# in a fight, don't nag about a rock you have no pickaxe for
+	if cell == here:
+		return
 	if _world.building.piece_at(cell) != "":
 		_world.building.strike(cell, hits > 0)
 	else:
@@ -122,9 +82,8 @@ func attack() -> void:
 
 
 func _in_swing(cell: Vector2i, way: Vector2i) -> bool:
-	var away: Vector2i = cell - _world.world_to_cell(_world.player.position)
-	return maxi(absi(away.x), absi(away.y)) <= REACH \
-		and toward(_world.player.position, _world.ground.map_to_local(cell)) == way
+	var to: Vector2 = _world.ground.map_to_local(cell) - _world.player.position
+	return aim.in_reach(cell) and to.normalized().dot(Vector2(way).normalized()) >= 0.5
 
 
 ## Left click: swing towards the mouse.
@@ -208,8 +167,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
 			_world.inventory.select(key.physical_keycode - KEY_1)
 		elif event.is_action_pressed("smart_aim"):
-			smart = not smart
-			_world.hud.toast("Smart aim %s" % ("on" if smart else "off"))
+			GameSettings.aim_help = (GameSettings.aim_help + 1) % Aim.HELP_NAMES.size()
+			GameSettings.save()
+			_world.hud.toast("Aim help: %s" % Aim.HELP_NAMES[GameSettings.aim_help])
 		elif event.is_action_pressed("help"):
 			_world.hud.toggle_help()
 		return
@@ -233,7 +193,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if _world.hud != null:
-		_world.hud.set_smart(smart)
+		_world.hud.set_aim_help(GameSettings.aim_help)
 	_wait -= delta
 	_idle += delta
 	if _idle > MOUSE_IDLE and not _holding \

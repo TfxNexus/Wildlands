@@ -47,9 +47,10 @@ static func apply() -> void:
 	if _root == null:
 		return
 	window = Vector2(_root.size).max(SIZES[0])  # smaller than this just crops
-	var wanted := Vector2i((window / interface_pixels()).floor())
-	if _root.content_scale_size != wanted:
-		_root.content_scale_size = wanted
+	# no fixed size: the factor alone scales the canvas, exactly, at any window size
+	_root.content_scale_size = Vector2i.ZERO
+	if not is_equal_approx(_root.content_scale_factor, interface_pixels()):
+		_root.content_scale_factor = interface_pixels()
 
 
 ## How many times a view fits the window. `slack` rounds up when it nearly fits, so a
@@ -67,16 +68,26 @@ static func world_pixels(step: int = GameSettings.view) -> int:
 		return far
 	if step == 1:
 		return normal
-	return maxi(_fits(SIZES[0]), normal + 1 if window.y / (normal + 1) >= 200.0 else normal)
+	return maxi(_fits(SIZES[0]), normal + 1 if window.y / (normal + 1) >= 190.0 else normal)
 
 
-## Screen pixels per interface pixel. The menus need 480 x 270 to fit.
-static func interface_pixels() -> int:
-	var small := _fits(SIZES[2])
-	if window.y >= 540.0:
-		small = maxi(small, 2)  # 1 is too small to read on a big window
-	var pixels: int = [small, _fits(SIZES[1]), _fits(SIZES[0])][GameSettings.interface_size]
-	return clampi(pixels, 1, _fits(SIZES[0], 0.0))
+## Screen pixels per interface pixel. Whole numbers where possible, but the three sizes
+## must differ, so small windows use halves. The menus need 480 x 270 to fit.
+static func interface_pixels(size: int = GameSettings.interface_size) -> float:
+	var most := maxf(1.0, minf(window.x / SIZES[0].x, window.y / SIZES[0].y))
+	var normal := minf(maxf(_fits(SIZES[1]), 2.0), maxf(1.0, floorf(most)))
+	var large := floorf(most)
+	if large <= normal:
+		large = floorf(most * 2.0) / 2.0
+	if large <= normal:
+		large = most
+	if large < normal + 0.3 and normal > 1.0:  # no room above: make the normal size smaller instead
+		large = normal
+		normal -= 0.5
+	var small := float(_fits(SIZES[2]))
+	if small < 2.0 or small >= normal:
+		small = maxf(1.0, normal - 0.5)
+	return [small, normal, large][size]
 
 
 ## Half of what you see, in world pixels.

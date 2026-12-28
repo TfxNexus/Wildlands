@@ -1,5 +1,5 @@
 extends SceneTree
-## Hotbar, inventory screen, holding tools, smart aim, block breaking and the HUD.
+## Hotbar, inventory screen, holding tools, swinging, block breaking and the HUD.
 ## godot --headless --path . -s tests/controls_test.gd
 
 var _failed := 0
@@ -52,19 +52,21 @@ func _initialize() -> void:
 	_check(w._gathering.hits_needed(TileDefs.harvest(forest)) == 5, "bare hands: 5 hits")
 	inv.select(2)
 	_check(w._gathering.hits_needed(TileDefs.harvest(forest)) == 3, "axe in hand: 3 hits")
+	c.mouse_aim = false
 	w.player.facing = Vector2i.LEFT
-	_check(c.smart and c.target_cell() == tree or TileDefs.harvest(w.get_tile(c.target_cell())).get("sound") == "chop",
-		"smart aim locks on to a tree behind you")
+	_check(c.target_cell() != tree, "a tree behind you is never the target")
+	w.player.facing = Vector2i.RIGHT
+	_check(c.target_cell() == tree, "the tree in front of you is")
 	var target: Vector2i = c.target_cell()
 	c.primary()
 	_check(w.effects.damage[target]["hits"] == 1 and w.get_tile(target) == forest, "one hit cracks it")
+	c.mouse_aim = false
 	c.primary()
 	c.primary()
 	_check(w.get_tile(target) != forest and not w.effects.damage.has(target), "third hit fells it")
 
 	# one swing hits the creature and the tree it stands by (D-040)
-	for smart: bool in [true, false]:
-		c.smart = smart
+	for click: bool in [true, false]:
 		c.mouse_aim = false
 		w.set_tile(tree, forest)
 		w.effects.clear(tree)
@@ -74,23 +76,29 @@ func _initialize() -> void:
 		slime.hp = 99
 		var stamina: float = w.stats.stamina
 		var cost: float = w._gathering.stamina_cost(TileDefs.harvest(forest)) / 3.0
-		if smart:
+		if click:
 			c.primary()
 		else:
 			_key(KEY_SPACE)
 		_check(slime.hp < 99 and w.effects.damage.get(tree, {}).get("hits", 0) == 1,
-			"one %s hits the slime and the tree" % ("click" if smart else "Space"))
+			"one %s hits the slime and the tree" % ("click" if click else "Space"))
 		_check(is_equal_approx(w.stats.stamina, stamina - cost), "stamina is charged once")
 		slime.free()
 		w.effects.clear(tree)
 
-	# a slime behind you: smart aim turns to it and leaves the tree alone
-	c.smart = true
+	# a slime behind you: only strong help turns to it, and then leaves the tree alone
+	GameSettings.aim_help = 1
 	w.player.facing = Vector2i.RIGHT
 	var behind = w.spawner._add(w.ground.map_to_local(here + Vector2i.LEFT), false)
 	behind.hp = 99
 	w.set_tile(here + Vector2i.LEFT, TileDefs.id_of("GRASS"))
 	c.primary()
+	_check(behind.hp == 99 and w.effects.damage.has(tree), "light help never turns you round")
+	w.effects.clear(tree)
+	w.player.facing = Vector2i.RIGHT
+	GameSettings.aim_help = 2
+	c.primary()
+	GameSettings.aim_help = 1
 	_check(behind.hp < 99 and not w.effects.damage.has(tree), "no chopping on the other side of the swing")
 	behind.free()
 	w.set_tile(tree, TileDefs.id_of("GRASS"))
@@ -100,7 +108,7 @@ func _initialize() -> void:
 	w.set_tile(rock, TileDefs.id_of("ROCK"))
 	inv.add("pickaxe", 1)
 	inv.select(0)
-	c.smart = false
+	GameSettings.aim_help = 0
 	w.player.facing = Vector2i.DOWN
 	w._gathering.interact()
 	_check(not w.effects.damage.has(rock), "a pickaxe in the bag is not enough")
@@ -116,7 +124,7 @@ func _initialize() -> void:
 	_check(w.get_tile(spot) == w.T.WALL and inv.count("wall") == 0, "right click places the held piece")
 
 	# punching built pieces gives them back (D-041). The wall above is still there.
-	c.smart = true
+	GameSettings.aim_help = 1
 	c.mouse_aim = false
 	w.player.position = w.ground.map_to_local(here)
 	inv.select(7)
@@ -140,7 +148,7 @@ func _initialize() -> void:
 		w.set_tile(spot, TileDefs.id_of("GRASS"))
 	_check(w.building.HITS.keys().size() == w.building.PIECES.size(), "every piece can be broken")
 
-	# an axe is faster, and smart aim stays on the wall you face, not a tree further off
+	# an axe is faster, and the aim stays on the wall you face, not a tree further off
 	for i in inv.slots.size():
 		if inv.slots[i] != null and inv.slots[i][0] == "axe":
 			inv.select(i)
@@ -148,7 +156,7 @@ func _initialize() -> void:
 	w.set_tile(here + Vector2i(0, -2), forest)
 	w.player.facing = Vector2i.LEFT
 	_check(w.building.hits_needed("wall") < 4 and w.building.hits_needed("floor") >= 2, "an axe needs fewer hits")
-	_check(c.target_cell() == spot, "smart aim does not skip past a wall")
+	_check(c.target_cell() == spot, "help does not skip past a wall")
 	w.set_tile(here + Vector2i(0, -2), TileDefs.id_of("GRASS"))
 
 	state.storage[spot] = {"stone": 1}

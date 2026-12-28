@@ -116,7 +116,7 @@ func _mine(w: Node, cell: Vector2i) -> void:
 		w.stats.exhausted = false
 		w.player.facing = Vector2i.UP
 		w.player.position = w.ground.map_to_local(cell + Vector2i.DOWN)
-		w.controls.smart = false
+		GameSettings.aim_help = 0
 		w.controls.mouse_aim = false
 		w._gathering.interact()
 		await process_frame

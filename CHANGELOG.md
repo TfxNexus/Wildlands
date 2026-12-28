@@ -3,6 +3,10 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Aim hits what you point at (2.1):** pointing at any part of a tree, rock or chest picks it, not only its foot. Nothing beyond 2 tiles or behind you is ever chosen. Ladders, holes, chests and beds always win from a rock beside them. The real object is outlined: white when it works, red with the tool you need when it doesn't.
+- **Aim help (2.1)** replaces smart aim: Off, Light (default, nudges to something within a tile of the pointer) or Strong (for playing without a mouse). In Settings or with Z.
+- **Swings in 8 directions (2.1),** towards the pointer. A creature behind you no longer turns you round, except with Strong help.
+- **Fixed: Interface size did nothing (2.1).** In many window sizes two or all three choices came out the same. Small, Normal and Large now always differ.
 - **Wider view and zoom (2.1):** you now see 640 x 360 pixels of world instead of 480 x 270. **+** and **-** (or Settings) switch between Close (the old view), Normal and Far, always with square pixels. New settings: Interface size (Small, Normal, Large), separate from the zoom, and Camera lean, which moves the camera up to two tiles towards the mouse.
 - **Fixed: creatures popping up in view (2.1).** Slimes, animals and cave creatures appear 2 to 6 tiles outside the view at every zoom step, and slimes still come for you from there. A wider view has a few more animals. Fish shoals may also fade up from the deep.
 - The game is now drawn at screen resolution, so the camera moves more smoothly. The key list has three columns.

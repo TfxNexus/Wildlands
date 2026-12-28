@@ -1,0 +1,104 @@
+class_name AimMarker
+extends Node2D
+## Outlines what your hands would act on: white when it works, red with the missing tool
+## when it doesn't, and nothing at all when nothing would happen (D-056).
+
+const GOOD := Color(1, 1, 1, 0.95)
+const BAD := Color("ff5466")
+const DARK := Color(0.07, 0.04, 0.12, 0.85)
+const ICON := 16
+
+var _world: Node2D
+var _outlines := {}  # texture and region -> ImageTexture, two pixels bigger than the picture
+var _icons: Texture2D = load(Hud.ICONS_PATH)
+
+
+func _init(world: Node2D) -> void:
+	_world = world
+	z_index = 10
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+## What to show now: {} or {"cell", "good", "picture" (or null), "tool"}.
+func shown() -> Dictionary:
+	if _world.controls == null or _world.is_over() or _world.player.locked or _world.creative.brush != "":
+		return {}
+	var aim: Aim = _world.controls.aim
+	aim.pointer = _world.controls.pointer()
+	var held: String = _world.inventory.held()
+	var plain := aim.plain_cell()
+	var water: bool = _world.get_tile(plain) == _world.T.WATER
+	if _world.player.boating:
+		var works: bool = water and ItemDefs.tool_kind(held) == "fish" or _world.is_walkable(_world.ground.map_to_local(plain))
+		return _square(plain, true) if works else {}
+	var use := aim.use()
+	if use.state == "ok" and aim.is_usable(use.cell):
+		return {"cell": use.cell, "good": true, "picture": aim.picture_of(use.cell), "tool": ""}
+	if Building.PIECES.has(held):
+		return _square(plain, _world.building.can_place(held, plain))
+	if Aim.takes_tile(held):
+		return _square(plain, true) if water else {}
+	var hit := aim.hit()
+	if hit.state == "":
+		var thirsty: bool = _world.stats.thirst <= SurvivalStats.MAX_THIRST - 10.0
+		return _square(plain, true) if water and thirsty else {}
+	return {"cell": hit.cell, "good": hit.state == "ok", "picture": aim.picture_of(hit.cell), "tool": hit.tool}
+
+
+static func _square(cell: Vector2i, good: bool) -> Dictionary:
+	return {"cell": cell, "good": good, "picture": null, "tool": ""}
+
+
+func _draw() -> void:
+	var mark := shown()
+	if mark.is_empty():
+		return
+	var color := GOOD if mark["good"] else BAD
+	var at: Vector2 = _world.ground.map_to_local(mark["cell"])
+	var picture: Sprite2D = mark["picture"]
+	var top := at.y - 8.0
+	if picture == null:
+		draw_rect(Rect2(at - Vector2(8, 8), Vector2(16, 16)), DARK, false, 3.0)
+		draw_rect(Rect2(at - Vector2(8, 8), Vector2(16, 16)), color, false, 1.0)
+	else:
+		var line := _outline(picture)
+		if line == null:
+			return
+		var middle := picture.position + picture.offset
+		draw_set_transform(middle, 0.0, Vector2(-1.0 if picture.flip_h else 1.0, 1.0))
+		draw_texture(line, -line.get_size() / 2.0, color)
+		draw_set_transform(Vector2.ZERO)
+		top = maxf(middle.y - picture.region_rect.size.y / 2.0, at.y - 30.0)
+	if mark["tool"] != "":
+		var spot := Vector2(at.x - 8.0, top - 14.0).round()
+		draw_rect(Rect2(spot - Vector2(1, 1), Vector2(18, 18)), DARK)
+		draw_rect(Rect2(spot - Vector2(1, 1), Vector2(18, 18)), color, false, 1.0)
+		draw_texture_rect_region(_icons, Rect2(spot, Vector2(ICON, ICON)),
+			Rect2(ItemDefs.icon_index(mark["tool"]) * ICON, 0, ICON, ICON))
+
+
+## A one pixel line around the solid part of a picture, made once per picture.
+func _outline(picture: Sprite2D) -> ImageTexture:
+	var region := Rect2i(picture.region_rect)
+	var key := [picture.texture, region]
+	if not _outlines.has(key):
+		_outlines[key] = _trace(_world.controls.aim.image_of(picture.texture), region)
+	return _outlines[key]
+
+
+static func _trace(image: Image, region: Rect2i) -> ImageTexture:
+	if image == null:
+		return null
+	var solid := func(x: int, y: int) -> bool:
+		return x >= 0 and y >= 0 and x < region.size.x and y < region.size.y \
+			and image.get_pixelv(region.position + Vector2i(x, y)).a > 0.3
+	var line := Image.create(region.size.x + 2, region.size.y + 2, false, Image.FORMAT_RGBA8)
+	for x in range(-1, region.size.x + 1):
+		for y in range(-1, region.size.y + 1):
+			if not solid.call(x, y) and (solid.call(x - 1, y) or solid.call(x + 1, y) \
+					or solid.call(x, y - 1) or solid.call(x, y + 1)):
+				line.set_pixel(x + 1, y + 1, Color.WHITE)
+	return ImageTexture.create_from_image(line)

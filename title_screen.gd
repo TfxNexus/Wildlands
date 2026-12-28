@@ -132,7 +132,7 @@ func _build_setup(box: VBoxContainer) -> void:
 func _show_page(page: Control) -> void:
 	for other: Control in [_main, _slots, _setup, _settings, _how, _records, _credits]:
 		other.visible = other == page
-	_tip.visible = page != _how  # that page is tall enough to run into the tip
+	_tip.visible = page != _how and page != _settings  # tall enough to run into the tip
 
 
 func _show_main() -> void:
@@ -154,7 +154,7 @@ func _show_main() -> void:
 func _info_text(page: Control) -> String:
 	var k := func(action: String) -> String: return Keybinds.name_of(action)
 	if page == _how:
-		return "%s%s%s%s move, %s run\nLeft click or %s: swing\nRight click or %s: use\nHold right click: shield\n1-9 or wheel: hold, %s drop\n%s inventory and close, %s craft\n%s map, %s smart aim, %s controls\n\nRock and ore need a pickaxe.\nBreak what you built to get it back.\nAfter a hit you are safe for a moment.\nBuild a bed to set where you wake.\nCraft a raft to cross water.\nRight click the map to mark a place." % [
+		return "%s%s%s%s move, %s run\nLeft click or %s: swing\nRight click or %s: use\nHold right click: shield\n1-9 or wheel: hold, %s drop\n%s inventory and close, %s craft\n%s map, %s aim help, %s controls\n\nRock and ore need a pickaxe.\nBreak what you built to get it back.\nAfter a hit you are safe for a moment.\nBuild a bed to set where you wake.\nCraft a raft to cross water.\nRight click the map to mark a place." % [
 			k.call("move_up"), k.call("move_left"), k.call("move_down"), k.call("move_right"), k.call("sprint"),
 			k.call("attack"), k.call("interact"), k.call("drop"), k.call("inventory"), k.call("craft"), k.call("map"),
 			k.call("smart_aim"), k.call("help")]

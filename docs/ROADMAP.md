@@ -69,11 +69,11 @@ No new content. Numbers in brackets are entries in `docs/AUDIT.md`.
 - [x] Creatures appear outside the view at every zoom step (A-02)
 
 **Aim (D-056)**
-- [ ] What you point at always wins. You can point at any part of a tree, not only its trunk tile (A-03)
-- [ ] Help only nudges: nearest useful target within one tile of the pointer, never beyond your reach, never behind you (A-04, A-05)
-- [ ] Ladders, holes and loot chests can never lose to a rock or tree nearby (A-06)
-- [ ] The real object is outlined: white when it works, red with the reason when it doesn't
-- [ ] Settings: aim help Off, Light (default), Strong (for keyboard play). Swings in 8 directions
+- [x] What you point at always wins. You can point at any part of a tree, not only its trunk tile (A-03)
+- [x] Help only nudges: nearest useful target within one tile of the pointer, never beyond your reach, never behind you (A-04, A-05)
+- [x] Ladders, holes and loot chests can never lose to a rock or tree nearby (A-06)
+- [x] The real object is outlined: white when it works, red with the reason when it doesn't
+- [x] Settings: aim help Off, Light (default), Strong (for keyboard play). Swings in 8 directions
 
 **Clipping**
 - [ ] The player and creatures get a body width instead of a single point (A-07)

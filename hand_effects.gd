@@ -34,7 +34,7 @@ func _init(world: Node2D) -> void:
 
 func swing(id: String, way: Vector2i) -> void:
 	_tool = id
-	_swing_dir = Vector2(way)
+	_swing_dir = Vector2(way).normalized()
 	_motion = motion_for(id)
 	_swing_time = MOTIONS[_motion]
 	_swing_left = _swing_time

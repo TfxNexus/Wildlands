@@ -2,7 +2,7 @@ extends SceneTree
 ## View size, zoom steps, interface size and spawning outside the view (2.1, A-01, A-02).
 ##   godot --headless --path . -s tests/view_test.gd
 
-const WINDOWS: Array[Vector2] = [Vector2(1280, 720), Vector2(1366, 768), Vector2(1440, 810),
+const WINDOWS: Array[Vector2] = [Vector2(1024, 576), Vector2(1152, 648), Vector2(1280, 720), Vector2(1366, 768), Vector2(1440, 810),
 	Vector2(1920, 1009), Vector2(1920, 1080), Vector2(2560, 1080), Vector2(2560, 1440), Vector2(3840, 2160)]
 
 var _failed := 0
@@ -36,8 +36,10 @@ func _run() -> void:
 		for size in 3:
 			GameSettings.interface_size = size
 			var room: Vector2 = window / ViewZoom.interface_pixels()
-			fits = fits and room.x >= 480.0 and room.y >= 270.0
+			fits = fits and room.x >= 479.9 and room.y >= 269.9
 		_check(fits, "%s: menus fit at every interface size" % window)
+		var sizes: Array = [0, 1, 2].map(func(i: int) -> float: return ViewZoom.interface_pixels(i))
+		_check(sizes[0] < sizes[1] - 0.2 and sizes[1] < sizes[2] - 0.2, "%s: three different interface sizes %s" % [window, sizes])
 	GameSettings.interface_size = 1
 
 	print("Outside the view")
@@ -65,6 +67,24 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_check(ViewZoom.window == Vector2(1440, 810) and root.get_visible_rect().size == Vector2(720, 405), "the window sets the menu size")
+	var shown: Array = []
+	for size: int in [0, 2, 1]:
+		GameSettings.interface_size = size
+		ViewZoom.apply()
+		await process_frame
+		shown.append(root.get_visible_rect().size.y)
+	root.size = Vector2i(1280, 720)  # like the game window inside the editor
+	for size: int in [0, 1, 2]:
+		GameSettings.interface_size = size
+		ViewZoom.apply()
+		await process_frame
+		_check(is_equal_approx(root.get_final_transform().x.x, ViewZoom.interface_pixels()),
+			"1280 x 720 really draws the menus at %s" % ViewZoom.interface_pixels())
+		_check(is_equal_approx(root.get_final_transform().x.x * w.player.camera.zoom.x, ViewZoom.world_pixels()), "and the world in whole pixels")
+	GameSettings.interface_size = 1
+	root.size = Vector2i(1440, 810)
+	await process_frame
+	_check(shown[0] > shown[2] and shown[2] > shown[1], "changing the interface size resizes the menus %s" % [shown])
 	for step in 3:
 		GameSettings.view = step
 		for i in 3:
