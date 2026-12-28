@@ -11,7 +11,7 @@ A pixel-art survival game with an endless procedurally generated world, built wi
 ## Goal
 There is no win screen. Stay alive for as long as you can: every day is more dangerous than the last.
 
-Craft a raft, point at water with the raft in hand and right click to board. Steer with WASD, then point at open land and right click to go ashore. (Saves from before 1.1 still use it to sail to a new island.) The raft needs:
+Craft a raft, point at water with the raft in hand and right click to board. Steer with WASD, then point at open land and right click to go ashore. To fish from the raft, stop, hold a rod and right click the water. (Saves from before 1.1 still use it to sail to a new island.) The raft needs:
 - 40 wood
 - 5 rope (3 fiber each, from cacti in the desert)
 - 6 resin (from snowy trees)

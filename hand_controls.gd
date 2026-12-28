@@ -156,7 +156,10 @@ func secondary() -> bool:
 	if not _world.player.boating and id != "raft" and (id == "torch" or not Building.PIECES.has(id)) \
 			and _world.get_tile(cell) == _world.T.WATER and _world.survival.use_water(cell):
 		return true
-	if _world.player.boating or id == "raft":
+	if _world.player.boating and ItemDefs.has_tool("fish", _world.inventory) \
+			and _world.get_tile(cell) == _world.T.WATER:
+		_world._gathering.interact()  # a rod in hand fishes; pointing at land still goes ashore
+	elif _world.player.boating or id == "raft":
 		_world._actions.place()
 	elif ItemDefs.summons(id) != "":
 		_world.bosses.summon(ItemDefs.summons(id))

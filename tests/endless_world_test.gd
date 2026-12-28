@@ -95,14 +95,92 @@ func _initialize() -> void:
 	_check(state.load_game() == "", "loads aboard")
 	var w3 = await _open(0)
 	_check(w3.player.boating and w3.world_to_cell(w3.player.position) == shore[1], "still aboard")
+	await _fish_aboard(w3)
+	w3.player.position = w3.ground.map_to_local(shore[1])
+	w3.controls.mouse_aim = false
 	w3.player.facing = shore[0] - shore[1]
-	w3._actions.place()
-	_check(not w3.player.boating and w3.world_to_cell(w3.player.position) == shore[0], "Q goes ashore")
+	w3.controls.secondary()  # the rod is still in hand
+	_check(not w3.player.boating and w3.world_to_cell(w3.player.position) == shore[0], "right click on land goes ashore, rod in hand")
 	_check(not w3.player._boat.visible and not w3.player._boat.paddle.visible, "no raft ashore")
 
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
 	quit(1 if _failed else 0)
+
+
+## Right click with a rod on the raft: at sea, then on a small lake.
+func _fish_aboard(w: Node) -> void:
+	Drops.instant = false  # the catch has to fly to the raft
+	w.water_life.set_process(false)
+	for c in w.water_life.all():
+		c.free()
+	w.inventory.add("rod", 1)
+	for i in 9:
+		w.inventory.select(i)
+		if w.inventory.held() == "rod":
+			break
+	_check(w.inventory.held() == "rod", "rod in hand")
+	w.player.position = w.ground.map_to_local(_deep_sea_near(w, w.map.spawn))
+	await process_frame
+	var before := _fish_count(w)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_RIGHT
+	click.pressed = true
+	w.controls._unhandled_input(click)
+	_check(w.fishing.active and w.player.boating, "right click casts from the raft")
+	for i in 10:
+		await process_frame
+	_check(w.fishing.active, "the cast is not cut short")
+	w.fishing.catch_chance = 1.0
+	w.fishing.advance(Fishing.MAX_WAIT)
+	for i in 240:
+		if _fish_count(w) > before:
+			break
+		await physics_frame
+	_check(_fish_count(w) == before + 1, "the catch reaches the raft")
+	var seen := _catches(w)
+	_check(seen.has("tuna") and seen.has("sardine"), "tuna bite in deep sea (%s)" % seen)
+
+	# a small lake with a sandy edge in the swamp
+	var middle := _dry_near(w, w.map.spawn)
+	for x in range(-9, 10):
+		for y in range(-9, 10):
+			var ring := maxi(absi(x), absi(y))
+			w.set_tile(middle + Vector2i(x, y), w.T.WATER if ring <= 6 else (w.T.SAND if ring == 7 else TileDefs.id_of("SWAMP")))
+	w.player.position = w.ground.map_to_local(middle)
+	seen = _catches(w)
+	_check(seen.has("catfish") and not seen.has("tuna"), "a small lake has the fish of its shore (%s)" % seen)
+	Drops.instant = true
+
+
+func _fish_count(w: Node) -> int:
+	var total := 0
+	for entry: Dictionary in Catches.table():
+		total += w.inventory.count(entry["item"])
+	return total
+
+
+## What 60 casts next to the player bring up.
+func _catches(w: Node) -> Dictionary:
+	var seen := {}
+	var cell: Vector2i = w.world_to_cell(w.player.position) + Vector2i.RIGHT
+	seed(1)
+	for i in 60:
+		var id := Catches.at(w, cell)
+		seen[id] = int(seen.get(id, 0)) + 1
+	return seen
+
+
+func _deep_sea_near(w: Node, from: Vector2i) -> Vector2i:
+	for reach in range(0, 1200, 12):
+		for x in range(-reach, reach + 1, 12):
+			for y in range(-reach, reach + 1, 12):
+				var cell := from + Vector2i(x, y)
+				if maxi(absi(x), absi(y)) == reach and w.get_tile(cell) == w.T.WATER \
+						and Catches._is_deep(w, cell) and Catches._is_deep(w, cell + Vector2i.RIGHT) \
+						and w._actions.reaches_open_sea(cell):
+					return cell
+	return from
 
 
 func _open(world_seed: int) -> Node:

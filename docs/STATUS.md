@@ -2,7 +2,7 @@
 
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
-- **Last updated:** 2026-12-27
+- **Last updated:** 2026-12-28
 - **Where we are:** 2.0 (Water life) is built except for the owner's checks. The whole plan was rewritten on 2026-12-27 for a long-term game (`docs/ROADMAP.md`). No game code changed with it.
 - **Released:** `v1.3.0` (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`). Project version is `1.7.0`; 1.4 to 2.0 are not released.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 6.
@@ -27,7 +27,8 @@ Built and passing the tests, but not confirmed by hand.
 
 **2.0**
 - [ ] Water creatures: fish near a shoal (dark shapes); paddle out to turtles and jellyfish, then deep water for a shark (grey fin). Let them hit the raft, hit back, and check you are safe on land and in the shallows
-- [ ] Fishing: a pond, the sea, deep water from the raft, a cave lake
+- [ ] Fishing: a pond, the sea, a cave lake
+- [x] Fishing from the raft (fixed 2026-12-28): stop paddling, hold the rod, right click water. Tuna need sea with at least 3 tiles of water on every side of the float
 
 **1.9 Underground** (new world)
 - [ ] Shovel: craft it, dig on grass, sand and snow, climb down and back
@@ -71,6 +72,7 @@ All faults found in the audit are in `docs/AUDIT.md`. Others:
 ## Session log
 | Date | What |
 |---|---|
+| 2026-12-28 | Owner check of 2.0: fixed fishing from the raft (`hand_controls.gd`, `catches.gd`), with tests |
 | 2026-12-27 | Plan, scope, specs, art direction and decisions D-054 to D-066 rewritten; audit and world level design added. Docs only |
 | 2026-12-27 | 2.0: fish kinds, iron rod, water creatures |
 | 2026-12-27 | 1.8 and 1.9 finished: shields, bow, spitter, shovel, torches, anvil, cave life, maps per layer |

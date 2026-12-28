@@ -5,6 +5,7 @@ extends RefCounted
 
 const PATH := "res://data/fish.json"
 const DEEP_RADIUS := 3   # tiles of water on every side
+const SHORE_REACH := 24  # tiles a raft looks for the land around a lake
 const LUCK := 4.0        # how much likelier a good rod makes the rare ones
 
 static var _table: Array = []
@@ -42,9 +43,29 @@ static func pick(water: String, biome: String, deep: bool, good_rod: bool, roll:
 static func at(world: Node2D, cell: Vector2i) -> String:
 	var water := "cave" if CaveGenerator.is_under(cell) \
 		else ("sea" if world._actions.reaches_open_sea(cell) else "pond")
-	var stand: int = world.ground_type(world.world_to_cell(world.player.position))
-	return pick(water, TileDefs.get_def(stand).get("biome", ""), water == "sea" and _is_deep(world, cell),
+	var here: Vector2i = world.world_to_cell(world.player.position)
+	var biome := _biome(world, here)
+	if world.player.boating and water == "pond":
+		biome = _shore_biome(world, here)
+	return pick(water, biome, water == "sea" and _is_deep(world, cell),
 		ItemDefs.value(world.inventory.held(), "good_rod") > 0.0)
+
+
+static func _biome(world: Node2D, cell: Vector2i) -> String:
+	return TileDefs.get_def(world.ground_type(cell)).get("biome", "")
+
+
+## On a raft there is only water underfoot, so a lake takes after its closest land
+## (sand aside, as it says nothing about the climate).
+static func _shore_biome(world: Node2D, here: Vector2i) -> String:
+	for reach in range(1, SHORE_REACH + 1):
+		for i in range(-reach, reach + 1):
+			for cell: Vector2i in [here + Vector2i(i, -reach), here + Vector2i(i, reach),
+					here + Vector2i(-reach, i), here + Vector2i(reach, i)]:
+				var biome := _biome(world, cell)
+				if not biome in ["", "water", "beach"]:
+					return biome
+	return ""
 
 
 static func _is_deep(world: Node2D, cell: Vector2i) -> bool:
