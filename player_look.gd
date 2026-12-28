@@ -10,9 +10,12 @@ const TOOL_CELL := 64
 const HELD_PATH := "res://assets/art/character/held.png"   # one cell per icon, made for the hand
 const HELD_CELL := 32
 const BOW_PATH := "res://assets/art/character/bow.png"     # aimed: three steps of the string
+const SHOVEL_PATH := "res://assets/art/character/shovel.png"   # digging: four steps, three rows
+## What you build, and the raft. Not what burns.
+const BIG: Array[String] = ["leanto", "wall", "door", "floor", "bed", "storage", "furnace", "anvil", "raft"]
 const FIST := Vector2(4, 4)
 ## Poses that have their own picture of an axe, a pickaxe or a sword.
-const TOOL_POSES: Array[String] = ["chop", "mine", "punch"]
+const TOOL_POSES: Array[String] = ["chop", "mine", "punch", "dig"]
 
 ## The stacked sheet. Every animation frame points at this.
 var sheet: ImageTexture
@@ -24,6 +27,8 @@ var _items: Texture2D = load(HELD_PATH)
 var _fist := Sprite2D.new()   # the fingers again, over what they hold
 var _tools: Texture2D = load(TOOLS_PATH)
 var _bow: Texture2D = load(BOW_PATH)
+var _shovel: Texture2D = load(SHOVEL_PATH)
+var _icons: Texture2D = load(Icons.PATH)
 
 
 func _init() -> void:
@@ -45,6 +50,11 @@ func dress(look: Dictionary, equipment: Dictionary) -> void:
 	_shown = now
 	picture = CharacterArt.build(CharacterArt.repaired(look), equipment)
 	sheet.update(picture)
+
+
+## Things too big for one hand are carried on the head.
+static func is_big(id: String) -> bool:
+	return id in BIG
 
 
 ## Where the right hand is in a pose, from the middle of the character's sprite.
@@ -88,6 +98,23 @@ func hold(id: String, pose: String, way: String, column: int, flipped: bool) -> 
 		rotation = {"down": PI / 2.0, "side": 0.0, "up": -PI / 2.0}[way]
 		show_behind_parent = way == "up"
 		_place_fist(way, column, flipped)
+		return
+	if pose == "dig":
+		texture = _shovel
+		region_rect = Rect2((column - first) * TOOL_CELL, CharacterArt.DIRS.find(way) * TOOL_CELL, TOOL_CELL, TOOL_CELL)
+		position = Vector2.ZERO
+		flip_h = flipped
+		flip_v = false
+		show_behind_parent = way == "up"
+		return
+	if pose.begins_with("carry"):
+		texture = _icons
+		region_rect = Icons.region(id)
+		position = hand(way, column)
+		flip_h = false
+		flip_v = false
+		show_behind_parent = false
+		_fist.visible = false
 		return
 	if swing and material >= 0:
 		first = CharacterArt.poses()["poses"][TOOL_POSES[0]][0]

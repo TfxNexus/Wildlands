@@ -7,6 +7,7 @@ Writes in assets/art/character/ (cells are POSES wide, rows are down, side, up):
   body.png    48 px cells. Not a picture: each pixel says WHICH PART of the character it is.
               red = area code (see AREAS), green = the same with a skirt on, blue = place on the chest
   tools.png   64 px cells, the swinging poses only: 6 materials x 3 rows for axe, pickaxe, sword
+  shovel.png  64 px cells, the digging pose only: 4 steps x 3 rows, without the pixels under the hands
   heads.png   21 x 26 cells: faces, hair and helmets, 3 columns (down, side, up); two rows
               for each style: in front of the body, behind it
   chests.png  8 x 9 cells: collars, buttons, belts. One row per style, 3 columns
@@ -43,6 +44,10 @@ POSES = [("idle", "Idle_Base/Idle", (0, 1, 2, 3)), ("walk", "Walk_Base/Walk", ra
          ("guard", "Carry_Idle/Carry_Idle", range(4)), ("guardwalk", "Carry_Walk/Carry_Walk", range(6)),
          ("aim", "Carry_Idle/Carry_Idle", (0, 0, 0)), ("aimwalk", "Carry_Walk/Carry_Walk", tuple(range(6)) * 3),
          ("eat", "Carry_Idle/Carry_Idle", (0, 0, 0)),
+         ("dig", "Carry_Idle/Carry_Idle", (0, 0, 0, 0)), ("fill", "Carry_Idle/Carry_Idle", (0, 0, 0)),
+         # the pack's own arms: something big on top of the head
+         ("carry", "Carry_Idle/Carry_Idle", range(4)), ("carrywalk", "Carry_Walk/Carry_Walk", range(6)),
+         ("carryrun", "Carry_Run/Carry_Run", range(6)),
          ("fall", "Death_Base/Death", (1, 3, 5, 7))]
 WITH_TOOL = ("chop", "mine", "punch")
 AREAS = ("line", "skin", "shirt", "legs", "boots", "belt", "skirt")   # code = area * 4 + shade + 1
@@ -123,11 +128,11 @@ def spread(start, allowed, steps):
     return far
 
 
-def split(px, head, at, key):
+def split(px, head, at, key, over=False):
     """-> {pixel: (area, shade)}, {pixel: (part, shade)} of the tool, neck, hip"""
     dx, dy = at
     face = {(x + dx, y + dy) for x, y in head}
-    over = key in ARM_OVER_FACE
+    over = over or key in ARM_OVER_FACE
     skin, tool = {}, {}
     same = {(x + dx, y + dy) for (x, y), c in head.items() if px.get((x + dx, y + dy)) == c}
     for p, c in px.items():
@@ -233,7 +238,16 @@ def skirt_of(out, hip):
     return skirt
 
 
-OURS = ("hold", "holdwalk", "holdrun", "guard", "guardwalk", "aim", "aimwalk", "eat")
+OURS = ("hold", "holdwalk", "holdrun", "guard", "guardwalk", "aim", "aimwalk", "eat", "dig", "fill")
+# how far the knees bend and the back leans forward (side view) in each step
+BEND = {"dig": ((0, -1), (2, 2), (3, 2), (1, 0)), "fill": ((3, 1), (4, 2), (1, 0))}
+# the shovel from its grip to the tip of its blade, from the neck, in each step
+SHOVEL = {"Down": (((4, -2), (-4, 13)), ((3, 1), (-3, 17)), ((2, 3), (-2, 18)), ((6, 2), (-9, 10))),
+          "Side": (((-5, 0), (8, 12)), ((0, 0), (11, 15)), ((1, 2), (11, 16)), ((-5, 8), (13, 5))),
+          "Up": (((6, 9), (9, -9)), ((6, 6), (10, -13)), ((5, 5), (10, -14)), ((5, 9), (13, -7)))}
+SHOVEL_WOOD, SHOVEL_IRON = [rgb(c) for c in ("5e3820", "ae7845", "d8a66a")], [rgb(c) for c in ("68728e", "9aa6bc", "ced8e4")]
+SOIL = [rgb(c) for c in ("614026", "835a35", "a07446")]
+GRIP, LOW = 0.12, 0.5                # where the hands are along it
 SWING = {"holdwalk": (-5, -3, 0, 2, 0, -3), "guardwalk": (-6, -5, -4, -4, -4, -5), "holdrun": (-6, -3, 1, 3, 1, -3)}
 BOB = (0, 0, -1, 0, 0, -1)
 
@@ -263,6 +277,21 @@ def arms_of(name, way, i):
         if way == "Up":
             return ([((-4, 2), (-8, -1), (-6, -7)), 1, False], [((3, 2), (7, 0), (6, -4 + step)), 1, False]), (0, -17), None
         return ([((1, 2), (5, 4), (9, 5)), 0, False], [((-2, 2), (-6, 4), ((4, 2, -1)[step], 5)), 1, True]), (9, 5), None
+    if name == "dig":           # both hands on the shovel
+        (ax, ay), (bx, by) = SHOVEL[way][i]
+        grip, low = [(round(ax + (bx - ax) * t), round(ay + (by - ay) * t) + 1) for t in (GRIP, LOW)]
+        if way == "Side":
+            return ([((1, 2), ((low[0] + 3) // 2, low[1]), low), 0, False], [((-2, 2), ((grip[0] - 5) // 2, 5), grip), 1, True]), low, None
+        if way == "Up":
+            return ([((-4, 2), (0, 5), low), 1, False], [((3, 2), (7, 5), grip), 1, True]), low, None
+        return ([((-4, 2), (-6, 5), low), 1, True], [((3, 2), (6, 3), grip), 1, True]), low, None
+    if name == "fill":          # down to the water with the waterskin
+        if way == "Down":
+            return ([((-4, 2), (-5, 6), (-3, (10, 11, 7)[i])), 1, True], [((3, 2), (5, 5), (4, 8)), 1, True]), (-3, (10, 11, 7)[i]), None
+        if way == "Up":
+            return ([((-4, 2), (-6, 5), (-5, 7)), 1, True], [((3, 2), (6, 3), (6, (1, 0, 4)[i])), 1, False]), (6, (1, 0, 4)[i]), None
+        at = ((9, 9), (10, 10), (7, 6))[i]
+        return ([((1, 2), (5, 5), at), 0, True], [((-2, 2), (-3, 5), (-1, 8)), 1, True]), at, None
     # eat: the hand comes up to the mouth, or beside it to tip a bottle
     down, side = ((-5, 7), (-3, 3), (-9, -1))[i], ((7, 6), (7, 2), (12, -1))[i]
     if way == "Down":
@@ -270,6 +299,46 @@ def arms_of(name, way, i):
     if way == "Up":
         return ([((-4, 2), (-6, 5), (-6, 8)), 1, True], [((3, 2), (6, 4), (4, 1)), 1, False]), (4, 1), ((-8, 7), 2, True)
     return ([((1, 2), (4, 6), side), 0, True], [((-2, 2), (-4, 5), (-5, 8)), 1, True]), side, ((-4, 7), 0, False)
+
+
+def bent(px, down, lean):
+    """The knees bend: everything above them moves down and forward."""
+    knee = max(y for x, y in px) - 4
+    out = {p: c for p, c in px.items() if p[1] > knee}
+    out.update({(x + lean, y + down): c for (x, y), c in px.items() if y <= knee})
+    return out
+
+
+def shovel_of(way, step, neck, floor, hands):
+    """The shovel's pixels in a step of digging. The blade goes into the ground in the middle two."""
+    (ax, ay), (bx, by) = [(neck[0] + x, neck[1] + y) for x, y in SHOVEL[way][step]]
+    long = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
+    ux, uy = (bx - ax) / long, (by - ay) / long
+    core = {}
+    for x in range(64):
+        for y in range(64):
+            along, across = (x - ax) * ux + (y - ay) * uy, (x - ax) * -uy + (y - ay) * ux
+            left = long - along
+            if -1 <= along <= 0.8 and abs(across) <= 2.4:
+                core[(x, y)] = SHOVEL_WOOD[1]                      # the grip
+            elif 0 < along and left > 6.5 and abs(across) <= 0.75:
+                core[(x, y)] = SHOVEL_WOOD[2 if across * (1 if ux >= 0 else -1) < 0.1 else 1]
+            elif 0 <= left <= 6.5 and abs(across) <= min(2.6, 0.8 + left * 0.8):
+                core[(x, y)] = SHOVEL_IRON[0 if across < -1.2 else 2 if abs(across) < 0.6 else 1]
+            if step == 3 and 0.5 <= left <= 6 and (across if way != "Side" else across + 1.5) ** 2 / 9 + (left - 3.2) ** 2 / 7 < 0.9:
+                core[(x, y)] = SOIL[(x * 5 + y * 3) % 7 % 3]       # a load of earth
+    if step in (1, 2):                                             # stuck in the ground
+        if way == "Up":
+            core = {p: c for p, c in core.items() if (p[0] - ax) * ux + (p[1] - ay) * uy < long - 1 - step}
+        else:
+            core = {p: c for p, c in core.items() if p[1] <= floor + (1 if way == "Down" else 0) + 1 - step}
+    out = dict(core)
+    for x, y in core:
+        for i, j in AROUND4:
+            if (x + i, y + j) not in core:
+                out[(x + i, y + j)] = INK
+    fists = {(x + i, y + j) for x, y in hands for i in (-1, 0, 1) for j in (-2, -1, 0)}
+    return {p: c for p, c in out.items() if p not in fists}
 
 
 def without_arms(px, face):
@@ -342,6 +411,7 @@ def main(source):
     body = Image.new("RGBA", (count * CELL, 3 * CELL))
     tool_count = sum(len(f) for n, _, f in POSES if n in WITH_TOOL)
     tools = Image.new("RGBA", (tool_count * 64, 3 * 64 * len(MATERIALS)))
+    shovel = Image.new("RGBA", (4 * 64, 3 * 64))
     places = {"poses": {}, "head": {w.lower(): [] for w in DIRS}, "hand": {w.lower(): [] for w in DIRS},
               "shield": {w.lower(): [] for w in DIRS}}
     column = tool_column = 0
@@ -351,12 +421,15 @@ def main(source):
             for row, way in enumerate(DIRS):
                 look = "Side" if name == "fall" else way
                 px = pixels(sheet(file, look).crop((frame * 64, 0, frame * 64 + 64, 64)))
+                if name in BEND:
+                    px = bent(px, BEND[name][i][0], BEND[name][i][1] if way == "Side" else 0)
                 at = find_head(px, heads[look])
                 face = {(x + at[0], y + at[1]) for x, y in heads[look]}
                 if name in OURS:
                     px = without_arms(px, face)
-                key = (name if name not in OURS else "walk" if name.endswith("walk") else "run" if name.endswith("run") else "idle", look, i)
-                out, tool, neck, hip, hands = split(px, heads[look], at, key)
+                carry = name.startswith("carry")
+                key = (name if name not in OURS and not carry else "walk" if name.endswith("walk") else "run" if name.endswith("run") else "idle", look, i)
+                out, tool, neck, hip, hands = split(px, heads[look], at, key, carry)
                 skirt = skirt_of(out, hip) if name != "fall" else {}
                 armed, held, shield = set(), None, None
                 if name in OURS:
@@ -364,6 +437,13 @@ def main(source):
                     arms, held, shield = arms_of(name, way, i)
                     for arm in arms:
                         armed |= add_arm(out, skirt, face, neck, arm)
+                    if name == "dig":
+                        fists = [(neck[0] + arm[0][-1][0], neck[1] + arm[0][-1][1]) for arm in arms if arm[2]]
+                        for p, colour in shovel_of(way, i, neck, max(y for x, y in px), fists).items():
+                            if 0 <= p[0] < 64 and 0 <= p[1] < 64:
+                                shovel.putpixel((i * 64 + p[0], row * 64 + p[1]), colour + (255,))
+                elif carry:                    # the middle of the thing, resting on the head and hands
+                    held = (0, min(y for x, y in face) - neck[1] - 5)
                 elif name != "fall":           # on the arm, never lower than the feet
                     x, y = {"Down": (6, 7), "Side": (-3, 7), "Up": (-7, 7)}[way]
                     shield = ((x, min(y, 9 - at[1])), 2 if way == "Up" else 0, way == "Up")
@@ -374,7 +454,7 @@ def main(source):
                     codes = []
                     for area, shade in (out.get(p, (None, 0)), skirt.get(p, out.get(p, (None, 0)))):
                         code = 0 if area is None else AREAS.index(area) * 4 + shade + 1
-                        codes.append(code + FRONT if code and p in face else code)
+                        codes.append(code + FRONT if code and (p in face or (carry and p[1] < neck[1])) else code)
                     chest = 0
                     cx, cy = p[0] - neck[0] + 4, p[1] - neck[1]
                     if p not in armed and out.get(p, ("",))[0] in ("shirt", "belt") and 0 <= cx < 8 and 0 <= cy < 9:
@@ -401,6 +481,7 @@ def main(source):
     places["poses"].update({"eat": [first, 2], "drink": [first, 3], "heal": [first, 1]})
     os.makedirs(OUT, exist_ok=True)
     body.save(os.path.join(OUT, "body.png"))
+    shovel.save(os.path.join(OUT, "shovel.png"))
     tools.save(os.path.join(OUT, "tools.png"))
     grey = {"#": (0, 0, 0, 255), "d": (64, 64, 64, 255), "b": (128, 128, 128, 255), "l": (192, 192, 192, 255),
             "r": (255, 0, 0, 255), "e": (0, 0, 255, 255), "E": (0, 0, 128, 255), "w": (255, 255, 255, 255),

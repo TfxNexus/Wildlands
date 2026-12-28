@@ -12,7 +12,7 @@
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds, test the Windows export, set the version and tag a release. That closes 2.0 and 2.1.
 3. **[owner]** Answer the question under "Decisions needed".
-4. **2.2 One look**, the rest: poses for digging, watering and carrying, icons, panels and buttons.
+4. **2.2 One look**, the rest: water, coast and ground edges, icons, panels and buttons.
 5. **2.3 Ground and materials**: the ground tiles you can dig up, carry and lay (grass, dirt, sand, snow, stone, paths). The owner asked about this on 2026-12-28.
 
 ## Decisions needed from the owner
@@ -24,6 +24,7 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.2**
+- [ ] New poses: dig with the shovel, fill the waterskin at a pond, and walk around with a bed, chest or wall in your hand. Do they look right from all sides, for both characters?
 - [ ] Digging: does the dug earth fit on grass, sand, snow and in the swamp, and do the holes look deep?
 - [ ] Camp set: bed, chests, furnace, anvil, campfire and floor. Do they fit the walls, and do the furnace and campfire stay in their own slot now? Also a treasure chest and a cave chest
 - [ ] Creatures (Creative, Spawn): do they look right from all sides, walking, attacking and dying? Also the two bosses, and shark, turtle and jellyfish from the raft

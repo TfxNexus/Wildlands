@@ -48,6 +48,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 | `bow.png` | 32 px cells: the bow while drawing, the string further back in each. Aims right; the game turns it |
 | `held.png` | 32 px cells, one per icon in the order of `icon_grid.png`: the item in a hand. The fist closes around the middle of the cell. Made from the icons by `tools/draw_held.py`, after `build_icons.py` |
 | `tools.png` | 64 px cells: axe, pickaxe and sword in the 12 swinging poses, in 6 materials |
+| `character/shovel.png` | 4 × 3 cells of 64 px | Digging: raise, push in, press, lift. Rows down, side, up. The pixels under the hands are left out. Made by `tools/draw_character.py` |
 
 - **New hair, face or helmet:** type three small pictures in `HEADS`, run the script, add its name to a look or to `worn` in `data/characters.json`. It follows the head in all 40 poses by itself.
 - **New colour:** one line in `data/characters.json`. **New armour:** colours and a chest style under `worn` there.

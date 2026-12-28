@@ -202,6 +202,7 @@ func use_water(cell: Vector2i) -> bool:
 		parts.append("Drank")
 		_world.effects.use("drink", "water")
 	if room:
+		_world.effects.use("fill", "waterskin", _world.ground.map_to_local(cell) - _world.player.position)
 		_world.inventory.add("water", charges - _world.inventory.count("water"))
 		parts.append("Filled the waterskin")
 	_world.audio.play("eat")

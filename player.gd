@@ -27,7 +27,8 @@ const FALL_SECONDS := 0.6
 const BLINK_SECONDS := 0.1   # one off and on while invulnerable
 ## Poses that repeat by themselves; the others are stepped by act().
 const POSE_FPS := {"idle": 4.0, "walk": 11.0, "run": 14.0, "hold": 4.0, "holdwalk": 11.0, "holdrun": 14.0,
-	"guard": 4.0, "guardwalk": 8.0}
+	"guard": 4.0, "guardwalk": 8.0,
+	"carry": 4.0, "carrywalk": 10.0, "carryrun": 13.0}
 const AIM_STEPS := 3         # how far the string is back, in pictures
 
 
@@ -148,7 +149,7 @@ func _frame(column: int, row: int) -> AtlasTexture:
 	return a
 
 
-## Takes a pose for a while: "chop", "mine", "punch", "pick", "eat", "drink", "hurt" or "fish".
+## Takes a pose for a while: "chop", "mine", "dig", "punch", "pick", "fill", "eat", "drink", "hurt" or "fish".
 func act(pose: String, seconds: float) -> void:
 	_pose = pose
 	_pose_time = seconds
@@ -159,6 +160,8 @@ func act(pose: String, seconds: float) -> void:
 ## Which frame of a pose shows, `t` of the way through it. Swings wind up, strike fast and
 ## then hold; the others step evenly. Eating goes to the mouth twice.
 static func pose_frame(pose: String, t: float, count: int) -> int:
+	if pose == "dig":   # raise, push in, press, lift
+		return 0 if t < 0.2 else (1 if t < 0.4 else (2 if t < 0.65 else 3))
 	if pose in PlayerLook.TOOL_POSES:
 		return 0 if t < 0.3 else (1 if t < 0.6 else (2 if t < 0.85 else 3))
 	if pose in ["eat", "drink"]:
@@ -191,6 +194,8 @@ func _update_animation(moving: bool) -> void:
 	var stance := ""
 	if guarding:
 		stance = "guard"
+	elif not boating and not hands_busy and PlayerLook.is_big(held_item):
+		stance = "carry"
 	elif not boating and (held_item != "" or equipment.has("off")):
 		stance = "hold"
 	var anim := stance + ("" if stance != "" else "idle")

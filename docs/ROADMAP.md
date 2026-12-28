@@ -101,7 +101,7 @@ The biggest complaint about the game today, so it comes before new content. Rele
 **Wave 2: people and creatures**
 - [x] Player with real 4-direction frames for walk, run, chop, mine, punch, stab, pick, eat, fish, hurt, die
 - [x] Poses for blocking, drawing the bow, eating, drinking and healing
-- [ ] The poses that are still borrowed: digging, watering, carrying
+- [x] The poses that were still borrowed: digging, filling the waterskin, carrying (watering plants gets its pose with farming, 2.9)
 - [x] Two characters to choose from, built from parts so a character maker can follow (D-070)
 - [x] Every creature: 4 directions, walk, attack with a wind-up, hurt, die (D-064)
 - [x] Bosses drawn at their own size, not enlarged sprites (A-20)

@@ -4,14 +4,14 @@ extends Node2D
 
 ## Seconds each motion takes. All stay under HandControls.REPEAT, so holding the button
 ## never cuts one off.
-const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "punch": 0.24,
+const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "dig": 0.3, "fill": 0.6, "punch": 0.24,
 	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5, "craft": 0.6,
 	"pick": 0.3, "toss": 0.22, "reel": 0.45, "sleep": 1.6}
 const PUFF := 0.3       # seconds of dust where something is put down or broken
 const WEAR_HEIGHT := {"head": -23.0, "body": -8.0, "feet": 1.0}   # from the player node
 const WIND_UP := 0.3    # share of a chop or mine spent raising the tool (hits count at once)
 ## What the character does meanwhile (Player.act). Resting and the rest keep still.
-const POSES := {"swing": "punch", "chop": "chop", "mine": "mine", "punch": "punch", "eat": "eat",
+const POSES := {"swing": "punch", "chop": "chop", "mine": "mine", "dig": "dig", "fill": "fill", "punch": "punch", "eat": "eat",
 	"drink": "drink", "heal": "heal", "wear": "cheer", "craft": "cheer", "pick": "pick", "toss": "punch", "reel": "fish"}
 const FORGET := 6.0     # a half-broken block heals after this long
 
@@ -79,12 +79,12 @@ func pop(sprite: Sprite2D) -> void:
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## Bare hands punch, axes chop, pickaxes mine, anything else keeps the plain swing.
+## Bare hands punch, axes chop, pickaxes mine, shovels dig, anything else keeps the plain swing.
 static func motion_for(id: String) -> String:
 	if id == "":
 		return "punch"
 	var kind := ItemDefs.tool_kind(id)
-	return kind if kind == "chop" or kind == "mine" else "swing"
+	return kind if kind in ["chop", "mine", "dig"] else "swing"
 
 
 ## Where the tool points, `t` of the way through a chop or mine. Worked out facing
@@ -202,7 +202,9 @@ func _draw() -> void:
 			_draw_wear(t)
 		"craft":
 			_draw_craft(t)
-		"pick", "toss":
+		"fill":
+			_draw_fill(t)
+		"pick", "toss", "dig":
 			pass   # the character's own pose shows it
 		"reel":
 			_draw_reel(t)
@@ -246,6 +248,17 @@ func _draw_in_hand(hand: Vector2, left: float, tipped: bool) -> void:
 	draw_set_transform(hand.round(), 0.0, Vector2(_face_side(), 1.0))
 	draw_texture_rect_region(_world.player.sheet(), Rect2(-fist.size / 2.0, fist.size), fist)
 	draw_set_transform(Vector2.ZERO)
+
+
+## The waterskin goes into the water and comes out dripping.
+func _draw_fill(t: float) -> void:
+	var hand: Vector2 = _world.player.position + _world.player.hand_point()
+	if _world.player.facing.y >= 0:
+		_draw_in_hand(hand, 1.0, false)
+	for i in 4:
+		var fall := fmod(t * 2.0 + i / 4.0, 1.0)
+		var bit := hand + (Vector2((i - 1.5) * 4.0, 5.0 - 6.0 * sin(fall * PI)) if t < 0.66 else Vector2((i - 1.5) * 2.0, 5.0 + 8.0 * fall))
+		draw_rect(Rect2(bit.round(), Vector2(1, 2)), Color(Color("7ccaff"), 1.0 - fall))
 
 
 ## The remedy held to the chest, then green crosses rising.

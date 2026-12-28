@@ -124,6 +124,29 @@ func _run() -> void:
 	print("Poses")
 	for pose: String in ["chop", "mine", "punch"]:
 		_check(Player.pose_frame(pose, 0.0, 4) == 0 and Player.pose_frame(pose, 1.0, 4) == 3, "%s goes from first to last picture" % pose)
+	for step in 4:
+		_check(Player.pose_frame("dig", [0.0, 0.3, 0.5, 1.0][step], 4) == step, "digging, step %d" % (step + 1))
+	for way: Array in [[Vector2i.DOWN, "down"], [Vector2i.RIGHT, "side"], [Vector2i.LEFT, "side"], [Vector2i.UP, "up"]]:
+		w.player.facing = way[0]
+		w.player.held_item = "shovel"
+		w.effects.swing("shovel", way[0])
+		w.player._process(0.0)
+		_check(str(w.player._sprite.animation) == "dig_" + way[1] and hand.visible and hand.texture == hand._shovel, "both hands on the shovel, %s" % way[1])
+		var spade: Image = hand._shovel.get_image().get_region(Rect2i(hand.region_rect))
+		_check(not spade.is_invisible(), "and the shovel is in the picture")
+		w.player._pose_left = 0.0
+		w.player.held_item = "bed"
+		w.player._update_animation(true)
+		w.player._process(0.0)
+		_check(str(w.player._sprite.animation) == "carrywalk_" + way[1] and hand.position.y < -8.0, "a bed goes on the head, %s" % way[1])
+	w.player.held_item = "campfire"
+	w.player._update_animation(false)
+	_check(str(w.player._sprite.animation).begins_with("hold_"), "a fire doesn't")
+	w.player.held_item = ""
+	w.player.facing = Vector2i.DOWN
+	w.effects.use("fill", "waterskin", Vector2.DOWN)
+	_check(str(w.player._sprite.animation) == "fill_down", "filling the waterskin has a pose")
+	w.player._pose_left = 0.0
 	w.player.facing = Vector2i.UP
 	w.player.act("chop", 0.3)
 	_check(str(w.player._sprite.animation) == "chop_up" and w.player.is_swinging(), "chopping away from you")

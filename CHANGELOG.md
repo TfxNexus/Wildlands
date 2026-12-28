@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **New poses (2.2):** digging with both hands on the shovel (raise, push in, press, lift the earth), kneeling to fill the waterskin, and carrying big things (walls, doors, floors, beds, chests, stations, shelter, raft) on the head with both arms up.
 - **Bed, chests, furnace, anvil and campfire redrawn as one set (2.2)** in the wood of the walls and door. The furnace and campfire have four pictures of moving fire and are exactly one tile wide. Treasure chests are red and gold, chests in caves are dark with green metal.
 - **Wooden floor (2.2):** wide planks that run on from tile to tile, with joints, nails and grain.
 - **Dug earth and holes redrawn (2.2):** each kind of ground has its own soil (sand, snow, mud, rock and so on), and you look into the pit, with the ladder going down into the dark.
