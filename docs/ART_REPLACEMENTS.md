@@ -20,16 +20,16 @@ What needs better art and how far it is. **Read this before any art task.** Rule
 | [x] | Goat, scorpion, snake, crab | `creatures/` | 16 px, flat, hard to read beside the 32 px boar |
 | [x] | Bat, spider | `creatures/` | Tiny, dark on dark |
 | [x] | Shoal, turtle, jellyfish, shark | `creatures/` | Reads well for water shapes, but flat. Check in the reference scene |
-| [ ] | Hare, boar, wolf | `pack/` | Right style. Missing: up and down views, attack, death |
+| [x] | Hare, boar, wolf | `creatures/` | Replaced 2026-12-28 |
 
 ## Wave 3: things you build and find
 
 | Done | Item | Where it is | Problem or state |
 |---|---|---|---|
-| [ ] | Wall, door, floor, bed as one set | `pack/walls.png`, `pack/furniture.png`, `pack/floor.png` | Walls and side door redrawn in the door's wood 2026-12-28, awaiting owner check. Bed and floor unchanged |
-| [ ] | Chests (built, found, cave) | `pack/furniture.png`, `pack/props.png`, `pack/cave.png` | Redrawn in 1.7, awaiting owner check |
-| [ ] | Campfire | `objects.png` row 3 | Redrawn in 1.7, awaiting owner check |
-| [ ] | Torch, furnace, anvil, ladder | `pack/cave.png` | Redrawn in 1.7 to 1.9, awaiting owner check |
+| [ ] | Wall, door, floor, bed as one set | `pack/walls.png`, `pack/furniture.png`, `pack/floor.png`, `pack/stations.png` | Bed and floor redrawn 2026-12-28 in the door's wood, awaiting owner check |
+| [ ] | Chests (built, found, cave) | `pack/stations.png` | Redrawn 2026-12-28, awaiting owner check |
+| [ ] | Campfire | `pack/stations.png` | Redrawn 2026-12-28, awaiting owner check |
+| [ ] | Torch, furnace, anvil, ladder | `pack/cave.png`, `pack/stations.png` | Furnace and anvil redrawn 2026-12-28, awaiting owner check. Torch and ladder unchanged since 1.7 |
 | [x] | Lean-to (now Leaf shelter) | `camp.png` | Flat, thick outline |
 | [x] | Shipwreck | `pack/structures.png` | Flat side view of a whole boat; should be tilted and broken |
 | [ ] | Cave mouth | `pack/structures.png` | Good picture, wrong idea: becomes part of a cliff in 2.5 |

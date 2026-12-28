@@ -14,13 +14,13 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `water.png` | 64×272 | 4 animation frames across. Row 0: shallow. Rows 1-16: deep water for corner masks 0-15 |
 | `ground.png` | 384×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor from `import_pixel_crawler.py`): columns 0-15 corner masks, 16-23 plain variants |
 | `foam.png` | 256×16 | 16 corner masks of coast foam |
+| `pack/stations.png` | 15 × 48 px | Bed, built chest, treasure chest (shut, open), cave chest (shut, open), furnace × 4, anvil, campfire × 4. Stands on the bottom of the cell. `pack/floor.png` is 64 × 64 and repeats every four tiles. Both made by `tools/draw_stations.py` |
 | `creatures/<id>.png` | 15 × 3 cells | One sheet per creature, square cells (32 to 104 px). Rows: down, side (right), up. Columns: 2 idle, 6 walk, 2 wind-up, 1 strike, 1 hurt, 3 die. Feet at three quarters of the cell. Made by `tools/draw_creatures.py` |
-| `objects.png` | 64×96 | Only row 3 (campfire, 2 frames) is used |
+| `objects.png` | 64×96 | No longer drawn by the game since 2.2 |
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
 | `walls.png` | 384×24 | 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
-| `furniture.png` | 144×24 | 24 px cells: door east-west shut and open, door north-south shut and open, bed, chest |
-| `floor.png` | 16×16 | Laid floor |
-| `props.png` | 64×16 | Mushrooms ×2, loot chest closed and open |
+| `furniture.png` | 144×24 | 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
+| `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
 | `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |
@@ -83,7 +83,7 @@ The reference is the CraftPix scenery in `assets/art/pack/`: trees, rocks, bushe
 | Texture | Small clusters that show what it is made of. No flat fills, no single stray pixels |
 | Shadow | A soft oval on the ground under everything that stands or walks |
 | Pixels | One art pixel is one game pixel. **No enlarging, shrinking or free turning in the game.** Need another size or angle? Draw it |
-| Palette | `tools/palette.gpl`: 235 colours from the CraftPix scenery, our creatures, the cave rock, our ground and our water. Opens in Pixelorama and LibreSprite |
+| Palette | `tools/palette.gpl`: 248 colours from the CraftPix scenery, our creatures, the camp set, the cave rock, our ground and our water. Opens in Pixelorama and LibreSprite |
 
 ### Sizes
 | Thing | Height in pixels |

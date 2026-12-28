@@ -11,8 +11,8 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "camp"]  # sit exactly on the grid
-const FLOOR_PICTURE := Vector2i(0, 0)
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "camp", "stations"]  # sit exactly on the grid
+const FLOOR_REPEAT := 4   # tiles: the planks in floor.png go on over 4 x 4 tiles
 # the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
 const ROCK_AROUND: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
 	Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
@@ -179,6 +179,8 @@ func _fade_covering(pos: Vector2) -> void:
 	var here: Vector2i = _world.world_to_cell(pos)
 	for x in range(-2, 3):
 		for y in range(0, 5):
+			if x == 0 and y == 0 and not TileDefs.is_walkable(_world.get_tile(here)):
+				continue  # a campfire doesn't hide itself
 			var s: Sprite2D = objects.get(here + Vector2i(x, y))
 			if s == null or s.z_index < 0 or s.region_rect.size.y <= TILE or s.position.y <= pos.y:
 				continue
@@ -280,7 +282,7 @@ func _render_cell(cell: Vector2i) -> void:
 	_set_object(cell, def)
 	_decor.erase_cell(cell)
 	if _world.has_floor(cell):
-		_decor.set_cell(cell, 2, FLOOR_PICTURE)
+		_decor.set_cell(cell, 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT)))
 	elif def.get("built", false) or _world.landmarks.under_picture.has(cell):
 		pass  # no grass tufts poking through furniture or ruins
 	elif def.has("dig"):

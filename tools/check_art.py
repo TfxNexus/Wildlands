@@ -32,7 +32,7 @@ SHEETS = {
     "pack/trees": (64, True), "pack/rocks": (32, True), "pack/plants": (48, True),
     "pack/landmarks": (112, True), "pack/structures": (96, True), "pack/walls": (24, False),
     "pack/furniture": (24, True), "pack/cave": (24, True), "pack/cave_rock": (24, False), "pack/veins": (24, True), "pack/props": (16, True),
-    "pack/decor": (16, False), "pack/floor": (16, False), "pack/icon_grid": (16, True),
+    "pack/decor": (16, False), "pack/floor": (16, False), "pack/icon_grid": (16, True), "pack/stations": (48, True),
     "creatures/slime": (32, True), "creatures/spitter": (32, True), "creatures/rabbit": (48, True), "creatures/boar": (56, True),
     "creatures/wolf": (64, True), "creatures/goat": (72, True), "creatures/scorpion": (48, True), "creatures/snake": (48, True),
     "creatures/crab": (40, True), "creatures/bat": (40, True), "creatures/spider": (40, True), "creatures/slime_king": (96, True),

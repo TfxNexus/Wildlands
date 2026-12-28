@@ -108,11 +108,11 @@ The biggest complaint about the game today, so it comes before new content. Rele
 
 **Wave 3: things you build and find**
 - [x] Walls that match the door (A-25)
-- [ ] Matching floor, bed, chest and stations (the full building system is 2.6)
+- [x] Matching floor, bed, chest and stations (the full building system is 2.6)
 - [x] New underground: rock, floor, ores, crystals, mine supports (pulled forward from 2.7)
 - [x] Hazards and surface ore rocks
 - [x] Shipwreck
-- [ ] Chests, campfire, dug earth, raft check
+- [ ] Dug earth, raft check (chests and campfire done)
 - [ ] Water, coast and ground edges reviewed beside the new art
 
 **Wave 4: icons and interface**

@@ -3,6 +3,9 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Bed, chests, furnace, anvil and campfire redrawn as one set (2.2)** in the wood of the walls and door. The furnace and campfire are bigger, with four pictures of moving fire. Treasure chests are red and gold, chests in caves are dark with green metal.
+- **Wooden floor (2.2):** wide planks that run on from tile to tile, with joints, nails and grain.
+- The icons of bed, chest, furnace, anvil, floor and campfire match what you place.
 - **Every creature redrawn (2.2):** slimes, rabbit, boar, wolf, goat, scorpion, snake, crab, bat, spider, shark, turtle, jellyfish and shoals now turn to face four ways and have pictures for standing, walking, attacking, getting hurt and dying. They are bigger and all in one style, made by our own tool.
 - **Bosses at their own size (2.2):** the Slime King has a jewelled crown and a face, the Great Boar red bristles, scars and big tusks. They used to be small sprites blown up.
 - **You can see attacks coming (2.2).** Creatures stop and wind up for a moment before they hit. Step back in time and they miss. Touching one no longer hurts by itself, except for bosses.

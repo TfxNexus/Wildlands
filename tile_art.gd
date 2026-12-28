@@ -10,7 +10,7 @@ extends RefCounted
 ##               cave floor (added by tools/import_pixel_crawler.py)):
 ##               columns 0-15 = masks, columns 16-23 = plain variants
 ##   foam.png: 16 masks of the coast's foam and shallows
-## objects.png: only row 3 (campfire) is drawn now; trees, rocks and plants come from assets/art/pack/.
+## objects.png is no longer drawn; what stands on the ground comes from assets/art/pack/.
 
 const TILE := 16
 const TERRAINS := 9  # land terrains; "terrain" in tiles.json is 0 for water, 1-9 for these
@@ -54,6 +54,7 @@ static func object_sheet(sheet: String) -> Dictionary:
 		"cave_rock": return {"texture": load("res://assets/art/pack/cave_rock.png"), "cell": 24}
 		"veins": return {"texture": load("res://assets/art/pack/veins.png"), "cell": 24}
 		"camp": return {"texture": load("res://assets/art/camp.png"), "cell": 48}
+		"stations": return {"texture": load("res://assets/art/pack/stations.png"), "cell": 48}
 		"walls": return {"texture": load("res://assets/art/pack/walls.png"), "cell": 24}
 		"build": return {"texture": load("res://assets/art/pack/furniture.png"), "cell": 24}
 		"props": return {"texture": load("res://assets/art/pack/props.png"), "cell": TILE}
@@ -83,7 +84,9 @@ static func decor_tileset() -> TileSet:
 	var floors := TileSetAtlasSource.new()  # source 2: laid floor
 	floors.texture = load("res://assets/art/pack/floor.png")
 	floors.texture_region_size = Vector2i(TILE, TILE)
-	floors.create_tile(Vector2i(0, 0))
+	for x in 4:
+		for y in 4:
+			floors.create_tile(Vector2i(x, y))
 	tiles.add_source(floors, 2)
 	var dug := TileSetAtlasSource.new()  # source 3: digging
 	dug.texture = load("res://assets/art/digging.png")

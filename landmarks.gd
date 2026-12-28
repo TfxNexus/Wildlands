@@ -9,7 +9,8 @@ extends RefCounted
 const RUIN_SHEET := "res://assets/art/pack/landmarks.png"  # 112 px cells
 const BUILT_SHEET := "res://assets/art/pack/structures.png"# 96 px cells: cave, wreck
 const PARTS_PATH := "res://data/places.json"
-const CHEST_SHEET := "res://assets/art/pack/props.png"     # 16 px: closed in column 2, open in 3
+const CHEST_SHEET := "res://assets/art/pack/stations.png"  # 48 px: closed in column 2, open in 3
+const CHEST_SIZE := 48
 const RUIN_COLUMNS := ["grassland", "forest", "desert", "snow", "swamp", "mountains"]
 const SPACING := 20.0       # tiles between landmarks
 const SPAWN_CLEAR := 14.0   # tiles kept free around the start
@@ -236,7 +237,7 @@ func draw() -> void:
 
 func _add_sprite(site: Dictionary) -> void:
 	var s := Sprite2D.new()
-	var size := 16
+	var size := CHEST_SIZE
 	var column := 2
 	match site["type"]:
 		"ruin":
@@ -258,9 +259,9 @@ func _add_sprite(site: Dictionary) -> void:
 	s.offset = Vector2(0, 2 - size / 2.0)
 	_world.add_child(s)
 	pictures.append([s, site])
-	if size == 16:
+	if site["type"] == "chest":
 		s.add_child(ContactShadow.new(18, 0.0))
-		_add_solid(Rect2(foot + Vector2(-7, -9), Vector2(14, 10)))
+		_add_solid(Rect2(foot + Vector2(-8, -10), Vector2(16, 11)))
 		return
 	s.z_index = -1  # flat on the ground
 	_stand_up(s, foot + Vector2(-size / 2.0, 2 - size), site["biome"] if site["type"] == "ruin" else site["type"])
@@ -394,7 +395,7 @@ func _open(site: Dictionary) -> void:
 		return
 	GameState.opened_chests[cell] = true
 	GameState.count("chests")
-	(_chests[cell] as Sprite2D).region_rect.position.x = 3 * 16
+	(_chests[cell] as Sprite2D).region_rect.position.x = 3 * CHEST_SIZE
 	_world.audio.play("craft")
 	_world.effects.pop(_chests[cell])
 	_world.effects.puff(cell)

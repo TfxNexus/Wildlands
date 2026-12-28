@@ -10,7 +10,7 @@ from PIL import Image
 
 from check_art import CLOSE, PALETTE, lab
 
-SOURCES = ["pack/trees", "pack/rocks", "pack/plants", "pack/landmarks", "pack/cave_rock", "ground", "water"] + \
+SOURCES = ["pack/trees", "pack/rocks", "pack/plants", "pack/landmarks", "pack/cave_rock", "pack/stations", "pack/floor", "ground", "water"] + \
     ["creatures/" + name for name in ("boar", "wolf", "goat", "rabbit", "slime", "spitter", "slime_king", "great_boar", "scorpion", "snake",
                                       "crab", "bat", "spider", "shark", "turtle", "jellyfish", "shoal")]
 

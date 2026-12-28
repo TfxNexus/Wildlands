@@ -11,7 +11,10 @@ static func tile(type: int) -> Texture2D:
 	if def.has("object"):
 		var art: Dictionary = def["object"]
 		var sheet := TileArt.object_sheet(art.get("sheet", ""))
-		return _cut(sheet["texture"], Vector2i(int(art["col"]), int(art["row"])), sheet["cell"])
+		var picture := _cut(sheet["texture"], Vector2i(int(art["col"]), int(art["row"])), sheet["cell"])
+		if art.get("sheet", "") == "stations":  # big cells with small things in them
+			picture.region = Rect2(picture.region.position + Vector2(8, 16), Vector2(32, 32))
+		return picture
 	if def.has("overlay"):
 		return _cut(load("res://assets/art/hazards.png"), TileArt.hazard_picture(int(def["overlay"]), 0), TileArt.TILE)
 	if def.has("dig"):
