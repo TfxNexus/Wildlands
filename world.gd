@@ -451,6 +451,7 @@ func in_safe_zone(pos: Vector2) -> bool:
 
 
 func _on_craft_menu_toggled(open: bool) -> void:
+	hud.quiet = open
 	player.locked = open
 
 

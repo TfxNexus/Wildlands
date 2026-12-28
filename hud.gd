@@ -38,6 +38,11 @@ var _clock_night := false
 var _toast: Label
 var _toast_tween: Tween
 var _held: Label
+## Set while a menu that has its own texts is open: hides the line about what you hold.
+var quiet := false:
+	set(value):
+		quiet = value
+		_held.visible = _held.text != "" and not quiet
 
 
 func _ready() -> void:
@@ -450,7 +455,7 @@ func _refresh_inventory() -> void:
 		mark_slot(_hotbar[i], i == _inventory.selected)
 	var id := _inventory.held()
 	_held.text = ItemStats.summary(id, _inventory) if id != "" else ""
-	_held.visible = id != ""
+	_held.visible = id != "" and not quiet
 
 
 func _refresh_stats() -> void:

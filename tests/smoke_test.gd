@@ -744,8 +744,6 @@ func _test_survival(w, far: Array, spot: Array) -> void:
 	w._actions.craft(_recipe("waterskin"))
 	w._actions.craft(_recipe("leanto"))
 	_check("waterskin and lean-to craft", inv.count("waterskin") == 1 and inv.count("leanto") == 1)
-	_check("craft menu has tabs that fit the screen", Crafting.tabs().size() == 9 and Crafting.tabs().all(func(t: String) -> bool:
-		return Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["tab"] == t).size() <= 9))
 	_check("every recipe names real items", Crafting.recipes().all(func(r: Dictionary) -> bool:
 		return (r["inputs"].keys() + r["output"].keys()).all(func(i: String) -> bool: return ItemDefs.has_item(i))))
 	_check("scorpions and snakes are venomous", w.animals._defs["snake"].has("poison") and w.animals._defs["scorpion"].has("poison"))

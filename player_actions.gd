@@ -101,7 +101,7 @@ func place() -> void:
 	_world.building.place()
 
 
-func craft(recipe: Dictionary) -> void:
+func craft(recipe: Dictionary, times: int = 1) -> void:
 	if _world.is_over():
 		return
 	if recipe.get("near", "") == "fire" and not Crafting.costless and not _world.survival.near_fire():
@@ -114,10 +114,10 @@ func craft(recipe: Dictionary) -> void:
 		_world.hud.toast("Stand by an anvil to forge")
 		return
 	var made := Crafting.output_id(recipe, _world.inventory)   # before the ingredients are gone
-	var amount := int(Crafting.result(recipe, _world.inventory)[made])
-	if Crafting.craft(recipe, _world.inventory):
+	var amount := int(Crafting.result(recipe, _world.inventory, times)[made])
+	if Crafting.craft(recipe, _world.inventory, times):
 		_world.audio.play("craft")
-		GameState.count("cooked" if recipe.get("near", "") == "fire" else "crafted")
+		GameState.count("cooked" if recipe.get("near", "") == "fire" else "crafted", times)
 		_world.effects.use("craft", made)
 		if ItemDefs.slot(made) != "" and _world.survival.is_upgrade(made):
 			_world.survival.wear(made)

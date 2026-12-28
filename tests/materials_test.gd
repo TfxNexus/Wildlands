@@ -104,7 +104,7 @@ func _run() -> void:
 	inv.add("palm_log", 4)
 	Crafting.picked.clear()
 	var first := Crafting.output_id(_recipe("wall"), inv)
-	Crafting.pick_next(_recipe("wall"), inv)
+	Crafting.step_kind(_recipe("wall"), "wood", inv)
 	var second := Crafting.output_id(_recipe("wall"), inv)
 	_check([first, second] == ["birch_wall", "palm_wall"] or [first, second] == ["palm_wall", "birch_wall"], "you can pick the kind (%s, %s)" % [first, second])
 	_check(Crafting.craft(_recipe("wall"), inv) and inv.count(second) == 2 and inv.count("%s_log" % second.get_slice("_", 0)) == 3, "and get that wall")
@@ -123,7 +123,7 @@ func _run() -> void:
 	_check(Crafting.craft(_recipe("raft"), inv) and Crafting.have("wood", inv) == 0, "but any 40 logs are")
 	for case: Array in [["bed", {"wood": 4, "hide": 2}, "bed", 1], ["storage", {"wood": 5, "stone": 2}, "storage", 1],
 			["arrow", {"birch_log": 1, "stone": 1, "fiber": 1}, "arrow", 8], ["arrow", {"palm_log": 1, "stone": 1, "fiber": 1}, "arrow", 5],
-			["torch", {"pine_log": 1, "coal": 1}, "torch", 5], ["gel_torch", {"pine_log": 1, "gel": 1}, "torch", 5],
+			["torch", {"pine_log": 1, "coal": 1}, "torch", 5], ["torch", {"pine_log": 1, "gel": 1}, "torch", 5],
 			["torch", {"charred_log": 2}, "torch", 3], ["boardwalk", {"mangrove_log": 1}, "boardwalk", 4], ["boardwalk", {"wood": 1}, "boardwalk", 2],
 			["iron_ingot", {"ore": 2, "charred_log": 1}, "iron_ingot", 1], ["gold_ingot", {"gold_ore": 2, "charred_log": 1}, "gold_ingot", 1]]:
 		_only(case[1])
@@ -133,22 +133,10 @@ func _run() -> void:
 		_only(case[1])
 		_check(not Crafting.can_craft(_recipe(case[0]), inv), "no %s from only %s" % [case[0], case[1]])
 	_only({"wood": 9, "pine_log": 1, "gel": 1})
-	_check(Crafting.craft(_recipe("gel_torch"), inv) and inv.count("wood") == 9, "the best wood is used first")
+	_check(Crafting.craft(_recipe("torch"), inv) and inv.count("wood") == 9, "the best wood is used first")
 	for wood in ["wood"] + WOODS.map(func(name: String) -> String: return name + "_log"):
 		_check(Crafting.recipes().any(func(r: Dictionary) -> bool: return r.get("best", {}).get("item", "") == wood), "%s is best at something" % ItemDefs.display_name(wood))
 	_only({})
-	w.craft_menu.set_open(true)
-	var tallest := 0.0
-	for tab in Crafting.tabs().size():
-		w.craft_menu.show_tab(tab)
-		for i in w.craft_menu._recipes.size():
-			w.craft_menu._selected = i
-			w.craft_menu._refresh()
-			await process_frame
-			await process_frame
-			tallest = maxf(tallest, (w.craft_menu._list.get_parent().get_parent() as Control).get_combined_minimum_size().y)
-	w.craft_menu.set_open(false)
-	_check(tallest <= 266.0, "the crafting menu fits the smallest view (%d of 270 pixels)" % tallest)
 
 	print("Tools")
 	var rock_rule := TileDefs.harvest(w.T.ROCK)

@@ -528,3 +528,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** The six woods differed only in looks. A use of its own should make them worth looking for, without locking recipes behind a biome.
 - **Decision:** A recipe can name one best wood (`"best"` in `data/recipes.json`): it then needs less (`need`) or makes more (`makes`). Oak: furniture. Birch: arrows. Pine: torches. Palm: rafts. Mangrove: boardwalks. Charred: iron, and `"also"` lets it stand in for coal. The best wood is used by itself when you have enough of it; otherwise any mix does at the full price.
 - **Consequences:** No recipe got dearer, and none needs a certain wood. New kinds of any family can use the same two entries. The menu shows one price at a time, so nothing has to be added up.
+
+## D-080: The crafting window: all recipes on one page, one recipe in detail
+- **Status:** Built in 2.3, waiting for the owner's approval
+- **Context:** The menu was a list per tab, keys only, with its texts at the bottom. You could not see what you can make without going through nine tabs, and only walls let you choose the wood.
+- **Decision:** Left: every recipe as a picture, one row per tab, or with names when there are 14 or fewer. Right: the chosen recipe with all it needs, and one button. One click chooses, two clicks craft. Every ingredient that comes in several kinds has arrows; "any" lets the game choose. A pick is kept until you run out of that kind and open the window again. Walls, doors and floors share theirs.
+- **Consequences:** A tab holds 12 recipes per row and wraps after that; the list scrolls once it is taller than the window. A recipe has at most four ingredients. The list is not sorted again while you craft, so nothing moves away under the mouse. A second recipe for the same item gets `"way_of"` instead of its own place. `tests/crafting_test.gd` checks all this with real clicks.

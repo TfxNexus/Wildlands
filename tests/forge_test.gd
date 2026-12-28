@@ -38,8 +38,6 @@ func _run() -> void:
 		var id := Crafting.output_id(r)
 		return not (id.begins_with("iron_") or id.begins_with("gold_") or id.begins_with("copper_")) \
 			or id.ends_with("_ingot") or r.get("near", "") == "anvil"), "all metal gear needs the anvil")
-	_check(Crafting.tabs().all(func(t: String) -> bool:
-		return Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["tab"] == t).size() <= 9), "tabs fit")
 
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))

@@ -8,8 +8,11 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Lay them anywhere outdoors (2.3):** hold a block and right click, or keep the button down to draw a path. On open ground it swaps with what is there (you need a shovel for that). In a hole it fills one step, and the hole remembers what you put in.
 - **Shape water (2.3):** a block laid in water makes land. Water runs into a pit two strikes deep beside it, up to 7 tiles from a natural sea or pond, so you can dig channels and ponds.
 - **Every wood is best at something (2.3).** Oak: beds and chests take half as much. Birch: 8 arrows instead of 5. Pine: 5 torches instead of 3. Palm: a raft takes 20 logs instead of 40. Mangrove: 4 boardwalks instead of 2. Charred: burns like coal in torches and for gold, and smelts iron with one log instead of two. Any wood still works everywhere.
-- The crafting menu says which wood is best, uses it by itself when you have enough, and shows how many you get (Arrow x8).
-- The crafting menu fits the smallest view again: the Tools tab was a little too tall.
+- **New crafting window (2.3).** Everything works with the mouse now. An All tab shows every recipe on one page, sorted in rows. Bright means ready to make, faint means something is missing.
+- **Find recipes:** a search box (also finds what an ingredient is used for), "Can make now", and a filter by station.
+- **One recipe in detail:** what it does, what it needs in green and red, the station, and how many to make, with Max. Click an ingredient or station to see how to make that. Texts are beside the recipe instead of at the bottom.
+- **Choose what goes in:** arrows beside an ingredient (or Q) pick the wood, stone, meat or fuel. "Any wood" shows the ones you have in turn.
+- Recipes are in the right tabs: rope and ingots under Materials, waterskin under Tools, cooking and salve under Food, paths under Build, raft and boss lures under Special. Slime torches and slime salve are now other ways to make torches and salve.
 - **Rocks show their stone (2.3):** rocks and peaks now have the colour of the stone they give, so you can spot marble or slate from afar. Surface iron ore is grey rock, like its item.
 - **Stumps match their tree (2.3):** the cut shows the wood, and digging one out gives that wood. It was always oak before, also from birch. Cactus stumps give fibre.
 - **Icons that match (2.3):** granite is a pile of chunks like the other stones, the oak log and door have the colour of oak walls, and each ground block has the colour of the ground it becomes. Chips that fly off have the colour of what you hit.

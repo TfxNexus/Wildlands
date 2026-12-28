@@ -179,7 +179,7 @@ All in `docs/WORLD_LAYERS.md`.
 A room is closed by walls and doors, up to 400 tiles. Beauty is counted simply from matching sets and decorations.
 
 ### Stations take time
-Furnace, oven and kiln take fuel and a queue, and work while you are elsewhere. Crafting uses materials from chests within 8 tiles. The crafting window shows pictures, what you can make now, and what you are missing.
+Furnace, oven and kiln take fuel and a queue, and work while you are elsewhere. Crafting uses materials from chests within 8 tiles. (The crafting window with pictures, search and filters is built, D-080.)
 
 ---
 
