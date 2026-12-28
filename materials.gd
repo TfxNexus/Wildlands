@@ -10,23 +10,43 @@ const STONES := {"grassland": "limestone_chunk", "beach": "limestone_chunk", "de
 	"snow": "slate_chunk", "swamp": "basalt_chunk", "": "basalt_chunk"}  # anywhere else: granite
 
 
+static var _known := {}      # cell -> stone
+static var _known_seed := 0
+
+
 ## The drops of a tree or rock with the kinds filled in.
 static func sort_drops(drops: Array, world: Node2D, cell: Vector2i, look: int) -> Array:
+	var kind := kind_of(drops, world, cell, look)
 	return drops.map(func(drop: Dictionary) -> Dictionary:
-		var kind := ""
-		if drop.has("kinds"):
-			kind = drop["kinds"][look % drop["kinds"].size()]
-		elif drop["item"] == "stone":
-			kind = stone_at(world, cell)
-		if kind == "":
+		if not drop.has("kinds") and drop["item"] != "stone":
 			return drop
 		var sorted := drop.duplicate()
 		sorted["item"] = kind
 		return sorted)
 
 
-## Which stone the rock is made of here. Below ground it follows the land above.
+## The wood of a tree or the stone of a rock, "" for anything else. How hard it is and which
+## pickaxe it needs is "hard" and "tier" of that item in data/items.json.
+static func kind_of(drops: Array, world: Node2D, cell: Vector2i, look: int) -> String:
+	for drop: Dictionary in drops:
+		if drop.has("kinds"):
+			return drop["kinds"][look % drop["kinds"].size()]
+		if drop["item"] == "stone":
+			return stone_at(world, cell)
+	return ""
+
+
+## Which stone the rock is made of here. Remembered, as aiming asks for it every frame.
 static func stone_at(world: Node2D, cell: Vector2i) -> String:
+	if _known_seed != world.world_seed or _known.size() > 4000:
+		_known.clear()
+		_known_seed = world.world_seed
+	if not _known.has(cell):
+		_known[cell] = _find_stone(world, cell)
+	return _known[cell]
+
+
+static func _find_stone(world: Node2D, cell: Vector2i) -> String:
 	var above := cell
 	var under := CaveGenerator.is_under(cell)
 	if under:

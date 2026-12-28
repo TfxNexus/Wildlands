@@ -7,6 +7,10 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Ground blocks (2.3):** every strike with the shovel now gives you what you dug up. 13 kinds: turf, forest turf, moss turf, dirt, sand, desert sand, snow, ice, clay, mud, gravel, rocky ground and stone ground. Clay, gravel, mud and ice lie below the surface of some grounds.
 - **Lay them anywhere outdoors (2.3):** hold a block and right click, or keep the button down to draw a path. On open ground it swaps with what is there (you need a shovel for that). In a hole it fills one step, and the hole remembers what you put in.
 - **Shape water (2.3):** a block laid in water makes land. Water runs into a pit two strikes deep beside it, up to 7 tiles from a natural sea or pond, so you can dig channels and ponds.
+- **The right tool for each ground (2.3):** the shovel digs soft ground, a pickaxe digs stone, rocky ground and ice. With the wrong one, the marker turns red and shows the tool you need. Before, the shovel dug everything.
+- **Hard and soft kinds (2.3):** palm, charred wood, limestone and sandstone take one hit less, mangrove, basalt and marble one more. Marble needs a copper pick.
+- **Breaking what you built (2.3):** a pickaxe is now the quick tool for stone walls, stone paths, furnace and anvil, an axe for everything of wood. Bare hands still work.
+- The oak log has the same log icon as the other woods.
 - **Kinds of wood (2.3):** oak, birch, pine, palm, mangrove and charred wood, each from its own trees. The second forest tree is now a birch with pale bark. Wood you already have is oak.
 - **Kinds of stone (2.3):** granite, limestone, sandstone, slate, basalt and rare marble. The land around a rock decides which you get; caves follow the land above them. Stone you already have is granite.
 - **Walls, doors and floors in every wood, and new walls in every stone (2.3).** Stone walls take more hits. In the crafting menu, Q picks the kind. Every other recipe takes any wood or stone, also mixed.

@@ -34,7 +34,9 @@ static func lines(id: String, inventory: Inventory = null, found: int = 0) -> Pa
 		out.append("Damage %d" % ItemDefs.damage(id, quality))
 	match ItemDefs.tool_kind(id):
 		"chop": out.append("Chop power +%d" % int(ItemDefs.value(id, "bonus")))
-		"mine": out.append("Mine power +%d" % int(ItemDefs.value(id, "bonus")))
+		"mine":
+			out.append("Mine power +%d" % int(ItemDefs.value(id, "bonus")))
+			out.append("Also digs stone and ice")
 		"fish": out.append("Catches fish")
 	for stat: Array in [["food", "Hunger +%d"], ["drink", "Thirst +%d"], ["heal", "Health +%d"],
 			["well_fed", "Well fed %ds"], ["warm", "Warms +%d"]]:

@@ -37,14 +37,27 @@ static func ground_of(id: String) -> int:
 	return TileDefs.id_of(_grounds[id]) if is_block(id) else -1
 
 
-## The block one strike with a shovel brings up. Takes laid blocks off the pile.
+## The block digging brings up. Takes laid blocks off the pile.
 func dig_out(cell: Vector2i) -> String:
+	var id := next_block(cell)
+	if not TileDefs.get_def(_world.get_tile(cell)).has("block"):
+		GameState.laid.get(cell, []).pop_back()
+	return id
+
+
+## The tool that digs this ground: "mine" for stone and ice, "dig" for everything softer.
+func tool_for(cell: Vector2i) -> String:
+	return TileDefs.get_def(ground_of(next_block(cell))).get("dig_tool", "dig")
+
+
+## The block that comes up next.
+func next_block(cell: Vector2i) -> String:
 	var def := TileDefs.get_def(_world.get_tile(cell))
 	if def.has("block"):
 		return def["block"]
 	var pile: Array = GameState.laid.get(cell, [])
 	if not pile.is_empty():
-		return pile.pop_back()
+		return pile.back()
 	var natural := TileDefs.get_def(_world.digging.ground_before(cell))
 	return natural.get("soil", DEFAULT_SOIL)[int(def["dig"])]
 
@@ -65,8 +78,8 @@ func why_not(id: String, cell: Vector2i) -> String:
 		return "Something is in the way"
 	if def["block"] == id:
 		return "That is already here"
-	if not Crafting.costless and not ItemDefs.owns_tool("dig", _world.inventory):
-		return "You need a shovel to swap the ground"
+	if not Crafting.costless and not ItemDefs.owns_tool(tool_for(cell), _world.inventory):
+		return "You need a %s to swap this ground" % Digging.TOOLS[tool_for(cell)]
 	return ""
 
 

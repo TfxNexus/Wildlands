@@ -15,6 +15,7 @@ const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "be
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2}
 const FIRST_STONE := 6     # row of walls.png where the stone walls start
 const STONE_HITS := 7
+const STONE_PIECES: Array[String] = ["furnace", "anvil", "stepping_stones", "cobbles", "bricks"]
 const ROOM_LIMIT := 64     # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 
@@ -41,9 +42,14 @@ static func _all_pieces() -> Dictionary:
 static func _hits(id: String) -> int:
 	if HITS.has(id):
 		return int(HITS[id])
-	if TileDefs.get_def(TileDefs.id_of(PIECES[id])).get("object", {}).get("row", 0) >= FIRST_STONE:
+	if _is_stone_wall(id):
 		return STONE_HITS
 	return int(HITS[id.get_slice("_", 1)])
+
+
+static func _is_stone_wall(id: String) -> bool:
+	var art: Dictionary = TileDefs.get_def(TileDefs.id_of(PIECES[id])).get("object", {})
+	return art.get("sheet", "") == "walls" and int(art["row"]) >= FIRST_STONE
 
 
 # --- Choosing and placing -----------------------------------------------------
@@ -144,12 +150,16 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	if _world.effects.strike(cell, hits_needed(id)):
 		_take_back(cell, id)
 	else:
-		_world.audio.play("chop")
+		_world.audio.play(best_tool(id))
 
 
-## An axe in hand needs fewer hits, but never only one.
+## The right tool needs fewer hits, but never only one: an axe for wood, a pickaxe for stone.
 func hits_needed(id: String) -> int:
-	return maxi(2, _hits(id) - mini(2, ItemDefs.tool_bonus("chop", _world.inventory)))
+	return maxi(2, _hits(id) - mini(3, ItemDefs.tool_bonus(best_tool(id), _world.inventory)))
+
+
+func best_tool(id: String) -> String:
+	return "mine" if id in STONE_PIECES or _is_stone_wall(id) else "chop"
 
 
 ## Removes a piece, puts back what was under it and returns the item.
@@ -157,7 +167,8 @@ func _take_back(cell: Vector2i, id: String) -> void:
 	GameState.storage.erase(cell)
 	_world.set_tile(cell, _world.data.below_top(cell))
 	_world.effects.puff(cell)
-	_world.audio.play("chop")
+	_world.audio.play(best_tool(id))
+	_world.digging.pause()
 	_give(id, cell)
 	if GameState.bed == cell:
 		_choose_other_bed()

@@ -319,7 +319,8 @@ func _initialize() -> void:
 				if not Icons.has(material + "_" + shape):
 					lacking.append(material + "_" + shape)
 	_check("every material has five shades and an icon for each shape %s" % [lacking], lacking.is_empty())
-	_check("no two icons are the same", seen_icons.size() == icon_names.size())
+	_check("no two icons are the same, but for oak, which is the item \"wood\"", seen_icons.size() == icon_names.size() - 1 \
+		and not ItemDefs.has_item("oak_log"))
 	_check("project version is 2.2.0", ProjectSettings.get_setting("application/config/version") == "2.2.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):

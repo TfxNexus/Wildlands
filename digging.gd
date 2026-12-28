@@ -1,37 +1,64 @@
 class_name Digging
 extends RefCounted
-## Digging down with a shovel (1.9, D-045). Open ground goes through three stages, then
+## Digging down (1.9, D-045): a shovel takes soft ground, a pickaxe stone and ice (D-077). Open ground goes through three stages, then
 ## becomes a hole with a ladder to the same place underground. Endless map only.
 ## The stages are the "dig_next" chain in data/tiles.json. Every strike brings up a block,
 ## which you can lay somewhere else or put back to fill the hole (ground_blocks.gd).
 ## The shovel also digs out tree stumps, so the tree stays gone (A-12, A-13).
 
 const STUMP_STRIKES := 3
+const STONE_STRIKES := 3  # for stone and ice, one less for every step of the pickaxe
+const TOOLS := {"dig": "shovel", "mine": "pickaxe"}
 const NOWHERE := Vector2i(1 << 30, 0)
 
 var _world: Node2D
 var _fresh := NOWHERE  # the hole you just dug, until you let go of the button: no messages about it
+var _paused := false   # a pickaxe just broke a rock: it leaves the ground alone until you let go
 
 
 func _init(world: Node2D) -> void:
 	_world = world
 
 
-## One shovel strike on a cell. Returns true if the cell is something a shovel works on,
+## What a "dig" or "mine" tool can do to the ground on a cell: "ok", "bad" (it takes the
+## other tool) or "" (nothing). A pickaxe only counts as wrong in a pit.
+func judge(cell: Vector2i, kind: String) -> String:
+	var def := TileDefs.get_def(_world.get_tile(cell))
+	if _world.get_tile(cell) == _world.T.DUG_HOLE:
+		return "ok" if kind == "dig" else ""
+	if not def.has("dig_next"):
+		return ""
+	if def.has("stump") or _world.map == null:
+		return "ok" if kind == "dig" else ""
+	if _world.blocks.tool_for(cell) == kind:
+		return "ok"
+	return "bad" if kind == "dig" or def.has("dig") else ""
+
+
+## One strike with the shovel or pickaxe in hand. Returns true if it works on this cell,
 ## whether or not it could dig. `quiet` leaves out the messages.
 func dig(cell: Vector2i, quiet: bool = false) -> bool:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
-	var hole: bool = type == _world.T.DUG_HOLE
+	var kind := ItemDefs.tool_kind(_world.inventory.held())
+	var hole: bool = type == _world.T.DUG_HOLE and kind != "mine"
 	if hole:
 		if cell != _fresh and not quiet:
 			_world.hud.toast("Hold a ground block and right click to fill the hole")
 		return true
+	if kind == "mine" and (_paused or cell == _fresh):
+		return TileDefs.harvest(type).is_empty()
 	var next: String = def.get("dig_next", "")
-	if next == "":
+	var fits := judge(cell, kind)
+	if fits == "":
 		return false
 	var why := "" if def.has("stump") else _why_not(cell)
-	if why == "" and not _world.stats.spend_stamina(Balance.num("stamina", "dig_cost")):
+	if why == "" and fits == "bad":
+		why = "%s needs a %s" % [ItemDefs.display_name(_world.blocks.next_block(cell)), TOOLS[_world.blocks.tool_for(cell)]]
+	var need := 1
+	if kind == "mine":
+		need = maxi(1, STONE_STRIKES - ItemDefs.tool_bonus("mine", _world.inventory))
+	if why == "" and not _world.stats.spend_stamina(Balance.num("stamina", "dig_cost") / need):
 		why = "Too tired. Rest a moment"
 	if why != "":
 		if not quiet:
@@ -44,7 +71,12 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 			_world.set_tile(cell, TileDefs.id_of(next))
 			_world._gathering.give([{"item": def.get("wood", "wood"), "min": 1, "max": 1}], _world.ground.map_to_local(cell))
 		return true
-	_world.effects.strike(cell, 99)  # chips and a shake; the tile itself shows the progress
+	if kind == "mine":
+		if not _world.effects.strike(cell, need):
+			return true
+		_fresh = cell
+	else:
+		_world.effects.strike(cell, 99)  # chips and a shake; the tile itself shows the progress
 	_world.regrow_timers.erase(cell)
 	_world._gathering.give([{"item": _world.blocks.dig_out(cell), "min": 1, "max": 1}], _world.ground.map_to_local(cell))
 	if _world.original_tile(cell) == _world.T.WATER:
@@ -62,6 +94,12 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 ## The mouse button is up.
 func let_go() -> void:
 	_fresh = NOWHERE
+	_paused = false
+
+
+## Keeps a held pickaxe from digging on where a rock or wall just stood.
+func pause() -> void:
+	_paused = true
 
 
 ## A hole gets its first block: the ladder below it goes (A-13).

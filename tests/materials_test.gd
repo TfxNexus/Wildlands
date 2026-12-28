@@ -97,6 +97,56 @@ func _run() -> void:
 	inv.add("marble_chunk", 4)
 	_check(Crafting.craft(_recipe("stone_wall"), inv) and inv.count("marble_wall") == 2, "marble makes marble walls")
 
+	print("Tools")
+	var rock_rule := TileDefs.harvest(w.T.ROCK)
+	_hold("pickaxe")
+	_check(w._gathering.hits_needed(rock_rule, "sandstone_chunk") < w._gathering.hits_needed(rock_rule, "stone")
+		and w._gathering.hits_needed(rock_rule, "stone") < w._gathering.hits_needed(rock_rule, "basalt_chunk"), "sandstone, granite, basalt: harder each time")
+	Materials.stone_at(w, tree)
+	for case: Array in [["marble_chunk", "pickaxe", false], ["marble_chunk", "copper_pickaxe", true], ["basalt_chunk", "pickaxe", true]]:
+		Materials._known[tree] = case[0]
+		w.set_tile(tree, w.T.ROCK)
+		w.effects.clear(tree)
+		_hold(case[1])
+		_check((w.controls.aim.judge(tree).state == "ok") == case[2], "the marker knows: %s with %s" % [case[0], case[1]])
+		_strike(tree, 6)
+		_check((w.get_tile(tree) == w.T.STONE_FLOOR) == case[2], "and so do the hits")
+	Materials._known[tree] = "marble_chunk"
+	w.set_tile(tree, w.T.ORE)
+	_hold("pickaxe")
+	_check(w.controls.aim.judge(tree).state == "ok", "ore in marble takes any pickaxe")
+	w.set_tile(tree, w.T.STONE_FLOOR)
+	w.digging.let_go()
+	w.digging.pause()
+	_strike(tree, 5)
+	_check(w.get_tile(tree) == w.T.STONE_FLOOR, "a held button leaves the ground under the rock")
+	w.digging.let_go()
+	for case: Array in [["STONE_FLOOR", "stone_block"], ["MOUNTAIN", "rock_block"], ["ICE", "ice_block"]]:
+		w.set_tile(tree, TileDefs.id_of(case[0]))
+		w.effects.clear(tree)
+		_hold("shovel")
+		_check(w.controls.aim.judge(tree).tool == "pickaxe", "%s asks for a pickaxe" % case[0])
+		_strike(tree, 3)
+		_check(w.get_tile(tree) == TileDefs.id_of(case[0]), "a shovel can't dig it")
+		_hold("pickaxe")
+		var had: int = inv.count(case[1])
+		_strike(tree, 5)
+		_check(w.get_tile(tree) == w.T.DIG_1 and inv.count(case[1]) == had + 1, "a pickaxe digs one layer and gives %s" % case[1])
+		w.digging.let_go()
+		_check(w.controls.aim.judge(tree).tool == "shovel", "then the soft ground asks for a shovel")
+		_hold("shovel")
+		_strike(tree, 1)
+		_check(w.get_tile(tree) == w.T.DIG_2, "which digs on")
+	w.set_tile(tree, w.T.GRASS)
+	_hold("pickaxe")
+	_check(w.controls.aim.judge(tree).state == "", "a pickaxe leaves grass alone")
+	_hold("axe")
+	var by_axe: Array = [w.building.hits_needed("birch_wall"), w.building.hits_needed("slate_wall")]
+	_hold("pickaxe")
+	var by_pick: Array = [w.building.hits_needed("birch_wall"), w.building.hits_needed("slate_wall")]
+	_check(by_axe[0] < by_pick[0] and by_pick[1] < by_axe[1], "an axe for wooden walls, a pickaxe for stone ones")
+	inv.select(8)
+
 	print("Building")
 	var pieces: Array[String] = []
 	for wood in WOODS:
@@ -129,6 +179,26 @@ func _run() -> void:
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
 	quit(0 if _failed == 0 else 1)
+
+
+func _hold(id: String) -> void:
+	if inv_of(id) < 0:
+		w.inventory.slots[0] = [id, 1, 0]
+	w.inventory.select(inv_of(id))
+	_check(w.inventory.held() == id, "holding " + id)
+
+
+func inv_of(id: String) -> int:
+	for i in Inventory.HOTBAR:
+		if w.inventory.slots[i] != null and w.inventory.slots[i][0] == id:
+			return i
+	return -1
+
+
+func _strike(cell: Vector2i, times: int) -> void:
+	for i in times:
+		w.stats.stamina = 100.0
+		w._gathering.strike(cell)
 
 
 func _someone(cell: Vector2i) -> Node2D:

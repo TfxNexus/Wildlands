@@ -15,6 +15,7 @@ import recolour
 SIZE, COLUMNS = 16, 16
 INK = (29, 22, 38, 255)            # every icon has this outline
 REMADE = ["iron_ingot", "ore", "copper_ore", "gold_ore"]   # recoloured although an older picture exists
+SAME = {"wood": "oak_log"}           # items that borrow the picture of another name
 FILLS_SLOT = ("wall", "floor")     # square pieces: the outline goes inside, along the edge
 ROW, GRID, NAMES = "assets/art/pack/icons.png", "assets/art/pack/icon_grid.png", "data/icons.json"
 
@@ -51,7 +52,9 @@ made = recolour.icons()
 names += [name for name in made if name not in names]
 grid = Image.new("RGBA", (COLUMNS * SIZE, -(-len(names) // COLUMNS) * SIZE))
 for i, name in enumerate(names):
-    if name in loose:
+    if name in SAME:
+        icon = made[SAME[name]]
+    elif name in loose:
         icon = Image.open(loose[name]).convert("RGBA")
         if icon.size != (SIZE, SIZE):
             raise SystemExit("%s must be 16x16, it is %dx%d" % (loose[name], *icon.size))

@@ -87,14 +87,15 @@ func is_usable(cell: Vector2i) -> bool:
 func judge(cell: Vector2i) -> Target:
 	if _world.building.piece_at(cell) != "":
 		return Target.new(cell, "ok")
-	var def := TileDefs.get_def(_world.get_tile(cell))
-	if ItemDefs.tool_kind(_world.inventory.held()) == "dig" \
-			and (def.has("dig_next") or _world.get_tile(cell) == _world.T.DUG_HOLE):
-		return Target.new(cell, "ok")
+	var kind := ItemDefs.tool_kind(_world.inventory.held())
+	if kind == "dig" or kind == "mine":
+		var ground: String = _world.digging.judge(cell, kind)
+		if ground != "":
+			return Target.new(cell, ground, "" if ground == "ok" else ("pickaxe" if kind == "dig" else "shovel"))
 	var rule := TileDefs.harvest(_world.get_tile(cell))
 	if rule.is_empty():
 		return Target.new(cell)
-	var tier := int(rule.get("tier", 0))
+	var tier: int = _world._gathering.tier_needed(rule, _world._gathering.kind_at(cell, rule))
 	if (rule.has("tool") and not ItemDefs.has_tool(rule["tool"], _world.inventory)) \
 			or ItemDefs.tool_tier("mine", _world.inventory) < tier:
 		return Target.new(cell, "bad", ["pickaxe", "copper_pickaxe", "iron_pickaxe"][tier])
@@ -126,6 +127,11 @@ func hit() -> Target:
 	for cell in cells:
 		if is_usable(cell):
 			return judge(cell)  # a ladder or chest never loses to a rock beside it
+	if (pointer == null or help() == 2) and ItemDefs.tool_kind(_world.inventory.held()) == "mine":
+		if TileDefs.harvest(_world.get_tile(plain)).is_empty():
+			var rock: Variant = _nudge(plain)  # you rather mean a rock than the ground beside it
+			if rock != null:
+				return Target.new(rock, "ok")
 	for cell in cells:
 		var found := judge(cell)
 		if found.state != "":

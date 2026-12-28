@@ -152,7 +152,12 @@ func _clear() -> void:
 
 func _dig(cell: Vector2i) -> void:
 	w.stats.stamina = 100.0
+	w.digging.let_go()
+	var was = w.inventory.slots[w.inventory.selected]
+	var soft: bool = w.digging.judge(cell, "mine") != "ok"
+	w.inventory.slots[w.inventory.selected] = ["shovel" if soft else "gold_pickaxe", 1, 0]
 	w.digging.dig(cell)
+	w.inventory.slots[w.inventory.selected] = was
 
 
 func _give(id: String) -> void:

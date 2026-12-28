@@ -140,7 +140,7 @@ Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 - [x] Stone kinds: granite, limestone, sandstone, slate, basalt, marble
 - [ ] More of each family: fibres, hides, clays, gems, metals (tin and bronze, silver, steel). Full table in `docs/FEATURE_SPECS.md`
 - [x] Recipes take "any wood" or a named one
-- [ ] Tool rules by material: hardness, best tool, level needed
+- [x] Tool rules by material: hardness, best tool, level needed
 
 **Done when:** you can dig up a beach, carry it home and lay it as a path, a birch house looks different from a pine one, and an old save opens with nothing lost.
 

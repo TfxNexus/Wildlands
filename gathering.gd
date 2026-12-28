@@ -33,7 +33,7 @@ func interact() -> void:
 ## One hit on whatever can be harvested on a cell. Does nothing to anything else.
 ## `quiet` leaves out the messages about why it did not work.
 func strike(cell: Vector2i, quiet: bool = false) -> void:
-	if ItemDefs.tool_kind(_world.inventory.held()) == "dig" and _world.digging.dig(cell, quiet):
+	if ItemDefs.tool_kind(_world.inventory.held()) in ["dig", "mine"] and _world.digging.dig(cell, quiet):
 		return
 	var rule := TileDefs.harvest(_world.get_tile(cell))
 	if rule.is_empty():
@@ -43,11 +43,14 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 			_world.hud.toast("Hold your tool (1-9)" if ItemDefs.owns_tool(rule["tool"], _world.inventory) \
 				else String(rule["missing_tool"]).replace("(C ", "(%s " % Keybinds.name_of("craft")))
 		return
-	if ItemDefs.tool_tier("mine", _world.inventory) < int(rule.get("tier", 0)):
+	var kind := kind_at(cell, rule)
+	var tier := tier_needed(rule, kind)
+	if ItemDefs.tool_tier("mine", _world.inventory) < tier:
 		if not quiet:
-			_world.hud.toast("Too hard. Needs %s pick" % ["a copper", "a copper", "an iron"][int(rule["tier"])])
+			var what := ItemDefs.display_name(kind) + " is too" if ItemDefs.value(kind, "tier") >= tier else "Too"
+			_world.hud.toast("%s hard. Needs %s pick" % [what, ["a copper", "a copper", "an iron"][tier]])
 		return
-	var need := hits_needed(rule)
+	var need := hits_needed(rule, kind)
 	var cost := stamina_cost(rule) / need
 	if cost > 0.0 and not _world.stats.spend_stamina(cost):
 		if not quiet:
@@ -67,18 +70,33 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	_world.set_tile(cell, TileDefs.id_of(rule["becomes"]))
 	if rule.has("sound"):
 		_world.audio.play(rule["sound"])
+	if rule.get("sound", "") == "mine":
+		_world.digging.pause()  # the ground under the rock stays until you press again
 	if not _told_stump and TileDefs.get_def(_world.get_tile(cell)).has("stump"):
 		_told_stump = true
 		_world.hud.toast("It grows back. Dig the stump out to stop it", 3.0)
 	_give(drops, _world.ground.map_to_local(cell))
 
 
-## Trees and rocks take several hits; a better tool in hand needs fewer. Plants take one.
-func hits_needed(rule: Dictionary) -> int:
+## The wood or stone on a cell, "" if it is neither. Ore is ore, whatever stone it lies in.
+func kind_at(cell: Vector2i, rule: Dictionary) -> String:
+	if rule.get("sound", "") == "mine" and rule["drops"][0]["item"] != "stone":
+		return ""
+	return Materials.kind_of(rule["drops"], _world, cell, _world._chunks.look_of(cell))
+
+
+## Which pickaxe this takes: 0 any, 1 copper, 2 iron.
+func tier_needed(rule: Dictionary, kind: String) -> int:
+	return maxi(int(rule.get("tier", 0)), int(ItemDefs.value(kind, "tier")))
+
+
+## Trees and rocks take several hits, more or fewer by what they are made of; a better tool
+## in hand needs fewer. Plants take one.
+func hits_needed(rule: Dictionary, made_of: String = "") -> int:
 	var kind: String = rule.get("sound", "")
 	if ItemDefs.classic_tools or (kind != "chop" and kind != "mine"):
 		return 1
-	return 5 - mini(3, ItemDefs.tool_bonus(kind, _world.inventory))
+	return maxi(1, 5 + int(ItemDefs.value(made_of, "hard")) - mini(3, ItemDefs.tool_bonus(kind, _world.inventory)))
 
 
 ## Chopping and mining tire you out; a good tool makes it easier. Picking is free.
