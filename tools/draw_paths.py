@@ -1,8 +1,9 @@
 """Draws the paths you can lay (original art): assets/art/paths.png and their icons.
-Four kinds, four rows each: stepping stones, boardwalk, cobbles, bricks. A pattern repeats
+Six kinds, four rows each: stepping stones, boardwalk, cobbles, bricks, white and blue bricks. A pattern repeats
 every two tiles, so the rows are its four quarters. The columns say on which sides the path
 goes on (1 north, 2 east, 4 south, 8 west); the other sides get an edge.
 Run it before build_icons.py:   python tools/draw_paths.py"""
+import json
 import math
 import os
 import random
@@ -15,7 +16,8 @@ SHADOW = (24, 20, 34, 70)
 INK = (29, 22, 38, 255)
 STONE = ["454856", "656979", "868a98", "a3a7b2", "c0c3ca"]
 WOOD = ["4d382c", "79583f", "9a7450", "b48d64", "cda97c"]
-CLAY = ["57291f", "85402e", "a9543a", "c06c4a", "d68a62"]
+with open(os.path.join(ROOT, "data", "materials.json"), encoding="utf-8") as f:
+    FIRED = [m for m in json.load(f)["families"] if m["id"] == "fired"][0]["materials"]
 
 
 def rgb(text):
@@ -103,7 +105,7 @@ def boardwalk():
     return img
 
 
-def bricks():
+def bricks(CLAY):
     img = Image.new("RGBA", (P, P))
     rng = random.Random(33)
     joint = mix(rgb(CLAY[0]), rgb("8a7a68"), 0.35)
@@ -166,7 +168,8 @@ def icon(tile, dark):
 
 if __name__ == "__main__":
     kinds = [("stepping_stones", stepping(), None, None, False), ("boardwalk", boardwalk(), rgb(WOOD[0]), None, False),
-             ("cobbles", cobbles(), rgb(STONE[0]), None, True), ("bricks", bricks(), rgb(CLAY[0]), rgb(CLAY[1]), False)]
+             ("cobbles", cobbles(), rgb(STONE[0]), None, True), *((name, bricks(FIRED[c]), rgb(FIRED[c][0]), rgb(FIRED[c][1]), False) for name, c in
+               (("bricks", "fired_red"), ("white_clay_bricks", "fired_white"), ("blue_clay_bricks", "fired_blue")))]
     sheet = Image.new("RGBA", (16 * T, len(kinds) * 4 * T))
     for k, (name, pattern, dark, border, rough) in enumerate(kinds):
         for part in range(4):
@@ -176,4 +179,4 @@ if __name__ == "__main__":
                 sheet.paste(edged(tile, mask, dark, border, rough) if dark else tile, (mask * T, (k * 4 + part) * T))
         icon(pattern, dark or rgb(STONE[0])).save(os.path.join(ROOT, "tools", "icons", name + ".png"))
     sheet.save(os.path.join(ROOT, "assets", "art", "paths.png"))
-    print("4 paths")
+    print("%d paths" % len(kinds))

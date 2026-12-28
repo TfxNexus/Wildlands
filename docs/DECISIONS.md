@@ -552,3 +552,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Cotton, wool, silk, thick hide and scales needed a source and a use. Metal already is the ladder for defence.
 - **Decision:** The new kinds are in the groups "fiber" and "hide", so every older recipe takes them. Cloth, tunic and vest are one recipe each (`made_of`). Tunics protect little and each does one thing; vests are armour from before metal. Effects are numbers on the item, like the rings; shares are capped at all of it (`Survival.worn_share()`), so a scale vest and an emerald ring together stop poison. No loom yet: stations grow in 2.6.
 - **Consequences:** One in a hundred grass tiles is now a cotton bush, also in grass you haven't touched in older worlds. Wool comes from goats, as there are no sheep.
+
+## D-084: Three clays, and bricks as their building set
+- **Status:** Accepted and built in 2.3
+- **Context:** Clay had one kind and one use. The plan asks for bricks and pots.
+- **Decision:** Red, white and blue clay, each under another land, in the group "clay_block". Every clay bakes into walls and paving of its own colour; a house has one colour unless you mix it on purpose. Besides the colour, white is best for the jug and blue makes salve. Fired colours are the family "fired" in `data/materials.json`. Water is one item: `Survival.water_room()` adds up what your vessels hold. No storage pots: chests do that, and storage grows in 2.6.
+- **Consequences:** The soil under swamps and mountains changed, also in older worlds. Two more terrain rows and two more paths. `draw_item_icons.py` must run before `draw_houses.py`, which gives the oak door its colour.

@@ -132,7 +132,7 @@ func secondary() -> bool:
 	elif Building.PIECES.has(id):
 		GameState.build_choice = id
 		_world._actions.place()
-	elif id == "water" or id == "waterskin":
+	elif id in ["water", "waterskin", "jug"]:
 		if _world.get_tile(cell) == _world.T.WATER:
 			_world._gathering.interact()
 		else:

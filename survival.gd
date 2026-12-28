@@ -202,14 +202,22 @@ func _check_worn() -> void:
 
 # --- Drinking -----------------------------------------------------------------
 
-## Use on water. Drinks and fills the waterskin at a fresh pond. Returns true if it did
+## How many sips you can carry: a waterskin and a clay jug add up.
+func water_room() -> int:
+	var sips := 0
+	for vessel: Array in [["waterskin", "skin_charges"], ["jug", "jug_charges"]]:
+		if _world.inventory.count(vessel[0]) > 0:
+			sips += int(Balance.num("drink", vessel[1]))
+	return sips
+
+
+## Use on water. Drinks and fills the waterskin and jug at a fresh pond. Returns true if it did
 ## something (otherwise the caller may fish).
 func use_water(cell: Vector2i) -> bool:
 	var stats: SurvivalStats = _world.stats
-	var has_skin: bool = _world.inventory.count("waterskin") > 0
-	var charges := int(Balance.num("drink", "skin_charges"))
+	var charges := water_room()
 	var thirsty := stats.thirst <= SurvivalStats.MAX_THIRST - 10.0
-	var room: bool = has_skin and _world.inventory.count("water") < charges
+	var room: bool = _world.inventory.count("water") < charges
 	if not thirsty and not room:
 		return false
 	if not CaveGenerator.is_under(cell) and _world._actions.reaches_open_sea(cell):
@@ -224,9 +232,10 @@ func use_water(cell: Vector2i) -> bool:
 		parts.append("Drank")
 		_world.effects.use("drink", "water")
 	if room:
-		_world.effects.use("fill", "waterskin", _world.ground.map_to_local(cell) - _world.player.position)
+		var vessel := "waterskin" if _world.inventory.count("waterskin") > 0 else "jug"
+		_world.effects.use("fill", vessel, _world.ground.map_to_local(cell) - _world.player.position)
 		_world.inventory.add("water", charges - _world.inventory.count("water"))
-		parts.append("Filled the waterskin")
+		parts.append("Filled the %s" % vessel)
 	_world.audio.play("eat")
 	_world.hud.toast(". ".join(parts))
 	return true
@@ -241,7 +250,7 @@ func drink() -> void:
 		GameState.count("drinks")
 		_world.audio.play("eat")
 		_world.effects.use("drink", "water")
-		_world.hud.toast("Drank from the waterskin")
+		_world.hud.toast("Drank from the %s" % ("waterskin" if _world.inventory.count("waterskin") > 0 else "jug"))
 		return
 	for id in ["coconut", "tea", "berries"]:
 		if _world.inventory.count(id) > 0:

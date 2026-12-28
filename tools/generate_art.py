@@ -1289,7 +1289,7 @@ def shade(c, k):
 EDGE_SETS = 3  # ragged borders to choose from, so a long one doesn't repeat every tile
 # how each terrain ends, lowest first: size of its clumps in px, how far they stick out, and loose bits per hundred px
 EDGES = [(4, 0.0, 0), (3, 1.5, 9), (4, 1.2, 14), (2, 1.9, 5), (2, 1.8, 4), (5, 1.7, 3), (2, 1.8, 6), (3, 1.6, 9),
-         (3, 1.6, 9), (3, 1.7, 8), (5, 1.4, 2), (4, 1.8, 2), (2, 2.0, 16), (6, 1.0, 1)]   # cave floor, and those of draw_soils.py
+         (3, 1.6, 9), (3, 1.7, 8), (5, 1.4, 2), (4, 1.8, 2), (2, 2.0, 16), (6, 1.0, 1), (5, 1.4, 2), (5, 1.4, 2)]   # cave floor, and those of draw_soils.py
 
 
 def edge_noise(level, version):

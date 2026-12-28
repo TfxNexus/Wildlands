@@ -299,7 +299,7 @@ func _turn() -> void:
 		var id: String = shown[int(_clock / TURN) % shown.size()]
 		row["icon"].texture = Icons.texture(id)
 		row["button"].set_meta("item", id)
-		row["name"].text = "Any " + row["id"] if any and Crafting.members(row["id"]).size() > 1 else ItemDefs.display_name(id)
+		row["name"].text = "Any " + String(row["id"]).trim_suffix("_block") if any and Crafting.members(row["id"]).size() > 1 else ItemDefs.display_name(id)
 
 
 func _process(delta: float) -> void:

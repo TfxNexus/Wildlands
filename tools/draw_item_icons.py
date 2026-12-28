@@ -170,6 +170,7 @@ def swap(rows, **colours):
 
 PLANK, BAND = "..#c#dcbdcb#b#", "..#c#srqsrq#b#"
 IRON = ("3f6076", "5f8ba0", "86b6c6", "b4dbe2", "eefafa")
+FIRED = ("6a3020", "95482f", "ba6242", "d58560", "efb08c")
 GOLD = ("7a3f10", "b8701a", "e8a428", "ffd352", "fff4b0")
 C.update({"6": "3d3548", "7": "524860"})   # an empty symbol
 SET = {   # item: rows, or (rows, material)
@@ -203,6 +204,8 @@ SET = {   # item: rows, or (rows, material)
                   ".#o#zzzzZZ##m#", "#onn##zzz##nmm#", "#onnnn###nnnmm#", ".#nnnonnnnmmm#", ".#deeddeeddee#", "..#mnnnnmmml#", "...#########"],
     "arrow": ["...........####", ".........##uus#", "........#uutsr#", ".........##trr#", "........#ed#r#", ".......#ed#.#", "......#ed#", ".....#ed#", "....#ed#",
               ".###ed#", "#zzRd#", "#WzzR#", ".#WzzZ#", "..#WWZ#", "...###"],
+    "jug": (["", ".....#####", "....#54443#", "....#21112#", ".....#543####", ".....#543#22#", "....##432##2#", "...#554433#2#", "..#55444333#2#", "..#54kkkk33#2#", "..#5kjjjjk3##",
+             "..#544444332#", "..#444443322#", "...#4433322#", "....#33222#", ".....#####"], FIRED),
     "door": ["..############", "..#dccccccccb#", "..#c########b#", PLANK, PLANK, BAND, PLANK, PLANK, "..#c#dcbdjb#b#", "..#c#dcbdhb#b#", PLANK, BAND, PLANK, PLANK,
              PLANK, "..############"],
 }

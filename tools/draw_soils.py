@@ -1,5 +1,5 @@
-"""Draws the grounds you only get by digging and laying (original art): rows 10 to 14 of
-assets/art/ground.png (dirt, clay, mud, gravel, ice), with the same ragged edges as the others,
+"""Draws the grounds you only get by digging and laying (original art): rows 10 to 16 of
+assets/art/ground.png (dirt, clay, mud, gravel, ice, white clay, blue clay), with the same ragged edges as the others,
 and the icons of the natural grounds as blocks in tools/icons/.
 Run it after import_pixel_crawler.py and before build_icons.py:   python tools/draw_soils.py"""
 import json
@@ -52,9 +52,9 @@ def dirt(v):
     return t.img
 
 
-def clay(v):
-    dark, shade, base, light, bright = (rgb(c) for c in SOILS["clay"])
-    t = Tile(mix(base, light, 0.35), 3100 + v)
+def clay(v, kind="clay", seed=3100):
+    dark, shade, base, light, bright = (rgb(c) for c in SOILS[kind])
+    t = Tile(mix(base, light, 0.35), seed + v)
     for _ in range(4):                          # smooth smears
         x, y = t.spot()
         for k in range(t.rng.randrange(3, 7)):
@@ -123,6 +123,14 @@ def ice(v):
     return t.img
 
 
+def white_clay(v):
+    return clay(v, "white_clay", 3500)
+
+
+def blue_clay(v):
+    return clay(v, "blue_clay", 3600)
+
+
 # natural grounds as blocks: the colours of the top, and of the sides if they differ
 BLOCKS = {"grass": (["567c30", "74963c", "8aab48", "a6c456", "c4dc74"], "dirt"),
           "forest": (["385a28", "4b7032", "5c843a", "759c42", "90b454"], "dirt"),
@@ -134,7 +142,7 @@ BLOCKS = {"grass": (["567c30", "74963c", "8aab48", "a6c456", "c4dc74"], "dirt"),
 
 # their rows in ground.png, counted from 1: "terrain" in data/tiles.json
 TERRAIN = {"sand": 1, "stone": 2, "desert": 3, "forest": 4, "grass": 5, "snow": 6, "swamp": 7, "rock": 8,
-           "dirt": 10, "clay": 11, "mud": 12, "gravel": 13, "ice": 14}
+           "dirt": 10, "clay": 11, "mud": 12, "gravel": 13, "ice": 14, "white_clay": 15, "blue_clay": 16}
 
 
 def block(top, sides):
@@ -173,15 +181,15 @@ def like_ground(img, terrain, sheet):
 if __name__ == "__main__":
     path = os.path.join(OUT, "ground.png")
     old = Image.open(path).convert("RGBA").crop((0, 0, 56 * T, FIRST * T))
-    ours = terrain_rows([[make(v) for v in range(8)] for make in (dirt, clay, mud, gravel, ice)], FIRST)
+    ours = terrain_rows([[make(v) for v in range(8)] for make in (dirt, clay, mud, gravel, ice, white_clay, blue_clay)], FIRST)
     done = Image.new("RGBA", (old.width, old.height + ours.height))
     done.paste(old, (0, 0))
     done.paste(ours, (0, old.height))
     done.save(path)
     for name, (top, sides) in BLOCKS.items():
         like_ground(block(top, sides), TERRAIN[name], done).save(os.path.join(ROOT, "tools", "icons", name + "_block.png"))
-    for name in ("dirt", "clay", "mud", "gravel", "ice", "snow", "sand"):
-        own = os.path.join(MASTERS, "block_%s.png" % name)
+    for name in ("dirt", "clay", "mud", "gravel", "ice", "snow", "sand", "white_clay", "blue_clay"):
+        own = os.path.join(MASTERS, "block_%s.png" % name.split("_")[-1])
         plain = Image.open(own if os.path.exists(own) else os.path.join(MASTERS, "block.png")).convert("RGBA")
         like_ground(paint(plain, SOILS[name]), TERRAIN[name], done).save(os.path.join(ROOT, "tools", "icons", name + "_block.png"))
-    print("5 grounds and %d blocks" % len(TERRAIN))
+    print("7 grounds and %d blocks" % len(TERRAIN))

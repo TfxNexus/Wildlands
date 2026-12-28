@@ -29,7 +29,7 @@
 		"range": 150, "stamina": 6, "recover_miss": 0.75, "recover_hit": 0.5},
 	"ground": {"creep_seconds": 600},
 	"effects": {"poison_damage": 1.0, "well_fed_regen": 2.0, "well_fed_stamina": 1.5},
-	"drink": {"fresh_water": 40, "skin_water": 40, "skin_charges": 3},
+	"drink": {"fresh_water": 40, "skin_water": 40, "skin_charges": 3, "jug_charges": 6},
 	"loot": {"pickup_radius": 16, "merge_distance": 20, "toss_seconds": 0.35, "toss_height": 16, "hover_seconds": 0.35, "max_drops": 200, "despawn_seconds": 600, "drop_delay": 1.0},
 	"difficulty": {
 		"levels_per_island": 3,

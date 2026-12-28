@@ -305,5 +305,13 @@
 	"plain_hide",
 	"plain_vest",
 	"thick_vest",
-	"scale_vest"
+	"scale_vest",
+	"blue_clay_block",
+	"blue_clay_bricks",
+	"blue_clay_wall",
+	"brick_wall",
+	"jug",
+	"white_clay_block",
+	"white_clay_bricks",
+	"white_clay_wall"
 ]

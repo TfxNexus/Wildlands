@@ -31,7 +31,7 @@ func _run() -> void:
 	inv = w.inventory
 
 	print("Tabs")
-	_check(Crafting.tabs().size() == 8 and Crafting.listed().size() == Crafting.recipes().size() - 1, "eight tabs, and salve is listed once")
+	_check(Crafting.tabs().size() == 8 and Crafting.listed().size() == Crafting.recipes().size() - 2, "eight tabs, and salve is listed once")
 	for case: Array in [["waterskin", "Tools"], ["salve", "Food"], ["rope", "Materials"], ["iron_ingot", "Materials"], ["stepping_stones", "Build"], ["raft", "Special"]]:
 		_check(_recipe(case[0])["tab"] == case[1], "%s is under %s" % case)
 	_check(Crafting.recipes().all(func(r: Dictionary) -> bool: return r["inputs"].size() <= w.craft_menu._details.ROWS), "no recipe has more ingredients than fit")

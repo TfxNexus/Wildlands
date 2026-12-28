@@ -150,13 +150,13 @@ func throw(index: int, amount: int) -> void:
 		_world.hud.toast("It would sink. Go ashore first")
 		return
 	if id == "water":
-		_world.hud.toast("That stays in the waterskin")
+		_world.hud.toast("The water stays in your bag")
 		return
 	var quality := inventory.quality(id)
 	var taken := inventory.take_from(index, amount)
 	if inventory.count(id) == 0:
-		if id == "waterskin":
-			inventory.remove("water", inventory.count("water"))
+		if id in ["waterskin", "jug"]:
+			inventory.remove("water", maxi(0, inventory.count("water") - _world.survival.water_room()))
 		_world.survival.forget(id)  # you can't wear what you gave up
 	var ahead: Vector2 = _world.player.position + Vector2(_world.player.facing) * 24.0
 	_world.effects.use("toss", id)

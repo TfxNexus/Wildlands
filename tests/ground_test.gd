@@ -2,7 +2,7 @@ extends SceneTree
 ## Ground blocks (2.3): dig them up, carry them, lay them, and lead water into pits.
 ##   godot --headless --path . -s tests/ground_test.gd
 
-const BLOCKS: Array[String] = ["dirt", "grass", "forest", "swamp", "sand", "desert", "snow", "ice", "clay", "mud", "gravel", "rock", "stone"]
+const BLOCKS: Array[String] = ["dirt", "grass", "forest", "swamp", "sand", "desert", "snow", "ice", "clay", "mud", "gravel", "rock", "stone", "white_clay", "blue_clay"]
 
 var _failed := 0
 var w

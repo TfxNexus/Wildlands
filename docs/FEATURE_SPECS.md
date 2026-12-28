@@ -98,14 +98,14 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 
 **Built so far (D-074):** the shovel digs soft ground, the pickaxe stone, rocky ground and ice (D-077). A ground is four blocks deep: its surface, then the three in `"soil"` (`data/tiles.json`); taking the last one opens the hole. Swapping open ground needs its tool in the bag. Water enters pits from the second strike on, waits while someone stands in them, and never enters a finished hole. In caves a block lies on the rock and comes up again. Grass creeps back over bare dirt (D-078). Not built: buckets.
 
-**Paths (built, D-075):** stepping stones (1 stone for 2), boardwalk (1 wood for 2), cobbles (2 stone for 3), brick paving (2 clay and 1 wood for 4, by a furnace) and the wooden floor. They lie on any open ground, also under your feet, not over pits or water. Laying one over another gives the old one back. No walking speed bonus.
+**Paths (built, D-075):** stepping stones (1 stone for 2), boardwalk (1 wood for 2), cobbles (2 stone for 3), brick paving (2 clay of one colour and 1 wood for 4, by a furnace) and the wooden floor. They lie on any open ground, also under your feet, not over pits or water. Laying one over another gives the old one back. No walking speed bonus.
 
 ### Material families
 | Family | Kinds | What differs |
 |---|---|---|
 | Wood | Oak, birch, pine, palm, mangrove, charred, glowcap | Colour, planks, strength. Pine gives resin, palm bends for boats, charred burns longest |
 | Stone | Granite, limestone, sandstone, slate, basalt, marble | Colour, bricks, strength, how fast you mine it |
-| Soil | Dirt, sand, clay, mud, gravel, snow, ice | Clay makes bricks and pots, sand makes glass |
+| Soil | Dirt, sand, red, white and blue clay, mud, gravel, snow, ice | Clay makes bricks and pots, sand makes glass |
 | Metal | Copper, tin, bronze, iron, steel, silver, gold, deep metal (3.5) | Tool level and use: silver hurts night creatures, gold is for trade and fine gear |
 | Fibre and hide | Plant fibre, cotton, wool, silk; hide, thick hide, scales | Ropes, cloth, armour |
 | Gems | Quartz, amber, ruby, sapphire, emerald | Accessories, trade, lamps |
@@ -133,6 +133,16 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 | Gold | 2 ore, 1 coal | Everything | 10 | 12 |
 | Steel | 1 iron ingot, 2 coal | Everything, fastest | 11 | 14 |
 | Silver | 2 ore, 1 coal | none | 8, and 7 more against slimes, bats, spiders | none |
+
+**Clays (built, D-084):** all baked by a furnace, except the salve.
+
+| Clay | Under | Best for |
+|---|---|---|
+| Red | Beaches (2nd block down), deserts (3rd) | Red brick walls and paving |
+| White | Mountain ground, from the 2nd block | White bricks; a jug takes 2 instead of 4 |
+| Blue | Swamps, from the 2nd block | Blue bricks; salve from 1 clay and 1 herb |
+
+Brick walls: 2 clay and 1 wood for 2. The jug holds 6 sips, the waterskin 3; they add up. Glass from sand comes with the greenhouse (2.9).
 
 **Fibres and hides (built, D-083):** 3 of one fibre make 1 cloth, 3 cloth make a tunic, 5 hides and 2 fibre make a vest. All by hand.
 

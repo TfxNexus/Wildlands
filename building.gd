@@ -44,7 +44,7 @@ static func _hits(id: String) -> int:
 		return int(HITS[id])
 	if _is_stone_wall(id):
 		return STONE_HITS
-	return int(HITS[id.get_slice("_", 1)])
+	return int(HITS[id.get_slice("_", id.get_slice_count("_") - 1)])
 
 
 static func _is_stone_wall(id: String) -> bool:

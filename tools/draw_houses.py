@@ -1,7 +1,7 @@
-"""Walls, doors and floors in every wood, walls and rocks in every stone, and the birch tree.
+"""Walls, doors and floors in every wood, walls and rocks in every stone, brick walls, and the birch tree.
 Shapes come from draw_walls.py and the oak pictures, colours from data/materials.json, so a
 new material is one line there and one name here. Adds rows below the oak ones:
-  pack/walls.png      one row per material: oak, birch, pine, palm, mangrove, charred, then stones
+  pack/walls.png      one row per material: oak, birch, pine, palm, mangrove, charred, then stones, then bricks
   pack/furniture.png  one row per wood (columns 0 to 3 are the doors)
   pack/floor.png      four rows per wood
 and makes pack/stones.png: rocks in every stone, then peaks in every stone, six pictures each.
@@ -17,6 +17,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PACK = os.path.join(ROOT, "assets", "art", "pack")
 WOODS = ["birch", "pine", "palm", "mangrove", "charred"]
 STONES = ["granite", "limestone", "sandstone", "slate", "basalt", "marble"]
+BRICKS = {"brick": "fired_red", "white_clay": "fired_white", "blue_clay": "fired_blue"}
 OAK = list(walls.WOOD)
 OAK_FACE = walls.face
 with open(os.path.join(ROOT, "data", "materials.json"), encoding="utf-8") as f:
@@ -75,6 +76,18 @@ def masonry(x, y):
     if along % 8 == 0:
         level = min(6, level + 1)
     return level
+
+
+def brickwork(x, y):
+    """Small bricks in courses of three px, every one a little different."""
+    row, part = divmod(y - walls.FACE - 1, 3)
+    if y in (walls.FACE, walls.FOOT):
+        return 0
+    along = (x - 4 + row % 2 * 2) % 16
+    if part == 2 or along % 4 == 3:
+        return 1
+    level = (4, 5, 3, 4, 5, 4, 3)[(along // 4 + row * 3) % 7]
+    return level + 1 if part == 0 and along % 4 == 0 else level
 
 
 def tall(name, width, height, row):
@@ -150,17 +163,17 @@ def rocks():
 if __name__ == "__main__":
     masks = range(16)
     size = walls.CELL
-    sheet = tall("walls.png", 16 * size, (1 + len(WOODS) + len(STONES)) * size, size)
+    sheet = tall("walls.png", 16 * size, (1 + len(WOODS) + len(STONES) + len(BRICKS)) * size, size)
     doors = tall("furniture.png", 144, (1 + len(WOODS)) * size, size)
     floors = tall("floor.png", 64, (1 + len(WOODS)) * 64, 64)
     icons = os.path.join(ROOT, "tools", "icons")
     front, floor = doors.crop((0, 0, 4 * size, size)), floors.crop((0, 0, 64, 64))
     door_icon, floor_icon = (Image.open(os.path.join(icons, n + ".png")).convert("RGBA") for n in ("door", "floor"))
-    for row, name in enumerate(WOODS + STONES, 1):
+    for row, name in enumerate(WOODS + STONES + list(BRICKS), 1):
         wood = name in WOODS
-        colours = ramp("wood" if wood else "stone", name)
+        colours = ramp("wood", name) if wood else ramp("fired", BRICKS[name]) if name in BRICKS else ramp("stone", name)
         walls.WOOD[:] = colours
-        walls.face = OAK_FACE if wood else masonry
+        walls.face = OAK_FACE if wood else brickwork if name in BRICKS else masonry
         for mask in masks:
             sheet.paste(walls.wall(mask), (mask * size, row * size))
         walls.wall(walls.E | walls.W).crop((4, 5, 20, 21)).save(os.path.join(icons, name + "_wall.png"))

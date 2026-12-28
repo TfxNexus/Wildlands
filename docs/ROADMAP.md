@@ -142,7 +142,7 @@ Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 - [x] More metals: tin and bronze, silver, steel (D-081)
 - [x] Gems: five kinds, cut at an anvil, and a ring with its own use for each (D-082)
 - [x] Fibres and hides: cotton, wool, silk, thick hide, scales; cloth, tunics and vests (D-083)
-- [ ] More of the other families: clays. Full table in `docs/FEATURE_SPECS.md`
+- [x] Clays: red, white and blue, with brick walls and paving, a jug and a salve (D-084). Full table in `docs/FEATURE_SPECS.md`
 - [x] Recipes take "any wood" or a named one
 - [x] Tool rules by material: hardness, best tool, level needed
 

@@ -26,7 +26,7 @@
 		{"id": "stew", "name": "Stew", "food": 55, "drink": 15, "well_fed": 150, "warm": 15, "hide_empty": true},
 		{"id": "tea", "name": "Herb tea", "drink": 35, "cures": true, "warm": 25, "hide_empty": true},
 		{"id": "waterskin", "name": "Waterskin", "max": 1, "hide_empty": true, "info": "Holds 3 sips of fresh water"},
-		{"id": "water", "name": "Water", "max": 3, "hide_empty": true, "info": "A sip restores thirst"},
+		{"id": "water", "name": "Water", "max": 9, "hide_empty": true, "info": "A sip restores thirst"},
 		{"id": "coat", "name": "Fur coat", "max": 1, "hide_empty": true, "slot": "body", "defense": 2, "insulation": 24},
 		{"id": "sun_wrap", "name": "Sun wrap", "max": 1, "hide_empty": true, "slot": "body", "defense": 1, "insulation": -22},
 		{"id": "leanto", "name": "Leaf shelter", "hide_empty": true, "info": "Put it down and stand beside it: out of the heat and cold"},
@@ -108,7 +108,7 @@
 		{"id": "desert_block", "name": "Desert sand", "hide_empty": true, "info": "Right click to lay it"},
 		{"id": "snow_block", "name": "Snow", "hide_empty": true, "info": "Right click to lay it"},
 		{"id": "ice_block", "name": "Ice", "hide_empty": true, "info": "Right click to lay it"},
-		{"id": "clay_block", "name": "Clay", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "clay_block", "name": "Red clay", "hide_empty": true, "info": "From beaches and deserts. Lay it or bake it"},
 		{"id": "mud_block", "name": "Mud", "hide_empty": true, "info": "Right click to lay it"},
 		{"id": "gravel_block", "name": "Gravel", "hide_empty": true, "info": "Right click to lay it"},
 		{"id": "rock_block", "name": "Rocky ground", "hide_empty": true, "info": "Right click to lay it"},
@@ -116,7 +116,7 @@
 		{"id": "stepping_stones", "name": "Stepping stones", "hide_empty": true, "info": "Flat stones to walk on. The ground shows between them"},
 		{"id": "boardwalk", "name": "Boardwalk", "hide_empty": true, "info": "Weathered planks for a path"},
 		{"id": "cobbles", "name": "Cobbles", "hide_empty": true, "info": "A paved road or yard"},
-		{"id": "bricks", "name": "Brick paving", "hide_empty": true, "info": "Baked clay for a neat path or floor"},
+		{"id": "bricks", "name": "Brick paving", "material": "fired_red", "hide_empty": true, "info": "Baked clay for a neat path or floor"},
 		{"id": "birch_log", "name": "Birch log", "group": "wood", "material": "birch", "hide_empty": true, "info": "Makes more arrows. From light green trees"},
 		{"id": "pine_log", "name": "Pine log", "group": "wood", "material": "pine", "hide_empty": true, "info": "Makes more torches. From snowy trees"},
 		{"id": "palm_log", "hard": -1, "name": "Palm log", "group": "wood", "material": "palm", "hide_empty": true, "info": "A raft takes half as much. From palms"},
@@ -197,6 +197,14 @@
 		{"id": "silk_tunic", "name": "Silk tunic", "max": 1, "slot": "body", "defense": 1, "save_stamina": 0.3, "info": "Sprinting tires you 30% less", "hide_empty": true},
 		{"id": "plain_vest", "name": "Hide vest", "max": 1, "slot": "body", "defense": 3, "insulation": 6, "hide_empty": true},
 		{"id": "thick_vest", "name": "Thick hide vest", "max": 1, "slot": "body", "defense": 4, "insulation": 12, "hide_empty": true},
-		{"id": "scale_vest", "name": "Scale vest", "max": 1, "slot": "body", "defense": 4, "resist_poison": 0.5, "info": "Halves poison", "hide_empty": true}
+		{"id": "scale_vest", "name": "Scale vest", "max": 1, "slot": "body", "defense": 4, "resist_poison": 0.5, "info": "Halves poison", "hide_empty": true},
+		{"id": "white_clay_block", "name": "White clay", "group": "clay_block", "material": "white_clay", "info": "From below mountain gravel. Best for jugs", "hide_empty": true},
+		{"id": "blue_clay_block", "name": "Blue clay", "group": "clay_block", "material": "blue_clay", "info": "From below swamp mud. Good for wounds", "hide_empty": true},
+		{"id": "brick_wall", "name": "Brick wall", "material": "fired_red", "info": "Stronger than wood", "hide_empty": true},
+		{"id": "white_clay_wall", "name": "White brick wall", "material": "fired_white", "info": "Stronger than wood", "hide_empty": true},
+		{"id": "blue_clay_wall", "name": "Blue brick wall", "material": "fired_blue", "info": "Stronger than wood", "hide_empty": true},
+		{"id": "white_clay_bricks", "name": "White paving", "material": "fired_white", "info": "Baked clay for a neat path or floor", "hide_empty": true},
+		{"id": "blue_clay_bricks", "name": "Blue paving", "material": "fired_blue", "info": "Baked clay for a neat path or floor", "hide_empty": true},
+		{"id": "jug", "name": "Clay jug", "max": 1, "info": "Holds 6 more sips of fresh water", "hide_empty": true}
 	]
 }
