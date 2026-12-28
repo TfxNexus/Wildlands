@@ -8,6 +8,10 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Lay them anywhere outdoors (2.3):** hold a block and right click, or keep the button down to draw a path. On open ground it swaps with what is there (you need a shovel for that). In a hole it fills one step, and the hole remembers what you put in.
 - **Shape water (2.3):** a block laid in water makes land. Water runs into a pit two strikes deep beside it, up to 7 tiles from a natural sea or pond, so you can dig channels and ponds.
 - **Every wood is best at something (2.3).** Oak: beds and chests take half as much. Birch: 8 arrows instead of 5. Pine: 5 torches instead of 3. Palm: a raft takes 20 logs instead of 40. Mangrove: 4 boardwalks instead of 2. Charred: burns like coal in torches and for gold, and smelts iron with one log instead of two. Any wood still works everywhere.
+- **Fibres (2.3):** cotton from white bushes in the grassland, wool from goats, silk from cave spiders. Any of them works where a recipe asks for fiber.
+- **Hides (2.3):** boars give thick hide, snakes and turtles give scales. Any of them works where a recipe asks for hide.
+- **Cloth and clothes (2.3):** weave three of one fibre into cloth, and three cloth into a tunic. Cotton softens heat and cold, wool is the warmest thing to wear, silk makes sprinting 30% less tiring. Vests of hide, thick hide or scales are armour before you have metal; scales also halve poison. A bed takes cloth instead of hide.
+- Goats give wool as well as a hide. Spiders give silk instead of plant fiber.
 - **Gems (2.3):** quartz, amber, ruby, sapphire and emerald in the cave rock. They are rare, and every stretch of caves holds one kind. Crystals can be cut too, like quartz.
 - **Rings (2.3):** cut two rough gems at an anvil and set the stone in gold or silver. There is a new ring slot in the bag; you wear one at a time. Quartz glows, amber keeps out half the cold, ruby adds 2 damage, sapphire makes you thirsty 40% slower, and emerald cuts poison to a third.
 - In the crafting window, a click on an ingredient or a search now also finds the kinds a recipe can make, such as "ruby".

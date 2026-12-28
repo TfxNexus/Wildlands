@@ -546,3 +546,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Gems need a use from the start, or they are only things to collect. The plan had three accessory slots in 3.3.
 - **Decision:** One ring slot now, the rest in 3.3. Each gem has one ring with one effect: quartz `light`, amber `keep_warm`, ruby `strength`, sapphire `save_water`, emerald `resist_poison`. These are numbers on the item, added up over everything worn by `Survival.worn_value()`, so other gear can use them too. Cutting and rings are one recipe each; you pick the stone (`made_of`).
 - **Consequences:** Gem veins are plain rock turned into a vein, like the new ores, so older caves keep their shape. The kind is the same over 40 tiles, so other caves are worth a visit. In 2.7 the cave regions decide instead. A new ring never replaces the one you wear by itself.
+
+## D-083: Clothes are a choice, not a ladder
+- **Status:** Accepted and built in 2.3
+- **Context:** Cotton, wool, silk, thick hide and scales needed a source and a use. Metal already is the ladder for defence.
+- **Decision:** The new kinds are in the groups "fiber" and "hide", so every older recipe takes them. Cloth, tunic and vest are one recipe each (`made_of`). Tunics protect little and each does one thing; vests are armour from before metal. Effects are numbers on the item, like the rings; shares are capped at all of it (`Survival.worn_share()`), so a scale vest and an emerald ring together stop poison. No loom yet: stations grow in 2.6.
+- **Consequences:** One in a hundred grass tiles is now a cotton bush, also in grass you haven't touched in older worlds. Wool comes from goats, as there are no sheep.

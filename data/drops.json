@@ -10,7 +10,7 @@
 			{"item": "hide", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"}
 		],
 		"spider": [
-			{"item": "fiber", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "silk", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
 			{"item": "rope", "min": 1, "max": 1, "chance": 0.3, "rarity": "uncommon"}
 		],
 		"mine_chest": [
@@ -47,7 +47,7 @@
 			{"item": "tusk_armor", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
 			{"item": "tusk_armor", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
 			{"item": "boar_meat", "min": 6, "max": 8, "chance": 1.0, "rarity": "common"},
-			{"item": "hide", "min": 4, "max": 6, "chance": 1.0, "rarity": "common"}
+			{"item": "thick_hide", "min": 4, "max": 6, "chance": 1.0, "rarity": "common"}
 		],
 		"rabbit": [
 			{"item": "rabbit_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
@@ -55,7 +55,7 @@
 		],
 		"boar": [
 			{"item": "boar_meat", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
-			{"item": "hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "thick_hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
 			{"item": "hide_cap", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"}
 		],
 		"wolf": [
@@ -67,15 +67,18 @@
 			{"item": "scorpion_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
 		],
 		"snake": [
-			{"item": "snake_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+			{"item": "snake_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "scale_hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
 		],
 		"goat": [
 			{"item": "goat_meat", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "wool", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
 			{"item": "hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
 			{"item": "hide_boots", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"}
 		],
 		"turtle": [
-			{"item": "turtle_meat", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"}
+			{"item": "turtle_meat", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "scale_hide", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"}
 		],
 		"jellyfish": [
 			{"item": "gel", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"}
@@ -120,6 +123,7 @@
 		],
 		"chest_snow": [
 			{"item": "resin", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "wool", "min": 2, "max": 4, "chance": 0.6, "rarity": "common"},
 			{"item": "hide", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
 			{"item": "iron_helmet", "min": 1, "max": 1, "chance": 0.2, "rarity": "rare"},
 			{"item": "iron_helmet", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}

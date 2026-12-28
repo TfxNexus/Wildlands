@@ -21,7 +21,7 @@ const AROUND := 106.0     # px, everything above and below the list
 const CARD := 20          # px, a picture without a name
 const ACROSS := 11        # pictures in a row
 const HEADING := 52       # px, the name in front of a row
-const NAMED := 20         # this few recipes also show their names
+const NAMED := 22         # this few recipes also show their names
 const PLACES: Array[String] = ["", "hand", "fire", "furnace", "anvil"]
 const PLACE_NAMES: Array[String] = ["any", "none", "campfire", "furnace", "anvil"]
 
@@ -305,7 +305,7 @@ func _grid(columns: int) -> GridContainer:
 func _add_card(grid: GridContainer, recipe: Dictionary, named: bool) -> void:
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2((LIST.x - 12) / 2.0 if named else float(CARD), CARD + 2 if named else CARD)
+	button.custom_minimum_size = Vector2((LIST.x - 12) / 2.0 if named else float(CARD), CARD)
 	button.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton
 		if click != null and click.double_click and click.button_index == MOUSE_BUTTON_LEFT:

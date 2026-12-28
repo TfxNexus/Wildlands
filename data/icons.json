@@ -294,5 +294,16 @@
 	"pine_floor",
 	"pine_wall",
 	"sandstone_wall",
-	"slate_wall"
+	"slate_wall",
+	"cotton",
+	"silk",
+	"wool",
+	"plant_tunic",
+	"cotton_tunic",
+	"wool_tunic",
+	"silk_tunic",
+	"plain_hide",
+	"plain_vest",
+	"thick_vest",
+	"scale_vest"
 ]

@@ -17,6 +17,13 @@
 	"worn": {
 		"coat": {"shirt": ["603c20", "8a5c34", "b07c48"], "chest": "coat", "accent": "eadcc0"},
 		"sun_wrap": {"shirt": ["b8a878", "e8dcb4", "fff6d8"], "chest": "sash", "accent": "c4503c"},
+		"plant_tunic": {"shirt": ["527c2a", "78a63e", "a4cc62"], "chest": "laced", "accent": "5e3820"},
+		"cotton_tunic": {"shirt": ["b4ac9e", "dcd8cc", "f8f6f0"], "chest": "laced", "accent": "845230"},
+		"wool_tunic": {"shirt": ["94806a", "baa68c", "d8c8b0"], "chest": "laced", "accent": "5e3820"},
+		"silk_tunic": {"shirt": ["a86c98", "d098bc", "ecc0d8"], "chest": "laced", "accent": "ffd95c"},
+		"plain_vest": {"shirt": ["7e5028", "a87040", "c48e58"], "chest": "laced", "accent": "5e3820"},
+		"thick_vest": {"shirt": ["48291c", "663c28", "86563a"], "chest": "laced", "accent": "d8a66a"},
+		"scale_vest": {"shirt": ["246444", "388c5c", "60b480"], "chest": "laced", "accent": "ae7845"},
 		"tusk_armor": {"shirt": ["52301f", "7a4a34", "a06848"], "chest": "tusks", "accent": "f4ecd4"},
 		"iron_chestplate": {"shirt": ["626a82", "9aa4b8", "d8deea"], "chest": "plate", "accent": "454a60"},
 		"bronze_chestplate": {"shirt": ["6e4418", "a87034", "d8a060"], "chest": "plate", "accent": "4e3412"},

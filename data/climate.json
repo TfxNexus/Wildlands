@@ -18,6 +18,7 @@
 		"ORE": {"reach": [1.5, 1.5], "gap": "MOUNTAIN"},
 		"CACTUS": {"reach": [2.2, 2.0], "gap": "DESERT"},
 		"BUSH": {"reach": [1.5, 1.5], "gap": "GRASS"},
+		"COTTON": {"reach": [1.5, 1.5], "gap": "GRASS"},
 		"HERB": {"reach": [1.5, 1.5], "gap": "SWAMP"},
 		"MUSHROOM": {"reach": [1.5, 1.5], "gap": "FOREST_FLOOR"}
 	},
@@ -35,6 +36,6 @@
 			"GRASS": [["FOREST", 30], ["MUSHROOM", 34], ["BRAMBLE", 36], ["FOREST_FLOOR", 100]],
 			"FOREST": [["FOREST", 86], ["MUSHROOM", 93], ["BRAMBLE", 97], ["FOREST", 100]]}},
 		{"name": "grassland", "replace": {
-			"GRASS": [["BUSH", 3], ["GRASS", 100]]}}
+			"GRASS": [["BUSH", 3], ["COTTON", 4], ["GRASS", 100]]}}
 	]
 }

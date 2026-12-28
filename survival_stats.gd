@@ -23,6 +23,7 @@ var exhausted := false   # ran out of stamina: no sprinting until it recovers a 
 var is_dead := false
 var pickup_radius := Balance.num("loot", "pickup_radius")  # px; a stat so it can be raised (D-043)
 var water_saved := 0.0     # shares, from what you wear
+var stamina_saved := 0.0   # only of sprinting
 var poison_resisted := 0.0
 var invincible := false   # creative mode: nothing drains or hurts
 var last_cause := ""     # what did the most recent damage, for the death screen
@@ -85,7 +86,7 @@ func _tick_warmth(delta: float, ambient: float) -> void:
 
 func _tick_stamina(delta: float, sprinting: bool) -> void:
 	if sprinting:
-		_use(Balance.num("stamina", "sprint_drain") * delta)
+		_use(Balance.num("stamina", "sprint_drain") * (1.0 - stamina_saved) * delta)
 		return
 	if _rest > 0.0:
 		var waiting := minf(_rest, delta)

@@ -28,8 +28,9 @@ func advance(delta: float) -> void:
 	var sprinting: bool = stats.can_sprint() and _world.player.wants_sprint()
 	_world.player.sprint_scale = Balance.num("stamina", "sprint_speed") if sprinting else 1.0
 	_check_worn()
-	stats.water_saved = worn_value("save_water")
-	stats.poison_resisted = worn_value("resist_poison")
+	stats.water_saved = worn_share("save_water")
+	stats.stamina_saved = worn_share("save_stamina")
+	stats.poison_resisted = worn_share("resist_poison")
 	stats.tick(delta, ambient(), sprinting)
 	_warn("cold", stats.is_cold())
 	_warn("hot", stats.is_hot())
@@ -61,7 +62,9 @@ func ambient() -> float:
 	if near_fire() and temp < float(rules["fire_max"]):
 		temp = minf(float(rules["fire_max"]), temp + float(rules["fire_heat"]))
 	if temp < float(rules["comfort"]):
-		temp = lerpf(temp, float(rules["comfort"]), worn_value("keep_warm"))
+		temp = lerpf(temp, float(rules["comfort"]), worn_share("keep_warm"))
+	else:
+		temp = lerpf(temp, float(rules["comfort"]), worn_share("keep_cool"))
 	return temp
 
 
@@ -155,11 +158,16 @@ func unequip(slot: String) -> void:
 
 
 ## One number of everything you wear added up, such as "strength" of a ring.
+## Shares ("keep_warm", "resist_poison") may add up to more than all: `worn_share()`.
 func worn_value(key: String) -> float:
 	var total := 0.0
 	for id: String in GameState.equipment.values():
 		total += ItemDefs.value(id, key)
 	return total
+
+
+func worn_share(key: String) -> float:
+	return minf(worn_value(key), 1.0)
 
 
 func defense() -> int:

@@ -134,6 +134,18 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 | Steel | 1 iron ingot, 2 coal | Everything, fastest | 11 | 14 |
 | Silver | 2 ore, 1 coal | none | 8, and 7 more against slimes, bats, spiders | none |
 
+**Fibres and hides (built, D-083):** 3 of one fibre make 1 cloth, 3 cloth make a tunic, 5 hides and 2 fibre make a vest. All by hand.
+
+| Clothes | Defence | Effect |
+|---|---|---|
+| Plant tunic | 1 | A little cooler |
+| Cotton tunic | 1 | 40% less heat and cold |
+| Wool tunic | 1 | Warmth +30 (fur coat +24, defence 2) |
+| Silk tunic | 1 | Sprinting tires you 30% less |
+| Hide vest | 3 | Warmth +6 |
+| Thick hide vest | 4 | Warmth +12 |
+| Scale vest | 4 | Halves poison |
+
 **Gems (built, D-082):** 2 rough make 1 cut, 1 cut and 1 gold or silver ingot make a ring, all at an anvil. Quartz and amber come out with any pickaxe, the others need copper.
 
 | Ring | Effect |

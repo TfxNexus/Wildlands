@@ -37,13 +37,14 @@
 			"gold": ["7a3f10", "b8701a", "e8a428", "ffd352", "fff4b0"],
 			"deep": ["2a1048", "4a1e78", "7434a8", "a85cd4", "e4a8f8"]
 		}},
-		{"id": "fibre", "shapes": ["thread", "cloth"], "materials": {
+		{"id": "fibre", "shapes": ["thread", "cloth", "tunic"], "materials": {
 			"plant": ["33501c", "527c2a", "78a63e", "a4cc62", "d4f09c"],
 			"cotton": ["8c8478", "b4ac9e", "d6d0c2", "ece8dc", "ffffff"],
 			"wool": ["6c5a44", "94806a", "baa68c", "d8c8b0", "f0e6d4"],
 			"silk": ["7c4870", "a86c98", "d098bc", "ecc0d8", "fce8f2"]
 		}},
-		{"id": "leather", "shapes": ["hide"], "materials": {
+		{"id": "leather", "shapes": ["hide", "vest"], "materials": {
+			"plain": ["54331a", "7e5028", "a87040", "c48e58", "e0b680"],
 			"thick": ["2c1a14", "48291c", "663c28", "86563a", "a87854"],
 			"scale": ["16402c", "246444", "388c5c", "60b480", "a4e0b0"]
 		}},
