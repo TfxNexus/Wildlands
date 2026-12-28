@@ -1,0 +1,62 @@
+extends SceneTree
+## The menu pieces and whether every menu fits the smallest view.
+## Run: godot --headless --path . -s tests/ui_style_test.gd
+
+var _failed := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	GameSettings.path = "user://test_ui_style.cfg"
+	Totals.path = "user://test_ui_style_totals.json"
+	SaveSystem.base = "user://test_ui_style_save"
+	SaveSystem.use_slot(1)
+	SaveSystem.delete()
+	var sheet: Image = load(UiStyle.PATH).get_image()
+	for piece: String in UiStyle.PIECES:
+		var style := UiStyle.box(piece)
+		_check(Rect2(Vector2.ZERO, sheet.get_size()).encloses(style.region_rect) and
+			sheet.get_region(Rect2i(style.region_rect)).get_used_rect().has_area(), "%s has a picture" % piece)
+
+	var state: Node = root.get_node("GameState")
+	state.setup_seed = 12345
+	state.setup_creative = true
+	var w: Node2D = load("res://main.tscn").instantiate()
+	root.add_child(w)
+	for i in 3:
+		await process_frame
+	var menus := {"bag": w.bag, "crafting": w.craft_menu, "creative": w.creative_menu, "pause": w.pause_menu}
+	for named: String in menus:
+		menus[named].set_open(true)
+		if named == "pause":
+			menus[named]._show_settings(true)
+		for i in 3:
+			await process_frame
+		_fits(menus[named], named)
+		menus[named].set_open(false)
+	var cell: Vector2i = w.world_to_cell(w.player.position) + Vector2i(1, 0)
+	w.set_tile(cell, TileDefs.id_of("STORAGE"))
+	w.storage_menu.open_chest(cell)
+	for i in 3:
+		await process_frame
+	_fits(w.storage_menu, "chest")
+	w.storage_menu.set_open(false)
+	SaveSystem.delete()
+	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
+	quit(0 if _failed == 0 else 1)
+
+
+func _fits(menu: Node, named: String) -> void:
+	var panels := menu.find_children("*", "PanelContainer", true, false).filter(
+		func(p: PanelContainer) -> bool: return p.is_visible_in_tree() and p.get_parent() is CenterContainer)
+	var need: Vector2 = (panels[0] as Control).get_combined_minimum_size() if panels.size() == 1 else Vector2.INF
+	_check(need.x <= 480 and need.y <= 270, "%s fits 480 x 270 (needs %s)" % [named, need])
+
+
+func _check(ok: bool, what: String) -> void:
+	print("  %s %s" % ["ok  " if ok else "FAIL", what])
+	if not ok:
+		_failed += 1

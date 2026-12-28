@@ -7,14 +7,12 @@ extends CanvasLayer
 signal toggled(open: bool)
 signal craft_requested(recipe: Dictionary)
 
-const PANEL_PATH := "res://assets/art/ui_panel.png"
 const NAME_WIDTH := 76
 const TEXT_COLOR := Color("f4efe6")
 const TITLE_COLOR := Color("ffe9a8")
 const HINT_COLOR := Color("cfc4e0")
 const LACKING_COLOR := Color("ff7a86")
 const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
-const SELECT_COLOR := Color(1, 1, 1, 0.16)
 const UNAFFORDABLE_ALPHA := 0.4
 
 var is_open := false
@@ -197,13 +195,9 @@ func _refresh() -> void:
 
 func _make_row(recipe: Dictionary, selected: bool) -> Control:
 	var row := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = SELECT_COLOR if selected else Color(0, 0, 0, 0)
-	sb.content_margin_left = 3
-	sb.content_margin_right = 3
-	sb.content_margin_top = 1
-	sb.content_margin_bottom = 1
-	row.add_theme_stylebox_override("panel", sb)
+	row.add_theme_stylebox_override("panel", UiStyle.box("row", 3, 1))
+	if not selected:
+		row.self_modulate.a = 0.0
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 4)

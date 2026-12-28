@@ -93,10 +93,10 @@ func _ready() -> void:
 	var top := SlotTools.bar(box, title)
 	_tools.add_finders(top, title, _dim)
 	_tools.button(top, "sort", func() -> String: return "Sort backpack by " + ChestSlots.SORTS[_sort_at], sort_pack)
-	box.add_child(_grid(Inventory.HOTBAR, Inventory.SIZE, Color("6e5560")))
+	box.add_child(_grid(Inventory.HOTBAR, Inventory.SIZE, "tray"))
 	box.add_child(HSeparator.new())
 	_heading(box, "HOTBAR 1-9")
-	box.add_child(_grid(0, Inventory.HOTBAR, Color("ffd870")))  # gold frame sets it apart
+	box.add_child(_grid(0, Inventory.HOTBAR, "tray_gold"))  # gold frame sets it apart
 
 	_cursor = Hud.make_slot()
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
@@ -129,9 +129,9 @@ func _gear_slot(into: Control) -> Button:
 
 
 ## A block of touching slots inside a thin frame.
-func _grid(from: int, to: int, frame: Color) -> PanelContainer:
+func _grid(from: int, to: int, frame: String) -> PanelContainer:
 	var holder := PanelContainer.new()
-	holder.add_theme_stylebox_override("panel", Hud.box(Color("1c121c"), frame, 2, 2, 2))
+	holder.add_theme_stylebox_override("panel", UiStyle.box(frame, 2, 2))
 	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var grid := GridContainer.new()
 	grid.columns = Inventory.HOTBAR

@@ -119,7 +119,7 @@ The biggest complaint about the game today, so it comes before new content. Rele
 - [x] Every icon redrawn or replaced to one set of rules (`docs/ART_GUIDE.md`)
 - [x] The first 150 new icons, made with the recolour tool below (their items come in 2.3 and later)
 - [x] Recolour tool: one grey master icon, many materials
-- [ ] Panels, buttons and slots in the same style
+- [x] Panels, buttons and slots in the same style
 
 **Done when:** any screenshot could come from one artist, every action is readable with sound off, and `check_art.py` passes on every sheet.
 

@@ -1527,35 +1527,6 @@ def grass_tile(v, flowers=False):
 
 
 # ------------------------------------------------------------------ M11: UI (wood, brass, dark inlay)
-WOODUI = ramp("24140e", "4a2a18", "7a4a26", "a86c34", "d29a50")
-BRASS = ramp("8a5a18", "e0a830", "ffe48a")
-
-
-def wood_frame(w, h, inner, wood=WOODUI, studs=True):
-    img = new(w, h)
-    for i, c in enumerate((wood[0], wood[4], wood[3], wood[2], wood[0])):
-        rect(img, i, i, w - 1 - i, h - 1 - i, c)
-    rect(img, 5, 5, w - 6, h - 6, inner)
-    rect(img, 5, 5, w - 6, 5, hexc("150e14"))
-    for x in (0, w - 1):
-        for y in (0, h - 1):
-            put(img, x, y, (0, 0, 0, 0))
-    if studs:
-        for x in (1, w - 4):
-            for y in (1, h - 4):
-                rect(img, x, y, x + 2, y + 2, BRASS[0])
-                rect(img, x, y, x + 1, y + 1, BRASS[1])
-                put(img, x, y, BRASS[2])
-    return img
-
-
-def build_ui():
-    wood_frame(24, 24, hexc("2e2028", 242)).save(os.path.join(OUT, "ui_panel.png"))
-    slot = wood_frame(22, 22, hexc("3a2a2a"), studs=False)
-    slot.save(os.path.join(OUT, "ui_slot.png"))
-    wood_frame(24, 24, WOODUI[1], studs=False).save(os.path.join(OUT, "ui_button.png"))
-    lit = [WOODUI[0], BRASS[2], BRASS[1], BRASS[0]]
-    wood_frame(24, 24, WOODUI[2], lit + [BRASS[2]]).save(os.path.join(OUT, "ui_button_focus.png"))
 
 
 def build_title(picture, path):
@@ -1600,7 +1571,6 @@ if __name__ == "__main__":
     build_water()
     build_objects()
     build_icons()
-    build_ui()
     build_decor()
     build_particles()
     build_props()

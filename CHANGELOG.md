@@ -3,6 +3,8 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Menus in one style (2.2):** wooden frames with brass corners, raised buttons that light up and press in, sunken slots, a gold frame for the hotbar in the bag, and rounded status bars. The same pieces are used in the bag, chest, crafting, creative, map, pause, settings, controls and title screens. The pause menu now has a panel behind it.
+- **Shovel redrawn (2.2)** in every metal, in the hand and while digging: a pointed blade, a long shaft and a red D-shaped grip.
 - **Meat per animal:** rabbit, boar, goat, wolf, snake, scorpion, crab, turtle and shark each drop their own meat, with their own food value and risk. Recipes that ask for meat take any kind. Raw meat you already have still works.
 - **Cooking keeps the kind:** a boar chop becomes a cooked boar chop and a trout a cooked trout, with exactly the same shape. "Cook" takes the meat or fish in your hand first.
 - **Material icons redrawn (2.2):** woods, stones, soils, plates, cloth, hides, ores and gems are now small 3D shapes printed as pixels (`tools/sculpt.py`). Birch, palm, ice, sand, gravel and others have their own surface.

@@ -35,7 +35,7 @@ var _changed := Callable()
 
 
 func _init() -> void:
-	tip.add_theme_stylebox_override("panel", Hud.box(Color("120a1a"), Color("7a5ac8"), 1, 4, 2))
+	tip.add_theme_stylebox_override("panel", UiStyle.box("tip", 4, 2))
 	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tip.visible = false
 	_tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -70,9 +70,7 @@ func button(row: HBoxContainer, icon: String, about: Callable, action: Callable)
 	made.focus_mode = Control.FOCUS_NONE  # the keyboard stays with the slots
 	made.custom_minimum_size = Vector2(15, ROW - 1)
 	made.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for state in ["normal", "hover", "pressed"]:
-		var border := Color("8a5a30") if state == "normal" else Color("ffd870")
-		made.add_theme_stylebox_override(state, Hud.box(Color("4a2e26"), border, 1, 2, 2))
+	UiStyle.dress(made, "button", "button_lit", "button_down", 2, 2)
 	made.set_meta("about", about)
 	made.pressed.connect(action)
 	made.mouse_entered.connect(func() -> void:
@@ -93,7 +91,7 @@ func add_finders(row: HBoxContainer, title: Control, changed: Callable) -> void:
 	search.visible = false
 	search.context_menu_enabled = false
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	search.add_theme_stylebox_override("normal", Hud.box(Color("1a1218"), Color("8a5a30"), 1, 3, 0))
+	search.add_theme_stylebox_override("normal", UiStyle.box("field", 3, 0))
 	search.text_changed.connect(func(_text: String) -> void: _changed.call())
 	search.text_submitted.connect(func(_text: String) -> void: search.release_focus())
 	search.gui_input.connect(func(event: InputEvent) -> void:

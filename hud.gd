@@ -5,7 +5,7 @@ extends CanvasLayer
 const FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"  # big headings
 const TEXT_FONT_PATH := "res://assets/fonts/wildpixel.fnt"        # everything else
 const SLOT := 20
-const BAR := Vector2(54, 3)
+const BAR := Vector2(54, 4)
 const MINIMAP_SPACE := 80  # the minimap and coordinates
 const TEXT_COLOR := Color("f4efe6")
 const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
@@ -134,44 +134,13 @@ static func title_font() -> FontFile:
 	return font
 
 
-## A flat box with a thin border: every panel, button and slot is one of these.
-static func box(bg: Color, border: Color, width: int = 1, mx: int = 4, my: int = 2) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(width)
-	sb.content_margin_left = mx
-	sb.content_margin_right = mx
-	sb.content_margin_top = my
-	sb.content_margin_bottom = my
-	return sb
-
-
-static func panel_style(margin: int = 6) -> StyleBoxFlat:
-	return box(Color("241821f5"), Color("9a6a3a"), 1, margin, margin)
+static func panel_style(margin: int = 6) -> StyleBoxTexture:
+	return UiStyle.panel(margin)
 
 
 static func make_theme() -> Theme:
-	var th := Theme.new()
 	var font := load(TEXT_FONT_PATH) as Font
-	th.default_font = font if font != null else title_font()
-	th.default_font_size = 8
-	th.set_stylebox("normal", "Button", box(Color("4a2e26"), Color("8a5a30"), 1, 6, 2))
-	th.set_stylebox("disabled", "Button", box(Color("2c2128"), Color("4a3a40"), 1, 6, 2))
-	for state in ["hover", "pressed"]:
-		th.set_stylebox(state, "Button", box(Color("6a422c"), Color("ffd870"), 1, 6, 2))
-	var focus := box(Color.TRANSPARENT, Color("ffd870"), 1, 6, 2)
-	focus.draw_center = false  # drawn on top of the button, so keep its text visible
-	th.set_stylebox("focus", "Button", focus)
-	th.set_color("font_color", "Button", TEXT_COLOR)
-	th.set_color("font_disabled_color", "Button", Color("7d6f78"))
-	th.set_stylebox("normal", "LineEdit", box(Color("1a1218"), Color("8a5a30"), 1, 6, 2))
-	th.set_stylebox("focus", "LineEdit", focus)
-	th.set_color("font_color", "LineEdit", TEXT_COLOR)
-	th.set_color("font_placeholder_color", "LineEdit", Color("cfc4e0", 0.6))
-	for key in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
-		th.set_color(key, "Button", Color("fff2b0"))
-	return th
+	return UiStyle.theme(font if font != null else title_font(), TEXT_COLOR)
 
 
 func _label(text: String, size: int = 8, color: Color = TEXT_COLOR) -> Label:
@@ -246,8 +215,8 @@ func _bar_row(into: VBoxContainer, icon: TextureRect, color: Color) -> ColorRect
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.custom_minimum_size = Vector2(9, 9)
 	row.add_child(icon)
-	var back := ColorRect.new()
-	back.color = SHADOW_COLOR
+	var back := Panel.new()
+	back.add_theme_stylebox_override("panel", UiStyle.box("bar", 0, 0))
 	back.custom_minimum_size = BAR + Vector2(2, 2)
 	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -256,6 +225,7 @@ func _bar_row(into: VBoxContainer, icon: TextureRect, color: Color) -> ColorRect
 	fill.position = Vector2(1, 1)
 	fill.size = BAR
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiStyle.shine(fill)
 	back.add_child(fill)
 	row.add_child(back)
 	into.add_child(row)
@@ -283,14 +253,15 @@ func _build_boss_bar() -> void:
 	_boss_name = _chip("", Color("ffd23c"))
 	_boss_name.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_boss_box.add_child(_boss_name)
-	var back := ColorRect.new()
-	back.color = SHADOW_COLOR
+	var back := Panel.new()
+	back.add_theme_stylebox_override("panel", UiStyle.box("bar", 0, 0))
 	back.custom_minimum_size = Vector2(122, 6)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_boss_fill.color = Color("ff5466")
 	_boss_fill.position = Vector2(1, 1)
 	_boss_fill.size = Vector2(120, 4)
 	_boss_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiStyle.shine(_boss_fill)
 	back.add_child(_boss_fill)
 	_boss_box.add_child(back)
 	_root.add_child(_boss_box)
@@ -344,13 +315,13 @@ func _fill_help() -> void:
 func _chip(text: String, color: Color) -> Label:
 	var label := _label(text, 8, color)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_stylebox_override("normal", box(Color("1c121ce6"), Color("5a4038"), 1, 4, 1))
+	label.add_theme_stylebox_override("normal", UiStyle.box("chip", 4, 1))
 	return label
 
 
 func _build_hotbar() -> void:
 	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", box(Color("1c121c"), Color("c08a48"), 1, 1, 1))
+	strip.add_theme_stylebox_override("panel", UiStyle.box("tray", 2, 2))
 	strip.anchor_left = 0.5
 	strip.anchor_right = 0.5
 	strip.anchor_top = 1.0
@@ -394,7 +365,7 @@ static func make_slot() -> Button:
 
 ## The thick white frame around the chosen slot.
 static func mark_slot(slot: Button, on: bool) -> void:
-	var style := box(Color("5a4250"), Color.WHITE, 2, 0, 0) if on else box(Color("37262f"), Color("6e5560"), 1, 0, 0)
+	var style := UiStyle.box("slot_on" if on else "slot", 0, 0)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		slot.add_theme_stylebox_override(state, style)
 

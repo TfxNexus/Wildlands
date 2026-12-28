@@ -83,17 +83,17 @@ func _ready() -> void:
 	update()
 
 
-func _frame(around: Control) -> ColorRect:
-	var frame := ColorRect.new()
-	frame.color = Color("7a4a26")
+func _frame(around: Control) -> Panel:
+	var frame := Panel.new()
+	frame.add_theme_stylebox_override("panel", UiStyle.box("small", 0, 0))
 	frame.anchor_left = around.anchor_left
 	frame.anchor_right = around.anchor_right
 	frame.anchor_top = around.anchor_top
 	frame.anchor_bottom = around.anchor_bottom
-	frame.offset_left = around.offset_left - 2
-	frame.offset_right = around.offset_right + 2
-	frame.offset_top = around.offset_top - 2
-	frame.offset_bottom = around.offset_bottom + 2
+	frame.offset_left = around.offset_left - 3
+	frame.offset_right = around.offset_right + 3
+	frame.offset_top = around.offset_top - 3
+	frame.offset_bottom = around.offset_bottom + 3
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return frame
 
@@ -107,9 +107,7 @@ func _build_extras() -> void:
 		button.text = ["+", "-"][i]
 		button.tooltip_text = ["Zoom in", "Zoom out"][i]
 		button.focus_mode = Control.FOCUS_NONE
-		for state in ["normal", "hover", "pressed"]:
-			button.add_theme_stylebox_override(state, Hud.box(Color("4a2e26"),
-				Color("8a5a30") if state == "normal" else Color("ffd870"), 1, 0, 0))
+		UiStyle.dress(button, "button", "button_lit", "button_down", 0, 0)
 		button.anchor_left = 1.0
 		button.anchor_right = 1.0
 		button.offset_right = -SMALL - 10
@@ -126,7 +124,7 @@ func _build_extras() -> void:
 	_coords.offset_top = 6 + SMALL + 3
 	_coords.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_coords.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_coords.add_theme_stylebox_override("normal", Hud.box(Color("1c121ce6"), Color("5a4038"), 1, 3, 0))
+	_coords.add_theme_stylebox_override("normal", UiStyle.box("chip", 3, 0))
 	add_child(_coords)
 
 

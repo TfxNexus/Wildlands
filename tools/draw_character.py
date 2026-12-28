@@ -245,6 +245,7 @@ BEND = {"dig": ((0, -1), (2, 2), (3, 2), (1, 0)), "fill": ((3, 1), (4, 2), (1, 0
 SHOVEL = {"Down": (((4, -2), (-4, 13)), ((3, 1), (-3, 17)), ((2, 3), (-2, 18)), ((6, 2), (-9, 10))),
           "Side": (((-5, 0), (8, 12)), ((0, 0), (11, 15)), ((1, 2), (11, 16)), ((-5, 8), (13, 5))),
           "Up": (((6, 9), (9, -9)), ((6, 6), (10, -13)), ((5, 5), (10, -14)), ((5, 9), (13, -7)))}
+SHOVEL_GRIP = [rgb("7c1f2c"), rgb("c23a3a")]
 SHOVEL_WOOD, SHOVEL_IRON = [rgb(c) for c in ("5e3820", "ae7845", "d8a66a")], [rgb(c) for c in ("68728e", "9aa6bc", "ced8e4")]
 SOIL = [rgb(c) for c in ("614026", "835a35", "a07446")]
 GRIP, LOW = 0.12, 0.5                # where the hands are along it
@@ -320,11 +321,12 @@ def shovel_of(way, step, neck, floor, hands):
             along, across = (x - ax) * ux + (y - ay) * uy, (x - ax) * -uy + (y - ay) * ux
             left = long - along
             if -1 <= along <= 0.8 and abs(across) <= 2.4:
-                core[(x, y)] = SHOVEL_WOOD[1]                      # the grip
-            elif 0 < along and left > 6.5 and abs(across) <= 0.75:
+                core[(x, y)] = SHOVEL_GRIP[0 if across > 0.5 else 1]
+            elif 0 < along and left > 7 and abs(across) <= 0.75:
                 core[(x, y)] = SHOVEL_WOOD[2 if across * (1 if ux >= 0 else -1) < 0.1 else 1]
-            elif 0 <= left <= 6.5 and abs(across) <= min(2.6, 0.8 + left * 0.8):
-                core[(x, y)] = SHOVEL_IRON[0 if across < -1.2 else 2 if abs(across) < 0.6 else 1]
+            elif 0 <= left <= 7 and abs(across) <= min(3.1, 0.6 + left * 0.9):
+                step_edge = left > 6                               # where the foot pushes
+                core[(x, y)] = SHOVEL_IRON[2 if step_edge or abs(across) < 0.6 else 0 if across < -1.2 else 1]
             if step == 3 and 0.5 <= left <= 6 and (across if way != "Side" else across + 1.5) ** 2 / 9 + (left - 3.2) ** 2 / 7 < 0.9:
                 core[(x, y)] = SOIL[(x * 5 + y * 3) % 7 % 3]       # a load of earth
     if step in (1, 2):                                             # stuck in the ground

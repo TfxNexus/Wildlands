@@ -55,12 +55,10 @@ func _ready() -> void:
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_box)
 	var frame := Panel.new()  # a border only: a filled box would hide the world
-	var border := Hud.box(Color.TRANSPARENT, Color("7a4a26"), 2, 0, 0)
-	border.draw_center = false
-	frame.add_theme_stylebox_override("panel", border)
+	frame.add_theme_stylebox_override("panel", UiStyle.box("frame", 0, 0))
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.position = VIEW.position - Vector2(2, 2)
-	frame.size = VIEW.size + Vector2(4, 4)
+	frame.position = VIEW.position - Vector2(3, 3)
+	frame.size = VIEW.size + Vector2(6, 6)
 	_box.add_child(frame)
 	view = MapView.new(_map)
 	view.position = VIEW.position
@@ -70,7 +68,7 @@ func _ready() -> void:
 	view.zoom_asked.connect(zoom_by)
 	_box.add_child(view)
 	_place.position = Vector2(4, 4)
-	_place.add_theme_stylebox_override("normal", Hud.box(Color("1c121ce6"), Color("5a4038"), 1, 3, 0))
+	_place.add_theme_stylebox_override("normal", UiStyle.box("chip", 3, 0))
 	_box.add_child(_place)
 	_build_side()
 	_build_editor()
@@ -182,8 +180,7 @@ func _add_entry(point: Dictionary, here: Vector2i) -> void:
 	entry.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	entry.clip_text = true
 	entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var style := Hud.box(Color("6a422c") if is_same(point, _selected) else Color("4a2e26"),
-		Color("ffd870") if is_same(point, _selected) else Color("8a5a30"), 1, 16, 1)
+	var style := UiStyle.box("button_lit" if is_same(point, _selected) else "button", 16, 1)
 	entry.add_theme_stylebox_override("normal", style)
 	entry.add_theme_stylebox_override("hover", style)
 	entry.draw.connect(func() -> void:

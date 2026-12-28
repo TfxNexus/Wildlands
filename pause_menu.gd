@@ -34,7 +34,10 @@ func _ready() -> void:
 	_root.add_child(center)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
-	center.add_child(box)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Hud.panel_style(8))
+	center.add_child(panel)
+	panel.add_child(box)
 	var title := Label.new()
 	title.text = "PAUSED"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -20,6 +20,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Inventory and chest buttons, search, filter, tooltip | `slot_tools.gd` |
 | Chest contents | `chest_slots.gd`: a list of `[id, count, quality]` slots per chest |
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
+| Look of the menus: every frame, button, slot and bar, and the theme | `ui_style.gd` (pieces from `assets/art/ui.png`) |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd`, `view_zoom.gd` (zoom steps, interface size, camera lean; tells spawners and the chunk renderer where the view ends) |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `water_creatures`, `bosses`, `drops`, `fish`, `balance`, `climate`, `biomes` (older maps) |
 | Character | `character_art.gd` stacks a look (names from `data/characters.json`) and the worn items into one sheet; `player_look.gd` shows it and the held item; `data/character_poses.json` says where the head and hand are in each pose |

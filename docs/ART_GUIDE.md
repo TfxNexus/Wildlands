@@ -28,8 +28,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
 | `bobber.png` | 8×8 | Fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
-| `ui_panel.png`, `ui_button*.png` | 24×24 | 9-slice with 6 px margins |
-| `ui_slot.png` | 22×22 | Hotbar slot |
+| `ui.png` | 24×24, 6 across | Frames, buttons, slots and bars of every menu, from `tools/draw_ui.py`. Only the edges keep their detail; the middle is stretched. Order and edge widths are in `ui_style.gd` |
 
 In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it overlaps the tile behind.
 
