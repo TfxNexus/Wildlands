@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Roadmap 1.7: hand-typed pixel art for items on the owner's list (docs/ART_REPLACEMENTS.md):
-campfire, torch, furnace, ladder, chests, armour, and (through draw_items.py and
-draw_tiles.py) wood, fiber, tools, cave rock, ores and walls. All original.
+campfire, torch, furnace, ladder, chests, armour, and (through draw_items.py) wood, fiber
+and tools. All original.
 
 Usage (from the repo root):   python tools/draw_gear.py      Requires Pillow. Safe to re-run.
 
@@ -533,8 +533,7 @@ def patch(name, cells, size):
 
 def main():
     sys.dont_write_bytecode = True  # no __pycache__ in the repo
-    import draw_items  # these two borrow helpers from this file
-    import draw_tiles
+    import draw_items  # borrows helpers from this file
 
     built = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
     built.alpha_composite(shadowed(art(CHEST), [(15, 2, 14)]), (4, 8))
@@ -547,17 +546,11 @@ def main():
              78: art(SHOVEL)}
     icons.update(draw_items.icons())
     patch("pack/icons.png", {(col, 0): img for col, img in icons.items()}, 16)
-    patch("pack/cave.png", draw_tiles.cave_cells(), 24)
     patch("objects.png", {(0, 3): campfire(0), (1, 3): campfire(1)}, 16)
     patch("pack/cave.png", {(7, 0): ladder_cell(), (8, 0): furnace_cell(0), (9, 0): furnace_cell(1),
                           (10, 0): torch_cell(0), (11, 0): torch_cell(1)}, 24)
     patch("pack/furniture.png", {(5, 0): built}, 24)
     patch("pack/props.png", {(2, 0): loot(LOOT_SHUT), (3, 0): loot(LOOT_OPEN)}, 16)
-    draw_tiles.add_floor_row()
-    before = dict(COLOURS)  # the log ends borrow a few letters
-    patch("pack/walls.png", draw_tiles.wall_cells(), 24)
-    patch("pack/icons.png", {(43, 0): draw_tiles.wall_icon()}, 16)
-    COLOURS.update(before)
     print("gear art written to", os.path.abspath(ART))
 
 

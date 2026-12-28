@@ -33,11 +33,11 @@ SHEETS = {
     "pack/hare": (32, True), "pack/boar": (32, True), "pack/wolf": (32, True),
     "pack/trees": (64, True), "pack/rocks": (32, True), "pack/plants": (48, True),
     "pack/landmarks": (112, True), "pack/structures": (96, True), "pack/walls": (24, False),
-    "pack/furniture": (24, True), "pack/cave": (24, True), "pack/props": (16, True),
+    "pack/furniture": (24, True), "pack/cave": (24, True), "pack/cave_rock": (24, False), "pack/veins": (24, True), "pack/props": (16, True),
     "pack/decor": (16, False), "pack/floor": (16, False), "pack/icon_grid": (16, True),
 }
 GLASS = ["water", "water_creatures"]  # see-through on purpose
-OWN_SHADOW = ["trees", "rocks", "plants", "walls", "stumps"]  # drawn in the picture, or not needed
+OWN_SHADOW = ["trees", "rocks", "plants", "walls", "stumps", "cave_rock"]  # drawn in the picture, or not needed
 
 
 @functools.lru_cache(maxsize=None)

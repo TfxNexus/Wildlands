@@ -91,8 +91,8 @@ No new content. Numbers in brackets are entries in `docs/AUDIT.md`.
 The biggest complaint about the game today, so it comes before new content. Released in waves, each one playable. Direction and sources: `docs/ASSET_PLAN.md`. Checks: `docs/ART_GUIDE.md`.
 
 **Wave 1: decide and prepare**
-- [ ] **[owner]** Read the Pixel Crawler terms and settle the source (D-060)
-- [ ] **[owner]** Choose where art that can't be shared lives (D-061), before any new pack is added
+- [x] **[owner]** Read the Pixel Crawler terms and settle the source (D-060)
+- [x] **[owner]** Choose where art that can't be shared lives (D-061)
 - [x] One test scene: player, tree, rock, house corner, chest, slime and wolf side by side (`tests/scenes/look.tscn`)
 - [ ] **[owner]** approves the test scene as the reference picture, and the player's new size (24 to 28 px)
 - [x] One shared palette and `tools/check_art.py` (palette, outline, pixel size, shadow)
@@ -104,8 +104,11 @@ The biggest complaint about the game today, so it comes before new content. Rele
 - [ ] Bosses drawn at their own size, not enlarged sprites (A-20)
 
 **Wave 3: things you build and find**
-- [ ] Matching set of wall, door, floor, bed, chest and stations (the full building system is 2.6)
-- [ ] Shipwreck, chests, hazards, campfire, lean-to, dug earth, raft check
+- [x] Walls that match the door (A-25)
+- [ ] Matching floor, bed, chest and stations (the full building system is 2.6)
+- [x] New underground: rock, floor, ores, crystals, mine supports (pulled forward from 2.7)
+- [x] Hazards and surface ore rocks
+- [ ] Shipwreck, chests, campfire, lean-to, dug earth, raft check
 - [ ] Water, coast and ground edges reviewed beside the new art
 
 **Wave 4: icons and interface**
@@ -178,7 +181,7 @@ Replaces today's single wall, door and floor. D-062.
 Design: `docs/WORLD_LAYERS.md`, section 5.
 
 - [ ] Two full levels down: **Caves** (-1) and **Deeps** (-2). The third, the Core, comes in 3.5
-- [ ] New rock: dark tops, a lit front face, rounded corners, a different look per region
+- [ ] New rock: a different look per region (dark inside, lit face and rounded edges came in 2.2)
 - [ ] Caves follow the land above: root caves under forest, ice caves under snow, sandstone halls under desert, fungus bogs under swamp, sea caves under coasts
 - [ ] Deeps regions: glowcap forest, crystal fields, sunless sea, buried city
 - [ ] Shapes worth exploring: halls, winding passages, chasms, underground rivers, bridges

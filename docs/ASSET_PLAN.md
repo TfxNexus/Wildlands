@@ -8,7 +8,7 @@ Where the art comes from, under which licence, and what the owner has to decide.
 
 Three styles share one screen (`docs/AUDIT.md`, "Where the styles clash"): detailed CraftPix scenery, careful script-drawn items, and quick script-drawn characters and creatures. Adding a fourth pack without a rule would make it worse.
 
-## 2. The direction (D-060, proposed)
+## 2. The direction (D-060)
 
 **The CraftPix trees, rocks and ruins set the standard. Everything else is brought up to them.** They are the part of the game the owner likes best, and they cover the scenery already.
 
@@ -22,7 +22,7 @@ One main source per category, never two sources for the same kind of thing:
 | Cliffs, hills, mine entrances | **Pixel Crawler Free**, if its terms allow | Script-drawn from one cliff set |
 | Animals | CraftPix (hare, boar, wolf are in) | Hand-made from those as a guide |
 | Slimes and monsters | CraftPix slime pack | AI tool plus hand clean-up |
-| Caves | Script-drawn to the new rock design (`docs/WORLD_LAYERS.md`, section 5) | CraftPix cave objects |
+| Caves | **Pixel Crawler Free**, recoloured (in the game since 2.2) | Script-drawn |
 | Icons | Script-drawn masters recoloured per material | PixelQuest and Kyrise as reference or filler |
 | Interface, particles, light | Script-drawn | |
 | Ground, water, coast | Script-drawn (fits well already) | |
@@ -34,17 +34,21 @@ Of the packs looked at, it is the only one with the same rich, dark-outlined, le
 - raised ground with rocky edges, a mine entrance with rails, snow and forest scenery, trees in several kinds and seasons
 - workbench, furnace, anvil, alchemy table and sawmill
 
-**What isn't known:** its terms. The page links to them in a separate document that was not opened, and comments on the author's older pack disagree about whether it is CC0. Its people and enemies are drawn from the side only, apart from the base character. Frame sizes were not checked.
+**Its terms** (read 2026-12-28, both `Terms.txt` in the download and the document linked on its page): any project, also commercial; the art may be changed; credit is optional; the art itself may not be sold, changed or not. They say nothing about public repositories. The pack was downloaded and its caves are in the game since 2.2.
+
+**Limits:** its people and enemies are drawn from the side only, apart from the base character.
 
 ### If the terms don't fit
 Use the public domain route: **Ninja Adventure** and **Puny World**, both CC0. That is a flatter, brighter, cartoon look. It is safe everywhere and covers characters, monsters, towns, effects and music, but it means replacing the CraftPix trees and ruins too, or the clash stays. A mix of the two looks is the one option to avoid.
 
 ## 3. Two choices for the owner
 
-### 3a. Read the Pixel Crawler terms
+### 3a. Read the Pixel Crawler terms (done, they fit)
 Look for: may be used in a game that is sold; may be changed; may the files sit in a public repository (most likely not). Save a copy of the terms beside the original download, outside the repo.
 
 ### 3b. Where art that can't be shared lives (D-061)
+**Decided 2026-12-28:** the repository stays public until the game is nearly finished, then goes private, with a separate public showcase repository. Until then, no new packs that forbid sharing their files.
+
 The CraftPix licence says source files may not be distributed. This repository is public (D-031), so every added pack widens a known risk, and the game is meant to be sold.
 
 | Choice | Good | Cost |
@@ -60,7 +64,7 @@ Whichever is chosen, CraftPix files stay in the public history until that histor
 | Pack | Covers | Size | Licence as read | Sell the game? | Public repo? |
 |---|---|---|---|---|---|
 | [CraftPix freebies](https://craftpix.net/file-licenses/) | Scenery, animals, cave objects, dungeon, crops, homes, slimes | 16 to 64 px sprites | Own licence. Unlimited games, changes allowed, **no distributing source files**, **not for training or testing AI** | Yes | **No** |
-| [Pixel Crawler Free](https://anokolisa.itch.io/free-pixel-art-asset-pack-topdown-tileset-rpg-16x16-sprites) | See above | 16 px | **Not confirmed** | Check | Check, assume no |
+| [Pixel Crawler Free](https://anokolisa.itch.io/free-pixel-art-asset-pack-topdown-tileset-rpg-16x16-sprites) | See above | 16 px | Own terms: use and change freely, never sell the art itself | Yes | Not mentioned |
 | [Ninja Adventure](https://pixel-boy.itch.io/ninja-adventure-asset-pack) | 50+ characters, 30+ monsters, 9 bosses, tilesets, 100+ items, effects, 100+ sounds, 37 music tracks | 16 px | CC0 | Yes | Yes |
 | [Puny World](https://merchant-shade.itch.io/16x16-puny-world) | Overworld with raised ground, rivers, sea, buildings | 16 px | CC0 | Yes | Yes |
 | [Kenney Tiny Town](https://kenney.nl/assets/tiny-town) | Town tiles | 16 px | CC0 | Yes | Yes |
@@ -69,6 +73,8 @@ Whichever is chosen, CraftPix files stay in the public history until that histor
 | [Kyrise's RPG icons](https://kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack) | 350+ icons | 16 px | CC BY 4.0: credit needed | Yes | Yes, with credit |
 | [Cainos Top Down Basic](https://cainos.itch.io/pixel-art-top-down-basic) | Ruins, grass, stone walls | 32 px | Free to use, no redistribution | Yes | No |
 | [LPC walls](https://opengameart.org/content/lpc-walls) and [roofs](https://opengameart.org/content/lpc-roofs) | 300+ walls, many roofs | 32 px (roofs) | CC BY-SA 3.0: credit everyone, share changed art alike | Yes, with care | Yes, with credit |
+
+Looked at for the underground on 2026-12-28 and not used: [Cave Tileset by FOX](https://gtkampos.itch.io/cave-tileset) (CC0) and [Pixel Valley Cave](https://kauzz.itch.io/kpc) are drawn from the side, for platform games. [Pixel Crawler - Cave](https://anokolisa.itch.io/pixel-crawler-cave) ($5, same maker) has giant mushrooms and spikes in the same style: a good fit for the fungus caves in 2.7. [Puny Dungeon](https://merchant-shade.itch.io/16x16-puny-dungeon) has traps, but its page names two different licences.
 
 Not usable: packs marked "free for non-commercial use" (for example the free Cute Fantasy pack).
 

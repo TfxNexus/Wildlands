@@ -3,29 +3,30 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-28
-- **Where we are:** 2.1 (Feel and fixes) is built, except for the last owner checks and its release. 2.0 (Water life) is built except for the owner's checks and its release. 2.2 (One look) has begun: the parts of wave 1 that need no new art are built. The plan is in `docs/ROADMAP.md`.
+- **Where we are:** 2.1 (Feel and fixes) is built, except for the last owner checks and its release. 2.0 (Water life) is built except for the owner's checks and its release. 2.2 (One look): wave 1 is built, and from wave 3 the new underground, matching walls, hazards and surface ore. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v1.3.0` (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`). Project version is `1.7.0`; 1.4 to 2.0 are not released.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 6.
-- **Tests:** 24 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
+- **Tests:** 25 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds, test the Windows export, set the version and tag a release. That closes 2.0 and 2.1.
-3. **[owner]** Answer the three questions under "Decisions needed".
-4. **2.2 One look**, wave 2 (people and creatures). Blocked: new packs wait for D-060 and D-061. Without them, the script-drawn parts can go ahead: walls to match the door (A-25), ore rocks, hazards, icons.
+3. **[owner]** Answer the question under "Decisions needed".
+4. **2.2 One look**, the rest: wave 2 (player and people from Pixel Crawler, creatures), then shipwreck, chests, bed and floor, icons. No longer blocked.
 5. **2.3 Ground and materials**: the ground tiles you can dig up, carry and lay (grass, dirt, sand, snow, stone, paths). The owner asked about this on 2026-12-28.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
 |---|---|---|
-| May art that can't be shared move to a private repository? (D-061) | Blocks adding any new art pack | Yes, keep the code public |
-| Do the Pixel Crawler terms fit? (D-060) | Decides the source for people and buildings | Read the terms linked on its page |
 | Is "one connected world, from the Core to the tower tops" the game's own idea? (D-054) | Guides everything from 2.3 on | Yes |
 
 ## Owner check list
 Built and passing the tests, but not confirmed by hand.
 
 **2.2**
+- [ ] Underground: go down (Creative B, or a cave mouth). Rock, floor, ores, crystals, mine supports; dig some rock and see the edges close up. Can you tell the four ores apart by torchlight?
+- [ ] Build a house: do walls and door look like one set, also with the door in a side wall and open?
+- [ ] Ore boulders in the mountains, and the six hazards. Is each one clear at a glance?
 - [ ] Reference scene: open `tests/scenes/look.tscn` in Godot and press F6. Is this the picture all art is judged against?
 - [ ] The tall grey block beside the player is 26 px, the size planned for people and the player. Is that size right?
 - [ ] Icons in the bag, crafting list, hotbar and on the ground look the same as before
@@ -38,9 +39,9 @@ Built and passing the tests, but not confirmed by hand.
 - [x] Clipping: walk round trees, rocks and walls from every side; walk through a door without lining up exactly
 - [x] Ruins: walk under an arch and between the stones, go behind a wall (Creative, map or an endless walk to find one)
 - [x] Soft shadows under you, animals, slimes and furniture: strong enough, or too strong?
-- [ ] Stumps: fell a tree, dig the stump out with a shovel. Do the stumps fit next to the trees?
-- [ ] Sleep: right click a bed after dusk (Creative: Night), alone and with a slime near
-- [ ] Holes: dig one, climb down and back, fill it
+- [x] Stumps: fell a tree, dig the stump out with a shovel. Do the stumps fit next to the trees?
+- [x] Sleep: right click a bed after dusk (Creative: Night), alone and with a slime near
+- [x] Holes: dig one, climb down and back, fill it
 - [ ] Doors, trees being hit, and a campfire at night with slimes around it
 - [ ] At night, slimes walk in from outside the view instead of appearing in it
 

@@ -26,17 +26,17 @@ What needs better art and how far it is. **Read this before any art task.** Rule
 
 | Done | Item | Where it is | Problem or state |
 |---|---|---|---|
-| [ ] | Wall, door, floor, bed as one set | `pack/walls.png`, `pack/furniture.png`, `pack/floor.png` | Two styles side by side (A-25) |
+| [ ] | Wall, door, floor, bed as one set | `pack/walls.png`, `pack/furniture.png`, `pack/floor.png` | Walls and side door redrawn in the door's wood 2026-12-28, awaiting owner check. Bed and floor unchanged |
 | [ ] | Chests (built, found, cave) | `pack/furniture.png`, `pack/props.png`, `pack/cave.png` | Redrawn in 1.7, awaiting owner check |
 | [ ] | Campfire | `objects.png` row 3 | Redrawn in 1.7, awaiting owner check |
 | [ ] | Torch, furnace, anvil, ladder | `pack/cave.png` | Redrawn in 1.7 to 1.9, awaiting owner check |
 | [ ] | Lean-to | `camp.png` | Flat, thick outline |
 | [ ] | Shipwreck | `pack/structures.png` | Flat side view of a whole boat; should be tilted and broken |
 | [ ] | Cave mouth | `pack/structures.png` | Good picture, wrong idea: becomes part of a cliff in 2.5 |
-| [ ] | Ore rocks on the surface | `pack/rocks.png` row 1 | Read as burrows, not ore |
-| [ ] | Hazards | `hazards.png` | Tiny; the vent and the urchins are unclear |
+| [ ] | Ore rocks on the surface | `pack/rocks.png` row 1 | Redrawn 2026-12-28 as boulders with iron, awaiting owner check |
+| [ ] | Hazards | `hazards.png` | Redrawn 2026-12-28, awaiting owner check |
 | [ ] | Dug earth and hole | `digging.png` | Round stickers on the grass |
-| [ ] | Mine support | `pack/cave.png` column 15 | A flat T shape |
+| [ ] | Mine support | `pack/cave.png` column 15 | Redrawn 2026-12-28, awaiting owner check |
 
 ## Wave 4: icons
 Numbers are places in `data/icons.json`. To replace one, save `tools/icons/<name>.png` and run `tools/build_icons.py`. Redrawn in 1.7 by script and awaiting the owner's check:
@@ -51,5 +51,6 @@ Numbers are places in `data/icons.json`. To replace one, save `tools/icons/<name
 Icons that still mix pack art and script art: door, floor, bed, food, fish, clothing, status symbols. Judge the whole sheet at once, not one icon at a time.
 
 ## Milestone 2.7: caves
-- [ ] Cave walls, floor and ore veins (`pack/cave.png` columns 0 to 6, `ground.png` row 9). **Parked** since 2026-12-26: the owner doesn't like them. They get a new design (`docs/WORLD_LAYERS.md`, section 5), not another repaint.
-- [ ] Crystal, cave plants, cave places
+- [ ] Cave walls, floor and ore veins (`pack/cave_rock.png`, `pack/veins.png`, `ground.png` row 9). New design 2026-12-28, pulled forward to 2.2 at the owner's request, awaiting owner check. Other regions get their own colours in 2.7.
+- [ ] Crystal: redrawn 2026-12-28, awaiting owner check
+- [ ] Cave plants, cave places

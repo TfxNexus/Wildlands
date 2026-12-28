@@ -1,0 +1,89 @@
+extends SceneTree
+## How cave rock joins up, ore in rock, and the pictures of dangerous ground (2.2).
+##   godot --headless --path . -s tests/cave_look_test.gd
+
+var _failed := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	SaveSystem.base = "user://cave_look_test_save"  # never touch the real saves
+	SaveSystem.use_slot(1)
+	SaveSystem.delete()
+	GameSettings.path = "user://cave_look_test_settings.cfg"
+	Totals.path = "user://cave_look_test_totals.json"
+	root.size = Vector2i(1440, 810)
+	var w = load("res://main.tscn").instantiate()
+	root.add_child(w)
+	await process_frame
+	w.spawner.set_process(false)
+	w.animals.set_process(false)
+	var chunks = w._chunks
+	var at: Vector2i = w.world_to_cell(w.player.position) + Vector2i(4, 0)
+	var rock: int = w.T.CAVE_WALL
+	for x in range(-3, 4):
+		for y in range(-3, 4):
+			w.set_tile(at + Vector2i(x, y), rock)
+
+	print("Rock")
+	_check(chunks.rock_mask(at) == 255, "deep in the rock, every neighbour counts")
+	w.set_tile(at + Vector2i(1, 1), w.T.CAVE_FLOOR)
+	_check(chunks.rock_mask(at) == 255 - 32, "a gap at a corner is seen")
+	_check(chunks.objects[at].region_rect.position == _place(255 - 32, at), "and the rock beside it is redrawn")
+	w.set_tile(at + Vector2i(0, 1), w.T.CAVE_FLOOR)
+	_check(chunks.rock_mask(at) == 255 - 32 - 4 - 64, "with a side open, its corners no longer matter")
+	var texture: Texture2D = chunks.objects[at].texture
+	_check(texture.get_size() == Vector2(32 * 24, 16 * 24), "the sheet has room for every neighbour set, twice")
+	var sheet := texture.get_image()
+	var empty := 0
+	var seen := {}
+	for mask in 256:
+		var real := mask
+		for i in 4:
+			if mask & chunks.ROCK_BESIDE[i] != chunks.ROCK_BESIDE[i]:
+				real &= ~(16 << i)
+		if real != mask:
+			continue
+		seen[mask] = true
+		for odd in 2:
+			if sheet.get_region(Rect2i(Rect2(_place(mask, Vector2i(odd, 0)), Vector2(24, 24)))).is_invisible():
+				empty += 1
+	_check(seen.size() == 47 and empty == 0, "all 47 shapes have a picture")
+
+	print("Ore")
+	for i in 4:
+		var name: String = ["COPPER_ORE", "COAL", "IRON_ORE", "GOLD_ORE"][i]
+		w.set_tile(at, TileDefs.id_of(name))
+		var vein: Sprite2D = chunks.objects[at].get_child(0)
+		_check(vein.region_rect == Rect2(0, i * 24, 24, 24), "%s shows in the rock face" % name)
+	w.set_tile(at + Vector2i(0, 1), rock)
+	_check(chunks.objects[at].get_child(0).region_rect.position.x == 24.0, "and differently once it is walled in")
+	_check(chunks.rock_mask(at + Vector2i(0, -1)) == 255, "ore joins up with plain rock")
+
+	print("Dangerous ground")
+	var source: TileSetAtlasSource = chunks._decor.tile_set.get_source(1)
+	for overlay in 6:
+		var ok := true
+		for roll in 7:
+			ok = ok and source.has_tile(TileArt.hazard_picture(overlay, roll))
+		_check(ok, "hazard %d has all its pictures" % overlay)
+	_check(source.get_tile_animation_frames_count(TileArt.hazard_picture(TileArt.VENT_COLUMN, 0)) == 4, "vents steam")
+
+	w.free()
+	SaveSystem.delete()
+	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
+	quit(0 if _failed == 0 else 1)
+
+
+## Where the picture for a neighbour set is on the sheet.
+func _place(mask: int, cell: Vector2i) -> Vector2:
+	return Vector2((mask % 16 + 16 * posmod(cell.x, 2)) * 24, mask / 16 * 24)
+
+
+func _check(ok: bool, what: String) -> void:
+	print("  %s %s" % ["ok  " if ok else "FAIL", what])
+	if not ok:
+		_failed += 1

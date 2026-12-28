@@ -57,7 +57,7 @@ Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked 
 | Done | No. | What you notice | Cause | Fix in |
 |---|---|---|---|---|
 | [ ] | A-24 | Building is slow and blind | One click per piece, no preview, no rotation, no drag, no undo | 2.6 |
-| [ ] | A-25 | The door doesn't belong to the wall | Walls are orange logs drawn by script; the door, bed and floor are reddish CraftPix wood with a different size and outline (`pack/walls.png`, `pack/furniture.png`, `pack/floor.png`) | 2.2, 2.6 |
+| [x] | A-25 | The door doesn't belong to the wall | Walls are orange logs drawn by script; the door, bed and floor are reddish CraftPix wood with a different size and outline (`pack/walls.png`, `pack/furniture.png`, `pack/floor.png`) | 2.2, 2.6 |
 | [ ] | A-33 | Everything is one kind of wood | There is one wood item, one wall, one door, one floor. No windows, roofs, fences, stairs or stone building | 2.3, 2.6 |
 
 ## Art and animation

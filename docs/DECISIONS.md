@@ -410,16 +410,16 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Consequences:** Amends D-045. New worlds only (`WORLD_GEN` 6); old worlds stay flat.
 
 ## D-060: One art style, one source per category
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-28: the owner read the Pixel Crawler terms and they fit)
 - **Context:** Three styles share the screen. The owner likes the CraftPix scenery best.
 - **Decision:** The CraftPix scenery is the standard. Each category has one main source (`docs/ASSET_PLAN.md`). Pixel Crawler Free is the first choice for people and buildings if its terms allow; Ninja Adventure with Puny World (CC0) is the fallback, and then for everything, not mixed in. No enlarged, shrunk or freely turned sprites.
 - **Consequences:** Extends D-049. The player, creatures and building pieces are replaced in 2.2. New art needs the owner's approval in the reference scene.
 
 ## D-061: Art that can't be shared leaves the public repository
-- **Status:** Proposed (the owner must choose)
+- **Status:** Decided differently by the owner (2026-12-28)
 - **Context:** The CraftPix licence forbids distributing source files, the repository is public (D-031), and 2.2 needs more packs. The owner wants to show the project but not have it taken.
-- **Decision:** Keep the code public and move such art to a private repository, with stand-in art in the public one. Do this before adding any pack.
-- **Consequences:** Amends D-031. One more setup step. Files already in the public history stay there until it is rewritten, which is a separate decision.
+- **Decision:** The repository stays public until the game is nearly finished. Then it goes private, and a separate public repository shows the game off. Until then, only packs whose terms do not forbid sharing the files are added, so no new CraftPix packs. (Proposed at first: a private art repository beside the public code.)
+- **Consequences:** Keeps D-031 for now. Anyone can copy the art until then, and going private does not undo copies. Files already in the public history stay there until it is rewritten, which is a separate decision.
 
 ## D-062: Building is shapes times materials
 - **Status:** Proposed
@@ -461,3 +461,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Trees grew back in cleared yards, beds only mattered after dying, and a campfire switched off all damage (A-12, A-16, A-18).
 - **Decision:** A tree returns only while its stump is there. You can step over a stump, so felling still opens a path. Sleeping works from dusk, skips to dawn and costs the food and water of the night. Fire keeps creatures away but does not protect you from what hits you.
 - **Consequences:** Five new tiles (ids 52 to 56), so older builds can't open these saves. In older saves, trees felled before this stay gone. Spitters still hold their fire at someone beside a campfire.
+
+## D-069: Cave rock joins up
+- **Status:** Accepted and built in 2.2 (the owner asked for a new underground)
+- **Context:** Every rock tile was the same block, so caves read as a wall of noise.
+- **Decision:** A rock's picture depends on the eight tiles around it (`"rock": true` in `data/tiles.json`, `rock_mask()` in `chunk_renderer.gd`). Ore is a rock with a `"vein"` drawn on top, so it joins up too. Iron has one colour everywhere: pale steel, like its icon.
+- **Consequences:** Only the look changed: same tiles, same caves, same saves. New rock kinds need a sheet of the same layout. Breaking a rock redraws the rocks around it.

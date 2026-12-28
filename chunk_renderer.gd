@@ -11,8 +11,12 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave"]  # sit exactly on the grid
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock"]  # sit exactly on the grid
 const FLOOR_PICTURE := Vector2i(0, 0)
+# the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
+const ROCK_AROUND: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
+	Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
+const ROCK_BESIDE: Array[int] = [3, 6, 12, 9]  # the two sides next to each corner, as bits
 
 var objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes) in drawn chunks
 
@@ -112,6 +116,22 @@ func refresh(cell: Vector2i) -> void:
 		var def := TileDefs.get_def(_world.get_tile(next))
 		if def.get("connects", false) and is_drawn(next):
 			_set_object(next, def)
+	for step in ROCK_AROUND:
+		var near := TileDefs.get_def(_world.get_tile(cell + step))
+		if near.get("rock", false) and is_drawn(cell + step):
+			_set_object(cell + step, near)
+
+
+## Which tiles around a cell are cave rock, in ROCK_AROUND order. A corner only counts
+## when both tiles beside it are rock too: otherwise it can't be seen.
+func rock_mask(cell: Vector2i) -> int:
+	var mask := 0
+	for i in 8:
+		if i >= 4 and mask & ROCK_BESIDE[i - 4] != ROCK_BESIDE[i - 4]:
+			continue
+		if TileDefs.get_def(_world.get_tile(cell + ROCK_AROUND[i])).get("rock", false):
+			mask |= 1 << i
+	return mask
 
 
 ## Which sides of a cell have a wall or door: 1 north, 2 east, 4 south, 8 west.
@@ -257,7 +277,7 @@ func _render_cell(cell: Vector2i) -> void:
 	elif def.has("dig"):
 		_decor.set_cell(cell, 3, Vector2i(int(def["dig"]), 0))
 	elif def.has("overlay"):
-		_decor.set_cell(cell, 1, Vector2i(int(def["overlay"]), 0))
+		_decor.set_cell(cell, 1, TileArt.hazard_picture(int(def["overlay"]), _rand(cell, 7)))
 	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):
 		_decor.set_cell(cell, 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
 
@@ -268,16 +288,22 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		return
 	var art: Dictionary = def["object"]
 	var col := int(art["col"]) + _rand(cell, 3) % int(art["variants"])
+	var row := int(art["row"])
 	var sheet_name: String = art.get("sheet", "")
+	var rock := 0
 	if sheet_name == "walls":
 		col = wall_mask(cell)
+	elif sheet_name == "cave_rock":
+		rock = rock_mask(cell)
+		col = rock % 16 + 16 * posmod(cell.x, 2)  # the pattern repeats every two tiles
+		row = rock / 16
 	elif _world.get_tile(cell) == _world.T.DOOR:
 		col = _door_column(cell)
 	var size: int = _sheet(sheet_name)["cell"]
 	var s := Sprite2D.new()
 	s.texture = _sheets[sheet_name]["texture"]
 	s.region_enabled = true
-	s.region_rect = Rect2(col * size, int(art["row"]) * size, size, size)
+	s.region_rect = Rect2(col * size, row * size, size, size)
 	s.position = foot_of(cell, sheet_name)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
 	if _is_nudged(sheet_name):
@@ -290,6 +316,13 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.z_index = -1  # low enough to step over: always under your feet
 	if art.has("shadow"):
 		s.add_child(ContactShadow.new(int(art["shadow"]), 0.0))
+	if def.has("vein"):  # ore: in the face towards you, or in the solid rock
+		var vein := Sprite2D.new()
+		vein.texture = _sheet("veins")["texture"]
+		vein.region_enabled = true
+		vein.region_rect = Rect2((1 if rock & 4 else 0) * size, int(def["vein"]) * size, size, size)
+		vein.offset = s.offset
+		s.add_child(vein)
 	_world.add_child(s)
 	objects[cell] = s
 

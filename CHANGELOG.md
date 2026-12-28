@@ -3,6 +3,10 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **New underground look (2.2):** cave rock now joins up. Solid rock is nearly black, a rim of rounded stones runs along every open space, and rock facing you shows a tall lit face, over a brown earth floor with pebbles, bones and crystal shards. Copper, coal, iron and gold sit in the rock as nuggets in the colours of their icons. New crystals and mine supports. Works in worlds you already have. Rock, floor, crystals and stones come from the free Pixel Crawler pack by Anokolisa.
+- **Walls match the door (2.2):** built walls are as high as the door and made of the same wood, with boards, end posts and a flat top. The door in a side wall is redrawn to fit.
+- **Ore rocks on the surface (2.2):** brown boulders with iron in them, instead of rocks that looked like lava.
+- **Hazards (2.2):** bramble, thin ice, quicksand, bog, vents and urchins are bigger and clearer, with three versions of each. Vents steam.
 - **Reference scene (2.2):** `tests/scenes/look.tscn` shows the real game with one of everything side by side on grass, sand and snow, by day, at night and by torchlight. Drop a PNG on the window to see it there at its real size. For judging new art; it has its own save.
 - **Art checker (2.2):** one shared palette of 134 colours (`tools/palette.gpl`) and `tools/check_art.py`, which warns about colours off the palette, black outlines, stray and enlarged pixels, blur, wrong sizes and missing shadows.
 - **Icons by name (2.2):** an item's icon now has the item's id. Adding one is saving a picture in `tools/icons/`, with no columns to count. Nothing looks different in the game.

@@ -12,7 +12,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | File | Size | Layout |
 |---|---|---|
 | `water.png` | 64×272 | 4 animation frames across. Row 0: shallow. Rows 1-16: deep water for corner masks 0-15 |
-| `ground.png` | 384×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor from `draw_gear.py`): columns 0-15 corner masks, 16-23 plain variants |
+| `ground.png` | 384×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor from `import_pixel_crawler.py`): columns 0-15 corner masks, 16-23 plain variants |
 | `foam.png` | 256×16 | 16 corner masks of coast foam |
 | `player.png` | 176×60 | 11 columns (idle ×3, walk ×6, raise arm, strike) × 3 rows (down, up, side facing right) |
 | `enemy.png` | 96×16 | Slime: rest, crouch, spring, air, fall, splat |
@@ -20,12 +20,12 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `creatures.png` | 64×96 | 4 frames × boar, wolf, scorpion, snake, goat, crab (facing right) |
 | `objects.png` | 64×96 | Only row 3 (campfire, 2 frames) is used |
 | `camp.png` | 32×32 | Lean-to |
-| `walls.png` | 384×24 | 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west) |
+| `walls.png` | 384×24 | 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
 | `furniture.png` | 144×24 | 24 px cells: door east-west shut and open, door north-south shut and open, bed, chest |
 | `floor.png` | 16×16 | Laid floor |
 | `props.png` | 64×16 | Mushrooms ×2, loot chest closed and open |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
-| `hazards.png` | 96×16 | Bramble, thin ice, quicksand, bog, vent, urchins |
+| `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
 | `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |
 | `enemy_spitter.png` | 96×16 | Spitter slime, same layout as `enemy.png` |
 | `cave_creatures.png` | 64×32 | 4 frames × bat, spider |
@@ -45,7 +45,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 
 The character (`player.png`) and one layer per armour piece (`player_<item id>.png`) come from `tools/draw_player.py`: 16 x 20 frames, 11 poses, rows down, up, side. Run it after changing them; a new armour item needs a layer there.
 
-Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, and through `draw_items.py` and `draw_tiles.py` the cave rock, ores walls, and the cave floor added as row 9 of `ground.png`, so run it after `generate_art.py` or the game cannot build the ground; it also repaints row 3 of `objects.png`).
+Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground) and last `build_icons.py`.
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 
@@ -53,9 +53,11 @@ Since 1.7 the game loads these from `pack/`, not the script-drawn versions above
 |---|---|
 | `hare.png`, `boar.png`, `wolf.png` | 32 px cells, one row facing right: idle, idle (look), 6 walk frames. Named per creature in `data/creatures.json` |
 | `walls.png`, `furniture.png`, `floor.png`, `props.png`, `structures.png` | Same layout as the script-drawn sheet of the same name |
-| `cave.png` | 24 px cells: cave rock ×3, copper, coal, iron, gold, ladder, furnace ×2, torch ×2, anvil, cave chest closed and open, mine support, crystal |
+| `cave_rock.png` | 768×384, 24 px cells: cave rock for every set of rock neighbours. The set is a number (1 N, 2 E, 4 S, 8 W, 16 NE, 32 SE, 64 SW, 128 NW; a corner only counts when both sides beside it do). Column = number % 16, row = number / 16; the right half is the same for odd columns of the map. 47 are used |
+| `veins.png` | 24 px cells drawn over the rock. Rows: copper, coal, iron, gold. Columns: in a rock face, in solid rock |
+| `cave.png` | 24 px cells: columns 0-6 no longer used, then ladder, furnace ×2, torch ×2, anvil, cave chest closed and open, mine support, crystal |
 
-`trees.png` (64 px cells), `rocks.png` (32 px), `plants.png` (48 px), `landmarks.png` (112 px, six ruins), `decor.png` (16 px), `icons.png` (same columns as above, some replaced by pack icons), `title_bg.png` (480×270). The game loads these versions of the icons, decoration and title picture.
+`trees.png` (64 px cells), `rocks.png` (32 px), `plants.png` (48 px), `landmarks.png` (112 px, six ruins), `decor.png` (16 px, row 8 is the cave floor), `icons.png` (same columns as above, some replaced by pack icons), `title_bg.png` (480×270). The game loads these versions of the icons, decoration and title picture.
 
 `edges.png`, `shore.png`, `terrain.png`, `objects_large.png` and `assets/art/title_bg.png` are not loaded by the game.
 
@@ -72,7 +74,7 @@ The reference is the CraftPix scenery in `assets/art/pack/`: trees, rocks, bushe
 | Texture | Small clusters that show what it is made of. No flat fills, no single stray pixels |
 | Shadow | A soft oval on the ground under everything that stands or walks |
 | Pixels | One art pixel is one game pixel. **No enlarging, shrinking or free turning in the game.** Need another size or angle? Draw it |
-| Palette | `tools/palette.gpl`: 134 colours from the CraftPix scenery and animals, our ground and our water. Opens in Pixelorama and LibreSprite |
+| Palette | `tools/palette.gpl`: 129 colours from the CraftPix scenery and animals, the cave rock, our ground and our water. Opens in Pixelorama and LibreSprite |
 
 ### Sizes
 | Thing | Height in pixels |

@@ -7,7 +7,7 @@ extends RefCounted
 ## makes the coasts and borders round.
 ##   water.png: 4 animation frames x 17 rows: shallow water, then deep water for masks 0-15
 ##   ground.png: one row per terrain (sand, stone, desert, forest, grass, snow, swamp, mountain,
-##               cave floor (added by tools/draw_gear.py)):
+##               cave floor (added by tools/import_pixel_crawler.py)):
 ##               columns 0-15 = masks, columns 16-23 = plain variants
 ##   foam.png: 16 masks of the coast's foam and shallows
 ## objects.png: only row 3 (campfire) is drawn now; trees, rocks and plants come from assets/art/pack/.
@@ -16,6 +16,9 @@ const TILE := 16
 const TERRAINS := 9  # land terrains; "terrain" in tiles.json is 0 for water, 1-9 for these
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
+const HAZARD_VARIANTS := 3
+const VENT_COLUMN := 4  # the one hazard that moves: 4 frames across in rows of its own
+const VENT_FRAME_SECONDS := 0.22
 const OBJECTS_PATH := "res://assets/art/objects.png"
 
 
@@ -48,6 +51,8 @@ static func objects_texture() -> Texture2D:
 static func object_sheet(sheet: String) -> Dictionary:
 	match sheet:
 		"cave": return {"texture": load("res://assets/art/pack/cave.png"), "cell": 24}
+		"cave_rock": return {"texture": load("res://assets/art/pack/cave_rock.png"), "cell": 24}
+		"veins": return {"texture": load("res://assets/art/pack/veins.png"), "cell": 24}
 		"camp": return {"texture": load("res://assets/art/camp.png"), "cell": 32}
 		"walls": return {"texture": load("res://assets/art/pack/walls.png"), "cell": 24}
 		"build": return {"texture": load("res://assets/art/pack/furniture.png"), "cell": 24}
@@ -60,12 +65,20 @@ static func object_sheet(sheet: String) -> Dictionary:
 
 
 static func decor_tileset() -> TileSet:
-	var tiles := _grid_tileset("res://assets/art/pack/decor.png", 8, 8)
+	var tiles := _grid_tileset("res://assets/art/pack/decor.png", 8, 9)
 	var hazards := TileSetAtlasSource.new()  # source 1: dangerous ground
 	hazards.texture = load("res://assets/art/hazards.png")
 	hazards.texture_region_size = Vector2i(TILE, TILE)
 	for x in 6:
-		hazards.create_tile(Vector2i(x, 0))
+		for y in HAZARD_VARIANTS:
+			if x != VENT_COLUMN:
+				hazards.create_tile(Vector2i(x, y))
+	for y in HAZARD_VARIANTS:  # vents steam
+		var at := hazard_picture(VENT_COLUMN, y)
+		hazards.create_tile(at)
+		hazards.set_tile_animation_frames_count(at, 4)
+		for f in 4:
+			hazards.set_tile_animation_frame_duration(at, f, VENT_FRAME_SECONDS)
 	tiles.add_source(hazards, 1)
 	var floors := TileSetAtlasSource.new()  # source 2: laid floor
 	floors.texture = load("res://assets/art/pack/floor.png")
@@ -79,6 +92,12 @@ static func decor_tileset() -> TileSet:
 		dug.create_tile(Vector2i(x, 0))
 	tiles.add_source(dug, 3)
 	return tiles
+
+
+## Where a hazard ("overlay" in tiles.json) is in hazards.png. `roll` picks one of its looks.
+static func hazard_picture(overlay: int, roll: int) -> Vector2i:
+	var variant := roll % HAZARD_VARIANTS
+	return Vector2i(0, HAZARD_VARIANTS + variant) if overlay == VENT_COLUMN else Vector2i(overlay, variant)
 
 
 static func _grid_tileset(path: String, columns: int, rows: int) -> TileSet:
