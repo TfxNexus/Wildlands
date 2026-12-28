@@ -1,6 +1,7 @@
 class_name Creative
 extends Node
 ## Creative mode: the cheats behind the B panel (creative_menu.gd), for testing and building.
+## Building with the mouse is in build_tools.gd, the test rooms in showrooms.gd.
 ## Does nothing unless GameState.creative is on.
 
 const FAST := 4.0              # times walking speed
@@ -9,22 +10,40 @@ const NOON := 0.50
 const NIGHT := 0.80
 const SEARCH_STEP := 6         # tiles between samples when looking for a biome
 const SEARCH_REACH := 2400     # tiles
+const AWAY_SPEED := 420.0      # px a second, the free camera
+const DOUBLE_TAP := 0.3        # seconds
+const KEEP_CLOSE := 26.0       # px: how near a follower comes
+const FOLLOW_SPEED := 60.0
 const SITE_RINGS := 8          # areas searched around you for a landmark
 
 var god := true
 var costless := true           # crafting and placing cost nothing
 var fast := false
-var noclip := false
+var noclip := false            # flying
 var frozen := false            # the clock stands still
-var elite := false             # the Spawn tab makes elites
-var brush := ""                # tile name painted with the mouse, "" = off
+var pace := 1.0                # days pass this many times as fast
+var growth := 1.0              # and plants grow back
+var danger := -1               # difficulty level, -1 = by the days you survived
+var spawning := true           # creatures come by themselves
+var elite := false             # what Life adds: elites,
+var amount := 1                # how many,
+var mood := ""                 # and "still" or "follow" for tame ones
+var brush := ""                # tile name the building tools use
+var roaming := false           # the free camera is on
+var away := Vector2.ZERO       # how far it is from you
+var speed_check := false       # show how fast the game runs
+var tools: BuildTools
+var rooms: Showrooms
 
 var _world: Node2D
-var _painting := 0             # 1 paints, -1 restores
+var _tapped := -1.0            # when the jump key last went down
 
 
 func _init(world: Node2D) -> void:
 	_world = world
+	tools = BuildTools.new(world)
+	add_child(tools)
+	rooms = Showrooms.new(world)
 
 
 func _ready() -> void:
@@ -41,7 +60,10 @@ func set_enabled(on: bool) -> void:
 	GameState.creative = on
 	if not on:
 		brush = ""
-		_painting = 0
+		tools.stop()
+		roam(false)
+		for one: Creature in life():
+			set_mood(one, "")
 		if not _world.can_move_to(_world.player.position):
 			_move_near(_world.world_to_cell(_world.player.position))
 	apply()
@@ -52,9 +74,25 @@ func apply() -> void:
 	var on := enabled()
 	_world.stats.invincible = on and god
 	Crafting.costless = on and costless
-	_world.player.noclip = on and noclip
+	if _world.player.noclip != (on and noclip):
+		_world.player.noclip = on and noclip
+		if not _world.player.noclip and not _world.can_move_to(_world.player.position):
+			_move_near(_world.world_to_cell(_world.player.position))  # down on solid ground
 	_world.player.cheat_speed = FAST if on and fast else 1.0
 	_world.clock.running = not (on and frozen)
+	_world.clock.pace = pace if on else 1.0
+	if not on:
+		growth = 1.0
+		danger = -1
+	for spawner: Node in [_world.spawner, _world.animals, _world.water_life]:
+		spawner.enabled = not on or (spawning and not rooms.inside)
+
+
+## The free camera: the keys move the view, and you stay where you are.
+func roam(on: bool) -> void:
+	roaming = on
+	away = Vector2.ZERO
+	_world.player.rooted = on
 
 
 # --- Items and creatures ------------------------------------------------------
@@ -79,25 +117,85 @@ func give_all() -> void:
 		give(id, 99)
 
 
-## "slime" or an id from data/creatures.json, a few tiles from the player, or one from
-## data/water_creatures.json on the nearest water deep enough for it.
+## "slime", "spitter", or an id from data/creatures.json, a few tiles from the player, or one
+## from data/water_creatures.json on the nearest water deep enough for it. As many, as strong
+## and as tame as chosen. False if not even one fitted.
 func spawn(kind: String) -> bool:
+	var made := 0
+	for i in amount:
+		var one := _spawn_one(kind)
+		if one == null:
+			break
+		set_mood(one, mood)
+		made += 1
+	if made == 0:
+		_world.hud.toast("No water deep enough nearby" if _world.water_life.has_kind(kind) else "No open ground here")
+	return made > 0
+
+
+func _spawn_one(kind: String) -> Creature:
 	if _world.water_life.has_kind(kind):
-		if _world.water_life.spawn_near(kind) != null:
-			return true
-		_world.hud.toast("No water deep enough nearby")
-		return false
+		return _world.water_life.spawn_near(kind)
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
-	for reach in range(3, 9):
+	var taken := life().map(func(one: Creature) -> Vector2i: return _world.world_to_cell(one.position))
+	for reach in range(3, 12):
 		for x in range(-reach, reach + 1):
-			for y in [-reach, reach]:
+			for y: int in [-reach, reach]:
 				var cell := here + Vector2i(x, y)
-				var made: Node = _world.spawner.spawn_at(cell, elite) if kind == "slime" \
+				if cell in taken:
+					continue
+				var made: Creature = _world.spawner.spawn_at(cell, elite, kind == "spitter") if kind in ["slime", "spitter"] \
 					else _world.animals.spawn_at(cell, kind, elite)
 				if made != null:
-					return true
-	_world.hud.toast("No open ground here")
-	return false
+					return made
+	return null
+
+
+## Everything alive around you, fish included.
+func life() -> Array:
+	var all: Array = _world.spawner.enemies() + _world.animals.animals() + _world.water_life.all()
+	if _world.bosses.alive():
+		all.append(_world.bosses.boss)
+	return all
+
+
+## The id of its picture and data: "slime", "wolf", "slime_king".
+static func kind_of(one: Creature) -> String:
+	return one.look() if one is Enemy else String(one.def["id"])
+
+
+## "" lets it think for itself again.
+func set_mood(one: Creature, to: String) -> void:
+	one.mood = to
+	one.set_physics_process(to == "" and not one.is_dying())
+
+
+func set_all_moods(to: String) -> void:
+	for one: Creature in life():
+		set_mood(one, to)
+
+
+func clear_kind(kind: String) -> int:
+	var gone := life().filter(func(one: Creature) -> bool: return kind_of(one) == kind)
+	for one: Creature in gone:
+		if one is Boss:
+			_world.bosses.dismiss()
+		else:
+			one.queue_free()
+	return gone.size()
+
+
+## Moves the tame ones, which don't think for themselves.
+func _lead(delta: float) -> void:
+	for one: Creature in life():
+		if one.mood == "" or one.is_dying():
+			continue
+		var way: Vector2 = _world.player.position - one.position
+		var walks := one.mood == "follow" and way.length() > KEEP_CLOSE
+		if walks:
+			one._move(way.normalized() * FOLLOW_SPEED * (2.0 if way.length() > KEEP_CLOSE * 3.0 else 1.0) * delta)
+			one._face(way)
+		one._pose(delta, walks)
 
 
 func clear_enemies() -> void:
@@ -119,14 +217,15 @@ func set_time(time: float) -> void:
 	_world.audio.play_music("night" if clock.is_night() else "day")
 
 
-func next_day() -> void:
-	_world.clock.set_clock(_world.clock.day + 1, _world.clock.time)
+func next_day(days: int = 1) -> void:
+	_world.clock.set_clock(_world.clock.day + days, _world.clock.time)
 
 
 # --- Travel -------------------------------------------------------------------
 
 ## Moves to the nearest open spot at or around a cell.
 func teleport(cell: Vector2i) -> void:
+	away = Vector2.ZERO
 	_world.fishing.cancel()
 	GameState.boating = false
 	_world.player.set_boating(false)
@@ -152,7 +251,13 @@ func go_home() -> void:
 
 ## The nearest walkable tile of a biome. Returns false if none was found.
 func find_biome(biome: String) -> bool:
-	var here: Vector2i = _world.world_to_cell(_world.player.position)
+	var here := _above()
+	if biome == "cave":
+		if _world.map == null or CaveGenerator.is_under(_world.world_to_cell(_world.player.position)):
+			_world.hud.toast("You are in the caves" if _world.map != null else "No caves on this island")
+			return false
+		_world.caves.toggle()
+		return true
 	# start a little way out, so pressing again from inside a biome still moves you
 	for ring in range(8, SEARCH_REACH / SEARCH_STEP):
 		var points := ring * 6
@@ -169,9 +274,68 @@ func find_biome(biome: String) -> bool:
 	return false
 
 
-## The nearest ruin, wreck or cave.
-func find_site(type: String) -> bool:
+## Every biome you can stand in, straight from the tiles.
+static func biomes() -> Array[String]:
+	var found: Array[String] = []
+	for tile in TileDefs.names():
+		var def := TileDefs.get_def(TileDefs.id_of(tile))
+		if def["walkable"] and def["biome"] != "" and not def["biome"] in found:
+			found.append(def["biome"])
+	return found
+
+
+## Every kind of place, on the surface and below.
+static func sites() -> Array[String]:
+	var found: Array[String] = []
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys())
+	return found
+
+
+## Your cell, or the one above it when you are in the caves.
+func _above() -> Vector2i:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
+	return here - Vector2i(0, CaveGenerator.DEPTH) if CaveGenerator.is_under(here) else here
+
+
+## One level up or down, if you aren't there already.
+func change_level(down: bool) -> void:
+	if _world.map == null:
+		_world.hud.toast("No caves on this island")
+	elif down != CaveGenerator.is_under(_world.world_to_cell(_world.player.position)):
+		_world.caves.toggle()
+	else:
+		_world.hud.toast("This is the %s level" % ("lowest" if down else "highest"))
+
+
+## The nearest mine or grotto. They are only in the caves.
+func _find_below(kind: String) -> bool:
+	var here := _above() + Vector2i(0, CaveGenerator.DEPTH)
+	var region := Vector2i((Vector2(here) / CaveGenerator.REGION).floor())
+	var best := Vector2i.ZERO
+	var best_d := INF
+	if _world.map != null:
+		for x in range(-SITE_RINGS, SITE_RINGS + 1):
+			for y in range(-SITE_RINGS, SITE_RINGS + 1):
+				var corner := (region + Vector2i(x, y)) * CaveGenerator.REGION
+				for at in BuildTools.filled(Rect2i(corner.x, corner.y, 8, 8)):  # places are bigger than these steps
+					var cell := corner + (at - corner) * 4
+					var place := CaveGenerator.place_at(GameState.world_seed, cell)
+					var d := Vector2(cell - here).length()
+					if not place.is_empty() and place[0] == kind and d > 14.0 and d < best_d:
+						best = cell
+						best_d = d
+	if best_d == INF:
+		_world.hud.toast("No %s found" % kind)
+		return false
+	teleport(best)
+	return true
+
+
+## The nearest ruin, wreck, cave, chest, mine or grotto.
+func find_site(type: String) -> bool:
+	if CaveGenerator.PLACES.has(type):
+		return _find_below(type)
+	var here := _above()
 	for ring in range(0, SITE_RINGS + 1):
 		if _world.map != null:  # decide the areas of this ring so their sites exist
 			var center := WorldMap.chunk_of(here)
@@ -228,23 +392,26 @@ func restore(cell: Vector2i) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click == null or not enabled() or brush == "" or _world.is_over() or _world.minimap.full_open:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or not enabled() or _world.is_over() or _world.player.locked:
 		return
-	if click.button_index == MOUSE_BUTTON_LEFT:
-		_painting = 1 if click.pressed else 0
-	elif click.button_index == MOUSE_BUTTON_RIGHT:
-		_painting = -1 if click.pressed else 0
+	if key.is_action_pressed("attack"):  # twice quickly: fly, or land. It still swings
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _tapped < DOUBLE_TAP:
+			noclip = not noclip
+			apply()
+			_world.hud.toast("Flying" if noclip else "Back on the ground")
+			now = -1.0
+		_tapped = now
+	elif key.physical_keycode == KEY_PAGEUP:
+		change_level(false)
+	elif key.physical_keycode == KEY_PAGEDOWN:
+		change_level(true)
 
 
-func _process(_delta: float) -> void:
-	var held := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-	if not held:
-		_painting = 0
-	if _painting == 0 or brush == "":
+func _process(delta: float) -> void:
+	if not enabled():
 		return
-	var cell: Vector2i = _world.world_to_cell(_world.get_global_mouse_position())
-	if _painting == 1:
-		paint(cell)
-	else:
-		restore(cell)
+	_lead(delta)
+	if roaming and not _world.player.locked:
+		away += Input.get_vector("move_left", "move_right", "move_up", "move_down") * AWAY_SPEED * delta

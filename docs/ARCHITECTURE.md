@@ -9,7 +9,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Area | Files |
 |---|---|
 | Hands | `hand_controls.gd` (mouse, hotbar keys), `aim.gd` (what your hands act on, aim help), `aim_marker.gd` (the outline), `hand_effects.gd` (swing, cracks), `bag_menu.gd`, `inventory.gd` |
-| Creative | `creative.gd` (cheats and tile painting), `creative_menu.gd` (panel), `creative_pictures.gd` (its pictures of tiles and creatures) |
+| Creative | `creative.gd` (cheats, travel, creatures, free camera), `creative_menu.gd` (panel, lists straight from the data), `creative_pictures.gd` (its pictures), `build_tools.gd` (mouse tools, undo), `build_bar.gd` (their buttons), `blueprint.gd` (copies and files), `showrooms.gd` (test rooms) |
 | World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd` (big places, cut into parts by `data/places.json`), `bodies.gd` (who fits where), `contact_shadow.gd`, `minimap.gd`, `map_screen.gd`, `map_view.gd`, `waypoints.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
 | Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles) |
 | Player and items | `player.gd`, `boat.gd` (how the raft looks: heading, paddle, bob, wake), `impacts.gd` (chips, leaves, sparks, camera shake), `shield.gd` (off-hand blocking), `archery.gd` (drawing the bow), `projectile.gd` (anything that flies), `spitter.gd` (the slime that shoots), `digging.gd` (shovel and pickaxe on the ground), `ground_blocks.gd` (which block a ground gives, laying blocks, water running into pits; what lies below laid ground is in `GameState.laid`), `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
@@ -28,7 +28,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Character | `character_art.gd` stacks a look (names from `data/characters.json`) and the worn items into one sheet; `player_look.gd` shows it and the held item; `data/character_poses.json` says where the head and hand are in each pose |
 | Icons | `icons.gd` looks up item and status icons by name (`data/icons.json`, `pack/icon_grid.png`) |
 | Art checks | `tests/scenes/look.tscn` (reference scene), `tools/check_art.py`, `tools/make_palette.py`, `tools/build_icons.py` |
-| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`), `tools/draw_fibres.py`, `tools/import_pixel_crawler.py`, `tools/draw_walls.py`, `tools/draw_hazards.py`, `tools/draw_creatures.py`, `tools/draw_soils.py`, `tools/draw_paths.py`, `tools/draw_houses.py`, `tests/` (37 files, among them `view`, `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
+| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`), `tools/draw_fibres.py`, `tools/import_pixel_crawler.py`, `tools/draw_walls.py`, `tools/draw_hazards.py`, `tools/draw_creatures.py`, `tools/draw_soils.py`, `tools/draw_paths.py`, `tools/draw_houses.py`, `tests/` (38 files, among them `workshop`, `view`, `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
 
 ## 2. Runtime scene tree
 
@@ -123,7 +123,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 | 2.1 | Built: `view_zoom.gd`, `aim.gd`, `bodies.gd` (body boxes), landmarks split into parts |
 | 2.2 | Built: creature sheets with 4 directions and attack phases (`creature.gd`); held-item sprites |
 | 2.3 | `world_data.gd` as the only door to tiles: `(cell, level)` and three slots; `data/materials.json`; save version 7; `TileDefs` split into ground, cover and object |
-| 2.4 | `creative_menu.gd` rebuilt from the data files; `blueprint.gd`; undo list |
+| 2.4 | Built: `creative_menu.gd` from the data files, `build_tools.gd`, `blueprint.gd`, `showrooms.gd`; `world.set_place()` for all layers of a tile and `world.change_together()` for many tiles at once |
 | 2.5 | `level_view.gd` (one per shown level) taken out of `chunk_renderer.gd`; `height_generator.gd`; `cover_fade.gd`; `WORLD_GEN` 6 |
 | 2.6 | `building.gd` becomes shapes times materials; `rooms.gd`; `station.gd` (fuel, queue) |
 | 2.7 | `cave_generator.gd` replaced by regions in `data/regions.json`; places from blueprints |

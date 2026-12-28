@@ -25,6 +25,7 @@ var max_hp := 0
 var damage := 0.0
 var night := false         # silver hurts it more
 var elite := false
+var mood := ""            # creative mode: "still" or "follow" instead of its own mind
 var body := Vector2(10, 6)  # the box at its feet that walls and trees stop (bodies.gd)
 var hit_radius := 0.0      # extra reach for hitting big creatures
 var knockback := KNOCKBACK

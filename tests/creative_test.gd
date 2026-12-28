@@ -37,7 +37,7 @@ func _initialize() -> void:
 	_check(true, "every tab builds")
 	var menu = w.creative_menu
 	menu.set_open(true)
-	menu._tab = 1
+	menu._tab = menu.TABS.find("Things")
 	menu._build()
 	var shown := func() -> int: return menu._cards.filter(func(e: Dictionary) -> bool: return e["card"].visible).size()
 	menu._filter()
@@ -46,7 +46,7 @@ func _initialize() -> void:
 	menu._filter()
 	_check(shown.call() == 1, "searching narrows them down")
 	menu._query = ""
-	menu._kind = menu.KINDS.find("Wear")
+	menu._kind = menu._kinds().find("Wear")
 	menu._filter()
 	_check(shown.call() == ItemDefs.order().filter(func(id: String) -> bool: return ItemDefs.slot(id) != "").size(), "and so does the kind")
 	menu._kind = 0
@@ -63,11 +63,12 @@ func _initialize() -> void:
 	_check(w.inventory.count("wood") == 10, "crafting is free")
 	c.give_all()
 
-	for biome: String in w.creative_menu.BIOMES:
+	for biome: String in c.biomes():
 		var found: bool = c.find_biome(biome)
 		var here: int = w.get_tile(w.world_to_cell(w.player.position))
-		_check(found and w.is_walkable(w.player.position), "travel to %s" % biome)
-	for site: String in w.creative_menu.SITES:
+		_check(found and w.is_walkable(w.player.position)
+			and TileDefs.get_def(here)["biome"] == biome, "travel to %s" % biome)
+	for site: String in c.sites():
 		_check(c.find_site(site), "travel to a %s" % site)
 	c.go_home()
 
@@ -83,10 +84,11 @@ func _initialize() -> void:
 
 	var cell: Vector2i = w.world_to_cell(w.player.position) + Vector2i(2, 0)
 	var before: int = w.get_tile(cell)
-	c.brush = "WALL"
-	c.paint(cell)
+	c.tools.hold("WALL")
+	c.tools.press(MOUSE_BUTTON_LEFT, cell)
+	c.tools.release(cell)
 	_check(w.get_tile(cell) == w.T.WALL, "paint a tile")
-	c.restore(cell)
+	c.tools.undo()
 	_check(w.get_tile(cell) == before, "undo it")
 
 	c.noclip = true

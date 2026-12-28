@@ -175,6 +175,8 @@ func plan_region(chunk: Vector2i) -> void:
 	_planned[region] = true
 	if CaveGenerator.is_under(region * REGION * EndlessGenerator.CHUNK):
 		return  # no ruins underground
+	if Showrooms.LAND.intersects(Rect2i(region * REGION * EndlessGenerator.CHUNK, Vector2i.ONE * REGION * EndlessGenerator.CHUNK)):
+		return  # kept free for the test rooms of creative mode
 	var world_seed: int = _world.world_seed
 	if WorldGenerator.cell_rand(world_seed, region, 23) % 100 >= SITE_PERCENT:
 		return

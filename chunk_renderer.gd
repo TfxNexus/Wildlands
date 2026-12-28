@@ -128,6 +128,36 @@ func refresh(cell: Vector2i) -> void:
 			_set_object(cell + step, near)
 
 
+## Redraws many cells at once, each corner and neighbour only once. `coast` holds the cells
+## that turned from water into land or back.
+func refresh_many(cells: Dictionary, coast: Dictionary) -> void:
+	var corners := {}
+	var near := {}
+	for cell: Vector2i in cells:
+		if is_drawn(cell):
+			_render_cell(cell)
+		for offset in QUAD:
+			corners[cell - offset] = true
+		for step in ROCK_AROUND:
+			if not cells.has(cell + step):
+				near[cell + step] = true
+	for cell: Vector2i in coast:
+		for x in range(-3, 5):
+			for y in range(-3, 5):
+				corners[cell + Vector2i(x, y)] = true
+	for cell: Vector2i in near:
+		if not is_drawn(cell):
+			continue
+		if _world.cover_at(cell) != WorldData.NOTHING:
+			_draw_cover(cell)
+		var def := TileDefs.get_def(_world.get_tile(cell))
+		if def.get("connects", false) or def.get("rock", false):
+			_set_object(cell, def)
+	for at: Vector2i in corners:
+		if is_drawn(at):
+			_render_corner(at)
+
+
 ## Redraws the ground around a cell: the colour of water depends on how far the land is.
 func refresh_corners(cell: Vector2i, reach: int) -> void:
 	for x in range(-reach, reach + 2):

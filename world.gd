@@ -61,6 +61,9 @@ var caves: Caves
 var storage_menu: StorageMenu
 var flow: RunFlow
 var creative: Creative
+var _together := false     # see change_together()
+var _changed := {}
+var _coast := {}
 var controls: HandControls
 var view_zoom: ViewZoom
 var shield: Shield
@@ -275,15 +278,15 @@ func _process(delta: float) -> void:
 	refresh_view()
 	caves.update()
 	if map != null:
-		map.update(world_to_cell(player.position))
+		map.update(world_to_cell(player.position + creative.away))
 	_chunks.fade_around(player.position, _points_of_interest())
 	_chunks.animate(delta)
 	_chunks.open_doors(player.position)
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
-	_gathering.update_regrow(delta)
+	_gathering.update_regrow(delta * creative.growth)
 	blocks.update()
-	blocks.creep(delta)
+	blocks.creep(delta * creative.growth)
 	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):
 		fishing.cancel()
 		hud.toast("Stopped fishing")
@@ -331,6 +334,8 @@ func cover_at(cell: Vector2i) -> int:
 
 ## Grows with days survived and islands reached.
 func difficulty_level() -> int:
+	if creative != null and creative.danger >= 0:
+		return creative.danger
 	return Difficulty.level(clock.day, GameState.island)
 
 
@@ -343,7 +348,7 @@ func original_tile(cell: Vector2i) -> int:
 
 ## Draws the chunks around the player.
 func refresh_view() -> void:
-	_chunks.update_around(world_to_cell(player.position))
+	_chunks.update_around(world_to_cell(player.position + (creative.away if creative != null else Vector2.ZERO)))
 
 
 ## Distance from a water cell to land (1 to 3), or 99 for open sea.
@@ -384,12 +389,50 @@ func set_tile(cell: Vector2i, type: int) -> void:
 		return
 	var old := get_tile(cell)
 	data.put(cell, type)
+	_show_change(cell, old)
+
+
+## Changes all that is on a cell at once: [ground, cover, object], where NOTHING leaves the
+## ground as it is.
+func set_place(cell: Vector2i, place: Array) -> void:
+	if map != null:
+		map.ensure(cell)
+	if not _grid.has(cell):
+		return
+	var old := get_tile(cell)
+	for type: int in place:
+		if type != WorldData.NOTHING:
+			data.put(cell, type)
+	_show_change(cell, old)
+
+
+## Many changes in one go: they are drawn together at the end, which is much faster.
+func change_together(changes: Callable) -> void:
+	if _together:  # already inside one
+		changes.call()
+		return
+	_together = true
+	changes.call()
+	_together = false
+	_chunks.refresh_many(_changed, _coast)
+	_changed = {}
+	_coast = {}
+
+
+func _show_change(cell: Vector2i, old: int) -> void:
+	var type := get_tile(cell)
 	if map != null and (old == T.WATER) != (type == T.WATER):  # how deep the water around it is
 		for x in range(-3, 4):
 			for y in range(-3, 4):
 				_depth.erase(cell + Vector2i(x, y))
-		_chunks.refresh_corners(cell, 3)
-	_chunks.refresh(cell)
+		if _together:
+			_coast[cell] = true
+		else:
+			_chunks.refresh_corners(cell, 3)
+	if _together:
+		_changed[cell] = true
+	else:
+		_chunks.refresh(cell)
 	tile_changed.emit(cell, old, type)
 
 

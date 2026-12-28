@@ -160,8 +160,8 @@ func _process(_delta: float) -> void:
 func _aim_camera() -> void:
 	var camera: Camera2D = _world.player.camera
 	camera.zoom = Vector2.ONE * (float(world_pixels()) / interface_pixels())
-	camera.position = Vector2.ZERO
-	if GameSettings.lean and _world.controls.mouse_aim and not _world.player.locked \
+	camera.position = _world.creative.away  # the free camera
+	if _world.creative.away == Vector2.ZERO and GameSettings.lean and _world.controls.mouse_aim and not _world.player.locked \
 			and not _world.is_over() and not _world.minimap.full_open:
 		var view := get_viewport().get_visible_rect().size
 		camera.position = lean_to(get_viewport().get_mouse_position() / view * 2.0 - Vector2.ONE)

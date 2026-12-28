@@ -11,6 +11,7 @@ const ATTACK_RADIUS := 14.0
 
 ## Turn on at night, off at dawn.
 var active := false
+var enabled := true  # creative mode can stop new ones from coming
 ## Slimes live in the dark at any hour.
 var underground := false
 
@@ -25,7 +26,7 @@ func setup(world) -> void:
 
 func _process(delta: float) -> void:
 	_prune()
-	if not (active or underground) or _world.player.dead:
+	if not enabled or not (active or underground) or _world.player.dead:
 		return
 	_timer += delta
 	var level: int = _world.difficulty_level()

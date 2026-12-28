@@ -3,17 +3,18 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-28
-- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes) and 2.2 (One look) are built and released, but not every owner check below is ticked. 2.3 (Ground and materials) has started: ground blocks and paths are built, not released. The plan is in `docs/ROADMAP.md`.
-- **Released:** `v2.2.0` on 2026-12-28 (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.2.0`.
+- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. Next is 2.5 (Heights and ways down). The plan is in `docs/ROADMAP.md`.
+- **Released:** `v2.4.0` on 2026-12-28 (earlier: `v2.2.0`, `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.4.0`.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 7.
-- **Tests:** 37 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
+- **Tests:** 38 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
-2. Fix what it finds and release it as `v2.2.1`.
+2. Fix what it finds and release it as `v2.4.1`.
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
-5. **2.3 Ground and materials**: digging up, carrying and laying ground, and shaping water, is built (D-074), and so are paths and the new storage (D-075). Wood and stone kinds are built too (D-076). Tool rules by material are built (D-077). So are ground blocks in caves and grass that creeps back (D-078). Each wood is best at something (D-079). The crafting window is new and approved (D-080). Tin, bronze, steel and silver are built (D-081). Gems and rings are built (D-082), and fibres, hides and clothes (D-083). Clays, brick walls and the jug are built (D-084), so every line of 2.3 is done; it waits for the owner's check. Next: 2.4 Creative workshop.
+5. **2.3 Ground and materials** (D-074 to D-084) and **2.4 Creative workshop** (D-085) are built.
+6. **2.5 Heights and ways down** is next. Read `docs/WORLD_LAYERS.md` first: caves move to level -1, with a save upgrade.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -22,6 +23,16 @@
 
 ## Owner check list
 Built and passing the tests, but not confirmed by hand.
+
+**2.4**
+- [ ] Creative (B), Build: pick a wall, draw a house with Frame, fill the floor, undo and redo
+- [ ] Select a house, save it as a blueprint, put it down turned and mirrored
+- [ ] Put down a few ready-made blueprints: is a village quick to make?
+- [ ] Space twice to fly, over water and trees, and land again; the free camera (You)
+- [ ] Add three wolves that follow you, then take only the wolves away
+- [ ] World: very fast days, danger 40, no creatures by themselves
+- [ ] Go: forest, swamp, mine and grotto
+- [ ] Tests: walk through each room, then back to where you were
 
 **2.3** (ground blocks and water confirmed by the owner on 2026-12-28)
 - [x] The new crafting window (C)
@@ -124,7 +135,7 @@ All faults found in the audit are in `docs/AUDIT.md`. Others:
 - Difficulty, stat and underground numbers are first guesses (`data/balance.json`).
 - Hardcore saves at the start, at each dawn and on quit. Force-closing goes back to the last of these.
 - Water creatures and wildlife are not saved, and water creatures have no elites (D-053).
-- The exe is unsigned, so Windows shows a warning. `export_presets.cfg` still names it `WildlandsV1.1.exe`.
+- The exe is unsigned, so Windows shows a warning. `export_presets.cfg` names it `WildlandsV2.4.exe`.
 - The CraftPix art in this public repository is a known licence risk (D-031, D-061).
 
 ## Open questions (not urgent)

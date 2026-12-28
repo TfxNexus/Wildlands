@@ -1,6 +1,6 @@
 # Roadmap
 
-Rewritten 2026-12-27 for a long-term game. Latest release: `v2.2.0`. Some of it still waits for the owner's check (`docs/STATUS.md`). Older milestones are at the bottom, history is in `CHANGELOG.md`.
+Rewritten 2026-12-27 for a long-term game. Latest release: `v2.4.0`. Some of it still waits for the owner's check (`docs/STATUS.md`). Older milestones are at the bottom, history is in `CHANGELOG.md`.
 
 **Direction (D-030, D-054):** a big open-world survival sandbox with no final goal, where you can cut into the land, build upwards and downwards, and grow a camp into an empire.
 
@@ -149,16 +149,16 @@ Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 **Done when:** you can dig up a beach, carry it home and lay it as a path, a birch house looks different from a pine one, and an old save opens with nothing lost.
 
 ## 2.4: Creative workshop
-- [ ] The panel is built from the game's data files, so a new item, tile, creature, place or biome appears by itself (D-063)
-- [ ] Picture grid with search, categories and favourites, instead of text buttons
-- [ ] Build tools: brush sizes, line, rectangle, fill, replace, pick from the world, copy and paste, undo and redo
-- [ ] Save a selection as a blueprint file; the same format is used for places in 2.7 and 2.8
-- [ ] Fly mode, free camera, level up and down keys, hide roofs
-- [ ] World controls: time, day length, weather (later), spawning on or off, growth speed, difficulty
-- [ ] Creature tools: spawn any kind with options, freeze, follow, clear by kind
-- [ ] Test rooms: art reference scene, all items, all buildings, all creatures
+- [x] The panel is built from the game's data files, so a new item, tile, creature, place or biome appears by itself (D-063)
+- [x] Picture grid with search, categories and favourites, instead of text buttons
+- [x] Build tools: brush sizes, line, rectangle, fill, replace, pick from the world, copy and paste, undo and redo
+- [x] Save a selection as a blueprint file; the same format is used for places in 2.7 and 2.8
+- [x] Fly mode, free camera, level up and down keys (hiding roofs moves to 2.6, when there are roofs)
+- [x] World controls: time, day length, (weather when there is weather), spawning on or off, growth speed, difficulty
+- [x] Creature tools: spawn any kind with options, freeze, follow, clear by kind
+- [x] Test rooms: art reference scene, all items, all buildings, all creatures
 
-**Done when:** a small village can be built in creative mode without typing a command or placing tiles one by one, and a test proves that every item, tile and creature in the data files is listed.
+**Done when:** a small village can be built in creative mode without typing a command or placing tiles one by one, and a test proves that every item, tile and creature in the data files is listed. *Both hold: `tests/workshop_test.gd` (D-085).*
 
 ## 2.5: Heights and ways down
 The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
@@ -180,7 +180,7 @@ Replaces today's single wall, door and floor. D-062.
 
 - [ ] Material sets: thatch, log, plank, timber frame, cobble, brick, sandstone, marble, iron. Each has wall, door, window, floor, roof, stairs, fence, gate and pillar **drawn together so they match**
 - [ ] See a ghost of the piece before placing; drag for a line or a rectangle; rotate; undo the last placement; upgrade a wall in place
-- [ ] Roofs that appear outside and fade when you walk in; upper floors and cellars; balconies and towers
+- [ ] Roofs that appear outside and fade when you walk in (and a key to hide them in creative mode); upper floors and cellars; balconies and towers
 - [ ] Rooms are recognised by what is in them (bedroom, kitchen, workshop, hall) and give small bonuses. No 64-tile limit (A-14)
 - [ ] Furniture: 60 pieces to start, in matching sets
 - [ ] Hang things on walls: torches, banners, shelves, trophies

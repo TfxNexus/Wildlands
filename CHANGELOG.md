@@ -4,6 +4,22 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-28 (Ground, materials and the workshop)
+Milestones 2.3 and 2.4.
+
+**Creative workshop (2.4)**
+- **New creative panel (B):** Things, Build, Life, World, Go, Tests and You. Every item, tile, creature, biome and place is a picture, with search, filters and stars for what you use most (right click).
+- **Build with the mouse:** pick a tile and a small tool bar appears beside the world: brush (4 sizes), line, box, frame, fill, replace, pick, select, copy, paste, turn and mirror. Right click takes away the top layer, middle click picks.
+- **Undo and redo**, 50 steps (Ctrl+Z, Ctrl+Y). Undo also brings back what was in a chest.
+- **Blueprints:** save what you selected under a name and put it down again, also in another world. Seven come with the game, such as a cabin, a smithy and a village square. They are small files you can share.
+- **Fly** by pressing Space twice, a **free camera**, and Page Up and Page Down for the surface and the caves.
+- **World controls:** the hour, the day, how fast days pass and plants grow back, how dangerous it is, and whether creatures come by themselves.
+- **Creatures:** add 1, 3 or 10, wild, standing still or following you; take away one kind or all.
+- **Travel** also finds forests, swamps, chests, mines and grottos. You can type coordinates or pick a waypoint.
+- **Test rooms:** everything you carry, everything you build, all ground and nature, all creatures, and the art reference, far away from your base and gone when you leave.
+- Weather and hiding roofs come when the game has weather and roofs.
+
+**Ground and materials (2.3)**
 - **Ground blocks (2.3):** every strike with the shovel now gives you what you dug up. 13 kinds: turf, forest turf, moss turf, dirt, sand, desert sand, snow, ice, clay, mud, gravel, rocky ground and stone ground. Clay, gravel, mud and ice lie below the surface of some grounds.
 - **Lay them anywhere outdoors (2.3):** hold a block and right click, or keep the button down to draw a path. On open ground it swaps with what is there (you need a shovel for that). In a hole it fills one step, and the hole remembers what you put in.
 - **Shape water (2.3):** a block laid in water makes land. Water runs into a pit two strikes deep beside it, up to 7 tiles from a natural sea or pond, so you can dig channels and ponds.

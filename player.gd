@@ -16,6 +16,7 @@ const SPEED := 80.0
 const SLIP := 6.0         # px: how far off centre you may be and still get through a gap
 const BOAT_SPEED := 1.4   # times walking speed
 const FRAME := CharacterArt.CELL
+const FLY_HEIGHT := 7.0
 const SPRITE_OFFSET := Vector2(0, -13)  # feet land near the node's origin
 const CHEST := Vector2(0, -9)           # where swings and shots come from
 const PORTRAIT := Rect2(10, 5, 28, 36)  # the part of a standing frame with the body in it
@@ -53,8 +54,14 @@ var sprint_scale := 1.0
 ## True on the raft: moves over water only (see run_flow.gd).
 var boating := false
 ## Creative mode cheats (creative.gd).
-var noclip := false
+var noclip := false:       # flying: over and through everything
+	set(value):
+		noclip = value
+		z_index = 5 if value else 0
+		if not boating:
+			_sprite.position = _rest()
 var cheat_speed := 1.0
+var rooted := false        # the keys move the free camera instead
 ## Set by the mouse (hand_controls.gd): overrides the walking direction. Zero = not aiming.
 var aim := Vector2i.ZERO
 ## Public so impacts.gd can shake it.
@@ -210,7 +217,12 @@ func set_boating(on: bool) -> void:
 	boating = on
 	_shadow.visible = not on
 	_boat.set_aboard(on, facing)
-	_sprite.position = SPRITE_OFFSET
+	_sprite.position = _rest()
+
+
+## Where the picture hangs from the feet: a little higher while you fly.
+func _rest() -> Vector2:
+	return SPRITE_OFFSET + (Vector2(0, -FLY_HEIGHT) if noclip else Vector2.ZERO)
 
 
 ## Called by the world when health reaches zero.
@@ -403,7 +415,7 @@ func _physics_process(delta: float) -> void:
 			_ride(Vector2.ZERO, false, delta)  # keeps bobbing behind open menus
 		_update_animation(false)
 		return
-	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var dir := Vector2.ZERO if rooted else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir != Vector2.ZERO:
 		if absf(dir.x) > absf(dir.y):
 			facing = Vector2i(int(signf(dir.x)), 0)

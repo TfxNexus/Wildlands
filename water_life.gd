@@ -23,6 +23,7 @@ const ATTACK_RADIUS := 14.0
 
 var _world
 var _list: Array[WaterCreature] = []
+var enabled := true  # creative mode can stop new ones from coming
 var _timer := 0.0
 var _defs := {}  # id -> entry of water_creatures.json
 
@@ -66,7 +67,7 @@ func _process(delta: float) -> void:
 		if c.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
 			c.queue_free()
 	_timer += delta
-	if _timer < SPAWN_INTERVAL:
+	if not enabled or _timer < SPAWN_INTERVAL:
 		return
 	_timer = 0.0
 	if _world.is_over() or all().size() >= ViewZoom.crowd(MAX_CREATURES):

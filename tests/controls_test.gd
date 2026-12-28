@@ -169,7 +169,7 @@ func _initialize() -> void:
 	w.effects.clear(spot)
 	_check(not InputMap.has_action("pickup"), "X take back is gone")
 
-	_check(TileDefs.names().all(func(n: String) -> bool: return CreativePictures.tile(TileDefs.id_of(n)) != null),
+	_check(TileDefs.names().all(func(n: String) -> bool: return load("res://creative_pictures.gd").tile(TileDefs.id_of(n)) != null),
 		"every tile has a picture in the creative panel")
 
 	_check(not w.hud._help_panel.visible, "controls start hidden")

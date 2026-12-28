@@ -3,6 +3,8 @@ extends RefCounted
 ## One small picture for anything the creative panel can give, spawn or paint.
 ## The items have icons; the rest is cut from the sheets the game draws with.
 
+static var _creatures := {}
+
 
 static func tile(type: int) -> Texture2D:
 	var def := TileDefs.get_def(type)
@@ -28,9 +30,35 @@ static func tile(type: int) -> Texture2D:
 	return _cut(load("res://assets/art/ground.png"), Vector2i(16, int(def["terrain"]) - 1), TileArt.TILE)
 
 
-## A creature by its id: "slime", "wolf", "shark", "slime_king".
+## A creature by its id: "slime", "wolf", "shark", "slime_king". Cut close, so small ones
+## fill their card too.
 static func creature(id: String) -> Texture2D:
-	return Creature.picture(id)
+	if not _creatures.has(id):
+		var picture := Creature.picture(id)
+		var drawn := picture.atlas.get_image().get_region(Rect2i(picture.region)).get_used_rect()
+		picture.region = Rect2(drawn)
+		_creatures[id] = picture
+	return _creatures[id]
+
+
+## Open ground of a biome.
+static func biome(named: String) -> Texture2D:
+	for name in TileDefs.names():
+		var def := TileDefs.get_def(TileDefs.id_of(name))
+		if def["biome"] == named and def["walkable"] and not def.has("overlay") and not def.has("object"):
+			return tile(TileDefs.id_of(name))
+	return null
+
+
+## A place you can travel to: "ruin", "wreck", "cave", "chest", "mine" or "grotto".
+static func site(kind: String) -> Texture2D:
+	match kind:
+		"ruin": return _cut(load(Landmarks.RUIN_SHEET), Vector2i.ZERO, 112)
+		"cave": return _cut(load(Landmarks.BUILT_SHEET), Vector2i.ZERO, 96)
+		"wreck": return _cut(load(Landmarks.BUILT_SHEET), Vector2i(1, 0), 96)
+		"chest": return tile(TileDefs.id_of("CAVE_CHEST"))
+		"mine": return tile(TileDefs.id_of("SUPPORT"))
+	return tile(TileDefs.id_of("CRYSTAL"))
 
 
 static func _cut(sheet: Texture2D, at: Vector2i, cell: int) -> AtlasTexture:

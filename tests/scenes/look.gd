@@ -5,19 +5,8 @@ extends Node
 ## It uses its own save, so your worlds are safe.
 
 const SAVE := "user://look_save"
-const WIDE := 12          # tiles per ground
 const CLIFF := Vector2(48, 16)
-# ground, tree, stump, animal
-const STRIPS := [["GRASS", "FOREST", "STUMP", "boar"], ["DESERT", "CACTUS", "CACTUS_STUMP", "scorpion"], ["SNOW", "SNOW_FOREST", "SNOW_STUMP", "wolf"]]
-# tile -> places in each strip
-const THINGS := {
-	"ROCK": [Vector2i(4, -2)], "BUSH": [Vector2i(1, 1)],
-	"STORAGE": [Vector2i(9, 2)], "FURNACE": [Vector2i(6, 2)], "BED": [Vector2i(10, -2)],
-	"WALL": [Vector2i(7, -4), Vector2i(8, -4), Vector2i(9, -4), Vector2i(10, -4), Vector2i(7, -3),
-		Vector2i(7, -2), Vector2i(7, -1), Vector2i(9, -1), Vector2i(10, -1)],
-	"DOOR": [Vector2i(8, -1)],
-	"FLOOR": [Vector2i(8, -3), Vector2i(9, -3), Vector2i(10, -3), Vector2i(8, -2), Vector2i(9, -2)],
-}
+const STRIPS := Showrooms.STRIPS   # the test room in creative mode shows the same
 
 var world: Node2D
 var newcomers: Array[Sprite2D] = []  # pictures dropped on the window
@@ -94,26 +83,14 @@ func clear_pictures() -> void:
 
 func _build() -> void:
 	_home = world.world_to_cell(world.player.position)
-	for i in STRIPS.size():
-		var strip: Array = STRIPS[i]
-		for x in WIDE:
-			for y in range(-7, 9):
-				world.set_tile(_cell(i, Vector2i(x, y)), TileDefs.id_of(strip[0]))
-		world.set_tile(_cell(i, Vector2i(2, -3)), TileDefs.id_of(strip[1]))
-		world.set_tile(_cell(i, Vector2i(4, 1)), TileDefs.id_of(strip[2]))
-		for tile: String in THINGS:
-			for at: Vector2i in THINGS[tile]:
-				world.set_tile(_cell(i, at), TileDefs.id_of(tile))
-		var animal: Node = world.animals.spawn_at(_cell(i, Vector2i(9, 4)), strip[3])
-		if animal != null:
-			animal.set_physics_process(false)
+	Showrooms.build_reference(world, _home)
 	world.player.position = _spot(1, Vector2i(6, 3))
 	# not drawn yet: plain blocks of the size they should get (docs/ART_GUIDE.md)
 	_stand(_block(CLIFF), _spot(1, Vector2i(3, 6)))
 
 
 func _cell(strip: int, at: Vector2i) -> Vector2i:
-	return _home + Vector2i((strip - 1) * WIDE - WIDE / 2, 0) + at
+	return Showrooms.strip_cell(_home, strip, at)
 
 
 func _spot(strip: int, at: Vector2i) -> Vector2:

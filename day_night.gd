@@ -19,6 +19,7 @@ const CAVE_COLOR := Color(0.52, 0.5, 0.64)  # dark at any hour
 var time := START_TIME
 var day := 1
 var running := true
+var pace := 1.0           # creative mode: days pass this many times as fast
 var underground := false
 
 var _gradient := Gradient.new()
@@ -34,7 +35,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if running:
-		advance(delta)
+		advance(delta * pace)
 
 
 ## Moves the clock forward by `seconds` of real time (also used by the tests).

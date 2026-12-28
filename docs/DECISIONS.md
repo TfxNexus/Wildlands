@@ -429,7 +429,7 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Consequences:** Replaces the crafted wall, door and floor items; old ones become oak or log pieces. Weak walls can be damaged at higher difficulty.
 
 ## D-063: Creative mode is built from the data
-- **Status:** Proposed
+- **Status:** Accepted and built in 2.4 (D-085)
 - **Context:** Its lists are typed by hand and already miss two biomes and many tiles.
 - **Decision:** The panel reads the data files, a test proves nothing is missing, and it gains real building tools and blueprints.
 - **Consequences:** Extends D-035. Blueprints are also how places are made for 2.7 and 2.8.
@@ -558,3 +558,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Clay had one kind and one use. The plan asks for bricks and pots.
 - **Decision:** Red, white and blue clay, each under another land, in the group "clay_block". Every clay bakes into walls and paving of its own colour; a house has one colour unless you mix it on purpose. Besides the colour, white is best for the jug and blue makes salve. Fired colours are the family "fired" in `data/materials.json`. Water is one item: `Survival.water_room()` adds up what your vessels hold. No storage pots: chests do that, and storage grows in 2.6.
 - **Consequences:** The soil under swamps and mountains changed, also in older worlds. Two more terrain rows and two more paths. `draw_item_icons.py` must run before `draw_houses.py`, which gives the oak door its colour.
+
+## D-085: How the creative workshop builds
+- **Status:** Accepted and built in 2.4
+- **Context:** Painting single tiles was too slow to make places with, and 2.7 and 2.8 need many places.
+- **Decision:** One set of mouse tools works on the three slots of a tile. The right button takes one layer at a time, so a wall goes before its floor. Undo keeps each cell before and after, with chest contents, for 50 steps. A blueprint is JSON with tile names per slot, where "" leaves the ground alone, at most 64 x 64; `levels` is a list with one entry until 2.6. Players' files are in `user://blueprints/`, ready-made ones in `data/blueprints.json`. Unknown tiles are skipped. Chest contents are not copied. Test rooms stand on a strip far north (`Showrooms.LAND`) where no landmarks are made. World controls are not saved. Creative keys (Space twice, Page Up and Down, Ctrl+Z) are fixed, not in the key settings.
+- **Consequences:** Hiding roofs waits for 2.6 and weather for its own milestone. A landmark on that far strip disappears from older worlds. Undo is lost when you leave the game.

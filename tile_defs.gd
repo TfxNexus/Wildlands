@@ -21,6 +21,11 @@ static func exists(type: int) -> bool:
 	return _by_id.has(type)
 
 
+static func has_name(tile_name: String) -> bool:
+	_load()
+	return _ids.has(tile_name)
+
+
 static func id_of(tile_name: String) -> int:
 	_load()
 	assert(_ids.has(tile_name), "Unknown tile: " + tile_name)

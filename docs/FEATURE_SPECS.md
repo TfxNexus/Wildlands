@@ -173,7 +173,9 @@ Brick walls: 2 clay and 1 wood for 2. The jug holds 6 sips, the waterskin 3; the
 
 ---
 
-## 2.4 Creative workshop (D-063)
+## 2.4 Creative workshop (D-063, D-085)
+Built. Not yet: weather, seasons, people and hiding roofs, which wait for the milestones that bring them. Cheats have their own page, You.
+
 | Page | Contents |
 |---|---|
 | Things | Every item and block as pictures, by family, with search and favourites |

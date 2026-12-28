@@ -24,7 +24,7 @@ func _process(_delta: float) -> void:
 
 ## What to show now: {} or {"cell", "good", "picture" (or null), "tool"}.
 func shown() -> Dictionary:
-	if _world.controls == null or _world.is_over() or _world.player.locked or _world.creative.brush != "":
+	if _world.controls == null or _world.is_over() or _world.player.locked or _world.creative.tools.active:
 		return {}
 	var aim: Aim = _world.controls.aim
 	aim.pointer = _world.controls.pointer()

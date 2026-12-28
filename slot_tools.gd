@@ -51,10 +51,15 @@ func _init() -> void:
 
 
 static func picture(name: String) -> ImageTexture:
+	return draw_icon(ICONS[name])
+
+
+## Nine rows of nine: a # is a pixel.
+static func draw_icon(rows: Array) -> ImageTexture:
 	var image := Image.create_empty(9, 9, false, Image.FORMAT_RGBA8)
 	for y in 9:
 		for x in 9:
-			if ICONS[name][y][x] == "#":
+			if rows[y][x] == "#":
 				image.set_pixel(x, y, Color("fff2b0"))
 	return ImageTexture.create_from_image(image)
 

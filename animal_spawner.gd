@@ -16,6 +16,7 @@ const ATTACK_RADIUS := 14.0
 
 var _world
 var _animals: Array[Animal] = []
+var enabled := true  # creative mode can stop new ones from coming
 var _timer := 0.0
 var _defs := {}  # id -> entry of creatures.json
 
@@ -37,7 +38,7 @@ func _process(delta: float) -> void:
 		if a.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
 			a.queue_free()
 	_timer += delta
-	if _timer < SPAWN_INTERVAL or _animals.size() >= ViewZoom.crowd(MAX_ANIMALS):
+	if not enabled or _timer < SPAWN_INTERVAL or _animals.size() >= ViewZoom.crowd(MAX_ANIMALS):
 		return
 	_timer = 0.0
 	var under: bool = CaveGenerator.is_under(_world.world_to_cell(_world.player.global_position))

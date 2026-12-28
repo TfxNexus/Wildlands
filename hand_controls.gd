@@ -188,7 +188,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_world.hud.toggle_help()
 		return
 	var click := event as InputEventMouseButton
-	if click == null or _world.player.locked or _world.minimap.full_open or _world.creative.brush != "":
+	if click == null or _world.player.locked or _world.minimap.full_open or _world.creative.tools.active:
 		return
 	if click.button_index == MOUSE_BUTTON_LEFT:
 		_holding = click.pressed

@@ -85,7 +85,7 @@ The player is in the last group and always on screen, so it goes first.
 
 | Done | No. | What you notice | Cause | Fix in |
 |---|---|---|---|---|
-| [ ] | A-27 | Things are missing from the panel | The lists are typed by hand. Travel has no forest or swamp. Build lacks swamp ground and trees, herbs, mushrooms, peaks, mountain ground, all six hazards, crystals and mine supports. Chests, mines and grottos can't be found (`creative_menu.gd`) | 2.4 |
+| [x] | A-27 | Things are missing from the panel | The lists are typed by hand. Travel has no forest or swamp. Build lacks swamp ground and trees, herbs, mushrooms, peaks, mountain ground, all six hazards, crystals and mine supports. Chests, mines and grottos can't be found (`creative_menu.gd`) | 2.4 |
 
 ## Smaller notes
 - [ ] A-34: water depth is measured once and not refreshed when the coast changes, so sharks may treat a new shore as the old one (2.3).

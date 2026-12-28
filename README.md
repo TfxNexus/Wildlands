@@ -18,13 +18,14 @@ Craft a raft, point at water with the raft in hand and right click to board. Ste
 - 4 hides (from animals)
 
 ## Features
-- **Creative mode:** choose it for a new game, or switch it on from the Esc menu
+- **Creative mode:** build with brush, line, fill, copy, paste, undo and blueprints, fly, and control time and creatures. Choose it for a new game, or switch it on from the Esc menu
+- **Materials:** six woods, six stones, three clays, seven metals, gems, cloth and hides, each good at something; dig up any ground and lay it elsewhere
 - **Raft:** build it and steer across water
 - **Endless world:** walk as far as you like; every seed gives a different world, and difficulty rises with days survived
 - **Seven biomes:** grassland, forest, desert, snow, swamp, mountains and beach, each with its own resources, creatures and hazards
 - **Landmarks:** ruins, shipwrecks, cave entrances and loot chests, with a minimap that fills in as you explore
 - **Underground:** go down a cave mouth for ores, smelt them in a furnace into better tools, and light your way with torches
-- **Building:** walls, doors, floors, a bed to sleep and wake in, a storage chest, campfires and leaf shelters
+- **Building:** walls, doors, floors and paths in many materials, a bed to sleep and wake in, a storage chest, campfires and leaf shelters
 - **Survival:** health, hunger, thirst, stamina and body temperature, with poison and well-fed effects
 - **Crafting and cooking:** tools, camp gear, clothing, building pieces and meals, all from data files
 - **Day and night:** slimes come out after dark; fight them, stay by a fire or close your door
@@ -55,7 +56,7 @@ One swing hits everything in reach, so a creature and the tree behind it both ta
 | Z | Aim help: Off, Light or Strong (Strong suits playing without a mouse) |
 | F1 | Show or hide the controls on screen |
 | C | Crafting menu (A/D tab, W/S select, F craft) |
-| B | Creative tools (creative mode only) |
+| B | Creative tools (creative mode only). Space twice flies, Page Up and Page Down change level, Ctrl+Z undoes building |
 | Space | Swing, like left click |
 | M | Full map: drag to pan, wheel to zoom, right click to add a waypoint (pink ruin, orange wreck, black cave, yellow chest) |
 | X | Zoom the corner map (or use its + / - buttons or the wheel over it) |
@@ -74,7 +75,7 @@ Progress is saved when you choose **Save** in the pause menu. Hardcore runs also
 Grab the latest `.zip` from the [Releases](../../releases) page, unzip, and run the `.exe` inside.
 Windows may show a SmartScreen warning because the exe is unsigned. Click "More info" then "Run anyway".
 
-The latest release is `v2.2.0`. To play from source, open the project in Godot 4.8 and press **F5**.
+The latest release is `v2.4.0`. To play from source, open the project in Godot 4.8 and press **F5**.
 
 ## Roadmap
 Wildlands is a long-term project: always playable, never "finished". The idea it is growing towards is **one connected world seen from above**. The hill you climb is the hill you can dig into, the cave inside leads down into the deep, and the tower you build on top is just as real.

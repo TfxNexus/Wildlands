@@ -44,6 +44,17 @@ func _run() -> void:
 		await process_frame
 	_fits(w.storage_menu, "chest")
 	w.storage_menu.set_open(false)
+	GameSettings.interface_size = 2  # the largest: 480 x 270
+	root.size = Vector2i(960, 540)
+	ViewZoom.apply()
+	for i in 3:
+		state.waypoints.append({"cell": cell, "name": "A place with a name", "icon": "flag", "colour": 0, "hidden": false, "island": 1, "death": false})
+	for tab in w.creative_menu.TABS.size():
+		w.creative_menu._tab = tab
+		w.creative_menu.set_open(true)
+		await process_frame
+		_fits(w.creative_menu, "creative, " + w.creative_menu.TABS[tab])
+		w.creative_menu.set_open(false)
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
 	quit(0 if _failed == 0 else 1)
