@@ -17,6 +17,7 @@ const TILE := 16
 const TERRAINS := 9  # land terrains; "terrain" in tiles.json is 0 for water, 1-9 for these
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
+const TORCH_PATH := "res://assets/art/pack/torch.png"   # placed and in the hand
 const FOAM_FRAME_SECONDS := 0.4
 const EDGE_SETS := 3   # ragged borders in ground.png
 const HAZARD_VARIANTS := 3
@@ -68,6 +69,7 @@ static func object_sheet(sheet: String) -> Dictionary:
 		"cave_rock": return {"texture": load("res://assets/art/pack/cave_rock.png"), "cell": 24}
 		"veins": return {"texture": load("res://assets/art/pack/veins.png"), "cell": 24}
 		"camp": return {"texture": load("res://assets/art/camp.png"), "cell": 48}
+		"torch": return {"texture": load(TORCH_PATH), "cell": 24}
 		"stations": return {"texture": load("res://assets/art/pack/stations.png"), "cell": 48}
 		"walls": return {"texture": load("res://assets/art/pack/walls.png"), "cell": 24}
 		"build": return {"texture": load("res://assets/art/pack/furniture.png"), "cell": 24}

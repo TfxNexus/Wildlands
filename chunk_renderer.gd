@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "camp", "stations"]  # sit exactly on the grid
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "camp", "stations", "torch"]  # sit exactly on the grid
 const FLOOR_REPEAT := 4   # tiles: the planks in floor.png go on over 4 x 4 tiles
 # the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
 const ROCK_AROUND: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),

@@ -41,7 +41,7 @@
 	{"id": 39, "name": "GOLD_ORE", "walkable": false, "terrain": 9, "biome": "cave", "map": "ffd23c", "rock": true, "vein": 3, "object": {"sheet": "cave_rock", "row": 0, "col": 0, "variants": 1}, "harvest": {"becomes": "CAVE_FLOOR", "sound": "mine", "tool": "mine", "missing_tool": "Need a pickaxe (C to craft)", "drops": [{"item": "gold_ore", "min": 1, "max": 2}], "tier": 2}},
 	{"id": 40, "name": "CAVE_EXIT", "walkable": false, "terrain": 9, "biome": "cave", "map": "ffffff", "object": {"sheet": "cave", "row": 0, "col": 7, "variants": 1}},
 	{"id": 41, "name": "FURNACE", "walkable": false, "terrain": 2, "biome": "", "map": "ff5030", "built": true, "object": {"sheet": "stations", "row": 0, "col": 6, "variants": 1, "frames": 4, "shadow": 20}},
-	{"id": 42, "name": "TORCH", "walkable": false, "terrain": 2, "biome": "", "map": "ffe066", "built": true, "object": {"sheet": "cave", "row": 0, "col": 10, "variants": 1, "frames": 2, "shadow": 10}},
+	{"id": 42, "name": "TORCH", "walkable": false, "terrain": 2, "biome": "", "map": "ffe066", "built": true, "object": {"sheet": "torch", "row": 0, "col": 0, "variants": 1, "frames": 4, "shadow": 10}},
 	{"id": 43, "name": "DIG_1", "walkable": true, "terrain": 2, "biome": "", "map": "3a2818", "dig": 0, "dig_next": "DIG_2"},
 	{"id": 44, "name": "DIG_2", "walkable": true, "terrain": 2, "biome": "", "map": "3a2818", "dig": 1, "dig_next": "DIG_3"},
 	{"id": 45, "name": "DIG_3", "walkable": true, "terrain": 2, "biome": "", "map": "3a2818", "dig": 2, "dig_next": "DUG_HOLE"},

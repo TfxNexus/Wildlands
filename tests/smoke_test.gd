@@ -309,6 +309,16 @@ func _initialize() -> void:
 		if not closed:
 			open_icons.append(icon_names[i])
 	_check("every icon has the same closed outline %s" % [open_icons], open_icons.is_empty())
+	var materials: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/materials.json"))
+	var lacking: Array[String] = []
+	for family: Dictionary in materials["families"]:
+		for material: String in family["materials"]:
+			if family["materials"][material].size() != 5:
+				lacking.append(material)
+			for shape: String in family["shapes"]:
+				if not Icons.has(material + "_" + shape):
+					lacking.append(material + "_" + shape)
+	_check("every material has five shades and an icon for each shape %s" % [lacking], lacking.is_empty())
 	_check("no two icons are the same", seen_icons.size() == icon_names.size())
 	_check("project version is 1.7.0", ProjectSettings.get_setting("application/config/version") == "1.7.0")
 	var edge_at := Vector2i(150, 150)

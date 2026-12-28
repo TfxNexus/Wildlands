@@ -147,8 +147,6 @@ for name, rows in ICONS.items():
     img.save(os.path.join(HERE, "icons", name + ".png"))
 
 # --- The set of 2.2: digits 1 to 5 are the material, dark to light. Short rows are filled up. ---
-STEAK = ["", "....######", "..##WWWWWW##", ".#WWPPPPPPWW##", ".#WPRRRPRRRRWW#", "#WPRRWWRRRPRRRW#", "#WPRWVVWRRRPRRZ#", "#WPRWVVWRPRRRzZ#",
-         "#WPRRWWRRRPRRzZ#", "#WWPRRRPRRRRzzZ#", ".#WWPRRRPRRzzZ#", "..#WWzzzzzzZZ#", "...##ZZZZZZ##", ".....######"]
 COAT = ["....########", "...#WVWWVWVV#", "..#zz#WVVV#zZ#", ".#Rzzz#VV#zzzZ#", ".#Rzzzz##zzzzZ#", "#RzzZzzzjzzZzzZ#", "#RzZ#zzzZzz#ZzZ#",
         "#zzZ#zzzjzz#ZzZ#", "#zZ##zzzZzz##ZZ#", "#WV##zzzjzz##VW#", "#VV##zzzZzZ##VV#", ".##.#zzzZzZ#.##", "...#RzzzZzzZ#", "...#WVWWVWVV#",
         "...#VWVVVVWV#", "....########"]
@@ -183,13 +181,14 @@ def swap(rows, **colours):
 PLANK, BAND = "..#c#dcbdcb#b#", "..#c#srqsrq#b#"
 IRON = ("3f6076", "5f8ba0", "86b6c6", "b4dbe2", "eefafa")
 GOLD = ("7a3f10", "b8701a", "e8a428", "ffd352", "fff4b0")
+C.update({"6": "3d3548", "7": "524860", "8": "f2b45e", "9": "cc7a2c", "0": "9a5020", "A": "6a3214"})   # an empty symbol, roasted meat
 SET = {   # item: rows, or (rows, material)
     "stone": ["", "", "......####", "....##ttss##", "...#tuttssss#", "..#tuttsssssr#", "..#ttttssssrr#", ".#ssttsssssrrr#", ".#sssssssrrrrq#",
               "#srrsssssrrrqq#", "#rrrrrrrrrrqqq#", ".#qrrrqqqqqqq#", "..###########"],
     "berries": ["", "......####", ".###.#onn#", "#onn##nm#", ".#nnm#m##", "..####m#####", ".#RRzz##RRzz#", "#RWzzzZ#RWzzzZ#", "#RzzzzZ#RzzzzZ#",
                 "#zzzzZZ#zzzzZZ#", ".#zzZ####zzZZ#", "..##RWzzZ####", "...#RzzzzZ#", "...#zzzzZZ#", "....#zZZZ#", ".....####"],
     "hunger_full": BONE,
-    "meat": STEAK, "cooked_meat": swap(BONE, e="j", d="i", c="h", b="g"),
+    "meat": swap(BONE, e="P", d="R", c="z", b="Z"), "cooked_meat": swap(BONE, e="8", d="9", c="0", b="A"),
     "ore": (ORE, IRON), "copper_ore": (ORE, ("6a2616", "a8431f", "d86a30", "f49a5a", "ffd0a0")), "gold_ore": (ORE, GOLD),
     "coal": (COALS, ("1f2433", "343c52", "4a556e", "6b7894", "9aa8c0")),
     "iron_helmet": (HELMET, IRON), "gold_helmet": (HELMET, GOLD),
@@ -218,8 +217,6 @@ SET = {   # item: rows, or (rows, material)
              "##uuuuuutttt##", "#uuuuuutttttss#", "#tuuutttttsssr#", ".#tssssssssrr#", "..###########"],
     "boar_bait": ["..........##", ".........#WW##", ".....####WVWW#", "...##RRR#VWV#", "..#RPPRRzz###", "..#RPRRzzzZ#", "..#RRRzzzzZ#", "..#zRzzzzZZ#",
                   ".#o#zzzzZZ##m#", "#onn##zzz##nmm#", "#onnnn###nnnmm#", ".#nnnonnnnmmm#", ".#deeddeeddee#", "..#mnnnnmmml#", "...#########"],
-    "torch": [".......#", "......#h##", ".....#hih#h#", "....#hiijhh#", "...#zhijjihz#", "...#hijkkjih#", "...#zijkkjiz#", "...#zhijjihz#", "....#bbbbba#",
-              ".....#edcb#", "......#ec#", "......#ec#", "......#dc#", "......#dc#", "......#cb#", "......####"],
     "arrow": ["...........####", ".........##uus#", "........#uutsr#", ".........##trr#", "........#ed#r#", ".......#ed#.#", "......#ed#", ".....#ed#", "....#ed#",
               ".###ed#", "#zzRd#", "#WzzR#", ".#WzzZ#", "..#WWZ#", "...###"],
     "door": ["..############", "..#dccccccccb#", "..#c########b#", PLANK, PLANK, BAND, PLANK, PLANK, "..#c#dcbdjb#b#", "..#c#dcbdhb#b#", PLANK, BAND, PLANK, PLANK,
@@ -228,7 +225,7 @@ SET = {   # item: rows, or (rows, material)
 EMPTY = {"#": "#", "d": "6", "e": "7", "c": "6", "b": "6", "W": "7", "V": "7"}
 SET["hunger_empty"] = swap(BONE, **EMPTY)
 SET["hunger_half"] = [a[:8] + b[8:] for a, b in zip([r.ljust(16, ".") for r in BONE], [r.ljust(16, ".") for r in SET["hunger_empty"]])]
-C.update({"6": "3d3548", "7": "524860"})
+
 for name, art in SET.items():
     rows, ramp = art if isinstance(art, tuple) else (art, ())
     colours = {**C, **{str(i + 1): c for i, c in enumerate(ramp)}}

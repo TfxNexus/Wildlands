@@ -14,6 +14,10 @@ const SHOVEL_PATH := "res://assets/art/character/shovel.png"   # digging: four s
 ## What you build, and the raft. Not what burns.
 const BIG: Array[String] = ["leanto", "wall", "door", "floor", "bed", "storage", "furnace", "anvil", "raft"]
 const HAT_HEIGHT := 5.0       # px: what you carry sits this much higher on a hat or helmet
+const TORCH_CELL := 24
+const TORCH_STEPS := 4        # of the flame
+const TORCH_STEP_MSEC := 130
+const TORCH_GRIP := Vector2(1, -4)   # outwards and up, from the fist to the middle of the picture
 const FIST := Vector2(4, 4)
 ## Poses that have their own picture of an axe, a pickaxe or a sword.
 const TOOL_POSES: Array[String] = ["chop", "mine", "punch", "dig"]
@@ -30,6 +34,7 @@ var _fist := Sprite2D.new()   # the fingers again, over what they hold
 var _tools: Texture2D = load(TOOLS_PATH)
 var _bow: Texture2D = load(BOW_PATH)
 var _shovel: Texture2D = load(SHOVEL_PATH)
+var _torch: Texture2D = load(TileArt.TORCH_PATH)
 var _icons: Texture2D = load(Icons.PATH)
 
 
@@ -88,6 +93,7 @@ func hold(id: String, pose: String, way: String, column: int, flipped: bool) -> 
 	var first: int = CharacterArt.poses()["poses"][pose][0]
 	_fist.visible = not swing and way != "up"
 	rotation = 0.0
+	offset = Vector2.ZERO
 	_fist.rotation = 0.0
 	if pose.begins_with("aim"):
 		texture = _bow
@@ -136,6 +142,11 @@ func hold(id: String, pose: String, way: String, column: int, flipped: bool) -> 
 	var back := way == "side" and pose.begins_with("guard")   # held behind you, the shield is in front
 	flip_h = (way == "down" or back) != flipped
 	flip_v = swing and way != "up" and column > first   # comes down in the swing
+	if id == "torch":                                   # the flame moves, and always points up
+		texture = _torch
+		region_rect = Rect2(Time.get_ticks_msec() / TORCH_STEP_MSEC % TORCH_STEPS * TORCH_CELL, 0, TORCH_CELL, TORCH_CELL)
+		offset = Vector2(-TORCH_GRIP.x if flip_h else TORCH_GRIP.x, TORCH_GRIP.y)
+		flip_v = false
 	show_behind_parent = way == "up" or back
 	_fist.visible = _fist.visible and not back
 	_place_fist(way, column, flipped)

@@ -1,6 +1,7 @@
 """Builds the icon sheet the game uses: assets/art/pack/icon_grid.png and data/icons.json.
 The first icons come from the long row the older scripts draw (assets/art/pack/icons.png).
-To add or change one, save a 16x16 PNG as tools/icons/<item id>.png and run this again.
+Then come the recoloured ones (tools/recolour.py), made from grey masters and data/materials.json.
+To add or change one by hand, save a 16x16 PNG as tools/icons/<item id>.png and run this again.
 Never reorder data/icons.json by hand: a name's place in the list is its place in the sheet.
 Run from the project folder, after every other art script: python tools/build_icons.py"""
 import glob
@@ -9,8 +10,11 @@ import os
 
 from PIL import Image
 
+import recolour
+
 SIZE, COLUMNS = 16, 16
 INK = (29, 22, 38, 255)            # every icon has this outline
+REMADE = ["iron_ingot"]             # recoloured although an older picture exists
 FILLS_SLOT = ["wall", "floor"]     # square pieces: the outline goes inside, along the edge
 ROW, GRID, NAMES = "assets/art/pack/icons.png", "assets/art/pack/icon_grid.png", "data/icons.json"
 
@@ -43,14 +47,20 @@ with open(NAMES, encoding="utf-8") as f:
     names = json.load(f)
 loose = {os.path.splitext(os.path.basename(p))[0]: p for p in sorted(glob.glob("tools/icons/*.png"))}
 names += [name for name in loose if name not in names]
+made = recolour.icons()
+names += [name for name in made if name not in names]
 grid = Image.new("RGBA", (COLUMNS * SIZE, -(-len(names) // COLUMNS) * SIZE))
 for i, name in enumerate(names):
     if name in loose:
         icon = Image.open(loose[name]).convert("RGBA")
         if icon.size != (SIZE, SIZE):
             raise SystemExit("%s must be 16x16, it is %dx%d" % (loose[name], *icon.size))
+    elif name in REMADE:
+        icon = made[name]
     elif (i + 1) * SIZE <= row.width:
         icon = row.crop((i * SIZE, 0, (i + 1) * SIZE, SIZE))
+    elif name in made:
+        icon = made[name]
     else:
         raise SystemExit("No picture for '%s': add tools/icons/%s.png" % (name, name))
     grid.paste(outlined(icon, name in FILLS_SLOT), (i % COLUMNS * SIZE, i // COLUMNS * SIZE))

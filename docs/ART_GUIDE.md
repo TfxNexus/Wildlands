@@ -46,6 +46,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 | `chests.png` | Collars, buttons and belts |
 | `shields.png` | 14 px cells, one row per shield (wood, iron): front, side, back. Made from the icons by `draw_held.py`; where it sits in each pose is in `data/character_poses.json` |
 | `bow.png` | 32 px cells: the bow while drawing, the string further back in each. Aims right; the game turns it |
+| `pack/torch.png` | 96×24, four 24 px cells: the steps of the flame. Used for placed torches and for the one in your hand (`tools/draw_torch.py`, which also makes the icon) |
 | `held.png` | 32 px cells, one per icon in the order of `icon_grid.png`: the item in a hand. The fist closes around the middle of the cell. Made from the icons by `tools/draw_held.py`, after `build_icons.py` |
 | `tools.png` | 64 px cells: axe, pickaxe and sword in the 12 swinging poses, in 6 materials |
 | `character/shovel.png` | 4 × 3 cells of 64 px | Digging: raise, push in, press, lift. Rows down, side, up. The pixels under the hands are left out. Made by `tools/draw_character.py` |
@@ -134,6 +135,13 @@ Rules: 16x16, fills 13 to 16 px, light from the top left, 3 to 5 shades per mate
 3. Add the item to `data/items.json`. Its icon is found by its id.
 
 A picture in `tools/icons/` also replaces an older icon with the same name.
+
+### The same thing in many materials
+`tools/recolour.py` paints a grey master icon in each material's five shades. `build_icons.py` runs it for you.
+- **New material:** add a line with five colours, dark to light, to its family in `data/materials.json`.
+- **New shape:** save a 16x16 PNG as `tools/masters/<shape>.png` and add its name to the family's `shapes`. Pure greys 40, 90, 140, 190 and 240 are the material; other colours stay as they are. The masters we have are typed in `tools/draw_masters.py`.
+- Icons are named `<material>_<shape>`, such as `oak_plank`. A hand-made icon with the same name wins.
+- See them all in one picture: `python tools/recolour.py preview.png`.
 
 ## Changing a sheet
 Changing a sheet's layout means updating `tile_art.gd` (or the script that loads it) and the tables above together.

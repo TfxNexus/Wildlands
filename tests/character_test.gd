@@ -157,6 +157,17 @@ func _run() -> void:
 	w.player._process(0.0)
 	_check(hand.position.y == bare_height - PlayerLook.HAT_HEIGHT, "and sits higher on a helmet")
 	w.player.equipment = {}
+	w.player.held_item = "torch"
+	w.player._update_animation(false)
+	w.player._process(0.0)
+	_check(hand.texture == TileArt.object_sheet("torch")["texture"], "a torch in the hand is the same picture as a placed one")
+	var steps := {}
+	for i in 60:
+		w.player.held_item = "torch"   # the world sets it back to what is in the bag
+		w.player._process(0.0)
+		steps[hand.region_rect.position.x] = true
+		await create_timer(0.02).timeout
+	_check(steps.size() == PlayerLook.TORCH_STEPS, "and its flame moves")
 	w.player.held_item = "campfire"
 	w.player._update_animation(false)
 	_check(str(w.player._sprite.animation).begins_with("hold_"), "a fire doesn't")
