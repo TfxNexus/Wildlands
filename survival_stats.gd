@@ -22,6 +22,8 @@ var well_fed := 0.0      # seconds left
 var exhausted := false   # ran out of stamina: no sprinting until it recovers a bit
 var is_dead := false
 var pickup_radius := Balance.num("loot", "pickup_radius")  # px; a stat so it can be raised (D-043)
+var water_saved := 0.0     # shares, from what you wear
+var poison_resisted := 0.0
 var invincible := false   # creative mode: nothing drains or hurts
 var last_cause := ""     # what did the most recent damage, for the death screen
 
@@ -50,7 +52,7 @@ func tick(delta: float, ambient: float = 50.0, sprinting: bool = false) -> void:
 		thirst_rate *= Balance.num("thirst", "hot_multiplier")
 	if sprinting:
 		thirst_rate *= Balance.num("thirst", "sprint_multiplier")
-	thirst = maxf(0.0, thirst - thirst_rate * delta)
+	thirst = maxf(0.0, thirst - thirst_rate * (1.0 - water_saved) * delta)
 	_tick_stamina(delta, sprinting)
 	well_fed = maxf(0.0, well_fed - delta)
 
@@ -231,7 +233,7 @@ func drink(amount: float) -> void:
 func add_poison(seconds: float) -> void:
 	if is_dead or invincible or seconds <= 0.0:
 		return
-	poison = maxf(poison, seconds)
+	poison = maxf(poison, seconds * (1.0 - poison_resisted))
 	changed.emit()
 
 

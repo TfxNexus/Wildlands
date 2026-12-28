@@ -70,6 +70,7 @@ func _ready() -> void:
 	_model_fist.size = PlayerLook.FIST * 2.0
 	var list := GridContainer.new()
 	list.columns = 2
+	list.add_theme_constant_override("v_separation", 1)
 	gear.add_child(list)
 	for slot_name: String in Survival.SLOTS:
 		var slot := _gear_slot(list)

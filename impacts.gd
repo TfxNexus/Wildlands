@@ -17,7 +17,8 @@ const STONE: Array[Color] = [Color("7b8096"), Color("9fa5ba"), Color("c8cddc")]
 const SPARK: Array[Color] = [Color("fff4b0"), Color("ffd23c"), Color("ffffff")]
 ## Flecks of what is in the rock, by tile name.
 const ORES := {"ORE": Color("f08830"), "COPPER_ORE": Color("e07a3c"), "COAL": Color("2a2632"),
-	"IRON_ORE": Color("d8c8bc"), "GOLD_ORE": Color("ffd23c"), "TIN_ORE": Color("d0d0b4"), "SILVER_ORE": Color("e4e0ff")}
+	"IRON_ORE": Color("d8c8bc"), "GOLD_ORE": Color("ffd23c"), "TIN_ORE": Color("d0d0b4"), "SILVER_ORE": Color("e4e8f4"),
+	"QUARTZ_VEIN": Color("b8a8dc"), "AMBER_VEIN": Color("e88c1c"), "RUBY_VEIN": Color("e03448"), "SAPPHIRE_VEIN": Color("4478e8"), "EMERALD_VEIN": Color("2cb46c")}
 
 var _world: Node2D
 var _bits: Array[Dictionary] = []

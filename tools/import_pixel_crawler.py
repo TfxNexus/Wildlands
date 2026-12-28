@@ -45,7 +45,14 @@ ORES = [("4a160e", "8c3420", "cc5a34", "f08a54", "ffc79a"),    # copper
         ("24384a", "56788c", "8fb4c4", "c4e0e8", "ffffff"),    # iron
         ("5a3408", "b0740f", "eeb422", "ffdc52", "fff8c0"),    # gold
         ("34342c", "6e6e64", "a0a08c", "c8c8b0", "eeeedc"),    # tin
-        ("4c4870", "8a88b0", "bcb8dc", "e0dcf4", "ffffff")]    # silver
+        ("363844", "787c8c", "b4b8c8", "e0e4ee", "ffffff"),    # silver
+        # gems, cut stones instead of nuggets
+        ("443a5c", "8878ac", "c0b0e4", "e4dcfc", "ffffff"),    # quartz
+        ("542404", "a85408", "e88c1c", "fcbc48", "ffe8a0"),    # amber
+        ("400818", "941830", "dc3048", "f47078", "ffc4bc"),    # ruby
+        ("0c1848", "2040a0", "3c70e0", "78a8fc", "d0e8ff"),    # sapphire
+        ("08301f", "147048", "28ac68", "68dc94", "ccffdc")]    # emerald
+GEMS_FROM = 6
 
 
 def read_pack(source):
@@ -193,6 +200,9 @@ def build_rock(pack):
 NUGGETS = [["..oooo..", ".osslfo.", "oslffmdo", "omffmddo", ".odddoo.", "..ooo..."],
            [".ooo..", "oslfo.", "olfmdo", "ofmddo", ".oooo."],
            [".oo.", "osfo", "omdo", ".oo."]]
+CUT = [["...oo...", "..osso..", ".oslfmo.", ".oslfmo.", ".olffdo.", ".olfmdo.", "..omdo..", "...oo..."],
+       ["..oo.", ".oslo", "oslmo", "olfdo", "ofmdo", ".oddo", "..oo."],
+       [".oo.", "oslo", "ofdo", "omdo", ".oo."]]
 FACE_SPOTS = [(0, 5, 12), (1, 13, 9), (2, 13, 17), (2, 5, 19)]
 SOLID_SPOTS = [(0, 5, 9), (1, 13, 14), (2, 14, 9), (2, 6, 18)]
 
@@ -201,7 +211,7 @@ def nugget(kind, ore):
     # one letter per colour: o outline, d and m shade and face, f and l light, s shine
     outline, dark, mid, light, shine = (rgb(c) for c in ORES[ore])
     colours = {"o": outline, "d": dark, "m": mid, "f": mid, "l": light, "s": shine}
-    rows = NUGGETS[kind]
+    rows = (CUT if ore >= GEMS_FROM else NUGGETS)[kind]
     img = new(max(map(len, rows)), len(rows))
     for y, row in enumerate(rows):
         for x, key in enumerate(row):

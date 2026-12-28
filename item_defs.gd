@@ -133,7 +133,7 @@ static func max_stack(id: String) -> int:
 	return int(_items.get(id, {}).get("max", 0))
 
 
-## "head", "body", "feet", "off", or "" if it can't be worn.
+## "head", "body", "feet", "off", "ring", or "" if it can't be worn.
 static func slot(id: String) -> String:
 	_load()
 	return String(_items.get(id, {}).get("slot", ""))
@@ -156,7 +156,7 @@ static func damage(id: String, quality: int = 0) -> int:
 
 
 static func defense(id: String, quality: int = 0) -> int:
-	return int(value(id, "defense")) + quality if slot(id) not in ["", "off"] else 0
+	return int(value(id, "defense")) + quality if slot(id) not in ["", "off", "ring"] else 0
 
 
 ## "chop", "mine", "fish" or "".

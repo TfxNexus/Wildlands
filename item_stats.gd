@@ -24,6 +24,8 @@ static func lines(id: String, inventory: Inventory = null, found: int = 0) -> Pa
 		out.append("Shield (off hand)")
 		out.append("Blocks %d%%" % roundi(ItemDefs.value(id, "block") * 100.0))
 		out.append("Stamina %d per block" % int(ItemDefs.value(id, "block_cost")))
+	elif slot == "ring":
+		out.append("Ring")
 	elif slot != "":
 		out.append("Armour (%s)" % slot)
 		out.append("Defence %d" % ItemDefs.defense(id, quality))
@@ -63,7 +65,8 @@ static func lines(id: String, inventory: Inventory = null, found: int = 0) -> Pa
 static func _uses(id: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	for recipe in Crafting.recipes():
-		var name := Crafting.display_name(recipe)
+		var made := Crafting.made_from(recipe, id)
+		var name := ItemDefs.display_name(made if made != "" else Crafting.output_id(recipe))
 		if Crafting.uses_item(recipe, id) and not out.has(name):
 			out.append(name)
 	return out

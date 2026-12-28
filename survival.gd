@@ -3,7 +3,7 @@ extends Node
 ## Ties the stats to the world: temperature from the surroundings, sprinting, drinking
 ## and clothing. The rules that don't need the world are in SurvivalStats.
 
-const SLOTS: Array[String] = ["head", "body", "feet", "off"]
+const SLOTS: Array[String] = ["head", "body", "feet", "off", "ring"]
 const WARNINGS := {"cold": "You're cold. Find a fire or shelter", "hot": "It's scorching. Watch your thirst",
 	"thirsty": "You're thirsty. Find fresh water", "hungry": "You're hungry", "tired": "Out of breath"}
 
@@ -28,6 +28,8 @@ func advance(delta: float) -> void:
 	var sprinting: bool = stats.can_sprint() and _world.player.wants_sprint()
 	_world.player.sprint_scale = Balance.num("stamina", "sprint_speed") if sprinting else 1.0
 	_check_worn()
+	stats.water_saved = worn_value("save_water")
+	stats.poison_resisted = worn_value("resist_poison")
 	stats.tick(delta, ambient(), sprinting)
 	_warn("cold", stats.is_cold())
 	_warn("hot", stats.is_hot())
@@ -58,6 +60,8 @@ func ambient() -> float:
 		temp = lerpf(temp, float(rules["comfort"]), float(rules["shelter_share"]))
 	if near_fire() and temp < float(rules["fire_max"]):
 		temp = minf(float(rules["fire_max"]), temp + float(rules["fire_heat"]))
+	if temp < float(rules["comfort"]):
+		temp = lerpf(temp, float(rules["comfort"]), worn_value("keep_warm"))
 	return temp
 
 
@@ -146,8 +150,16 @@ func forget(id: String) -> void:
 
 func unequip(slot: String) -> void:
 	GameState.equipment.erase(slot)
-	_world.hud.toast("Put your shield away" if slot == "off" else "Took off your %s gear" % slot)
+	_world.hud.toast("Put your shield away" if slot == "off" else "Took off your ring" if slot == "ring" else "Took off your %s gear" % slot)
 	_world.stats.changed.emit()
+
+
+## One number of everything you wear added up, such as "strength" of a ring.
+func worn_value(key: String) -> float:
+	var total := 0.0
+	for id: String in GameState.equipment.values():
+		total += ItemDefs.value(id, key)
+	return total
 
 
 func defense() -> int:
@@ -165,6 +177,8 @@ func damage_blocked() -> float:
 ## True if this is at least as protective as what is in its slot now.
 func is_upgrade(id: String) -> bool:
 	var now := String(GameState.equipment.get(ItemDefs.slot(id), ""))
+	if now != "" and ItemDefs.slot(id) == "ring":
+		return false   # none is better than another: you choose
 	if now != "" and ItemDefs.slot(id) == "off":
 		return ItemDefs.value(id, "block") >= ItemDefs.value(now, "block")
 	return now == "" or ItemDefs.defense(id, _world.inventory.quality(id)) \

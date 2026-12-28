@@ -10,6 +10,10 @@ const REGION := 32     # tiles: each region may hold one place
 const PLACE_PERCENT := 45
 const PLACE_NAMES := {"mine": "an abandoned mine", "grotto": "a crystal grotto"}
 # . floor  # support  i iron  c coal  * crystal  w water  C chest
+## Every stretch of rock holds one kind of gem, so other caves are worth a visit.
+const GEMS: Array[String] = ["QUARTZ_VEIN", "AMBER_VEIN", "RUBY_VEIN", "SAPPHIRE_VEIN", "EMERALD_VEIN"]
+const GEM_PATCH := 40   # tiles
+const GEM_RARITY := 0.6
 const PLACES := {
 	"mine": [".........", ".#.....#.", "..i...c..", ".#..C..#.", "..c...i..", ".#.....#.", "........."],
 	"grotto": [".**...**.", "**.....**", "*..www..*", "...www.C.", "*..www..*", "**.....**", ".**...**."],
@@ -23,6 +27,7 @@ var _seed: int
 var _tunnels: FastNoiseLite
 var _rooms: FastNoiseLite
 var _lakes: FastNoiseLite
+var _gems: FastNoiseLite
 var _veins := {}  # tile name -> [noise, threshold]
 
 
@@ -31,6 +36,7 @@ func _init(world_seed: int) -> void:
 	_tunnels = WorldGenerator._noise(world_seed + 11, 0.045)
 	_rooms = WorldGenerator._noise(world_seed + 12, 0.06)
 	_lakes = WorldGenerator._noise(world_seed + 20, 0.05)
+	_gems = WorldGenerator._noise(world_seed + 23, 0.13)
 	# rarest first; a higher threshold means smaller, rarer veins
 	# New ones go last: they only take plain rock, so the caves of older saves keep their ores
 	for rule: Array in [["GOLD_ORE", 0.62, 13], ["IRON_ORE", 0.55, 14], ["COPPER_ORE", 0.48, 15], ["COAL", 0.48, 16],
@@ -71,4 +77,7 @@ func tile_at(cell: Vector2i) -> int:
 	for tile: String in _veins:
 		if (_veins[tile][0] as FastNoiseLite).get_noise_2d(cell.x, cell.y) > float(_veins[tile][1]):
 			return TileDefs.id_of(tile)
+	if _gems.get_noise_2d(cell.x, cell.y) > GEM_RARITY:
+		var patch := Vector2i(floori(cell.x / float(GEM_PATCH)), floori(cell.y / float(GEM_PATCH)))
+		return TileDefs.id_of(GEMS[WorldGenerator.cell_rand(_seed, patch, 37) % GEMS.size()])
 	return TileDefs.id_of("CAVE_WALL")

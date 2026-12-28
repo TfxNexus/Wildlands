@@ -110,7 +110,7 @@ func _run() -> void:
 	look.dress(who, {})
 	_check(look.picture.get_data() == plain, "and taking it off changes it back")
 	for id: String in ItemDefs.order():
-		if ItemDefs.slot(id) != "":
+		if ItemDefs.slot(id) not in ["", "ring"]:  # a ring is too small to see
 			_check(CharacterArt.shows(id), "%s has a worn look" % id)
 	w.player.hands_busy = false
 	w.player._physics_process(1.0)

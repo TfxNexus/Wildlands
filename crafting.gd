@@ -59,7 +59,7 @@ static var picked := {}
 
 ## Walls, doors and floors share a pick, so a house comes out in one wood.
 static func _key(recipe: Dictionary, id: String) -> String:
-	return id if recipe.has("made_of") else "%s:%s" % [recipe["id"], id]
+	return id if recipe.has("made_of") and _one_kind(recipe, id) else "%s:%s" % [recipe["id"], id]
 
 
 static func pick_of(recipe: Dictionary, id: String) -> String:
@@ -89,7 +89,7 @@ static func choices(recipe: Dictionary, id: String, inventory: Inventory) -> Arr
 		return inventory.count(each) > 0 or not (each == id and ItemDefs.cooked(each) != ""))
 	var have := kinds.filter(func(each: String) -> bool: return inventory.count(each) > 0)
 	var out := have + kinds.filter(func(each: String) -> bool: return not each in have)
-	if out.size() > 1 and not _one_kind(recipe):
+	if out.size() > 1 and not _one_kind(recipe, id):
 		out.push_front("")
 	return out
 
@@ -98,21 +98,45 @@ static func choices(recipe: Dictionary, id: String, inventory: Inventory) -> Arr
 static func step_kind(recipe: Dictionary, id: String, inventory: Inventory, by: int = 1) -> void:
 	var from := choices(recipe, id, inventory)
 	if from.size() > 1:
-		var now := raw_for(recipe, inventory) if _one_kind(recipe) else pick_of(recipe, id)
+		var now := raw_for(recipe, inventory) if _one_kind(recipe, id) else pick_of(recipe, id)
 		picked[_key(recipe, id)] = from[posmod(from.find(now) + by, from.size())]
 
 
-## True if the kind decides what you get, so kinds can't be mixed.
-static func _one_kind(recipe: Dictionary) -> bool:
-	return recipe.has("made_of") or recipe.get("cooks", false)
+## True if the kind of this ingredient, always the first, decides what you get: no mixing.
+static func _one_kind(recipe: Dictionary, id: String) -> bool:
+	return (recipe.has("made_of") or recipe.get("cooks", false)) and id == String(recipe["inputs"].keys()[0])
+
+
+## What such a recipe makes from one kind: "ruby_ring" from a ruby. "" for other recipes.
+static func made_from(recipe: Dictionary, item: String) -> String:
+	if not _one_kind(recipe, recipe["inputs"].keys()[0]) or not item in members(recipe["inputs"].keys()[0]):
+		return ""
+	if recipe.get("cooks", false):
+		return ItemDefs.cooked(item)
+	return "%s_%s" % [ItemDefs.material(item), recipe["made_of"]] if ItemDefs.material(item) != "" else output_id(recipe)
+
+
+## Everything a recipe can make.
+static func outputs(recipe: Dictionary) -> Array:
+	return [output_id(recipe)] + members(recipe["inputs"].keys()[0]).map(func(item: String) -> String:
+		return made_from(recipe, item)).filter(func(made: String) -> bool: return made != "")
+
+
+## Picks the kind that makes this item, for recipes where that matters.
+static func pick_for(recipe: Dictionary, item: String, inventory: Inventory) -> void:
+	var id: String = recipe["inputs"].keys()[0]
+	for each: String in choices(recipe, id, inventory):   # what you carry comes first
+		if made_from(recipe, each) == item:
+			picked[_key(recipe, id)] = each
+			return
 
 
 ## The one kind such a recipe takes: what you picked, else what you hold, else the first
-## you have enough of. The group itself ("wood") if you have none, "" for other recipes.
+## you have enough of. The first of all ("wood") if you have none, "" for other recipes.
 static func raw_for(recipe: Dictionary, inventory: Inventory) -> String:
-	if not _one_kind(recipe):
-		return ""
 	var id := String(recipe["inputs"].keys()[0])
+	if not _one_kind(recipe, id):
+		return ""
 	if pick_of(recipe, id) != "":
 		return pick_of(recipe, id)
 	var kinds := members(id).filter(func(each: String) -> bool: return inventory.count(each) > 0)
@@ -121,7 +145,7 @@ static func raw_for(recipe: Dictionary, inventory: Inventory) -> String:
 	for each: String in kinds:
 		if inventory.count(each) >= int(recipe["inputs"][id]):
 			return each
-	return id if kinds.is_empty() else kinds[0]
+	return members(id)[0] if kinds.is_empty() else kinds[0]
 
 
 ## One ingredient, as the recipe takes it now for `times` crafts:
@@ -134,7 +158,7 @@ static func ingredient(recipe: Dictionary, id: String, inventory: Inventory, tim
 	var pick := pick_of(recipe, id)
 	var kinds := takes(recipe, id)
 	var is_best := false
-	if _one_kind(recipe):
+	if _one_kind(recipe, id):
 		kinds = [raw_for(recipe, inventory)]
 	elif recipe.has("best") and id == _best_input(recipe) and (pick == recipe["best"]["item"]
 			or pick == "" and inventory.count(recipe["best"]["item"]) >= _best_need(recipe) * times):
@@ -195,11 +219,9 @@ static func _bill(recipe: Dictionary, inventory: Inventory, times: int) -> Dicti
 static func result(recipe: Dictionary, inventory: Inventory, times: int = 1) -> Dictionary:
 	var id := output_id(recipe)
 	var amount := int(recipe["output"][id])
-	var raw := raw_for(recipe, inventory)
-	if recipe.has("made_of") and ItemDefs.material(raw) != "":
-		id = "%s_%s" % [ItemDefs.material(raw), recipe["made_of"]]
-	elif recipe.get("cooks", false) and ItemDefs.cooked(raw) != "":
-		id = ItemDefs.cooked(raw)
+	var own := made_from(recipe, raw_for(recipe, inventory))
+	if own != "":
+		id = own
 	elif recipe.has("best") and ingredient(recipe, _best_input(recipe), inventory, times)["best"]:
 		amount = int(recipe["best"].get("makes", amount))
 	return {id: amount * times}
@@ -239,7 +261,8 @@ static var _members := {}
 
 static func members(id: String) -> Array:
 	if not _members.has(id):
-		_members[id] = [id] + ItemDefs.order().filter(func(other: String) -> bool:
+		# "wood" is oak and also all wood; "cut_gem" is only the name of the group
+		_members[id] = ([id] if ItemDefs.has_item(id) else []) + ItemDefs.order().filter(func(other: String) -> bool:
 			return ItemDefs.group(other) == id and other != id)
 	return _members[id]
 

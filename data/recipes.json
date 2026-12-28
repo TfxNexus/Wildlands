@@ -43,6 +43,7 @@
 		{"id": "iron_boots", "tab": "Armour", "inputs": {"iron_ingot": 2, "hide": 1}, "output": {"iron_boots": 1}, "near": "anvil"},
 		{"id": "steel_boots", "tab": "Armour", "inputs": {"steel_ingot": 2, "hide": 1}, "output": {"steel_boots": 1}, "near": "anvil"},
 		{"id": "gold_boots", "tab": "Armour", "inputs": {"gold_ingot": 2, "hide": 1}, "output": {"gold_boots": 1}, "near": "anvil"},
+		{"id": "ring", "tab": "Armour", "made_of": "ring", "inputs": {"cut_gem": 1, "gold_ingot": 1}, "also": {"gold_ingot": ["silver_ingot"]}, "output": {"quartz_ring": 1}, "near": "anvil"},
 		{"id": "cooked_meat", "tab": "Food", "inputs": {"meat": 1}, "output": {"cooked_meat": 1}, "cooks": true, "near": "fire"},
 		{"id": "cooked_fish", "tab": "Food", "inputs": {"fish": 1}, "output": {"cooked_fish": 1}, "cooks": true, "near": "fire"},
 		{"id": "stew", "tab": "Food", "inputs": {"meat": 1, "mushroom": 2}, "output": {"stew": 1}, "near": "fire"},
@@ -72,6 +73,7 @@
 		{"id": "steel_ingot", "tab": "Materials", "inputs": {"iron_ingot": 1, "coal": 2}, "output": {"steel_ingot": 1}, "also": {"coal": ["charred_log"]}, "near": "furnace"},
 		{"id": "silver_ingot", "tab": "Materials", "inputs": {"silver_ore": 2, "coal": 1}, "output": {"silver_ingot": 1}, "also": {"coal": ["charred_log"]}, "near": "furnace"},
 		{"id": "gold_ingot", "tab": "Materials", "also": {"coal": ["charred_log"]}, "inputs": {"gold_ore": 2, "coal": 1}, "output": {"gold_ingot": 1}, "near": "furnace"},
+		{"id": "gem", "tab": "Materials", "made_of": "gem", "inputs": {"rough_gem": 2}, "output": {"quartz_gem": 1}, "near": "anvil"},
 		{"id": "raft", "tab": "Special", "best": {"item": "palm_log", "need": 20}, "inputs": {"wood": 40, "rope": 5, "resin": 6, "hide": 4}, "output": {"raft": 1}},
 		{"id": "slime_crown", "tab": "Special", "inputs": {"gel": 8, "ore": 2}, "output": {"slime_crown": 1}},
 		{"id": "boar_bait", "tab": "Special", "inputs": {"meat": 4, "mushroom": 3}, "output": {"boar_bait": 1}}

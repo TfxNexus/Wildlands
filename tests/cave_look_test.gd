@@ -54,8 +54,9 @@ func _run() -> void:
 	_check(seen.size() == 47 and empty == 0, "all 47 shapes have a picture")
 
 	print("Ore")
-	for i in 6:
-		var name: String = ["COPPER_ORE", "COAL", "IRON_ORE", "GOLD_ORE", "TIN_ORE", "SILVER_ORE"][i]
+	for i in 11:
+		var name: String = ["COPPER_ORE", "COAL", "IRON_ORE", "GOLD_ORE", "TIN_ORE", "SILVER_ORE",
+			"QUARTZ_VEIN", "AMBER_VEIN", "RUBY_VEIN", "SAPPHIRE_VEIN", "EMERALD_VEIN"][i]
 		w.set_tile(at, TileDefs.id_of(name))
 		var vein: Sprite2D = chunks.objects[at].get_child(0)
 		_check(vein.region_rect == Rect2(0, i * 24, 24, 24), "%s shows in the rock face" % name)

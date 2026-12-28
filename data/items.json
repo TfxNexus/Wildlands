@@ -66,7 +66,7 @@
 		{"id": "cave_fish", "name": "Cave fish", "food": 14, "risk": 0.25, "poison": 8, "group": "fish", "cooked": "cooked_cave_fish", "hide_empty": true},
 		{"id": "tuna", "name": "Tuna", "food": 30, "risk": 0.25, "poison": 8, "group": "fish", "cooked": "cooked_tuna", "hide_empty": true},
 		{"id": "iron_rod", "name": "Iron rod", "max": 1, "tool": "fish", "damage": 2, "good_rod": 1, "hide_empty": true, "info": "Rare fish bite more often"},
-		{"id": "crystal", "name": "Crystal", "hide_empty": true, "info": "A rare find. Nothing uses it yet"},
+		{"id": "crystal", "name": "Crystal", "group": "rough_gem", "material": "quartz", "hide_empty": true, "info": "Can be cut like quartz"},
 		{"id": "anvil", "name": "Anvil", "info": "Stand by it to forge metal gear", "hide_empty": true},
 		{"id": "gold_helmet", "name": "Gold helmet", "max": 1, "hide_empty": true, "slot": "head", "defense": 4},
 		{"id": "gold_chestplate", "name": "Gold chestplate", "max": 1, "hide_empty": true, "slot": "body", "defense": 6},
@@ -166,6 +166,21 @@
 		{"id": "steel_helmet", "name": "Steel helmet", "max": 1, "slot": "head", "defense": 4, "hide_empty": true},
 		{"id": "steel_chestplate", "name": "Steel chestplate", "max": 1, "slot": "body", "defense": 7, "hide_empty": true},
 		{"id": "steel_boots", "name": "Steel boots", "max": 1, "slot": "feet", "defense": 3, "hide_empty": true},
-		{"id": "silver_sword", "name": "Silver sword", "max": 1, "damage": 8, "night_damage": 7, "info": "+7 against slimes, bats and spiders", "hide_empty": true}
+		{"id": "silver_sword", "name": "Silver sword", "max": 1, "damage": 8, "night_damage": 7, "info": "+7 against slimes, bats and spiders", "hide_empty": true},
+		{"id": "quartz_rough", "name": "Rough quartz", "group": "rough_gem", "material": "quartz", "info": "Cut it at an anvil", "hide_empty": true},
+		{"id": "amber_rough", "name": "Rough amber", "group": "rough_gem", "material": "amber", "info": "Cut it at an anvil", "hide_empty": true},
+		{"id": "ruby_rough", "name": "Rough ruby", "group": "rough_gem", "material": "ruby", "info": "Cut it at an anvil", "hide_empty": true},
+		{"id": "sapphire_rough", "name": "Rough sapphire", "group": "rough_gem", "material": "sapphire", "info": "Cut it at an anvil", "hide_empty": true},
+		{"id": "emerald_rough", "name": "Rough emerald", "group": "rough_gem", "material": "emerald", "info": "Cut it at an anvil", "hide_empty": true},
+		{"id": "quartz_gem", "name": "Quartz", "group": "cut_gem", "material": "quartz", "info": "For a ring: lights up the dark around you", "hide_empty": true},
+		{"id": "amber_gem", "name": "Amber", "group": "cut_gem", "material": "amber", "info": "For a ring: keeps out half the cold", "hide_empty": true},
+		{"id": "ruby_gem", "name": "Ruby", "group": "cut_gem", "material": "ruby", "info": "For a ring: +2 damage with anything you swing", "hide_empty": true},
+		{"id": "sapphire_gem", "name": "Sapphire", "group": "cut_gem", "material": "sapphire", "info": "For a ring: you get thirsty 40% slower", "hide_empty": true},
+		{"id": "emerald_gem", "name": "Emerald", "group": "cut_gem", "material": "emerald", "info": "For a ring: poison lasts a third as long", "hide_empty": true},
+		{"id": "quartz_ring", "name": "Quartz ring", "max": 1, "slot": "ring", "light": 72, "info": "Lights up the dark around you", "hide_empty": true},
+		{"id": "amber_ring", "name": "Amber ring", "max": 1, "slot": "ring", "keep_warm": 0.5, "info": "Keeps out half the cold", "hide_empty": true},
+		{"id": "ruby_ring", "name": "Ruby ring", "max": 1, "slot": "ring", "strength": 2, "info": "+2 damage with anything you swing", "hide_empty": true},
+		{"id": "sapphire_ring", "name": "Sapphire ring", "max": 1, "slot": "ring", "save_water": 0.4, "info": "You get thirsty 40% slower", "hide_empty": true},
+		{"id": "emerald_ring", "name": "Emerald ring", "max": 1, "slot": "ring", "resist_poison": 0.66, "info": "Poison lasts a third as long", "hide_empty": true}
 	]
 }

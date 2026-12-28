@@ -540,3 +540,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Between copper and iron there was no step, and nothing came after iron but gold, which should be for trade and fine gear.
 - **Decision:** Ladder: copper, bronze (2 copper and 1 tin make 3), iron, steel (1 iron and 2 coal). Bronze mines what copper mines, but faster, and is the first metal armour. Steel mines everything. Gold stays between iron and steel. Silver is no step: its sword is weaker than iron, but `night_damage` in `data/items.json` is added against creatures marked `"night"` (slimes, bats, spiders, Slime King). Tin and silver have no gear of their own otherwise.
 - **Consequences:** New ore kinds go last in `cave_generator.gd` and only replace plain rock, so older caves keep their shape and ores. The deep metal comes in 3.5. Icons were ready since 2.2; bronze got a browner colour, as it looked like gold.
+
+## D-082: Gems, and one ring slot ahead of 3.3
+- **Status:** Accepted and built in 2.3
+- **Context:** Gems need a use from the start, or they are only things to collect. The plan had three accessory slots in 3.3.
+- **Decision:** One ring slot now, the rest in 3.3. Each gem has one ring with one effect: quartz `light`, amber `keep_warm`, ruby `strength`, sapphire `save_water`, emerald `resist_poison`. These are numbers on the item, added up over everything worn by `Survival.worn_value()`, so other gear can use them too. Cutting and rings are one recipe each; you pick the stone (`made_of`).
+- **Consequences:** Gem veins are plain rock turned into a vein, like the new ores, so older caves keep their shape. The kind is the same over 40 tiles, so other caves are worth a visit. In 2.7 the cave regions decide instead. A new ring never replaces the one you wear by itself.

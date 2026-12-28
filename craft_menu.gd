@@ -16,12 +16,12 @@ const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
 const LACKING_ALPHA := 0.38
 const ALL := "All"
 const LIST := Vector2(292, 164)   # at least; taller where the screen has room
-const TALLEST := 226.0
+const TALLEST := 232.0
 const AROUND := 106.0     # px, everything above and below the list
 const CARD := 20          # px, a picture without a name
 const ACROSS := 11        # pictures in a row
 const HEADING := 52       # px, the name in front of a row
-const NAMED := 18         # this few recipes also show their names
+const NAMED := 20         # this few recipes also show their names
 const PLACES: Array[String] = ["", "hand", "fire", "furnace", "anvil"]
 const PLACE_NAMES: Array[String] = ["any", "none", "campfire", "furnace", "anvil"]
 
@@ -214,7 +214,8 @@ func choose(recipe: Dictionary) -> void:
 ## Shows how to make an item, if it can be made.
 func look_up(item: String) -> void:
 	for recipe in Crafting.listed():
-		if Crafting.output_id(recipe) == item or ItemDefs.group(Crafting.output_id(recipe)) == item:
+		if item in Crafting.outputs(recipe):
+			Crafting.pick_for(recipe, item, _inventory)
 			if not _cards.any(func(card: Dictionary) -> bool: return card["recipe"] == recipe):
 				_place = 0
 				_step_place(0)
@@ -242,7 +243,7 @@ func _wanted(recipe: Dictionary) -> bool:
 		return false
 	var words := PackedStringArray([recipe["tab"], CraftDetails.STATIONS[near][0] if near != "" else ""])
 	for way in Crafting.ways(recipe):
-		for id: String in way["inputs"].keys() + way["output"].keys() + [Crafting.output_id(way, _inventory)]:
+		for id: String in way["inputs"].keys() + Crafting.outputs(way):
 			words.append("%s %s" % [id.replace("_", " "), ItemDefs.display_name(id)])
 	var everything := " ".join(words).to_lower()
 	for word in _search.text.to_lower().split(" ", false):

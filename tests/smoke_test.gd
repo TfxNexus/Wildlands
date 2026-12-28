@@ -745,7 +745,7 @@ func _test_survival(w, far: Array, spot: Array) -> void:
 	w._actions.craft(_recipe("leanto"))
 	_check("waterskin and lean-to craft", inv.count("waterskin") == 1 and inv.count("leanto") == 1)
 	_check("every recipe names real items", Crafting.recipes().all(func(r: Dictionary) -> bool:
-		return (r["inputs"].keys() + r["output"].keys()).all(func(i: String) -> bool: return ItemDefs.has_item(i))))
+		return (r["inputs"].keys().map(func(i: String) -> String: return Crafting.members(i)[0]) + Crafting.outputs(r)).all(func(i: String) -> bool: return ItemDefs.has_item(i))))
 	_check("scorpions and snakes are venomous", w.animals._defs["snake"].has("poison") and w.animals._defs["scorpion"].has("poison"))
 
 	# totals and the stats screen

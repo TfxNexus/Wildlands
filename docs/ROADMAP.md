@@ -140,7 +140,8 @@ Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 - [x] New crafting window: mouse, All tab, search, filters, choose the kind for each ingredient (D-080)
 - [x] Stone kinds: granite, limestone, sandstone, slate, basalt, marble
 - [x] More metals: tin and bronze, silver, steel (D-081)
-- [ ] More of the other families: fibres, hides, clays, gems. Full table in `docs/FEATURE_SPECS.md`
+- [x] Gems: five kinds, cut at an anvil, and a ring with its own use for each (D-082)
+- [ ] More of the other families: fibres, hides, clays. Full table in `docs/FEATURE_SPECS.md`
 - [x] Recipes take "any wood" or a named one
 - [x] Tool rules by material: hardness, best tool, level needed
 
@@ -259,7 +260,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 ## 3.3: Fighting and gear
 - [ ] Weapon kinds that play differently: sword, spear, hammer, dagger, bow, crossbow, staff, throwing
 - [ ] Enemy families per biome with roles (rusher, guard, shooter, healer, digger), all with clear wind-ups
-- [ ] Accessory slots; magnet ring, boots, lamps, quiver and more
+- [ ] More accessory slots (one ring slot is built, D-082); magnet ring, boots, lamps, quiver and more
 - [ ] Upgrades, enchantments, gear sets; several of the same tool with different stats (A-17)
 - [ ] A boss per biome, each with a home you find or build
 
