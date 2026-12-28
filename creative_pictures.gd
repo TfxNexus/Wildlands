@@ -18,7 +18,7 @@ static func tile(type: int) -> Texture2D:
 	if def.has("overlay"):
 		return _cut(load("res://assets/art/hazards.png"), TileArt.hazard_picture(int(def["overlay"]), 0), TileArt.TILE)
 	if def.has("dig"):
-		return _cut(load("res://assets/art/digging.png"), Vector2i(int(def["dig"]), 0), TileArt.TILE)
+		return _cut(load("res://assets/art/digging.png"), Vector2i(int(def["dig"]), 4), TileArt.TILE)
 	if def["name"] == "FLOOR":
 		return _cut(load("res://assets/art/pack/floor.png"), Vector2i.ZERO, TileArt.TILE)
 	if int(def["terrain"]) == 0:

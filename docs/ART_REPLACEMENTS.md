@@ -35,7 +35,7 @@ What needs better art and how far it is. **Read this before any art task.** Rule
 | [ ] | Cave mouth | `pack/structures.png` | Good picture, wrong idea: becomes part of a cliff in 2.5 |
 | [ ] | Ore rocks on the surface | `pack/rocks.png` row 1 | Redrawn 2026-12-28 as boulders with iron, awaiting owner check |
 | [ ] | Hazards | `hazards.png` | Redrawn 2026-12-28, awaiting owner check |
-| [ ] | Dug earth and hole | `digging.png` | Round stickers on the grass |
+| [ ] | Dug earth and hole | `digging.png` | Redrawn 2026-12-28 with its own soil per ground, awaiting owner check |
 | [ ] | Mine support | `pack/cave.png` column 15 | Redrawn 2026-12-28, awaiting owner check |
 
 ## Wave 4: icons

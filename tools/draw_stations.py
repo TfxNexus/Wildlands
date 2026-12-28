@@ -3,9 +3,9 @@
 Usage (from the project folder):   python tools/draw_stations.py path/to/the/pack.zip
 (or the unpacked folder). Requires Pillow. Run it after draw_forge.py and before build_icons.py.
 
-Bed, furnace and fire come from the free Pixel Crawler pack by Anokolisa (see CREDITS.md), in our
-colours; the bed is made narrower by taking out its middle, never by shrinking it. Chests, anvil
-and floor are original.
+Bed and flames come from the free Pixel Crawler pack by Anokolisa (see CREDITS.md), in our colours;
+they are made narrower by taking out columns, never by shrinking. The rest is original.
+Furnace and campfire are 16 px wide: what you place must not look bigger than its own tile.
 
 It writes:
   assets/art/pack/stations.png  48 px cells: bed, built chest, treasure chest (shut, open),
@@ -24,8 +24,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "..", "assets", "art", "pack")
 CELL = 48
-FILES = {"interior": "Interior/Interior_Props_01.png", "furnace": "Furnace/Stone_01-Sheet.png",
-         "fire": "Bonfire/Fire_01-Sheet.png", "stones": "Bonfire/Bonfire_02-Sheet.png"}
+FILES = {"interior": "Interior/Interior_Props_01.png", "fire": "Bonfire/Fire_01-Sheet.png"}
 
 
 def rgb(text):
@@ -35,8 +34,7 @@ def rgb(text):
 INK = "2e1a18"
 WOOD = {"1c120f": INK, "2d1f1a": "452c20", "42312b": "5d3731", "5a453e": "82503f", "735b52": "ab7757"}  # the door's browns
 CLOTH = {"041722": "14263f", "0a2b3d": "1e3c63", "12435e": "2f5f8f", "64594b": "8a7a66", "91887c": "b8a88e", "c8bfb2": "ece0c6"}
-ROCK = {"1e2525": "2a2c39", "414b4b": "4d5362", "596563": "656d7b", "707877": "8b95a0",
-        "1c1f1f": "2a2c39", "343939": "4d5362", "4e5655": "656d7b", "606e6c": "8b95a0", "88673f": "82503f", "9c794d": "ab7757", "281613": INK}
+STONE = ["2a2c39", "4d5362", "656d7b", "8b95a0", "a9b3bb"]
 FLAME = {"54041f": "7a1c14", "7c090c": "c2321a", "91180e": "d8481a", "b21818": "ee6a1e", "cf391e": "f58a22",
          "de5325": "fbab2c", "f47732": "ffc93e", "fc9f3a": "ffe070", "ff913d": "fff09a"}
 
@@ -180,6 +178,82 @@ def anvil():
     return out
 
 
+# --- Furnace and campfire -----------------------------------------------------------
+def stone(img, cx, cy, rx, ry):
+    """A round stone, lit from the top left, with a dark edge."""
+    for x in range(img.width):
+        for y in range(img.height):
+            dx, dy = (x - cx) / rx, (y - cy) / ry
+            far = dx * dx + dy * dy
+            if far > 1.0:
+                continue
+            light = -dx * 0.5 - dy * 0.85
+            level = 0 if far > 0.72 and light < 0.1 else 4 if light > 0.72 else 3 if light > 0.25 else 2 if light > -0.35 else 1
+            img.putpixel((x, y), rgb(STONE[level]))
+
+
+def outlined(img, ink="1b1c27"):
+    """Darkens the outermost pixels, so the size stays the same."""
+    out = img.copy()
+    for x in range(img.width):
+        for y in range(img.height):
+            if img.getpixel((x, y))[3] and any(not (0 <= x + a < img.width and 0 <= y + b < img.height) or not img.getpixel((x + a, y + b))[3]
+                                               for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                out.putpixel((x, y), rgb(ink))
+    return out
+
+
+# the mouth of the furnace: k dark, e glowing edge, then flames from red to white
+MOUTH = [[
+    "...eeee...", "..ekkkke..", ".ekkrkkke.", ".ekrorkke.", ".ekrookke.", ".eroyorke.", ".eroyyore.", ".eoywwyoe."], [
+    "...eeee...", "..ekkkke..", ".ekkkkkke.", ".ekkkrkke.", ".ekrkrrke.", ".ekrorore.", ".eroyyore.", ".eoywyyoe."], [
+    "...eeee...", "..ekkkke..", ".ekkkrkke.", ".ekkrrkke.", ".ekrorkke.", ".ekroorke.", ".eroyyrke.", ".eoywwyoe."], [
+    "...eeee...", "..ekkkke..", ".ekkkkkke.", ".ekrkkkke.", ".ekrrkrke.", ".erorroke.", ".eroyyore.", ".eoyywyoe."]]
+GLOW = {"k": "1b1016", "e": "a8431c", "r": "c2321a", "o": "f58a22", "y": "ffc93e", "w": "fff09a"}
+
+
+def furnace(frame):
+    out = Image.new("RGBA", (16, 27))
+    for at in ((5, 5, 3.4, 3.4), (10.5, 5, 3.6, 3.4), (4, 10, 3.6, 3.6), (11.5, 10, 3.7, 3.6), (7.7, 9, 3.4, 3.4),
+               (3, 15, 3.4, 3.8), (12.5, 15, 3.4, 3.8), (7.7, 14, 4, 3.6), (3, 20, 3.4, 3.6), (12.6, 20, 3.4, 3.6),
+               (2.8, 24, 3.2, 3), (12.7, 24, 3.2, 3), (7.7, 22, 5, 5)):
+        stone(out, *at)
+    out = outlined(out)
+    for x in range(5, 11):  # the chimney, open on top
+        out.putpixel((x, 2), rgb("1b1c27"))
+        out.putpixel((x, 3), rgb("7a1c14" if (x + frame) % 3 else "c2321a"))
+        out.putpixel((x, 4), rgb("3a1418"))
+    out.alpha_composite(art(MOUTH[frame], GLOW), (3, 19))
+    return out
+
+
+def campfire(flame):
+    """A ring of stones round two logs. The flame stands in it."""
+    out = Image.new("RGBA", (16, 27))
+    for at in ((4.5, 19.5, 2.6, 2.2), (8, 19, 2.6, 2), (11.3, 19.5, 2.6, 2.2)):
+        stone(out, *at)
+    for x in range(3, 13):  # ash
+        for y in range(20, 24):
+            out.putpixel((x, y), rgb("2a1c1c"))
+    for i in range(9):  # crossed logs
+        for y, colour in ((0, "ab7757"), (1, "6c4036")):
+            out.putpixel((3 + i, 23 - i // 3 + y - 1), rgb(colour))
+            out.putpixel((12 - i, 23 - i // 3 + y - 1), rgb(colour))
+    ring = Image.new("RGBA", out.size)
+    out.alpha_composite(flame, (8 - flame.width // 2, 23 - flame.height))
+    for at in ((2.3, 21.8, 2.4, 2.3), (13, 21.8, 2.4, 2.3), (4.6, 24.2, 2.7, 2.3), (8, 24.8, 2.4, 2), (11.3, 24.2, 2.7, 2.3)):
+        front = Image.new("RGBA", out.size)
+        stone(front, *at)
+        out.alpha_composite(front)
+        ring.alpha_composite(front)
+    for x in range(16):  # a dark edge where the ring meets the ground
+        for y in range(20, 27):
+            if ring.getpixel((x, y))[3] and (y == 26 or not ring.getpixel((x, y + 1))[3] or x in (0, 15) or not ring.getpixel((x - 1, y))[3] and x < 4
+                                             or x > 11 and not ring.getpixel((x + 1, y))[3]):
+                out.putpixel((x, y), rgb("1b1c27"))
+    return out
+
+
 # --- Floor ------------------------------------------------------------------------
 def floor():
     """Planks 8 px wide lying west to east, each with its own shade, joints, nails and grain."""
@@ -211,38 +285,21 @@ def icon(img):
     return out
 
 
-def halved(img, outline=True):
-    """Half size for an icon: the strongest colour of every four pixels, with a clean outline."""
-    out = Image.new("RGBA", (16, 16))
-    for x in range(16):
-        for y in range(16):
-            four = [img.getpixel((x * 2 + i, y * 2 + j)) for i in (0, 1) for j in (0, 1)
-                    if x * 2 + i < img.width and y * 2 + j < img.height]
-            solid = [c for c in four if c[3]]
-            if len(solid) >= 2:
-                out.putpixel((x, y), max(solid, key=lambda c: (solid.count(c), sum(c[:3]))))
-    edge = [] if not outline else [(x, y) for x in range(16) for y in range(16) if out.getpixel((x, y))[3] and any(
-        not (0 <= x + a < 16 and 0 <= y + b < 16) or not out.getpixel((x + a, y + b))[3] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
-    for at in edge:
-        out.putpixel(at, rgb("1b1c27"))
-    return out
-
-
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     pack = read_pack(sys.argv[1])
     big = recolour(pack["interior"].crop((1, 293, 31, 347)), WOOD, CLOTH)
     bed = without(big, range(9, 21), [4, 5, 6, 12, 13, 14, 15, *range(27, 34), 45, 46, 47, 48])
-    furnaces = [recolour(pack["furnace"].crop((x, y, x + 32, y + 48)), ROCK, FLAME, ink="1b1c27") for y in (0, 48) for x in (0, 32)]
-    furnaces = [without(f.crop((0, f.getbbox()[1], 32, f.getbbox()[3])), (6, 7, 23, 24)) for f in furnaces]
+    furnaces = [furnace(i) for i in range(4)]
     fires = []
     for i in range(4):
-        fire = Image.new("RGBA", (32, 48))
-        ring = recolour(pack["stones"].crop((i * 32, 0, i * 32 + 32, 32)), ROCK, FLAME, ink="1b1c27")
-        fire.alpha_composite(biggest_piece(ring), (0, 18))
-        fire.alpha_composite(recolour(pack["fire"].crop((i * 32, 0, i * 32 + 32, 48)), FLAME), (0, 2))
-        fires.append(fire)
+        flame = recolour(pack["fire"].crop((i * 32, 0, i * 32 + 32, 48)), FLAME)
+        body = biggest_piece(flame).getbbox()
+        flame = flame.crop((body[0], 7, body[2], body[3]))  # sparks above it, but none beside it
+        middle = flame.width // 2
+        cut = [middle - 5, middle - 2, middle + 2, middle + 5, middle - 6, middle + 6][:max(0, flame.width - 12)]
+        fires.append(campfire(without(flame, cut, range(14, 14 + max(0, flame.height - 22)))))
     cells = [standing(bed), standing(art(SHUT, BUILT), 1), standing(art(SHUT, TREASURE), 1), standing(art(OPEN, TREASURE), 1),
              standing(art(SHUT, CAVE), 1), standing(art(OPEN, CAVE), 1), *map(standing, furnaces), standing(anvil()), *map(standing, fires)]
     sheet = Image.new("RGBA", (CELL * len(cells), CELL))
@@ -252,7 +309,7 @@ def main():
     floor().save(os.path.join(PACK, "floor.png"))
     print("bed", bed.size, "furnace", furnaces[0].size, "fire", fires[0].getbbox())
     small = without(bed, (8, 9), [2, 6, 7, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 27, 29, 31, 32][:bed.height - 16])
-    icons = {"bed": icon(small), "anvil": icon(anvil().crop((1, 0, 17, 16))), "campfire": halved(fires[0].crop((0, 16, 32, 48)), False), "storage": icon(art(SHUT, BUILT)), "furnace": halved(furnaces[0]), "floor": floor().crop((0, 0, 16, 16))}
+    icons = {"bed": icon(small), "anvil": icon(anvil().crop((1, 0, 17, 16))), "campfire": icon(fires[1].crop((0, 8, 16, 27)).crop((0, 3, 16, 19))), "storage": icon(art(SHUT, BUILT)), "furnace": icon(without(furnaces[0], (), (5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17))), "floor": floor().crop((0, 0, 16, 16))}
     for name, img in icons.items():
         img.save(os.path.join(HERE, "icons", name + ".png"))
 

@@ -92,7 +92,8 @@ static func decor_tileset() -> TileSet:
 	dug.texture = load("res://assets/art/digging.png")
 	dug.texture_region_size = Vector2i(TILE, TILE)
 	for x in 4:
-		dug.create_tile(Vector2i(x, 0))
+		for y in TERRAINS:  # soil of its own for every kind of ground
+			dug.create_tile(Vector2i(x, y))
 	tiles.add_source(dug, 3)
 	return tiles
 

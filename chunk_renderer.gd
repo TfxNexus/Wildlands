@@ -286,7 +286,8 @@ func _render_cell(cell: Vector2i) -> void:
 	elif def.get("built", false) or _world.landmarks.under_picture.has(cell):
 		pass  # no grass tufts poking through furniture or ruins
 	elif def.has("dig"):
-		_decor.set_cell(cell, 3, Vector2i(int(def["dig"]), 0))
+		var soil := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
+		_decor.set_cell(cell, 3, Vector2i(int(def["dig"]), maxi(soil, 1) - 1))
 	elif def.has("overlay"):
 		_decor.set_cell(cell, 1, TileArt.hazard_picture(int(def["overlay"]), _rand(cell, 7)))
 	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):

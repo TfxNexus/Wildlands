@@ -34,6 +34,11 @@ func _run() -> void:
 			var cell := Rect2i((int(art["col"]) + frame) * 48, 0, 48, 48)
 			drawn = drawn and cell.end.x <= image.get_width() and image.get_region(cell).get_used_rect().end.y >= 46
 		_check("%s has its pictures, standing on the ground" % piece, drawn)
+		if piece in ["FURNACE", "CAMPFIRE"]:
+			var widest := 0
+			for frame in int(art["frames"]):
+				widest = maxi(widest, image.get_region(Rect2i((int(art["col"]) + frame) * 48, 0, 48, 48)).get_used_rect().size.x)
+			_check("%s is no wider than its tile (%d px)" % [piece, widest], widest <= 16)
 	var here: Vector2i = world.world_to_cell(world.player.position)
 	var fire := here + Vector2i(4, 0)
 	for x in range(-1, 8):
@@ -48,6 +53,14 @@ func _run() -> void:
 	var left := decor.get_cell_atlas_coords(here + Vector2i(1, 2))
 	var right := decor.get_cell_atlas_coords(here + Vector2i(2, 2))
 	_check("planks go on into the next tile", right.x == (left.x + 1) % 4 and right.y == left.y)
+	for ground: String in ["SAND", "SNOW", "GRASS"]:
+		var spot := here + Vector2i(3, 3)
+		world._base[spot] = TileDefs.id_of(ground)
+		for stage in 4:
+			world.set_tile(spot, TileDefs.id_of(["DIG_1", "DIG_2", "DIG_3", "DUG_HOLE"][stage]))
+			var soil := int(TileDefs.get_def(TileDefs.id_of(ground))["terrain"]) - 1
+			_check("stage %d in %s shows its own soil" % [stage + 1, ground], decor.get_cell_source_id(spot) == 3 \
+				and decor.get_cell_atlas_coords(spot) == Vector2i(stage, soil))
 	SaveSystem.delete()
 	print("RESULT: ", "PASS" if _failed == 0 else "FAIL (%d)" % _failed)
 	quit(_failed)

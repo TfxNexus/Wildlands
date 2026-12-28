@@ -14,7 +14,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `water.png` | 64×272 | 4 animation frames across. Row 0: shallow. Rows 1-16: deep water for corner masks 0-15 |
 | `ground.png` | 384×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor from `import_pixel_crawler.py`): columns 0-15 corner masks, 16-23 plain variants |
 | `foam.png` | 256×16 | 16 corner masks of coast foam |
-| `pack/stations.png` | 15 × 48 px | Bed, built chest, treasure chest (shut, open), cave chest (shut, open), furnace × 4, anvil, campfire × 4. Stands on the bottom of the cell. `pack/floor.png` is 64 × 64 and repeats every four tiles. Both made by `tools/draw_stations.py` |
+| `pack/stations.png` | 15 × 48 px | Bed, built chest, treasure chest (shut, open), cave chest (shut, open), furnace × 4, anvil, campfire × 4. Stands on the bottom of the cell. What you place is at most 16 to 18 px wide, so it stays in its own tile. `pack/floor.png` is 64 × 64 and repeats every four tiles. Both made by `tools/draw_stations.py` |
 | `creatures/<id>.png` | 15 × 3 cells | One sheet per creature, square cells (32 to 104 px). Rows: down, side (right), up. Columns: 2 idle, 6 walk, 2 wind-up, 1 strike, 1 hurt, 3 die. Feet at three quarters of the cell. Made by `tools/draw_creatures.py` |
 | `objects.png` | 64×96 | No longer drawn by the game since 2.2 |
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
@@ -24,7 +24,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
 | `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |
-| `digging.png` | 64×16 | Three stages of digging, then the hole |
+| `digging.png` | 64×144 | Columns: three dig stages and the hole. One row per terrain (1 to 9), so the soil fits the ground |
 | `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
 | `bobber.png` | 8×8 | Fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
