@@ -8,7 +8,7 @@ const VERSION := 2  # of the default keys: see upgrade()
 const CHANGED_IN_2: Array[String] = ["interact", "inventory", "eat", "drink", "heal", "clothes", "place", "cycle", "pickup"]
 
 ## Actions added after players may have given their default key to something else.
-const ADDED := {"drop": KEY_Q, "map_zoom": KEY_X}
+const ADDED := {"drop": KEY_Q, "map_zoom": KEY_X, "view_in": KEY_EQUAL, "view_out": KEY_MINUS}
 
 # [action, label, default key]
 const ACTIONS := [
@@ -18,6 +18,7 @@ const ACTIONS := [
 	["attack", "Swing", KEY_SPACE], ["drop", "Drop", KEY_Q], ["place", "Place", KEY_NONE],
 	["inventory", "Inventory", KEY_E], ["craft", "Craft", KEY_C],
 	["map", "Map", KEY_M], ["map_zoom", "Map zoom", KEY_X],
+	["view_in", "Zoom in", KEY_EQUAL], ["view_out", "Zoom out", KEY_MINUS],
 	["smart_aim", "Smart aim", KEY_Z],
 	["eat", "Eat", KEY_NONE], ["drink", "Sip", KEY_NONE],
 	["heal", "Heal", KEY_NONE], ["clothes", "Wear", KEY_NONE],
@@ -55,6 +56,8 @@ static func key_of(action: String) -> int:
 
 static func name_of(action: String) -> String:
 	var key := key_of(action)
+	if key == KEY_EQUAL:
+		return "+"  # what the key is known for
 	return "-" if key == KEY_NONE else OS.get_keycode_string(key as Key)
 
 

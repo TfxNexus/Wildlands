@@ -6,7 +6,7 @@ extends Node2D
 const SAMPLE_SECONDS := 0.5
 const SAMPLE_STEP := 4                   # tiles between samples
 const SAMPLE_REACH := Vector2i(3, 2)     # samples each way, about one screen
-const AREA := Vector2(280, 170)          # half size of the emitting box, a bit over the screen
+const EDGE := Vector2(40, 35)            # px the emitting box reaches past the view
 const LEAF_SHARE := 0.08                 # share of samples that must be forest
 const BIOME_SHARE := 0.3                 # share that must be snow or desert
 
@@ -16,6 +16,7 @@ var sand: CPUParticles2D
 
 var _world
 var _timer := 0.0
+var _area := Vector2.ZERO  # half size of the emitting box
 
 
 func _init(world) -> void:
@@ -32,6 +33,17 @@ func _ready() -> void:
 	_update()
 
 
+## Fits the box to the view, with as many bits per screen area as before.
+func _fit() -> void:
+	var area := ViewZoom.half_view() + EDGE
+	if area == _area:
+		return
+	_area = area
+	for p: CPUParticles2D in [leaves, snow, sand]:
+		p.emission_rect_extents = area
+		p.amount = roundi(int(p.get_meta("amount")) * area.x * area.y / (280.0 * 170.0))
+
+
 func _process(delta: float) -> void:
 	position = _world.player.position
 	_timer -= delta
@@ -41,6 +53,7 @@ func _process(delta: float) -> void:
 
 func _update() -> void:
 	_timer = SAMPLE_SECONDS
+	_fit()
 	position = _world.player.position
 	var found := shares(_world.world_to_cell(_world.player.position))
 	leaves.emitting = found["forest"] >= LEAF_SHARE
@@ -66,11 +79,10 @@ func shares(center: Vector2i) -> Dictionary:
 func _emitter(sprite: String, amount: int, seconds: float, heading: Vector2, slowest: float, fastest: float) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
 	p.texture = load("res://assets/art/%s.png" % sprite)
-	p.amount = amount
+	p.set_meta("amount", amount)
 	p.lifetime = seconds
 	p.local_coords = false  # particles stay put in the world as the camera moves
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	p.emission_rect_extents = AREA
 	p.direction = heading.normalized()
 	p.spread = 8.0
 	p.gravity = Vector2.ZERO

@@ -8,8 +8,8 @@ How to use it: fix an entry, add a test where possible, then tick it here and in
 
 | Done | No. | What you notice | Cause | Fix in |
 |---|---|---|---|---|
-| [ ] | A-01 | The view feels cramped | The view is 480 x 270 pixels, only 30 x 17 tiles, and there is no world zoom. The HUD covers part of that (`project.godot`, `player.gd`) | 2.1 |
-| [ ] | A-02 | Slimes seem to pop out of nowhere | They appear 140 to 190 px from you, but the view reaches 240 px to each side, so many appear in plain sight. Cave creatures start at 130 px, animals at 170 px (`enemy_spawner.gd`, `animal_spawner.gd`) | 2.1 |
+| [x] | A-01 | The view feels cramped | The view is 480 x 270 pixels, only 30 x 17 tiles, and there is no world zoom. The HUD covers part of that (`project.godot`, `player.gd`) | 2.1 |
+| [x] | A-02 | Slimes seem to pop out of nowhere | They appear 140 to 190 px from you, but the view reaches 240 px to each side, so many appear in plain sight. Cave creatures start at 130 px, animals at 170 px (`enemy_spawner.gd`, `animal_spawner.gd`) | 2.1 |
 
 A wider view makes A-02 worse, so fix both together: spawn just outside the view, whatever the zoom. The Far step (960 x 540) also needs one more row of loaded chunks (`ChunkRenderer.LOAD_RADIUS`).
 

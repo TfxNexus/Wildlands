@@ -1,14 +1,11 @@
 class_name EnemySpawner
 extends Node
-## Spawns slimes just off-screen while `active` (night), keeps the list, resolves player attacks.
+## Spawns slimes just outside the view while `active` (night), keeps the list, resolves player attacks.
 
 signal enemy_touched_player(amount: float, from: Vector2)
 signal enemy_slain(elite: bool, at: Vector2)
 
-const SPAWN_MIN_DIST := 140.0   # px from the player (the screen is 480 wide)
-const SPAWN_MAX_DIST := 190.0
 const SPAWN_TRIES := 12
-const FAR_DISTANCE := 360.0     # slimes this far from the player are removed
 const ATTACK_REACH := 12.0      # px in front of the player
 const ATTACK_RADIUS := 14.0
 
@@ -37,7 +34,7 @@ func _process(delta: float) -> void:
 		if _enemies.size() < Difficulty.max_slimes(level):
 			_try_spawn()
 	for e in _enemies:
-		if e.global_position.distance_to(_world.player.global_position) > FAR_DISTANCE:
+		if e.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
 			e.despawn()
 
 
@@ -59,11 +56,11 @@ func _prune() -> void:
 	_enemies = alive
 
 
-## Tries a few random spots in a ring around the player. Needs open ground outside any safe zone.
+## Tries a few random spots in a ring around the view. Needs open ground outside any safe zone.
 func _try_spawn() -> void:
-	var origin: Vector2 = _world.player.global_position
+	var centre := ViewZoom.centre_of(_world)
 	for i in SPAWN_TRIES:
-		var pos := origin + Vector2.from_angle(randf() * TAU) * randf_range(SPAWN_MIN_DIST, SPAWN_MAX_DIST)
+		var pos := ViewZoom.outside(centre)
 		var cell: Vector2i = _world.world_to_cell(pos)
 		if _world.lights.torch_lit(pos):
 			continue  # slimes don't appear in torchlight

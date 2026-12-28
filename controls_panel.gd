@@ -29,7 +29,7 @@ func _ready() -> void:
 	panel.add_child(box)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_note)
-	_grid.columns = 2
+	_grid.columns = 3
 	box.add_child(_grid)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

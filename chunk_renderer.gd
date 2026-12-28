@@ -4,8 +4,6 @@ extends RefCounted
 ## this creates and frees the tiles and sprites as you move.
 
 const CHUNK := 16          # tiles per side
-const LOAD_RADIUS := Vector2i(2, 1)  # chunks each way; the screen is wider than tall
-const KEEP_RADIUS := Vector2i(3, 2)  # further than this is freed (the gap stops flicker at borders)
 const TILE := 16
 const DECOR_PERCENT := 14
 const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded ground grid
@@ -21,6 +19,7 @@ var objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes) in drawn chunks
 var _world: Node2D  # world.gd: tile data, and the parent of the sprites for y-sorting
 var _loaded := {}   # chunk Vector2i -> true
 var _center := Vector2i(-9999, -9999)
+var _radius := Vector2i.ZERO  # chunks each way, from the size of the view
 var _sheets := {}    # sheet name -> {"texture", "cell"}
 var _animated := {}  # Vector2i -> [first column, frame count]
 var _time := 0.0
@@ -84,14 +83,17 @@ func loaded_count() -> int:
 ## Loads and frees chunks for a viewer standing on this cell. Cheap if nothing changed.
 func update_around(cell: Vector2i) -> void:
 	var center := chunk_of(cell)
-	if center == _center:
+	var radius := ViewZoom.load_radius()
+	if center == _center and radius == _radius:
 		return
 	_center = center
+	_radius = radius
+	var keep := radius + Vector2i.ONE  # the gap stops flicker at borders
 	for chunk: Vector2i in _loaded.keys():
-		if absi(chunk.x - center.x) > KEEP_RADIUS.x or absi(chunk.y - center.y) > KEEP_RADIUS.y:
+		if absi(chunk.x - center.x) > keep.x or absi(chunk.y - center.y) > keep.y:
 			_unload(chunk)
-	for x in range(center.x - LOAD_RADIUS.x, center.x + LOAD_RADIUS.x + 1):
-		for y in range(center.y - LOAD_RADIUS.y, center.y + LOAD_RADIUS.y + 1):
+	for x in range(center.x - radius.x, center.x + radius.x + 1):
+		for y in range(center.y - radius.y, center.y + radius.y + 1):
 			if not _loaded.has(Vector2i(x, y)):
 				_load(Vector2i(x, y))
 

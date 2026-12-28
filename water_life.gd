@@ -10,12 +10,13 @@ signal poisoned(seconds: float)
 
 const PATH := "res://data/water_creatures.json"
 
-const MAX_CREATURES := 6
+const MAX_CREATURES := 6         # in the Close view; a wider one has more
 const SPAWN_INTERVAL := 3.0
-const SPAWN_MIN_DIST := 110.0
-const SPAWN_MAX_DIST := 240.0
+const SURFACE_SHARE := 0.4       # how often a shoal rises from the deep in view instead
+const SURFACE_MIN_DIST := 110.0
+const SURFACE_MAX_DIST := 240.0
+const SURFACE_SECONDS := 1.5
 const SPAWN_TRIES := 6
-const FAR_DISTANCE := 400.0
 const SHOAL_REACH := 28.0       # px: a float this close to a shoal always gets a bite
 const ATTACK_REACH := 12.0
 const ATTACK_RADIUS := 14.0
@@ -62,26 +63,36 @@ func has_kind(kind: String) -> bool:
 
 func _process(delta: float) -> void:
 	for c in all():
-		if c.global_position.distance_to(_world.player.global_position) > FAR_DISTANCE:
+		if c.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
 			c.queue_free()
 	_timer += delta
 	if _timer < SPAWN_INTERVAL:
 		return
 	_timer = 0.0
-	if _world.is_over() or all().size() >= MAX_CREATURES:
+	if _world.is_over() or all().size() >= ViewZoom.crowd(MAX_CREATURES):
 		return
 	if CaveGenerator.is_under(_world.world_to_cell(_world.player.global_position)):
 		return  # caves have their own life
+	# creatures swim in from outside the view; shoals may also fade up from below, or a
+	# pond you can see all of would never have any
+	var rises := randf() < SURFACE_SHARE
 	for i in SPAWN_TRIES:
-		var offset := Vector2.from_angle(randf() * TAU) * randf_range(SPAWN_MIN_DIST, SPAWN_MAX_DIST)
-		var cell: Vector2i = _world.world_to_cell(_world.player.global_position + offset)
+		var at := ViewZoom.outside(ViewZoom.centre_of(_world))
+		if rises:
+			at = _world.player.global_position + Vector2.from_angle(randf() * TAU) * randf_range(SURFACE_MIN_DIST, SURFACE_MAX_DIST)
+		var cell: Vector2i = _world.world_to_cell(at)
 		if _world.get_tile(cell) != _world.T.WATER or CaveGenerator.is_under(cell):
 			continue
 		# one look at the size of this water per spawn, as the search can be long
 		var water := "sea" if _world._actions.reaches_open_sea(cell) else "pond"
-		var kind := pick(options(water, _world.water_depth(cell)))
-		if kind != "":
-			spawn_at(cell, kind)
+		var choices := options(water, _world.water_depth(cell))
+		if rises:
+			choices = choices.filter(func(e: Dictionary) -> bool: return e["behaviour"] == "shoal")
+		var kind := pick(choices)
+		var made := spawn_at(cell, kind) if kind != "" else null
+		if rises and made != null:
+			made.modulate.a = 0.0
+			made.create_tween().tween_property(made, "modulate:a", 1.0, SURFACE_SECONDS)
 		return
 
 

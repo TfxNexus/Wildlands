@@ -21,7 +21,7 @@ Status values: **Accepted**, **Proposed** (awaiting owner confirmation), **Super
 - **Status:** Accepted (updated: resolution raised from 320×180)
 - **Decision:** 480×270 internal viewport, 1440×810 window, stretch mode `viewport`, integer scaling (exact 4× on 1080p, 8× on 4K), Nearest texture filter, 2D pixel snapping, 16 px tiles.
 - **Consequences:** All art must be authored at 16 px tile scale. Don't use fractional scaling.
-- **Later:** D-055 proposes a 640 x 360 view with zoom steps. Whole-number scaling and 16 px tiles stay.
+- **Later:** D-055 replaces the resolution, the `viewport` stretch mode and transform snapping. Whole-number scaling and 16 px tiles stay.
 
 ## D-004: Input actions are registered in code
 - **Status:** Accepted (revisit if the action count grows)
@@ -378,9 +378,10 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Consequences:** Farming, NPCs, automation, accessories, cloud saves and multiplayer keep their place in the plan but come later and with new numbers. Replaces the 2.0 to 2.5 order of 2026-12-25.
 
 ## D-055: Wider view with zoom steps
-- **Status:** Proposed
+- **Status:** Accepted and built in 2.1 (the owner asked for the task on 2026-12-28; the default is still to be judged in play)
 - **Context:** 480 x 270 shows 30 x 17 tiles and feels cramped.
 - **Decision:** 640 x 360 by default, with 480 x 270 and 960 x 540 as steps. All three divide evenly into 1920 x 1080.
+- **How:** stretch mode is `canvas_items`. The window's content scale sets the interface size and the camera zoom sets the world size, each a whole number of screen pixels (`view_zoom.gd`). The world is drawn at screen resolution, so the camera can move by less than an art pixel.
 - **Consequences:** Amends D-003. Menus need their own size setting, creatures must appear further out, and Far needs more chunks loaded.
 
 ## D-056: Aim hits what you point at

@@ -10,7 +10,6 @@ const SHEET_PATH := "res://assets/art/enemy.png"
 const SPEED := 28.0              # the player walks at 80
 const DAMAGE := 10.0             # on day 1; see Difficulty
 const HIT_COOLDOWN := 1.0
-const AGGRO_RANGE := 220.0
 const ANIM_SECONDS := 0.11
 const HOP_FRAMES: Array[int] = [0, 0, 0, 1, 2, 3, 3, 4, 5]  # columns of enemy.png: rest, crouch, leap, fall, splat
 const STUCK_CHECK_SECONDS := 1.0  # every second, check whether a wall is holding us
@@ -60,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	if _detour_time > 0.0:
 		_detour_time -= delta
 		dir = _detour_dir
-	elif not player.dead and dist <= AGGRO_RANGE:
+	elif not player.dead and dist <= ViewZoom.hunt_range():
 		dir = _heading(to_player)
 	if dir != Vector2.ZERO:
 		_move(dir * SPEED * delta)

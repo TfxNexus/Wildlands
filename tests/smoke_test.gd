@@ -278,7 +278,7 @@ func _initialize() -> void:
 	w.refresh_view()
 	_check("changes appear when the chunk loads", chunks.objects.has(changed))
 	_check("old chunks are freed", not chunks.is_drawn(Vector2i(20, 20)) and w.ground.get_cell_source_id(Vector2i(20, 20)) == -1)
-	_check("loaded chunks stay bounded", chunks.loaded_count() <= 35)
+	_check("loaded chunks stay bounded", chunks.loaded_count() <= (ViewZoom.load_radius().x * 2 + 3) * (ViewZoom.load_radius().y * 2 + 3))
 	_check("every tile in data matches the enum", T.keys().all(func(n: String) -> bool: return TileDefs.id_of(n) == T[n]))
 
 	_check("harvest data names real tiles and items", T.values().all(func(id: int) -> bool:

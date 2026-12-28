@@ -9,12 +9,8 @@ signal animal_poisoned(seconds: float)
 
 const PATH := "res://data/creatures.json"
 
-const MAX_ANIMALS := 5
+const MAX_ANIMALS := 5  # in the Close view; a wider one has more
 const SPAWN_INTERVAL := 4.0
-const SPAWN_MIN_DIST := 170.0
-const SPAWN_MAX_DIST := 260.0
-const CAVE_MIN_DIST := 130.0
-const FAR_DISTANCE := 420.0
 const ATTACK_REACH := 12.0
 const ATTACK_RADIUS := 14.0
 
@@ -38,18 +34,16 @@ func kind_for(biome: String) -> String:
 
 func _process(delta: float) -> void:
 	for a in animals():
-		if a.global_position.distance_to(_world.player.global_position) > FAR_DISTANCE:
+		if a.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
 			a.queue_free()
 	_timer += delta
-	if _timer < SPAWN_INTERVAL or _animals.size() >= MAX_ANIMALS:
+	if _timer < SPAWN_INTERVAL or _animals.size() >= ViewZoom.crowd(MAX_ANIMALS):
 		return
 	_timer = 0.0
 	var under: bool = CaveGenerator.is_under(_world.world_to_cell(_world.player.global_position))
 	var cell := Vector2i.ZERO
 	for attempt in (8 if under else 1):  # much of a cave is rock, so look harder
-		var offset := Vector2.from_angle(randf() * TAU) \
-			* randf_range(CAVE_MIN_DIST if under else SPAWN_MIN_DIST, SPAWN_MAX_DIST)
-		cell = _world.world_to_cell(_world.player.global_position + offset)
+		cell = _world.world_to_cell(ViewZoom.outside(ViewZoom.centre_of(_world)))
 		if not under or (_world.can_spawn_at(cell) and not _world.lights.torch_lit(_world.ground.map_to_local(cell))):
 			break
 		cell = _world.world_to_cell(_world.player.global_position)  # a cell nothing can spawn on

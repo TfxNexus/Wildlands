@@ -63,10 +63,10 @@ Farming moves to 2.9. Seabed decoration and collecting from the boat move to 3.1
 No new content. Numbers in brackets are entries in `docs/AUDIT.md`.
 
 **Camera**
-- [ ] Wider default view: 640 x 360 (40 x 22 tiles, today 30 x 17) (A-01, D-055)
-- [ ] Three zoom steps on a key and in Settings: Close (480 x 270), Normal, Far (960 x 540), all pixel-perfect on a 1080p screen
-- [ ] Menus and HUD keep a readable size of their own, separate from the world zoom
-- [ ] Creatures appear outside the view at every zoom step (A-02)
+- [x] Wider default view: 640 x 360 (40 x 22 tiles, today 30 x 17) (A-01, D-055)
+- [x] Three zoom steps on a key and in Settings: Close (480 x 270), Normal, Far (960 x 540), all pixel-perfect on a 1080p screen
+- [x] Menus and HUD keep a readable size of their own, separate from the world zoom
+- [x] Creatures appear outside the view at every zoom step (A-02)
 
 **Aim (D-056)**
 - [ ] What you point at always wins. You can point at any part of a tree, not only its trunk tile (A-03)

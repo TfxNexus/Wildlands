@@ -3,27 +3,32 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-28
-- **Where we are:** 2.0 (Water life) is built except for the owner's checks. The whole plan was rewritten on 2026-12-27 for a long-term game (`docs/ROADMAP.md`). No game code changed with it.
+- **Where we are:** 2.1 (Feel and fixes) has begun: the Camera part is built. 2.0 (Water life) is built except for the owner's checks and its release. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v1.3.0` (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`). Project version is `1.7.0`; 1.4 to 2.0 are not released.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 6.
-- **Tests:** 19 files in `tests/`, reported passing on Linux with Godot 4.8 when 2.0 water life was built.
+- **Tests:** 20 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds, test the Windows export, set the version and tag a release. That closes 2.0.
 3. **[owner]** Answer the four questions under "Decisions needed".
-4. Start **2.1 Feel and fixes**, first task: the 640 x 360 view with zoom steps, together with creatures appearing outside the view (A-01, A-02 in `docs/AUDIT.md`). It is the smallest change that makes the whole game feel better.
+4. **2.1 Feel and fixes**, next task: Aim (D-056; A-03 to A-06 and A-32 in `docs/AUDIT.md`).
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
 |---|---|---|
 | May art that can't be shared move to a private repository? (D-061) | Blocks adding any new art pack | Yes, keep the code public |
 | Do the Pixel Crawler terms fit? (D-060) | Decides the source for people and buildings | Read the terms linked on its page |
-| Is 640 x 360 the right default view? (D-055) | First task of 2.1 | Yes, with the old view as "Close" |
+| Does "aim hits what you point at" sound right? (D-056) | Next task of 2.1 | Yes |
 | Is "one connected world, from the Core to the tower tops" the game's own idea? (D-054) | Guides everything from 2.3 on | Yes |
 
 ## Owner check list
 Built and passing the tests, but not confirmed by hand.
+
+**2.1**
+- [ ] View: press + and - in the game. Is Normal the right default (D-055)? In a 1440 x 810 window Far is very small; it is meant for full screen
+- [ ] Settings: Interface Small, Normal and Large; Camera lean on and off. Does the lean feel good?
+- [ ] At night, slimes walk in from outside the view instead of appearing in it
 
 **2.0**
 - [ ] Water creatures: fish near a shoal (dark shapes); paddle out to turtles and jellyfish, then deep water for a shark (grey fin). Let them hit the raft, hit back, and check you are safe on land and in the shallows
@@ -72,6 +77,7 @@ All faults found in the audit are in `docs/AUDIT.md`. Others:
 ## Session log
 | Date | What |
 |---|---|
+| 2026-12-28 | 2.1 Camera: wider view, zoom steps, interface size, camera lean, spawning outside the view (`view_zoom.gd`) |
 | 2026-12-28 | Owner check of 2.0: fixed fishing from the raft (`hand_controls.gd`, `catches.gd`), with tests |
 | 2026-12-27 | Plan, scope, specs, art direction and decisions D-054 to D-066 rewritten; audit and world level design added. Docs only |
 | 2026-12-27 | 2.0: fish kinds, iron rod, water creatures |

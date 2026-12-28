@@ -79,6 +79,7 @@ func _ready() -> void:
 	add_child(_tip)
 	GameSettings.load_once()
 	GameSettings.apply_display()
+	ViewZoom.watch(get_tree().root)
 	_show_main()
 	var audio := GameAudio.new()
 	add_child(audio)

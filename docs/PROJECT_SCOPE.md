@@ -84,7 +84,7 @@ Not good enough yet, in the owner's words: the art style is inconsistent, buildi
 
 ## 10. Art and audio direction
 
-- 16 x 16 tiles, whole-number scaling, 640 x 360 view by default from 2.1 (480 x 270 today).
+- 16 x 16 tiles, whole-number scaling, 640 x 360 view by default, with 480 x 270 and 960 x 540 as zoom steps.
 - The CraftPix scenery sets the standard; everything else is brought up to it (`docs/ART_GUIDE.md`).
 - Height is shown by faces, rims, shade and see-through cover, never by shifting the grid (`docs/WORLD_LAYERS.md`).
 - Audio: short effects now; music and background sound per biome and level later.

@@ -62,7 +62,7 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 3. **Input actions are registered in code** in `Player._setup_input()` (`move_left/right/up/down` on WASD), not in Project Settings. Add new actions the same way until a decision says otherwise (see D-004).
 4. **Tilesets are built in code from PNGs** (`tile_art.gd`). Adding a tile type means updating `data/tiles.json`, `enum T`, the art and (if generated) `data/climate.json` together (see `docs/ARCHITECTURE.md`).
 5. **Tile coordinates are not world coordinates.** Use `layer.local_to_map()` and `layer.map_to_local()` to convert.
-6. **Pixel-art project settings matter**: 480×270 viewport, stretch `viewport`, integer scale, Nearest filter, pixel snapping. Verify them in Project Settings if visuals look blurry (values in `docs/ARCHITECTURE.md`).
+6. **Pixel-art project settings matter**: stretch `canvas_items`, integer scale, Nearest filter, vertex snapping (transform snapping off). `view_zoom.gd` sets the interface size and the camera zoom (D-055). Never assume a view of 480×270: ask `ViewZoom`. Menus must fit 480×270.
 6b. **Don't change ground/shore `z_index`** (-2/-1) or `y_sort_enabled` on `Main`: they keep trees and the player depth-sorted correctly. Trees, rocks, bushes, walls and furniture are Sprite2Ds.
 6c. **Run the tests** after changes: `godot --headless --path . -s tests/smoke_test.gd` (needs `Godot.exe` on PATH or its full path). Expect `RESULT: PASS`.
 7. **`_grid.get()` returns a Variant**, so assign it to an untyped `var` or cast it explicitly to avoid type errors.
@@ -128,8 +128,8 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Save | `game_state.gd` (autoload `GameState`), `save_system.gd`, three slots: `user://save.json`, `save_2.json`, `save_3.json` |
 | Scripts | All in the project root; the full map is in `docs/ARCHITECTURE.md` section 1. Data is in `data/*.json` |
 | Map | Endless, loaded in 16-tile chunks (`world_gen` 5). Caves are stored far to the south in the same grid (levels are planned in 2.3). Older saves keep their 192 × 192 island. 16 px per tile |
-| Internal resolution | 480 × 270, scaled to a 1440 × 810 window (640 × 360 with zoom steps planned in 2.1, D-055) |
-| Controls | WASD move, Shift sprint, left click hit / break, right click use, E inventory / close, F use, C craft, Space attack, M map, X map zoom, Tab stats, Esc pause, R after death (D-039) |
+| Internal resolution | Drawn at screen resolution. The view is 640 × 360 by default, 480 × 270 or 960 × 540 with + and - (D-055); the window starts at 1440 × 810 |
+| Controls | WASD move, Shift sprint, left click hit / break, right click use, E inventory / close, F use, C craft, Space attack, M map, X map zoom, + / - view zoom, Tab stats, Esc pause, R after death (D-039) |
 | Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, and more: the full list is in `data/tiles.json` |
 | Seed | `world_seed` export var on `world.gd`; `0` means random |
 

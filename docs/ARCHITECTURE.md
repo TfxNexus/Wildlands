@@ -20,9 +20,9 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Inventory and chest buttons, search, filter, tooltip | `slot_tools.gd` |
 | Chest contents | `chest_slots.gd`: a list of `[id, count, quality]` slots per chest |
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
-| UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd` |
+| UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd`, `view_zoom.gd` (zoom steps, interface size, camera lean; tells spawners and the chunk renderer where the view ends) |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `water_creatures`, `bosses`, `drops`, `fish`, `balance`, `climate`, `biomes` (older maps) |
-| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`, `draw_tiles.py`), `tools/draw_water_life.py`, `tests/` (19 files, among them `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
+| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`, `draw_tiles.py`), `tools/draw_water_life.py`, `tests/` (20 files, among them `view`, `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
 
 ## 2. Runtime scene tree
 
@@ -114,7 +114,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 
 | Version | Change to the code |
 |---|---|
-| 2.1 | `view_zoom.gd` (view size, interface size, spawn distance); `aim.gd` taken out of `hand_controls.gd`; body boxes in `world.can_move_to()`; landmarks split into parts |
+| 2.1 | (`view_zoom.gd` is built) `aim.gd` taken out of `hand_controls.gd`; body boxes in `world.can_move_to()`; landmarks split into parts |
 | 2.2 | Icons by name (`item_defs.gd`, `icons.json`); creature sheets with 4 directions and attack phases (`creature.gd`); held-item sprites; `tools/check_art.py` |
 | 2.3 | `world_data.gd` as the only door to tiles: `(cell, level)` and three slots; `data/materials.json`; save version 7; `TileDefs` split into ground, cover and object |
 | 2.4 | `creative_menu.gd` rebuilt from the data files; `blueprint.gd`; undo list |

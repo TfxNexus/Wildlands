@@ -9,6 +9,9 @@ var _music: Button
 var _effects: Button
 var _fullscreen: Button
 var _coordinates: Button
+var _view: Button
+var _interface: Button
+var _lean: Button
 var _shake_label := Label.new()
 var _shake := HSlider.new()
 var _controls := ControlsPanel.new()
@@ -16,10 +19,20 @@ var _controls := ControlsPanel.new()
 
 func _ready() -> void:
 	Keybinds.apply()
+	add_theme_constant_override("separation", 2)  # the list has to fit 270 pixels
 	add_child(_controls, false, Node.INTERNAL_MODE_BACK)
 	_music = add_option("", func() -> void: _set_volume("music", (GameSettings.music + 1) % (GameSettings.STEPS + 1)))
 	_effects = add_option("", func() -> void: _set_volume("effects", (GameSettings.effects + 1) % (GameSettings.STEPS + 1)))
 	_fullscreen = add_option("", _toggle_fullscreen)
+	_view = add_option("", func() -> void:
+		GameSettings.view = (GameSettings.view + 1) % ViewZoom.NAMES.size()
+		_view_changed())
+	_interface = add_option("", func() -> void:
+		GameSettings.interface_size = (GameSettings.interface_size + 1) % ViewZoom.INTERFACE_NAMES.size()
+		_view_changed())
+	_lean = add_option("", func() -> void:
+		GameSettings.lean = not GameSettings.lean
+		_view_changed())
 	_coordinates = add_option("", func() -> void:
 		GameSettings.coordinates = not GameSettings.coordinates
 		GameSettings.save()
@@ -87,7 +100,16 @@ func _toggle_fullscreen() -> void:
 	_refresh()
 
 
+func _view_changed() -> void:
+	ViewZoom.apply()
+	GameSettings.save()
+	_refresh()
+
+
 func _refresh() -> void:
+	_view.text = "View %s" % ViewZoom.NAMES[GameSettings.view]
+	_interface.text = "Interface %s" % ViewZoom.INTERFACE_NAMES[GameSettings.interface_size]
+	_lean.text = "Camera lean %s" % ("On" if GameSettings.lean else "Off")
 	_music.text = "Music %d%%" % (GameSettings.music * 10)
 	_effects.text = "Effects %d%%" % (GameSettings.effects * 10)
 	_fullscreen.text = "Fullscreen %s" % ("On" if GameSettings.fullscreen else "Off")

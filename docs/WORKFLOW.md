@@ -161,7 +161,7 @@ jobs:
 | Symptom | Cause / fix |
 |---|---|
 | `Nonexistent function 'is_walkable' in base 'Window'`, gray screen | `player.gd` is attached to `Main`. Detach it and attach **`world.gd`** to `Main` instead |
-| Blurry pixels | Check stretch mode `viewport`, scale mode `integer`, default texture filter `Nearest`, pixel snapping on |
+| Blurry pixels | Check stretch mode `canvas_items`, scale mode `integer`, default texture filter `Nearest`, vertex snapping on (`view_zoom.gd` sets the sizes) |
 | New PNGs/font don't show up | Click the Godot window so it re-imports. Commit the generated `.import` files |
 | Keys don't move the player | Click the game window first. Check `_setup_input()` in `player.gd` |
 | VS Code shows no Godot autocomplete | Keep the Godot editor open with the project loaded. Check the editor path in godot-tools settings |

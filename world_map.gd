@@ -4,7 +4,7 @@ extends RefCounted
 ## and dropped when far away: your changes live in GameState, so they come back the same.
 
 const CHUNK := EndlessGenerator.CHUNK
-const PREFETCH := Vector2i(4, 3)  # chunks made ready ahead of the screen, one per frame
+const PREFETCH := Vector2i(2, 2)  # chunks made ready beyond the drawn ones, one per frame
 const KEEP := 8                   # chunks further than this are forgotten
 const SPAWN_ROOM := 1200          # tiles you must be able to reach from the start
 
@@ -43,8 +43,9 @@ func update(cell: Vector2i) -> void:
 		for chunk: Vector2i in _loaded.keys():
 			if absi(chunk.x - center.x) > KEEP or absi(chunk.y - center.y) > KEEP:
 				_unload(chunk)
-	for x in range(-PREFETCH.x, PREFETCH.x + 1):
-		for y in range(-PREFETCH.y, PREFETCH.y + 1):
+	var reach := ViewZoom.load_radius() + PREFETCH
+	for x in range(-reach.x, reach.x + 1):
+		for y in range(-reach.y, reach.y + 1):
 			if not _loaded.has(center + Vector2i(x, y)):
 				_load(center + Vector2i(x, y))
 				return

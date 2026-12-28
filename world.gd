@@ -9,7 +9,6 @@ const MAP_H := 192
 const OCEAN_COLOR := Color("215590")
 const CAMPFIRE_SAFE_RADIUS := 64.0   # px (4 tiles): no enemy damage, slimes keep out
 const PLAYER_LIGHT_RADIUS := 44.0
-const FADE_REACH := 300.0            # px: about one screen around the player
 const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
@@ -77,6 +76,7 @@ var storage_menu: StorageMenu
 var flow: RunFlow
 var creative: Creative
 var controls: HandControls
+var view_zoom: ViewZoom
 var shield: Shield
 var archery: Archery
 var digging: Digging
@@ -143,6 +143,7 @@ func _ready() -> void:
 		if GameState.player_position != Vector2.ZERO and (GameState.creative or can_move_to(GameState.player_position)):
 			player.position = GameState.player_position
 	add_child(player)
+	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
 	_chunks = ChunkRenderer.new(self)
 	refresh_view()
 	player.interacted.connect(_gathering.interact)
@@ -259,6 +260,8 @@ func _ready() -> void:
 		hud.toast("Island %d. Your old base stayed behind" % GameState.island, 4.0)
 	elif not restoring:
 		hud.toast("Survive. A raft %s" % ("takes you across water" if map != null else "reaches new islands"), 4.0)
+	view_zoom = ViewZoom.new(self)
+	add_child(view_zoom)
 	flow.autosave()
 	# gentle "lapping waves" pulse on the shoreline foam
 	var tw := create_tween().set_loops()
@@ -438,7 +441,7 @@ func _points_of_interest() -> Array[Vector2]:
 	for child in get_children():
 		if child is Animal or child is Boss:
 			points.append((child as Node2D).position)
-	return points.filter(func(p: Vector2) -> bool: return p.distance_to(player.position) < FADE_REACH)
+	return points.filter(func(p: Vector2) -> bool: return p.distance_to(player.position) < ViewZoom.half_view().length())
 
 
 # --- Interaction and survival -------------------------------------------------

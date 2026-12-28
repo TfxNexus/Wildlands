@@ -1,6 +1,6 @@
 # Feature specs
 
-How each milestone in `docs/ROADMAP.md` should behave. **Nothing from 2.1 on is built.** Numbers are first guesses and belong in `data/balance.json`. Levels and caves have their own file: `docs/WORLD_LAYERS.md`.
+How each milestone in `docs/ROADMAP.md` should behave. **From 2.1 on, only the Camera part of 2.1 is built.** Numbers are first guesses and belong in `data/balance.json`. Levels and caves have their own file: `docs/WORLD_LAYERS.md`.
 
 Rule for all of it: new content is data in `data/*.json`, shows up in creative mode by itself, and never assumes there is only one player (D-048).
 
@@ -25,7 +25,9 @@ The code is the truth; this is only a guide to it.
 
 ## 2.1 Feel and fixes
 
-### Camera (D-055)
+### Camera (D-055, built)
+Zoom is a setting with three choices, not a slider. No boss or building asks for a step further out yet.
+
 | Step | View | Tiles | On a 1080p screen |
 |---|---|---|---|
 | Close (today) | 480 x 270 | 30 x 17 | 4 screen pixels per art pixel |
@@ -33,7 +35,7 @@ The code is the truth; this is only a guide to it.
 | Far | 960 x 540 | 60 x 34 | 2 per art pixel |
 
 - All steps are whole numbers, so pixels stay square. Key: plus and minus, and a slider in Settings. The mouse wheel stays with the hotbar.
-- On screens where a step isn't a whole number (1440p with Close), show a little more world rather than blur.
+- On screens where a step isn't a whole number (1440p with Close), show a little more or less world rather than blur. In a 1440 x 810 window the steps are 3, 2 and 1 screen pixels.
 - The camera leans up to 2 tiles towards the pointer (can be switched off).
 - Interface has its own size setting: Small, Normal, Large.
 - Bosses and big buildings may ask for one step further out.

@@ -359,6 +359,7 @@ func _fill_help() -> void:
 		for entry: Array in Keybinds.ACTIONS:
 			if entry[0] == action:
 				rows.append([k.call(action), entry[1]])
+	rows.append(["%s / %s" % [k.call("view_in"), k.call("view_out")], "Zoom"])
 	rows.append(["Esc", "Menu, all keys"])
 	for row: Array in rows:
 		_help_grid.add_child(_label(row[0], 8, Color("ffd870")))

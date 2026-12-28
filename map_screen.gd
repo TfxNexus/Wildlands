@@ -2,6 +2,7 @@ class_name MapScreen
 extends Control
 ## The full map (M): the map view, the waypoint list and the waypoint editor.
 
+const LAYOUT := Vector2(480, 270)  # the parts below are placed in this box, centred
 const VIEW := Rect2(6, 20, 290, 244)
 const SIDE := Rect2(302, 6, 172, 258)
 
@@ -10,6 +11,7 @@ signal editing(on: bool)
 
 var view: MapView
 
+var _box := Control.new()
 var _world: Node2D
 var _map: Minimap
 var _list := VBoxContainer.new()
@@ -45,6 +47,13 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
+	_box.set_anchors_preset(Control.PRESET_CENTER)
+	_box.offset_left = -LAYOUT.x / 2.0
+	_box.offset_top = -LAYOUT.y / 2.0
+	_box.offset_right = LAYOUT.x / 2.0
+	_box.offset_bottom = LAYOUT.y / 2.0
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_box)
 	var frame := Panel.new()  # a border only: a filled box would hide the world
 	var border := Hud.box(Color.TRANSPARENT, Color("7a4a26"), 2, 0, 0)
 	border.draw_center = false
@@ -52,17 +61,17 @@ func _ready() -> void:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.position = VIEW.position - Vector2(2, 2)
 	frame.size = VIEW.size + Vector2(4, 4)
-	add_child(frame)
+	_box.add_child(frame)
 	view = MapView.new(_map)
 	view.position = VIEW.position
 	view.size = VIEW.size
 	view.picked.connect(_on_picked)
 	view.marked.connect(func(cell: Vector2i) -> void: _edit(null, cell))
 	view.zoom_asked.connect(zoom_by)
-	add_child(view)
+	_box.add_child(view)
 	_place.position = Vector2(4, 4)
 	_place.add_theme_stylebox_override("normal", Hud.box(Color("1c121ce6"), Color("5a4038"), 1, 3, 0))
-	add_child(_place)
+	_box.add_child(_place)
 	_build_side()
 	_build_editor()
 
@@ -99,7 +108,7 @@ func _build_side() -> void:
 	panel.add_theme_stylebox_override("panel", Hud.panel_style(4))
 	panel.position = SIDE.position
 	panel.size = SIDE.size
-	add_child(panel)
+	_box.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	panel.add_child(box)
@@ -209,7 +218,7 @@ func _build_editor() -> void:
 	_editor.add_theme_stylebox_override("panel", Hud.panel_style(8))
 	_editor.position = Vector2(75, 70)
 	_editor.visible = false
-	add_child(_editor)
+	_box.add_child(_editor)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	_editor.add_child(box)
