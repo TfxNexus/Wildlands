@@ -264,11 +264,11 @@ func _initialize() -> void:
 	_check("the bobber goes away afterwards", not w.fishing._bobber.visible)
 	var rabbit: Animal = w.animals.spawn_at(far[0])
 	_check("rabbit spawns on open ground", rabbit != null)
-	var meat_before: int = w.inventory.count("meat")
+	var meat_before: int = w.inventory.count("rabbit_meat")
 	var origin: Vector2 = rabbit.position + Vector2(0, -8)
 	w.animals.attack(origin, Vector2i(0, 1), 2)
 	w.animals.attack(origin, Vector2i(0, 1), 2)
-	_check("hunting a rabbit gives meat", w.inventory.count("meat") == meat_before + 1)
+	_check("hunting a rabbit gives rabbit meat", w.inventory.count("rabbit_meat") == meat_before + 1)
 
 	print("Chunks")
 	var chunks: ChunkRenderer = w._chunks
@@ -683,7 +683,7 @@ func _test_survival(w, far: Array, spot: Array) -> void:
 		and not surv.use_water(pond))
 
 	# food, cooking and effects
-	for id in ["berries", "meat", "fish", "mushroom", "coconut", "cooked_meat", "cooked_fish", "stew", "herb"]:
+	for id in ItemDefs.food_ids() + ["herb"]:
 		inv.remove(id, inv.count(id))
 	inv.add("meat", 2)
 	inv.add("mushroom", 2)

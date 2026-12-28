@@ -6,6 +6,7 @@ extends RefCounted
 ## Entry fields: "id", "name", and optionally
 ##   "food"  hunger restored when eaten; "drink" thirst restored; "well_fed" seconds
 ##   "risk"  chance (0-1) that eating it raw poisons you for "poison" seconds
+##   "group"  stands in for that item in recipes; "cooked" what it becomes over a fire
 ##   "cures" removes poison; "warm" warms you up
 ##   "max"   most you can carry (used to stop duplicate tools)
 ##   "tool"  "chop" or "mine": having it in the inventory counts as using it
@@ -101,6 +102,12 @@ static func value(id: String, key: String) -> float:
 static func group(id: String) -> String:
 	_load()
 	return String(_items.get(id, {}).get("group", ""))
+
+
+## What this becomes over a fire, or "".
+static func cooked(id: String) -> String:
+	_load()
+	return String(_items.get(id, {}).get("cooked", ""))
 
 
 static func cures(id: String) -> bool:

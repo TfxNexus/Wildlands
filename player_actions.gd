@@ -110,18 +110,18 @@ func craft(recipe: Dictionary) -> void:
 	if recipe.get("near", "") == "anvil" and not Crafting.costless and not _world.survival.near_anvil():
 		_world.hud.toast("Stand by an anvil to forge")
 		return
+	var made := Crafting.output_id(recipe, _world.inventory)   # before the ingredients are gone
 	if Crafting.craft(recipe, _world.inventory):
 		_world.audio.play("craft")
 		GameState.count("cooked" if recipe.get("near", "") == "fire" else "crafted")
-		var made := Crafting.output_id(recipe)
 		_world.effects.use("craft", made)
 		if ItemDefs.slot(made) != "" and _world.survival.is_upgrade(made):
 			_world.survival.wear(made)
 			return
-		if Crafting.output_id(recipe) == "raft":
+		if made == "raft":
 			_world.hud.toast("Hold the raft and right click %s!" % ("water" if _world.map != null else "the sea"), 4.0)
 		else:
-			_world.hud.toast("Crafted %s" % Crafting.display_name(recipe))
+			_world.hud.toast("Crafted %s" % ItemDefs.display_name(made))
 	elif Crafting.is_capped(recipe, _world.inventory):
 		_world.hud.toast("You already have a %s" % Crafting.display_name(recipe))
 	else:

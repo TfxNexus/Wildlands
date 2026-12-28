@@ -56,5 +56,5 @@
 		}}
 	],
 	"_ores": "metals you find in rock",
-	"ores": ["tin", "silver", "deep"]
+	"ores": ["copper", "tin", "iron", "silver", "gold", "deep"]
 }

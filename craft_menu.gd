@@ -187,7 +187,7 @@ func _refresh() -> void:
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
-	_stats.text = "" if _recipes.is_empty() else ", ".join(ItemStats.lines(Crafting.output_id(_recipes[_selected])))
+	_stats.text = "" if _recipes.is_empty() else ", ".join(ItemStats.lines(Crafting.output_id(_recipes[_selected], _inventory)))
 	if _recipes.is_empty():
 		_list.add_child(_label("No recipes", LACKING_COLOR))
 		return
@@ -208,8 +208,8 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 4)
 	row.add_child(hb)
-	hb.add_child(_icon_rect(Crafting.output_id(recipe)))
-	var item_name := _label(Crafting.display_name(recipe))
+	hb.add_child(_icon_rect(Crafting.output_id(recipe, _inventory)))
+	var item_name := _label(Crafting.display_name(recipe, _inventory))
 	item_name.custom_minimum_size = Vector2(NAME_WIDTH, 0)
 	hb.add_child(item_name)
 	if Crafting.is_capped(recipe, _inventory):
@@ -219,7 +219,8 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 		for id in inputs:
 			var need := int(inputs[id])
 			var have := Crafting.have(String(id), _inventory)
-			hb.add_child(_icon_rect(String(id)))
+			var raw := Crafting.raw_for(recipe, _inventory)
+			hb.add_child(_icon_rect(String(id) if raw == "" else raw))
 			hb.add_child(_label("%d/%d" % [have, need], LACKING_COLOR if have < need else TEXT_COLOR))
 	var possible: bool = Crafting.can_craft(recipe, _inventory) and _station_ok(recipe)
 	row.modulate.a = 1.0 if possible else UNAFFORDABLE_ALPHA

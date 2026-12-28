@@ -139,9 +139,13 @@ A picture in `tools/icons/` also replaces an older icon with the same name.
 ### The same thing in many materials
 `tools/recolour.py` paints a grey master icon in each material's five shades. `build_icons.py` runs it for you.
 - **New material:** add a line with five colours, dark to light, to its family in `data/materials.json`.
-- **New shape:** save a 16x16 PNG as `tools/masters/<shape>.png` and add its name to the family's `shapes`. Pure greys 40, 90, 140, 190 and 240 are the material; other colours stay as they are. The masters we have are typed in `tools/draw_masters.py`.
+- **New shape:** save a 16x16 PNG as `tools/masters/<shape>.png` and add its name to the family's `shapes`. Pure greys 40, 90, 140, 190 and 240 are the material; other colours stay as they are. The masters we have come from `tools/draw_masters.py`: most are small 3D shapes that `tools/sculpt.py` prints as pixels, so they have a top, a front and a dark side. Keep to one to three big pieces; more turns to mud at 16 px.
+- **One material needs its own surface** (birch bark, gravel): save `tools/masters/<shape>_<material>.png`.
 - Icons are named `<material>_<shape>`, such as `oak_plank`. A hand-made icon with the same name wins.
 - See them all in one picture: `python tools/recolour.py preview.png`.
+
+### Food
+Draw only the raw picture, in `tools/draw_food.py`. `cook()` browns that same picture, so the cooked one always matches. In `data/items.json`, `"group": "meat"` lets recipes take it and `"cooked"` names what it becomes.
 
 ## Changing a sheet
 Changing a sheet's layout means updating `tile_art.gd` (or the script that loads it) and the tables above together.

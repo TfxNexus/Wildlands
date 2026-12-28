@@ -485,3 +485,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** D-064 asks for four directions and an attack for every creature. No free pack we may share has our animals, and drawing 17 creatures by hand from every side would never match.
 - **Decision:** `tools/draw_creatures.py` builds each creature from eggs and tubes, poses it, and prints it from the front, side and back with a few shades and an outline. It replaces the CraftPix hare, boar and wolf. Attacks take 0.4 s of wind-up (`attack` in `data/balance.json`), and only hit if you are still in reach.
 - **Consequences:** A new creature is one function, and it always matches itself and the others. Creatures became easier to dodge, so their damage may need to go up after testing.
+
+## D-073: Each animal has its own meat, and cooking keeps the kind
+- **Status:** Accepted and built in 2.2 (owner's request)
+- **Context:** One raw meat and one cooked fish stood for everything, and raw and cooked pictures didn't match.
+- **Decision:** Meats are items in the group "meat", like the fish. Each raw item names its cooked one. One recipe with `"cooks": true` serves a whole group and takes what is in your hand first. The cooked picture is made from the raw one by script.
+- **Consequences:** The Cook tab stays short however many kinds are added. Meat takes more bag slots than before. The plain raw and cooked meat stay for old saves and as the picture for "any meat".

@@ -40,14 +40,34 @@ static func tabs() -> Array:
 	return out
 
 
+## What the recipe makes from what you carry now. A recipe with "cooks" makes the cooked
+## version of the meat or fish it takes: the one in your hand, or else the first you have.
+static func result(recipe: Dictionary, inventory: Inventory) -> Dictionary:
+	var raw := raw_for(recipe, inventory)
+	return recipe["output"] if raw == "" else {ItemDefs.cooked(raw): 1}
+
+
+## The raw meat or fish a cooking recipe takes next, or "" if you have none.
+static func raw_for(recipe: Dictionary, inventory: Inventory) -> String:
+	if not recipe.get("cooks", false):
+		return ""
+	var kinds := members(String(recipe["inputs"].keys()[0]))
+	if inventory.held() in kinds:
+		return inventory.held()
+	for id: String in kinds:
+		if inventory.count(id) > 0:
+			return id
+	return ""
+
+
 ## Id of the first item the recipe produces.
-static func output_id(recipe: Dictionary) -> String:
-	var out: Dictionary = recipe["output"]
+static func output_id(recipe: Dictionary, inventory: Inventory = null) -> String:
+	var out: Dictionary = recipe["output"] if inventory == null else result(recipe, inventory)
 	return String(out.keys()[0])
 
 
-static func display_name(recipe: Dictionary) -> String:
-	return ItemDefs.display_name(output_id(recipe))
+static func display_name(recipe: Dictionary, inventory: Inventory = null) -> String:
+	return ItemDefs.display_name(output_id(recipe, inventory))
 
 
 ## True if crafting would push a limited item (e.g. a tool) over its carry limit.
@@ -93,7 +113,10 @@ static func craft(recipe: Dictionary, inventory: Inventory) -> bool:
 	if not can_craft(recipe, inventory):
 		return false
 	var inputs: Dictionary = recipe["inputs"]
-	if not costless:
+	var out := result(recipe, inventory)
+	if not costless and recipe.get("cooks", false):
+		inventory.remove(raw_for(recipe, inventory), 1)
+	elif not costless:
 		for id in inputs:
 			var left := int(inputs[id])
 			for each: String in members(String(id)):
@@ -101,7 +124,6 @@ static func craft(recipe: Dictionary, inventory: Inventory) -> bool:
 				if take > 0:
 					inventory.remove(each, take)
 					left -= take
-	var out: Dictionary = recipe["output"]
 	for id in out:
 		inventory.add(String(id), int(out[id]))
 	return true

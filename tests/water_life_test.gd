@@ -105,9 +105,9 @@ func _run() -> void:
 	w.player.facing = Vector2i(1, 0)
 	var hits: int = w._on_player_attacked()
 	_check(hits >= 1 and shark.hp < shark.max_hp, "a swing from the raft hits it")
-	var meat: int = w.inventory.count("meat")
+	var meat: int = w.inventory.count("shark_meat")
 	shark.hurt(999, Vector2.RIGHT)
-	_check(w.inventory.count("meat") >= meat + 3, "a shark gives meat")
+	_check(w.inventory.count("shark_meat") >= meat + 3, "a shark gives meat")
 
 	print("Jellyfish and turtle")
 	var jelly: WaterCreature = life.spawn_at(middle + Vector2i(0, 6), "jellyfish")

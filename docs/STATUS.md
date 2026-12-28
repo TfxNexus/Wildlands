@@ -47,7 +47,8 @@ Built and passing the tests, but not confirmed by hand.
 - [ ] Ore boulders in the mountains, and the six hazards. Is each one clear at a glance?
 - [ ] Reference scene: open `tests/scenes/look.tscn` in Godot and press F6. Is this the picture all art is judged against?
 - [ ] Torch: same look in the hand, placed and as an icon, and the flame in the hand moves
-- [ ] Raw and cooked meat look like a pair
+- [ ] Each animal drops its own meat, and every cooked meat and fish looks like its raw one
+- [ ] Cooking takes the meat or fish in your hand first
 - [ ] Icons (all brought to one style): in the bag, crafting list, hotbar, on the ground and in the hand
 
 **2.1**

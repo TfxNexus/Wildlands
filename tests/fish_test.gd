@@ -27,8 +27,32 @@ func _run() -> void:
 	var bag := Inventory.new()
 	bag.add("trout", 1)
 	var recipe: Dictionary = Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["id"] == "cooked_fish")[0]
-	_check(Crafting.craft(recipe, bag) and bag.count("cooked_fish") == 1 and bag.count("trout") == 0, "any fish can be cooked")
-	_check(not Crafting.can_craft(recipe, bag), "but not without one")
+	_check(Crafting.craft(recipe, bag) and bag.count("cooked_trout") == 1 and bag.count("trout") == 0, "a cooked trout stays a trout")
+	_check(not Crafting.can_craft(recipe, bag), "no cooking without a fish")
+	var meat_recipe: Dictionary = Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["id"] == "cooked_meat")[0]
+	bag.add("boar_meat", 1)
+	bag.add("snake_meat", 1)
+	for i in bag.slots.size():
+		if bag.slots[i] != null and bag.slots[i][0] == "snake_meat":
+			bag.select(i)
+	_check(Crafting.craft(meat_recipe, bag) and bag.count("cooked_snake_meat") == 1 and bag.count("boar_meat") == 1, "the meat in your hand is cooked first")
+	_check(Crafting.craft(meat_recipe, bag) and bag.count("cooked_boar_meat") == 1, "then the rest")
+	bag.add("goat_meat", 4)
+	bag.add("mushroom", 3)
+	var bait: Dictionary = Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["id"] == "boar_bait")[0]
+	_check(Crafting.craft(bait, bag) and bag.count("goat_meat") == 0, "recipes that ask for meat take any kind")
+
+	var icons: Image = load(Icons.PATH).get_image()
+	for id: String in Crafting.members("meat") + Crafting.members("fish"):
+		var done := ItemDefs.cooked(id)
+		var better := ItemDefs.food_value(done) > ItemDefs.food_value(id) and ItemDefs.value(done, "risk") == 0.0
+		var raw_icon := icons.get_region(Rect2i(Icons.region(id)))
+		var done_icon := icons.get_region(Rect2i(Icons.region(done)))
+		var same := true
+		for x in 16:
+			for y in 16:
+				same = same and (raw_icon.get_pixel(x, y).a > 0.5) == (done_icon.get_pixel(x, y).a > 0.5)
+		_check(better and same, "%s is safer and better than %s, with the same shape" % [done, id])
 
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
 	quit(0 if _failed == 0 else 1)

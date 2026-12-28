@@ -14,7 +14,7 @@ import recolour
 
 SIZE, COLUMNS = 16, 16
 INK = (29, 22, 38, 255)            # every icon has this outline
-REMADE = ["iron_ingot"]             # recoloured although an older picture exists
+REMADE = ["iron_ingot", "ore", "copper_ore", "gold_ore"]   # recoloured although an older picture exists
 FILLS_SLOT = ["wall", "floor"]     # square pieces: the outline goes inside, along the edge
 ROW, GRID, NAMES = "assets/art/pack/icons.png", "assets/art/pack/icon_grid.png", "data/icons.json"
 
