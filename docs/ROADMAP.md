@@ -139,7 +139,8 @@ Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 - [x] A use of its own for each wood: palm for boats, charred as fuel and so on (D-079)
 - [x] New crafting window: mouse, All tab, search, filters, choose the kind for each ingredient (D-080)
 - [x] Stone kinds: granite, limestone, sandstone, slate, basalt, marble
-- [ ] More of each family: fibres, hides, clays, gems, metals (tin and bronze, silver, steel). Full table in `docs/FEATURE_SPECS.md`
+- [x] More metals: tin and bronze, silver, steel (D-081)
+- [ ] More of the other families: fibres, hides, clays, gems. Full table in `docs/FEATURE_SPECS.md`
 - [x] Recipes take "any wood" or a named one
 - [x] Tool rules by material: hardness, best tool, level needed
 

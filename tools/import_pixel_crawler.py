@@ -43,7 +43,9 @@ DIRT = [rgb(c) for c in ("6d5449", "765c4f", "7d6254")]
 ORES = [("4a160e", "8c3420", "cc5a34", "f08a54", "ffc79a"),    # copper
         ("07070d", "1c2030", "333b52", "5f6d8c", "b9c9e6"),    # coal
         ("24384a", "56788c", "8fb4c4", "c4e0e8", "ffffff"),    # iron
-        ("5a3408", "b0740f", "eeb422", "ffdc52", "fff8c0")]    # gold
+        ("5a3408", "b0740f", "eeb422", "ffdc52", "fff8c0"),    # gold
+        ("34342c", "6e6e64", "a0a08c", "c8c8b0", "eeeedc"),    # tin
+        ("4c4870", "8a88b0", "bcb8dc", "e0dcf4", "ffffff")]    # silver
 
 
 def read_pack(source):

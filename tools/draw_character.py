@@ -6,7 +6,7 @@ with our own faces, hair, helmets and clothes on top.
 Writes in assets/art/character/ (cells are POSES wide, rows are down, side, up):
   body.png    48 px cells. Not a picture: each pixel says WHICH PART of the character it is.
               red = area code (see AREAS), green = the same with a skirt on, blue = place on the chest
-  tools.png   64 px cells, the swinging poses only: 6 materials x 3 rows for axe, pickaxe, sword
+  tools.png   64 px cells, the swinging poses only: 9 materials x 3 rows for axe, pickaxe, sword
   shovel.png  64 px cells, the digging pose only: 4 steps x 3 rows, without the pixels under the hands
   heads.png   21 x 26 cells: faces, hair and helmets, 3 columns (down, side, up); two rows
               for each style: in front of the body, behind it
@@ -76,7 +76,10 @@ MATERIALS = [[rgb(c) for c in row] for row in (
     ("8c3420", "cc5a34", "f08a54", "ffc79a"),    # copper
     ("4a768c", "73a8bc", "b4dce6", "ecffff"),    # iron
     ("b0740f", "eeb422", "ffdc52", "fff8c0"),    # gold
-    ("4a2a78", "7a48b8", "b48cf0", "f0e0ff"))]   # the king's blade
+    ("4a2a78", "7a48b8", "b48cf0", "f0e0ff"),    # the king's blade
+    ("70401e", "a0642f", "c98d52", "ecc592"),    # bronze
+    ("3a4a6c", "5a7098", "88a0c4", "c8daf0"),    # steel
+    ("8a88a8", "b6b6d0", "dcdcee", "ffffff"))]   # silver
 AROUND4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 AROUND8 = AROUND4 + ((1, 1), (-1, -1), (1, -1), (-1, 1))
 

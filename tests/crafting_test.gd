@@ -19,7 +19,7 @@ func _run() -> void:
 	SaveSystem.delete()
 	GameSettings.path = "user://test_craft.cfg"
 	Totals.path = "user://test_craft_totals.json"
-	root.size = Vector2i(960, 540)
+	root.size = Vector2i(1280, 720)
 	w = load("res://main.tscn").instantiate()
 	w.world_seed = 12345
 	root.add_child(w)
@@ -39,7 +39,7 @@ func _run() -> void:
 	_key(KEY_C)
 	await _frames()
 	_check(menu.is_open and menu._cards.size() == Crafting.listed().size(), "C opens it on every recipe at once")
-	_check(menu._list.get_combined_minimum_size().y <= menu.LIST.y, "all of them without scrolling (%s)" % menu._list.get_combined_minimum_size())
+	_check(menu._list.get_combined_minimum_size().y <= menu._scroll.custom_minimum_size.y, "all of them without scrolling (%s)" % menu._list.get_combined_minimum_size())
 	_check(not w.hud._held.visible, "the line about what you hold is out of the way")
 	for tab in menu._tabs.size():
 		await _click(menu._tab_row.get_child(tab))
@@ -52,6 +52,10 @@ func _run() -> void:
 	print("Size")
 	var panel: Control = menu._scroll.get_parent().get_parent().get_parent().get_parent()
 	var biggest := Vector2.ZERO
+	GameSettings.interface_size = 2
+	root.size = Vector2i(960, 540)
+	await _frames()
+	_check(menu._root.size.y == 270, "in the smallest view")
 	for recipe in Crafting.listed():
 		menu.choose(recipe)
 		for way in Crafting.ways(recipe).size():
@@ -59,6 +63,9 @@ func _run() -> void:
 			await process_frame
 			biggest = biggest.max(panel.get_combined_minimum_size())
 	_check(biggest.x <= 480 and biggest.y <= 270, "every recipe fits the smallest view (%s)" % biggest)
+	GameSettings.interface_size = 1
+	root.size = Vector2i(1280, 720)
+	await _frames()
 
 	print("Mouse")
 	await _click(_card("pickaxe"))
@@ -153,10 +160,10 @@ func _run() -> void:
 	await _frames()
 	_key(KEY_S)
 	await _frames()
-	_check(menu._chosen["id"] == "wood_sword", "S goes down")
+	_check(menu._chosen["id"] == "shovel", "S goes down")
 	_key(KEY_D)
 	await _frames()
-	_check(menu._chosen["id"] == "stone_sword", "D goes right")
+	_check(menu._chosen["id"] == "rod", "D goes right")
 	await _click(menu._root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool:
 		return b.has_meta("about") and (b.get_meta("about") as Callable).call() == "Close")[0])
 	_check(not menu.is_open and not w.player.locked and w.hud._held.visible == (inv.held() != ""), "the cross closes it")

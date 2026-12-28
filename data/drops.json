@@ -17,10 +17,13 @@
 			{"item": "iron_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
 			{"item": "coal", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},
 			{"item": "torch", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},
-			{"item": "copper_ingot", "min": 1, "max": 3, "chance": 0.6, "rarity": "common"}
+			{"item": "copper_ingot", "min": 1, "max": 3, "chance": 0.6, "rarity": "common"},
+			{"item": "tin_ingot", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"},
+			{"item": "steel_ingot", "min": 1, "max": 2, "chance": 0.25, "rarity": "uncommon"}
 		],
 		"grotto_chest": [
 			{"item": "gold_ore", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "silver_ore", "min": 2, "max": 4, "chance": 0.7, "rarity": "uncommon"},
 			{"item": "crystal", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
 			{"item": "salve", "min": 1, "max": 2, "chance": 0.7, "rarity": "uncommon"}
 		],

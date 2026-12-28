@@ -27,6 +27,7 @@ func setup(world) -> void:
 	_world = world
 	hp = 3  # the spawner sets these from the difficulty level
 	damage = DAMAGE
+	night = true
 
 
 ## Its name in assets/art/creatures/.

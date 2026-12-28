@@ -32,10 +32,10 @@ func _init(world_seed: int) -> void:
 	_rooms = WorldGenerator._noise(world_seed + 12, 0.06)
 	_lakes = WorldGenerator._noise(world_seed + 20, 0.05)
 	# rarest first; a higher threshold means smaller, rarer veins
-	var salt := 13
-	for rule: Array in [["GOLD_ORE", 0.62], ["IRON_ORE", 0.55], ["COPPER_ORE", 0.48], ["COAL", 0.48]]:
-		_veins[rule[0]] = [WorldGenerator._noise(world_seed + salt, 0.13), rule[1]]
-		salt += 1
+	# New ones go last: they only take plain rock, so the caves of older saves keep their ores
+	for rule: Array in [["GOLD_ORE", 0.62, 13], ["IRON_ORE", 0.55, 14], ["COPPER_ORE", 0.48, 15], ["COAL", 0.48, 16],
+			["SILVER_ORE", 0.58, 21], ["TIN_ORE", 0.5, 22]]:
+		_veins[rule[0]] = [WorldGenerator._noise(world_seed + int(rule[2]), 0.13), rule[1]]
 
 
 static func is_under(cell: Vector2i) -> bool:

@@ -23,6 +23,7 @@ const RED := Color("ff5466")
 var hp := 1
 var max_hp := 0
 var damage := 0.0
+var night := false         # silver hurts it more
 var elite := false
 var body := Vector2(10, 6)  # the box at its feet that walls and trees stop (bodies.gd)
 var hit_radius := 0.0      # extra reach for hitting big creatures
@@ -206,7 +207,8 @@ static func hit_all(list: Array, origin: Vector2, center: Vector2, radius: float
 	var hits := 0
 	for creature: Creature in list:
 		if not creature.is_dying() and creature.global_position.distance_to(center) <= radius + creature.hit_radius:
-			creature.hurt(amount, creature.global_position - origin)
+			var silver := int(ItemDefs.value(creature._world.inventory.held(), "night_damage")) if creature.night else 0
+			creature.hurt(amount + silver, creature.global_position - origin)
 			hits += 1
 	return hits
 

@@ -15,11 +15,13 @@ const LACKING_COLOR := Color("ff7a86")
 const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
 const LACKING_ALPHA := 0.38
 const ALL := "All"
-const LIST := Vector2(292, 164)
+const LIST := Vector2(292, 164)   # at least; taller where the screen has room
+const TALLEST := 226.0
+const AROUND := 106.0     # px, everything above and below the list
 const CARD := 20          # px, a picture without a name
-const ACROSS := 12        # pictures in a row
+const ACROSS := 11        # pictures in a row
 const HEADING := 52       # px, the name in front of a row
-const NAMED := 14         # this few recipes also show their names
+const NAMED := 18         # this few recipes also show their names
 const PLACES: Array[String] = ["", "hand", "fire", "furnace", "anvil"]
 const PLACE_NAMES: Array[String] = ["any", "none", "campfire", "furnace", "anvil"]
 
@@ -97,6 +99,12 @@ func _ready() -> void:
 		Keybinds.name_of("move_up"), Keybinds.name_of("move_left"), Keybinds.name_of("move_down"), Keybinds.name_of("move_right"),
 		Crafting.tabs().size() + 1, Keybinds.name_of("drop"), Keybinds.name_of("interact"), Keybinds.name_of("craft")]))
 	_root.add_child(_tools.tip)
+	_root.resized.connect(_fit)
+	_fit()
+
+
+func _fit() -> void:
+	_scroll.custom_minimum_size = Vector2(LIST.x, clampf(_root.size.y - AROUND, LIST.y, TALLEST))
 
 
 ## Title, search box, the two filters and the close button.
@@ -296,7 +304,7 @@ func _grid(columns: int) -> GridContainer:
 func _add_card(grid: GridContainer, recipe: Dictionary, named: bool) -> void:
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2((LIST.x - 2) / 2.0 if named else float(CARD), CARD + 2 if named else CARD)
+	button.custom_minimum_size = Vector2((LIST.x - 12) / 2.0 if named else float(CARD), CARD + 2 if named else CARD)
 	button.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton
 		if click != null and click.double_click and click.button_index == MOUSE_BUTTON_LEFT:

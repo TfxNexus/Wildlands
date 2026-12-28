@@ -30,7 +30,7 @@
 		{"id": "metal", "shapes": ["ingot", "plate", "nails", "shovel", "arrow", "sword", "axe", "pickaxe", "helmet", "chestplate", "boots"], "materials": {
 			"copper": ["6a2616", "a8431f", "d86a30", "f49a5a", "ffd0a0"],
 			"tin": ["4a4a44", "6e6e64", "94948a", "bcbcae", "e2e2d4"],
-			"bronze": ["4e3412", "7c561c", "a87c2c", "d0a448", "f0d080"],
+			"bronze": ["43200f", "70401e", "a0642f", "c98d52", "ecc592"],
 			"iron": ["3f6076", "5f8ba0", "86b6c6", "b4dbe2", "eefafa"],
 			"steel": ["222c46", "3a4a6c", "5a7098", "88a0c4", "c8daf0"],
 			"silver": ["5c5878", "8a88a8", "b6b6d0", "dcdcee", "ffffff"],

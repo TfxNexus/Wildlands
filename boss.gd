@@ -28,6 +28,7 @@ func setup(world, boss: Dictionary) -> void:
 	hp = int(def["hp"])
 	max_hp = hp
 	damage = float(def["damage"])
+	night = def.get("night", false)
 	knockback = 0.0
 	hit_radius = float(def["hit_radius"])
 

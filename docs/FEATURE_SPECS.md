@@ -123,6 +123,17 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 
 **What each wood is best at (built, D-079):** oak: bed (4 for 8) and chest (5 for 10); birch: arrows (8 for 5); pine: torches (5 for 3); palm: raft (20 for 40); mangrove: boardwalk (4 for 2); charred: iron (1 log for 2) and in place of coal. Any wood still works at the old price.
 
+**Metals (built, D-081):**
+
+| Metal | From | Pickaxe takes | Sword | Armour set |
+|---|---|---|---|---|
+| Copper | 2 ore, 1 wood | Iron, silver, marble | 7 | none |
+| Bronze | 2 copper and 1 tin ingots make 3 | The same, faster | 8 | 8 |
+| Iron | 2 ore, 2 wood (1 charred) | Gold too | 9 | 10 |
+| Gold | 2 ore, 1 coal | Everything | 10 | 12 |
+| Steel | 1 iron ingot, 2 coal | Everything, fastest | 11 | 14 |
+| Silver | 2 ore, 1 coal | none | 8, and 7 more against slimes, bats, spiders | none |
+
 - `data/materials.json` holds colour shades, hardness, tool level, burn time and strength.
 - **Items are shapes times materials.** "Plank" is one shape; each wood makes its own plank with a recoloured icon and tile. New materials then cost one data entry and one colour ramp.
 - Recipes ask for a tag (`any_wood`) or a kind (`birch`). Old `wood` items become oak.

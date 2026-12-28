@@ -22,6 +22,7 @@ func setup(world, creature: Dictionary) -> void:
 	hp = int(def["hp"])
 	max_hp = hp
 	damage = float(def["damage"])
+	night = def.get("night", false)
 
 
 func _ready() -> void:

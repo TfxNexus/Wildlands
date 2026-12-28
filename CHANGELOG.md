@@ -8,6 +8,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Lay them anywhere outdoors (2.3):** hold a block and right click, or keep the button down to draw a path. On open ground it swaps with what is there (you need a shovel for that). In a hole it fills one step, and the hole remembers what you put in.
 - **Shape water (2.3):** a block laid in water makes land. Water runs into a pit two strikes deep beside it, up to 7 tiles from a natural sea or pond, so you can dig channels and ponds.
 - **Every wood is best at something (2.3).** Oak: beds and chests take half as much. Birch: 8 arrows instead of 5. Pine: 5 torches instead of 3. Palm: a raft takes 20 logs instead of 40. Mangrove: 4 boardwalks instead of 2. Charred: burns like coal in torches and for gold, and smelts iron with one log instead of two. Any wood still works everywhere.
+- **Tin and bronze (2.3):** tin is a common grey ore in the caves; any pickaxe takes it. Two copper ingots and one tin make three bronze, for tools, a sword and the first metal armour.
+- **Steel (2.3):** an iron ingot and two coal (or charred logs). The strongest tools, sword and armour you can forge.
+- **Silver (2.3):** a rarer ore that needs a copper pickaxe. The silver sword does 7 extra damage to slimes, bats and spiders, also to the Slime King.
+- Iron sword 9 damage (was 8) and iron axe 6 (was 5), so each metal is a step up. Cave chests can hold tin, steel and silver.
+- The new ores are in caves you already have too, in rock you haven't dug.
+- The crafting window is taller where the screen has room, so the longer lists still fit on one page.
 - **New crafting window (2.3).** Everything works with the mouse now. An All tab shows every recipe on one page, sorted in rows. Bright means ready to make, faint means something is missing.
 - **Find recipes:** a search box (also finds what an ingredient is used for), "Can make now", and a filter by station.
 - **One recipe in detail:** what it does, what it needs in green and red, the station, and how many to make, with Max. Click an ingredient or station to see how to make that. Texts are beside the recipe instead of at the bottom.

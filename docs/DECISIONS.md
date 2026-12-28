@@ -530,7 +530,13 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Consequences:** No recipe got dearer, and none needs a certain wood. New kinds of any family can use the same two entries. The menu shows one price at a time, so nothing has to be added up.
 
 ## D-080: The crafting window: all recipes on one page, one recipe in detail
-- **Status:** Built in 2.3, waiting for the owner's approval
+- **Status:** Accepted and built in 2.3
 - **Context:** The menu was a list per tab, keys only, with its texts at the bottom. You could not see what you can make without going through nine tabs, and only walls let you choose the wood.
-- **Decision:** Left: every recipe as a picture, one row per tab, or with names when there are 14 or fewer. Right: the chosen recipe with all it needs, and one button. One click chooses, two clicks craft. Every ingredient that comes in several kinds has arrows; "any" lets the game choose. A pick is kept until you run out of that kind and open the window again. Walls, doors and floors share theirs.
-- **Consequences:** A tab holds 12 recipes per row and wraps after that; the list scrolls once it is taller than the window. A recipe has at most four ingredients. The list is not sorted again while you craft, so nothing moves away under the mouse. A second recipe for the same item gets `"way_of"` instead of its own place. `tests/crafting_test.gd` checks all this with real clicks.
+- **Decision:** Left: every recipe as a picture, one row per tab, or with names when there are 18 or fewer. Right: the chosen recipe with all it needs, and one button. One click chooses, two clicks craft. Every ingredient that comes in several kinds has arrows; "any" lets the game choose. A pick is kept until you run out of that kind and open the window again. Walls, doors and floors share theirs.
+- **Consequences:** A tab holds 11 recipes per row and wraps after that; the list scrolls once it is taller than the window. A recipe has at most four ingredients. The list is not sorted again while you craft, so nothing moves away under the mouse. A second recipe for the same item gets `"way_of"` instead of its own place. `tests/crafting_test.gd` checks all this with real clicks.
+
+## D-081: Tin, bronze, steel and silver
+- **Status:** Accepted and built in 2.3
+- **Context:** Between copper and iron there was no step, and nothing came after iron but gold, which should be for trade and fine gear.
+- **Decision:** Ladder: copper, bronze (2 copper and 1 tin make 3), iron, steel (1 iron and 2 coal). Bronze mines what copper mines, but faster, and is the first metal armour. Steel mines everything. Gold stays between iron and steel. Silver is no step: its sword is weaker than iron, but `night_damage` in `data/items.json` is added against creatures marked `"night"` (slimes, bats, spiders, Slime King). Tin and silver have no gear of their own otherwise.
+- **Consequences:** New ore kinds go last in `cave_generator.gd` and only replace plain rock, so older caves keep their shape and ores. The deep metal comes in 3.5. Icons were ready since 2.2; bronze got a browner colour, as it looked like gold.

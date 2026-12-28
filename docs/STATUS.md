@@ -6,14 +6,14 @@
 - **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes) and 2.2 (One look) are built and released, but not every owner check below is ticked. 2.3 (Ground and materials) has started: ground blocks and paths are built, not released. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.2.0` on 2026-12-28 (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.2.0`.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 7.
-- **Tests:** 33 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
+- **Tests:** 34 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds and release it as `v2.2.1`.
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
-5. **2.3 Ground and materials**: digging up, carrying and laying ground, and shaping water, is built (D-074), and so are paths and the new storage (D-075). Wood and stone kinds are built too (D-076). Tool rules by material are built (D-077). So are ground blocks in caves and grass that creeps back (D-078). Each wood is best at something (D-079). The crafting window is new (D-080). Next, once the owner approves it: more of each family (fibres, hides, clays, gems, metals).
+5. **2.3 Ground and materials**: digging up, carrying and laying ground, and shaping water, is built (D-074), and so are paths and the new storage (D-075). Wood and stone kinds are built too (D-076). Tool rules by material are built (D-077). So are ground blocks in caves and grass that creeps back (D-078). Each wood is best at something (D-079). The crafting window is new and approved (D-080). Tin, bronze, steel and silver are built (D-081). Next: the other families, one at a time (gems, fibres, hides, clays).
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -24,7 +24,9 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.3** (ground blocks and water confirmed by the owner on 2026-12-28)
-- [ ] The new crafting window (C), **needs the owner's OK before the next task**: click, click twice, search, filters, arrows beside an ingredient, Max
+- [x] The new crafting window (C)
+- [ ] Find tin and silver in a cave; make bronze and steel in the furnace; wear a bronze and a steel set
+- [ ] The silver sword against slimes, bats and spiders
 - [ ] The same at every interface size (Settings), and with the keys only
 - [ ] Craft arrows with birch (8) and with another wood (5); a torch from two charred logs without coal
 - [ ] Look at rocks in different lands: do they have the colour of the stone they give?

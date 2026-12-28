@@ -36,7 +36,8 @@ func _run() -> void:
 	_check(w.survival.defense() == 12, "the gold set gives 12 defence")
 	_check(Crafting.recipes().all(func(r: Dictionary) -> bool:
 		var id := Crafting.output_id(r)
-		return not (id.begins_with("iron_") or id.begins_with("gold_") or id.begins_with("copper_")) \
+		return not (id.begins_with("iron_") or id.begins_with("gold_") or id.begins_with("copper_") \
+			or id.begins_with("bronze_") or id.begins_with("steel_") or id.begins_with("silver_")) \
 			or id.ends_with("_ingot") or r.get("near", "") == "anvil"), "all metal gear needs the anvil")
 
 	SaveSystem.delete()

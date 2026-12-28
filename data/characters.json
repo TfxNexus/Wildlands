@@ -19,16 +19,23 @@
 		"sun_wrap": {"shirt": ["b8a878", "e8dcb4", "fff6d8"], "chest": "sash", "accent": "c4503c"},
 		"tusk_armor": {"shirt": ["52301f", "7a4a34", "a06848"], "chest": "tusks", "accent": "f4ecd4"},
 		"iron_chestplate": {"shirt": ["626a82", "9aa4b8", "d8deea"], "chest": "plate", "accent": "454a60"},
+		"bronze_chestplate": {"shirt": ["6e4418", "a87034", "d8a060"], "chest": "plate", "accent": "4e3412"},
+		"steel_chestplate": {"shirt": ["36466a", "56709c", "8cacd4"], "chest": "plate", "accent": "222c46"},
 		"gold_chestplate": {"shirt": ["b8761c", "e4a428", "ffd860"], "chest": "plate", "accent": "8a4a18"},
 		"hide_boots": {"boots": ["74492a", "a87444", "eadcc0"]},
 		"iron_boots": {"boots": ["626a82", "9aa4b8", "e4e9f4"]},
+		"bronze_boots": {"boots": ["6e4418", "a87034", "e8bc84"]},
+		"steel_boots": {"boots": ["36466a", "56709c", "a8c4e4"]},
 		"gold_boots": {"boots": ["b8761c", "e4a428", "fff6c4"]},
 		"hide_cap": {"head": "cap", "colors": ["74492a", "a87444", "cc9860"], "accent": "eadcc0"},
 		"iron_helmet": {"head": "helmet", "colors": ["626a82", "9aa4b8", "d8deea"], "accent": "c4503c"},
+		"bronze_helmet": {"head": "helmet", "colors": ["6e4418", "a87034", "d8a060"], "accent": "c4503c"},
+		"steel_helmet": {"head": "helmet", "colors": ["36466a", "56709c", "8cacd4"], "accent": "c4503c"},
 		"gold_helmet": {"head": "helmet", "colors": ["b8761c", "e4a428", "ffd860"], "accent": "c4503c"},
 		"wood_shield": {"shield": 0},
 		"iron_shield": {"shield": 1}
 	},
 	"tools": {"axe": 1, "pickaxe": 1, "copper_axe": 2, "copper_pickaxe": 2, "iron_axe": 3, "iron_pickaxe": 3, "gold_pickaxe": 4,
-		"wood_sword": 0, "stone_sword": 1, "copper_sword": 2, "iron_sword": 3, "gold_sword": 4, "king_blade": 5}
+		"wood_sword": 0, "stone_sword": 1, "copper_sword": 2, "iron_sword": 3, "gold_sword": 4, "king_blade": 5,
+		"bronze_axe": 6, "bronze_pickaxe": 6, "bronze_sword": 6, "steel_axe": 7, "steel_pickaxe": 7, "steel_sword": 7, "silver_sword": 8}
 }
