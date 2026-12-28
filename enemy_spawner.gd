@@ -51,7 +51,7 @@ func enemies() -> Array[Enemy]:
 func _prune() -> void:
 	var alive: Array[Enemy] = []
 	for e in _enemies:
-		if is_instance_valid(e):
+		if is_instance_valid(e) and not e.is_dying():
 			alive.append(e)
 	_enemies = alive
 

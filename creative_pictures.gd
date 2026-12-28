@@ -23,17 +23,9 @@ static func tile(type: int) -> Texture2D:
 	return _cut(load("res://assets/art/ground.png"), Vector2i(16, int(def["terrain"]) - 1), TileArt.TILE)
 
 
-## An animal, from its row in data/creatures.json.
-static func animal(def: Dictionary) -> Texture2D:
-	return _cut(load(String(def.get("sheet", Animal.SHEET_PATH))), Vector2i(0, int(def.get("row", 0))), int(def.get("cell", Animal.FRAME)))
-
-
-static func swimmer(def: Dictionary) -> Texture2D:
-	return _cut(load(WaterCreature.SHEET_PATH), Vector2i(0, int(def.get("row", 0))), WaterCreature.FRAME)
-
-
-static func slime() -> Texture2D:
-	return _cut(load(Enemy.SHEET_PATH), Vector2i.ZERO, Enemy.FRAME)
+## A creature by its id: "slime", "wolf", "shark", "slime_king".
+static func creature(id: String) -> Texture2D:
+	return Creature.picture(id)
 
 
 static func _cut(sheet: Texture2D, at: Vector2i, cell: int) -> AtlasTexture:

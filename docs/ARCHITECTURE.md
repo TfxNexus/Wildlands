@@ -25,7 +25,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Character | `character_art.gd` stacks a look (names from `data/characters.json`) and the worn items into one sheet; `player_look.gd` shows it and the held item; `data/character_poses.json` says where the head and hand are in each pose |
 | Icons | `icons.gd` looks up item and status icons by name (`data/icons.json`, `pack/icon_grid.png`) |
 | Art checks | `tests/scenes/look.tscn` (reference scene), `tools/check_art.py`, `tools/make_palette.py`, `tools/build_icons.py` |
-| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`), `tools/import_pixel_crawler.py`, `tools/draw_walls.py`, `tools/draw_hazards.py`, `tools/draw_water_life.py`, `tests/` (20 files, among them `view`, `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
+| Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`), `tools/import_pixel_crawler.py`, `tools/draw_walls.py`, `tools/draw_hazards.py`, `tools/draw_creatures.py`, `tests/` (20 files, among them `view`, `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
 
 ## 2. Runtime scene tree
 
@@ -118,7 +118,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 | Version | Change to the code |
 |---|---|
 | 2.1 | Built: `view_zoom.gd`, `aim.gd`, `bodies.gd` (body boxes), landmarks split into parts |
-| 2.2 | Creature sheets with 4 directions and attack phases (`creature.gd`); held-item sprites |
+| 2.2 | Built: creature sheets with 4 directions and attack phases (`creature.gd`); held-item sprites |
 | 2.3 | `world_data.gd` as the only door to tiles: `(cell, level)` and three slots; `data/materials.json`; save version 7; `TileDefs` split into ground, cover and object |
 | 2.4 | `creative_menu.gd` rebuilt from the data files; `blueprint.gd`; undo list |
 | 2.5 | `level_view.gd` (one per shown level) taken out of `chunk_renderer.gd`; `height_generator.gd`; `cover_fade.gd`; `WORLD_GEN` 6 |
@@ -153,6 +153,6 @@ Rules for all new work:
 
 ## Combat (1.3)
 - A swing (`HandControls.attack()`) hits creatures (`world._on_player_attacked()`), then the tile (`Building.strike()` for built pieces, otherwise `Gathering.strike()`).
-- `creature.gd`: base class of `Enemy` (slime), `Animal`, `WaterCreature` and `Boss`: health, hits, health bar, elites.
+- `creature.gd`: base class of `Enemy` (slime), `Animal`, `WaterCreature` and `Boss`: health, hits, health bar, elites, the picture for each pose and direction (`assets/art/creatures/<id>.png`), and attacks in three parts (wind-up, strike, pause; `attack` in `data/balance.json`). Bosses use their own charge instead.
 - `water_life.gd` keeps up to six water creatures near the player (not underground), chosen by pond or sea and `world.water_depth()`. They move only on water at least their `min_depth`, and the hostile ones only hurt you on the raft (D-053). Shoals are not in `world.creatures()`; `Gathering.on_fishing_finished()` asks `WaterLife.shoal_near()` for the sure bite. Kills go through `Gathering.on_animal_killed()`, so loot is in `data/drops.json` under the id.
 - `boss.gd`, `boss_manager.gd`, `data/bosses.json`: summoned bosses. Loot is in `data/drops.json` under the boss id; the `elite` table is extra elite loot.

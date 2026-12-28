@@ -6,18 +6,14 @@ extends Creature
 signal touched_player(amount: float, from: Vector2)
 signal died
 
-const SHEET_PATH := "res://assets/art/enemy.png"
 const SPEED := 28.0              # the player walks at 80
 const DAMAGE := 10.0             # on day 1; see Difficulty
 const HIT_COOLDOWN := 1.0
-const ANIM_SECONDS := 0.11
-const HOP_FRAMES: Array[int] = [0, 0, 0, 1, 2, 3, 3, 4, 5]  # columns of enemy.png: rest, crouch, leap, fall, splat
 const STUCK_CHECK_SECONDS := 1.0  # every second, check whether a wall is holding us
 const STUCK_MOVE_MIN := 3.0       # moved less than this (px) while blocked = stuck
 const STUCK_DETOUR_SECONDS := 1.2
 const STUCK_LIMIT := 5            # this many stuck checks in a row: give up and despawn
 
-var _anim_time := 0.0
 var _hit_cd := 0.0
 var _wall_hit := false
 var _check_timer := 0.0
@@ -33,16 +29,16 @@ func setup(world) -> void:
 	damage = DAMAGE
 
 
+## Its name in assets/art/creatures/.
+func look() -> String:
+	return "slime"
+
+
 func _ready() -> void:
-	_sprite.texture = load(SHEET_PATH)
-	_sprite.region_enabled = true
-	_sprite.region_rect = Rect2(0, 0, FRAME, FRAME)
-	_sprite.offset = Vector2(0, -6)  # origin = feet, same convention as the world objects
-	_sprite.modulate = _tint
+	_dress(look())
 	add_child(ContactShadow.new(14, 1.0))
 	add_child(_sprite)
 	_last_pos = global_position
-	_anim_time = randf() * ANIM_SECONDS * HOP_FRAMES.size()  # slimes don't hop in step
 
 
 func _physics_process(delta: float) -> void:
@@ -52,12 +48,13 @@ func _physics_process(delta: float) -> void:
 		despawn()  # a campfire was placed on top of us: the slime flees
 		return
 	_hit_cd = maxf(0.0, _hit_cd - delta)
-	_animate(delta)
 	var player: Node2D = _world.player
 	var to_player: Vector2 = player.global_position - global_position
 	var dist := to_player.length()
 	var dir := Vector2.ZERO
-	if _detour_time > 0.0:
+	if is_attacking():
+		pass   # it stands still for it
+	elif _detour_time > 0.0:
 		_detour_time -= delta
 		dir = _detour_dir
 	elif not player.dead and dist <= ViewZoom.hunt_range():
@@ -66,7 +63,12 @@ func _physics_process(delta: float) -> void:
 		_move(dir * SPEED * delta)
 	if not player.dead and dist <= CONTACT_RANGE and _hit_cd <= 0.0:
 		_hit_cd = HIT_COOLDOWN
+		_face(to_player)
+		_start_attack()
+	if _attack_lands(delta, dist, CONTACT_RANGE) and not player.dead:
 		touched_player.emit(damage, global_position)
+	_face(dir)
+	_pose(delta, dir != Vector2.ZERO)
 	_check_stuck(delta, dir != Vector2.ZERO)
 
 
@@ -108,15 +110,9 @@ func _check_stuck(delta: float, wanted_to_move: bool) -> void:
 	_wall_hit = false
 
 
-func _animate(delta: float) -> void:
-	_anim_time += delta
-	var frame := HOP_FRAMES[int(_anim_time / ANIM_SECONDS) % HOP_FRAMES.size()]
-	_sprite.region_rect = Rect2(frame * FRAME, 0, FRAME, FRAME)
-
-
 func _die() -> void:
 	died.emit()
-	_fade(0.2)
+	_collapse()
 
 
 ## Fades out and disappears (used at dawn and when the slime is hopelessly stuck).

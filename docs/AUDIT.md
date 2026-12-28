@@ -46,7 +46,7 @@ Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked 
 | [x] | A-16 | Sleeping doesn't pass the night | A bed only sets where you wake after dying (`building.gd`, `interact()`) | 2.1 |
 | [ ] | A-17 | You can't own two different swords of a kind | Quality is stored per kind of item, and tools are limited to one | 3.3 |
 | [x] | A-18 | A campfire makes you untouchable | Within 4 tiles creatures can't hurt you, but you can still hit them (`world._on_enemy_touched()`). Plan: fire keeps night creatures away; it doesn't switch off damage | 2.1 |
-| [ ] | A-19 | Hits feel unfair | Slimes and animals hurt by touching you, with no wind-up to react to. Only the spitter and the bosses warn you | 2.2 |
+| [x] | A-19 | Hits feel unfair | Slimes and animals hurt by touching you, with no wind-up to react to. Only the spitter and the bosses warn you | 2.2 |
 | [ ] | A-23 | Smelting and cooking are instant | The furnace and the fire are only places to stand near; there is no fuel, time or queue | 2.6 |
 | [ ] | A-26 | Fishing is a coin flip | After a few seconds there is a 70% chance, with nothing for you to do. Plan: react to the bite, then a short reeling game | 3.1 |
 | [ ] | A-28 | Crafting is a chore | The menu is a text list, and it ignores what is in the chest beside you | 2.6 |
@@ -64,9 +64,9 @@ Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked 
 
 | Done | No. | What you notice | Cause | Fix in |
 |---|---|---|---|---|
-| [ ] | A-20 | The Slime King looks blocky | It is the 16 px slime drawn three times as large, the Great Boar twice (`data/bosses.json`) | 2.2 |
+| [x] | A-20 | The Slime King looks blocky | It is the 16 px slime drawn three times as large, the Great Boar twice (`data/bosses.json`) | 2.2 |
 | [x] | A-21 | Held tools and shields look rough | 16 px icons are shrunk to 10 and 12 px, which drops rows of pixels (`player_look.gd`, `shield.gd`) | 2.2 |
-| [ ] | A-22 | Creatures slide and vanish | All creatures are drawn from one side only and are mirrored. None has an attack or death animation; animals disappear at once (`animal.gd`, `_die()`) | 2.2 |
+| [x] | A-22 | Creatures slide and vanish | All creatures are drawn from one side only and are mirrored. None has an attack or death animation; animals disappear at once (`animal.gd`, `_die()`) | 2.2 |
 | [ ] | A-30 | Cave entrances look dropped on | A lone boulder on flat ground, only in some mountain areas. Dug holes are a round sticker on the grass | 2.5 |
 | [ ] | A-31 | Every place feels the same | One wild creature per biome, and the same slimes at night everywhere | 2.8, 3.3 |
 

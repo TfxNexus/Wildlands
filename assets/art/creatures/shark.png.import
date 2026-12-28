@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://8sue76ki4ot1"
-path="res://.godot/imported/cave_creatures.png-3161a146fd61766d49d6b6f11a1f152c.ctex"
+uid="uid://dwv2lfhsw34su"
+path="res://.godot/imported/shark.png-477b59a2789c99372aa3bf01155216ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/cave_creatures.png"
-dest_files=["res://.godot/imported/cave_creatures.png-3161a146fd61766d49d6b6f11a1f152c.ctex"]
+source_file="res://assets/art/creatures/shark.png"
+dest_files=["res://.godot/imported/shark.png-477b59a2789c99372aa3bf01155216ed.ctex"]
 
 [params]
 

@@ -259,46 +259,6 @@ def cactus(v):
     return composite(shadow, outline(body, hexc("17301c")), body)
 
 
-RABBIT_POSES = [  # height, stretch, ear lean, tail lift
-    (0, 0.0, 0, 0),   # sitting
-    (0, 0.0, -1, 0),  # ear twitch
-    (0, -0.6, 0, 0),  # crouch
-    (2, 1.0, -1, 1),  # leap
-    (3, 0.6, -2, 1),  # top of the hop
-    (1, 0.2, 0, 0),   # landing
-]
-
-
-def rabbit(v):
-    fur, shade, white = hexc("c9a889"), hexc("a3826a"), hexc("f7f0e6")
-    body = new(T, T)
-    lift, stretch, lean, tail = RABBIT_POSES[v]
-    y = -lift
-    ellipse(body, 7, 11 + y, 4.2 + stretch, 3.0 - stretch * 0.4, fur)
-    ellipse(body, 11, 9 + y, 2.6, 2.4, fur)
-    for x, color in ((10, fur), (12, shade)):
-        for k in range(4):
-            put(body, x + round(lean * (3 - k) / 3), 4 + k + y, color)
-    disc(body, 3, 10 + y - tail, 1.4, white)
-    if stretch > 0.5:  # legs stretched out behind and in front
-        rect(body, 2, 13 + y, 4, 13 + y, shade)
-        rect(body, 11, 12 + y, 12, 12 + y, shade)
-    else:
-        rect(body, 5, 13 + y, 6, 13, shade)
-        rect(body, 9, 13 + y, 10, 13, shade)
-    put(body, 12, 9 + y, OUTLINE)
-    shadow = new(T, T)
-    ellipse(shadow, 8, 14, 5.5 - lift * 0.6, 1.4, SHADOW)
-    return composite(shadow, outline(body), body)
-
-
-def build_animals():
-    img = sheet(len(RABBIT_POSES), 1)
-    for v in range(len(RABBIT_POSES)):
-        paste(img, rabbit(v), v, 0)
-    img.save(os.path.join(OUT, "animals.png"))
-
-
 def build_particles():
     """Tiny sprites for drifting leaves, snow and sand."""
     leaf = new(5, 4)  # autumn yellow, so it shows against green grass
@@ -550,49 +510,6 @@ def build_objects():
         paste(img, bush(v, True), v, 2)
         paste(img, bush(v, False), 2 + v, 2)
     img.save(os.path.join(OUT, "objects.png"))
-    return img
-
-
-# ------------------------------------------------------------------ enemy
-SLIME = [hexc("8a5ad8"), hexc("633ab0"), hexc("b690f4"), hexc("3a2070")]  # base, dark, light, deep
-
-
-SLIME_POSES = [  # centre y, radius x, radius y, height off the ground
-    (10.5, 6.6, 4.6, 0),  # resting
-    (11.5, 7.4, 3.6, 0),  # crouch
-    (9.0, 5.2, 5.6, 1),   # spring
-    (8.0, 6.0, 5.0, 3),   # in the air
-    (9.5, 5.6, 5.2, 1),   # falling
-    (11.8, 7.5, 3.3, 0),  # splat
-]
-
-
-def slime(v):
-    body = new(T, T)
-    cy, rx, ry, air = SLIME_POSES[v]
-    cy -= air * 0.5
-    ellipse(body, 8, cy, rx, ry, SLIME[0])
-    ellipse(body, 8, cy + 1.6, rx - 1, ry - 2.0, SLIME[1])  # darker belly
-    ellipse(body, 8, cy - 0.8, rx - 1.5, ry - 2.2, SLIME[0])
-    ey = int(round(cy - 1))
-    for (x, y) in [(5, ey - 2), (6, ey - 2), (5, ey - 1)]:
-        put(body, x, y, SLIME[2])  # shine
-    for ex in (6, 10):
-        if v == 5:  # eyes shut on landing
-            put(body, ex, ey + 1, SLIME[3]); put(body, ex + (1 if ex == 6 else -1), ey + 1, SLIME[3])
-        else:
-            put(body, ex, ey, hexc("ffffff")); put(body, ex, ey + 1, hexc("ffffff"))
-            put(body, ex + 1 if ex == 6 else ex, ey + 1, SLIME[3])
-    shadow = new(T, T)
-    ellipse(shadow, 8, 14, 7 - air, 1.6, SHADOW)
-    return composite(shadow, outline(body, hexc("2a1650")), body)
-
-
-def build_enemy():
-    img = sheet(len(SLIME_POSES), 1)
-    for v in range(len(SLIME_POSES)):
-        paste(img, slime(v), v, 0)
-    img.save(os.path.join(OUT, "enemy.png"))
     return img
 
 
@@ -1008,91 +925,6 @@ def build_hazards():
     for i, layer in enumerate((bramble, ice, sand, bog, vent, urchin)):
         paste(img, layer, i, 0)
     img.save(os.path.join(OUT, "hazards.png"))
-
-
-def creature(kind, f):
-    """16 px animal facing right. Frames: 0 stand, 1 look, 2 and 3 walk."""
-    body = new(T, T)
-    step = (0, 0, 1, -1)[f]
-    bob = 1 if f == 1 else 0
-
-    def legs(xs, top, c):
-        for i, x in enumerate(xs):
-            rect(body, x + (step if i % 2 else -step), top, x + (step if i % 2 else -step), 13, c)
-
-    if kind == "boar":
-        hide, dark = hexc("7a5238"), hexc("4e3222")
-        legs((4, 6, 9, 11), 11, dark)
-        ellipse(body, 7, 9, 5.5, 3.4, hide)
-        ellipse(body, 11.5, 9 + bob, 3, 2.8, hide)
-        rect(body, 4, 5, 9, 5, dark)
-        rect(body, 13, 10 + bob, 14, 11 + bob, hexc("c88a78"))
-        put(body, 13, 12 + bob, hexc("fff4e0")); put(body, 10, 6 + bob, dark); put(body, 12, 8 + bob, OUTLINE)
-    elif kind == "wolf":
-        fur, dark = hexc("8c93a4"), hexc("5a6072")
-        legs((4, 6, 9, 11), 10, dark)
-        ellipse(body, 7, 9, 5, 2.6, fur)
-        ellipse(body, 11.5, 7 + bob, 2.6, 2.4, fur)
-        rect(body, 13, 8 + bob, 14, 8 + bob, dark)
-        rect(body, 10, 3 + bob, 10, 4 + bob, dark); rect(body, 12, 3 + bob, 12, 4 + bob, dark)
-        for k in range(4):
-            put(body, 3 - k // 2, 8 - k, fur); put(body, 2 - k // 2, 8 - k, dark)
-        put(body, 12, 6 + bob, hexc("ffd040"))
-    elif kind == "scorpion":
-        shell, light = hexc("9c3c28"), hexc("d0683c")
-        for x in (4, 6, 8, 10):
-            put(body, x - step * (1 if x % 4 else -1), 13, shell); put(body, x, 12, shell)
-        ellipse(body, 7, 11, 4, 2, shell)
-        for x, y in ((3, 10), (2, 9), (2, 8), (2, 7), (3, 6), (4, 5), (5, 5 + bob)):
-            rect(body, x, y, x + 1, y, light)
-        put(body, 6, 6 + bob, hexc("2a1c33"))
-        for y in (9, 12):
-            rect(body, 11, y, 13, y, shell); put(body, 14, y - 1, light); put(body, 14, y + 1, light)
-        put(body, 9, 10, OUTLINE)
-    elif kind == "snake":
-        skin, belly = hexc("5c9c34"), hexc("c8d860")
-        for x in range(1, 12):
-            y = 11 + round(math.sin((x + f * 1.6) * 0.9) * 1.4)
-            rect(body, x, y, x, y + 1, skin)
-            if x % 3 == 0:
-                put(body, x, y, belly)
-        ellipse(body, 12, 8 + bob, 2.2, 1.8, skin)
-        rect(body, 11, 9 + bob, 12, 11, skin)
-        put(body, 13, 7 + bob, OUTLINE); put(body, 14, 9 + bob, BERRY[0]); put(body, 15, 8 + bob, BERRY[0])
-    elif kind == "goat":
-        wool, shade = hexc("e8e0d0"), hexc("b4a894")
-        legs((4, 6, 9, 11), 10, hexc("6a5a48"))
-        ellipse(body, 7, 9, 4.8, 3, wool)
-        rect(body, 4, 10, 10, 11, shade)
-        ellipse(body, 11.5, 6 + bob, 2.6, 2.4, wool)
-        rect(body, 13, 7 + bob, 14, 8 + bob, shade)
-        for x, y in ((10, 3), (9, 2), (8, 2), (7, 3)):
-            put(body, x, y + bob, hexc("8a6a3c"))
-        put(body, 12, 5 + bob, OUTLINE); put(body, 13, 10 + bob, shade); put(body, 2, 7, wool)
-    elif kind == "crab":
-        shell, light = hexc("d8502c"), hexc("f89058")
-        for x, d in ((3, -1), (5, 0), (10, 0), (12, 1)):
-            put(body, x + d, 12, shell); put(body, x + d + step * d, 13, shell)
-        ellipse(body, 8, 10.5, 4.6, 2.6, shell)
-        rect(body, 6, 9, 9, 9, light)
-        for x in (2, 13):
-            disc(body, x, 7 + bob + (step if x > 8 else -step), 1.6, light)
-        for x in (6, 9):
-            put(body, x, 7, shell); put(body, x, 6, OUTLINE)
-    shadow = new(T, T)
-    ellipse(shadow, 8, 14, 6, 1.4, SHADOW)
-    return composite(shadow, outline(body), body)
-
-
-CREATURES = ["boar", "wolf", "scorpion", "snake", "goat", "crab"]  # rows of creatures.png
-
-
-def build_creatures():
-    img = sheet(4, len(CREATURES))
-    for row, kind in enumerate(CREATURES):
-        for f in range(4):
-            paste(img, creature(kind, f), f, row)
-    img.save(os.path.join(OUT, "creatures.png"))
 
 
 def mushroom_icon():
@@ -1719,8 +1551,6 @@ if __name__ == "__main__":
     build_foam()
     build_water()
     build_objects()
-    build_enemy()
-    build_animals()
     build_icons()
     build_ui()
     build_decor()
@@ -1729,6 +1559,5 @@ if __name__ == "__main__":
     build_water_props()
     build_structures()
     build_hazards()
-    build_creatures()
     build_buildings()
     print("Art written to", os.path.abspath(OUT))

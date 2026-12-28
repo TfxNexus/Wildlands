@@ -117,6 +117,8 @@ func _run() -> void:
 	w.stats.health = 100.0
 	w.stats.poison = 0.0
 	jelly.advance(0.05)
+	_check(w.stats.health == 100.0 and jelly.is_attacking(), "a jellyfish gathers itself first")
+	jelly.advance(0.45)
 	_check(w.stats.health < 100.0 and w.stats.poison > 0.0, "a jellyfish stings and poisons the raft")
 
 	var turtle: WaterCreature = life.spawn_at(middle + Vector2i(-6, -8), "turtle")

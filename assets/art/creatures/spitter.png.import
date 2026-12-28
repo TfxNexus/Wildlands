@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csow5urqlwlon"
-path="res://.godot/imported/animals.png-56d97c1bbdf810d9483fa99968c9ab2a.ctex"
+uid="uid://byh8eq12xb7or"
+path="res://.godot/imported/spitter.png-046fb161c2e1f97a0ac4133c131f1de8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/animals.png"
-dest_files=["res://.godot/imported/animals.png-56d97c1bbdf810d9483fa99968c9ab2a.ctex"]
+source_file="res://assets/art/creatures/spitter.png"
+dest_files=["res://.godot/imported/spitter.png-046fb161c2e1f97a0ac4133c131f1de8.ctex"]
 
 [params]
 

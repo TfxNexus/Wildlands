@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 func animals() -> Array[Animal]:
 	var alive: Array[Animal] = []
 	for a in _animals:
-		if is_instance_valid(a) and not a.is_queued_for_deletion():
+		if is_instance_valid(a) and not a.is_dying() and not a.is_queued_for_deletion():
 			alive.append(a)
 	_animals = alive
 	return _animals

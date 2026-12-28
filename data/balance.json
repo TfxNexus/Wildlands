@@ -23,6 +23,7 @@
 	"combat": {"hand_damage": 2, "defense_per_point": 0.05, "defense_max": 0.6,
 		"invulnerable_seconds": 0.8, "knockback_px": 10, "knockback_seconds": 0.12,
 		"block_arc": 0.5, "block_speed": 0.5},
+	"attack": {"windup": 0.4, "strike": 0.15, "recover": 0.3, "lunge": 5},
 	"spitter": {"share": 0.25, "keep_away": 48, "range": 120, "windup": 0.6, "cooldown": 2.5, "shot_speed": 95, "shot_damage": 0.8},
 	"bow": {"draw_seconds": 0.8, "min_draw": 0.25, "speed_min": 140, "speed_max": 260, "damage_min": 3, "damage_max": 8,
 		"range": 150, "stamina": 6, "recover_miss": 0.75, "recover_hit": 0.5},

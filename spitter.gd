@@ -3,15 +3,12 @@ extends Enemy
 ## A night slime that shoots (1.8). Keeps its distance, swells for a moment, then spits.
 ## Walls, rocks and trees give cover, and a shield facing the glob blocks it.
 
-const SPIT_SHEET := "res://assets/art/enemy_spitter.png"
-
 var _cooldown := 1.0
 var _windup := 0.0  # seconds left before the glob leaves
 
 
-func _ready() -> void:
-	super._ready()
-	_sprite.texture = load(SPIT_SHEET)
+func look() -> String:
+	return "spitter"
 
 
 ## Back off when crowded, close in when too far or without a clear shot, otherwise hold.
@@ -48,7 +45,6 @@ func think(delta: float) -> void:
 	if _windup > 0.0:
 		_windup -= delta
 		if _windup <= 0.0:
-			_sprite.scale = Vector2.ONE
 			_spit()
 		return
 	if _cooldown > 0.0 or player.dead or _world.in_safe_zone(player.global_position) \
@@ -56,7 +52,16 @@ func think(delta: float) -> void:
 			or not _clear_shot():
 		return
 	_windup = Balance.num("spitter", "windup")
-	_sprite.scale = Vector2(1.3, 1.3)  # the tell
+	_face(_world.player.global_position - global_position)
+
+
+## It flattens before it spits, and gapes as the glob leaves.
+func _pose(delta: float, moving: bool) -> void:
+	super._pose(delta, moving)
+	if _windup > 0.0:
+		_show("windup", 1.0 - _windup / Balance.num("spitter", "windup"))
+	elif _cooldown > Balance.num("spitter", "cooldown") - Balance.num("attack", "strike"):
+		_show("strike", 0.0)
 
 
 func _spit() -> void:

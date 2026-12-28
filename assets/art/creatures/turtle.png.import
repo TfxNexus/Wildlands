@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwuu3qxtrus5r"
-path="res://.godot/imported/enemy_spitter.png-f8bf61d7db9ea50185c44e7432ed8a52.ctex"
+uid="uid://bdju0nv6l3fox"
+path="res://.godot/imported/turtle.png-2ef3de6f53b3f50ee47a4c038a7c8e87.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/enemy_spitter.png"
-dest_files=["res://.godot/imported/enemy_spitter.png-f8bf61d7db9ea50185c44e7432ed8a52.ctex"]
+source_file="res://assets/art/creatures/turtle.png"
+dest_files=["res://.godot/imported/turtle.png-2ef3de6f53b3f50ee47a4c038a7c8e87.ctex"]
 
 [params]
 

@@ -3,16 +3,16 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-28
-- **Where we are:** 2.1 (Feel and fixes) is built, except for the last owner checks and its release. 2.0 (Water life) is built except for the owner's checks and its release. 2.2 (One look): wave 1 is built, from wave 2 the new character (man and woman), and from wave 3 the underground, matching walls, hazards, surface ore and shipwreck. The plan is in `docs/ROADMAP.md`.
+- **Where we are:** 2.1 (Feel and fixes) is built, except for the last owner checks and its release. 2.0 (Water life) is built except for the owner's checks and its release. 2.2 (One look): wave 1 is built, from wave 2 the new character (man and woman) and every creature, and from wave 3 the underground, matching walls, hazards, surface ore and shipwreck. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v1.3.0` (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`). Project version is `1.7.0`; 1.4 to 2.0 are not released.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 6.
-- **Tests:** 26 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
+- **Tests:** 27 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds, test the Windows export, set the version and tag a release. That closes 2.0 and 2.1.
 3. **[owner]** Answer the question under "Decisions needed".
-4. **2.2 One look**, the rest: creatures with four directions and attacks, then chests, bed and floor, stations from Pixel Crawler, more icons.
+4. **2.2 One look**, the rest: chests, bed and floor, stations from Pixel Crawler, more icons.
 5. **2.3 Ground and materials**: the ground tiles you can dig up, carry and lay (grass, dirt, sand, snow, stone, paths). The owner asked about this on 2026-12-28.
 
 ## Decisions needed from the owner
@@ -24,6 +24,8 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.2**
+- [ ] Creatures (Creative, Spawn): do they look right from all sides, walking, attacking and dying? Also the two bosses, and shark, turtle and jellyfish from the raft
+- [ ] Fights: can you see an attack coming and step back in time? Too easy or too hard now?
 - [ ] Shields: wear the wood one, then the iron one. Standing, walking and blocking (hold right click) in all four directions. Same shield in the bag?
 - [ ] Draw the bow in all four directions, also while walking. Eat, drink and use a salve
 - [ ] Caves: stand right below and right above rocks, chests and crystals. You should never be covered from below (fixed 2026-12-28)

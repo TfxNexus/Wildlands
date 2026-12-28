@@ -1,10 +1,19 @@
 class_name Creature
 extends Node2D
 ## What slimes, wild animals and bosses share: health, getting hit, being shoved, the
-## health bar, moving along walls and elite variants.
+## health bar, moving along walls, elite variants, their pictures and how they attack.
 ## The world (parent) provides bodies, in_safe_zone() and `player`.
 
-const FRAME := 16
+const SHEETS := "res://assets/art/creatures/%s.png"   # tools/draw_creatures.py: rows down, side, up
+const POSES := {"idle": [0, 2], "walk": [2, 6], "windup": [8, 2], "strike": [10, 1], "hurt": [11, 1], "die": [12, 3]}
+const COLUMNS := 15
+const HURT_SECONDS := 0.18
+const DIE_SECONDS := 0.35
+const LIE_SECONDS := 0.5       # on the ground before it fades
+const FADE_SECONDS := 0.3
+const IDLE_SECONDS := 0.55     # per picture
+const WALK_SECONDS := 0.1
+const TURN_BIAS := 1.25        # a little more sideways than up or down before it turns: no flicker
 const KNOCKBACK := 8.0
 const CONTACT_RANGE := 11.0
 const ELITE_TINT := Color(1.35, 1.1, 0.45)
@@ -24,10 +33,125 @@ var _world
 var _sprite := Sprite2D.new()
 var _tint := Color.WHITE
 var _dying := false
+var _cell := 32
+var _row := 0              # 0 down, 1 side, 2 up
+var _anim := 0.0
+var _hurt_left := 0.0
+var _attack_time := -1.0   # seconds into an attack; below 0 when not attacking
+var _landed := false
 
 
 func is_dying() -> bool:
 	return _dying
+
+
+## Puts on the sheet of a creature. The node stands at its feet.
+func _dress(id: String) -> void:
+	var sheet: Texture2D = load(SHEETS % id)
+	_sprite.texture = sheet
+	_cell = sheet.get_height() / 3
+	_sprite.region_enabled = true
+	_sprite.offset = Vector2(0, -_cell / 4.0)   # the feet are at three quarters of the cell
+	_sprite.modulate = _tint
+	bar_y = top_of(id) - 6.0
+	_anim = randf() * 2.0                       # a group doesn't move in step
+	_show("idle", 0.0)
+
+
+## The first picture of a creature, facing you.
+static func picture(id: String) -> AtlasTexture:
+	var made := AtlasTexture.new()
+	made.atlas = load(SHEETS % id)
+	var cell := made.atlas.get_height() / 3
+	made.region = Rect2(0, 0, cell, cell)
+	return made
+
+
+static var _tops := {}
+
+## How far above its feet the highest pixel of a standing creature is (negative).
+static func top_of(id: String) -> float:
+	if not _tops.has(id):
+		var sheet: Image = (load(SHEETS % id) as Texture2D).get_image()
+		var cell := sheet.get_height() / 3
+		var top := cell
+		for row in 3:
+			top = mini(top, sheet.get_region(Rect2i(0, row * cell, cell, cell)).get_used_rect().position.y)
+		_tops[id] = float(top) - cell * 0.75
+	return _tops[id]
+
+
+## Turns the way it goes or looks.
+func _face(way: Vector2) -> void:
+	if way == Vector2.ZERO:
+		return
+	var sideways := absf(way.x) * (TURN_BIAS if _row == 1 else 1.0 / TURN_BIAS)
+	_row = 1 if sideways >= absf(way.y) else (0 if way.y > 0.0 else 2)
+	_sprite.flip_h = _row == 1 and way.x < 0.0
+
+
+## Shows a pose, `t` (0 to 1) of the way through it.
+func _show(pose: String, t: float) -> void:
+	var place: Array = POSES[pose]
+	var column: int = place[0] + clampi(int(t * place[1]), 0, place[1] - 1)
+	_sprite.region_rect = Rect2(column * _cell, _row * _cell, _cell, _cell)
+
+
+## The picture for this moment: attacking, hurt, walking or standing.
+func _pose(delta: float, moving: bool) -> void:
+	_anim += delta
+	_hurt_left = maxf(0.0, _hurt_left - delta)
+	if is_attacking():
+		var windup := Balance.num("attack", "windup")
+		if _attack_time < windup:
+			_show("windup", _attack_time / windup)
+			return
+		if _attack_time < windup + Balance.num("attack", "strike"):
+			_show("strike", 0.0)
+			return
+	if _hurt_left > 0.0:
+		_show("hurt", 0.0)
+	elif moving and not is_attacking():
+		_show("walk", fmod(_anim / (WALK_SECONDS * 6.0), 1.0))
+	else:
+		_show("idle", fmod(_anim / (IDLE_SECONDS * 2.0), 1.0))
+
+
+## Attacks have three parts (D-064): a wind-up you can step back from, the strike, and a pause.
+func is_attacking() -> bool:
+	return _attack_time >= 0.0
+
+
+func _start_attack() -> void:
+	_attack_time = 0.0
+	_landed = false
+
+
+## Carries on with an attack. True at the moment it hits something within `reach`.
+func _attack_lands(delta: float, distance: float, reach: float) -> bool:
+	if not is_attacking():
+		return false
+	_attack_time += delta
+	var windup := Balance.num("attack", "windup")
+	var hit := false
+	if _attack_time >= windup and not _landed:
+		_landed = true
+		hit = distance <= reach + Balance.num("attack", "lunge")
+	if _attack_time >= windup + Balance.num("attack", "strike") + Balance.num("attack", "recover"):
+		_attack_time = -1.0
+	return hit
+
+
+## Falls over, lies there a moment and fades.
+func _collapse() -> void:
+	_dying = true
+	set_physics_process(false)
+	queue_redraw()
+	var tw := create_tween()
+	tw.tween_method(func(t: float) -> void: _show("die", t), 0.0, 1.0, DIE_SECONDS)
+	tw.tween_interval(LIE_SECONDS)
+	tw.tween_property(self, "modulate:a", 0.0, FADE_SECONDS)
+	tw.tween_callback(queue_free)
 
 
 ## Tougher, harder hitting and golden. Call after hp and damage are set.
@@ -53,6 +177,7 @@ func hurt(amount: int, push: Vector2 = Vector2.ZERO) -> void:
 		return
 	max_hp = maxi(max_hp, hp)
 	hp -= amount
+	_hurt_left = HURT_SECONDS
 	queue_redraw()
 	var shove := push.normalized() * knockback
 	if shove != Vector2.ZERO and _world.bodies.creature_can_go(self, global_position + shove):
@@ -73,7 +198,7 @@ func _on_hurt() -> void:
 
 
 func _die() -> void:
-	queue_free()
+	_collapse()
 
 
 ## Hits every creature in `list` in front of `origin`. Returns how many were hit.
@@ -92,7 +217,7 @@ func _shows_bar() -> bool:
 
 ## Health bar above the head, gold for elites (with a diamond over it).
 func _draw() -> void:
-	if not _shows_bar():
+	if _dying or not _shows_bar():
 		return
 	max_hp = maxi(max_hp, hp)
 	draw_rect(Rect2(-8, bar_y, 16, 4), Color(0.07, 0.04, 0.12, 0.9))

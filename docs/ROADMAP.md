@@ -103,8 +103,8 @@ The biggest complaint about the game today, so it comes before new content. Rele
 - [x] Poses for blocking, drawing the bow, eating, drinking and healing
 - [ ] The poses that are still borrowed: digging, watering, carrying
 - [x] Two characters to choose from, built from parts so a character maker can follow (D-070)
-- [ ] Every creature: 4 directions, walk, attack with a wind-up, hurt, die (D-064)
-- [ ] Bosses drawn at their own size, not enlarged sprites (A-20)
+- [x] Every creature: 4 directions, walk, attack with a wind-up, hurt, die (D-064)
+- [x] Bosses drawn at their own size, not enlarged sprites (A-20)
 
 **Wave 3: things you build and find**
 - [x] Walls that match the door (A-25)

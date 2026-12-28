@@ -9,19 +9,15 @@ extends Creature
 signal killed
 signal touched_player(amount: float, from: Vector2)
 
-const SHEET_PATH := "res://assets/art/water_creatures.png"  # tools/draw_water_life.py
-const FRAMES := 4
-const SWIM_SECONDS := 0.16      # per frame
 const HIT_COOLDOWN := 1.4
 const BITE_RANGE := 14.0        # the raft is wider than a person
 const RETREAT_SECONDS := 1.1    # how long a shark swims off after a bite
 const FLEE_SECONDS := 2.0
-const FADE_SECONDS := 0.6
+const SCATTER_SECONDS := 0.6
 
 var def: Dictionary
 var _dir := Vector2.ZERO
 var _think := 0.0
-var _anim := 0.0
 var _hit_cd := 0.0
 var _flee := 0.0
 var _retreat := 0.0
@@ -37,17 +33,9 @@ func setup(world, creature: Dictionary) -> void:
 
 func _ready() -> void:
 	z_index = -1  # in the water: under the raft, the player and loot
-	_sprite.texture = load(SHEET_PATH)
-	_sprite.region_enabled = true
-	_sprite.region_rect = Rect2(0, row() * FRAME, FRAME, FRAME)
-	_sprite.modulate = _tint
+	_dress(String(def["id"]))
 	_sprite.self_modulate.a = float(def.get("fade", 1.0))  # partly under the surface
 	add_child(_sprite)
-	_anim = randf() * SWIM_SECONDS * FRAMES  # creatures don't swim in step
-
-
-func row() -> int:
-	return int(def.get("row", 0))
 
 
 func behaviour() -> String:
@@ -90,6 +78,8 @@ func advance(delta: float) -> void:
 		if _think <= 0.0:
 			_think = 0.3
 			_dir = (-to_player).normalized().rotated(randf_range(-0.7, 0.7))
+	elif is_attacking():
+		_dir = Vector2.ZERO
 	elif behaviour() == "chase" and aboard and (near or _retreat > 0.0):
 		speed = float(def["speed"])
 		if _retreat > 0.0:
@@ -99,24 +89,26 @@ func advance(delta: float) -> void:
 		else:
 			_dir = to_player / dist if dist > BITE_RANGE * 0.6 else Vector2.ZERO
 			if dist <= BITE_RANGE and _hit_cd <= 0.0:
-				_bite()
+				_hit_cd = HIT_COOLDOWN
+				_face(to_player)
+				_dir = Vector2.ZERO
+				_start_attack()
 	elif _think <= 0.0:
 		_think = randf_range(1.0, 2.5)
 		_dir = Vector2.ZERO if randf() < 0.35 else Vector2.from_angle(randf() * TAU)
 	if behaviour() == "drift" and aboard and dist <= float(def["range"]) and _hit_cd <= 0.0:
 		_hit_cd = HIT_COOLDOWN
+		_start_attack()
+	var struck := _attack_time < 0.0 or _landed
+	if _attack_lands(delta, dist, maxf(BITE_RANGE, float(def["range"]) if behaviour() == "drift" else 0.0)) and aboard:
 		touched_player.emit(damage, global_position)
+	if not struck and _landed and behaviour() == "chase":
+		_retreat = RETREAT_SECONDS   # it swims off, whether it got you or not
+		_think = 0.0
 	if not _move(_dir * speed * delta):
 		_think = 0.0  # bumped into land or shallows: pick another way
-	_animate(delta)
-
-
-## Hits the raft, then swims off for a moment before coming back.
-func _bite() -> void:
-	_hit_cd = HIT_COOLDOWN
-	_retreat = RETREAT_SECONDS
-	_think = 0.0
-	touched_player.emit(damage, global_position)
+	_face(_dir)
+	_pose(delta * (0.6 if behaviour() == "drift" else 1.0), _dir != Vector2.ZERO or behaviour() == "shoal")
 
 
 ## Moves one axis at a time, staying in the water. False if it was blocked.
@@ -132,14 +124,6 @@ func _move(step: Vector2) -> bool:
 	return clear_way
 
 
-func _animate(delta: float) -> void:
-	_anim += delta * (0.6 if behaviour() == "drift" else 1.0)
-	var frame := int(_anim / SWIM_SECONDS) % FRAMES
-	_sprite.region_rect = Rect2(frame * FRAME, row() * FRAME, FRAME, FRAME)
-	if _dir.x != 0.0:
-		_sprite.flip_h = _dir.x < 0.0
-
-
 ## Health bar on the ones that hurt, and on the others once hit.
 func _shows_bar() -> bool:
 	return is_hittable() and (elite or damage > 0.0 or hp < max_hp)
@@ -153,7 +137,7 @@ func _on_hurt() -> void:
 
 func _die() -> void:
 	killed.emit()
-	queue_free()
+	_collapse()
 
 
 ## Fades away (a shoal that was fished, or Remove all creatures).
@@ -162,5 +146,5 @@ func scatter() -> void:
 		return
 	_dying = true
 	var tw := create_tween()
-	tw.tween_property(self, "modulate:a", 0.0, FADE_SECONDS)
+	tw.tween_property(self, "modulate:a", 0.0, SCATTER_SECONDS)
 	tw.tween_callback(queue_free)

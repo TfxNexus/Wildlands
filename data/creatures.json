@@ -1,11 +1,11 @@
 [
-	{"id": "rabbit", "sheet": "res://assets/art/pack/hare.png", "cell": 32, "walk": [2, 3, 4, 5, 6, 7], "bar_y": -20, "biome": "grassland", "hp": 4, "wander": 18, "speed": 58, "behaviour": "flee", "range": 48, "damage": 0},
-	{"id": "boar", "body": [14, 6], "shadow": 22, "biome": "forest", "sheet": "res://assets/art/pack/boar.png", "cell": 32, "walk": [2, 3, 4, 5, 6, 7], "bar_y": -25, "row": 0, "hp": 8, "wander": 14, "speed": 42, "behaviour": "chase", "range": 56, "damage": 12},
-	{"id": "wolf", "body": [14, 6], "shadow": 22, "biome": "snow", "sheet": "res://assets/art/pack/wolf.png", "cell": 32, "walk": [2, 3, 4, 5, 6, 7], "bar_y": -27, "row": 0, "hp": 6, "wander": 20, "speed": 52, "behaviour": "chase", "range": 96, "damage": 10},
-	{"id": "scorpion", "biome": "desert", "row": 2, "hp": 4, "wander": 12, "speed": 34, "behaviour": "chase", "range": 48, "damage": 10, "poison": 6},
-	{"id": "snake", "biome": "swamp", "row": 3, "hp": 4, "wander": 14, "speed": 36, "behaviour": "chase", "range": 48, "damage": 9, "poison": 10},
-	{"id": "goat", "biome": "mountains", "row": 4, "hp": 8, "wander": 16, "speed": 46, "behaviour": "chase", "range": 36, "damage": 8},
-	{"id": "crab", "biome": "beach", "row": 5, "hp": 4, "wander": 10, "speed": 26, "behaviour": "chase", "range": 30, "damage": 5}	,
-	{"id": "bat", "biome": "cave", "sheet": "res://assets/art/cave_creatures.png", "row": 0, "hp": 3, "wander": 30, "speed": 56, "behaviour": "chase", "range": 90, "damage": 5},
-	{"id": "spider", "biome": "cave", "sheet": "res://assets/art/cave_creatures.png", "row": 1, "hp": 7, "wander": 12, "speed": 34, "behaviour": "chase", "range": 70, "damage": 8, "poison": 6}
+	{"id": "rabbit", "biome": "grassland", "hp": 4, "wander": 18, "speed": 58, "behaviour": "flee", "range": 48, "damage": 0},
+	{"id": "boar", "reach": 20, "body": [14, 6], "shadow": 22, "biome": "forest", "hp": 8, "wander": 14, "speed": 42, "behaviour": "chase", "range": 56, "damage": 12},
+	{"id": "wolf", "reach": 22, "body": [14, 6], "shadow": 22, "biome": "snow", "hp": 6, "wander": 20, "speed": 52, "behaviour": "chase", "range": 96, "damage": 10},
+	{"id": "scorpion", "shadow": 20, "reach": 18, "biome": "desert", "hp": 4, "wander": 12, "speed": 34, "behaviour": "chase", "range": 48, "damage": 10, "poison": 6},
+	{"id": "snake", "shadow": 16, "reach": 18, "biome": "swamp", "hp": 4, "wander": 14, "speed": 36, "behaviour": "chase", "range": 48, "damage": 9, "poison": 10},
+	{"id": "goat", "body": [12, 6], "shadow": 20, "reach": 20, "biome": "mountains", "hp": 8, "wander": 16, "speed": 46, "behaviour": "chase", "range": 36, "damage": 8},
+	{"id": "crab", "shadow": 18, "reach": 13, "biome": "beach", "hp": 4, "wander": 10, "speed": 26, "behaviour": "chase", "range": 30, "damage": 5},
+	{"id": "bat", "shadow": 10, "reach": 12, "biome": "cave", "hp": 3, "wander": 30, "speed": 56, "behaviour": "chase", "range": 90, "damage": 5},
+	{"id": "spider", "shadow": 20, "reach": 13, "biome": "cave", "hp": 7, "wander": 12, "speed": 34, "behaviour": "chase", "range": 70, "damage": 8, "poison": 6}
 ]

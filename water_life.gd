@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 func all() -> Array[WaterCreature]:
 	var alive: Array[WaterCreature] = []
 	for c in _list:
-		if is_instance_valid(c) and not c.is_queued_for_deletion():
+		if is_instance_valid(c) and not c.is_dying() and not c.is_queued_for_deletion():
 			alive.append(c)
 	_list = alive
 	return _list

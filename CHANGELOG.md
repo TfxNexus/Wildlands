@@ -3,6 +3,11 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Every creature redrawn (2.2):** slimes, rabbit, boar, wolf, goat, scorpion, snake, crab, bat, spider, shark, turtle, jellyfish and shoals now turn to face four ways and have pictures for standing, walking, attacking, getting hurt and dying. They are bigger and all in one style, made by our own tool.
+- **Bosses at their own size (2.2):** the Slime King has a jewelled crown and a face, the Great Boar red bristles, scars and big tusks. They used to be small sprites blown up.
+- **You can see attacks coming (2.2).** Creatures stop and wind up for a moment before they hit. Step back in time and they miss. Touching one no longer hurts by itself, except for bosses.
+- **Creatures fall over when they die (2.2)** instead of disappearing at once.
+- **Creative panel:** bosses have a picture too.
 - **Blocking is a real pose (2.2).** Raising a shield lifts the arm that holds it: in front of your chest, held out ahead of you from the side, and seen from the back when you face away. It stays up while you walk and lights up when it stops a hit.
 - **One shield, one look (2.2).** The shield on your arm, raised, in the bag and as an icon is now the same shield, for wood and iron alike.
 - **Drawing the bow is a pose (2.2):** the bow points where you aim, and the string and arrow go back as the shot gets stronger.

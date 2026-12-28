@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwtbe8fm5drae"
-path="res://.godot/imported/wolf.png-a08eb04426189bcdcb027522cc8635c6.ctex"
+uid="uid://bs33y32n6n4ml"
+path="res://.godot/imported/shoal.png-f808e9954409df6bc7cd276208378fee.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/pack/wolf.png"
-dest_files=["res://.godot/imported/wolf.png-a08eb04426189bcdcb027522cc8635c6.ctex"]
+source_file="res://assets/art/creatures/shoal.png"
+dest_files=["res://.godot/imported/shoal.png-f808e9954409df6bc7cd276208378fee.ctex"]
 
 [params]
 

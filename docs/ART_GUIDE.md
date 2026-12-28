@@ -14,9 +14,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `water.png` | 64×272 | 4 animation frames across. Row 0: shallow. Rows 1-16: deep water for corner masks 0-15 |
 | `ground.png` | 384×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor from `import_pixel_crawler.py`): columns 0-15 corner masks, 16-23 plain variants |
 | `foam.png` | 256×16 | 16 corner masks of coast foam |
-| `enemy.png` | 96×16 | Slime: rest, crouch, spring, air, fall, splat |
-| `animals.png` | 96×16 | Rabbit: sit, ear twitch, crouch, leap, top, land |
-| `creatures.png` | 64×96 | 4 frames × boar, wolf, scorpion, snake, goat, crab (facing right) |
+| `creatures/<id>.png` | 15 × 3 cells | One sheet per creature, square cells (32 to 104 px). Rows: down, side (right), up. Columns: 2 idle, 6 walk, 2 wind-up, 1 strike, 1 hurt, 3 die. Feet at three quarters of the cell. Made by `tools/draw_creatures.py` |
 | `objects.png` | 64×96 | Only row 3 (campfire, 2 frames) is used |
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
 | `walls.png` | 384×24 | 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
@@ -26,9 +24,6 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
 | `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |
-| `enemy_spitter.png` | 96×16 | Spitter slime, same layout as `enemy.png` |
-| `cave_creatures.png` | 64×32 | 4 frames × bat, spider |
-| `water_creatures.png` | 64×64 | 4 frames × shoal, turtle, jellyfish, shark (`tools/draw_water_life.py`) |
 | `digging.png` | 64×16 | Three stages of digging, then the hole |
 | `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
 | `bobber.png` | 8×8 | Fishing float |
@@ -65,7 +60,6 @@ Since 1.7 the game loads these from `pack/`, not the script-drawn versions above
 
 | File | Layout |
 |---|---|
-| `hare.png`, `boar.png`, `wolf.png` | 32 px cells, one row facing right: idle, idle (look), 6 walk frames. Named per creature in `data/creatures.json` |
 | `walls.png`, `furniture.png`, `floor.png`, `props.png`, `structures.png` | Same layout as the script-drawn sheet of the same name |
 | `cave_rock.png` | 768×384, 24 px cells: cave rock for every set of rock neighbours. The set is a number (1 N, 2 E, 4 S, 8 W, 16 NE, 32 SE, 64 SW, 128 NW; a corner only counts when both sides beside it do). Column = number % 16, row = number / 16; the right half is the same for odd columns of the map. 47 are used |
 | `veins.png` | 24 px cells drawn over the rock. Rows: copper, coal, iron, gold. Columns: in a rock face, in solid rock |
@@ -89,7 +83,7 @@ The reference is the CraftPix scenery in `assets/art/pack/`: trees, rocks, bushe
 | Texture | Small clusters that show what it is made of. No flat fills, no single stray pixels |
 | Shadow | A soft oval on the ground under everything that stands or walks |
 | Pixels | One art pixel is one game pixel. **No enlarging, shrinking or free turning in the game.** Need another size or angle? Draw it |
-| Palette | `tools/palette.gpl`: 129 colours from the CraftPix scenery and animals, the cave rock, our ground and our water. Opens in Pixelorama and LibreSprite |
+| Palette | `tools/palette.gpl`: 235 colours from the CraftPix scenery, our creatures, the cave rock, our ground and our water. Opens in Pixelorama and LibreSprite |
 
 ### Sizes
 | Thing | Height in pixels |
@@ -129,7 +123,7 @@ Wall, door, window, floor, roof, stairs, fence and gate of one material are draw
 6. **[owner]** approves it. Then tick `docs/ART_REPLACEMENTS.md`.
 
 ### What each source is for
-Script-drawn art is good at ground, water, icons, interface, particles and simple objects. It is weak at people, creatures and anything organic: use a pack, a hand drawing or a cleaned-up AI sketch for those (`docs/ASSET_PLAN.md`).
+Script-drawn art is good at ground, water, icons, interface, particles and simple objects. It is weak at people: use a pack or a hand drawing for those (`docs/ASSET_PLAN.md`). Creatures work when they are sculpted from 3D shapes and printed as pixels (`tools/draw_creatures.py`, D-072).
 
 ## Adding an item icon
 1. Save it as a 16x16 PNG named after the item: `tools/icons/<item id>.png`.

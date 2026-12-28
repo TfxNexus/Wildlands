@@ -1,5 +1,5 @@
-"""Makes the shared palette (D-060) from the art that sets the standard: the CraftPix scenery
-and animals, plus the cave rock, our ground and water. Near-equal colours are merged. Writes tools/palette.gpl, which
+"""Makes the shared palette (D-060) from the art that sets the standard: the CraftPix scenery,
+our creatures, the cave rock, our ground and water. Near-equal colours are merged. Writes tools/palette.gpl, which
 Pixelorama and LibreSprite can open, and tools/check_art.py compares art with it.
 Only run it again if the scenery changes: python tools/make_palette.py"""
 import collections
@@ -10,7 +10,9 @@ from PIL import Image
 
 from check_art import CLOSE, PALETTE, lab
 
-SOURCES = ["pack/trees", "pack/rocks", "pack/plants", "pack/landmarks", "pack/hare", "pack/boar", "pack/wolf", "pack/cave_rock", "ground", "water"]
+SOURCES = ["pack/trees", "pack/rocks", "pack/plants", "pack/landmarks", "pack/cave_rock", "ground", "water"] + \
+    ["creatures/" + name for name in ("boar", "wolf", "goat", "rabbit", "slime", "spitter", "slime_king", "great_boar", "scorpion", "snake",
+                                      "crab", "bat", "spider", "shark", "turtle", "jellyfish", "shoal")]
 
 counts = collections.Counter()
 for name in SOURCES:

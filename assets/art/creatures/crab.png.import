@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://q1ubjwx2yudv"
-path="res://.godot/imported/hare.png-5796bf96f7748989da7e8510e0f47df6.ctex"
+uid="uid://bgge7g0s2p8mb"
+path="res://.godot/imported/crab.png-9a6491a10c3f509d56b518d4e7cd4ed2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/pack/hare.png"
-dest_files=["res://.godot/imported/hare.png-5796bf96f7748989da7e8510e0f47df6.ctex"]
+source_file="res://assets/art/creatures/crab.png"
+dest_files=["res://.godot/imported/crab.png-9a6491a10c3f509d56b518d4e7cd4ed2.ctex"]
 
 [params]
 

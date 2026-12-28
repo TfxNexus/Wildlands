@@ -15,11 +15,11 @@ What needs better art and how far it is. **Read this before any art task.** Rule
 |---|---|---|---|
 | [x] | Player, with every armour layer | `player.png`, `player_*.png` | Flat, thick outline; two frames for every tool action |
 | [x] | Held tools and shields | drawn from icons in code | Shrunk icons lose pixels (A-21). Needs proper hand-held sprites |
-| [ ] | Slime, spitter | `enemy.png`, `enemy_spitter.png` | Plain balls, no attack frames |
-| [ ] | Slime King, Great Boar | enlarged sprites | Blocky (A-20). Need their own art |
-| [ ] | Goat, scorpion, snake, crab | `creatures.png` | 16 px, flat, hard to read beside the 32 px boar |
-| [ ] | Bat, spider | `cave_creatures.png` | Tiny, dark on dark |
-| [ ] | Shoal, turtle, jellyfish, shark | `water_creatures.png` | Reads well for water shapes, but flat. Check in the reference scene |
+| [x] | Slime, spitter | `creatures/` | Plain balls, no attack frames |
+| [x] | Slime King, Great Boar | enlarged sprites | Blocky (A-20). Need their own art |
+| [x] | Goat, scorpion, snake, crab | `creatures/` | 16 px, flat, hard to read beside the 32 px boar |
+| [x] | Bat, spider | `creatures/` | Tiny, dark on dark |
+| [x] | Shoal, turtle, jellyfish, shark | `creatures/` | Reads well for water shapes, but flat. Check in the reference scene |
 | [ ] | Hare, boar, wolf | `pack/` | Right style. Missing: up and down views, attack, death |
 
 ## Wave 3: things you build and find

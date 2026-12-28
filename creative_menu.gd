@@ -103,16 +103,15 @@ func _build() -> void:
 		"Spawn":
 			_search_box()
 			var grid := _card_grid(CARD * 2 + 4)
-			_card(grid, CreativePictures.slime(), "Slime", "slime", _creative.spawn.bind("slime"))
+			_card(grid, CreativePictures.creature("slime"), "Slime", "slime", _creative.spawn.bind("slime"))
 			for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
 				var id: String = def["id"]
-				_card(grid, CreativePictures.animal(def), id.capitalize(), id, _creative.spawn.bind(id))
+				_card(grid, CreativePictures.creature(id), id.capitalize(), id, _creative.spawn.bind(id))
 			for def: Dictionary in WaterLife.defs():
 				var id: String = def["id"]
-				_card(grid, CreativePictures.swimmer(def), id.capitalize(), id, _creative.spawn.bind(id))
-			var bosses := _row()
+				_card(grid, CreativePictures.creature(id), id.capitalize(), id, _creative.spawn.bind(id))
 			for id: String in _world.bosses.ids():
-				_button(bosses, _world.bosses.display_name(id), _travel.bind(_world.bosses.summon.bind(id)))
+				_card(grid, CreativePictures.creature(id), _world.bosses.display_name(id), id, _travel.bind(_world.bosses.summon.bind(id)))
 			_button(_row(), "Drop test loot", _creative.drop_loot)
 			var last := _row()
 			_button(last, "Elite: %s" % ("On" if _creative.elite else "Off"), _flip.bind("elite"))

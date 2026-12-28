@@ -1,6 +1,6 @@
 [
-	{"id": "shoal", "row": 0, "waters": ["pond", "sea"], "weight": 6, "behaviour": "shoal", "hp": 1, "wander": 14, "speed": 46, "range": 40, "damage": 0, "min_depth": 1, "spawn_depth": 1, "fade": 0.75},
-	{"id": "turtle", "row": 1, "waters": ["sea"], "weight": 3, "behaviour": "flee", "hp": 8, "wander": 8, "speed": 30, "range": 44, "damage": 0, "min_depth": 1, "spawn_depth": 1},
-	{"id": "jellyfish", "row": 2, "waters": ["sea"], "weight": 3, "behaviour": "drift", "hp": 3, "wander": 6, "speed": 6, "range": 14, "damage": 5, "poison": 5, "min_depth": 1, "spawn_depth": 2, "fade": 0.85},
-	{"id": "shark", "row": 3, "waters": ["sea"], "weight": 2, "behaviour": "chase", "hp": 14, "wander": 16, "speed": 64, "range": 120, "damage": 14, "min_depth": 2, "spawn_depth": 4, "deep": true}
+	{"id": "shoal", "waters": ["pond", "sea"], "weight": 6, "behaviour": "shoal", "hp": 1, "wander": 14, "speed": 46, "range": 40, "damage": 0, "min_depth": 1, "spawn_depth": 1, "fade": 0.75},
+	{"id": "turtle", "waters": ["sea"], "weight": 3, "behaviour": "flee", "hp": 8, "wander": 8, "speed": 30, "range": 44, "damage": 0, "min_depth": 1, "spawn_depth": 1},
+	{"id": "jellyfish", "waters": ["sea"], "weight": 3, "behaviour": "drift", "hp": 3, "wander": 6, "speed": 6, "range": 14, "damage": 5, "poison": 5, "min_depth": 1, "spawn_depth": 2, "fade": 0.85},
+	{"id": "shark", "waters": ["sea"], "weight": 2, "behaviour": "chase", "hp": 14, "wander": 16, "speed": 64, "range": 120, "damage": 14, "min_depth": 2, "spawn_depth": 4, "deep": true}
 ]

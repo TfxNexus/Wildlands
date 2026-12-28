@@ -127,34 +127,6 @@ def bluish(r, g, b):
     return b >= r
 
 
-# --- Animals ------------------------------------------------------------------
-
-def animal_sheet(idle, walk, cell=32):
-    """One row, facing right: idle, idle (look), then six walk frames.
-    All frames share one box, so the legs move and the body does not jitter."""
-    frames = [idle.crop((x, 96, x + 32, 128)) for x in (0, 64)]
-    count = walk.width // 32
-    frames += [walk.crop((i * 32, 96, i * 32 + 32, 128)) for i in (j % count for j in range(6))]
-    boxes = [f.getbbox() for f in frames]
-    bottom = max(b[3] for b in boxes)
-    sheet = new(cell * len(frames), cell)
-    for i, frame in enumerate(frames):
-        sheet.alpha_composite(frame.crop((0, 0, 32, bottom)), (i * cell, cell - bottom))
-    return sheet
-
-
-def build_animals(packs):
-    def load(animal, action):
-        return packs(HUNT, "With_Shadow/%s/%s_%s_with_shadow.png" % (animal, animal, action))
-
-    animal_sheet(load("Boar", "Idle"), load("Boar", "Walk")).save(os.path.join(OUT, "boar.png"))
-    animal_sheet(load("Hare", "Idle"), load("Hare", "Walk")).save(os.path.join(OUT, "hare.png"))
-    # there is no wolf in the packs: the fox, repainted grey
-    orange = lambda r, g, b: r > b + 20
-    wolf = [recolour(load("Fox", a), (108, 116, 138), orange, keep_dark=40) for a in ("Idle", "walk")]
-    animal_sheet(*wolf).save(os.path.join(OUT, "wolf.png"))
-
-
 # --- Things on the ground -----------------------------------------------------
 
 def red_mushroom(packs):
@@ -452,7 +424,7 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     packs = Packs(sys.argv[1])
-    for build in (build_animals, build_props, build_structures, build_cave,
+    for build in (build_props, build_structures, build_cave,
                   build_floor, build_walls, build_furniture, build_decor, build_icons):
         build(packs)
     print("1.7 art written to", os.path.abspath(OUT))

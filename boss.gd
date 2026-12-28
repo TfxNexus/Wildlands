@@ -10,12 +10,12 @@ signal died
 const HIT_COOLDOWN := 1.0
 const WINDUP_SECONDS := 0.7
 const CHARGE_SECONDS := 0.55
-const ANIM_SECONDS := 0.12
+const TOUCH_SECONDS := 0.2   # the strike picture after it hits you
 
 var def: Dictionary
 
 var _cooldown := 0.0
-var _anim := 0.0
+var _touch := 0.0
 var _clock := 0.0     # time in the current phase
 var _phase := "chase"  # "chase", "windup" or "charge"
 var _charge_dir := Vector2.ZERO
@@ -29,21 +29,14 @@ func setup(world, boss: Dictionary) -> void:
 	max_hp = hp
 	damage = float(def["damage"])
 	knockback = 0.0
-	_tint = Color(String(def.get("tint", "ffffff")))
-	hit_radius = 5.0 * float(def.get("scale", 2))
+	hit_radius = float(def["hit_radius"])
 
 
 func _ready() -> void:
-	_sprite.texture = load(String(def["sprite"]))
-	_sprite.region_enabled = true
-	_sprite.offset = Vector2(0, 2 - int(def.get("cell", FRAME)) / 2.0)
-	bar_y = float(def.get("bar_y", bar_y))
-	_sprite.scale = Vector2.ONE * float(def.get("scale", 2))  # whole numbers keep pixels square
-	_sprite.modulate = _tint
+	_dress(String(def["id"]))
 	body = Vector2(14, 8)
 	add_child(ContactShadow.new(int(hit_radius * 2.0) + 10, 1.0))
 	add_child(_sprite)
-	_animate(0.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -56,7 +49,7 @@ func _physics_process(delta: float) -> void:
 	var reach := CONTACT_RANGE + hit_radius * 0.6
 	match _phase:
 		"chase":
-			if to_player.length() > reach * 0.6:
+			if to_player.length() > reach * 0.85:
 				_move(to_player.normalized() * float(def["speed"]) * delta)
 			if _clock >= float(def["charge_every"]):
 				_enter("windup")
@@ -72,8 +65,15 @@ func _physics_process(delta: float) -> void:
 				_enter("chase")
 	if to_player.length() <= reach and _cooldown <= 0.0:
 		_cooldown = HIT_COOLDOWN
+		_touch = TOUCH_SECONDS
 		touched_player.emit(damage, global_position)
-	_animate(delta)
+	_touch = maxf(0.0, _touch - delta)
+	_face(to_player if _phase == "chase" else _charge_dir)
+	_pose(delta, _phase != "windup")
+	if _phase == "windup":
+		_show("windup", _clock / WINDUP_SECONDS)
+	elif _phase == "charge" or _touch > 0.0:
+		_show("strike", 0.0)
 
 
 func _enter(phase: String) -> void:
@@ -85,14 +85,6 @@ func _move(step: Vector2) -> void:
 	for axis in [Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
 		if axis != Vector2.ZERO and _world.bodies.creature_can_go(self, global_position + axis):
 			global_position += axis
-
-
-func _animate(delta: float) -> void:
-	_anim += delta
-	var frames: Array = def["frames"]
-	var column := int(frames[int(_anim / ANIM_SECONDS) % frames.size()])
-	var cell := int(def.get("cell", FRAME))
-	_sprite.region_rect = Rect2(column * cell, int(def.get("row", 0)) * cell, cell, cell)
 
 
 ## The boss has its bar at the top of the screen instead.
@@ -108,4 +100,4 @@ func _on_hurt() -> void:
 
 func _die() -> void:
 	died.emit()
-	queue_free()
+	_collapse()

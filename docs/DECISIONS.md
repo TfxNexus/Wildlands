@@ -434,7 +434,7 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Consequences:** Extends D-035. Blueprints are also how places are made for 2.7 and 2.8.
 
 ## D-064: Minimum animation for anything alive
-- **Status:** Proposed
+- **Status:** Built for creatures in 2.2
 - **Decision:** Four directions, walk, attack with a visible wind-up, hurt and die for every creature; real frames for each player action.
 - **Consequences:** Fewer creatures at first, but finished ones. Fights become fairer, so damage numbers need another look.
 
@@ -479,3 +479,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Caves are stored 32,768 tiles south (D-069 and before). Godot's y-sort compares heights with a relative margin, about 5 px at that distance, so a rock was drawn over a player standing 5 px in front of it.
 - **Decision:** Underground, an object's sorting point moves from its foot to the middle of its solid part (`_sort_lift()`). The body box keeps you further away than the margin on both sides. Moving the caves closer would have changed every saved cave.
 - **Consequences:** When 2.3 gives the world real levels, caves should sit at their own small coordinates, and this can go.
+
+## D-072: Creatures are sculpted, then printed as pixels
+- **Status:** Accepted and built in 2.2
+- **Context:** D-064 asks for four directions and an attack for every creature. No free pack we may share has our animals, and drawing 17 creatures by hand from every side would never match.
+- **Decision:** `tools/draw_creatures.py` builds each creature from eggs and tubes, poses it, and prints it from the front, side and back with a few shades and an outline. It replaces the CraftPix hare, boar and wolf. Attacks take 0.4 s of wind-up (`attack` in `data/balance.json`), and only hit if you are still in reach.
+- **Consequences:** A new creature is one function, and it always matches itself and the others. Creatures became easier to dodge, so their damage may need to go up after testing.

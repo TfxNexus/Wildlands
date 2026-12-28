@@ -26,18 +26,21 @@ MAX_BLUR = 5.0    # % of see-through pixels that are not a dark shadow
 
 # sheet: (cell, has an outline, cell height if it is not square)
 SHEETS = {
-    "character/tools": (64, True), "enemy": (16, True), "enemy_spitter": (16, True),
-    "creatures": (16, True), "cave_creatures": (16, True), "water_creatures": (16, True),
+    "character/tools": (64, True),
     "camp": (48, True), "raft": (32, True), "stumps": (32, True), "digging": (16, False),
     "hazards": (16, False), "ground": (16, False), "water": (16, False),
-    "pack/hare": (32, True), "pack/boar": (32, True), "pack/wolf": (32, True),
     "pack/trees": (64, True), "pack/rocks": (32, True), "pack/plants": (48, True),
     "pack/landmarks": (112, True), "pack/structures": (96, True), "pack/walls": (24, False),
     "pack/furniture": (24, True), "pack/cave": (24, True), "pack/cave_rock": (24, False), "pack/veins": (24, True), "pack/props": (16, True),
     "pack/decor": (16, False), "pack/floor": (16, False), "pack/icon_grid": (16, True),
+    "creatures/slime": (32, True), "creatures/spitter": (32, True), "creatures/rabbit": (48, True), "creatures/boar": (56, True),
+    "creatures/wolf": (64, True), "creatures/goat": (72, True), "creatures/scorpion": (48, True), "creatures/snake": (48, True),
+    "creatures/crab": (40, True), "creatures/bat": (40, True), "creatures/spider": (40, True), "creatures/slime_king": (96, True),
+    "creatures/great_boar": (104, True), "creatures/shark": (80, False), "creatures/turtle": (48, False),
+    "creatures/jellyfish": (64, False), "creatures/shoal": (40, False),
 }
-GLASS = ["water", "water_creatures"]  # see-through on purpose
-OWN_SHADOW = ["trees", "rocks", "plants", "walls", "stumps", "cave_rock"]  # drawn in the picture, or not needed
+GLASS = ["water", "creatures/shark", "creatures/turtle", "creatures/jellyfish", "creatures/shoal"]  # see-through on purpose
+OWN_SHADOW = ["trees", "rocks", "plants", "walls", "stumps", "cave_rock", *(name.split("/")[1] for name in SHEETS if name.startswith("creatures/"))]  # drawn in the picture, or not needed
 
 
 @functools.lru_cache(maxsize=None)

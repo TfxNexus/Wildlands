@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4x87nfpvni21"
-path="res://.godot/imported/water_creatures.png-70738fc93bfc49f7268b4e40927e83f5.ctex"
+uid="uid://ds4l1ahf270st"
+path="res://.godot/imported/bat.png-6c27c4ac61dac131ab2ce01a61ff52f7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/water_creatures.png"
-dest_files=["res://.godot/imported/water_creatures.png-70738fc93bfc49f7268b4e40927e83f5.ctex"]
+source_file="res://assets/art/creatures/bat.png"
+dest_files=["res://.godot/imported/bat.png-6c27c4ac61dac131ab2ce01a61ff52f7.ctex"]
 
 [params]
 
