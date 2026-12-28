@@ -3,6 +3,11 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Blocking is a real pose (2.2).** Raising a shield lifts the arm that holds it: in front of your chest, held out ahead of you from the side, and seen from the back when you face away. It stays up while you walk and lights up when it stops a hit.
+- **One shield, one look (2.2).** The shield on your arm, raised, in the bag and as an icon is now the same shield, for wood and iron alike.
+- **Drawing the bow is a pose (2.2):** the bow points where you aim, and the string and arrow go back as the shot gets stronger.
+- **Eating, drinking and healing (2.2):** food goes to the mouth in your hand and gets smaller, a bottle is tipped, a salve is held to the chest. They used to float beside you.
+- **Arms hang and swing with what they carry (2.2),** so a tool or shield no longer drifts off the hand.
 - **Fixed: cave rock drawn over you (2.2).** Standing right in front of a rock underground, you could still end up behind it. Caves lie so far south in the world that Godot could no longer tell who was in front. The same goes for chests, furnaces and crystals down there.
 - **Items are held properly (2.2):** tools sit in a closed fist and point away from the body, in the game and in the bag. Every item has its own picture for the hand instead of a shrunk icon, and the bow is held upright. The shovel swings from the hand.
 - **New faces (2.2):** bigger eyes, eyebrows, a mouth and a little colour on the cheeks.

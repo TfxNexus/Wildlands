@@ -122,9 +122,3 @@ CHESTS = {   # 8 x 9, from the neck down; the belt is row 6
     "tusks": (chest("d......d", "rr....rr", ".rr..rr", "..r..r", "...rr", "", "dddddddd"),
               chest("d......d", "....rrr", "...rr", "...r", "", "", "dddddddd"), chest("d......d", "", "..dddd", "", "..dddd", "", "dddddddd")),
 }
-SHIELD = (pic({0: "..#######", 1: ".#ddddddd#", 2: "#dlllbbbbd#", 3: "#dllbbbbbd#", 4: "#dlbbrbbbd#", 5: "#dbbrrrbbd#",
-               6: "#dbbbrbbbd#", 7: "#dbbbbbbbd#", 8: ".#dbbbbbd#", 9: ".#dbbbbbd#", 10: "..#dbbbd#", 11: "...#ddd#", 12: "....###"}, 11, 13),
-          pic({0: "...####", 1: "..#dddd#", 2: ".#dllbbd#", 3: ".#dlbbbd#", 4: ".#dbrbbd#", 5: ".#dbrbbd#", 6: ".#dbrbbd#",
-               7: ".#dbbbbd#", 8: "..#dbbd#", 9: "..#dbbd#", 10: "...#dd#", 11: "....##"}, 11, 13),
-          pic({0: "..#######", 1: ".#ddddddd#", 2: "#ddddddddd#", 3: "#dddrrrddd#", 4: "#dddrddddd#", 5: "#dddrrrddd#",
-               6: "#ddddddddd#", 7: "#ddddddddd#", 8: ".#ddddddd#", 9: ".#ddddddd#", 10: "..#ddddd#", 11: "...#ddd#", 12: "....###"}, 11, 13))

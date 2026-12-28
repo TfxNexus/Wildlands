@@ -48,7 +48,9 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 |---|---|
 | `body.png` | 48 px cells, 40 poses × 3 rows (down, side, up). Not a picture: red says which part a pixel is (skin, shirt, legs, boots, belt), green the same with a skirt, blue the place on the chest |
 | `heads.png` | 21×26 cells: faces, hair, helmets. Three directions; two rows each, in front of the body and behind it |
-| `chests.png`, `shield.png` | Collars, buttons and belts; the shield on the arm |
+| `chests.png` | Collars, buttons and belts |
+| `shields.png` | 14 px cells, one row per shield (wood, iron): front, side, back. Made from the icons by `draw_held.py`; where it sits in each pose is in `data/character_poses.json` |
+| `bow.png` | 32 px cells: the bow while drawing, the string further back in each. Aims right; the game turns it |
 | `held.png` | 32 px cells, one per icon in the order of `icon_grid.png`: the item in a hand. The fist closes around the middle of the cell. Made from the icons by `tools/draw_held.py`, after `build_icons.py` |
 | `tools.png` | 64 px cells: axe, pickaxe and sword in the 12 swinging poses, in 6 materials |
 

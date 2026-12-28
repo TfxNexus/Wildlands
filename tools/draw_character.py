@@ -10,7 +10,8 @@ Writes in assets/art/character/ (cells are POSES wide, rows are down, side, up):
   heads.png   21 x 26 cells: faces, hair and helmets, 3 columns (down, side, up); two rows
               for each style: in front of the body, behind it
   chests.png  8 x 9 cells: collars, buttons, belts. One row per style, 3 columns
-and data/character_poses.json: where the head and the right hand are in every pose.
+and data/character_poses.json: where the head, the hand with the item and the shield are in every pose.
+The shields and what you hold come from draw_held.py.
 character_art.gd puts them together with the colours in data/characters.json.
 """
 import io
@@ -22,7 +23,7 @@ from collections import deque
 
 from PIL import Image
 
-from character_parts import CHESTS, HEADS, SHIELD
+from character_parts import CHESTS, HEADS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "assets", "art", "character")
@@ -34,15 +35,21 @@ HEAD_X, HEAD_Y = 22, 14              # where a heads.png cell starts in it
 POSES = [("idle", "Idle_Base/Idle", (0, 1, 2, 3)), ("walk", "Walk_Base/Walk", range(6)),
          ("run", "Run_Base/Run", range(6)), ("chop", "Slice_Base/Slice", (0, 5, 6, 7)),
          ("mine", "Crush_Base/Crush", (0, 3, 6, 7)), ("punch", "Pierce_Base/Pierce", (0, 3, 5, 6)),
-         ("pick", "Collect_Base/Collect", (1, 3, 5)), ("eat", "Collect_Base/Collect", (6, 7)),
+         ("pick", "Collect_Base/Collect", (1, 3, 5)), ("cheer", "Collect_Base/Collect", (7,)),
          ("hurt", "Hit_Base/Hit", (1,)), ("fish", "Fishing_Base/Fishing", (0, 5)),
+         # from here on the arms are ours (ARMS): the pack's "carry" bodies have theirs up, out of the way
+         ("hold", "Carry_Idle/Carry_Idle", range(4)), ("holdwalk", "Carry_Walk/Carry_Walk", range(6)),
+         ("holdrun", "Carry_Run/Carry_Run", range(6)),
+         ("guard", "Carry_Idle/Carry_Idle", range(4)), ("guardwalk", "Carry_Walk/Carry_Walk", range(6)),
+         ("aim", "Carry_Idle/Carry_Idle", (0, 0, 0)), ("aimwalk", "Carry_Walk/Carry_Walk", tuple(range(6)) * 3),
+         ("eat", "Carry_Idle/Carry_Idle", (0, 0, 0)),
          ("fall", "Death_Base/Death", (1, 3, 5, 7))]
 WITH_TOOL = ("chop", "mine", "punch")
 AREAS = ("line", "skin", "shirt", "legs", "boots", "belt", "skirt")   # code = area * 4 + shade + 1
 FRONT = 128                          # added to the code of an arm in front of the face
 # poses with an arm in front of the face (elsewhere a difference there is only a blink)
 ARM_OVER_FACE = {("mine", "Side", 0), ("mine", "Up", 0), ("mine", "Up", 2), ("mine", "Up", 3),
-                 ("eat", "Down", 0), ("eat", "Down", 1), ("eat", "Side", 0), ("eat", "Side", 1),
+                 ("cheer", "Down", 0), ("cheer", "Side", 0),
                  ("fish", "Side", 0), ("fish", "Up", 0)}
 
 
@@ -226,6 +233,92 @@ def skirt_of(out, hip):
     return skirt
 
 
+OURS = ("hold", "holdwalk", "holdrun", "guard", "guardwalk", "aim", "aimwalk", "eat")
+SWING = {"holdwalk": (-5, -3, 0, 2, 0, -3), "guardwalk": (-6, -5, -4, -4, -4, -5), "holdrun": (-6, -3, 1, 3, 1, -3)}
+BOB = (0, 0, -1, 0, 0, -1)
+
+
+def arms_of(name, way, i):
+    """Our own arms, from the neck: [(points from shoulder to hand, shade, in front of the
+    body)], then where the item is held, then the shield: (middle, view, behind the body)."""
+    bob = BOB[i % 6] if name.endswith(("walk", "run")) else 0
+    if name.startswith("hold"):
+        if way == "Down":
+            return ([((-4, 2), (-6, 5), (-6, 8 + bob)), 1, True], [((3, 2), (5, 5), (5, 8 - bob)), 1, True]), (-6, 8 + bob), ((7, 7 - bob), 0, False)
+        if way == "Up":
+            return ([((-4, 2), (-6, 5), (-6, 8 - bob)), 1, True], [((3, 2), (5, 5), (5, 8 + bob)), 1, True]), (5, 8 + bob), ((-8, 7 - bob), 2, True)
+        x = SWING.get(name, (-5,) * 6)[i]
+        return ([((1, 2), (4, 5), (6, 7 + bob)), 0, False], [((-2, 2), (x // 2 - 2, 5), (x, 8 - abs(x) // 5)), 1, True]), (6, 7 + bob), ((x + 1, 7), 0, False)
+    if name.startswith("guard"):
+        if way == "Down":      # the elbow sticks out behind the raised shield
+            return ([((-4, 2), (-6, 5), (-6, 8 + bob)), 1, True], [((3, 2), (8, 5), (8, 6), (4, 5)), 1, True]), (-6, 8 + bob), ((1, 5), 0, False)
+        if way == "Up":
+            return ([((-4, 2), (-8, 4), (-8, 2)), 1, True], [((3, 2), (5, 5), (5, 8 + bob)), 1, True]), (5, 8 + bob), ((-7, 1), 2, True)
+        x = SWING.get(name, (-6,) * 6)[i]
+        return ([((-1, 2), (-4, 5), (x, 7)), 0, False], [((-1, 2), (2, 5), (7, 4)), 1, True]), (x, 7), ((10, 4), 1, True)
+    if name.startswith("aim"):  # three steps: the string further back in each
+        step = i if name == "aim" else i // 6
+        if way == "Down":
+            return ([((3, 2), (5, 6), (0, 11)), 1, True], [((-4, 2), (-7, 4), (-1, (6, 4, 2)[step])), 1, True]), (0, 11), None
+        if way == "Up":
+            return ([((-4, 2), (-8, -1), (-6, -7)), 1, False], [((3, 2), (7, 0), (6, -4 + step)), 1, False]), (0, -17), None
+        return ([((1, 2), (5, 4), (9, 5)), 0, False], [((-2, 2), (-6, 4), ((4, 2, -1)[step], 5)), 1, True]), (9, 5), None
+    # eat: the hand comes up to the mouth, or beside it to tip a bottle
+    down, side = ((-5, 7), (-3, 3), (-9, -1))[i], ((7, 6), (7, 2), (12, -1))[i]
+    if way == "Down":
+        return ([((-4, 2), (-7, 6), down), 1, True], [((3, 2), (5, 5), (5, 8)), 1, True]), down, ((7, 7), 0, False)
+    if way == "Up":
+        return ([((-4, 2), (-6, 5), (-6, 8)), 1, True], [((3, 2), (6, 4), (4, 1)), 1, False]), (4, 1), ((-8, 7), 2, True)
+    return ([((1, 2), (4, 6), side), 0, True], [((-2, 2), (-4, 5), (-5, 8)), 1, True]), side, ((-4, 7), 0, False)
+
+
+def without_arms(px, face):
+    """A "carry" body with the raised arms taken off, and its shoulders closed."""
+    top = max(y for x, y in face)
+    out = {p: c for p, c in px.items() if p in face or p[1] > top}
+    for (x, y), c in list(out.items()):
+        if c != BLACK and (x, y) not in face:
+            for i, j in AROUND4:
+                if (x + i, y + j) not in out and y + j > top - 1:
+                    out[(x + i, y + j)] = BLACK
+    return out
+
+
+def add_arm(out, skirt, face, neck, arm):
+    """Draws an arm two pixels wide with a hand and an outline. Returns its pixels."""
+    points, shade, front = arm
+    points = [(neck[0] + x, neck[1] + y) for x, y in points]
+    sleeve, fist = set(), set()
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        n = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for k in range(n + 1):
+            x, y = round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n)
+            sleeve |= {(x + i, y + j) for i in (-1, 0) for j in (-1, 0)}
+    hx, hy = points[-1]
+    fist = {(hx + i, hy + j) for i in (-1, 0, 1) for j in (-2, -1, 0)} - {(hx + 1, hy)}
+    arm_pixels = sleeve | fist
+    new = {}
+    for p in arm_pixels:
+        new[p] = ("skin", min(2, shade + (1 if shade and p == (hx - 1, hy - 2) else 0))) if p in fist else \
+            ("shirt", shade if (p[0] + 1, p[1]) in arm_pixels or not shade else shade)
+    for (x, y) in arm_pixels:
+        for i, j in AROUND4:
+            p = (x + i, y + j)
+            joint = abs(p[0] - points[0][0]) + abs(p[1] - points[0][1]) <= 3 and p in out
+            if p not in arm_pixels and not joint:
+                new[p] = ("line", 0)
+    done = set()
+    for p, v in new.items():
+        if not front and (p in out or p in skirt or p in face):
+            continue
+        if front and v[0] == "line" and out.get(p, ("",))[0] == "skin":
+            continue                           # don't cut into the other hand
+        out[p] = v
+        skirt.pop(p, None)
+        done.add(p)
+    return done
+
+
 def text_cells(names, art, w, h, keys, rows):
     sheet = Image.new("RGBA", (w * 3, h * rows * len(names)))
     for i, name in enumerate(names):
@@ -249,7 +342,8 @@ def main(source):
     body = Image.new("RGBA", (count * CELL, 3 * CELL))
     tool_count = sum(len(f) for n, _, f in POSES if n in WITH_TOOL)
     tools = Image.new("RGBA", (tool_count * 64, 3 * 64 * len(MATERIALS)))
-    places = {"poses": {}, "head": {w.lower(): [] for w in DIRS}, "hand": {w.lower(): [] for w in DIRS}}
+    places = {"poses": {}, "head": {w.lower(): [] for w in DIRS}, "hand": {w.lower(): [] for w in DIRS},
+              "shield": {w.lower(): [] for w in DIRS}}
     column = tool_column = 0
     for name, file, frames in POSES:
         places["poses"][name] = [column, len(frames)]
@@ -258,9 +352,21 @@ def main(source):
                 look = "Side" if name == "fall" else way
                 px = pixels(sheet(file, look).crop((frame * 64, 0, frame * 64 + 64, 64)))
                 at = find_head(px, heads[look])
-                out, tool, neck, hip, hands = split(px, heads[look], at, (name, look, i))
-                skirt = skirt_of(out, hip) if name != "fall" else {}
                 face = {(x + at[0], y + at[1]) for x, y in heads[look]}
+                if name in OURS:
+                    px = without_arms(px, face)
+                key = (name if name not in OURS else "walk" if name.endswith("walk") else "run" if name.endswith("run") else "idle", look, i)
+                out, tool, neck, hip, hands = split(px, heads[look], at, key)
+                skirt = skirt_of(out, hip) if name != "fall" else {}
+                armed, held, shield = set(), None, None
+                if name in OURS:
+                    out = {p: ("shirt", v[1]) if v[0] == "skin" else v for p, v in out.items()}
+                    arms, held, shield = arms_of(name, way, i)
+                    for arm in arms:
+                        armed |= add_arm(out, skirt, face, neck, arm)
+                elif name != "fall":           # on the arm, never lower than the feet
+                    x, y = {"Down": (6, 7), "Side": (-3, 7), "Up": (-7, 7)}[way]
+                    shield = ((x, min(y, 9 - at[1])), 2 if way == "Up" else 0, way == "Up")
                 for p in set(out) | set(skirt):
                     x, y = column * CELL + p[0] - LEFT, row * CELL + p[1] - TOP
                     if not (0 <= p[0] - LEFT < CELL and 0 <= p[1] - TOP < CELL):
@@ -271,7 +377,7 @@ def main(source):
                         codes.append(code + FRONT if code and p in face else code)
                     chest = 0
                     cx, cy = p[0] - neck[0] + 4, p[1] - neck[1]
-                    if out.get(p, ("",))[0] in ("shirt", "belt") and 0 <= cx < 8 and 0 <= cy < 9:
+                    if p not in armed and out.get(p, ("",))[0] in ("shirt", "belt") and 0 <= cx < 8 and 0 <= cy < 9:
                         chest = 1 + cy * 8 + cx
                     body.putpixel((x, y), (codes[0], codes[1], chest, 255))
                 for m, ramp in enumerate(MATERIALS):
@@ -280,10 +386,19 @@ def main(source):
                         tools.putpixel((tool_column * 64 + p[0], (m * 3 + row) * 64 + p[1]), colour + (255,))
                 places["head"][way.lower()].append(list(at))
                 right = (max if look != "Down" else min)(hands) if hands else (neck[0], hip)
+                if held:
+                    right = (neck[0] + held[0], neck[1] + held[1])
                 places["hand"][way.lower()].append([right[0] - 32, right[1] - 32])
+                if shield:                     # middle x, y, view, behind the body
+                    (x, y), view, behind = shield
+                    places["shield"][way.lower()].append([neck[0] - 32 + x, neck[1] - 32 + y, view, int(behind)])
+                else:                          # both hands are busy: it is put away
+                    places["shield"][way.lower()].append([])
             column += 1
             if name in WITH_TOOL:
                 tool_column += 1
+    first = places["poses"]["eat"][0]          # at the chest, at the mouth, tipping a bottle
+    places["poses"].update({"eat": [first, 2], "drink": [first, 3], "heal": [first, 1]})
     os.makedirs(OUT, exist_ok=True)
     body.save(os.path.join(OUT, "body.png"))
     tools.save(os.path.join(OUT, "tools.png"))
@@ -294,11 +409,10 @@ def main(source):
     places["chests"] = list(CHESTS)
     text_cells(list(HEADS), HEADS, 21, 26, grey, 2).save(os.path.join(OUT, "heads.png"))
     text_cells(list(CHESTS), CHESTS, 8, 9, grey, 1).save(os.path.join(OUT, "chests.png"))
-    text_cells(["shield"], {"shield": SHIELD}, 11, 13, grey, 1).save(os.path.join(OUT, "shield.png"))
     with open(os.path.join(ROOT, "data", "character_poses.json"), "w", newline="\n") as file:
         text = json.dumps(places, separators=(", ", ": "))
         file.write(text.replace('"head": {', '\n"head": {').replace('"hand": {', '\n"hand": {')
-                   .replace('"heads":', '\n"heads":').replace("]], ", "]],\n") + "\n")
+                   .replace('"shield": {', '\n"shield": {').replace('"heads":', '\n"heads":').replace("]], ", "]],\n") + "\n")
 
 
 if __name__ == "__main__":

@@ -24,6 +24,8 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.2**
+- [ ] Shields: wear the wood one, then the iron one. Standing, walking and blocking (hold right click) in all four directions. Same shield in the bag?
+- [ ] Draw the bow in all four directions, also while walking. Eat, drink and use a salve
 - [ ] Caves: stand right below and right above rocks, chests and crystals. You should never be covered from below (fixed 2026-12-28)
 - [ ] Hold a pickaxe, sword, shovel, bow, rod, torch and some food, facing all four ways, and look at yourself in the bag
 - [ ] New faces, the wreck's right side, bow, iron shield, and the Leaf shelter (it was called Lean-to)

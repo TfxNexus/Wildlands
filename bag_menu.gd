@@ -334,17 +334,18 @@ func _process(delta: float) -> void:
 	_model_time += delta
 	var frame := int(_model_time * 4.0) % 4
 	_model.texture = _world.player.portrait(frame)
+	var column: int = _world.player.portrait_column(frame)
 	var held: String = _world.inventory.held()
 	_model_item.visible = held != "" and held != GameState.equipment.get("off", "")
 	_model_fist.visible = _model_item.visible
 	if held != "":
 		(_model_item.texture as AtlasTexture).region = PlayerLook.held_region(held)
 		(_model_fist.texture as AtlasTexture).atlas = _model.texture.atlas
-		(_model_fist.texture as AtlasTexture).region = PlayerLook.fist_region("down", frame)
+		(_model_fist.texture as AtlasTexture).region = PlayerLook.fist_region("down", column)
 		# in the hand, at the same spot as in the world (2 screen px per art px)
 		var frame_middle := _model.size / 2.0 + (Vector2.ONE * Player.FRAME / 2.0 - Player.PORTRAIT.get_center()) * 2.0
 		for part: TextureRect in [_model_item, _model_fist]:
-			part.position = frame_middle + PlayerLook.hand("down", frame) * 2.0 - part.size / 2.0
+			part.position = frame_middle + PlayerLook.hand("down", column) * 2.0 - part.size / 2.0
 
 
 func _unhandled_input(event: InputEvent) -> void:

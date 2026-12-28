@@ -12,7 +12,7 @@ const WEAR_HEIGHT := {"head": -23.0, "body": -8.0, "feet": 1.0}   # from the pla
 const WIND_UP := 0.3    # share of a chop or mine spent raising the tool (hits count at once)
 ## What the character does meanwhile (Player.act). Resting and the rest keep still.
 const POSES := {"swing": "punch", "chop": "chop", "mine": "mine", "punch": "punch", "eat": "eat",
-	"drink": "eat", "wear": "eat", "craft": "eat", "pick": "pick", "toss": "punch", "reel": "fish"}
+	"drink": "drink", "heal": "heal", "wear": "cheer", "craft": "cheer", "pick": "pick", "toss": "punch", "reel": "fish"}
 const FORGET := 6.0     # a half-broken block heals after this long
 
 var damage := {}        # cell -> {"hits", "need", "age"}
@@ -26,6 +26,7 @@ var _motion := "swing"
 var _swing_dir := Vector2.DOWN
 var _tool := ""
 var _icons: Texture2D = load(Icons.PATH)
+var _held: Texture2D = load(PlayerLook.HELD_PATH)
 
 
 func _init(world: Node2D) -> void:
@@ -182,7 +183,7 @@ func _draw() -> void:
 	for got in _gained:
 		var done: float = got["age"] / 0.5
 		var at: Vector2 = (_world.player.position + Vector2(0, -28.0 - 10.0 * sin(done * PI / 2.0))).round()
-		draw_texture_rect_region(_icons, Rect2(at - Vector2(5, 5), Vector2(10, 10)),
+		draw_texture_rect_region(_icons, Rect2(at - Vector2(8, 8), Vector2(16, 16)),
 			Icons.region(got["id"]), Color(1, 1, 1, minf(1.0, 3.0 * (1.0 - done))))
 	if _swing_left <= 0.0:
 		return
@@ -212,32 +213,46 @@ func _draw() -> void:
 			draw_arc(center, 16.0, _swing_dir.angle() - 1.4, angle, 10, Color(1, 1, 1, 0.55), 2.0)
 
 
-## Food or a drink lifted to the mouth: food gets smaller with each bite and drops
-## crumbs, a drink tips up and drips.
+## Food or a drink in the hand that goes to the mouth: food gets smaller with each bite and
+## drops crumbs, a drink tips over and drips.
 func _draw_mouthful(t: float) -> void:
-	var face: Vector2 = _world.player.position + Vector2(_face_side() * 5.0, -13.0)
-	var at := (face + Vector2(0, 7.0 * (1.0 - minf(1.0, t / 0.25)))).round()
 	var eating := _motion == "eat"
-	var size := 12.0 if not eating or t < 0.45 else (9.0 if t < 0.75 else 6.0)
-	var tip := 0.0 if eating or t < 0.25 else -0.9 * _face_side()
-	draw_set_transform(at, tip)
-	draw_texture_rect_region(_icons, Rect2(-size / 2.0, -size / 2.0, size, size), _icon_region())
-	draw_set_transform(Vector2.ZERO)
+	var hand: Vector2 = _world.player.position + _world.player.hand_point()
+	if _world.player.facing.y >= 0:   # facing away, your head is in front of it
+		_draw_in_hand(hand, 1.0 if not eating or t < 0.45 else (0.7 if t < 0.75 else 0.4), _world.player.is_tipping())
 	if t < 0.3:
 		return
 	var color := Color("e8b45c") if eating else Color("7ccaff")
+	var mouth: Vector2 = _world.player.position + Vector2(5.0 * _world.player.facing.x, -8.0)
 	for i in 3:
 		var fall := fmod(t * 3.0 + i / 3.0, 1.0)
-		var bit := (face + Vector2((i - 1) * 3.0, 2.0 + 9.0 * fall)).round()
-		draw_rect(Rect2(bit, Vector2(2, 2)), Color(color, 1.0 - fall))
+		var bit := (mouth + Vector2((i - 1) * 3.0, 9.0 * fall)).round()
+		draw_rect(Rect2(bit, Vector2(1, 1) if eating else Vector2(1, 2)), Color(color, 1.0 - fall))
+
+
+## The used item held in the fist at `hand`, at its drawn size. `left`: how much of it is
+## not eaten yet. `tipped`: on its side, a drink being poured.
+func _draw_in_hand(hand: Vector2, left: float, tipped: bool) -> void:
+	var cell := PlayerLook.held_region(_tool)
+	var size := PlayerLook.HELD_CELL
+	var bitten := roundf(12.0 * (1.0 - left))   # eaten from the top
+	var part := Rect2(cell.position + Vector2(0, 5.0 + bitten), Vector2(size, size - 5.0 - bitten))
+	# facing you the hand is left of the mouth, facing sideways it is in front of it
+	var side := 1.0 if _world.player.facing.x == 0 else -_face_side()
+	draw_set_transform(hand.round(), PI / 2.0 * side if tipped else 0.0, Vector2(side, 1.0))
+	draw_texture_rect_region(_held, Rect2(Vector2(-18, -11.0 + bitten), part.size), part)
+	draw_set_transform(Vector2.ZERO)
+	var fist: Rect2 = _world.player.fist_region()
+	draw_set_transform(hand.round(), 0.0, Vector2(_face_side(), 1.0))
+	draw_texture_rect_region(_world.player.sheet(), Rect2(-fist.size / 2.0, fist.size), fist)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## The remedy held to the chest, then green crosses rising.
 func _draw_heal(t: float) -> void:
 	var here: Vector2 = _world.player.position
-	if t < 0.45:
-		var at := (here + Vector2(_face_side() * 6.0, -8.0)).round()
-		draw_texture_rect_region(_icons, Rect2(at - Vector2(6, 6), Vector2(12, 12)), _icon_region())
+	if t < 0.6 and _world.player.facing.y >= 0:
+		_draw_in_hand(here + _world.player.hand_point(), 1.0, false)
 	for i in 3:
 		var rise := clampf((t - 0.2 - i * 0.12) / 0.5, 0.0, 1.0)
 		if rise <= 0.0 or rise >= 1.0:
@@ -254,7 +269,7 @@ func _draw_wear(t: float) -> void:
 	var on: Vector2 = _world.player.position + Vector2(0, WEAR_HEIGHT.get(ItemDefs.slot(_tool), -3.0))
 	if t < 0.6:
 		var at := (on + Vector2(0, -14.0 * (1.0 - t / 0.6))).round()
-		draw_texture_rect_region(_icons, Rect2(at - Vector2(6, 6), Vector2(12, 12)), _icon_region())
+		draw_texture_rect_region(_icons, Rect2(at - Vector2(8, 8), Vector2(16, 16)), _icon_region())
 		return
 	var out := 5.0 + 8.0 * (t - 0.6) / 0.4
 	for i in 4:
@@ -270,7 +285,7 @@ func _draw_craft(t: float) -> void:
 		for i in 8:
 			var way := Vector2.from_angle(i * TAU / 8.0)
 			draw_line(at + way * out, at + way * (out + 3.0), Color("ffd23c"), 1.0)
-	draw_texture_rect_region(_icons, Rect2(at - Vector2(7, 7), Vector2(14, 14)), _icon_region())
+	draw_texture_rect_region(_icons, Rect2(at - Vector2(8, 8), Vector2(16, 16)), _icon_region())
 
 
 ## Which side of the body things are held on: the way you face, or your right.

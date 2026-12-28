@@ -26,7 +26,9 @@ const HURT_SECONDS := 0.18
 const FALL_SECONDS := 0.6
 const BLINK_SECONDS := 0.1   # one off and on while invulnerable
 ## Poses that repeat by themselves; the others are stepped by act().
-const POSE_FPS := {"idle": 4.0, "walk": 11.0, "run": 14.0}
+const POSE_FPS := {"idle": 4.0, "walk": 11.0, "run": 14.0, "hold": 4.0, "holdwalk": 11.0, "holdrun": 14.0,
+	"guard": 4.0, "guardwalk": 8.0}
+const AIM_STEPS := 3         # how far the string is back, in pictures
 
 
 ## Short white arc shown in front of the player when attacking.
@@ -68,6 +70,8 @@ var hands_busy := false
 var guarding := false
 ## True while the bow is being drawn (archery.gd): slower, no sprinting.
 var drawing := false
+var draw_power := 0.0       # 0 to 1: how far the string is back
+var _aim_time := 0.0
 var _look := PlayerLook.new()
 var _boat := Boat.new()
 var _shadow := ContactShadow.new(14, 3.0)
@@ -126,9 +130,15 @@ func _build_sprite() -> void:
 ## The character standing and facing you, for the inventory screen: one picture per step
 ## of breathing, cut close around the body.
 func portrait(step: int) -> AtlasTexture:
-	var frame := _frame(step % int(CharacterArt.poses()["poses"]["idle"][1]), 0)
+	var frame := _frame(portrait_column(step), 0)
 	frame.region = Rect2(frame.region.position + PORTRAIT.position, PORTRAIT.size)
 	return frame
+
+
+## The pose of that picture: standing with something in the hand, or empty handed.
+func portrait_column(step: int) -> int:
+	var pose: Array = CharacterArt.poses()["poses"]["hold" if held_item != "" or equipment.has("off") else "idle"]
+	return int(pose[0]) + step % int(pose[1])
 
 
 func _frame(column: int, row: int) -> AtlasTexture:
@@ -138,7 +148,7 @@ func _frame(column: int, row: int) -> AtlasTexture:
 	return a
 
 
-## Takes a pose for a while: "chop", "mine", "punch", "pick", "eat", "hurt" or "fish".
+## Takes a pose for a while: "chop", "mine", "punch", "pick", "eat", "drink", "hurt" or "fish".
 func act(pose: String, seconds: float) -> void:
 	_pose = pose
 	_pose_time = seconds
@@ -147,12 +157,12 @@ func act(pose: String, seconds: float) -> void:
 
 
 ## Which frame of a pose shows, `t` of the way through it. Swings wind up, strike fast and
-## then hold; the others step evenly, and eating goes back and forth.
+## then hold; the others step evenly. Eating goes to the mouth twice.
 static func pose_frame(pose: String, t: float, count: int) -> int:
 	if pose in PlayerLook.TOOL_POSES:
 		return 0 if t < 0.3 else (1 if t < 0.6 else (2 if t < 0.85 else 3))
-	if pose == "eat":
-		return int(t * 6.0) % count
+	if pose in ["eat", "drink"]:
+		return 0 if t < 0.2 or (pose == "eat" and t > 0.45 and t < 0.55) else count - 1
 	return mini(int(t * count), count - 1)
 
 
@@ -172,7 +182,21 @@ func _update_animation(moving: bool) -> void:
 		_sprite.stop()
 		_sprite.frame = pose_frame(pose, 1.0 - _pose_left / _pose_time, count) if _pose_left > 0.0 else count - 1
 		return
-	var anim: String = (("run_" if sprint_scale > 1.0 else "walk_") if moving else "idle_") + dir_name
+	if drawing:   # the arms follow the string, the legs keep walking
+		var step := mini(int(draw_power * AIM_STEPS), AIM_STEPS - 1)
+		_sprite.animation = ("aimwalk_" if moving else "aim_") + dir_name
+		_sprite.stop()
+		_sprite.frame = step * 6 + int(_aim_time * 8.0) % 6 if moving else step
+		return
+	var stance := ""
+	if guarding:
+		stance = "guard"
+	elif not boating and (held_item != "" or equipment.has("off")):
+		stance = "hold"
+	var anim := stance + ("" if stance != "" else "idle")
+	if moving:
+		anim = stance + ("run" if sprint_scale > 1.0 and not guarding else "walk")
+	anim += "_" + dir_name
 	if _sprite.animation != anim or not _sprite.is_playing():
 		_sprite.play(anim)
 
@@ -237,18 +261,46 @@ func wants_sprint() -> bool:
 
 
 ## Keeps the worn armour and the held item up to date.
-func _process(_delta: float) -> void:
-	var shown_gear := equipment
-	if guarding:  # shield.gd draws it held up instead
-		shown_gear = equipment.duplicate()
-		shown_gear.erase("off")
-	_look.dress(look, shown_gear)
+func _process(delta: float) -> void:
+	_aim_time += delta
+	_look.dress(look, equipment)
 	var frames := _sprite.sprite_frames
 	var shown := frames.get_frame_texture(_sprite.animation, _sprite.frame) as AtlasTexture
 	var pose := String(_sprite.animation).get_slice("_", 0)
 	var empty := dead or (pose not in PlayerLook.TOOL_POSES and (hands_busy or boating or _pose_left > 0.0))
 	_look.hold("" if empty or held_item == equipment.get("off", "") else held_item, pose,
 		String(_sprite.animation).get_slice("_", 1), int(shown.region.position.x) / FRAME, _sprite.flip_h)
+
+
+## Where the hand with the item is right now, from the player node.
+func hand_point() -> Vector2:
+	var shown := _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame) as AtlasTexture
+	var at := PlayerLook.hand(String(_sprite.animation).get_slice("_", 1), int(shown.region.position.x) / FRAME)
+	return _sprite.position + Vector2(-at.x if _sprite.flip_h else at.x, at.y)
+
+
+## The fingers of that hand, on the character's sheet.
+func fist_region() -> Rect2:
+	var shown := _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame) as AtlasTexture
+	return PlayerLook.fist_region(String(_sprite.animation).get_slice("_", 1), int(shown.region.position.x) / FRAME)
+
+
+## True while a drink is at the mouth.
+func is_tipping() -> bool:
+	return String(_sprite.animation).begins_with("drink") and _sprite.frame > 0
+
+
+func sheet() -> Texture2D:
+	return _look.sheet
+
+
+## Where the shield is right now, as [middle from the player node, view on shields.png].
+func shield_point() -> Array:
+	var shown := _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame) as AtlasTexture
+	var at: Array = CharacterArt.poses()["shield"][String(_sprite.animation).get_slice("_", 1)][int(shown.region.position.x) / FRAME]
+	if at.is_empty():
+		return []
+	return [_sprite.position + Vector2(-at[0] if _sprite.flip_h else at[0], at[1]), int(at[2])]
 
 
 func is_swinging() -> bool:

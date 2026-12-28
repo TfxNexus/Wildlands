@@ -13,8 +13,7 @@ const DIRS: Array[String] = ["down", "side", "up"]   # rows
 const HEAD_CELL := Vector2i(21, 26)
 const HEAD_AT := Vector2i(14, 6)       # where a head picture goes when the head hasn't moved
 const CHEST_CELL := Vector2i(8, 9)
-const SHIELD_CELL := Vector2i(11, 13)
-const SHIELD_AT: Array[Vector2i] = [Vector2i(26, 25), Vector2i(20, 25), Vector2i(10, 25)]   # by row
+const SHIELD_CELL := 14
 const INK := Color("1d1626")
 const BELT: Array[Color] = [Color("4a2e18"), Color("5a3820"), Color("8a5a2c")]
 const BLUSH := Color("ee6a62")
@@ -83,6 +82,11 @@ static func material_of(item: String) -> int:
 	return int(_info()["tools"].get(item, -1))
 
 
+## Which row of shields.png a shield has.
+static func shield_row(item: String) -> int:
+	return int(_info()["worn"].get(item, {}).get("shield", 0))
+
+
 ## True if wearing this item changes how you look.
 static func shows(item: String) -> bool:
 	return _info()["worn"].has(item)
@@ -112,7 +116,7 @@ static func build(look: Dictionary, equipment: Dictionary) -> Image:
 		"skin": ramps["skin"][1], "shade": ramps["skin"][0],
 		"blush": (ramps["skin"][1] as Color).lerp(BLUSH, 0.4), "mouth": (ramps["skin"][0] as Color).lerp(LIPS, 0.55)}
 	var heads: Array = [[look["face"], hair, paint], [look["hair"], hair, paint]]
-	var shield := {}
+	var shield := -1                       # row of shields.png
 	for slot: String in equipment:
 		var worn: Dictionary = info["worn"].get(equipment[slot], {})
 		var trim := paint.duplicate()
@@ -127,12 +131,11 @@ static func build(look: Dictionary, equipment: Dictionary) -> Image:
 		if worn.has("head"):
 			heads.append([worn["head"], _colors(worn["colors"]), trim])
 		if worn.has("shield"):
-			shield = {"ramp": _colors(worn["shield"]), "paint": trim}
+			shield = int(worn["shield"])
 	var out := Image.create(_size.x, _size.y, false, Image.FORMAT_RGBA8)
 	for part: Array in heads:
 		_add_head(out, part[0], 1, part[1], part[2])
-	if not shield.is_empty():
-		_add_shield(out, shield, [2])   # facing away, it is on the far side
+	_add_shield(out, shield, true)
 	var chest_paint := paint.duplicate()
 	chest_paint["accent"] = chest_accent
 	var layers := _paint_body(ramps, look["legs"] == "skirt", _chest_colors(chest, ramps["shirt"], chest_paint))
@@ -141,8 +144,7 @@ static func build(look: Dictionary, equipment: Dictionary) -> Image:
 	for part: Array in heads:
 		_add_head(out, part[0], 0, part[1], part[2])
 	out.blend_rect(layers[1], whole, Vector2i.ZERO)
-	if not shield.is_empty():
-		_add_shield(out, shield, [0, 1])
+	_add_shield(out, shield, false)
 	return out
 
 
@@ -204,12 +206,18 @@ static func _add_head(out: Image, style: String, layer: int, ramp: Array[Color],
 			_blend_in_cell(out, pictures[1 if column >= falling else way], at, column, way)
 
 
-static func _add_shield(out: Image, shield: Dictionary, rows: Array) -> void:
-	for way: int in rows:
-		var picture := _painted("shield", Rect2i(Vector2i(way, 0) * SHIELD_CELL, SHIELD_CELL), shield["ramp"], shield["paint"])
-		var places: Array = poses()["head"][DIRS[way]]
-		for column: int in int(poses()["poses"]["fall"][0]):
-			_blend_in_cell(out, picture, SHIELD_AT[way] + Vector2i(int(places[column][0]), int(places[column][1])), column, way)
+## The shield where the arm is in each pose: [middle x, y, view, 1 if behind the body].
+static func _add_shield(out: Image, row: int, behind: bool) -> void:
+	if row < 0:
+		return
+	for way in 3:
+		var places: Array = poses()["shield"][DIRS[way]]
+		for column in places.size():
+			var at: Array = places[column]
+			if at.is_empty() or (int(at[3]) == 1) != behind:
+				continue
+			var picture := _sheet("shields").get_region(Rect2i(int(at[2]) * SHIELD_CELL, row * SHIELD_CELL, SHIELD_CELL, SHIELD_CELL))
+			_blend_in_cell(out, picture, Vector2i(int(at[0]), int(at[1])) + Vector2i.ONE * (CELL - SHIELD_CELL) / 2, column, way)
 
 
 ## Blends a picture into one pose, cut off at the edges of its cell.

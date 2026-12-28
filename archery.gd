@@ -68,6 +68,7 @@ func stop() -> void:
 	drawing = false
 	drawn = 0.0
 	_world.player.drawing = false
+	_world.player.draw_power = 0.0
 	queue_redraw()
 
 
@@ -86,6 +87,7 @@ func _process(delta: float) -> void:
 		return
 	drawn += delta
 	_world.player.drawing = true
+	_world.player.draw_power = power()
 	var down := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) if _mouse else Input.is_action_pressed("attack")
 	if not down:
 		release(_aim())
@@ -98,8 +100,10 @@ func _draw() -> void:
 		return
 	var at: Vector2 = _world.player.position
 	var full := power() >= 1.0
-	draw_rect(Rect2(at + Vector2(-8, -36), Vector2(16, 3)), Color(0.07, 0.04, 0.12, 0.9))
-	draw_rect(Rect2(at + Vector2(-7, -35), Vector2(14.0 * power(), 1)), Color("ffd23c") if full else Color.WHITE)
+	var over := at + Vector2(0, -8 if _world.player.facing.y < 0 else 0)   # clear of a bow held up
+	draw_rect(Rect2(over + Vector2(-8, -36), Vector2(16, 3)), Color(0.07, 0.04, 0.12, 0.9))
+	draw_rect(Rect2(over + Vector2(-7, -35), Vector2(14.0 * power(), 1)), Color("ffd23c") if full else Color.WHITE)
 	var way := _aim().normalized()
-	draw_line(at + Projectile.LIFT + way * 9.0, at + Projectile.LIFT + way * (12.0 + 8.0 * power()),
+	var clear := 28.0 if _world.player.facing.y < 0 else 20.0   # past the arrow on the bow
+	draw_line(at + Projectile.LIFT + way * clear, at + Projectile.LIFT + way * (clear + 3.0 + 8.0 * power()),
 		Color(1, 1, 1, 0.7), 1.0)

@@ -26,8 +26,8 @@
 		"hide_cap": {"head": "cap", "colors": ["74492a", "a87444", "cc9860"], "accent": "eadcc0"},
 		"iron_helmet": {"head": "helmet", "colors": ["626a82", "9aa4b8", "d8deea"], "accent": "c4503c"},
 		"gold_helmet": {"head": "helmet", "colors": ["b8761c", "e4a428", "ffd860"], "accent": "c4503c"},
-		"wood_shield": {"shield": ["3a2412", "8a5a2c", "b8803f"], "accent": "9aa0b4"},
-		"iron_shield": {"shield": ["3c5a6c", "73a8bc", "b4dce6"], "accent": "f2c23a"}
+		"wood_shield": {"shield": 0},
+		"iron_shield": {"shield": 1}
 	},
 	"tools": {"axe": 1, "pickaxe": 1, "copper_axe": 2, "copper_pickaxe": 2, "iron_axe": 3, "iron_pickaxe": 3, "gold_pickaxe": 4,
 		"wood_sword": 0, "stone_sword": 1, "copper_sword": 2, "iron_sword": 3, "gold_sword": 4, "king_blade": 5}

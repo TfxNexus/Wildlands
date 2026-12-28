@@ -3,7 +3,7 @@ extends Node
 ## The off-hand shield (1.8, D-044). Hold right click, with nothing else claiming it, to raise it.
 ## A raised shield stops part of a hit from in front, for some stamina.
 
-const SIZE := 16.0      # pixels on screen
+const SHEET_PATH := "res://assets/art/character/shields.png"
 const FLASH := 0.15     # seconds the shield lights up after a block
 
 ## True while right click is held for the shield (set by hand_controls.gd).
@@ -19,9 +19,9 @@ func _init(world: Node2D) -> void:
 
 
 func _ready() -> void:
-	_sprite.texture = load(Icons.PATH)
+	# the shield itself is part of the character (character_art.gd); this is the flash on it
+	_sprite.texture = load(SHEET_PATH)
 	_sprite.region_enabled = true
-	_sprite.scale = Vector2.ONE * (SIZE / 16.0)
 	_sprite.visible = false
 	_world.player.add_child(_sprite)
 
@@ -58,10 +58,13 @@ func _process(delta: float) -> void:
 	var player: Player = _world.player
 	player.guarding = up
 	_flash = maxf(0.0, _flash - delta)
-	_sprite.visible = up
-	if not up:
+	var at := player.shield_point() if up and _flash > 0.0 else []
+	_sprite.visible = not at.is_empty()
+	if at.is_empty():
 		return
-	_sprite.region_rect = Icons.region(worn())
-	_sprite.position = Vector2(player.facing) * 8.0 + Vector2(0, -7)
+	var cell := CharacterArt.SHIELD_CELL
+	_sprite.region_rect = Rect2(int(at[1]) * cell, CharacterArt.shield_row(worn()) * cell, cell, cell)
+	_sprite.position = at[0]
+	_sprite.flip_h = player.facing.x < 0
 	_sprite.show_behind_parent = player.facing.y < 0
-	_sprite.self_modulate = Color(2, 2, 2) if _flash > 0.0 else Color.WHITE
+	_sprite.modulate = Color(3, 3, 3, _flash / FLASH)

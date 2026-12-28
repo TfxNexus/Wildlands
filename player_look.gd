@@ -9,6 +9,7 @@ const TOOLS_PATH := "res://assets/art/character/tools.png"
 const TOOL_CELL := 64
 const HELD_PATH := "res://assets/art/character/held.png"   # one cell per icon, made for the hand
 const HELD_CELL := 32
+const BOW_PATH := "res://assets/art/character/bow.png"     # aimed: three steps of the string
 const FIST := Vector2(4, 4)
 ## Poses that have their own picture of an axe, a pickaxe or a sword.
 const TOOL_POSES: Array[String] = ["chop", "mine", "punch"]
@@ -22,6 +23,7 @@ var _shown := ""
 var _items: Texture2D = load(HELD_PATH)
 var _fist := Sprite2D.new()   # the fingers again, over what they hold
 var _tools: Texture2D = load(TOOLS_PATH)
+var _bow: Texture2D = load(BOW_PATH)
 
 
 func _init() -> void:
@@ -72,6 +74,21 @@ func hold(id: String, pose: String, way: String, column: int, flipped: bool) -> 
 	var swing := pose in TOOL_POSES
 	var first: int = CharacterArt.poses()["poses"][pose][0]
 	_fist.visible = not swing and way != "up"
+	rotation = 0.0
+	_fist.rotation = 0.0
+	if pose.begins_with("aim"):
+		texture = _bow
+		var step := (column - first) / (1 if pose == "aim" else 6)
+		region_rect = Rect2(step * HELD_CELL, 0, HELD_CELL, HELD_CELL)
+		var grip := hand(way, column)
+		position = Vector2(-grip.x if flipped else grip.x, grip.y)
+		flip_h = flipped
+		flip_v = false
+		# drawn aiming to the right; a quarter turn for the others keeps the pixels whole
+		rotation = {"down": PI / 2.0, "side": 0.0, "up": -PI / 2.0}[way]
+		show_behind_parent = way == "up"
+		_place_fist(way, column, flipped)
+		return
 	if swing and material >= 0:
 		first = CharacterArt.poses()["poses"][TOOL_POSES[0]][0]
 		texture = _tools
@@ -86,9 +103,17 @@ func hold(id: String, pose: String, way: String, column: int, flipped: bool) -> 
 	var at := hand(way, column)
 	position = Vector2(-at.x if flipped else at.x, at.y)
 	# always away from the body: facing you, the right hand is on the left of the picture
-	flip_h = (way == "down") != flipped
+	var back := way == "side" and pose.begins_with("guard")   # held behind you, the shield is in front
+	flip_h = (way == "down" or back) != flipped
 	flip_v = swing and way != "up" and column > first   # comes down in the swing
-	show_behind_parent = way == "up"
+	show_behind_parent = way == "up" or back
+	_fist.visible = _fist.visible and not back
+	_place_fist(way, column, flipped)
+
+
+## The fingers go over the middle of what is held, and stay upright when that is turned.
+func _place_fist(way: String, column: int, flipped: bool) -> void:
 	_fist.region_rect = fist_region(way, column)
 	_fist.flip_h = flipped
-	_fist.position = -FIST / 2.0
+	_fist.rotation = -rotation
+	_fist.position = (-FIST / 2.0).rotated(-rotation)

@@ -92,6 +92,35 @@ func _run() -> void:
 	hand.hold("shovel", "punch", "side", int(poses["poses"]["punch"][0]) + 1, false)
 	_check(hand.visible and hand.flip_v, "and it comes down in a swing")
 
+	print("Shield")
+	var places: Dictionary = poses["shield"]
+	for id: String in ["wood_shield", "iron_shield"]:
+		w.inventory.add(id, 1)
+		w.survival.wear(id)
+		w.player.equipment = state.equipment
+		w.player._pose_left = 0.0
+		for way: Array in [[Vector2i.DOWN, "down"], [Vector2i.RIGHT, "side"], [Vector2i.LEFT, "side"], [Vector2i.UP, "up"]]:
+			w.player.facing = way[0]
+			w.player.guarding = false
+			w.player._update_animation(false)
+			_check(str(w.player._sprite.animation) == "hold_" + way[1], "%s hangs on the arm, %s" % [id, way[1]])
+			var lowered: Vector2 = w.player.shield_point()[0]
+			w.player.guarding = true
+			w.player._update_animation(false)
+			_check(str(w.player._sprite.animation) == "guard_" + way[1], "blocking is a pose")
+			_check(w.player.shield_point()[0].y < lowered.y and (way[1] != "side" or absf(w.player.shield_point()[0].x) > absf(lowered.x)),
+				"with the shield raised")
+	w.player.guarding = false
+	_check(CharacterArt.build(state.look, {"off": "wood_shield"}).get_data() != CharacterArt.build(state.look, {"off": "iron_shield"}).get_data(), "each shield looks like itself")
+	for way: String in places:
+		_check(places[way].size() == poses["head"][way].size(), "a place for it in every pose, %s" % way)
+	w.player.drawing = true
+	for power: float in [0.0, 0.5, 1.0]:
+		w.player.draw_power = power
+		w.player._update_animation(false)
+		_check(w.player._sprite.frame == int(power * 2.0), "the string is back %d%%" % int(power * 100.0))
+	w.player.drawing = false
+
 	print("Poses")
 	for pose: String in ["chop", "mine", "punch"]:
 		_check(Player.pose_frame(pose, 0.0, 4) == 0 and Player.pose_frame(pose, 1.0, 4) == 3, "%s goes from first to last picture" % pose)
