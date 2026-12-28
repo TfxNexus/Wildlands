@@ -32,7 +32,7 @@ var _glow: Texture2D = load("res://assets/art/pack/ore_glow.png")
 var _animated := {}  # Vector2i -> [first column, frame count]
 var _time := 0.0
 var _deep: TileMapLayer               # rounded patches of deeper water
-var _terrain: Array[TileMapLayer] = []  # one layer per land terrain, lowest first
+var _terrain: Array[TileMapLayer] = []  # one layer per land terrain, in TileArt.ORDER
 var _decor := TileMapLayer.new()
 var _faded: Array[Sprite2D] = []
 var _wind := _make_wind()  # shared by every tree and bush
@@ -126,6 +126,14 @@ func refresh(cell: Vector2i) -> void:
 			_set_object(cell + step, near)
 
 
+## Redraws the ground around a cell: the colour of water depends on how far the land is.
+func refresh_corners(cell: Vector2i, reach: int) -> void:
+	for x in range(-reach, reach + 2):
+		for y in range(-reach, reach + 2):
+			if is_drawn(cell + Vector2i(x, y)):
+				_render_corner(cell + Vector2i(x, y))
+
+
 ## Which tiles around a cell are cave rock, in ROCK_AROUND order. A corner only counts
 ## when both tiles beside it are rock too: otherwise it can't be seen.
 func rock_mask(cell: Vector2i) -> int:
@@ -210,7 +218,7 @@ func _render_corner(at: Vector2i) -> void:
 	var deep := 0
 	for i in 4:
 		var cell := at + QUAD[i]
-		var level := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
+		var level := TileArt.ORDER.find(int(TileDefs.get_def(_world.ground_type(cell))["terrain"])) + 1  # 0 is water
 		levels.append(level)
 		if level > 0:
 			land |= 1 << i
@@ -231,14 +239,15 @@ func _render_corner(at: Vector2i) -> void:
 			if levels[i] >= level:
 				mask |= 1 << i
 		var edges := _rand(at, 11) % TileArt.EDGE_SETS
-		var column := mask + (8 + 16 * edges if edges > 0 else 0) if mask != 15 else 16 + _variant(at, level)
-		_terrain[level - 1].set_cell(at, 0, Vector2i(column, level - 1))
+		var terrain := TileArt.ORDER[level - 1]
+		var column := mask + (8 + 16 * edges if edges > 0 else 0) if mask != 15 else 16 + _variant(at, terrain)
+		_terrain[level - 1].set_cell(at, 0, Vector2i(column, terrain - 1))
 
 
 ## Which plain picture to use: grass (terrain 5) sometimes has flowers, in columns 5-7.
-func _variant(at: Vector2i, level: int) -> int:
+func _variant(at: Vector2i, terrain: int) -> int:
 	var r := _rand(at, 2)
-	if level != 5:
+	if terrain != 5:
 		return r % 4
 	return 5 + (r >> 8) % 3 if r % 100 < 10 else (r >> 8) % 5
 
@@ -288,7 +297,7 @@ func _render_cell(cell: Vector2i) -> void:
 		pass  # no grass tufts poking through furniture or ruins
 	elif def.has("dig"):
 		var soil := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
-		_decor.set_cell(cell, 3, Vector2i(int(def["dig"]), maxi(soil, 1) - 1))
+		_decor.set_cell(cell, 3, Vector2i(int(def["dig"]), clampi(soil, 1, TileArt.DUG_SOILS) - 1))
 	elif def.has("overlay"):
 		_decor.set_cell(cell, 1, TileArt.hazard_picture(int(def["overlay"]), _rand(cell, 7)))
 	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):

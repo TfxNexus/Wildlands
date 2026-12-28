@@ -52,7 +52,7 @@ static func at(world: Node2D, cell: Vector2i) -> String:
 
 
 static func _biome(world: Node2D, cell: Vector2i) -> String:
-	return TileDefs.get_def(world.ground_type(cell)).get("biome", "")
+	return world.biome_at(cell)
 
 
 ## On a raft there is only water underfoot, so a lake takes after its closest land

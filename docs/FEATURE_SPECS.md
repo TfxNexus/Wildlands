@@ -64,7 +64,7 @@ Order for every click:
 | Thing | New behaviour |
 |---|---|
 | Felled tree or cactus | Leaves a stump you can step over and build on. The tree returns after 8 to 12 minutes only if the stump is still there. Dig the stump out for good |
-| Hole | Fill it with the shovel (three strikes, after letting go of the button); free in 2.1, costs a block from 2.3 |
+| Hole | Fill it with the shovel (2.1: three free strikes). Since 2.3: lay ground blocks in it, four close it |
 | Bed | Sleep from dusk: skips to dawn if no enemy is near. Hunger and thirst go down as if the night had passed |
 | Campfire | Night creatures won't come within 4 tiles. If something does hit you there, it hurts |
 | Door | One animation; opens for you, and for people later, never for creatures |
@@ -95,6 +95,8 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 - Water next to a pit fills it, up to 7 tiles from its source, so ponds and canals work without flooding the world.
 - Grass creeps back over bare dirt slowly; not under roofs.
 - Digging under a building is blocked with a clear message.
+
+**Built so far (D-074):** the shovel digs every natural ground, also stone and ice, until the tool rules come. A ground is four blocks deep: its surface, then the three in `"soil"` (`data/tiles.json`); taking the last one opens the hole. Swapping open ground needs a shovel in the bag. Water enters pits from the second strike on, waits while someone stands in them, and never enters a finished hole. Not built: pickaxe rule, buckets, grass creeping back, blocks in caves.
 
 ### Material families
 | Family | Kinds | What differs |

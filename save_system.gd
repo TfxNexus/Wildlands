@@ -201,6 +201,13 @@ static func _check(data: Variant) -> String:
 		if typeof(box) != TYPE_ARRAY or box.size() != 3 or not _is_number(box[0]) or not _is_number(box[1]) \
 				or not _is_slots(box[2]):
 			return DAMAGED
+	var laid: Variant = data.get("laid", [])  # optional (2.3)
+	if typeof(laid) != TYPE_ARRAY:
+		return DAMAGED
+	for row in laid:
+		if typeof(row) != TYPE_ARRAY or row.size() != 3 or not _is_number(row[0]) or not _is_number(row[1]) \
+				or typeof(row[2]) != TYPE_ARRAY:
+			return DAMAGED
 	for key in ["tiles", "regrow", "enemies", "under"]:
 		var rows: Variant = data.get(key)
 		if typeof(rows) != TYPE_ARRAY:

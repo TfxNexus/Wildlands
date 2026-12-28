@@ -7,14 +7,19 @@ extends RefCounted
 ## makes the coasts and borders round.
 ##   water.png: 4 animation frames x 17 rows: shallow water, then deep water for masks 0-15
 ##   ground.png: one row per terrain (sand, stone, desert, forest, grass, snow, swamp, mountain,
-##               cave floor (added by tools/import_pixel_crawler.py)):
+##               cave floor (added by tools/import_pixel_crawler.py), then dirt, clay, mud,
+##               gravel and ice (tools/draw_soils.py)):
 ##               columns 0-15 = masks, columns 16-23 = plain variants
 ##               columns 24-39 and 40-55 = the masks again with other ragged edges
 ##   foam.png: 16 masks of the coast's foam and shallows, 4 rows of animation
 ## objects.png is no longer drawn; what stands on the ground comes from assets/art/pack/.
 
 const TILE := 16
-const TERRAINS := 9  # land terrains; "terrain" in tiles.json is 0 for water, 1-9 for these
+const TERRAINS := 14  # land terrains; "terrain" in tiles.json is 0 for water, 1-14 for these
+## The terrains from the lowest to the highest: where two meet, the higher one lies over the
+## lower. The ones you dig up (10 dirt, 11 clay, 12 mud, 13 gravel, 14 ice) fit in between.
+const ORDER: Array[int] = [1, 2, 3, 13, 11, 12, 10, 4, 5, 6, 7, 8, 14, 9]
+const DUG_SOILS := 9  # rows of digging.png: only natural ground has soil of its own
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
 const TORCH_PATH := "res://assets/art/pack/torch.png"   # placed and in the hand
@@ -108,7 +113,7 @@ static func decor_tileset() -> TileSet:
 	dug.texture = load("res://assets/art/digging.png")
 	dug.texture_region_size = Vector2i(TILE, TILE)
 	for x in 4:
-		for y in TERRAINS:  # soil of its own for every kind of ground
+		for y in DUG_SOILS:  # soil of its own for every kind of ground
 			dug.create_tile(Vector2i(x, y))
 	tiles.add_source(dug, 3)
 	return tiles

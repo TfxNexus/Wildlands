@@ -263,5 +263,11 @@
 	"shark_meat",
 	"snake_meat",
 	"turtle_meat",
-	"wolf_meat"
+	"wolf_meat",
+	"desert_block",
+	"forest_block",
+	"grass_block",
+	"rock_block",
+	"stone_block",
+	"swamp_block"
 ]

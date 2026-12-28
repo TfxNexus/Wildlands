@@ -13,7 +13,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL, STUMP, SNOW_STUMP, PALM_STUMP, SWAMP_STUMP, CACTUS_STUMP }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL, STUMP, SNOW_STUMP, PALM_STUMP, SWAMP_STUMP, CACTUS_STUMP, DIRT, CLAY, MUD, GRAVEL, ICE }
 
 
 @export var world_seed: int = 0
@@ -61,6 +61,7 @@ var view_zoom: ViewZoom
 var shield: Shield
 var archery: Archery
 var digging: Digging
+var blocks := GroundBlocks.new(self)
 var sleeping: Sleeping
 var effects: HandEffects
 var bodies := Bodies.new(self)
@@ -275,6 +276,7 @@ func _process(delta: float) -> void:
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta)
+	blocks.update()
 	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):
 		fishing.cancel()
 		hud.toast("Stopped fishing")
@@ -304,10 +306,15 @@ func target_cell() -> Vector2i:
 ## The ground a cell stands on: under anything you built, otherwise the tile itself.
 func ground_type(cell: Vector2i) -> int:
 	var layers: Array = GameState.under.get(cell, [])
-	if not layers.is_empty():
-		return int(layers[0])
-	var type := get_tile(cell)
+	var type := get_tile(cell) if layers.is_empty() else int(layers[0])
 	return original_tile(cell) if TileDefs.get_def(type).has("dig") else type  # dug earth keeps its ground
+
+
+## The climate of a cell. Ground you laid yourself doesn't change it, so a patch of desert
+## sand is no stove in the snow.
+func biome_at(cell: Vector2i) -> String:
+	var type := original_tile(cell) if GameState.laid.has(cell) else ground_type(cell)
+	return TileDefs.get_def(type).get("biome", "")
 
 
 ## True if there is a laid floor here, showing or under a piece of furniture.
@@ -374,6 +381,11 @@ func set_tile(cell: Vector2i, type: int) -> void:
 		GameState.changed_tiles.erase(cell)
 	else:
 		GameState.changed_tiles[cell] = type
+	if map != null and (old == T.WATER) != (type == T.WATER):  # how deep the water around it is
+		for x in range(-3, 4):
+			for y in range(-3, 4):
+				_depth.erase(cell + Vector2i(x, y))
+		_chunks.refresh_corners(cell, 3)
 	_chunks.refresh(cell)
 	tile_changed.emit(cell, old, type)
 

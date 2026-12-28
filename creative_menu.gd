@@ -204,7 +204,7 @@ func _filter() -> void:
 static func kind_of(id: String) -> String:
 	if ItemDefs.slot(id) != "":
 		return "Wear"
-	if Building.PIECES.has(id):
+	if Building.PIECES.has(id) or GroundBlocks.is_block(id):
 		return "Build"
 	if ItemDefs.tool_kind(id) != "" or ItemDefs.value(id, "damage") > 0.0 or id == "arrow":
 		return "Tools"

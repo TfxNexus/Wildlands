@@ -491,3 +491,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** One raw meat and one cooked fish stood for everything, and raw and cooked pictures didn't match.
 - **Decision:** Meats are items in the group "meat", like the fish. Each raw item names its cooked one. One recipe with `"cooks": true` serves a whole group and takes what is in your hand first. The cooked picture is made from the raw one by script.
 - **Consequences:** The Cook tab stays short however many kinds are added. Meat takes more bag slots than before. The plain raw and cooked meat stay for old saves and as the picture for "any meat".
+
+## D-074: Ground blocks use the storage we already have
+- **Status:** Accepted and built in 2.3 (first step)
+- **Context:** 2.3 plans a new world format with levels and three slots (D-057, save version 7). Digging up and laying ground doesn't need it: every ground is already a tile of its own.
+- **Decision:** A laid ground is an ordinary changed tile. One optional list in the save (`laid`) keeps which blocks lie below it. Natural ground is described in `data/tiles.json` (`block`, `soil`). New grounds get the next free ids. Water flows once, when a pit is dug or freed; nothing is simulated all the time. The new format comes later in 2.3, before covers and heights need it.
+- **Consequences:** The save version stays 6 and old saves open as they are. A version before 2.3 that opens a newer save ignores the new grounds. The order in which grounds overlap is now a list (`TileArt.ORDER`), no longer the row in the sheet.

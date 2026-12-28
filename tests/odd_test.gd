@@ -103,10 +103,14 @@ func _run() -> void:
 	await process_frame
 	w._base[hole] = w.T.FOREST  # coming back loaded the real map again
 	_check(w.controls.aim.hit().state == "ok", "with a shovel, a hole can be hit")
-	_strike(hole, 2)
-	_check(w.get_tile(hole) == w.T.DUG_HOLE, "two strikes are not enough")
-	_strike(hole, 1)
-	_check(w.get_tile(hole) == w.T.FOREST_FLOOR, "three fill it, with bare ground and no tree (%s, was %s)" % [TileDefs.get_def(w.get_tile(hole))["name"], TileDefs.get_def(w.original_tile(hole))["name"]])
+	_strike(hole, 6)
+	_check(w.get_tile(hole) == w.T.DUG_HOLE, "but a shovel alone no longer fills it")
+	w.inventory.add("dirt_block", 4)
+	for i in 3:
+		w.blocks.lay("dirt_block", hole)
+	_check(w.get_tile(hole) == w.T.DIG_1, "three blocks bring it back up")
+	w.blocks.lay("dirt_block", hole)
+	_check(w.get_tile(hole) == w.T.DIRT, "a fourth closes it, with bare ground and no tree")
 	_check(w.get_tile(ladder) == w.T.CAVE_FLOOR, "and the ladder below is gone")
 	w._base[hole] = w.T.GRASS
 

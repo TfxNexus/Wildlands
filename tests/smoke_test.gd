@@ -325,7 +325,7 @@ func _initialize() -> void:
 	for x in range(-1, 2):
 		for y in range(-1, 2):
 			w.set_tile(edge_at + Vector2i(x, y), T.SAND)
-	var grass_layer: TileMapLayer = chunks._terrain[4]
+	var grass_layer: TileMapLayer = chunks._terrain[TileArt.ORDER.find(5)]
 	_check("plain sand has only its own layer", grass_layer.get_cell_source_id(edge_at) == -1
 		and chunks._terrain[0].get_cell_atlas_coords(edge_at).x >= 16)
 	w.set_tile(edge_at + Vector2i(0, -1), T.GRASS)

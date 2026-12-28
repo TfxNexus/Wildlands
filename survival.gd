@@ -45,7 +45,7 @@ func _warn(kind: String, active: bool) -> void:
 ## The temperature the body drifts towards right now.
 func ambient() -> float:
 	var rules := Balance.section("temperature")
-	var biome: String = TileDefs.get_def(_world.ground_type(_world.world_to_cell(_world.player.position))).get("biome", "")
+	var biome: String = _world.biome_at(_world.world_to_cell(_world.player.position))
 	if rules["biomes"].has(biome):
 		_biome = biome
 	var here: Dictionary = rules["biomes"][_biome]

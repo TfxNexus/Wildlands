@@ -2,15 +2,15 @@ class_name Digging
 extends RefCounted
 ## Digging down with a shovel (1.9, D-045). Open ground goes through three stages, then
 ## becomes a hole with a ladder to the same place underground. Endless map only.
-## The stages are the "dig_next" chain in data/tiles.json. The shovel also fills a hole
-## again and digs out tree stumps, so the tree stays gone (A-12, A-13).
+## The stages are the "dig_next" chain in data/tiles.json. Every strike brings up a block,
+## which you can lay somewhere else or put back to fill the hole (ground_blocks.gd).
+## The shovel also digs out tree stumps, so the tree stays gone (A-12, A-13).
 
-const FILL_STRIKES := 3
 const STUMP_STRIKES := 3
 const NOWHERE := Vector2i(1 << 30, 0)
 
 var _world: Node2D
-var _fresh := NOWHERE  # the hole you just dug, until you let go of the button
+var _fresh := NOWHERE  # the hole you just dug, until you let go of the button: no messages about it
 
 
 func _init(world: Node2D) -> void:
@@ -23,12 +23,14 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
 	var hole: bool = type == _world.T.DUG_HOLE
-	if hole and cell == _fresh:
-		return true  # still holding the button that dug it: don't fill it straight away
+	if hole:
+		if cell != _fresh and not quiet:
+			_world.hud.toast("Hold a ground block and right click to fill the hole")
+		return true
 	var next: String = def.get("dig_next", "")
-	if next == "" and not hole:
+	if next == "":
 		return false
-	var why := "" if hole or def.has("stump") else _why_not(cell)
+	var why := "" if def.has("stump") else _why_not(cell)
 	if why == "" and not _world.stats.spend_stamina(Balance.num("stamina", "dig_cost")):
 		why = "Too tired. Rest a moment"
 	if why != "":
@@ -36,18 +38,20 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 			_world.hud.toast(why)
 		return true
 	_world.audio.play("mine")
-	if hole or def.has("stump"):
-		if _world.effects.strike(cell, FILL_STRIKES if hole else STUMP_STRIKES):
-			if hole:
-				_fill(cell)
-			else:
-				_world.regrow_timers.erase(cell)
-				_world.set_tile(cell, TileDefs.id_of(next))
-				_world._gathering.give([{"item": "wood", "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+	if def.has("stump"):
+		if _world.effects.strike(cell, STUMP_STRIKES):
+			_world.regrow_timers.erase(cell)
+			_world.set_tile(cell, TileDefs.id_of(next))
+			_world._gathering.give([{"item": "wood", "min": 1, "max": 1}], _world.ground.map_to_local(cell))
 		return true
 	_world.effects.strike(cell, 99)  # chips and a shake; the tile itself shows the progress
 	_world.regrow_timers.erase(cell)
+	_world._gathering.give([{"item": _world.blocks.dig_out(cell), "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+	if _world.original_tile(cell) == _world.T.WATER:
+		GameState.laid.erase(cell)
+		next = "WATER"  # land you made in the water goes back to water
 	_world.set_tile(cell, TileDefs.id_of(next))
+	_world.blocks.flood(cell)
 	if next == "DUG_HOLE":
 		_world.effects.clear(cell)
 		_fresh = cell
@@ -55,19 +59,16 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 	return true
 
 
-## The mouse button is up: the next strike on a new hole fills it.
+## The mouse button is up.
 func let_go() -> void:
 	_fresh = NOWHERE
 
 
-## Closes a hole and takes away the ladder below it (A-13).
-func _fill(cell: Vector2i) -> void:
-	_world.set_tile(cell, ground_before(cell))
+## A hole gets its first block: the ladder below it goes (A-13).
+func close_below(cell: Vector2i) -> void:
 	var below := cell + Vector2i(0, CaveGenerator.DEPTH)
 	if _world.get_tile(below) == _world.T.CAVE_EXIT:
 		_world.set_tile(below, _world.T.CAVE_FLOOR)
-	_world.effects.puff(cell)
-	_world.hud.toast("Filled the hole")
 
 
 ## Open ground like there was before digging: what grew there does not come back.

@@ -4,6 +4,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 
 ## [Unreleased]
 
+- **Ground blocks (2.3):** every strike with the shovel now gives you what you dug up. 13 kinds: turf, forest turf, moss turf, dirt, sand, desert sand, snow, ice, clay, mud, gravel, rocky ground and stone ground. Clay, gravel, mud and ice lie below the surface of some grounds.
+- **Lay them anywhere outdoors (2.3):** hold a block and right click, or keep the button down to draw a path. On open ground it swaps with what is there (you need a shovel for that). In a hole it fills one step, and the hole remembers what you put in.
+- **Shape water (2.3):** a block laid in water makes land. Water runs into a pit two strikes deep beside it, up to 7 tiles from a natural sea or pond, so you can dig channels and ponds.
+- **Five new grounds (2.3):** dirt, clay, mud, gravel and ice, with the same ragged edges as the others.
+- **Changed:** filling a hole costs blocks (four to close it) instead of three free strikes with the shovel.
+- Old saves open unchanged. Laid ground does not change the climate of a place.
+
 ## [2.2.0] - 2026-12-28 (One look)
 Everything since 1.3.0. The downloads `v1.4.0` and `v1.6.0` already had the parts marked up to 1.6.
 

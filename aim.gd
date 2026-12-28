@@ -101,6 +101,11 @@ func judge(cell: Vector2i) -> Target:
 	return Target.new(cell, "ok")
 
 
+## Something right click uses even with a ground block in your hand (a hole gets filled).
+func beats_block(cell: Vector2i) -> bool:
+	return is_usable(cell) and _world.get_tile(cell) != _world.T.DUG_HOLE
+
+
 # --- Choosing ---------------------------------------------------------------------
 
 ## The cells you point at that are within reach, frontmost first.
@@ -147,7 +152,7 @@ func use() -> Target:
 
 ## Items that go on the exact tile you point at.
 static func takes_tile(id: String) -> bool:
-	return Building.PIECES.has(id) or ItemDefs.tool_kind(id) == "fish" or id in ["raft", "water", "waterskin"]
+	return Building.PIECES.has(id) or GroundBlocks.is_block(id) or ItemDefs.tool_kind(id) == "fish" or id in ["raft", "water", "waterskin"]
 
 
 ## The closest thing the held tool is for, with help on. An empty hand takes whatever

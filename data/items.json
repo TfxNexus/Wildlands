@@ -99,6 +99,19 @@
 		{"id": "cooked_trout", "name": "Cooked trout", "food": 38, "well_fed": 60, "hide_empty": true},
 		{"id": "cooked_catfish", "name": "Cooked catfish", "food": 42, "well_fed": 60, "hide_empty": true},
 		{"id": "cooked_cave_fish", "name": "Cooked cave fish", "food": 36, "well_fed": 60, "hide_empty": true},
-		{"id": "cooked_tuna", "name": "Cooked tuna", "food": 60, "well_fed": 60, "hide_empty": true}
+		{"id": "cooked_tuna", "name": "Cooked tuna", "food": 60, "well_fed": 60, "hide_empty": true},
+		{"id": "dirt_block", "name": "Dirt", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "grass_block", "name": "Turf", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "forest_block", "name": "Forest turf", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "swamp_block", "name": "Moss turf", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "sand_block", "name": "Sand", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "desert_block", "name": "Desert sand", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "snow_block", "name": "Snow", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "ice_block", "name": "Ice", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "clay_block", "name": "Clay", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "mud_block", "name": "Mud", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "gravel_block", "name": "Gravel", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "rock_block", "name": "Rocky ground", "hide_empty": true, "info": "Right click to lay it"},
+		{"id": "stone_block", "name": "Stone ground", "hide_empty": true, "info": "Right click to lay it"}
 	]
 }

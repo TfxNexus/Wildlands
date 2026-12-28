@@ -5,6 +5,7 @@ extends Node
 
 const ENEMY_REACH := 34.0  # pixels: how close a creature must be to aim a swing at it
 const REPEAT := 0.32       # seconds between swings while the button is held
+const LAY_REPEAT := 0.18   # seconds between ground blocks while the right button is held
 const GUARD_RANGE := 48.0  # pixels: with a creature this close, plants and rocks give way to the shield
 const MOUSE_IDLE := 3.0    # after this long without moving it, the keys aim again
 
@@ -15,6 +16,7 @@ var _world: Node2D
 var _idle := 0.0
 var _wait := 0.0
 var _holding := false
+var _laying := false
 var _guarding := false  # right button is down for the shield
 
 
@@ -105,10 +107,15 @@ func secondary() -> bool:
 	if _world.is_over() or _world.player.locked:
 		return true
 	var cell := target_cell()
+	if _lay(cell):
+		return true
 	if not _world.player.boating and (_world.building.interact(cell) or _world.landmarks.interact(cell) \
 			or _world.caves.interact(cell)):
 		return true
 	var id := held()
+	if GroundBlocks.is_block(id) and not _world.player.boating:
+		_world.hud.toast(_world.blocks.why_not(id, cell))
+		return true
 	if id == "torch" and _world.shield.worn() != "" and _threatened():
 		return false  # in a fight the shield comes before placing a light
 	# drinking comes first, even with a torch or food in your hand
@@ -150,6 +157,13 @@ func secondary() -> bool:
 	return true
 
 
+## Puts down the ground block in your hand, if there is one and it fits.
+func _lay(cell: Vector2i) -> bool:
+	if not GroundBlocks.is_block(held()) or _world.player.boating or aim.beats_block(cell):
+		return false
+	return _world.blocks.lay(held(), cell)
+
+
 func _threatened() -> bool:
 	return _world.creatures().any(func(c: Node2D) -> bool:
 		return c.position.distance_to(_world.player.position) <= GUARD_RANGE)
@@ -183,6 +197,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			primary()
 	elif click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
 		mouse_aim = true
+		_laying = GroundBlocks.is_block(held())
+		_wait = LAY_REPEAT * 1.5
 		_guarding = not secondary()
 		_world.shield.held = _guarding
 	elif click.pressed and click.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -205,6 +221,11 @@ func _process(delta: float) -> void:
 	if _guarding and (not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or _world.player.locked):
 		_guarding = false
 		_world.shield.held = false
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or _world.player.locked:
+		_laying = false
+	elif _laying and _wait <= 0.0:  # draw a path with the button held
+		_wait = LAY_REPEAT
+		_lay(target_cell())
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_holding = false
 		_world.digging.let_go()

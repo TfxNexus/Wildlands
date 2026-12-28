@@ -42,6 +42,7 @@ var setup_creative := false
 var hardcore := false    # dying deletes the save, and beds don't bring you back
 var bed := NO_BED        # where you wake up after dying
 var under := {}          # Vector2i -> [tile types] buried under what you built
+var laid := {}           # Vector2i -> [block ids] below ground you laid, see ground_blocks.gd
 var storage := {}        # Vector2i -> slots (see ChestSlots), one per placed chest
 var build_choice := ""   # the building piece last held or picked
 # chosen on the title screen for the next new run; not part of a run
@@ -81,6 +82,7 @@ func new_run() -> void:
 	hardcore = false
 	bed = NO_BED
 	under = {}
+	laid = {}
 	storage = {}
 	build_choice = ""
 	arrived = false
@@ -101,6 +103,7 @@ func next_island(from_day: int) -> void:
 	changed_tiles = {}
 	regrow = {}
 	under = {}
+	laid = {}
 	storage = {}
 	bed = NO_BED
 	enemies = []
@@ -138,6 +141,9 @@ func save_game() -> bool:
 	for cell: Vector2i in under:
 		for type: int in under[cell]:
 			buried.append([cell.x, cell.y, type])
+	var ground: Array = []
+	for cell: Vector2i in laid:
+		ground.append([cell.x, cell.y, laid[cell]])
 	var boxes: Array = []
 	for cell: Vector2i in storage:
 		boxes.append([cell.x, cell.y, storage[cell]])
@@ -155,6 +161,7 @@ func save_game() -> bool:
 		"hardcore": hardcore,
 		"bed": [bed.x, bed.y],
 		"under": buried,
+		"laid": ground,
 		"storage": boxes,
 		"explored": Marshalls.raw_to_base64(explored.compress()) if not explored.is_empty() else "",
 		"chests": chests,
@@ -253,6 +260,8 @@ func load_game() -> String:
 		if not under.has(cell):
 			under[cell] = []
 		under[cell].append(int(row[2]))
+	for row in data.get("laid", []):  # optional (2.3)
+		laid[Vector2i(int(row[0]), int(row[1]))] = row[2].filter(func(id: Variant) -> bool: return GroundBlocks.is_block(str(id)))
 	for row in data["storage"]:
 		var box: Array = []
 		for slot: Variant in row[2]:  # JSON reads numbers back as floats

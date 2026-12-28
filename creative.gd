@@ -211,9 +211,10 @@ func paint(cell: Vector2i) -> void:
 		return
 	GameState.storage.erase(cell)
 	GameState.under.erase(cell)
+	GameState.laid.erase(cell)
 	if brush in ["WALL", "DOOR", "FLOOR", "BED", "STORAGE", "CAMPFIRE", "LEANTO", "FURNACE", "TORCH", "ANVIL"]:
 		GameState.under[cell] = [_world.get_tile(cell)]  # so breaking it leaves this
-	_change(cell, type)
+	_world.set_tile(cell, type)
 
 
 ## Puts back whatever the world had there to begin with.
@@ -225,14 +226,7 @@ func restore(cell: Vector2i) -> void:
 		return
 	GameState.storage.erase(cell)
 	GameState.under.erase(cell)
-	_change(cell, type)
-
-
-func _change(cell: Vector2i, type: int) -> void:
-	if _world.map != null:  # water shading around the cell has to be measured again
-		for x in range(-3, 4):
-			for y in range(-3, 4):
-				_world._depth.erase(cell + Vector2i(x, y))
+	GameState.laid.erase(cell)
 	_world.set_tile(cell, type)
 
 

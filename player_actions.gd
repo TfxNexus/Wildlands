@@ -85,6 +85,9 @@ func place() -> void:
 	if _world.player.boating:
 		_world.flow.go_ashore(cell)
 		return
+	if GroundBlocks.is_block(_world.inventory.held()):
+		_world.blocks.lay(_world.inventory.held(), cell)
+		return
 	if _world.inventory.count("raft") > 0:
 		if _world.get_tile(cell) == _world.T.WATER:
 			if _world.map != null:

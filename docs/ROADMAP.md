@@ -131,8 +131,9 @@ The biggest complaint about the game today, so it comes before new content. Rele
 **This is the one planned save-breaking change** (save version 7, with an upgrade for old saves). D-057.
 
 - [ ] Every place in the world has a level and three slots: **ground**, **cover** (floor, path, rug) and **object**. `docs/WORLD_LAYERS.md`, section 6
-- [ ] Break any ground with a shovel, pick up the block, and put it down somewhere else: grass, dirt, sand, clay, mud, gravel, snow, ice, stone kinds
-- [ ] Fill water and holes; dig ponds and channels
+- [x] Break any ground with a shovel, pick up the block, and put it down somewhere else: grass, dirt, sand, clay, mud, gravel, snow, ice, stone ground (D-074; the named stone kinds come with their line below)
+- [x] Fill water and holes; dig ponds and channels
+- [ ] Ground blocks in caves too; grass creeps back over bare dirt
 - [ ] Paths, planks, cobbles and bricks as covers you lay and lift
 - [ ] Wood kinds from the trees already in the game: oak, birch, pine, palm, mangrove, charred, later glowcap (each with its own colour, plank and use)
 - [ ] Stone kinds: granite, limestone, sandstone, slate, basalt, marble
