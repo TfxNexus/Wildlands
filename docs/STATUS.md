@@ -3,16 +3,16 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-28
-- **Where we are:** 2.1 (Feel and fixes) is built, except for the last owner checks and its release. 2.0 (Water life) is built except for the owner's checks and its release. 2.2 (One look): wave 1 is built, from wave 2 the new character (man and woman) and every creature, and from wave 3 the underground, matching walls, hazards, surface ore and shipwreck. The plan is in `docs/ROADMAP.md`.
-- **Released:** `v1.3.0` (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`). Project version is `1.7.0`; 1.4 to 2.0 are not released.
+- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes) and 2.2 (One look) are built and released, but not every owner check below is ticked. Next is 2.3. The plan is in `docs/ROADMAP.md`.
+- **Released:** `v2.2.0` on 2026-12-28 (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.2.0`.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 6.
 - **Tests:** 29 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
-2. Fix what it finds, test the Windows export, set the version and tag a release. That closes 2.0 and 2.1.
+2. Fix what it finds and release it as `v2.2.1`.
 3. **[owner]** Answer the question under "Decisions needed".
-4. **2.2 One look** is built. Left: your approval of the reference scene (check list). A good moment for a release, before 2.3 changes the save format.
+4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
 5. **2.3 Ground and materials**: the ground tiles you can dig up, carry and lay (grass, dirt, sand, snow, stone, paths). The owner asked about this on 2026-12-28.
 
 ## Decisions needed from the owner

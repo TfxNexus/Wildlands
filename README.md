@@ -34,7 +34,7 @@ Craft a raft, point at water with the raft in hand and right click to board. Ste
 - Original sound effects and day/night music, with volume and fullscreen settings
 
 ## Controls
-These are the 1.4 controls; the `v1.3.0` download still has the old ones. Keys can be changed in Settings > Controls (mouse buttons, Esc and 1-9 are fixed).
+Keys can be changed in Settings > Controls (mouse buttons, Esc and 1-9 are fixed).
 
 Tools work from your hand: hold the axe or pickaxe to use it. Trees can be chopped by hand, slowly; rock and ore need a pickaxe. Break something you built to get it back (a chest must be empty first).
 
@@ -71,15 +71,15 @@ The inventory and chest have icon buttons (mouse); rest on one to see its name. 
 Progress is saved when you choose **Save** in the pause menu. Hardcore runs also save themselves at the start, at each dawn and when you quit, and are deleted when you die.
 
 ## Download
-Grab the latest `.zip` from the [Releases](../../releases) page, unzip, and run `Wildlands.exe`.
+Grab the latest `.zip` from the [Releases](../../releases) page, unzip, and run the `.exe` inside.
 Windows may show a SmartScreen warning because the exe is unsigned. Click "More info" then "Run anyway".
 
-The latest release is `v1.3.0`. To play from source, open the project in Godot 4.8 and press **F5**.
+The latest release is `v2.2.0`. To play from source, open the project in Godot 4.8 and press **F5**.
 
 ## Roadmap
 Wildlands is a long-term project: always playable, never "finished". The idea it is growing towards is **one connected world seen from above**. The hill you climb is the hill you can dig into, the cave inside leads down into the deep, and the tower you build on top is just as real.
 
-**Built so far:** endless world, seven biomes, survival, crafting, building, chests, elites and bosses, better controls, loot on the ground, map and waypoints, shields and bows, a cave layer with smelting, fishing and water life. Everything after `v1.3.0` is in the source but not in a release yet.
+**Built so far:** endless world, seven biomes, survival, crafting, building, chests, elites and bosses, better controls, loot on the ground, map and waypoints, shields and bows, a cave layer with smelting, fishing and water life.
 
 **Next**
 

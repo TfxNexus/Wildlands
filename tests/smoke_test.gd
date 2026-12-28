@@ -320,7 +320,7 @@ func _initialize() -> void:
 					lacking.append(material + "_" + shape)
 	_check("every material has five shades and an icon for each shape %s" % [lacking], lacking.is_empty())
 	_check("no two icons are the same", seen_icons.size() == icon_names.size())
-	_check("project version is 1.7.0", ProjectSettings.get_setting("application/config/version") == "1.7.0")
+	_check("project version is 2.2.0", ProjectSettings.get_setting("application/config/version") == "2.2.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):
 		for y in range(-1, 2):

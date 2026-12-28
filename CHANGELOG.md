@@ -3,6 +3,10 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+
+## [2.2.0] - 2026-12-28 (One look)
+Everything since 1.3.0. The downloads `v1.4.0` and `v1.6.0` already had the parts marked up to 1.6.
+
 - **Menus in one style (2.2):** wooden frames with brass corners, raised buttons that light up and press in, sunken slots, a gold frame for the hotbar in the bag, and rounded status bars. The same pieces are used in the bag, chest, crafting, creative, map, pause, settings, controls and title screens. The pause menu now has a panel behind it.
 - **Shovel redrawn (2.2)** in every metal, in the hand and while digging: a pointed blade, a long shaft and a red D-shaped grip.
 - **Meat per animal:** rabbit, boar, goat, wolf, snake, scorpion, crab, turtle and shark each drop their own meat, with their own food value and risk. Recipes that ask for meat take any kind. Raw meat you already have still works.

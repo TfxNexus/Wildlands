@@ -1,6 +1,6 @@
 # Roadmap
 
-Rewritten 2026-12-27 for a long-term game. Latest release: `v1.3.0`. Everything up to 1.9 and the first half of 2.0 is built and waiting for the owner's check (`docs/STATUS.md`). Older milestones are at the bottom, history is in `CHANGELOG.md`.
+Rewritten 2026-12-27 for a long-term game. Latest release: `v2.2.0`. Some of it still waits for the owner's check (`docs/STATUS.md`). Older milestones are at the bottom, history is in `CHANGELOG.md`.
 
 **Direction (D-030, D-054):** a big open-world survival sandbox with no final goal, where you can cut into the land, build upwards and downwards, and grow a camp into an empire.
 
@@ -335,7 +335,7 @@ Linux and macOS exports, automated releases (GitHub Actions), itch.io page, phot
 
 # Completed milestones
 
-## Built, waiting for release (1.4 to 1.9)
+## 1.4 to 1.9 (all in the 2.2.0 release)
 Boxes marked done passed the tests on Linux. The owner's hand checks are listed in `docs/STATUS.md`.
 
 - **1.4 Controls and combat feel** (checked by the owner): E inventory, right click uses, one swing hits everything, punching, safe window after a hit (D-039 to D-042)
