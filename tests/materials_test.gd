@@ -114,6 +114,42 @@ func _run() -> void:
 	inv.add("marble_chunk", 4)
 	_check(Crafting.craft(_recipe("stone_wall"), inv) and inv.count("marble_wall") == 2, "marble makes marble walls")
 
+	print("What each wood is best at")
+	_only({"palm_log": 20, "rope": 5, "resin": 6, "hide": 4})
+	_check(Crafting.craft(_recipe("raft"), inv) and inv.count("palm_log") == 0 and inv.count("raft") == 1, "20 palm logs are enough for a raft")
+	_only({"palm_log": 19, "rope": 5, "resin": 6, "hide": 4})
+	_check(not Crafting.can_craft(_recipe("raft"), inv), "19 are not")
+	inv.add("birch_log", 21)
+	_check(Crafting.craft(_recipe("raft"), inv) and Crafting.have("wood", inv) == 0, "but any 40 logs are")
+	for case: Array in [["bed", {"wood": 4, "hide": 2}, "bed", 1], ["storage", {"wood": 5, "stone": 2}, "storage", 1],
+			["arrow", {"birch_log": 1, "stone": 1, "fiber": 1}, "arrow", 8], ["arrow", {"palm_log": 1, "stone": 1, "fiber": 1}, "arrow", 5],
+			["torch", {"pine_log": 1, "coal": 1}, "torch", 5], ["gel_torch", {"pine_log": 1, "gel": 1}, "torch", 5],
+			["torch", {"charred_log": 2}, "torch", 3], ["boardwalk", {"mangrove_log": 1}, "boardwalk", 4], ["boardwalk", {"wood": 1}, "boardwalk", 2],
+			["iron_ingot", {"ore": 2, "charred_log": 1}, "iron_ingot", 1], ["gold_ingot", {"gold_ore": 2, "charred_log": 1}, "gold_ingot", 1]]:
+		_only(case[1])
+		var made := Crafting.craft(_recipe(case[0]), inv)
+		_check(made and inv.count(case[2]) == case[3] and inv.all().size() == 1, "%s from %s" % [case[0], case[1]])
+	for case: Array in [["torch", {"charred_log": 1}], ["bed", {"birch_log": 4, "hide": 2}], ["iron_ingot", {"ore": 2, "pine_log": 1}], ["gold_ingot", {"gold_ore": 2, "wood": 1}]]:
+		_only(case[1])
+		_check(not Crafting.can_craft(_recipe(case[0]), inv), "no %s from only %s" % [case[0], case[1]])
+	_only({"wood": 9, "pine_log": 1, "gel": 1})
+	_check(Crafting.craft(_recipe("gel_torch"), inv) and inv.count("wood") == 9, "the best wood is used first")
+	for wood in ["wood"] + WOODS.map(func(name: String) -> String: return name + "_log"):
+		_check(Crafting.recipes().any(func(r: Dictionary) -> bool: return r.get("best", {}).get("item", "") == wood), "%s is best at something" % ItemDefs.display_name(wood))
+	_only({})
+	w.craft_menu.set_open(true)
+	var tallest := 0.0
+	for tab in Crafting.tabs().size():
+		w.craft_menu.show_tab(tab)
+		for i in w.craft_menu._recipes.size():
+			w.craft_menu._selected = i
+			w.craft_menu._refresh()
+			await process_frame
+			await process_frame
+			tallest = maxf(tallest, (w.craft_menu._list.get_parent().get_parent() as Control).get_combined_minimum_size().y)
+	w.craft_menu.set_open(false)
+	_check(tallest <= 266.0, "the crafting menu fits the smallest view (%d of 270 pixels)" % tallest)
+
 	print("Tools")
 	var rock_rule := TileDefs.harvest(w.T.ROCK)
 	_hold("pickaxe")
@@ -198,9 +234,21 @@ func _run() -> void:
 	quit(0 if _failed == 0 else 1)
 
 
+func _only(items: Dictionary) -> void:
+	for id: String in w.inventory.all():
+		w.inventory.remove(id, w.inventory.count(id))
+	for id: String in items:
+		w.inventory.add(id, items[id])
+
+
 func _hold(id: String) -> void:
 	if inv_of(id) < 0:
-		w.inventory.slots[0] = [id, 1, 0]
+		if w.inventory.count(id) == 0:
+			w.inventory.add(id, 1)
+		for i in Inventory.SIZE:
+			if w.inventory.slots[i] != null and w.inventory.slots[i][0] == id:
+				w.inventory.move(i, 0)
+				break
 	w.inventory.select(inv_of(id))
 	_check(w.inventory.held() == id, "holding " + id)
 

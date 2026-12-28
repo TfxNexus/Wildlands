@@ -136,7 +136,7 @@ Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 - [x] Ground blocks in caves too; grass creeps back over bare dirt
 - [x] Paths, planks, cobbles and bricks as covers you lay and lift
 - [x] Wood kinds from the trees already in the game: oak, birch, pine, palm, mangrove, charred, later glowcap: each with its own log, walls, doors and floors (D-076)
-- [ ] A use of its own for each wood: palm for boats, charred as fuel and so on
+- [x] A use of its own for each wood: palm for boats, charred as fuel and so on (D-079)
 - [x] Stone kinds: granite, limestone, sandstone, slate, basalt, marble
 - [ ] More of each family: fibres, hides, clays, gems, metals (tin and bronze, silver, steel). Full table in `docs/FEATURE_SPECS.md`
 - [x] Recipes take "any wood" or a named one

@@ -50,7 +50,72 @@ static func result(recipe: Dictionary, inventory: Inventory) -> Dictionary:
 		if material == "":
 			return recipe["output"]
 		return {"%s_%s" % [material, recipe["made_of"]]: recipe["output"].values()[0]}
+	if recipe.has("best") and recipe["best"].has("makes") and uses_best(recipe, inventory):
+		return {recipe["output"].keys()[0]: int(recipe["best"]["makes"])}
 	return recipe["output"] if raw == "" else {ItemDefs.cooked(raw): 1}
+
+
+## Every wood is best at something (D-079): "best" names it and says what changes, either how
+## much of it the recipe needs ("need") or how much comes out ("makes"). It is used, and only
+## it, when you have enough. Otherwise any mix will do.
+static func uses_best(recipe: Dictionary, inventory: Inventory) -> bool:
+	return recipe.has("best") and inventory.count(recipe["best"]["item"]) >= _best_need(recipe)
+
+
+static func _best_need(recipe: Dictionary) -> int:
+	return int(recipe["best"].get("need", recipe["inputs"][_best_input(recipe)]))
+
+
+## The ingredient that the best kind stands in for: "wood".
+static func _best_input(recipe: Dictionary) -> String:
+	var id: String = recipe["best"]["item"]
+	return id if recipe["inputs"].has(id) else ItemDefs.group(id)
+
+
+## What the best kind does for a recipe, in a few words, or "".
+static func best_text(recipe: Dictionary) -> String:
+	if not recipe.has("best"):
+		return ""
+	var name := ItemDefs.display_name(recipe["best"]["item"])
+	if recipe["best"].has("makes"):
+		return "%s: makes %d" % [name, int(recipe["best"]["makes"])]
+	return "%s: only %d needed" % [name, _best_need(recipe)]
+
+
+## One ingredient as the recipe takes it now: {"item" (its picture), "have", "need"}.
+static func ingredient(recipe: Dictionary, id: String, inventory: Inventory) -> Dictionary:
+	if uses_best(recipe, inventory) and id == _best_input(recipe):
+		var best: String = recipe["best"]["item"]
+		return {"item": best, "have": inventory.count(best), "need": _best_need(recipe)}
+	var raw := raw_for(recipe, inventory)
+	var shown := id if raw == "" else raw
+	var other: String = recipe.get("also", {}).get(id, "")
+	if other != "" and inventory.count(id) < int(recipe["inputs"][id]) and inventory.count(other) > 0:
+		shown = other
+	return {"item": shown, "have": carried(recipe, id, inventory), "need": int(recipe["inputs"][id])}
+
+
+## What crafting takes from the bag: {item id: amount}, or {} if there is not enough.
+static func _bill(recipe: Dictionary, inventory: Inventory) -> Dictionary:
+	var bill := {}
+	for id: String in recipe["inputs"]:
+		var left := int(recipe["inputs"][id])
+		var kinds := members(id)
+		if recipe.has("made_of") or recipe.get("cooks", false):
+			kinds = [raw_for(recipe, inventory)]
+		elif uses_best(recipe, inventory) and id == _best_input(recipe):
+			kinds = [recipe["best"]["item"]]
+			left = _best_need(recipe)
+		elif recipe.get("also", {}).has(id):
+			kinds.append(recipe["also"][id])
+		for each: String in kinds:
+			var take := mini(left, inventory.count(each) - int(bill.get(each, 0)))
+			if take > 0:
+				bill[each] = int(bill.get(each, 0)) + take
+				left -= take
+		if left > 0:
+			return {}
+	return bill
 
 
 ## The wood or stone picked for recipes with "made_of": group -> item id.
@@ -130,7 +195,10 @@ static func have(id: String, inventory: Inventory) -> int:
 
 ## The same for one recipe: walls are made of one kind, so only that kind counts.
 static func carried(recipe: Dictionary, id: String, inventory: Inventory) -> int:
-	return inventory.count(raw_for(recipe, inventory)) if recipe.has("made_of") else have(id, inventory)
+	if recipe.has("made_of"):
+		return inventory.count(raw_for(recipe, inventory))
+	var other: String = recipe.get("also", {}).get(id, "")
+	return have(id, inventory) + (inventory.count(other) if other != "" else 0)
 
 
 static func members(id: String) -> Array:
@@ -145,10 +213,8 @@ static var costless := false
 static func can_craft(recipe: Dictionary, inventory: Inventory) -> bool:
 	if costless:
 		return not is_capped(recipe, inventory)
-	var inputs: Dictionary = recipe["inputs"]
-	for id in inputs:
-		if carried(recipe, String(id), inventory) < int(inputs[id]):
-			return false
+	if _bill(recipe, inventory).is_empty() and not recipe["inputs"].is_empty():
+		return false
 	return not is_capped(recipe, inventory)
 
 
@@ -156,20 +222,11 @@ static func can_craft(recipe: Dictionary, inventory: Inventory) -> bool:
 static func craft(recipe: Dictionary, inventory: Inventory) -> bool:
 	if not can_craft(recipe, inventory):
 		return false
-	var inputs: Dictionary = recipe["inputs"]
 	var out := result(recipe, inventory)
-	if not costless and recipe.get("cooks", false):
-		inventory.remove(raw_for(recipe, inventory), 1)
-	elif not costless and recipe.has("made_of"):
-		inventory.remove(raw_for(recipe, inventory), int(inputs.values()[0]))
-	elif not costless:
-		for id in inputs:
-			var left := int(inputs[id])
-			for each: String in members(String(id)):
-				var take := mini(left, inventory.count(each))
-				if take > 0:
-					inventory.remove(each, take)
-					left -= take
+	if not costless:
+		var bill := _bill(recipe, inventory)
+		for id: String in bill:
+			inventory.remove(id, bill[id])
 	for id in out:
 		inventory.add(String(id), int(out[id]))
 	return true

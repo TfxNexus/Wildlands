@@ -60,7 +60,7 @@ func _ready() -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(panel)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
+	vb.add_theme_constant_override("separation", 3)
 	panel.add_child(vb)
 	var title := _label("CRAFTING", TITLE_COLOR)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -68,7 +68,7 @@ func _ready() -> void:
 	_tab_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_tab_row.add_theme_constant_override("separation", 10)
 	vb.add_child(_tab_row)
-	_list.add_theme_constant_override("separation", 2)
+	_list.add_theme_constant_override("separation", 0)
 	vb.add_child(_list)
 	_stats = _label("", TITLE_COLOR)
 	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -194,6 +194,8 @@ func _refresh() -> void:
 	_stats.text = "" if _recipes.is_empty() else ", ".join(ItemStats.lines(Crafting.output_id(_recipes[_selected], _inventory)))
 	if not _recipes.is_empty() and _recipes[_selected].has("made_of") and Crafting.kinds_for(_recipes[_selected], _inventory).size() > 1:
 		_stats.text = "%s. %s for another kind" % [ItemDefs.display_name(Crafting.raw_for(_recipes[_selected], _inventory)), Keybinds.name_of("drop")]
+	if not _recipes.is_empty() and _recipes[_selected].has("best"):
+		_stats.text += ("\n" if _stats.text != "" else "") + Crafting.best_text(_recipes[_selected])
 	if _recipes.is_empty():
 		_list.add_child(_label("No recipes", LACKING_COLOR))
 		return
@@ -211,7 +213,8 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 	hb.add_theme_constant_override("separation", 4)
 	row.add_child(hb)
 	hb.add_child(_icon_rect(Crafting.output_id(recipe, _inventory)))
-	var item_name := _label(Crafting.display_name(recipe, _inventory))
+	var amount := int(Crafting.result(recipe, _inventory).values()[0])
+	var item_name := _label(Crafting.display_name(recipe, _inventory) + (" x%d" % amount if amount > 1 else ""))
 	item_name.custom_minimum_size = Vector2(NAME_WIDTH, 0)
 	hb.add_child(item_name)
 	if Crafting.is_capped(recipe, _inventory):
@@ -219,11 +222,9 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 	else:
 		var inputs: Dictionary = recipe["inputs"]
 		for id in inputs:
-			var need := int(inputs[id])
-			var have := Crafting.carried(recipe, String(id), _inventory)
-			var raw := Crafting.raw_for(recipe, _inventory)
-			hb.add_child(_icon_rect(String(id) if raw == "" else raw))
-			hb.add_child(_label("%d/%d" % [have, need], LACKING_COLOR if have < need else TEXT_COLOR))
+			var part := Crafting.ingredient(recipe, String(id), _inventory)
+			hb.add_child(_icon_rect(part["item"]))
+			hb.add_child(_label("%d/%d" % [part["have"], part["need"]], LACKING_COLOR if part["have"] < part["need"] else TEXT_COLOR))
 	var possible: bool = Crafting.can_craft(recipe, _inventory) and _station_ok(recipe)
 	row.modulate.a = 1.0 if possible else UNAFFORDABLE_ALPHA
 	return row

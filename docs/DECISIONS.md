@@ -522,3 +522,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** The owner asked for everything to match: rocks, stumps and some icons did not show what they were or gave. Ground blocks stopped at the surface, and dirt stayed bare for ever.
 - **Decision:** An item, the thing it comes from and the thing it becomes share one set of colours (`data/materials.json`). `tools/draw_houses.py` draws the rocks in every stone (`stones.png`), `draw_stumps.py` the stumps by wood, `draw_soils.py` the blocks by their ground. In caves a block lies on the rock: taking it up shows the cave floor or water again, nothing deeper, and it doesn't change the climate. Grass, forest floor and moss creep onto bare dirt beside them, in about `creep_seconds` (`data/balance.json`), only in the loaded part of the map.
 - **Consequences:** Rocks of older saves change colour, not what they give. To keep a dirt yard, lay a path or build a room. Cave walls keep one look, also where they hold marble or basalt.
+
+## D-079: Every wood is best at something, and any wood still works
+- **Status:** Accepted and built in 2.3
+- **Context:** The six woods differed only in looks. A use of its own should make them worth looking for, without locking recipes behind a biome.
+- **Decision:** A recipe can name one best wood (`"best"` in `data/recipes.json`): it then needs less (`need`) or makes more (`makes`). Oak: furniture. Birch: arrows. Pine: torches. Palm: rafts. Mangrove: boardwalks. Charred: iron, and `"also"` lets it stand in for coal. The best wood is used by itself when you have enough of it; otherwise any mix does at the full price.
+- **Consequences:** No recipe got dearer, and none needs a certain wood. New kinds of any family can use the same two entries. The menu shows one price at a time, so nothing has to be added up.

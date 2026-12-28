@@ -121,6 +121,8 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 | Mangrove | Leafy swamp trees | Basalt | Swamp, sea; one cave patch in seven |
 | Charred | Bare swamp trees | Marble | Rare patches everywhere, more in caves |
 
+**What each wood is best at (built, D-079):** oak: bed (4 for 8) and chest (5 for 10); birch: arrows (8 for 5); pine: torches (5 for 3); palm: raft (20 for 40); mangrove: boardwalk (4 for 2); charred: iron (1 log for 2) and in place of coal. Any wood still works at the old price.
+
 - `data/materials.json` holds colour shades, hardness, tool level, burn time and strength.
 - **Items are shapes times materials.** "Plank" is one shape; each wood makes its own plank with a recoloured icon and tile. New materials then cost one data entry and one colour ramp.
 - Recipes ask for a tag (`any_wood`) or a kind (`birch`). Old `wood` items become oak.
