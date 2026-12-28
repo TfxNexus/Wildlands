@@ -160,7 +160,7 @@ func _run() -> void:
 	w.player.position = corner + Vector2(51, 95)
 	w.landmarks.fade_around(w.player.position)
 	var faded: int = w.landmarks._big.back()[1].filter(func(s: Sprite2D) -> bool: return s.modulate.a < 1.0).size()
-	_check(faded == 1, "only the pillar that covers you turns see-through (%d)" % faded)
+	_check(faded >= 1 and faded < w.landmarks._big.back()[1].size(), "only the parts that cover you turn see-through (%d)" % faded)
 	w.player.position = corner + Vector2(56, 60)  # where an older save may have left you
 	w.landmarks.fade_around(corner + Vector2(0, 200))
 	w.player.position = corner + Vector2(52, 72)  # inside the back column

@@ -16,6 +16,8 @@ const FLOOR_PICTURE := Vector2i(0, 0)
 # the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
 const ROCK_AROUND: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
 	Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
+const GLOW_TILES := 2       # tiles each way that an ore lights the rock around it
+const GLOW_SIZE := 80
 const ROCK_BESIDE: Array[int] = [3, 6, 12, 9]  # the two sides next to each corner, as bits
 
 var objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes) in drawn chunks
@@ -25,6 +27,8 @@ var _loaded := {}   # chunk Vector2i -> true
 var _center := Vector2i(-9999, -9999)
 var _radius := Vector2i.ZERO  # chunks each way, from the size of the view
 var _sheets := {}    # sheet name -> {"texture", "cell"}
+var _lit := {}       # Vector2i -> {ore cell: ore number}, the rock an ore lights
+var _glow: Texture2D = load("res://assets/art/pack/ore_glow.png")
 var _animated := {}  # Vector2i -> [first column, frame count]
 var _time := 0.0
 var _deep: TileMapLayer               # rounded patches of deeper water
@@ -253,6 +257,9 @@ func _unload(chunk: Vector2i) -> void:
 		for layer in _terrain:
 			layer.erase_cell(cell)
 		_remove_object(cell)
+	for ore: Vector2i in _cells(chunk):
+		if TileDefs.get_def(_world.get_tile(ore)).has("vein"):
+			_end_light(ore)
 
 
 ## The cells of a chunk that are inside the map.
@@ -267,6 +274,8 @@ func _cells(chunk: Vector2i) -> Array[Vector2i]:
 
 func _render_cell(cell: Vector2i) -> void:
 	var def := TileDefs.get_def(_world.get_tile(cell))
+	if _lit.get(cell, {}).get(cell, -1) != int(def.get("vein", -1)):
+		_end_light(cell)   # just mined, or another ore now
 	_world.ground.set_cell(cell, 0, Vector2i.ZERO)
 	_set_object(cell, def)
 	_decor.erase_cell(cell)
@@ -316,6 +325,9 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.z_index = -1  # low enough to step over: always under your feet
 	if art.has("shadow"):
 		s.add_child(ContactShadow.new(int(art["shadow"]), 0.0))
+	if sheet_name == "cave_rock" and rock & 4:  # not on the face of a wall
+		for ore: Vector2i in _lit.get(cell, {}):
+			_light_rock(s, cell, ore, _lit[cell][ore])
 	if def.has("vein"):  # ore: in the face towards you, or in the solid rock
 		var vein := Sprite2D.new()
 		vein.texture = _sheet("veins")["texture"]
@@ -325,6 +337,49 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.add_child(vein)
 	_world.add_child(s)
 	objects[cell] = s
+	if def.has("vein"):
+		_spread_light(cell, int(def["vein"]))
+
+
+## An ore faintly lights the solid rock around it, less and less until it is dark.
+func _spread_light(ore: Vector2i, kind: int) -> void:
+	for x in range(-GLOW_TILES, GLOW_TILES + 1):
+		for y in range(-GLOW_TILES, GLOW_TILES + 1):
+			var cell := ore + Vector2i(x, y)
+			if not _lit.has(cell):
+				_lit[cell] = {}
+			if _lit[cell].has(ore):
+				continue
+			_lit[cell][ore] = kind
+			var s: Sprite2D = objects.get(cell)
+			if s != null and s.texture == _sheet("cave_rock")["texture"] and int(s.region_rect.position.x / s.region_rect.size.x) & 4:  # its mask
+				_light_rock(s, cell, ore, kind)
+
+
+func _light_rock(s: Sprite2D, cell: Vector2i, ore: Vector2i, kind: int) -> void:
+	var glow := Sprite2D.new()
+	glow.texture = _glow
+	glow.region_enabled = true
+	var part := (cell - ore + Vector2i(GLOW_TILES, GLOW_TILES)) * TILE
+	glow.region_rect = Rect2(kind * GLOW_SIZE + part.x, part.y, TILE, TILE)
+	glow.position = Vector2(0, -6)   # the middle of the tile
+	s.add_child(glow)
+	s.move_child(glow, 0)            # under the ore itself
+
+
+## The ore is gone: the rock it lit goes dark again.
+func _end_light(ore: Vector2i) -> void:
+	for x in range(-GLOW_TILES, GLOW_TILES + 1):
+		for y in range(-GLOW_TILES, GLOW_TILES + 1):
+			var cell := ore + Vector2i(x, y)
+			if not _lit.has(cell) or not _lit[cell].erase(ore):
+				continue
+			if _lit[cell].is_empty():
+				_lit.erase(cell)
+			if cell != ore and objects.has(cell):
+				var def := TileDefs.get_def(_world.get_tile(cell))
+				if def.get("rock", false):
+					_set_object(cell, def)
 
 
 ## Natural things are nudged and mirrored so nothing looks like a grid.

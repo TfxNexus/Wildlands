@@ -10,6 +10,7 @@ const PLAYER_FOOT := 4.0    # px from the player's origin down to the soles
 const CREATURE_FOOT := 2.0
 const OVERHANG := 4.0       # px: how far a nudged object can stick out of its tile
 const TILE := Vector2(16, 16)
+const ROCK_RIM := 4.0       # px; no more than OVERHANG
 
 var _world: Node2D
 
@@ -61,6 +62,9 @@ func solid_box(cell: Vector2i, creature: bool = false) -> Rect2:
 		return Rect2()
 	var middle: Vector2 = _world.ground.map_to_local(cell)
 	var object: Dictionary = def.get("object", {})
+	if def.get("rock", false) and not TileDefs.get_def(_world.get_tile(cell + Vector2i.UP)).get("rock", false):
+		# its rim stands up above the tile: keep back a little, or it hides your legs
+		return Rect2(middle - TILE / 2.0 - Vector2(0, ROCK_RIM), TILE + Vector2(0, ROCK_RIM))
 	if not object.has("solid"):
 		return Rect2(middle - TILE / 2.0, TILE)
 	var size: Array = object["solid"]  # width, depth, and how far above the picture's bottom

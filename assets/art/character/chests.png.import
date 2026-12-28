@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7g7yq463youk"
-path="res://.godot/imported/player_tusk_armor.png-1d1c2f5d17c51829dd091743243dc416.ctex"
+uid="uid://lgt4qyf6vpa"
+path="res://.godot/imported/chests.png-7af997cf564ae13edd76ef69299f1b83.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/player_tusk_armor.png"
-dest_files=["res://.godot/imported/player_tusk_armor.png-1d1c2f5d17c51829dd091743243dc416.ctex"]
+source_file="res://assets/art/character/chests.png"
+dest_files=["res://.godot/imported/chests.png-7af997cf564ae13edd76ef69299f1b83.ctex"]
 
 [params]
 

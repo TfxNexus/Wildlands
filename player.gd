@@ -15,19 +15,18 @@ signal dropped(whole_stack: bool)
 const SPEED := 80.0
 const SLIP := 6.0         # px: how far off centre you may be and still get through a gap
 const BOAT_SPEED := 1.4   # times walking speed
-const SHEET_PATH := "res://assets/art/player.png"
-const FRAME := 16
-const FRAME_HEIGHT := 20
-const SPRITE_OFFSET := Vector2(0, -6)  # feet land near the node's origin
+const FRAME := CharacterArt.CELL
+const SPRITE_OFFSET := Vector2(0, -13)  # feet land near the node's origin
+const CHEST := Vector2(0, -9)           # where swings and shots come from
+const PORTRAIT := Rect2(10, 5, 28, 36)  # the part of a standing frame with the body in it
 const ATTACK_COOLDOWN := 0.4
 const SWIPE_SECONDS := 0.12
-const SWING_SECONDS := 0.22
+const SWING_SECONDS := 0.24
+const HURT_SECONDS := 0.18
+const FALL_SECONDS := 0.6
 const BLINK_SECONDS := 0.1   # one off and on while invulnerable
-# columns of player.png
-const IDLE_COLUMNS: Array[int] = [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2]
-const WALK_COLUMNS: Array[int] = [3, 4, 5, 6, 7, 8]
-const RAISE_COLUMN := 9
-const STRIKE_COLUMN := 10
+## Poses that repeat by themselves; the others are stepped by act().
+const POSE_FPS := {"idle": 4.0, "walk": 11.0, "run": 14.0}
 
 
 ## Short white arc shown in front of the player when attacking.
@@ -60,6 +59,10 @@ var camera := Camera2D.new()
 ## What is in your hand, and whether an action is using your hands (world.gd sets both).
 var held_item := ""
 var equipment := {}
+## How the character looks (see character_art.gd).
+var look := {}
+## True while the line is out: the rod is held forward.
+var fishing := false
 var hands_busy := false
 ## True while the shield is up (shield.gd): slower, no sprinting.
 var guarding := false
@@ -72,7 +75,9 @@ var _sprite := AnimatedSprite2D.new()
 var _swipe := Swipe.new()
 var _attack_cd := 0.0
 var _swipe_time := 0.0
-var _swing_time := 0.0  # the arm animation for chopping and attacking
+var _pose := "punch"       # what the arms are doing, while _pose_left is above 0
+var _pose_time := 1.0
+var _pose_left := 0.0
 var _hurt_tween: Tween
 var _invulnerable := 0.0       # seconds left in which creature hits are ignored (D-042)
 var _knock_time := 0.0
@@ -99,20 +104,18 @@ func _setup_input() -> void:
 
 
 func _build_sprite() -> void:
-	var tex: Texture2D = _look.sheet
 	var frames := SpriteFrames.new()
 	if frames.has_animation("default"):
 		frames.remove_animation("default")
-	var dirs := ["down", "up", "side"]
-	for row in dirs.size():
-		_add_animation(frames, tex, "idle_" + dirs[row], row, IDLE_COLUMNS, 5.0)
-		_add_animation(frames, tex, "walk_" + dirs[row], row, WALK_COLUMNS, 12.0)
-		var swing: String = "swing_" + dirs[row]
-		frames.add_animation(swing)
-		frames.set_animation_loop(swing, false)
-		frames.set_animation_speed(swing, 10.0)
-		frames.add_frame(swing, _frame(tex, RAISE_COLUMN, row), 0.8)
-		frames.add_frame(swing, _frame(tex, STRIKE_COLUMN, row), 1.4)
+	var poses: Dictionary = CharacterArt.poses()["poses"]
+	for row in CharacterArt.DIRS.size():
+		for pose: String in poses:
+			var anim := pose + "_" + CharacterArt.DIRS[row]
+			frames.add_animation(anim)
+			frames.set_animation_loop(anim, POSE_FPS.has(pose))
+			frames.set_animation_speed(anim, POSE_FPS.get(pose, 10.0))
+			for i in int(poses[pose][1]):
+				frames.add_frame(anim, _frame(int(poses[pose][0]) + i, row))
 	_sprite.sprite_frames = frames
 	_sprite.position = SPRITE_OFFSET
 	add_child(_sprite)
@@ -120,39 +123,57 @@ func _build_sprite() -> void:
 	_sprite.play("idle_down")
 
 
-## The character standing and facing you, for the inventory screen.
-func portrait() -> SpriteFrames:
-	return _sprite.sprite_frames
+## The character standing and facing you, for the inventory screen: one picture per step
+## of breathing, cut close around the body.
+func portrait(step: int) -> AtlasTexture:
+	var frame := _frame(step % int(CharacterArt.poses()["poses"]["idle"][1]), 0)
+	frame.region = Rect2(frame.region.position + PORTRAIT.position, PORTRAIT.size)
+	return frame
 
 
-func _add_animation(frames: SpriteFrames, tex: Texture2D, anim: String, row: int, columns: Array[int], fps: float) -> void:
-	frames.add_animation(anim)
-	frames.set_animation_loop(anim, true)
-	frames.set_animation_speed(anim, fps)
-	for col in columns:
-		frames.add_frame(anim, _frame(tex, col, row))
-
-
-func _frame(tex: Texture2D, col: int, row: int) -> AtlasTexture:
+func _frame(column: int, row: int) -> AtlasTexture:
 	var a := AtlasTexture.new()
-	a.atlas = tex
-	a.region = Rect2(col * FRAME, row * FRAME_HEIGHT, FRAME, FRAME_HEIGHT)
+	a.atlas = _look.sheet
+	a.region = Rect2(column * FRAME, row * FRAME, FRAME, FRAME)
 	return a
+
+
+## Takes a pose for a while: "chop", "mine", "punch", "pick", "eat", "hurt" or "fish".
+func act(pose: String, seconds: float) -> void:
+	_pose = pose
+	_pose_time = seconds
+	_pose_left = seconds
+	_update_animation(false)
+
+
+## Which frame of a pose shows, `t` of the way through it. Swings wind up, strike fast and
+## then hold; the others step evenly, and eating goes back and forth.
+static func pose_frame(pose: String, t: float, count: int) -> int:
+	if pose in PlayerLook.TOOL_POSES:
+		return 0 if t < 0.3 else (1 if t < 0.6 else (2 if t < 0.85 else 3))
+	if pose == "eat":
+		return int(t * 6.0) % count
+	return mini(int(t * count), count - 1)
 
 
 func _update_animation(moving: bool) -> void:
 	# paddling, you look where the raft goes; otherwise where you face
-	var look := _boat.heading if boating and _boat.paddling and _swing_time <= 0.0 else facing
+	var look := _boat.heading if boating and _boat.paddling and _pose_left <= 0.0 else facing
 	var dir_name := "down"
 	if look.y < 0:
 		dir_name = "up"
 	elif look.x != 0:
 		dir_name = "side"
 	_sprite.flip_h = look.x < 0
-	var anim: String = ("walk_" if moving else "idle_") + dir_name
-	if _swing_time > 0.0:
-		anim = "swing_" + dir_name
-	if _sprite.animation != anim:
+	if _pose_left > 0.0 or fishing:
+		var pose := _pose if _pose_left > 0.0 else "fish"
+		var count: int = CharacterArt.poses()["poses"][pose][1]
+		_sprite.animation = pose + "_" + dir_name
+		_sprite.stop()
+		_sprite.frame = pose_frame(pose, 1.0 - _pose_left / _pose_time, count) if _pose_left > 0.0 else count - 1
+		return
+	var anim: String = (("run_" if sprint_scale > 1.0 else "walk_") if moving else "idle_") + dir_name
+	if _sprite.animation != anim or not _sprite.is_playing():
 		_sprite.play(anim)
 
 
@@ -174,14 +195,14 @@ func set_dead() -> void:
 	if _hurt_tween:
 		_hurt_tween.kill()
 	_sprite.stop()
-	_sprite.offset = Vector2.ZERO
 	_sprite.scale = Vector2.ONE
-	# a hop, then topple over and fade to grey
+	# down on the knees, then flat, fading to grey
+	_pose_left = 0.0
+	_sprite.animation = "fall_side"
+	_sprite.frame = 0
 	var fall := create_tween()
-	fall.tween_property(_sprite, "position", SPRITE_OFFSET + Vector2(0, -6), 0.15)
-	fall.tween_property(_sprite, "rotation_degrees", 90.0, 0.3).set_ease(Tween.EASE_IN)
-	fall.parallel().tween_property(_sprite, "position", Vector2(0, 2), 0.3).set_ease(Tween.EASE_IN)
-	fall.parallel().tween_property(_sprite, "modulate", Color(0.7, 0.7, 0.75), 0.3)
+	fall.tween_property(_sprite, "frame", _sprite.sprite_frames.get_frame_count("fall_side") - 1, FALL_SECONDS)
+	fall.parallel().tween_property(_sprite, "modulate", Color(0.7, 0.7, 0.75), FALL_SECONDS)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -221,38 +242,30 @@ func _process(_delta: float) -> void:
 	if guarding:  # shield.gd draws it held up instead
 		shown_gear = equipment.duplicate()
 		shown_gear.erase("off")
-	_look.dress(shown_gear)
+	_look.dress(look, shown_gear)
 	var frames := _sprite.sprite_frames
 	var shown := frames.get_frame_texture(_sprite.animation, _sprite.frame) as AtlasTexture
-	var empty := hands_busy or dead or boating or _swing_time > 0.0
-	_look.hold("" if empty or held_item == equipment.get("off", "") else held_item, String(_sprite.animation).get_slice("_", 1),
-		int(shown.region.position.x) / FRAME, _sprite.flip_h)
-	_look.position += _sprite.offset   # leaning carries the item along
-
-
-## Shifts the picture only, so collisions and the raft are unaffected.
-func lean(by: Vector2) -> void:
-	_sprite.offset = by
+	var pose := String(_sprite.animation).get_slice("_", 0)
+	var empty := dead or (pose not in PlayerLook.TOOL_POSES and (hands_busy or boating or _pose_left > 0.0))
+	_look.hold("" if empty or held_item == equipment.get("off", "") else held_item, pose,
+		String(_sprite.animation).get_slice("_", 1), int(shown.region.position.x) / FRAME, _sprite.flip_h)
 
 
 func is_swinging() -> bool:
-	return _swing_time > 0.0
+	return _pose_left > 0.0 and _pose in PlayerLook.TOOL_POSES
 
 
 ## Turns the slash that Space shows to the direction of the swing (one of eight).
 func point_swipe(way: Vector2i) -> void:
 	var to := Vector2(way).normalized()
 	_swipe.angle = to.angle()
-	_swipe.position = to * 10.0 + Vector2(0, -4)
+	_swipe.position = to * 12.0 + CHEST
 	_swipe.queue_redraw()
 
 
-## Raises and brings down the arm.
+## A swing of the arm. The mouse and Space replace it with the tool's own (hand_effects.gd).
 func play_swing() -> void:
-	_swing_time = SWING_SECONDS
-	_sprite.stop()  # restart from the first frame even if a swing is already showing
-	_update_animation(false)
-	_sprite.play()
+	act("punch", SWING_SECONDS)
 
 
 func _try_attack() -> void:
@@ -264,7 +277,7 @@ func _try_attack() -> void:
 	_attack_cd = ATTACK_COOLDOWN
 	_swipe_time = SWIPE_SECONDS
 	_swipe.angle = Vector2(facing).angle()
-	_swipe.position = Vector2(facing) * 10.0 + Vector2(0, -4)
+	_swipe.position = Vector2(facing) * 12.0 + CHEST
 	_swipe.visible = true
 	_swipe.queue_redraw()
 	play_swing()
@@ -316,12 +329,14 @@ func flash_hurt() -> void:
 	_hurt_tween.tween_property(_sprite, "modulate", Color.WHITE, 0.25)
 	_sprite.scale = Vector2(1.3, 0.75)   # flinch
 	_hurt_tween.parallel().tween_property(_sprite, "scale", Vector2.ONE, 0.2)
+	if _pose_left <= 0.0:
+		act("hurt", HURT_SECONDS)
 
 
 func _physics_process(delta: float) -> void:
 	_update_hit_recovery(delta)  # before the lock check: open menus don't stop it
 	_attack_cd = maxf(0.0, _attack_cd - delta)
-	_swing_time = maxf(0.0, _swing_time - delta)
+	_pose_left = maxf(0.0, _pose_left - delta)
 	if _swipe_time > 0.0:
 		_swipe_time -= delta
 		if _swipe_time <= 0.0:
@@ -373,4 +388,4 @@ func _slip_round(step: Vector2, world: Node) -> void:
 ## Moves the raft's picture on one frame and keeps the character riding on it.
 func _ride(input: Vector2, moved: bool, delta: float) -> void:
 	_sprite.position = SPRITE_OFFSET + Vector2(0, _boat.advance(input, moved, delta))
-	_boat.paddle.visible = _swing_time <= 0.0  # hands are busy during a swing
+	_boat.paddle.visible = _pose_left <= 0.0  # hands are busy during a swing

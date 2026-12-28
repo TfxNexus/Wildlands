@@ -65,7 +65,7 @@ Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked 
 | Done | No. | What you notice | Cause | Fix in |
 |---|---|---|---|---|
 | [ ] | A-20 | The Slime King looks blocky | It is the 16 px slime drawn three times as large, the Great Boar twice (`data/bosses.json`) | 2.2 |
-| [ ] | A-21 | Held tools and shields look rough | 16 px icons are shrunk to 10 and 12 px, which drops rows of pixels (`player_look.gd`, `shield.gd`) | 2.2 |
+| [x] | A-21 | Held tools and shields look rough | 16 px icons are shrunk to 10 and 12 px, which drops rows of pixels (`player_look.gd`, `shield.gd`) | 2.2 |
 | [ ] | A-22 | Creatures slide and vanish | All creatures are drawn from one side only and are mirrored. None has an attack or death animation; animals disappear at once (`animal.gd`, `_die()`) | 2.2 |
 | [ ] | A-30 | Cave entrances look dropped on | A lone boulder on flat ground, only in some mountain areas. Dug holes are a round sticker on the grass | 2.5 |
 | [ ] | A-31 | Every place feels the same | One wild creature per biome, and the same slimes at night everywhere | 2.8, 3.3 |

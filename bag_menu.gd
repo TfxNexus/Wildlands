@@ -55,12 +55,12 @@ func _ready() -> void:
 	_model.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_model.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_model.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_model.custom_minimum_size = Vector2(56, 60)   # three times the character
+	_model.custom_minimum_size = Vector2(56, 72)   # twice the character
 	gear.add_child(_model)
 	_model_item.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_model_item.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_model_item.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_model_item.size = Vector2(30, 30)
+	_model_item.size = Vector2(24, 24)
 	_model.add_child(_model_item)
 	var list := GridContainer.new()
 	list.columns = 2
@@ -326,16 +326,15 @@ func _process(delta: float) -> void:
 	_tools.update_tip(ItemStats.describe(id, _world.inventory) if id != "" and _from < 0 else "",
 		at, _root.size, delta)
 	_model_time += delta
-	var frames: SpriteFrames = _world.player.portrait()
-	var frame := int(_model_time * 5.0) % frames.get_frame_count("idle_down")
-	_model.texture = frames.get_frame_texture("idle_down", frame)
+	var frame := int(_model_time * 4.0) % 4
+	_model.texture = _world.player.portrait(frame)
 	var held: String = _world.inventory.held()
 	_model_item.visible = held != "" and held != GameState.equipment.get("off", "")
 	if held != "":
 		_model_item.texture = Icons.texture(held)
-		# in the hand, at the same spot as in the world (3 screen px per art px)
-		var middle := _model.size / 2.0
-		_model_item.position = middle + (PlayerLook.HANDS["down"] + Vector2(3, -1)) * 3.0 - _model_item.size / 2.0
+		# in the hand, at the same spot as in the world (2 screen px per art px)
+		var frame_middle := _model.size / 2.0 + (Vector2.ONE * Player.FRAME / 2.0 - Player.PORTRAIT.get_center()) * 2.0
+		_model_item.position = frame_middle + (PlayerLook.hand("down", frame) + Vector2(-2, -1)) * 2.0 - _model_item.size / 2.0
 
 
 func _unhandled_input(event: InputEvent) -> void:

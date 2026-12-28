@@ -35,6 +35,7 @@ var worn: String:        # the body slot
 			equipment["body"] = id
 var totals := {}         # this run's numbers, for the stats screen
 var island := 1
+var look := {}           # how you look: names from data/characters.json (character_art.gd)
 var boating := false     # on the raft (endless map)
 var creative := false    # creative mode (creative.gd)
 var setup_creative := false
@@ -46,6 +47,7 @@ var build_choice := ""   # the building piece last held or picked
 # chosen on the title screen for the next new run; not part of a run
 var setup_seed := 0      # 0 = random
 var setup_hardcore := false
+var setup_look := {}
 var arrived := false     # just sailed here: the next world says so
 ## True after load_game(): the next world restores this state instead of starting fresh.
 var pending_load := false
@@ -145,6 +147,7 @@ func save_game() -> bool:
 	return SaveSystem.write({
 		"explored_chunks": seen_chunks,
 		"island": island,
+		"look": look,
 		"boating": boating,
 		"slots": inventory.layout(),
 		"selected": inventory.selected,
@@ -238,6 +241,7 @@ func load_game() -> String:
 	slimes_slain = int(data.get("slimes_slain", 0))
 	rabbits_hunted = int(data.get("rabbits_hunted", 0))
 	island = int(data["island"])
+	look = CharacterArt.repaired(data.get("look", {}))  # optional (2.2)
 	boating = bool(data.get("boating", false))  # optional
 	creative = bool(data.get("creative", false))
 	hardcore = bool(data["hardcore"])

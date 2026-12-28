@@ -4,13 +4,15 @@ extends Node2D
 
 ## Seconds each motion takes. All stay under HandControls.REPEAT, so holding the button
 ## never cuts one off.
-const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "punch": 0.18,
+const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "punch": 0.24,
 	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5, "craft": 0.6,
 	"pick": 0.3, "toss": 0.22, "reel": 0.45, "sleep": 1.6}
 const PUFF := 0.3       # seconds of dust where something is put down or broken
-const WEAR_HEIGHT := {"head": -15.0, "body": -4.0, "feet": 3.0}   # from the player node
+const WEAR_HEIGHT := {"head": -23.0, "body": -8.0, "feet": 1.0}   # from the player node
 const WIND_UP := 0.3    # share of a chop or mine spent raising the tool (hits count at once)
-const SKIN := Color("e8b088")
+## What the character does meanwhile (Player.act). Resting and the rest keep still.
+const POSES := {"swing": "punch", "chop": "chop", "mine": "mine", "punch": "punch", "eat": "eat",
+	"drink": "eat", "wear": "eat", "craft": "eat", "pick": "pick", "toss": "punch", "reel": "fish"}
 const FORGET := 6.0     # a half-broken block heals after this long
 
 var damage := {}        # cell -> {"hits", "need", "age"}
@@ -35,8 +37,7 @@ func swing(id: String, way: Vector2i) -> void:
 	_tool = id
 	_swing_dir = Vector2(way).normalized()
 	_motion = motion_for(id)
-	_swing_time = MOTIONS[_motion]
-	_swing_left = _swing_time
+	_start()
 
 
 ## Eating, drinking, healing or putting something on: the item is shown being used.
@@ -44,8 +45,14 @@ func use(motion: String, id: String, way: Vector2 = Vector2.ZERO) -> void:
 	_tool = id
 	_swing_dir = way.normalized() if way != Vector2.ZERO else Vector2(_world.player.facing)
 	_motion = motion
-	_swing_time = MOTIONS[motion]
+	_start()
+
+
+func _start() -> void:
+	_swing_time = MOTIONS[_motion]
 	_swing_left = _swing_time
+	if POSES.has(_motion):
+		_world.player.act(POSES[_motion], _swing_time)
 
 
 ## A small icon that hops over your head when loot reaches your bag.
@@ -99,21 +106,6 @@ static func tool_angle(motion: String, way: Vector2, t: float) -> float:
 	return PI - angle if way.x < 0.0 else angle
 
 
-## How far the character leans, so the body moves with the arm.
-func _lean(t: float) -> Vector2:
-	if _motion == "pick":
-		return _swing_dir * roundf(2.0 * sin(t * PI)) + Vector2(0, roundf(2.0 * sin(t * PI)))
-	if _motion == "toss":
-		return _swing_dir * roundf(2.0 * sin(t * PI))
-	if _motion != "punch" and _motion != "chop" and _motion != "mine":
-		return Vector2.ZERO
-	if _motion == "punch":
-		return _swing_dir * roundf(3.0 * sin(t * PI))
-	if t < WIND_UP:
-		return -_swing_dir
-	return _swing_dir * 2.0 if t < 0.8 else Vector2.ZERO
-
-
 ## Counts a hit. Returns true when the block breaks.
 func strike(cell: Vector2i, need: int) -> bool:
 	var block: Dictionary = damage.get(cell, {"hits": 0, "need": need, "age": 0.0})
@@ -146,6 +138,7 @@ func clear(cell: Vector2i) -> void:
 func _process(delta: float) -> void:
 	_world.player.held_item = _world.inventory.held()
 	_world.player.equipment = GameState.equipment
+	_world.player.look = GameState.look
 	_world.player.hands_busy = _swing_left > 0.0 or _world.fishing.active
 	_swing_left = maxf(0.0, _swing_left - delta)
 	for cell: Vector2i in damage.keys():
@@ -160,8 +153,7 @@ func _process(delta: float) -> void:
 		_gained[i]["age"] += delta
 		if _gained[i]["age"] >= 0.5:
 			_gained.remove_at(i)
-	var t := 1.0 - _swing_left / _swing_time
-	_world.player.lean(_lean(t) if _swing_left > 0.0 else Vector2.ZERO)
+	_world.player.fishing = _world.fishing.active
 	queue_redraw()
 
 
@@ -189,13 +181,13 @@ func _draw() -> void:
 	_draw_line_out()
 	for got in _gained:
 		var done: float = got["age"] / 0.5
-		var at: Vector2 = (_world.player.position + Vector2(0, -16.0 - 10.0 * sin(done * PI / 2.0))).round()
+		var at: Vector2 = (_world.player.position + Vector2(0, -28.0 - 10.0 * sin(done * PI / 2.0))).round()
 		draw_texture_rect_region(_icons, Rect2(at - Vector2(5, 5), Vector2(10, 10)),
 			Icons.region(got["id"]), Color(1, 1, 1, minf(1.0, 3.0 * (1.0 - done))))
 	if _swing_left <= 0.0:
 		return
 	var t := 1.0 - _swing_left / _swing_time
-	var center: Vector2 = _world.player.position + Vector2(0, -4)
+	var center: Vector2 = _world.player.position + Player.CHEST
 	match _motion:
 		"punch":
 			_draw_punch(center, t)
@@ -209,24 +201,23 @@ func _draw() -> void:
 			_draw_wear(t)
 		"craft":
 			_draw_craft(t)
-		"pick":
-			_draw_hand(center + Vector2(0, 5) + _swing_dir * (4.0 + 7.0 * sin(t * PI)))
-		"toss":
-			_draw_hand(center + _swing_dir * (4.0 + 7.0 * minf(1.0, t * 2.0)) + Vector2(0, -5.0 * sin(t * PI)))
+		"pick", "toss":
+			pass   # the character's own pose shows it
 		"reel":
 			_draw_reel(t)
 		"sleep":
 			_draw_sleep(t)
 		_:
 			var angle := _swing_dir.angle() + lerpf(-1.4, 1.2, t)
-			draw_arc(center, 13.0, _swing_dir.angle() - 1.4, angle, 10, Color(1, 1, 1, 0.55), 2.0)
-			_draw_tool(center + Vector2.from_angle(angle) * 11.0, angle, 1.0)
+			draw_arc(center, 16.0, _swing_dir.angle() - 1.4, angle, 10, Color(1, 1, 1, 0.55), 2.0)
+			if CharacterArt.material_of(_tool) < 0:   # the others are in the character's hands
+				_draw_tool(center + Vector2.from_angle(angle) * 13.0, angle, 1.0)
 
 
 ## Food or a drink lifted to the mouth: food gets smaller with each bite and drops
 ## crumbs, a drink tips up and drips.
 func _draw_mouthful(t: float) -> void:
-	var face: Vector2 = _world.player.position + Vector2(_face_side() * 5.0, -8.0)
+	var face: Vector2 = _world.player.position + Vector2(_face_side() * 5.0, -13.0)
 	var at := (face + Vector2(0, 7.0 * (1.0 - minf(1.0, t / 0.25)))).round()
 	var eating := _motion == "eat"
 	var size := 12.0 if not eating or t < 0.45 else (9.0 if t < 0.75 else 6.0)
@@ -247,13 +238,13 @@ func _draw_mouthful(t: float) -> void:
 func _draw_heal(t: float) -> void:
 	var here: Vector2 = _world.player.position
 	if t < 0.45:
-		var at := (here + Vector2(_face_side() * 6.0, -3.0)).round()
+		var at := (here + Vector2(_face_side() * 6.0, -8.0)).round()
 		draw_texture_rect_region(_icons, Rect2(at - Vector2(6, 6), Vector2(12, 12)), _icon_region())
 	for i in 3:
 		var rise := clampf((t - 0.2 - i * 0.12) / 0.5, 0.0, 1.0)
 		if rise <= 0.0 or rise >= 1.0:
 			continue
-		var at := (here + Vector2([-8.0, 8.0, 1.0][i], -2.0 - 16.0 * rise)).round()
+		var at := (here + Vector2([-8.0, 8.0, 1.0][i], -6.0 - 18.0 * rise)).round()
 		draw_rect(Rect2(at + Vector2(-2, -1), Vector2(5, 3)), Color(0.05, 0.16, 0.08))
 		draw_rect(Rect2(at + Vector2(-1, -2), Vector2(3, 5)), Color(0.05, 0.16, 0.08))
 		draw_rect(Rect2(at + Vector2(-1, 0), Vector2(3, 1)), Color("7dff8a"))
@@ -275,7 +266,7 @@ func _draw_wear(t: float) -> void:
 
 ## What you made rises over your head in a ring of sparks.
 func _draw_craft(t: float) -> void:
-	var at: Vector2 = (_world.player.position + Vector2(0, -18.0 - 9.0 * minf(1.0, t / 0.4))).round()
+	var at: Vector2 = (_world.player.position + Vector2(0, -29.0 - 8.0 * minf(1.0, t / 0.4))).round()
 	if t > 0.3 and t < 0.85:
 		var out := 9.0 + 5.0 * (t - 0.3) / 0.55
 		for i in 8:
@@ -293,20 +284,14 @@ func _icon_region() -> Rect2:
 	return Icons.region(_tool)
 
 
-func _draw_hand(at: Vector2) -> void:
-	var pos := at.round()
-	draw_rect(Rect2(pos - Vector2(3, 3), Vector2(6, 6)), Color(0.07, 0.04, 0.12))
-	draw_rect(Rect2(pos - Vector2(2, 2), Vector2(4, 4)), SKIN)
-
-
 ## Where the rod's tip is, out towards the water.
 func _rod_tip(to: Vector2, raise: float) -> Vector2:
-	var hand: Vector2 = _world.player.position + Vector2(0, -4)
+	var hand: Vector2 = _world.player.position + Player.CHEST
 	return hand + (to - hand).normalized() * 9.0 + Vector2(0, -7.0 - raise)
 
 
 func _draw_rod(tip: Vector2) -> void:
-	var hand: Vector2 = _world.player.position + Vector2(0, -3)
+	var hand: Vector2 = _world.player.position + Player.CHEST + Vector2(0, 2)
 	draw_line(hand, tip, Color(0.07, 0.04, 0.12), 3.0)
 	draw_line(hand, tip, Color("b8803f"), 1.0)
 
@@ -348,15 +333,14 @@ func _draw_sleep(t: float) -> void:
 		draw_polyline(z, Color(0.85, 0.92, 1.0, 1.0 - rise * 0.5), 1.0)
 
 
-## A fist jabbing out and back, with a small burst at full reach.
+## A burst where the fist lands. The punch itself is the character's own pose.
 func _draw_punch(center: Vector2, t: float) -> void:
-	var at := (center + Vector2(0, 2) + _swing_dir * (5.0 + 9.0 * sin(t * PI))).round()
-	draw_rect(Rect2(at - Vector2(3, 3), Vector2(6, 6)), Color(0.07, 0.04, 0.12))
-	draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), SKIN)
-	if t > 0.35 and t < 0.75:
-		for spread: float in [-0.8, 0.0, 0.8]:
-			var way := _swing_dir.rotated(spread)
-			draw_line(at + way * 5.0, at + way * 8.0, Color(1, 1, 1, 0.9), 1.0)
+	if t < 0.3 or t > 0.8:
+		return
+	var at := (center + _swing_dir * Vector2(18, 14)).round()
+	for spread: float in [-0.9, 0.0, 0.9]:
+		var way := _swing_dir.rotated(spread)
+		draw_line(at + way * 2.0, at + way * (4.0 + 6.0 * (t - 0.3)), Color(1, 1, 1, 0.9), 1.0)
 
 
 func _draw_tool_swing(center: Vector2, t: float) -> void:
@@ -364,7 +348,9 @@ func _draw_tool_swing(center: Vector2, t: float) -> void:
 	# a trail only while the tool is coming down
 	if t > WIND_UP and t < 0.75:
 		var back := tool_angle(_motion, _swing_dir, maxf(WIND_UP, t - 0.2))
-		draw_arc(center, 13.0, back, back + angle_difference(back, angle), 10, Color(1, 1, 1, 0.6), 2.0)
+		draw_arc(center, 18.0, back, back + angle_difference(back, angle), 10, Color(1, 1, 1, 0.6), 2.0)
+	if CharacterArt.material_of(_tool) >= 0:
+		return
 	var turn := signf(angle_difference(tool_angle(_motion, _swing_dir, WIND_UP), tool_angle(_motion, _swing_dir, 1.0)))
 	_draw_tool(center + Vector2.from_angle(angle) * 11.0, angle, -turn)
 

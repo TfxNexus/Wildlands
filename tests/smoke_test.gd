@@ -337,12 +337,11 @@ func _initialize() -> void:
 	print("Animation and atmosphere")
 	var frames: SpriteFrames = w.player._sprite.sprite_frames
 	_check("player has idle, walk and swing animations", ["down", "up", "side"].all(func(d: String) -> bool:
-		return frames.get_frame_count("walk_" + d) == 6 and frames.has_animation("idle_" + d) and frames.get_frame_count("swing_" + d) == 2))
+		return frames.get_frame_count("walk_" + d) == 6 and frames.has_animation("idle_" + d) and frames.get_frame_count("run_" + d) == 6 and frames.get_frame_count("chop_" + d) == 4 and frames.get_frame_count("punch_" + d) == 4))
 	w.player.play_swing()
-	_check("chopping swings the arm", str(w.player._sprite.animation).begins_with("swing_"))
+	_check("chopping swings the arm", str(w.player._sprite.animation).begins_with("punch_"))
 	var strip := func(path: String) -> int: return (load(path) as Texture2D).get_width()
-	_check("sheets are wide enough for every frame", strip.call(Player.SHEET_PATH) >= (Player.STRIKE_COLUMN + 1) * 16
-		and strip.call(Enemy.SHEET_PATH) >= (Enemy.HOP_FRAMES.max() + 1) * 16
+	_check("sheets are wide enough for every frame", strip.call(Enemy.SHEET_PATH) >= (Enemy.HOP_FRAMES.max() + 1) * 16
 		and ItemDefs.load_json(AnimalSpawner.PATH).all(func(d: Dictionary) -> bool:
 			return strip.call(d.get("sheet", Animal.SHEET_PATH)) >= (int(d.get("walk", Animal.WALK_FRAMES).max()) + 1) * int(d.get("cell", Animal.FRAME))))
 	var air: AmbientParticles = w.get_children().filter(func(n: Node) -> bool: return n is AmbientParticles)[0]

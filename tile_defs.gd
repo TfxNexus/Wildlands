@@ -27,6 +27,14 @@ static func id_of(tile_name: String) -> int:
 	return _ids[tile_name]
 
 
+## Every tile, in the order of their ids.
+static func names() -> Array[String]:
+	_load()
+	var out: Array[String] = []
+	out.assign(_ids.keys())
+	return out
+
+
 static func get_def(type: int) -> Dictionary:
 	_load()
 	return _by_id.get(type, _by_id[0])

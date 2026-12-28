@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxpsuino30jjd"
-path="res://.godot/imported/player_hide_cap.png-cb2812e95494fc0a204d096ac69f0bd7.ctex"
+uid="uid://b6k0igbbyk42b"
+path="res://.godot/imported/heads.png-db83ed6a989c953e4e2bf9b2018e8bcb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/player_hide_cap.png"
-dest_files=["res://.godot/imported/player_hide_cap.png-cb2812e95494fc0a204d096ac69f0bd7.ctex"]
+source_file="res://assets/art/character/heads.png"
+dest_files=["res://.godot/imported/heads.png-db83ed6a989c953e4e2bf9b2018e8bcb.ctex"]
 
 [params]
 

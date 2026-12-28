@@ -85,6 +85,7 @@ func _ready() -> void:
 		GameState.setup_seed = 0  # a restart gets a new island
 		GameState.hardcore = GameState.setup_hardcore
 		GameState.creative = GameState.setup_creative and not GameState.hardcore
+		GameState.look = CharacterArt.repaired(GameState.setup_look)
 		GameState.world_seed = world_seed
 	inventory = GameState.inventory
 	stats = GameState.stats

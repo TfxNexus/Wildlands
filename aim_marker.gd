@@ -74,6 +74,8 @@ func _draw() -> void:
 		top = maxf(middle.y - picture.region_rect.size.y / 2.0, at.y - 30.0)
 	if mark["tool"] != "":
 		var spot := Vector2(at.x - 8.0, top - 14.0).round()
+		if Rect2(_world.player.position + Vector2(-10, -30), Vector2(20, 36)).intersects(Rect2(spot, Vector2(18, 18))):
+			spot.y = at.y + 11.0   # below instead, so it doesn't cover you
 		draw_rect(Rect2(spot - Vector2(1, 1), Vector2(18, 18)), DARK)
 		draw_rect(Rect2(spot - Vector2(1, 1), Vector2(18, 18)), color, false, 1.0)
 		draw_texture_rect_region(_icons, Rect2(spot, Vector2(ICON, ICON)),

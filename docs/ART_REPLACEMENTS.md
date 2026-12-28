@@ -13,8 +13,8 @@ What needs better art and how far it is. **Read this before any art task.** Rule
 
 | Done | Item | Where it is | Problem |
 |---|---|---|---|
-| [ ] | Player, with every armour layer | `player.png`, `player_*.png` | Flat, thick outline; two frames for every tool action |
-| [ ] | Held tools and shields | drawn from icons in code | Shrunk icons lose pixels (A-21). Needs proper hand-held sprites |
+| [x] | Player, with every armour layer | `player.png`, `player_*.png` | Flat, thick outline; two frames for every tool action |
+| [x] | Held tools and shields | drawn from icons in code | Shrunk icons lose pixels (A-21). Needs proper hand-held sprites |
 | [ ] | Slime, spitter | `enemy.png`, `enemy_spitter.png` | Plain balls, no attack frames |
 | [ ] | Slime King, Great Boar | enlarged sprites | Blocky (A-20). Need their own art |
 | [ ] | Goat, scorpion, snake, crab | `creatures.png` | 16 px, flat, hard to read beside the 32 px boar |
@@ -31,7 +31,7 @@ What needs better art and how far it is. **Read this before any art task.** Rule
 | [ ] | Campfire | `objects.png` row 3 | Redrawn in 1.7, awaiting owner check |
 | [ ] | Torch, furnace, anvil, ladder | `pack/cave.png` | Redrawn in 1.7 to 1.9, awaiting owner check |
 | [ ] | Lean-to | `camp.png` | Flat, thick outline |
-| [ ] | Shipwreck | `pack/structures.png` | Flat side view of a whole boat; should be tilted and broken |
+| [x] | Shipwreck | `pack/structures.png` | Flat side view of a whole boat; should be tilted and broken |
 | [ ] | Cave mouth | `pack/structures.png` | Good picture, wrong idea: becomes part of a cliff in 2.5 |
 | [ ] | Ore rocks on the surface | `pack/rocks.png` row 1 | Redrawn 2026-12-28 as boulders with iron, awaiting owner check |
 | [ ] | Hazards | `hazards.png` | Redrawn 2026-12-28, awaiting owner check |

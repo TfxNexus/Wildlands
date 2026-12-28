@@ -159,8 +159,9 @@ static func _check(data: Variant) -> String:
 	for flag: String in ["boating", "creative"]:  # optional
 		if typeof(data.get(flag, false)) != TYPE_BOOL:
 			return DAMAGED
-	if typeof(data.get("equipment", {})) != TYPE_DICTIONARY:  # optional (1.2)
-		return DAMAGED
+	for key: String in ["equipment", "look"]:  # optional (1.2, 2.2)
+		if typeof(data.get(key, {})) != TYPE_DICTIONARY:
+			return DAMAGED
 	if not _is_item_data(data.get("item_data", {})):  # optional
 		return DAMAGED
 	var seen_chunks: Variant = data.get("explored_chunks", [])  # optional (endless map)

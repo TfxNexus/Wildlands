@@ -98,8 +98,8 @@ func _draw() -> void:
 		return
 	var at: Vector2 = _world.player.position
 	var full := power() >= 1.0
-	draw_rect(Rect2(at + Vector2(-8, -24), Vector2(16, 3)), Color(0.07, 0.04, 0.12, 0.9))
-	draw_rect(Rect2(at + Vector2(-7, -23), Vector2(14.0 * power(), 1)), Color("ffd23c") if full else Color.WHITE)
+	draw_rect(Rect2(at + Vector2(-8, -36), Vector2(16, 3)), Color(0.07, 0.04, 0.12, 0.9))
+	draw_rect(Rect2(at + Vector2(-7, -35), Vector2(14.0 * power(), 1)), Color("ffd23c") if full else Color.WHITE)
 	var way := _aim().normalized()
 	draw_line(at + Projectile.LIFT + way * 9.0, at + Projectile.LIFT + way * (12.0 + 8.0 * power()),
 		Color(1, 1, 1, 0.7), 1.0)

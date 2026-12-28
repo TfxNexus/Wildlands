@@ -94,12 +94,14 @@ The biggest complaint about the game today, so it comes before new content. Rele
 - [x] **[owner]** Read the Pixel Crawler terms and settle the source (D-060)
 - [x] **[owner]** Choose where art that can't be shared lives (D-061)
 - [x] One test scene: player, tree, rock, house corner, chest, slime and wolf side by side (`tests/scenes/look.tscn`)
-- [ ] **[owner]** approves the test scene as the reference picture, and the player's new size (24 to 28 px)
+- [ ] **[owner]** approves the test scene as the reference picture, and the player's new size (30 px)
 - [x] One shared palette and `tools/check_art.py` (palette, outline, pixel size, shadow)
 - [x] Icons looked up by name instead of column number, in a grid sheet
 
 **Wave 2: people and creatures**
-- [ ] Player with real 4-direction frames for walk, run, chop, mine, dig, pick, fish, water, carry, swing, draw, block, hurt, die
+- [x] Player with real 4-direction frames for walk, run, chop, mine, punch, stab, pick, eat, fish, hurt, die
+- [ ] The poses that are still borrowed: digging, watering, carrying, drawing the bow, blocking
+- [x] Two characters to choose from, built from parts so a character maker can follow (D-070)
 - [ ] Every creature: 4 directions, walk, attack with a wind-up, hurt, die (D-064)
 - [ ] Bosses drawn at their own size, not enlarged sprites (A-20)
 
@@ -108,7 +110,8 @@ The biggest complaint about the game today, so it comes before new content. Rele
 - [ ] Matching floor, bed, chest and stations (the full building system is 2.6)
 - [x] New underground: rock, floor, ores, crystals, mine supports (pulled forward from 2.7)
 - [x] Hazards and surface ore rocks
-- [ ] Shipwreck, chests, campfire, lean-to, dug earth, raft check
+- [x] Shipwreck
+- [ ] Chests, campfire, lean-to, dug earth, raft check
 - [ ] Water, coast and ground edges reviewed beside the new art
 
 **Wave 4: icons and interface**

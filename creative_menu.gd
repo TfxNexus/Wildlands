@@ -6,11 +6,10 @@ signal toggled(open: bool)
 
 const BIOMES := ["grassland", "beach", "desert", "snow", "mountains"]
 const SITES := ["ruin", "wreck", "cave"]
-const BRUSHES := ["GRASS", "FOREST_FLOOR", "SAND", "DESERT", "SNOW", "STONE_FLOOR",
-	"WATER", "FOREST", "SNOW_FOREST", "PALM", "BUSH", "ROCK", "ORE", "CACTUS", "STUMP",
-	"FLOOR", "WALL", "DOOR", "BED", "STORAGE", "CAMPFIRE", "LEANTO",
-	"FURNACE", "TORCH", "ANVIL", "CAVE_WALL", "CAVE_FLOOR", "COPPER_ORE", "COAL", "IRON_ORE", "GOLD_ORE"]
 const TABS := ["Cheats", "Items", "Spawn", "Travel", "Build"]
+const KINDS: Array[String] = ["All", "Tools", "Wear", "Food", "Build", "Other"]
+const CARD := 40          # px, one picture you can click
+const CARDS_ACROSS := 10
 
 var is_open := false
 
@@ -19,6 +18,10 @@ var _world: Node2D
 var _root := Control.new()
 var _body := VBoxContainer.new()
 var _tab := 0
+var _query := ""          # what is typed in the search box
+var _kind := 0            # which of KINDS the items are narrowed to
+var _cards: Array[Dictionary] = []   # {"card", "words", "kind"} on the open tab
+var _under_mouse := Label.new()      # names the picture you point at
 var _hint := Label.new()  # shows what the mouse brush is doing while the panel is closed
 
 
@@ -66,6 +69,7 @@ func set_open(value: bool) -> void:
 
 
 func _build() -> void:
+	_cards.clear()
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
@@ -80,33 +84,32 @@ func _build() -> void:
 					["fast", "Fast walk"], ["noclip", "Walk through things"], ["frozen", "Freeze time"]]:
 				var key: String = entry[0]
 				_button(grid, "%s: %s" % [entry[1], "On" if _creative.get(key) else "Off"], _flip.bind(key))
+			_button(grid, "Character: %s" % _person_name(), _next_person)
 			var time := _row()
 			_button(time, "Morning", _creative.set_time.bind(Creative.DAWN))
 			_button(time, "Noon", _creative.set_time.bind(Creative.NOON))
 			_button(time, "Night", _creative.set_time.bind(Creative.NIGHT))
 			_button(time, "Next day", _creative.next_day)
 		"Items":
-			var scroll := ScrollContainer.new()
-			scroll.custom_minimum_size = Vector2(400, 150)
-			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			_body.add_child(scroll)
-			var grid := GridContainer.new()
-			grid.columns = 5
-			grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			scroll.add_child(grid)
+			_search_box()
+			var kinds := _row()
+			for i in KINDS.size():
+				_button(kinds, KINDS[i], _show_kind.bind(i)).disabled = i == _kind
+			var grid := _card_grid(120)
 			for id in ItemDefs.order():
-				_button(grid, ItemDefs.display_name(id), _creative.give.bind(id, 10)).tooltip_text = ItemStats.describe(id)
+				_card(grid, Icons.texture(id), ItemDefs.display_name(id), id, _creative.give.bind(id, 10), kind_of(id)) \
+					.tooltip_text = ItemStats.describe(id)
 			_button(_row(), "Give everything", _creative.give_all)
 		"Spawn":
-			var grid := _grid(3)
-			_button(grid, "Slime", _creative.spawn.bind("slime"))
+			_search_box()
+			var grid := _card_grid(CARD * 2 + 4)
+			_card(grid, CreativePictures.slime(), "Slime", "slime", _creative.spawn.bind("slime"))
 			for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
 				var id: String = def["id"]
-				_button(grid, id.capitalize(), _creative.spawn.bind(id))
-			var water := _grid(4)
+				_card(grid, CreativePictures.animal(def), id.capitalize(), id, _creative.spawn.bind(id))
 			for def: Dictionary in WaterLife.defs():
 				var id: String = def["id"]
-				_button(water, id.capitalize(), _creative.spawn.bind(id))
+				_card(grid, CreativePictures.swimmer(def), id.capitalize(), id, _creative.spawn.bind(id))
 			var bosses := _row()
 			for id: String in _world.bosses.ids():
 				_button(bosses, _world.bosses.display_name(id), _travel.bind(_world.bosses.summon.bind(id)))
@@ -128,11 +131,106 @@ func _build() -> void:
 				_button(more, "Underground / surface", _travel.bind(_world.caves.toggle))
 			_note("Or open the map (%s) and click where you want to be." % Keybinds.name_of("map"))
 		"Build":
-			var grid := _grid(4)
-			for tile: String in BRUSHES:
-				_button(grid, tile.capitalize(), _pick_brush.bind(tile))
+			_search_box()
+			var grid := _card_grid(150)
+			for tile in TileDefs.names():
+				_card(grid, CreativePictures.tile(TileDefs.id_of(tile)), tile.capitalize(), tile, _pick_brush.bind(tile))
 			_note("Pick a tile, then paint with the mouse.")
 	_note("%s or Esc closes" % Keybinds.name_of("creative"))
+
+
+## The box you type in, kept between tabs so you can look the same word up in each.
+func _search_box() -> void:
+	var row := _row()
+	var box := LineEdit.new()
+	box.placeholder_text = "Search"
+	box.text = _query
+	box.clear_button_enabled = true
+	box.custom_minimum_size = Vector2(150, 0)
+	box.text_changed.connect(func(text: String) -> void:
+		_query = text
+		_filter())
+	row.add_child(box)
+	_under_mouse = Label.new()
+	_under_mouse.custom_minimum_size = Vector2(220, 0)
+	_under_mouse.clip_text = true
+	row.add_child(_under_mouse)
+	_filter.call_deferred()
+
+
+## A scrolling field of pictures.
+func _card_grid(height: float) -> GridContainer:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(CARDS_ACROSS * (CARD + 1) + 10, height)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = CARDS_ACROSS
+	grid.add_theme_constant_override("h_separation", 1)
+	grid.add_theme_constant_override("v_separation", 1)
+	scroll.add_child(grid)
+	return grid
+
+
+func _card(grid: GridContainer, picture: Texture2D, title: String, id: String, action: Callable, kind := "") -> Button:
+	var card := _button(grid, "", action)
+	card.custom_minimum_size = Vector2(CARD, CARD)
+	var image := TextureRect.new()
+	image.texture = picture
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(image)
+	card.mouse_entered.connect(func() -> void: _under_mouse.text = title)
+	_cards.append({"card": card, "words": (title + " " + id).to_lower(), "kind": kind})
+	return card
+
+
+## Shows only the pictures that match the search and, for items, the chosen kind.
+func _filter() -> void:
+	var words := _query.to_lower().strip_edges().split(" ", false)
+	var found := 0
+	for entry in _cards:
+		var fits: bool = entry["kind"] == "" or _kind == 0 or entry["kind"] == KINDS[_kind]
+		for word in words:
+			fits = fits and String(entry["words"]).contains(word)
+		(entry["card"] as Button).visible = fits
+		found += 1 if fits else 0
+	_under_mouse.text = "Nothing called that" if found == 0 else "%d to pick from" % found
+
+
+## Which of KINDS an item belongs to.
+static func kind_of(id: String) -> String:
+	if ItemDefs.slot(id) != "":
+		return "Wear"
+	if Building.PIECES.has(id):
+		return "Build"
+	if ItemDefs.tool_kind(id) != "" or ItemDefs.value(id, "damage") > 0.0 or id == "arrow":
+		return "Tools"
+	if ItemDefs.food_value(id) > 0.0 or ItemDefs.value(id, "drink") > 0.0 or ItemDefs.heal_value(id) > 0.0:
+		return "Food"
+	return "Other"
+
+
+func _show_kind(kind: int) -> void:
+	_kind = kind
+	_build.call_deferred()
+
+
+func _person_name() -> String:
+	for person: Dictionary in CharacterArt.people():
+		if person["look"] == GameState.look:
+			return person["name"]
+	return "Own"
+
+
+func _next_person() -> void:
+	var people := CharacterArt.people()
+	var now := people.find_custom(func(person: Dictionary) -> bool: return person["look"] == GameState.look)
+	GameState.look = people[(now + 1) % people.size()]["look"].duplicate()
+	_build.call_deferred()
 
 
 func _row() -> HBoxContainer:

@@ -3,6 +3,13 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **New character, and a choice of two (2.2):** play as a man or a woman, picked when you start a new game and saved with it. They are taller (30 pixels instead of 20) and have real poses: walking, running, chopping, mining, punching, thrusting a sword, picking things up, eating, holding a rod out, being hurt and falling. Bodies and poses come from the free Pixel Crawler pack; faces, hair, helmets and clothes are ours. All armour is redrawn to fit. Older saves get the man; Creative (B, Cheats) can switch.
+- **Punching is a real punch (2.2)** with the whole body, instead of a brown square on a stick. Axes, pickaxes and swords are drawn in the hands in every pose, in the colour of their metal.
+- **Ore in solid rock (2.2)** lights the stone around it, faintly and less and less until it is dark, instead of floating in black.
+- **Fixed: hidden under cave walls (2.2).** You keep a little further from the raised edge of rock south of you, and the "needs this tool" picture moves below the rock when it would cover you.
+- **New shipwreck (2.2):** a broken trader driven onto the beach, with its deck, torn side, ribs, snapped mast, sail, cabin and cargo in the sand.
+- **New icons (2.2):** slime crown, coconut, shovel, waterskin and water.
+- **Creative panel with pictures (2.2):** items, creatures and tiles are pictures you click, with a search box, and buttons for tools, clothes, food, building and other items. Every tile in the game can now be painted.
 - **New underground look (2.2):** cave rock now joins up. Solid rock is nearly black, a rim of rounded stones runs along every open space, and rock facing you shows a tall lit face, over a brown earth floor with pebbles, bones and crystal shards. Copper, coal, iron and gold sit in the rock as nuggets in the colours of their icons. New crystals and mine supports. Works in worlds you already have. Rock, floor, crystals and stones come from the free Pixel Crawler pack by Anokolisa.
 - **Walls match the door (2.2):** built walls are as high as the door and made of the same wood, with boards, end posts and a flat top. The door in a side wall is redrawn to fit.
 - **Ore rocks on the surface (2.2):** brown boulders with iron in them, instead of rocks that looked like lava.

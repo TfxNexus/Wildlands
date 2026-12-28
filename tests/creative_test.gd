@@ -35,6 +35,25 @@ func _initialize() -> void:
 		w.creative_menu._build()
 		w.creative_menu.set_open(false)
 	_check(true, "every tab builds")
+	var menu = w.creative_menu
+	menu.set_open(true)
+	menu._tab = 1
+	menu._build()
+	var shown := func() -> int: return menu._cards.filter(func(e: Dictionary) -> bool: return e["card"].visible).size()
+	menu._filter()
+	_check(shown.call() == ItemDefs.order().size(), "every item has a picture")
+	menu._query = "IRON sw"
+	menu._filter()
+	_check(shown.call() == 1, "searching narrows them down")
+	menu._query = ""
+	menu._kind = menu.KINDS.find("Wear")
+	menu._filter()
+	_check(shown.call() == ItemDefs.order().filter(func(id: String) -> bool: return ItemDefs.slot(id) != "").size(), "and so does the kind")
+	menu._kind = 0
+	var old_look: Dictionary = state.look
+	menu._next_person()
+	_check(state.look != old_look, "you can change character")
+	menu.set_open(false)
 
 	c.give("wood", 10)
 	c.give("axe", 10)

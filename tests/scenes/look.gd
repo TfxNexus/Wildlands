@@ -7,7 +7,6 @@ extends Node
 const SAVE := "user://look_save"
 const WIDE := 12          # tiles per ground
 const CLIFF := Vector2(48, 16)
-const PERSON := Vector2(14, 26)
 # ground, tree, stump, animal
 const STRIPS := [["GRASS", "FOREST", "STUMP", "boar"], ["DESERT", "CACTUS", "CACTUS_STUMP", "scorpion"], ["SNOW", "SNOW_FOREST", "SNOW_STUMP", "wolf"]]
 # tile -> places in each strip
@@ -110,7 +109,6 @@ func _build() -> void:
 			animal.set_physics_process(false)
 	world.player.position = _spot(1, Vector2i(6, 3))
 	# not drawn yet: plain blocks of the size they should get (docs/ART_GUIDE.md)
-	_stand(_block(PERSON), _spot(1, Vector2i(5, 4)))
 	_stand(_block(CLIFF), _spot(1, Vector2i(3, 6)))
 
 

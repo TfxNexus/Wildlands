@@ -3,16 +3,16 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-28
-- **Where we are:** 2.1 (Feel and fixes) is built, except for the last owner checks and its release. 2.0 (Water life) is built except for the owner's checks and its release. 2.2 (One look): wave 1 is built, and from wave 3 the new underground, matching walls, hazards and surface ore. The plan is in `docs/ROADMAP.md`.
+- **Where we are:** 2.1 (Feel and fixes) is built, except for the last owner checks and its release. 2.0 (Water life) is built except for the owner's checks and its release. 2.2 (One look): wave 1 is built, from wave 2 the new character (man and woman), and from wave 3 the underground, matching walls, hazards, surface ore and shipwreck. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v1.3.0` (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`). Project version is `1.7.0`; 1.4 to 2.0 are not released.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 6.
-- **Tests:** 25 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
+- **Tests:** 26 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds, test the Windows export, set the version and tag a release. That closes 2.0 and 2.1.
 3. **[owner]** Answer the question under "Decisions needed".
-4. **2.2 One look**, the rest: wave 2 (player and people from Pixel Crawler, creatures), then shipwreck, chests, bed and floor, icons. No longer blocked.
+4. **2.2 One look**, the rest: creatures with four directions and attacks, then chests, bed and floor, stations from Pixel Crawler, more icons.
 5. **2.3 Ground and materials**: the ground tiles you can dig up, carry and lay (grass, dirt, sand, snow, stone, paths). The owner asked about this on 2026-12-28.
 
 ## Decisions needed from the owner
@@ -24,11 +24,16 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.2**
+- [ ] New game: pick the man or the woman. Do both look right, standing, walking, sprinting (Shift), with armour and a shield?
+- [ ] Punch, chop, mine and stab in all four directions. Eat, pick a plant, fish, get hurt, die
+- [ ] Tools in the hand while walking: right size and place?
+- [ ] Caves: stand close behind a rock and next to ore inside solid rock. Can you still see yourself, and is the light around ore too weak or too strong?
+- [ ] Shipwreck (Creative, Travel, Go to wreck), and the icons of slime crown, coconut, shovel, waterskin and water
+- [ ] Creative panel: search in Items, Spawn and Build; point at a picture to see its name
 - [ ] Underground: go down (Creative B, or a cave mouth). Rock, floor, ores, crystals, mine supports; dig some rock and see the edges close up. Can you tell the four ores apart by torchlight?
 - [ ] Build a house: do walls and door look like one set, also with the door in a side wall and open?
 - [ ] Ore boulders in the mountains, and the six hazards. Is each one clear at a glance?
 - [ ] Reference scene: open `tests/scenes/look.tscn` in Godot and press F6. Is this the picture all art is judged against?
-- [ ] The tall grey block beside the player is 26 px, the size planned for people and the player. Is that size right?
 - [ ] Icons in the bag, crafting list, hotbar and on the ground look the same as before
 
 **2.1**

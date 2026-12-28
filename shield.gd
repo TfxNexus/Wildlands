@@ -3,7 +3,7 @@ extends Node
 ## The off-hand shield (1.8, D-044). Hold right click, with nothing else claiming it, to raise it.
 ## A raised shield stops part of a hit from in front, for some stamina.
 
-const SIZE := 12.0      # pixels on screen
+const SIZE := 16.0      # pixels on screen
 const FLASH := 0.15     # seconds the shield lights up after a block
 
 ## True while right click is held for the shield (set by hand_controls.gd).
@@ -62,6 +62,6 @@ func _process(delta: float) -> void:
 	if not up:
 		return
 	_sprite.region_rect = Icons.region(worn())
-	_sprite.position = Vector2(player.facing) * 6.0 + Vector2(0, -4)
+	_sprite.position = Vector2(player.facing) * 8.0 + Vector2(0, -7)
 	_sprite.show_behind_parent = player.facing.y < 0
 	_sprite.self_modulate = Color(2, 2, 2) if _flash > 0.0 else Color.WHITE

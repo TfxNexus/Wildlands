@@ -23,6 +23,9 @@ var _setup_menu := MenuList.new()
 var _setup_title := Label.new()
 var _seed := LineEdit.new()
 var _mode: Button
+var _person := 0          # which of CharacterArt.people() you play
+var _person_button: Button
+var _people: Array[TextureButton] = []
 var _mode_note := Label.new()
 var _loading := false     # the slot list is for Continue rather than New Game
 var _replace := 0         # slot waiting for a second press before it is overwritten
@@ -120,13 +123,45 @@ func _build_setup(box: VBoxContainer) -> void:
 	_seed.custom_minimum_size = Vector2(176, 0)
 	_seed.text_submitted.connect(func(_text: String) -> void: _setup_menu.focus_first())
 	_setup.add_child(_seed)
-	_setup.add_child(_setup_menu)
+	# one character on each side of the choices
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	_setup.add_child(row)
+	for i in CharacterArt.people().size():
+		_people.append(_portrait(i))
+		row.add_child(_people[i])
+	row.add_child(_setup_menu)
+	row.move_child(_setup_menu, 1)
 	_setup_menu.add_option("Start", _start)
+	_person_button = _setup_menu.add_option("", func() -> void: _choose_person((_person + 1) % _people.size()))
 	_mode = _setup_menu.add_option("", _toggle_hardcore)
 	_creative_button = _setup_menu.add_option("", _toggle_creative)
 	_setup_menu.add_option("Back", _show_slots.bind(false))
 	_setup.add_child(_mode_note)
 	_mode_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## A character standing there, twice their size. Click to play them.
+func _portrait(person: int) -> TextureButton:
+	var whole := CharacterArt.build(CharacterArt.people()[person]["look"], {})
+	var button := TextureButton.new()
+	button.texture_normal = ImageTexture.create_from_image(whole.get_region(Rect2i(Player.PORTRAIT)))
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	button.ignore_texture_size = true
+	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	button.custom_minimum_size = Player.PORTRAIT.size * 2.0
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(_choose_person.bind(person))
+	return button
+
+
+func _choose_person(person: int) -> void:
+	_person = person
+	_person_button.text = "Play as: %s" % CharacterArt.people()[person]["name"]
+	for i in _people.size():
+		_people[i].modulate = Color.WHITE if i == person else Color(0.4, 0.4, 0.48)
 
 
 func _show_page(page: Control) -> void:
@@ -166,7 +201,7 @@ func _info_text(page: Control) -> String:
 			lines.append("%s: %d" % [row[1], int(all.get(row[0], 0))])
 		lines.append("Time played: %d min" % int(float(all.get("seconds", 0)) / 60.0))
 		return "\n".join(lines)
-	return "Wildlands by TfxNexus\n\nFont: Press Start 2P (OFL)\nArt: original and CraftPix packs\nSound and music: original\nMade with Godot Engine"
+	return "Wildlands by TfxNexus\n\nFont: Press Start 2P (OFL)\nArt: original, CraftPix packs and\nPixel Crawler by Anokolisa\nSound and music: original\nMade with Godot Engine"
 
 
 func _show_info(page: VBoxContainer) -> void:
@@ -233,6 +268,7 @@ func _choose_slot(slot: int) -> void:
 	_seed.text = ""
 	_setup_title.text = "New game, slot %d" % slot
 	_refresh_mode()
+	_choose_person(_person)
 	_show_page(_setup)
 	_setup_menu.focus_first()
 
@@ -273,6 +309,7 @@ func _start() -> void:
 	GameState.setup_seed = parse_seed(_seed.text)
 	GameState.setup_hardcore = _hardcore
 	GameState.setup_creative = _creative
+	GameState.setup_look = CharacterArt.people()[_person]["look"].duplicate()
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 

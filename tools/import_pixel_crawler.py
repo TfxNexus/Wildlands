@@ -7,6 +7,7 @@ before build_icons.py. The pack itself is not part of the repo.
 It writes, in assets/art/:
   pack/cave_rock.png  24 px cells, cave rock for every set of neighbours (see rock_cell)
   pack/veins.png      24 px cells, one row per ore: in a rock face, on solid rock
+  pack/ore_glow.png   80 px cells, one per ore: the faintly lit rock around it
   pack/rocks.png      row 1: ore rocks on the surface
   pack/cave.png       columns 15 and 16: mine support, crystal
   pack/decor.png      row 8: small things on the cave floor
@@ -210,18 +211,41 @@ def nugget(kind, ore):
 def build_veins():
     sheet = new(CELL * 2, CELL * len(ORES))
     for ore in range(len(ORES)):
-        # inside solid rock: a few half-lit stones, so the ore doesn't float in the dark
-        for cx, cy, r in ((8, 10, 4), (16, 9, 3), (9, 18, 4), (16, 16, 5), (12, 13, 4)):
-            for y in range(cy - r, cy + r + 1):
-                for x in range(cx - r, cx + r + 1):
-                    far = (x - cx) ** 2 + (y - cy) ** 2
-                    if far <= r * r - 1:
-                        slope = x - cx + y - cy
-                        sheet.putpixel((CELL + x, ore * CELL + y), ROCK[3 if slope < -r * 0.7 else 2 if slope < r * 0.5 else 1])
         for col, spots in enumerate((FACE_SPOTS, SOLID_SPOTS)):
             for kind, x, y in spots:
                 sheet.alpha_composite(nugget(kind, ore), (col * CELL + x, ore * CELL + y))
     sheet.save(os.path.join(ART, "pack", "veins.png"))
+
+
+GLOW = 80        # 5 tiles, with the ore in the middle one
+GLOW_REACH = 39  # pixels until the light is gone
+BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+
+
+def build_glow():
+    """The rock around an ore, faintly lit: packed stones that sink into the dark step by
+    step. chunk_renderer.gd lays the 25 tiles of it over the rock around the ore."""
+    rng = random.Random(7)
+    stones = [(x * 7 + rng.randint(-2, 2) + (y % 2) * 3, y * 6 + rng.randint(-1, 1)) for y in range(-1, 15) for x in range(-1, 13)]
+    sheet = new(GLOW * len(ORES), GLOW)
+    for y in range(GLOW):
+        for x in range(GLOW):
+            near = sorted(((x - a) ** 2 + ((y - b) * 1.15) ** 2, a, b) for a, b in stones)[:2]
+            gap = near[1][0] ** 0.5 - near[0][0] ** 0.5
+            slope = (x - near[0][1]) + (y - near[0][2])
+            shade = 0 if gap < 1.1 else 3 if slope < -3 else 2 if slope < 2 else 1
+            light = 1 - (((x - 39.5) ** 2 + (y - 39.5) ** 2) ** 0.5) / GLOW_REACH
+            if light <= 0:
+                continue
+            step = int(light ** 1.2 * 7 + (BAYER[y % 4][x % 4] + 0.5) / 16) / 7   # few steps, blended by dots
+            if step <= 0:
+                continue
+            for ore in range(len(ORES)):
+                tint = rgb(ORES[ore][2])
+                warm = 0.16 * step
+                c = [int(v * (1 - warm) + t * warm) for v, t in zip(ROCK[shade][:3], tint[:3])]
+                sheet.putpixel((ore * GLOW + x, y), tuple(c) + (int(235 * step),))
+    sheet.save(os.path.join(ART, "pack", "ore_glow.png"))
 
 
 def build_surface_ore(pack):
@@ -351,6 +375,7 @@ def main():
     pack = read_pack(sys.argv[1])
     build_rock(pack)
     build_veins()
+    build_glow()
     build_surface_ore(pack)
     build_floor(pack)
     build_decor(pack)

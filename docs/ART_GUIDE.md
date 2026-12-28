@@ -14,7 +14,6 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `water.png` | 64×272 | 4 animation frames across. Row 0: shallow. Rows 1-16: deep water for corner masks 0-15 |
 | `ground.png` | 384×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor from `import_pixel_crawler.py`): columns 0-15 corner masks, 16-23 plain variants |
 | `foam.png` | 256×16 | 16 corner masks of coast foam |
-| `player.png` | 176×60 | 11 columns (idle ×3, walk ×6, raise arm, strike) × 3 rows (down, up, side facing right) |
 | `enemy.png` | 96×16 | Slime: rest, crouch, spring, air, fall, splat |
 | `animals.png` | 96×16 | Rabbit: sit, ear twitch, crouch, leap, top, land |
 | `creatures.png` | 64×96 | 4 frames × boar, wolf, scorpion, snake, goat, crab (facing right) |
@@ -43,9 +42,21 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 
 ## Pack sheets (`assets/art/pack/`)
 
-The character (`player.png`) and one layer per armour piece (`player_<item id>.png`) come from `tools/draw_player.py`: 16 x 20 frames, 11 poses, rows down, up, side. Run it after changing them; a new armour item needs a layer there.
+**The character** (`assets/art/character/`) comes from `tools/draw_character.py path/to/the/pack.zip`, with the hand-drawn parts typed in `tools/character_parts.py`:
 
-Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground) and last `build_icons.py`.
+| File | Layout |
+|---|---|
+| `body.png` | 48 px cells, 40 poses × 3 rows (down, side, up). Not a picture: red says which part a pixel is (skin, shirt, legs, boots, belt), green the same with a skirt, blue the place on the chest |
+| `heads.png` | 21×26 cells: faces, hair, helmets. Three directions; two rows each, in front of the body and behind it |
+| `chests.png`, `shield.png` | Collars, buttons and belts; the shield on the arm |
+| `tools.png` | 64 px cells: axe, pickaxe and sword in the 12 swinging poses, in 6 materials |
+
+- **New hair, face or helmet:** type three small pictures in `HEADS`, run the script, add its name to a look or to `worn` in `data/characters.json`. It follows the head in all 40 poses by itself.
+- **New colour:** one line in `data/characters.json`. **New armour:** colours and a chest style under `worn` there.
+
+**Five icons and the wreck** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`) and `tools/draw_wreck.py` (column 1 of `structures.png`).
+
+Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_item_icons.py` and last `build_icons.py`.
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 
@@ -55,6 +66,7 @@ Since 1.7 the game loads these from `pack/`, not the script-drawn versions above
 | `walls.png`, `furniture.png`, `floor.png`, `props.png`, `structures.png` | Same layout as the script-drawn sheet of the same name |
 | `cave_rock.png` | 768×384, 24 px cells: cave rock for every set of rock neighbours. The set is a number (1 N, 2 E, 4 S, 8 W, 16 NE, 32 SE, 64 SW, 128 NW; a corner only counts when both sides beside it do). Column = number % 16, row = number / 16; the right half is the same for odd columns of the map. 47 are used |
 | `veins.png` | 24 px cells drawn over the rock. Rows: copper, coal, iron, gold. Columns: in a rock face, in solid rock |
+| `ore_glow.png` | 80 px cells, one per ore: the rock around it, faintly lit. Laid over the 25 tiles around the ore, only on solid rock |
 | `cave.png` | 24 px cells: columns 0-6 no longer used, then ladder, furnace ×2, torch ×2, anvil, cave chest closed and open, mine support, crystal |
 
 `trees.png` (64 px cells), `rocks.png` (32 px), `plants.png` (48 px), `landmarks.png` (112 px, six ruins), `decor.png` (16 px, row 8 is the cave floor), `icons.png` (same columns as above, some replaced by pack icons), `title_bg.png` (480×270). The game loads these versions of the icons, decoration and title picture.
@@ -79,7 +91,7 @@ The reference is the CraftPix scenery in `assets/art/pack/`: trees, rocks, bushe
 ### Sizes
 | Thing | Height in pixels |
 |---|---|
-| Player and people | 24 to 28, about 14 wide |
+| Player and people | 30, about 16 wide |
 | Small creature (slime, crab, hare) | 14 to 20 |
 | Large creature (boar, wolf, goat) | 24 to 32 |
 | Boss | 48 to 96, drawn at that size |
@@ -88,7 +100,7 @@ The reference is the CraftPix scenery in `assets/art/pack/`: trees, rocks, bushe
 | Tree | 40 to 64 |
 | Cliff face | 16 for each level (`docs/WORLD_LAYERS.md`) |
 
-The player is 16 x 20 today. The larger size is a proposal: confirm it in the reference scene.
+The player is 30 pixels tall since 2.2, the size of the Pixel Crawler people, so its poses are used as drawn.
 
 ### Animation (D-064)
 | Who | Directions | Must have |

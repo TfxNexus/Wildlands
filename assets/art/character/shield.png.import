@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xj3r8nj4st0a"
-path="res://.godot/imported/player_iron_helmet.png-d76af4831069c8ddef6f06819ee2c083.ctex"
+uid="uid://cov36s3r8br6s"
+path="res://.godot/imported/shield.png-3b18a0de2930b157f89decd53df3d535.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/player_iron_helmet.png"
-dest_files=["res://.godot/imported/player_iron_helmet.png-d76af4831069c8ddef6f06819ee2c083.ctex"]
+source_file="res://assets/art/character/shield.png"
+dest_files=["res://.godot/imported/shield.png-3b18a0de2930b157f89decd53df3d535.ctex"]
 
 [params]
 

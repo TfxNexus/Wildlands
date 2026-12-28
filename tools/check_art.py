@@ -26,7 +26,7 @@ MAX_BLUR = 5.0    # % of see-through pixels that are not a dark shadow
 
 # sheet: (cell, has an outline, cell height if it is not square)
 SHEETS = {
-    "player": (16, True, 20), "enemy": (16, True), "enemy_spitter": (16, True),
+    "character/tools": (64, True), "enemy": (16, True), "enemy_spitter": (16, True),
     "creatures": (16, True), "cave_creatures": (16, True), "water_creatures": (16, True),
     "camp": (32, True), "raft": (32, True), "stumps": (32, True), "digging": (16, False),
     "hazards": (16, False), "ground": (16, False), "water": (16, False),

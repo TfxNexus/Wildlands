@@ -169,10 +169,8 @@ func _initialize() -> void:
 	w.effects.clear(spot)
 	_check(not InputMap.has_action("pickup"), "X take back is gone")
 
-	for name: String in w.creative_menu.BRUSHES:
-		TileDefs.id_of(name)
-	_check(w.creative_menu.BRUSHES.all(func(n: String) -> bool: return TileDefs._ids.has(n)),
-		"every creative brush is a real tile")
+	_check(TileDefs.names().all(func(n: String) -> bool: return CreativePictures.tile(TileDefs.id_of(n)) != null),
+		"every tile has a picture in the creative panel")
 
 	_check(not w.hud._help_panel.visible, "controls start hidden")
 	w.hud.toggle_help()

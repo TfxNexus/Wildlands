@@ -20,6 +20,8 @@
 - M14 building pieces (walls, doors, floor, bed, chest) are original.
 
 - **Pixel Crawler, free pack** by **Anokolisa** (2.2): cave rock and floor, loose stones, crystals and the surface ore boulders, cut and recoloured by `tools/import_pixel_crawler.py` into `assets/art/pack/cave_rock.png` and cells of `cave.png`, `rocks.png`, `decor.png`, `icons.png` and `ground.png`. Source: https://anokolisa.itch.io/free-pixel-art-asset-pack-topdown-tileset-rpg-16x16-sprites (version "Exterior 0.1", downloaded 2026-12-28). Terms (`Terms.txt` in the download): use in commercial projects and changing the art are allowed, credit is appreciated but not required; the art itself may not be sold, changed or not.
+  The same pack gives the character's body, its poses and the axe, pickaxe and sword in its hands (`tools/draw_character.py` into `assets/art/character/body.png` and `tools.png`). Faces, hair, helmets, chest details and shield are original (`tools/character_parts.py`).
+- 2.2: the shipwreck (`tools/draw_wreck.py`) and the icons of slime crown, coconut, shovel, waterskin and water (`tools/draw_item_icons.py`) are original.
 - 2.2: ore nuggets, mine support, walls, side door and hazards are original (`tools/import_pixel_crawler.py`, `draw_walls.py`, `draw_hazards.py`).
 
 ## Audio

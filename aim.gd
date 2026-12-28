@@ -247,7 +247,7 @@ func image_of(texture: Texture2D) -> Image:
 func hides(picture: Sprite2D, pos: Vector2) -> bool:
 	var hidden := 0
 	for x: float in [-4.0, 0.0, 4.0]:
-		for y: float in [-13.0, -9.0, -5.0, -1.0, 2.0]:
+		for y: float in [-24.0, -18.0, -12.0, -6.0, 0.0]:
 			if covers(picture, pos + Vector2(x, y)):
 				hidden += 1
 	return hidden > 5  # of 15

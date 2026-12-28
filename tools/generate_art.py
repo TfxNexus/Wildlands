@@ -609,15 +609,6 @@ def shaded(img, x0, y0, x1, y1, base, light=None, dark=None):
             put(img, x0 + 1, y0, light)
 
 
-# The character is drawn by draw_player.py, using these poses.
-# columns of player.png: lifted foot (-1 left, 1 right), body bob, arm swing, extra
-PLAYER_POSES = [
-    (0, 0, 0, ""), (0, 1, 0, ""), (0, 0, 0, "blink"),                                    # idle
-    (0, 0, 1, ""), (-1, -1, 1, ""), (-1, 0, 0, ""), (0, 0, -1, ""), (1, -1, -1, ""), (1, 0, 0, ""),  # walk
-    (0, -1, 0, "raise"), (0, 1, 0, "strike"),                                            # swing
-]
-
-
 # ------------------------------------------------------------------ icons
 HEART_MASK = [
     ".XXX...XXX.",

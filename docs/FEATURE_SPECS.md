@@ -74,7 +74,7 @@ Order for every click:
 ## 2.2 One look
 See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 
-**Reference scene:** `tests/scenes/look.tscn` (built) with the player, a person, tree, rock, bush, house corner with door, chest, furnace, slime, boar and cliff, on three grounds, with a day, night and torch switch. Every new sprite is judged there: drop its PNG on the window. The person and the cliff are grey blocks of the planned size until they are drawn.
+**Reference scene:** `tests/scenes/look.tscn` (built) with the player, tree, rock, bush, house corner with door, chest, furnace, slime, boar and cliff, on three grounds, with a day, night and torch switch. Every new sprite is judged there: drop its PNG on the window. The cliff is a grey block of the planned size until it is drawn.
 
 **`tools/check_art.py`:** reports colours outside the palette, black outlines, stray single pixels, wrong sheet size and missing shadows. It warns; the owner decides.
 

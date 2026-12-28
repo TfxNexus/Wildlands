@@ -44,18 +44,20 @@ func _run() -> void:
 		var item: String = case[0]
 		if item != "":
 			item = ItemDefs.order().filter(func(id: String) -> bool: return ItemDefs.tool_kind(id) == case[1])[0]
+		w.player.facing = Vector2i.LEFT
 		w.effects.swing(item, Vector2i.LEFT)
 		_check(w.effects.motion_for(item) == case[1], "%s has its own motion" % case[1])
 		w.effects._process(0.1)
-		_check(w.player._sprite.offset != Vector2.ZERO, "%s leans the character" % case[1])
+		_check(str(w.player._sprite.animation) == case[1] + "_side", "%s has its own pose" % case[1])
 		w.effects._process(1.0)
-		_check(w.player._sprite.offset == Vector2.ZERO, "%s ends upright" % case[1])
+		w.player._physics_process(1.0)
+		_check(str(w.player._sprite.animation) == "idle_side", "%s ends standing" % case[1])
 
 	w.inventory.add("berries", 1)
 	w._actions.consume("berries")
 	_check(w.effects._motion == "eat", "eating is animated")
 	w.effects._process(0.1)
-	_check(w.player._sprite.offset == Vector2.ZERO, "eating does not lean")
+	_check(str(w.player._sprite.animation) == "eat_side", "with the hands at the mouth")
 	w.stats.health = 10.0
 	w.inventory.add("salve", 1)
 	w._actions.heal()
@@ -100,15 +102,18 @@ func _run() -> void:
 	_check(w.player._sprite.scale != Vector2.ONE, "being hurt makes you flinch")
 
 	var look = w.player._look
+	var who: Dictionary = CharacterArt.look_of("man")
+	look.dress(who, {})
 	var plain: PackedByteArray = look.picture.get_data()
-	look.dress({"head": "iron_helmet"})
+	look.dress(who, {"head": "iron_helmet"})
 	_check(look.picture.get_data() != plain, "armour changes the character")
-	look.dress({})
+	look.dress(who, {})
 	_check(look.picture.get_data() == plain, "and taking it off changes it back")
 	for id: String in ItemDefs.order():
 		if ItemDefs.slot(id) != "":
-			_check(ResourceLoader.exists("res://assets/art/player_%s.png" % id), "%s has a worn look" % id)
+			_check(CharacterArt.shows(id), "%s has a worn look" % id)
 	w.player.hands_busy = false
+	w.player._physics_process(1.0)
 	w.player.held_item = "axe"
 	w.player._process(0.0)
 	_check(look.visible, "the held item shows in the hand")

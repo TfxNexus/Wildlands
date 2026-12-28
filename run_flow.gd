@@ -134,6 +134,7 @@ func restart() -> void:
 		respawn()
 		return
 	GameState.setup_hardcore = GameState.hardcore
+	GameState.setup_look = GameState.look
 	_reload()
 
 

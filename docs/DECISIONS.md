@@ -467,3 +467,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Every rock tile was the same block, so caves read as a wall of noise.
 - **Decision:** A rock's picture depends on the eight tiles around it (`"rock": true` in `data/tiles.json`, `rock_mask()` in `chunk_renderer.gd`). Ore is a rock with a `"vein"` drawn on top, so it joins up too. Iron has one colour everywhere: pale steel, like its icon.
 - **Consequences:** Only the look changed: same tiles, same caves, same saves. New rock kinds need a sheet of the same layout. Breaking a rock redraws the rocks around it.
+
+## D-070: The character is built from parts
+- **Status:** Accepted and built in 2.2 (the owner asked for a new character, a woman beside the man, and code ready for a character maker with many options)
+- **Context:** The old character was one drawing with a finished layer per armour piece. Every new hair style or colour would have meant redrawing every pose.
+- **Decision:** A look is a list of names (skin, face, eyes, hair, hair colour, shirt, legs, boots...). `character_art.gd` puts the parts together in the game, with colours from `data/characters.json`. The save stores the whole look, not "man" or "woman", so looks made later in a character maker need no new save version. Bodies and poses come from Pixel Crawler at their own size, 30 pixels.
+- **Consequences:** A new hair style is three small pictures, a new colour is one line. Old saves get the first character. Both people share one body for now; another body shape needs its own `body.png`.

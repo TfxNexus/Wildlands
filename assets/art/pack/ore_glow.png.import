@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqq2l3uis0ory"
-path="res://.godot/imported/player_iron_boots.png-968a1920f2349bd06ebb931c26bb18db.ctex"
+uid="uid://c7exiofxc6vkq"
+path="res://.godot/imported/ore_glow.png-7638af43fcef793212e562f7fa9a0259.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/player_iron_boots.png"
-dest_files=["res://.godot/imported/player_iron_boots.png-968a1920f2349bd06ebb931c26bb18db.ctex"]
+source_file="res://assets/art/pack/ore_glow.png"
+dest_files=["res://.godot/imported/ore_glow.png-7638af43fcef793212e562f7fa9a0259.ctex"]
 
 [params]
 
