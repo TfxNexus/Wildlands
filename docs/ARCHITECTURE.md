@@ -10,7 +10,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 |---|---|
 | Hands | `hand_controls.gd` (mouse, hotbar keys), `aim.gd` (what your hands act on, aim help), `aim_marker.gd` (the outline), `hand_effects.gd` (swing, cracks), `bag_menu.gd`, `inventory.gd` |
 | Creative | `creative.gd` (cheats and tile painting), `creative_menu.gd` (panel) |
-| World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd`, `minimap.gd`, `map_screen.gd`, `map_view.gd`, `waypoints.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
+| World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd` (big places, cut into parts by `data/places.json`), `bodies.gd` (who fits where), `contact_shadow.gd`, `minimap.gd`, `map_screen.gd`, `map_view.gd`, `waypoints.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
 | Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles) |
 | Player and items | `player.gd`, `boat.gd` (how the raft looks: heading, paddle, bob, wake), `impacts.gd` (chips, leaves, sparks, camera shake), `shield.gd` (off-hand blocking), `archery.gd` (drawing the bow), `projectile.gd` (anything that flies), `spitter.gd` (the slime that shoots), `digging.gd` (the shovel), `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
@@ -114,7 +114,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 
 | Version | Change to the code |
 |---|---|
-| 2.1 | (`view_zoom.gd` and `aim.gd` are built) body boxes in `world.can_move_to()`; landmarks split into parts |
+| 2.1 | Built: `view_zoom.gd`, `aim.gd`, `bodies.gd` (body boxes), landmarks split into parts |
 | 2.2 | Icons by name (`item_defs.gd`, `icons.json`); creature sheets with 4 directions and attack phases (`creature.gd`); held-item sprites; `tools/check_art.py` |
 | 2.3 | `world_data.gd` as the only door to tiles: `(cell, level)` and three slots; `data/materials.json`; save version 7; `TileDefs` split into ground, cover and object |
 | 2.4 | `creative_menu.gd` rebuilt from the data files; `blueprint.gd`; undo list |

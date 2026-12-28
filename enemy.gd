@@ -1,7 +1,7 @@
 class_name Enemy
 extends Creature
 ## A night slime. Chases the player, hurts on contact, keeps away from campfires.
-## The world (parent) provides is_open_to_creatures(), in_safe_zone() and `player`.
+## The world (parent) provides bodies, in_safe_zone() and `player`.
 
 signal touched_player(amount: float, from: Vector2)
 signal died
@@ -39,6 +39,7 @@ func _ready() -> void:
 	_sprite.region_rect = Rect2(0, 0, FRAME, FRAME)
 	_sprite.offset = Vector2(0, -6)  # origin = feet, same convention as the world objects
 	_sprite.modulate = _tint
+	add_child(ContactShadow.new(14, 1.0))
 	add_child(_sprite)
 	_last_pos = global_position
 	_anim_time = randf() * ANIM_SECONDS * HOP_FRAMES.size()  # slimes don't hop in step
@@ -82,7 +83,7 @@ func _move(step: Vector2) -> void:
 		if axis == Vector2.ZERO:
 			continue
 		var target: Vector2 = global_position + axis
-		if not _world.is_open_to_creatures(target):
+		if not _world.bodies.creature_can_go(self, target):
 			_wall_hit = true
 		elif not _world.in_safe_zone(target):
 			global_position = target

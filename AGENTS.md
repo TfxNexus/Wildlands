@@ -58,7 +58,7 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 
 1. **`player.gd` must NOT be attached to any node in the editor.** `world.gd` creates the player in code with `Player.new()`. Only `world.gd` is attached (to the root `Main` node in `main.tscn`).
    Symptom of getting this wrong: `Invalid call. Nonexistent function 'is_walkable' in base 'Window'` plus an empty gray screen.
-2. **Player depends on its parent.** `player.gd` calls `get_parent().is_walkable(pos)`. If you reparent the player or rename that method, update both files.
+2. **Player depends on its parent.** `player.gd` calls `get_parent().can_move_to(pos)`, which asks `bodies.gd` (body width, solid boxes). `is_walkable(pos)` only looks at the tile and is for spawning and placing. If you reparent the player or rename that method, update both files.
 3. **Input actions are registered in code** in `Player._setup_input()` (`move_left/right/up/down` on WASD), not in Project Settings. Add new actions the same way until a decision says otherwise (see D-004).
 4. **Tilesets are built in code from PNGs** (`tile_art.gd`). Adding a tile type means updating `data/tiles.json`, `enum T`, the art and (if generated) `data/climate.json` together (see `docs/ARCHITECTURE.md`).
 5. **Tile coordinates are not world coordinates.** Use `layer.local_to_map()` and `layer.map_to_local()` to convert.

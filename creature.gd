@@ -2,7 +2,7 @@ class_name Creature
 extends Node2D
 ## What slimes, wild animals and bosses share: health, getting hit, being shoved, the
 ## health bar, moving along walls and elite variants.
-## The world (parent) provides is_open_to_creatures(), in_safe_zone() and `player`.
+## The world (parent) provides bodies, in_safe_zone() and `player`.
 
 const FRAME := 16
 const KNOCKBACK := 8.0
@@ -15,6 +15,7 @@ var hp := 1
 var max_hp := 0
 var damage := 0.0
 var elite := false
+var body := Vector2(10, 6)  # the box at its feet that walls and trees stop (bodies.gd)
 var hit_radius := 0.0      # extra reach for hitting big creatures
 var knockback := KNOCKBACK
 var bar_y := -18.0         # top of the health bar; taller sprites sit it higher
@@ -54,7 +55,7 @@ func hurt(amount: int, push: Vector2 = Vector2.ZERO) -> void:
 	hp -= amount
 	queue_redraw()
 	var shove := push.normalized() * knockback
-	if shove != Vector2.ZERO and _world.is_open_to_creatures(global_position + shove):
+	if shove != Vector2.ZERO and _world.bodies.creature_can_go(self, global_position + shove):
 		global_position += shove
 	_sprite.modulate = Color(2, 2, 2)
 	create_tween().tween_property(_sprite, "modulate", _tint, 0.15)

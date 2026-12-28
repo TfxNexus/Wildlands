@@ -76,10 +76,10 @@ No new content. Numbers in brackets are entries in `docs/AUDIT.md`.
 - [x] Settings: aim help Off, Light (default), Strong (for keyboard play). Swings in 8 directions
 
 **Clipping**
-- [ ] The player and creatures get a body width instead of a single point (A-07)
-- [ ] An object's solid area follows its picture, including its random nudge (A-08)
-- [ ] Ruins, wrecks and cave mouths are cut into parts that sort on their own, so you walk between the stones (A-09)
-- [ ] Soft contact shadow under everything that stands or walks
+- [x] The player and creatures get a body width instead of a single point (A-07)
+- [x] An object's solid area follows its picture, including its random nudge (A-08)
+- [x] Ruins, wrecks and cave mouths are cut into parts that sort on their own, so you walk between the stones (A-09)
+- [x] Soft contact shadow under everything that stands or walks
 
 **Odd mechanics**
 - [ ] Fix every other entry marked 2.1 in `docs/AUDIT.md` (trees that jump when hit, doubled door movement, trees growing back in your yard, holes that can't be filled, sleep that doesn't pass the night, and so on)

@@ -217,7 +217,7 @@ func pointed() -> Array[Vector2i]:
 				under.append([picture.position.y, cell])
 	for place: Array in _world.landmarks.pictures:
 		if covers(place[0], pointer):
-			under.append([place[0].position.y, _world.landmarks.closest_cell(place[1], _here())])
+			under.append([_world.ground.map_to_local(place[1]["cell"]).y + 6.0, _world.landmarks.closest_cell(place[1], _here())])
 	under.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var cells: Array[Vector2i] = []
 	for entry: Array in under:
@@ -240,6 +240,16 @@ func image_of(texture: Texture2D) -> Image:
 			image.decompress()
 		_images[texture] = image
 	return _images[texture]
+
+
+## True if a picture covers more than a third of someone standing at `pos`.
+func hides(picture: Sprite2D, pos: Vector2) -> bool:
+	var hidden := 0
+	for x: float in [-4.0, 0.0, 4.0]:
+		for y: float in [-13.0, -9.0, -5.0, -1.0, 2.0]:
+			if covers(picture, pos + Vector2(x, y)):
+				hidden += 1
+	return hidden > 5  # of 15
 
 
 ## True if a point is on a solid pixel of a picture.

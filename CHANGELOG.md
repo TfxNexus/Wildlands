@@ -3,6 +3,10 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **You no longer walk through the sides of things (2.1):** you and every creature now have a width, so walls, trees and rocks stop you at their edge. Walking straight into a corner slides you round it, so doors and narrow gaps stay easy.
+- **Solid areas follow the pictures (2.1):** trees, rocks and plants are solid at their foot, where they are drawn, so you can pass close by them.
+- **Ruins, wrecks and cave mouths are cut into parts (2.1):** walk under arches, between standing stones, into the round tower and into a cave's mouth. Only the part that covers you turns see-through. Trees and rocks no longer grow through a ruin, also in worlds you already have.
+- **Trees turn see-through only when they really cover you (2.1),** and everything that stands or walks has a soft shadow.
 - **Aim hits what you point at (2.1):** pointing at any part of a tree, rock or chest picks it, not only its foot. Nothing beyond 2 tiles or behind you is ever chosen. Ladders, holes, chests and beds always win from a rock beside them. The real object is outlined: white when it works, red with the tool you need when it doesn't.
 - **Aim help (2.1)** replaces smart aim: Off, Light (default, nudges to something within a tile of the pointer) or Strong (for playing without a mouse). In Settings or with Z.
 - **Swings in 8 directions (2.1),** towards the pointer. A creature behind you no longer turns you round, except with Strong help.

@@ -3,16 +3,16 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-28
-- **Where we are:** 2.1 (Feel and fixes) has begun: the Camera and Aim parts are built. 2.0 (Water life) is built except for the owner's checks and its release. The plan is in `docs/ROADMAP.md`.
+- **Where we are:** 2.1 (Feel and fixes) has begun: the Camera, Aim and Clipping parts are built. 2.0 (Water life) is built except for the owner's checks and its release. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v1.3.0` (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`). Project version is `1.7.0`; 1.4 to 2.0 are not released.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 6.
-- **Tests:** 21 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
+- **Tests:** 22 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds, test the Windows export, set the version and tag a release. That closes 2.0.
 3. **[owner]** Answer the three questions under "Decisions needed".
-4. **2.1 Feel and fixes**, next task: Clipping (A-07 to A-09 in `docs/AUDIT.md`).
+4. **2.1 Feel and fixes**, next task: Odd mechanics (every other entry marked 2.1 in `docs/AUDIT.md`).
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -26,9 +26,12 @@ Built and passing the tests, but not confirmed by hand.
 
 **2.1**
 - [ ] View: press + and - in the game. Is Normal the right default (D-055)? In a 1440 x 810 window Far is very small; it is meant for full screen
-- [ ] Settings: Interface Small, Normal and Large now look different (fixed 2026-12-28); Camera lean on and off. Does the lean feel good?
-- [ ] Aim: chop a tree by clicking its leaves; right click a chest or ladder beside a rock with a pickaxe in hand; hold an axe and point at a rock (red outline with a pickaxe)
-- [ ] Aim help Off, Light and Strong (Z). Is Light the right default? Swing at slimes on the diagonals
+- [x] Settings: Interface Small, Normal and Large now look different (fixed 2026-12-28); Camera lean on and off. Does the lean feel good?
+- [x] Aim: chop a tree by clicking its leaves; right click a chest or ladder beside a rock with a pickaxe in hand; hold an axe and point at a rock (red outline with a pickaxe)
+- [x] Aim help Off, Light and Strong (Z). Is Light the right default? Swing at slimes on the diagonals
+- [ ] Clipping: walk round trees, rocks and walls from every side; walk through a door without lining up exactly
+- [ ] Ruins: walk under an arch and between the stones, go behind a wall (Creative, map or an endless walk to find one)
+- [ ] Soft shadows under you, animals, slimes and furniture: strong enough, or too strong?
 - [ ] At night, slimes walk in from outside the view instead of appearing in it
 
 **2.0**
@@ -78,6 +81,7 @@ All faults found in the audit are in `docs/AUDIT.md`. Others:
 ## Session log
 | Date | What |
 |---|---|
+| 2026-12-28 | 2.1 Clipping: `bodies.gd`, `contact_shadow.gd`, `data/places.json`, ruins in parts. Owner confirmed Aim and Interface size |
 | 2026-12-28 | 2.1 Aim: `aim.gd`, `aim_marker.gd`, aim help, 8-way swings. Fixed the Interface size setting (`view_zoom.gd`) |
 | 2026-12-28 | 2.1 Camera: wider view, zoom steps, interface size, camera lean, spawning outside the view (`view_zoom.gd`) |
 | 2026-12-28 | Owner check of 2.0: fixed fishing from the raft (`hand_controls.gd`, `catches.gd`), with tests |

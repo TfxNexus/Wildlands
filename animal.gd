@@ -1,7 +1,7 @@
 class_name Animal
 extends Creature
 ## A wild creature. Stats come from data/creatures.json: rabbits flee, the others
-## attack if you come close. The world (parent) provides is_open_to_creatures(), in_safe_zone() and `player`.
+## attack if you come close. The world (parent) provides bodies, in_safe_zone() and `player`.
 
 signal killed
 signal touched_player(amount: float, from: Vector2)
@@ -44,6 +44,9 @@ func _ready() -> void:
 	_sprite.region_rect = Rect2(0, _row * _cell, _cell, _cell)
 	_sprite.offset = Vector2(0, 2 - _cell / 2.0)  # origin = feet
 	_sprite.modulate = _tint
+	var size: Array = def.get("body", [10, 6])
+	body = Vector2(size[0], size[1])
+	add_child(ContactShadow.new(int(def.get("shadow", 14)), 1.0))
 	add_child(_sprite)
 
 
@@ -94,7 +97,7 @@ func _animate(delta: float) -> void:
 func _move(step: Vector2) -> void:
 	for axis in [Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
 		var target: Vector2 = global_position + axis
-		if _world.is_open_to_creatures(target) and not (def["behaviour"] == "chase" and _world.in_safe_zone(target)):
+		if _world.bodies.creature_can_go(self, target) and not (def["behaviour"] == "chase" and _world.in_safe_zone(target)):
 			global_position = target
 
 

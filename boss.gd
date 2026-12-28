@@ -40,6 +40,8 @@ func _ready() -> void:
 	bar_y = float(def.get("bar_y", bar_y))
 	_sprite.scale = Vector2.ONE * float(def.get("scale", 2))  # whole numbers keep pixels square
 	_sprite.modulate = _tint
+	body = Vector2(14, 8)
+	add_child(ContactShadow.new(int(hit_radius * 2.0) + 10, 1.0))
 	add_child(_sprite)
 	_animate(0.0)
 
@@ -81,7 +83,7 @@ func _enter(phase: String) -> void:
 
 func _move(step: Vector2) -> void:
 	for axis in [Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
-		if axis != Vector2.ZERO and _world.is_open_to_creatures(global_position + axis):
+		if axis != Vector2.ZERO and _world.bodies.creature_can_go(self, global_position + axis):
 			global_position += axis
 
 

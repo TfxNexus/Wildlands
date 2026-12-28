@@ -62,6 +62,7 @@ var shield: Shield
 var archery: Archery
 var digging: Digging
 var effects: HandEffects
+var bodies := Bodies.new(self)
 var impacts: Impacts
 var bag: BagMenu
 var creative_menu: CreativeMenu
@@ -121,7 +122,7 @@ func _ready() -> void:
 		player.facing = GameState.facing
 		# zero means "no saved spot" (just sailed, or a bed with nowhere to stand)
 		player.set_boating(map != null and GameState.boating)
-		if GameState.player_position != Vector2.ZERO and (GameState.creative or can_move_to(GameState.player_position)):
+		if GameState.player_position != Vector2.ZERO and (GameState.creative or can_stand(GameState.player_position)):
 			player.position = GameState.player_position
 	add_child(player)
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
@@ -377,14 +378,18 @@ func set_tile(cell: Vector2i, type: int) -> void:
 ## Only open ground can be walked on. Water, trees, cacti, rocks, bushes and landmarks block.
 func is_walkable(world_pos: Vector2) -> bool:
 	var cell := world_to_cell(world_pos)
-	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell)
+	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell) and not landmarks.is_solid_at(world_pos)
 
 
-## Where the player may go: water on the raft, open ground on foot.
+## Where the player may go. The body's width counts (bodies.gd).
 func can_move_to(world_pos: Vector2) -> bool:
-	if player.boating:
-		return get_tile(world_to_cell(world_pos)) == T.WATER
-	return is_walkable(world_pos)
+	return bodies.player_can_go(world_pos)
+
+
+## The right kind of tile for the player: water on the raft, open ground on foot.
+func can_stand(world_pos: Vector2) -> bool:
+	var type := get_tile(world_to_cell(world_pos))
+	return type == T.WATER if player.boating else TileDefs.is_walkable(type)
 
 
 ## Slimes and animals can't use doors.

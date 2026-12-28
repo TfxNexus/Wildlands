@@ -53,10 +53,11 @@ Order for every click:
 - Strong help (for playing without a mouse): the nearest useful target in the half circle you face.
 - Swords swing towards the pointer in 8 directions. Fighting never turns you round by itself, except in Strong.
 
-### Bodies and depth
+### Bodies and depth (built in 2.1)
 - Walking checks a box 10 px wide and 6 px deep at the feet. Creatures have their own size in `creatures.json`.
-- Each object in `tiles.json` may have a `solid` box smaller than its tile, so you can slip past a trunk. The box moves with the picture's random nudge.
-- Large places are lists of parts (`stone`, `column`, `arch top`), each with its own foot line and solid box. Walk between and under.
+- Each object in `tiles.json` may have a `solid` box (width, depth, px above the picture's bottom) smaller than its tile, so you can slip past a trunk. Things you build still fill their tile, so they work as barriers. The box moves with the picture's random nudge.
+- Walking straight into a corner slides you round it (up to 6 px).
+- Large places are lists of parts in `data/places.json` (`stone`, `column`, `arch top`), each with its own foot line and solid box. Walk between and under.
 - Things turn see-through only when they really cover you: more than a third of your body.
 
 ### Small rule changes

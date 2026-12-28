@@ -13,6 +13,7 @@ signal cycled_piece
 signal dropped(whole_stack: bool)
 
 const SPEED := 80.0
+const SLIP := 6.0         # px: how far off centre you may be and still get through a gap
 const BOAT_SPEED := 1.4   # times walking speed
 const SHEET_PATH := "res://assets/art/player.png"
 const FRAME := 16
@@ -66,6 +67,7 @@ var guarding := false
 var drawing := false
 var _look := PlayerLook.new()
 var _boat := Boat.new()
+var _shadow := ContactShadow.new(14, 3.0)
 var _sprite := AnimatedSprite2D.new()
 var _swipe := Swipe.new()
 var _attack_cd := 0.0
@@ -79,10 +81,12 @@ var _knock_velocity := Vector2.ZERO
 
 func _ready() -> void:
 	_setup_input()
+	add_child(_shadow)
 	add_child(_boat)  # before the sprite, so the raft is drawn underneath
 	_build_sprite()
 	add_child(_boat.paddle)  # after it, so the paddle is drawn in front
 	_boat.set_aboard(boating, facing)
+	_shadow.visible = not boating
 	_swipe.visible = false
 	_swipe.z_index = 5
 	add_child(_swipe)
@@ -154,6 +158,7 @@ func _update_animation(moving: bool) -> void:
 
 func set_boating(on: bool) -> void:
 	boating = on
+	_shadow.visible = not on
 	_boat.set_aboard(on, facing)
 	_sprite.position = SPRITE_OFFSET
 
@@ -345,10 +350,24 @@ func _physics_process(delta: float) -> void:
 		position.x += step.x
 	if world.can_move_to(global_position + Vector2(0, step.y)):
 		position.y += step.y
+	if position == before and step != Vector2.ZERO and not boating:
+		_slip_round(step, world)
 	if boating:
 		_ride(dir, position != before, delta)
 	elif position != before:
 		walked.emit(position.distance_to(before) / 16.0)
+
+
+## Walking straight into a corner slides you round it, so doors and gaps between trees
+## don't need exact aim.
+func _slip_round(step: Vector2, world: Node) -> void:
+	if step.x != 0.0 and step.y != 0.0:
+		return
+	var side := Vector2(step.y, step.x).abs()
+	for way: Vector2 in [side, -side]:
+		if world.can_move_to(global_position + way.normalized() * SLIP + step) and world.can_move_to(global_position + way):
+			position += way
+			return
 
 
 ## Moves the raft's picture on one frame and keeps the character riding on it.

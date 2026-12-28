@@ -449,3 +449,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** The owner wants to build an empire of their own.
 - **Decision:** People can live in your settlement, take jobs and defend it. It grows from camp to city. Work away from you is worked out as output over time.
 - **Consequences:** Extends D-046 and D-050. Needs rooms (2.6), people (2.8) and food (2.9) first. Still no story campaign.
+
+## D-067: Walking uses boxes, everything else uses tiles
+- **Status:** Accepted and built in 2.1 (Clipping)
+- **Context:** One point at the feet let half a body into walls and trees (A-07 to A-09).
+- **Decision:** Walkers are a small box at the feet. Natural objects have a `solid` box under their picture, and big places are cut into parts with their own boxes (`bodies.gd`, `data/places.json`). Building, digging, spawning and world generation still think in tiles, and built pieces fill their tile.
+- **Consequences:** Old worlds and saves are unchanged, except that trees and rocks inside a ruin's picture are gone. You may slip between two trees one above the other. Something that already overlaps you never traps you.

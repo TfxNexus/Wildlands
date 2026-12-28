@@ -158,8 +158,7 @@ func _fade_covering(pos: Vector2) -> void:
 			var s: Sprite2D = objects.get(here + Vector2i(x, y))
 			if s == null or s.region_rect.size.y <= TILE or s.position.y <= pos.y:
 				continue
-			var size: float = s.region_rect.size.y
-			if absf(s.position.x + s.offset.x - pos.x) < size * 0.35 and s.position.y - pos.y < size * 0.8:
+			if _world.controls != null and _world.controls.aim.hides(s, pos):
 				s.modulate.a = FADE_ALPHA
 				_faded.append(s)
 
@@ -253,8 +252,8 @@ func _render_cell(cell: Vector2i) -> void:
 	_decor.erase_cell(cell)
 	if _world.has_floor(cell):
 		_decor.set_cell(cell, 2, FLOOR_PICTURE)
-	elif def.get("built", false):
-		pass  # no grass tufts poking through furniture
+	elif def.get("built", false) or _world.landmarks.under_picture.has(cell):
+		pass  # no grass tufts poking through furniture or ruins
 	elif def.has("dig"):
 		_decor.set_cell(cell, 3, Vector2i(int(def["dig"]), 0))
 	elif def.has("overlay"):
@@ -274,25 +273,44 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		col = wall_mask(cell)
 	elif _world.get_tile(cell) == _world.T.DOOR:
 		col = _door_column(cell)
-	if not _sheets.has(sheet_name):
-		_sheets[sheet_name] = TileArt.object_sheet(sheet_name)
-	var size: int = _sheets[sheet_name]["cell"]
+	var size: int = _sheet(sheet_name)["cell"]
 	var s := Sprite2D.new()
 	s.texture = _sheets[sheet_name]["texture"]
 	s.region_enabled = true
 	s.region_rect = Rect2(col * size, int(art["row"]) * size, size, size)
-	s.position = _world.ground.map_to_local(cell) + Vector2(0, 6)  # y-sort point near the base
+	s.position = foot_of(cell, sheet_name)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
-	if size > TILE and not BUILT_SHEETS.has(sheet_name):  # nudge and mirror so nothing looks like a grid
-		var reach := 2 if sheet_name == "rocks" else 4
-		s.position += Vector2(_rand(cell, 6) % (reach * 2 + 1) - reach, _rand(cell, 9) % 5 - 2)
+	if _is_nudged(sheet_name):
 		s.flip_h = _rand(cell, 8) % 2 == 0
 	if art.get("sway", false):
 		s.material = _wind
 	if art.has("frames"):
 		_animated[cell] = [col, int(art["frames"])]
+	if art.has("shadow"):
+		s.add_child(ContactShadow.new(int(art["shadow"]), 0.0))
 	_world.add_child(s)
 	objects[cell] = s
+
+
+## Natural things are nudged and mirrored so nothing looks like a grid.
+func _is_nudged(sheet_name: String) -> bool:
+	return int(_sheet(sheet_name)["cell"]) > TILE and not BUILT_SHEETS.has(sheet_name)
+
+
+## Where the picture on a cell stands, nudge included. bodies.gd uses it too, so what
+## stops you is always where the picture is.
+func foot_of(cell: Vector2i, sheet_name: String) -> Vector2:
+	var foot: Vector2 = _world.ground.map_to_local(cell) + Vector2(0, 6)
+	if _is_nudged(sheet_name):
+		var reach := 2 if sheet_name == "rocks" else 4
+		foot += Vector2(_rand(cell, 6) % (reach * 2 + 1) - reach, _rand(cell, 9) % 5 - 2)
+	return foot
+
+
+func _sheet(sheet_name: String) -> Dictionary:
+	if not _sheets.has(sheet_name):
+		_sheets[sheet_name] = TileArt.object_sheet(sheet_name)
+	return _sheets[sheet_name]
 
 
 func _remove_object(cell: Vector2i) -> void:

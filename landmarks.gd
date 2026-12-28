@@ -2,9 +2,13 @@ class_name Landmarks
 extends RefCounted
 ## Ruins, shipwrecks, cave entrances and loot chests. Their places come from the seed, so
 ## only opened chests are saved (GameState.opened_chests).
+## The big ones are cut into parts (data/places.json): the picture lies flat on the ground
+## and every part that stands up is drawn again on its own foot line, with its own solid
+## boxes, so you can walk between and behind the stones (A-09).
 
 const RUIN_SHEET := "res://assets/art/pack/landmarks.png"  # 112 px cells
 const BUILT_SHEET := "res://assets/art/pack/structures.png"# 96 px cells: cave, wreck
+const PARTS_PATH := "res://data/places.json"
 const CHEST_SHEET := "res://assets/art/pack/props.png"     # 16 px: closed in column 2, open in 3
 const RUIN_COLUMNS := ["grassland", "forest", "desert", "snow", "swamp", "mountains"]
 const SPACING := 20.0       # tiles between landmarks
@@ -15,6 +19,7 @@ const SITE_TRIES := 40
 ## Cells each one blocks: width, then rows going up from its foot.
 const FOOTPRINT := {"ruin": Vector2i(5, 3), "cave": Vector2i(5, 2), "wreck": Vector2i(5, 2), "chest": Vector2i(1, 1)}
 ## Plain ground a site is cleared to.
+const STONE_DEPTH := 12       # px at most: how deep a loose stone is
 const FLOOR := {"beach": "SAND", "grassland": "GRASS", "forest": "FOREST_FLOOR", "desert": "DESERT",
 	"snow": "SNOW", "swamp": "SWAMP", "mountains": "MOUNTAIN"}
 
@@ -22,15 +27,20 @@ var sites: Array[Dictionary] = []  # {"type", "cell" (bottom middle), "biome"}
 
 var pictures: Array = []           # [Sprite2D, its site], for pointing at them
 
+var solids := {}         # Vector2i -> Array of Rect2 in the world, for bodies.gd
+var under_picture := {}  # cells a big picture lies on
+
 var _world: Node2D
 var _blocked := {}  # Vector2i -> site index
 var _marks := {}    # Vector2i -> type, for the minimap
 var _chests := {}   # Vector2i -> Sprite2D
 var _reachable := {}  # cells you can walk to from the start (clearing trees and rocks)
-var _big: Array[Sprite2D] = []  # ruins, wrecks and caves: tall enough to hide the player
+var _big: Array = []  # [middle of the picture, Array of the Sprite2D parts that stand up]
 var _planned := {}  # endless map: regions already decided
 var _cleared := {}  # endless map: cell -> floor tile under a site
 var _drawn := false
+
+static var _places := {}
 
 
 func _init(world: Node2D) -> void:
@@ -136,8 +146,23 @@ func _add(grid: Dictionary, cell: Vector2i, type: String, biome: String) -> void
 		for y in range(-size.y + 1, 1):
 			_blocked[cell + Vector2i(x, y)] = index
 			_marks[cell + Vector2i(x, y)] = type
+	if type != "chest":
+		_clear_above(grid, cell, size.y, floor_id)
 	if type == "chest":  # one pixel is too small to see on the map
 		_marks[cell + Vector2i.UP] = type
+
+
+## The picture is taller than the cells it claims: no trees or rocks growing through it.
+func _clear_above(grid: Dictionary, cell: Vector2i, rows: int, floor_id: int) -> void:
+	for x in range(-3, 4):
+		for y in range(-6, 2):
+			var at := cell + Vector2i(x, y)
+			under_picture[at] = true
+			if y >= -rows:
+				continue
+			var type: int = grid.get(at, _world.map.generator.tile_at(at) if _world.map != null else floor_id)
+			if not TileDefs.is_walkable(type) and not TileDefs.harvest(type).is_empty():
+				grid[at] = floor_id
 
 
 ## Endless map: decides the site (if any) of the area this chunk is in. Everything it
@@ -228,21 +253,81 @@ func _add_sprite(site: Dictionary) -> void:
 			_chests[site["cell"]] = s
 	s.region_enabled = true
 	s.region_rect = Rect2(column * size, 0, size, size)
-	s.position = _world.ground.map_to_local(site["cell"]) + Vector2(0, 6)
+	var foot: Vector2 = _world.ground.map_to_local(site["cell"]) + Vector2(0, 6)
+	s.position = foot
 	s.offset = Vector2(0, 2 - size / 2.0)
 	_world.add_child(s)
 	pictures.append([s, site])
-	if size > 16:
-		_big.append(s)
+	if size == 16:
+		s.add_child(ContactShadow.new(18, 0.0))
+		_add_solid(Rect2(foot + Vector2(-7, -9), Vector2(14, 10)))
+		return
+	s.z_index = -1  # flat on the ground
+	_stand_up(s, foot + Vector2(-size / 2.0, 2 - size), site["biome"] if site["type"] == "ruin" else site["type"])
 
 
-## Turns a ruin, wreck or cave see-through while the player is behind it.
+## Adds the parts of a big picture that stand up. `corner` is its top left in the world.
+func _stand_up(whole: Sprite2D, corner: Vector2, place: String) -> void:
+	var standing: Array[Sprite2D] = []
+	for part: Dictionary in parts_of(place):
+		for solid: Array in part["solid"]:
+			var box := _rect(solid)
+			_add_solid(Rect2(corner + box.position, box.size))
+		for piece: Array in part["rects"]:
+			var box := _rect(piece)
+			var s := Sprite2D.new()
+			s.texture = whole.texture
+			s.region_enabled = true
+			s.region_rect = Rect2(whole.region_rect.position + box.position, box.size)
+			s.position = corner + Vector2(box.get_center().x, part["foot"])
+			s.offset = Vector2(0, box.get_center().y - float(part["foot"]))
+			_world.add_child(s)
+			standing.append(s)
+	_big.append([corner + whole.region_rect.size / 2.0, standing])
+
+
+## The standing parts of a place in data/places.json, loose stones included.
+static func parts_of(place: String) -> Array:
+	if _places.is_empty():
+		_places = JSON.parse_string(FileAccess.get_file_as_string(PARTS_PATH))
+	var parts: Array = _places[place]["parts"].duplicate()
+	for stone: Array in _places[place]["stones"]:
+		var depth := minf(STONE_DEPTH, (stone[3] - stone[1]) * 0.6)
+		parts.append({"foot": stone[3] - 3.0, "rects": [stone],
+			"solid": [[stone[0] + 1, stone[3] - 1 - depth, stone[2] - 1, stone[3] - 1]]})
+	return parts
+
+
+static func _rect(edges: Array) -> Rect2:
+	return Rect2(edges[0], edges[1], edges[2] - edges[0], edges[3] - edges[1])
+
+
+func _add_solid(box: Rect2) -> void:
+	var from: Vector2i = _world.world_to_cell(box.position)
+	var to: Vector2i = _world.world_to_cell(box.end)
+	for x in range(from.x, to.x + 1):
+		for y in range(from.y, to.y + 1):
+			var cell := Vector2i(x, y)
+			if not solids.has(cell):
+				solids[cell] = []
+			solids[cell].append(box)
+
+
+## True if a point is inside something solid of a ruin, wreck, cave or chest.
+func is_solid_at(at: Vector2) -> bool:
+	for box: Rect2 in solids.get(_world.world_to_cell(at), []):
+		if box.has_point(at):
+			return true
+	return false
+
+
+## Turns the parts of a ruin, wreck or cave that cover the player see-through.
 func fade_around(pos: Vector2) -> void:
-	for s in _big:
-		var size: float = s.region_rect.size.x
-		var behind := pos.y < s.position.y and s.position.y - pos.y < size * 0.8 \
-			and absf(s.position.x - pos.x) < size * 0.4
-		s.modulate.a = 0.45 if behind else 1.0
+	for place: Array in _big:
+		var close: bool = (place[0] as Vector2).distance_to(pos) < 110.0
+		for s: Sprite2D in place[1]:
+			var hides: bool = close and s.position.y > pos.y and _world.controls != null and _world.controls.aim.hides(s, pos)
+			s.modulate.a = 0.45 if hides else 1.0
 
 
 ## Where the chests are drawn, so tree canopies over them can turn see-through.

@@ -29,9 +29,9 @@ Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked 
 
 | Done | No. | What you notice | Cause | Fix in |
 |---|---|---|---|---|
-| [ ] | A-07 | Your body overlaps walls, trees and props from the side | Walking checks one point at your feet, not your width, so half of you can be inside a solid tile (`world.can_move_to()`). Creatures do the same | 2.1 |
-| [ ] | A-08 | Trees and rocks overlap you unevenly | Their pictures are moved by up to 4 px at random, but the solid tile stays where it was (`chunk_renderer.gd`, `_set_object()`) | 2.1 |
-| [ ] | A-09 | You walk over the top of ruins and stones | A ruin is one picture 7 tiles tall, but only the lowest 3 rows are solid. Wrecks and cave mouths are 6 tiles tall with 2 solid rows. The whole picture is in front of you or behind you, never both (`landmarks.gd`, `FOOTPRINT`) | 2.1 |
+| [x] | A-07 | Your body overlaps walls, trees and props from the side | Walking checks one point at your feet, not your width, so half of you can be inside a solid tile (`world.can_move_to()`). Creatures do the same | 2.1 |
+| [x] | A-08 | Trees and rocks overlap you unevenly | Their pictures are moved by up to 4 px at random, but the solid tile stays where it was (`chunk_renderer.gd`, `_set_object()`) | 2.1 |
+| [x] | A-09 | You walk over the top of ruins and stones | A ruin is one picture 7 tiles tall, but only the lowest 3 rows are solid. Wrecks and cave mouths are 6 tiles tall with 2 solid rows. The whole picture is in front of you or behind you, never both (`landmarks.gd`, `FOOTPRINT`) | 2.1 |
 | [ ] | A-10 | A tree jumps sideways when first hit | The shake ends at the middle of the tile, not at the tree's own nudged place (`hand_effects.gd`, `strike()`) | 2.1 |
 | [ ] | A-11 | Doors look odd as you pass | Two pieces of code open the door at once: one swaps in the open picture, the other squeezes that picture to a quarter of its width (`chunk_renderer.gd` `open_doors()`, `hand_effects.gd` `_update_door()`) | 2.1 |
 
