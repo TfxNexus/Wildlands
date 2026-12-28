@@ -230,7 +230,8 @@ func _render_corner(at: Vector2i) -> void:
 		for i in 4:
 			if levels[i] >= level:
 				mask |= 1 << i
-		var column := mask if mask != 15 else 16 + _variant(at, level)
+		var edges := _rand(at, 11) % TileArt.EDGE_SETS
+		var column := mask + (8 + 16 * edges if edges > 0 else 0) if mask != 15 else 16 + _variant(at, level)
 		_terrain[level - 1].set_cell(at, 0, Vector2i(column, level - 1))
 
 

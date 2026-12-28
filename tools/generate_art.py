@@ -1286,47 +1286,95 @@ def shade(c, k):
     return tuple(min(255, int(c[i] * k)) for i in range(3)) + (255,)
 
 
+EDGE_SETS = 3  # ragged borders to choose from, so a long one doesn't repeat every tile
+# how each terrain ends, lowest first: size of its clumps in px, how far they stick out, and loose bits per hundred px
+EDGES = [(4, 0.0, 0), (3, 1.5, 9), (4, 1.2, 14), (2, 1.9, 5), (2, 1.8, 4), (5, 1.7, 3), (2, 1.8, 6), (3, 1.6, 9)]
+
+
+def edge_noise(level, version):
+    """How much further out (+) or in (-) each pixel of a tile's border lies. All versions are the
+    same along the sides of the tile, so any two pictures fit together."""
+    size, reach, _ = EDGES[level]
+    cells = 16 // size + (16 % size > 0)
+
+    def field(seed):
+        rng = random.Random(seed)
+        spots = [[rng.uniform(-1, 1) for _ in range(cells)] for _ in range(cells)]
+        return [[spots[y // size][x // size] for x in range(T)] for y in range(T)]
+    common, own = field(2100 + level), field(2200 + level * 10 + version)
+    out = []
+    for y in range(T):
+        out.append([])
+        for x in range(T):
+            inner = min(1.0, min(x, y, 15 - x, 15 - y) / 3.0)
+            out[y].append(reach * (common[y][x] * (1 - inner) + own[y][x] * inner))
+    return out
+
+
 def build_ground():
     variants = terrain_variants()
-    img = sheet(24, len(variants))
+    img = sheet(24 + 16 * (EDGE_SETS - 1), len(variants))
     for level, pictures in enumerate(variants):
-        for mask in range(1, 16):
-            tile = new(T, T)
-            for x in range(T):
-                for y in range(T):
-                    d = edge_distance(mask, x, y)
-                    if level > 0 and mask != 15:
-                        d += INSET
-                    if d > 0:
-                        continue
-                    c = pictures[0].getpixel((x, y))
-                    if mask != 15:
-                        if level == 0 and d > -3:
-                            c = shade(c, 0.9)  # wet sand
-                        elif level > 0 and d > -1.1:
-                            c = shade(c, 0.82)  # rim
-                        elif level > 0 and d > -2.2:
-                            c = shade(c, 1.06)
-                    tile.putpixel((x, y), c)
-            paste(img, tile, mask, level)
+        for version in range(EDGE_SETS):
+            noise = edge_noise(level, version)
+            rng = random.Random(2300 + level * 10 + version)
+            for mask in range(1, 16):
+                tile = new(T, T)
+                far = [[edge_distance(mask, x, y) + (INSET if level > 0 and mask != 15 else 0) - noise[y][x] * (mask != 15)
+                        for x in range(T)] for y in range(T)]
+                for x in range(T):
+                    for y in range(T):
+                        d = far[y][x]
+                        c = pictures[0].getpixel((x, y))
+                        if d > 0:
+                            if level > 0 and 1.5 < d < 3.2 and rng.randrange(100) < EDGES[level][2]:
+                                tile.putpixel((x, y), shade(c, 0.92))   # a loose bit
+                            elif level > 0 and y > 0 and far[y - 1][x] <= 0:
+                                tile.putpixel((x, y), (24, 20, 34, 58))  # its shadow on the lower ground
+                            continue
+                        if mask != 15:
+                            if level == 0:
+                                c = shade(c, 0.8 if d > -1.6 else 0.9 if d > -3.4 else 1.0)  # wet sand
+                            elif d > -1.0:
+                                c = shade(c, 0.8)   # rim
+                            elif d > -2.2 and (x * 3 + y * 5 + version) % 4 < 2:
+                                c = shade(c, 1.1)   # and the light on it
+                        tile.putpixel((x, y), c)
+                paste(img, tile, mask + (0 if version == 0 else 8 + 16 * version), level)
         for v, picture in enumerate(pictures):
             paste(img, picture, 16 + v, level)
     img.save(os.path.join(OUT, "ground.png"))
 
 
+FOAM_FRAMES = 4
+
+
 def build_foam():
-    """Foam line and see-through shallows on the water side of every coast."""
-    img = sheet(16, 1)
-    bands = [(1.3, (240, 250, 252, 245)), (2.2, (178, 228, 238, 185)),
-             (4.0, (128, 206, 226, 125)), (6.0, (112, 192, 222, 65))]
-    for mask in range(1, 15):
-        for x in range(T):
-            for y in range(T):
-                d = edge_distance(mask, x, y)
-                for limit, color in bands:
-                    if 0 < d <= limit:
-                        img.putpixel((mask * T + x, y), color)
-                        break
+    """The water's edge on every coast, in four steps: a wave runs up, breaks and runs back,
+    with a thin ripple behind it. One row per step."""
+    img = sheet(16, FOAM_FRAMES)
+    rng = random.Random(77)
+    gaps = [[rng.random() for _ in range(T)] for _ in range(T)]
+    shallows = [(4.0, (128, 206, 226, 125)), (6.2, (112, 192, 222, 65))]
+    for frame in range(FOAM_FRAMES):
+        start, thick, ripple = ((0.0, 1.3, 5.2), (0.0, 2.0, 4.4), (0.5, 1.6, 3.7), (0.2, 1.1, 6.0))[frame]
+        for mask in range(1, 15):
+            for x in range(T):
+                for y in range(T):
+                    d = edge_distance(mask, x, y)
+                    if d <= 0:
+                        continue
+                    color = next((c for limit, c in shallows if d <= limit), None)
+                    if d <= start:
+                        color = (150, 214, 228, 170)
+                    elif d <= start + thick:
+                        color = (240, 250, 252, 245)
+                    elif d <= start + thick + 0.9:
+                        color = (178, 228, 238, 185)
+                    elif abs(d - ripple) < 0.5 and gaps[(y // 2 + frame * 3) % T][x // 3] < 0.45:
+                        color = (206, 238, 246, 150)
+                    if color:
+                        img.putpixel((mask * T + x, frame * T + y), color)
     img.save(os.path.join(OUT, "foam.png"))
 
 

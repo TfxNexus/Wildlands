@@ -12,8 +12,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | File | Size | Layout |
 |---|---|---|
 | `water.png` | 64×272 | 4 animation frames across. Row 0: shallow. Rows 1-16: deep water for corner masks 0-15 |
-| `ground.png` | 384×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor from `import_pixel_crawler.py`): columns 0-15 corner masks, 16-23 plain variants |
-| `foam.png` | 256×16 | 16 corner masks of coast foam |
+| `ground.png` | 896×144 | 9 terrain rows (sand, stone, desert, forest floor, grass, snow, swamp, mountain, cave floor). Columns 0-15 masks, 16-23 plain, 24-39 and 40-55 the masks again with other ragged edges. Versions must be the same along the sides of a tile. Rows 1-8 from `generate_art.py` (`build_ground`), row 9 from `import_pixel_crawler.py` |
+| `foam.png` | 256×64 | 16 masks across, 4 animation steps down |
 | `pack/stations.png` | 15 × 48 px | Bed, built chest, treasure chest (shut, open), cave chest (shut, open), furnace × 4, anvil, campfire × 4. Stands on the bottom of the cell. What you place is at most 16 to 18 px wide, so it stays in its own tile. `pack/floor.png` is 64 × 64 and repeats every four tiles. Both made by `tools/draw_stations.py` |
 | `creatures/<id>.png` | 15 × 3 cells | One sheet per creature, square cells (32 to 104 px). Rows: down, side (right), up. Columns: 2 idle, 6 walk, 2 wind-up, 1 strike, 1 hurt, 3 die. Feet at three quarters of the cell. Made by `tools/draw_creatures.py` |
 | `objects.png` | 64×96 | No longer drawn by the game since 2.2 |

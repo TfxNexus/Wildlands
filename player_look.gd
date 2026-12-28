@@ -13,6 +13,7 @@ const BOW_PATH := "res://assets/art/character/bow.png"     # aimed: three steps 
 const SHOVEL_PATH := "res://assets/art/character/shovel.png"   # digging: four steps, three rows
 ## What you build, and the raft. Not what burns.
 const BIG: Array[String] = ["leanto", "wall", "door", "floor", "bed", "storage", "furnace", "anvil", "raft"]
+const HAT_HEIGHT := 5.0       # px: what you carry sits this much higher on a hat or helmet
 const FIST := Vector2(4, 4)
 ## Poses that have their own picture of an axe, a pickaxe or a sword.
 const TOOL_POSES: Array[String] = ["chop", "mine", "punch", "dig"]
@@ -23,6 +24,7 @@ var sheet: ImageTexture
 var picture: Image
 
 var _shown := ""
+var _hat := false
 var _items: Texture2D = load(HELD_PATH)
 var _fist := Sprite2D.new()   # the fingers again, over what they hold
 var _tools: Texture2D = load(TOOLS_PATH)
@@ -48,6 +50,7 @@ func dress(look: Dictionary, equipment: Dictionary) -> void:
 	if now == _shown:
 		return
 	_shown = now
+	_hat = equipment.get("head", "") != ""
 	picture = CharacterArt.build(CharacterArt.repaired(look), equipment)
 	sheet.update(picture)
 
@@ -110,7 +113,7 @@ func hold(id: String, pose: String, way: String, column: int, flipped: bool) -> 
 	if pose.begins_with("carry"):
 		texture = _icons
 		region_rect = Icons.region(id)
-		position = hand(way, column)
+		position = hand(way, column) - Vector2(0, HAT_HEIGHT if _hat else 0.0)
 		flip_h = false
 		flip_v = false
 		show_behind_parent = false

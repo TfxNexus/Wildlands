@@ -50,6 +50,16 @@ func _run() -> void:
 		if ItemDefs.tool_kind(id) in ["chop", "mine"]:
 			_check(CharacterArt.material_of(id) >= 0, "%s has its own picture in the hand" % id)
 
+	for person: Dictionary in people:
+		var iris := Color(String(CharacterArt._info()["colors"]["eyes"][person["look"]["eyes"]][1]))
+		for id: String in ["", "hide_cap", "iron_helmet", "gold_helmet"]:
+			var face := CharacterArt.build(person["look"], {"head": id} if id != "" else {}).get_region(Rect2i(0, 0, 48, 48))
+			var seen := 0
+			for x in 48:
+				for y in 48:
+					seen += int(face.get_pixel(x, y).is_equal_approx(iris))
+			_check(seen >= 2, "both eyes of the %s show with %s" % [person["id"], id if id != "" else "a bare head"])
+
 	var held: Image = load(PlayerLook.HELD_PATH).get_image()
 	var bare := PackedStringArray()
 	for id: String in ItemDefs.order():
@@ -139,6 +149,14 @@ func _run() -> void:
 		w.player._update_animation(true)
 		w.player._process(0.0)
 		_check(str(w.player._sprite.animation) == "carrywalk_" + way[1] and hand.position.y < -8.0, "a bed goes on the head, %s" % way[1])
+	w.player.held_item = "bed"
+	w.player._update_animation(false)
+	w.player._process(0.0)
+	var bare_height: float = hand.position.y
+	w.player.equipment = {"head": "iron_helmet"}
+	w.player._process(0.0)
+	_check(hand.position.y == bare_height - PlayerLook.HAT_HEIGHT, "and sits higher on a helmet")
+	w.player.equipment = {}
 	w.player.held_item = "campfire"
 	w.player._update_animation(false)
 	_check(str(w.player._sprite.animation).begins_with("hold_"), "a fire doesn't")

@@ -113,7 +113,7 @@ The biggest complaint about the game today, so it comes before new content. Rele
 - [x] Hazards and surface ore rocks
 - [x] Shipwreck
 - [x] Chests, campfire, dug earth, raft check
-- [ ] Water, coast and ground edges reviewed beside the new art
+- [x] Water, coast and ground edges reviewed beside the new art
 
 **Wave 4: icons and interface**
 - [ ] Every icon redrawn or replaced to one set of rules, plus the first 150 new ones (`docs/ART_GUIDE.md`)

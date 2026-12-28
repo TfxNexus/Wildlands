@@ -9,13 +9,16 @@ extends RefCounted
 ##   ground.png: one row per terrain (sand, stone, desert, forest, grass, snow, swamp, mountain,
 ##               cave floor (added by tools/import_pixel_crawler.py)):
 ##               columns 0-15 = masks, columns 16-23 = plain variants
-##   foam.png: 16 masks of the coast's foam and shallows
+##               columns 24-39 and 40-55 = the masks again with other ragged edges
+##   foam.png: 16 masks of the coast's foam and shallows, 4 rows of animation
 ## objects.png is no longer drawn; what stands on the ground comes from assets/art/pack/.
 
 const TILE := 16
 const TERRAINS := 9  # land terrains; "terrain" in tiles.json is 0 for water, 1-9 for these
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
+const FOAM_FRAME_SECONDS := 0.4
+const EDGE_SETS := 3   # ragged borders in ground.png
 const HAZARD_VARIANTS := 3
 const VENT_COLUMN := 4  # the one hazard that moves: 4 frames across in rows of its own
 const VENT_FRAME_SECONDS := 0.22
@@ -30,17 +33,28 @@ static func water_tileset() -> TileSet:
 		var c := Vector2i(0, row)
 		atlas.create_tile(c)
 		atlas.set_tile_animation_frames_count(c, WATER_FRAMES)
+		atlas.set_tile_animation_mode(c, TileSetAtlasSource.TILE_ANIMATION_MODE_RANDOM_START_TIMES)  # no grid of sparkles
 		for f in WATER_FRAMES:
 			atlas.set_tile_animation_frame_duration(c, f, WATER_FRAME_SECONDS)
 	return _wrap(atlas)
 
 
 static func ground_tileset() -> TileSet:
-	return _grid_tileset("res://assets/art/ground.png", 24, TERRAINS)
+	return _grid_tileset("res://assets/art/ground.png", 8 + 16 * EDGE_SETS, TERRAINS)
 
 
 static func foam_tileset() -> TileSet:
-	return _grid_tileset("res://assets/art/foam.png", 16, 1)
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = load("res://assets/art/foam.png")
+	atlas.texture_region_size = Vector2i(TILE, TILE)
+	for mask in 16:
+		var c := Vector2i(mask, 0)
+		atlas.create_tile(c)
+		atlas.set_tile_animation_columns(c, 1)   # its steps are below each other
+		atlas.set_tile_animation_frames_count(c, WATER_FRAMES)
+		for f in WATER_FRAMES:
+			atlas.set_tile_animation_frame_duration(c, f, FOAM_FRAME_SECONDS)
+	return _wrap(atlas)
 
 
 static func objects_texture() -> Texture2D:

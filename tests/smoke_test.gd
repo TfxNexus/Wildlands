@@ -298,11 +298,13 @@ func _initialize() -> void:
 	_check("plain sand has only its own layer", grass_layer.get_cell_source_id(edge_at) == -1
 		and chunks._terrain[0].get_cell_atlas_coords(edge_at).x >= 16)
 	w.set_tile(edge_at + Vector2i(0, -1), T.GRASS)
-	_check("grass rounds off into the sand", grass_layer.get_cell_atlas_coords(edge_at) == Vector2i(2, 4)
-		and grass_layer.get_cell_atlas_coords(edge_at + Vector2i(1, 0)) == Vector2i(1, 4))
+	_check("grass rounds off into the sand", grass_layer.get_cell_atlas_coords(edge_at) in [Vector2i(2, 4), Vector2i(26, 4), Vector2i(42, 4)]
+		and grass_layer.get_cell_atlas_coords(edge_at + Vector2i(1, 0)) in [Vector2i(1, 4), Vector2i(25, 4), Vector2i(41, 4)])
 	w.set_tile(edge_at + Vector2i(0, -1), T.SAND)
 	_check("transition goes when the neighbour changes", grass_layer.get_cell_source_id(edge_at) == -1)
 	w.set_tile(edge_at, T.WATER)
+	_check("ground.png and foam.png have every edge and step", load("res://assets/art/ground.png").get_size() == Vector2((8 + 16 * TileArt.EDGE_SETS) * 16, TileArt.TERRAINS * 16) \
+		and load("res://assets/art/foam.png").get_size() == Vector2(256, TileArt.WATER_FRAMES * 16))
 	_check("a coast gets foam and a sand rim", w.shore.get_cell_source_id(edge_at) == 0 and chunks._terrain[0].get_cell_source_id(edge_at) == 0)
 	w.set_tile(edge_at, T.SAND)
 

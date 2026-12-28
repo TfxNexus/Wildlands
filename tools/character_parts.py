@@ -72,22 +72,24 @@ def band(art, rows):
     return out
 
 
+# caps and helmets leave the eyes free: columns 6 to 13 below the brim stay empty
 CAP_DOWN = pic({2: "......########", 3: "....##bbllbbbb##", 4: "...#bbllllbbbbbd#", 5: "...#bbllbbbbbbbd#",
-                6: "...#bbbbbbbbbbdd#", 7: "..#rrrrrrrrrrrrrr#", 8: "..#rrrrrrrrrrrrrr#", 9: "...#bd#......#bd#",
-                10: "...#bd#......#bd#", 11: "...#bd#......#bd#", 12: "...#rr#......#rr#", 13: "...#rr#......#rr#", 14: "....##........##"})
+                6: "...#bbbbbbbbbbdd#", 7: "..#rrrrrrrrrrrrrr#", 8: "..#rrrrrrrrrrrrrr#", 9: "...#bdddddddddbd#",
+                10: "...#bd........bd#", 11: "...#bd........bd#", 12: "...#bd........bd#", 13: "...#rr........rr#", 14: "....##........##"})
 CAP_SIDE = pic({2: ".....#######", 3: "...##bbllbbb##", 4: "..#bbllllbbbbb#", 5: "..#bbllbbbbbbbd#", 6: "..#bbbbbbbbbbbd#",
                 7: "..#rrrrrrrrrrrrr#", 8: "..#rrrrrrrrrrrrr#", 9: "..#dbbbbd#######", 10: "..#dbbbbd#", 11: "...#dbbd#",
                 12: "...#rrrr#", 13: "...#rrrr#", 14: "....####"})
 CAP_UP = pic({2: "......########", 3: "....##bbllbbbb##", 4: "...#bbllllbbbbbd#", 5: "...#bbllbbbbbbbd#", 6: "...#bbbbbbbbbbdd#",
               7: "..#rrrrrrrrrrrrrr#", 8: "..#rrrrrrrrrrrrrr#", 9: "...#bbbbbbbbbbdd#", 10: "...#bbbbbbbbbbdd#",
               11: "...#bbbbbbbbbbdd#", 12: "...#dbbbbbbbbddd#", 13: "...#rrrrrrrrrrrr#", 14: "....############"})
-HELM_DOWN = pic({0: "........####", 1: "........#rr#", 2: "......###rr###", 3: "....##bblrrbbd##", 4: "...#bbllbrrbbbdd#",
-                 5: "...#bllbbrrbbbdd#", 6: "...#blbbbrrbbbdd#", 7: "...#bbbbbbbbbbdd#", 8: "..#llllllllllllbd#",
-                 9: "..#dddddddddddddd#", 10: "...#bb#..##..#dd#", 11: "...#lb#..lb..#bd#".replace("lb..", "bd.."),
-                 12: "...#lb#..bd..#bd#", 13: "...#bb#..##..#dd#", 14: "...#bbd#....#ddd#", 15: "....#bd#....#dd#", 16: ".....###....###"})
-HELM_SIDE = pic({0: "...######", 1: "..#rrrrrr###", 2: ".#rrr#####rr##", 3: ".#rr#bblllbbbb##", 4: ".#r#bblllbbbbbd#",
-                 5: ".#rbblllbbbbbbdd#", 6: "..#bbllbbbbbbbdd#", 7: "..#bbbbbbbbbbbdd#", 8: "..#lllllllllllllb#", 9: "..#dddddddddddddd#",
-                 10: "..#bbbbbd#...#d#", 11: "..#bblbbd#", 12: "..#bbbbbd#", 13: "..#bbbbdd#", 14: "...#bbbdd#", 15: "...#dbbbd#", 16: "....#####"})
+HELM_DOWN = pic({0: ".........##", 1: "........#rr#", 2: "......###rr###", 3: "....##lbdrrdbb##", 4: "...#llbbdrrdbbbd#",
+                 5: "...#llbbdrrdbbbd#", 6: "...#lbbbdrrdbbdd#", 7: "..#llllllllllllbb#", 8: "..#dddddddddddddd#",
+                 9: "...#lb........bd#", 10: "...#lb...ld...bd#", 11: "...#lb........bd#", 12: "...#lb........bd#",
+                 13: "...#bb........dd#", 14: "...#bbd......ddd#", 15: "....#bd......dd#", 16: ".....##......##"})
+HELM_SIDE = pic({0: ".....######", 1: "...##rrrrrr##", 2: "..#rrrrrrrrrr#", 3: ".#rrr##bbbb####", 4: ".#rr#lllbbbbbbd#",
+                 5: ".#r#blllbbbbbbd#", 6: ".#r#bllbbbbbbdd#", 7: "..#lllllllllllbb#", 8: "..#ddddddddddddd#",
+                 9: "...#bbbbbd....d#", 10: "...#blbbbd", 11: "...#blbbd", 12: "...#bbbbd", 13: "...#bbbbd", 14: "....#bbbd",
+                 15: ".....#bbd#", 16: "......###"})
 HELM_UP = pic({0: "........####", 1: "........#rr#", 2: "......###rr###", 3: "....##bblrrbbd##", 4: "...#bbllbrrbbbdd#",
                5: "...#bllbbrrbbbdd#", 6: "...#blbbbrrbbbdd#", 7: "...#bbbbbrrbbbdd#", 8: "..#llllllllllllbd#", 9: "..#dddddddddddddd#",
                10: "...#bbbbbbbbbddd#", 11: "...#bbbbbbbbbddd#", 12: "...#bbbbbbbbbddd#", 13: "...#bbbbbbbbbddd#", 14: "...#dbbbbbbbdddd#",

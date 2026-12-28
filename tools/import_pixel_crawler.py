@@ -287,7 +287,7 @@ def build_floor(pack):
             tile.putpixel((x + 1, y), rgb("8b6f5e"))
             tile.putpixel((x + 1, y + 1), rgb("59443d"))
         plain.append(tile)
-    for mask in range(1, 16):  # the same rounded edges as the mountain ground
+    for mask in [first + m for first in (0, 24, 40) for m in range(1, 16)]:  # the same edges as the mountain ground
         for y in range(16):
             for x in range(16):
                 a = old.getpixel((mask * 16 + x, 112 + y))[3]
