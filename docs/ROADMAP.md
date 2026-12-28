@@ -135,10 +135,11 @@ Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 - [x] Fill water and holes; dig ponds and channels
 - [ ] Ground blocks in caves too; grass creeps back over bare dirt
 - [x] Paths, planks, cobbles and bricks as covers you lay and lift
-- [ ] Wood kinds from the trees already in the game: oak, birch, pine, palm, mangrove, charred, later glowcap (each with its own colour, plank and use)
-- [ ] Stone kinds: granite, limestone, sandstone, slate, basalt, marble
+- [x] Wood kinds from the trees already in the game: oak, birch, pine, palm, mangrove, charred, later glowcap: each with its own log, walls, doors and floors (D-076)
+- [ ] A use of its own for each wood: palm for boats, charred as fuel and so on
+- [x] Stone kinds: granite, limestone, sandstone, slate, basalt, marble
 - [ ] More of each family: fibres, hides, clays, gems, metals (tin and bronze, silver, steel). Full table in `docs/FEATURE_SPECS.md`
-- [ ] Recipes take "any wood" or a named one
+- [x] Recipes take "any wood" or a named one
 - [ ] Tool rules by material: hardness, best tool, level needed
 
 **Done when:** you can dig up a beach, carry it home and lay it as a path, a birch house looks different from a pine one, and an old save opens with nothing lost.

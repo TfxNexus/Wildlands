@@ -141,6 +141,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action_pressed("ui_cancel"):
 		set_open(false)
+	elif event.is_action_pressed("drop"):
+		if not _recipes.is_empty() and _recipes[_selected].has("made_of"):
+			Crafting.pick_next(_recipes[_selected], _inventory)
+			_refresh()
 	elif event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
 		show_tab(_tab - 1)
 	elif event.is_action_pressed("move_right") or event.is_action_pressed("ui_right"):
@@ -188,6 +192,8 @@ func _refresh() -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	_stats.text = "" if _recipes.is_empty() else ", ".join(ItemStats.lines(Crafting.output_id(_recipes[_selected], _inventory)))
+	if not _recipes.is_empty() and _recipes[_selected].has("made_of") and Crafting.kinds_for(_recipes[_selected], _inventory).size() > 1:
+		_stats.text = "%s. %s for another kind" % [ItemDefs.display_name(Crafting.raw_for(_recipes[_selected], _inventory)), Keybinds.name_of("drop")]
 	if _recipes.is_empty():
 		_list.add_child(_label("No recipes", LACKING_COLOR))
 		return
@@ -214,7 +220,7 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 		var inputs: Dictionary = recipe["inputs"]
 		for id in inputs:
 			var need := int(inputs[id])
-			var have := Crafting.have(String(id), _inventory)
+			var have := Crafting.carried(recipe, String(id), _inventory)
 			var raw := Crafting.raw_for(recipe, _inventory)
 			hb.add_child(_icon_rect(String(id) if raw == "" else raw))
 			hb.add_child(_label("%d/%d" % [have, need], LACKING_COLOR if have < need else TEXT_COLOR))

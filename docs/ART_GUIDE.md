@@ -18,8 +18,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `creatures/<id>.png` | 15 × 3 cells | One sheet per creature, square cells (32 to 104 px). Rows: down, side (right), up. Columns: 2 idle, 6 walk, 2 wind-up, 1 strike, 1 hurt, 3 die. Feet at three quarters of the cell. Made by `tools/draw_creatures.py` |
 | `objects.png` | 64×96 | No longer drawn by the game since 2.2 |
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
-| `walls.png` | 384×24 | 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
-| `furniture.png` | 144×24 | 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
+| `walls.png` | 384×288 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble (`draw_houses.py`). 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
+| `furniture.png` | 144×144 | One row per wood, as in `walls.png` (`floor.png` has them too, 64 px each). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
@@ -56,7 +56,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 
 **Most icons that need more than an outline, and the wreck,** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`) and `tools/draw_wreck.py` (column 1 of `structures.png`).
 
-Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_paths.py`, `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_item_icons.py`, `draw_shelter.py`, then `build_icons.py` and last `draw_held.py`.
+Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_paths.py`, `draw_houses.py` (after `draw_walls.py`; also turns one tree in `trees.png` into a birch), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_item_icons.py`, `draw_shelter.py`, then `build_icons.py` and last `draw_held.py`.
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 

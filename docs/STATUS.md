@@ -6,14 +6,14 @@
 - **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes) and 2.2 (One look) are built and released, but not every owner check below is ticked. 2.3 (Ground and materials) has started: ground blocks and paths are built, not released. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.2.0` on 2026-12-28 (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.2.0`.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 7.
-- **Tests:** 31 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
+- **Tests:** 32 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds and release it as `v2.2.1`.
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
-5. **2.3 Ground and materials**: digging up, carrying and laying ground, and shaping water, is built (D-074), and so are paths and the new storage (D-075). Next: wood kinds and stone kinds, with recipes that take "any wood".
+5. **2.3 Ground and materials**: digging up, carrying and laying ground, and shaping water, is built (D-074), and so are paths and the new storage (D-075). Wood and stone kinds are built too (D-076). Next: tool rules by material.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -24,6 +24,8 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.3** (ground blocks and water confirmed by the owner on 2026-12-28)
+- [ ] Fell different trees and mine rock in different lands: do you get different kinds?
+- [ ] Crafting, Build: pick the kind with Q and build two houses that look different
 - [ ] Craft each path (Crafting, Paths) and draw one with the button held; lift it again; lay another kind over it
 - [ ] A path under a wall, bed or chest: is it still there when you take that away?
 - [ ] Open your old save: is your base complete? (After saving, older versions can't open it; the old file stays as `.old`)

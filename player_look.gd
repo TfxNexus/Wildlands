@@ -62,7 +62,7 @@ func dress(look: Dictionary, equipment: Dictionary) -> void:
 
 ## Things too big for one hand are carried on the head.
 static func is_big(id: String) -> bool:
-	return id in BIG
+	return id in BIG or id.get_slice("_", 1) in ["wall", "door", "floor"]
 
 
 ## Where the right hand is in a pose, from the middle of the character's sprite.

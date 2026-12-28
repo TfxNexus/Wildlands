@@ -44,6 +44,11 @@ static func is_walkable(type: int) -> bool:
 	return get_def(type)["walkable"]
 
 
+## A door of any wood: open to the player, closed to creatures.
+static func is_door(type: int) -> bool:
+	return get_def(type).get("door", false)
+
+
 ## What pressing E does to this tile (see data/tiles.json), or {} if nothing.
 static func harvest(type: int) -> Dictionary:
 	return get_def(type).get("harvest", {})

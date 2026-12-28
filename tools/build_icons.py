@@ -15,7 +15,7 @@ import recolour
 SIZE, COLUMNS = 16, 16
 INK = (29, 22, 38, 255)            # every icon has this outline
 REMADE = ["iron_ingot", "ore", "copper_ore", "gold_ore"]   # recoloured although an older picture exists
-FILLS_SLOT = ["wall", "floor"]     # square pieces: the outline goes inside, along the edge
+FILLS_SLOT = ("wall", "floor")     # square pieces: the outline goes inside, along the edge
 ROW, GRID, NAMES = "assets/art/pack/icons.png", "assets/art/pack/icon_grid.png", "data/icons.json"
 
 
@@ -63,7 +63,7 @@ for i, name in enumerate(names):
         icon = made[name]
     else:
         raise SystemExit("No picture for '%s': add tools/icons/%s.png" % (name, name))
-    grid.paste(outlined(icon, name in FILLS_SLOT), (i % COLUMNS * SIZE, i // COLUMNS * SIZE))
+    grid.paste(outlined(icon, name.endswith(FILLS_SLOT)), (i % COLUMNS * SIZE, i // COLUMNS * SIZE))
 grid.save(GRID)
 with open(NAMES, "w", encoding="utf-8", newline="\n") as f:
     json.dump(names, f, indent="\t")

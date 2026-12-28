@@ -21,6 +21,7 @@ const TERRAINS := 14  # land terrains; "terrain" in tiles.json is 0 for water, 1
 const ORDER: Array[int] = [1, 2, 3, 13, 11, 12, 10, 4, 5, 6, 7, 8, 14, 9]
 const DUG_SOILS := 9  # rows of digging.png: only natural ground has soil of its own
 const PATHS := 4       # kinds in paths.png ("cover" in tiles.json)
+const FLOORS := 6      # woods in floor.png, 4 rows each ("floor" in tiles.json)
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
 const TORCH_PATH := "res://assets/art/pack/torch.png"   # placed and in the hand
@@ -107,7 +108,7 @@ static func decor_tileset() -> TileSet:
 	floors.texture = load("res://assets/art/pack/floor.png")
 	floors.texture_region_size = Vector2i(TILE, TILE)
 	for x in 4:
-		for y in 4:
+		for y in 4 * FLOORS:
 			floors.create_tile(Vector2i(x, y))
 	tiles.add_source(floors, 2)
 	var dug := TileSetAtlasSource.new()  # source 3: digging

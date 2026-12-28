@@ -110,6 +110,17 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 | Fibre and hide | Plant fibre, cotton, wool, silk; hide, thick hide, scales | Ropes, cloth, armour |
 | Gems | Quartz, amber, ruby, sapphire, emerald | Accessories, trade, lamps |
 
+**Built so far (D-076):** six woods and six stones as items, any-kind recipes, walls, doors and floors per wood, walls per stone.
+
+| Wood | From | Stone | From rock near |
+|---|---|---|---|
+| Oak (`wood`) | Most forest trees | Granite (`stone`) | Mountains, forest |
+| Birch | The light tree with pale bark | Limestone | Grassland, beach |
+| Pine | Snowy trees | Sandstone | Desert |
+| Palm | Palms | Slate | Snow |
+| Mangrove | Leafy swamp trees | Basalt | Swamp, sea; one cave patch in seven |
+| Charred | Bare swamp trees | Marble | Rare patches everywhere, more in caves |
+
 - `data/materials.json` holds colour shades, hardness, tool level, burn time and strength.
 - **Items are shapes times materials.** "Plank" is one shape; each wood makes its own plank with a recoloured icon and tile. New materials then cost one data entry and one colour ramp.
 - Recipes ask for a tag (`any_wood`) or a kind (`birch`). Old `wood` items become oak.

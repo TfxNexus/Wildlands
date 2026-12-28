@@ -42,13 +42,52 @@ static func tabs() -> Array:
 
 ## What the recipe makes from what you carry now. A recipe with "cooks" makes the cooked
 ## version of the meat or fish it takes: the one in your hand, or else the first you have.
+## A recipe with "made_of" makes that shape in the wood or stone it takes: birch walls from birch.
 static func result(recipe: Dictionary, inventory: Inventory) -> Dictionary:
 	var raw := raw_for(recipe, inventory)
+	if recipe.has("made_of"):
+		var material := ItemDefs.material(raw)
+		if material == "":
+			return recipe["output"]
+		return {"%s_%s" % [material, recipe["made_of"]]: recipe["output"].values()[0]}
 	return recipe["output"] if raw == "" else {ItemDefs.cooked(raw): 1}
 
 
-## The raw meat or fish a cooking recipe takes next, or "" if you have none.
+## The wood or stone picked for recipes with "made_of": group -> item id.
+static var picked := {}
+
+
+## The kinds of wood or stone a recipe can use now. In creative mode, all of them.
+static func kinds_for(recipe: Dictionary, inventory: Inventory) -> Array:
+	return members(String(recipe["inputs"].keys()[0])).filter(func(id: String) -> bool:
+		return costless or inventory.count(id) > 0)
+
+
+## Takes the next kind for this recipe, and others like it.
+static func pick_next(recipe: Dictionary, inventory: Inventory) -> void:
+	var kinds := kinds_for(recipe, inventory)
+	if not kinds.is_empty():
+		picked[String(recipe["inputs"].keys()[0])] = kinds[(kinds.find(raw_for(recipe, inventory)) + 1) % kinds.size()]
+
+
+## What you picked if you still have it, else what you hold, else the first there is enough of.
+static func _material_for(recipe: Dictionary, inventory: Inventory) -> String:
+	var group := String(recipe["inputs"].keys()[0])
+	var kinds := kinds_for(recipe, inventory)
+	for id: String in [picked.get(group, ""), inventory.held()]:
+		if id in kinds:
+			return id
+	for id: String in kinds:
+		if inventory.count(id) >= int(recipe["inputs"][group]):
+			return id
+	return group if kinds.is_empty() else kinds[0]
+
+
+## The one kind a recipe takes next: raw meat or fish to cook, or the wood or stone something
+## is made of. "" if that does not matter, or if there is nothing to cook.
 static func raw_for(recipe: Dictionary, inventory: Inventory) -> String:
+	if recipe.has("made_of"):
+		return _material_for(recipe, inventory)
 	if not recipe.get("cooks", false):
 		return ""
 	var kinds := members(String(recipe["inputs"].keys()[0]))
@@ -89,6 +128,11 @@ static func have(id: String, inventory: Inventory) -> int:
 	return total
 
 
+## The same for one recipe: walls are made of one kind, so only that kind counts.
+static func carried(recipe: Dictionary, id: String, inventory: Inventory) -> int:
+	return inventory.count(raw_for(recipe, inventory)) if recipe.has("made_of") else have(id, inventory)
+
+
 static func members(id: String) -> Array:
 	return [id] + ItemDefs.order().filter(func(other: String) -> bool:
 		return ItemDefs.group(other) == id and other != id)
@@ -103,7 +147,7 @@ static func can_craft(recipe: Dictionary, inventory: Inventory) -> bool:
 		return not is_capped(recipe, inventory)
 	var inputs: Dictionary = recipe["inputs"]
 	for id in inputs:
-		if have(String(id), inventory) < int(inputs[id]):
+		if carried(recipe, String(id), inventory) < int(inputs[id]):
 			return false
 	return not is_capped(recipe, inventory)
 
@@ -116,6 +160,8 @@ static func craft(recipe: Dictionary, inventory: Inventory) -> bool:
 	var out := result(recipe, inventory)
 	if not costless and recipe.get("cooks", false):
 		inventory.remove(raw_for(recipe, inventory), 1)
+	elif not costless and recipe.has("made_of"):
+		inventory.remove(raw_for(recipe, inventory), int(inputs.values()[0]))
 	elif not costless:
 		for id in inputs:
 			var left := int(inputs[id])

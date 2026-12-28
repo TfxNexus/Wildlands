@@ -146,7 +146,7 @@ func _initialize() -> void:
 		_check(w.get_tile(spot) != TileDefs.id_of(w.building.PIECES[id]) and inv.count(id) == had + 1,
 			"%s breaks by hand and comes back" % id)
 		w.set_tile(spot, TileDefs.id_of("GRASS"))
-	_check(w.building.HITS.keys().size() == w.building.PIECES.size(), "every piece can be broken")
+	_check(w.building.PIECES.keys().all(func(id: String) -> bool: return w.building.hits_needed(id) >= 2), "every piece can be broken")
 
 	# an axe is faster, and the aim stays on the wall you face, not a tree further off
 	for i in inv.slots.size():

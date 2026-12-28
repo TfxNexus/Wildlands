@@ -55,17 +55,17 @@ func _initialize() -> void:
 	Input.parse_input_event(ev)
 	await process_frame
 	await process_frame
-	var wood: int = w.inventory.count("wood")
+	var wood: int = Crafting.have("wood", w.inventory)
 	_check("F chops forest: 2-4 wood", wood >= 2 and wood <= 4)
 	_check("chopped tile becomes a walkable stump", w.get_tile(forest[0]) == T.STUMP and w.is_walkable(w.ground.map_to_local(forest[0])))
 	_check("tree sprite replaced", w._chunks.objects[forest[0]].region_rect.size.x == 32.0)
 	_face(w, rock)
 	w._gathering.interact()
-	_check("rock needs a pickaxe: nothing happens without one", w.get_tile(rock[0]) == T.ROCK and w.inventory.count("stone") == 0)
+	_check("rock needs a pickaxe: nothing happens without one", w.get_tile(rock[0]) == T.ROCK and Crafting.have("stone", w.inventory) == 0)
 	w.inventory.add("wood", 6)
 	_check("crafted pickaxe", Crafting.craft(_recipe("pickaxe"), w.inventory) and w.inventory.count("pickaxe") == 1)
 	w._gathering.interact()
-	_check("mining rock with pickaxe: 2-4 stone", w.inventory.count("stone") >= 2 and w.inventory.count("stone") <= 4)
+	_check("mining rock with pickaxe: 2-4 stone", Crafting.have("stone", w.inventory) >= 2 and Crafting.have("stone", w.inventory) <= 4)
 	_check("mined rock becomes walkable stone floor", w.get_tile(rock[0]) == T.STONE_FLOOR and w.is_walkable(w.ground.map_to_local(rock[0])))
 	_face(w, bush)
 	w._gathering.interact()
@@ -93,9 +93,9 @@ func _initialize() -> void:
 	_check("axe consumed 3 wood + 3 stone and gave 1 axe", w.inventory.count("wood") == wood_before - 3 and w.inventory.count("stone") == stone_before - 3 and w.inventory.count("axe") == 1)
 	var forest2 := _find(w, T.FOREST, [T.GRASS, T.FOREST_FLOOR])
 	_face(w, forest2)
-	var wood_pre: int = w.inventory.count("wood")
+	var wood_pre: int = Crafting.have("wood", w.inventory)
 	w._gathering.interact()
-	var gained: int = w.inventory.count("wood") - wood_pre
+	var gained: int = Crafting.have("wood", w.inventory) - wood_pre
 	_check("axe chops for 4-6 wood", gained >= 4 and gained <= 6)
 	var extra := {"id": "test", "inputs": {"wood": 1}, "output": {"berries": 2}}
 	var berries_pre: int = w.inventory.count("berries")

@@ -63,13 +63,14 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	GameState.count(job.get(rule.get("sound", ""), "plants"))
 	if rule.has("regrow_seconds"):
 		_world.regrow_timers[cell] = randf_range(rule["regrow_seconds"], rule.get("regrow_seconds_max", rule["regrow_seconds"]))
+	var drops := Materials.sort_drops(rule["drops"], _world, cell, _world._chunks.look_of(cell))
 	_world.set_tile(cell, TileDefs.id_of(rule["becomes"]))
 	if rule.has("sound"):
 		_world.audio.play(rule["sound"])
 	if not _told_stump and TileDefs.get_def(_world.get_tile(cell)).has("stump"):
 		_told_stump = true
 		_world.hud.toast("It grows back. Dig the stump out to stop it", 3.0)
-	_give(rule["drops"], _world.ground.map_to_local(cell))
+	_give(drops, _world.ground.map_to_local(cell))
 
 
 ## Trees and rocks take several hits; a better tool in hand needs fewer. Plants take one.

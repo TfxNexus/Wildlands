@@ -105,7 +105,7 @@ func _initialize() -> void:
 	w.drops.hover(tossed, 0.1)
 	_check(w.drops._card == null, "no card straight away")
 	w.drops.hover(tossed, 0.4)
-	_check(w.drops._card.visible and w.drops._card_text.text.begins_with("Wood x7"), "resting on it shows its details")
+	_check(w.drops._card.visible and w.drops._card_text.text.begins_with("Oak log x7"), "resting on it shows its details")
 	w.drops.hover(null, 0.1)
 	_check(not w.drops._card.visible, "moving away hides it")
 
@@ -291,7 +291,7 @@ func _initialize() -> void:
 	root.push_input(press)
 	_check(inv.slots[2] != null and inv.slots[2][0] == "wood" and not state.storage.has(here),
 		"a number key over a chest item brings it to the hotbar")
-	_check(menu.describe(2).begins_with("Wood"), "slots have a tooltip")
+	_check(menu.describe(2).begins_with("Oak log"), "slots have a tooltip")
 	menu._tools.tip.visible = false
 	menu._tools._pointed = menu._tools._search_button
 	menu._tools.update_tip("", Vector2.ZERO, Vector2(480, 270), 0.1)

@@ -52,7 +52,7 @@ func advance(delta: float) -> void:
 ## Water and low plants can be shot over; walls, doors, rocks and trees can't.
 static func blocked(world: Node2D, pos: Vector2) -> bool:
 	var type: int = world.get_tile(world.world_to_cell(pos))
-	if type == world.T.DOOR:
+	if TileDefs.is_door(type):
 		return true
 	if TileDefs.is_walkable(type) or type == world.T.CAMPFIRE or type == TileDefs.id_of("TORCH"):
 		return false

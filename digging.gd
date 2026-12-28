@@ -42,7 +42,7 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 		if _world.effects.strike(cell, STUMP_STRIKES):
 			_world.regrow_timers.erase(cell)
 			_world.set_tile(cell, TileDefs.id_of(next))
-			_world._gathering.give([{"item": "wood", "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+			_world._gathering.give([{"item": def.get("wood", "wood"), "min": 1, "max": 1}], _world.ground.map_to_local(cell))
 		return true
 	_world.effects.strike(cell, 99)  # chips and a shake; the tile itself shows the progress
 	_world.regrow_timers.erase(cell)

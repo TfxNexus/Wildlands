@@ -1,0 +1,52 @@
+class_name Materials
+extends RefCounted
+## Kinds of wood and stone (2.3). Oak is the item "wood" and granite the item "stone", so
+## older saves and recipes keep working; the other kinds are items in those groups.
+## A tree's kind follows its picture ("kinds" in data/tiles.json), a rock's the land it is in.
+
+const PATCH := 12          # tiles: rock keeps its kind over patches about this big
+const LOOK := 8            # how far to look for land with a climate
+const STONES := {"grassland": "limestone_chunk", "beach": "limestone_chunk", "desert": "sandstone_chunk",
+	"snow": "slate_chunk", "swamp": "basalt_chunk", "": "basalt_chunk"}  # anywhere else: granite
+
+
+## The drops of a tree or rock with the kinds filled in.
+static func sort_drops(drops: Array, world: Node2D, cell: Vector2i, look: int) -> Array:
+	return drops.map(func(drop: Dictionary) -> Dictionary:
+		var kind := ""
+		if drop.has("kinds"):
+			kind = drop["kinds"][look % drop["kinds"].size()]
+		elif drop["item"] == "stone":
+			kind = stone_at(world, cell)
+		if kind == "":
+			return drop
+		var sorted := drop.duplicate()
+		sorted["item"] = kind
+		return sorted)
+
+
+## Which stone the rock is made of here. Below ground it follows the land above.
+static func stone_at(world: Node2D, cell: Vector2i) -> String:
+	var above := cell
+	var under := CaveGenerator.is_under(cell)
+	if under:
+		above.y -= CaveGenerator.DEPTH
+	var patch := Vector2i(floori(cell.x / float(PATCH)), floori(cell.y / float(PATCH)))
+	var roll := WorldGenerator.cell_rand(world.world_seed, patch, 31) % 100
+	if roll < (10 if under else 6):
+		return "marble_chunk"   # rare, and worth looking for
+	if under and roll < 25:
+		return "basalt_chunk"
+	return STONES.get(_land(world, above), "stone")
+
+
+## The climate of the nearest land that has one of its own: rocks stand on bare stone.
+static func _land(world: Node2D, cell: Vector2i) -> String:
+	for reach in LOOK + 1:
+		for step: Vector2i in ([Vector2i.ZERO] if reach == 0 else [Vector2i(reach, 0), Vector2i(-reach, 0),
+				Vector2i(0, reach), Vector2i(0, -reach)]):
+			var type: int = world.map.generator.tile_at(cell + step) if world.map != null else world.original_tile(cell + step)
+			var biome: String = TileDefs.get_def(type).get("biome", "")
+			if biome != "mountains" and biome != "":
+				return biome
+	return "mountains"

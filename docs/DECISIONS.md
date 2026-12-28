@@ -504,3 +504,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** D-057 wanted slots and levels in one save change. Paths need slots; nothing uses levels before 2.5.
 - **Decision:** `world_data.gd` keeps `[ground, cover, object]` per changed tile (`GameState.places`). `world.get_tile()` still gives the topmost thing, so other scripts did not change. Natural things (trees, ore, pits) stay one tile with their ground. Save version 7 upgrades version 6 by itself and keeps the old file as `.old`. Levels follow in 2.5 with their own upgrade.
 - **Consequences:** Two small save upgrades instead of one big one, each easy to test. Checked with copies of the owner's three real saves: every tile, floor and item came back.
+
+## D-076: Oak stays "wood", granite stays "stone"
+- **Status:** Accepted and built in 2.3
+- **Context:** The plan asked for kinds of wood and stone, and for "any wood" in recipes, without breaking saves or 20 recipes.
+- **Decision:** The items `wood` and `stone` keep their ids and are now called Oak log and Granite. The other kinds are items in those groups, so a recipe that asks for wood takes any mix, as with meat and fish (D-073). A recipe with `made_of` takes one kind and makes that shape in it; Q picks the kind. Which wood a tree gives follows its picture; which stone a rock gives follows the nearest land (`materials.gd`), so nothing new is stored in the world.
+- **Consequences:** A new wood is one line of colours, one name in `tools/draw_houses.py`, and its items and tiles. Building pieces are now listed by `piece` in `data/tiles.json`. The shapes plank, beam, stick, brick and slab have icons but no items yet: they would only add steps. More kinds take more bag slots.

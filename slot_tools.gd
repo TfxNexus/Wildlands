@@ -141,7 +141,8 @@ func reset() -> void:
 
 func matches(id: String) -> bool:
 	var wanted := search.text.strip_edges()
-	if wanted != "" and not ItemDefs.display_name(id).containsn(wanted):
+	# "wood" and "stone" find every kind, also oak and granite, which are the items of that name
+	if wanted != "" and not (ItemDefs.display_name(id) + " " + ItemDefs.group(id) + " " + id).containsn(wanted):
 		return false
 	return category == 0 or ChestSlots.group(id) == category - 1
 

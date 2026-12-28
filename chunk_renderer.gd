@@ -160,7 +160,7 @@ func wall_mask(cell: Vector2i) -> int:
 ## Doors stand open while someone is in the doorway.
 func open_doors(walker: Vector2) -> void:
 	for cell: Vector2i in objects:
-		if _world.get_tile(cell) != _world.T.DOOR:
+		if not TileDefs.is_door(_world.get_tile(cell)):
 			continue
 		var s: Sprite2D = objects[cell]
 		var near: bool = walker.distance_to(_world.ground.map_to_local(cell)) < TILE * 0.9
@@ -310,7 +310,7 @@ func _render_cell(cell: Vector2i) -> void:
 func _draw_cover(cell: Vector2i) -> void:
 	var def := TileDefs.get_def(_world.cover_at(cell))
 	if not def.has("cover"):
-		_decor.set_cell(cell, 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT)))
+		_decor.set_cell(cell, 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT))
 		return
 	var mask := 0
 	for i in 4:
@@ -319,12 +319,17 @@ func _draw_cover(cell: Vector2i) -> void:
 	_decor.set_cell(cell, 4, Vector2i(mask, int(def["cover"]) * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2)))
 
 
+## A number that picks the picture of a tree or rock. Its wood goes by it too.
+func look_of(cell: Vector2i) -> int:
+	return _rand(cell, 3)
+
+
 func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	_remove_object(cell)
 	if not def.has("object"):
 		return
 	var art: Dictionary = def["object"]
-	var col := int(art["col"]) + _rand(cell, 3) % int(art["variants"])
+	var col := int(art["col"]) + look_of(cell) % int(art["variants"])
 	var row := int(art["row"])
 	var sheet_name: String = art.get("sheet", "")
 	var rock := 0
@@ -334,7 +339,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		rock = rock_mask(cell)
 		col = rock % 16 + 16 * posmod(cell.x, 2)  # the pattern repeats every two tiles
 		row = rock / 16
-	elif _world.get_tile(cell) == _world.T.DOOR:
+	elif def.has("door"):
 		col = _door_column(cell)
 	var size: int = _sheet(sheet_name)["cell"]
 	var s := Sprite2D.new()

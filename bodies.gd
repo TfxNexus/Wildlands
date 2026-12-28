@@ -36,7 +36,7 @@ func creature_can_go(one: Creature, to: Vector2) -> bool:
 
 func _open_tile(at: Vector2) -> bool:
 	var type: int = _world.get_tile(_world.world_to_cell(at))
-	return TileDefs.is_walkable(type) and type != _world.T.DOOR
+	return TileDefs.is_walkable(type) and not TileDefs.is_door(type)
 
 
 func _fits(at: Vector2, size: Vector2, foot: float, creature: bool) -> bool:
@@ -58,7 +58,7 @@ func _fits(at: Vector2, size: Vector2, foot: float, creature: bool) -> bool:
 func solid_box(cell: Vector2i, creature: bool = false) -> Rect2:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
-	if def["walkable"] and not (creature and type == _world.T.DOOR):
+	if def["walkable"] and not (creature and TileDefs.is_door(type)):
 		return Rect2()
 	var middle: Vector2 = _world.ground.map_to_local(cell)
 	var object: Dictionary = def.get("object", {})

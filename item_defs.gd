@@ -104,6 +104,12 @@ static func group(id: String) -> String:
 	return String(_items.get(id, {}).get("group", ""))
 
 
+## The wood or stone this is ("birch"), or "" for oak and everything else.
+static func material(id: String) -> String:
+	_load()
+	return String(_items.get(id, {}).get("material", ""))
+
+
 ## What this becomes over a fire, or "".
 static func cooked(id: String) -> String:
 	_load()

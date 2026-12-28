@@ -4,13 +4,17 @@ extends RefCounted
 ## Placing, choosing, breaking (which gives the item back), using, rooms and the bed you wake in.
 
 ## Items that can be placed, and the tile each one becomes.
-const PIECES := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
+const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
 	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH",
 	"anvil": "ANVIL", "stepping_stones": "STEPPING_STONES", "boardwalk": "BOARDWALK", "cobbles": "COBBLES",
 	"bricks": "BRICKS"}
+## With the walls, doors and floors of every wood and stone added.
+static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2}
+const FIRST_STONE := 6     # row of walls.png where the stone walls start
+const STONE_HITS := 7
 const ROOM_LIMIT := 64     # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 
@@ -21,6 +25,25 @@ var _rooms := {}  # cell -> bool, cleared whenever the map changes
 func _init(world: Node2D) -> void:
 	_world = world
 	_world.tile_changed.connect(func(_cell: Vector2i, _old: int, _new: int) -> void: _rooms.clear())
+
+
+## Every piece: the basic ones, and those named by "piece" in data/tiles.json.
+static func _all_pieces() -> Dictionary:
+	var out := BASIC.duplicate()
+	for tile in TileDefs.names():
+		var id: String = TileDefs.get_def(TileDefs.id_of(tile)).get("piece", "")
+		if id != "":
+			out[id] = tile
+	return out
+
+
+## A birch wall is as strong as an oak one, a stone wall stronger.
+static func _hits(id: String) -> int:
+	if HITS.has(id):
+		return int(HITS[id])
+	if TileDefs.get_def(TileDefs.id_of(PIECES[id])).get("object", {}).get("row", 0) >= FIRST_STONE:
+		return STONE_HITS
+	return int(HITS[id.get_slice("_", 1)])
 
 
 # --- Choosing and placing -----------------------------------------------------
@@ -89,7 +112,7 @@ func place() -> void:
 func can_place(id: String, cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
-	if not def["walkable"] or def.has("hazard") or type == _world.T.DOOR or _world.landmarks.blocks(cell):
+	if not def["walkable"] or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell):
 		return false
 	if is_cover(id):  # it goes under your feet
 		return type != TileDefs.id_of(PIECES[id]) and not def.has("dig")
@@ -126,7 +149,7 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 
 ## An axe in hand needs fewer hits, but never only one.
 func hits_needed(id: String) -> int:
-	return maxi(2, int(HITS[id]) - mini(2, ItemDefs.tool_bonus("chop", _world.inventory)))
+	return maxi(2, _hits(id) - mini(2, ItemDefs.tool_bonus("chop", _world.inventory)))
 
 
 ## Removes a piece, puts back what was under it and returns the item.
@@ -193,11 +216,11 @@ func wake_position() -> Vector2:
 		i += 1
 		var type: int = _world.get_tile(cell)
 		var pos: Vector2 = _world.ground.map_to_local(cell)
-		if _world.is_walkable(pos) and type != _world.T.DOOR and not TileDefs.get_def(type).has("hazard"):
+		if _world.is_walkable(pos) and not TileDefs.is_door(type) and not TileDefs.get_def(type).has("hazard"):
 			return pos
 		for step: Vector2i in _world.DIRS4:
 			var next := cell + step
-			var wall: bool = _world.get_tile(next) == _world.T.WALL or _world.get_tile(next) == _world.T.DOOR
+			var wall := _is_boundary(next)
 			if not seen.has(next) and not wall and Vector2(next - GameState.bed).length() <= WAKE_REACH:
 				seen[next] = true
 				queue.append(next)
@@ -233,5 +256,4 @@ func _flood_room(start: Vector2i) -> bool:
 
 
 func _is_boundary(cell: Vector2i) -> bool:
-	var type: int = _world.get_tile(cell)
-	return type == _world.T.WALL or type == _world.T.DOOR
+	return TileDefs.get_def(_world.get_tile(cell)).get("connects", false)
