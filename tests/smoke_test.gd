@@ -289,6 +289,27 @@ func _initialize() -> void:
 		return rule.is_empty() or (TileDefs.id_of(rule["becomes"]) >= 0 and rule["drops"].all(func(d: Dictionary) -> bool: return ItemDefs.order().has(d["item"])))))
 
 	print("Textures")
+	var icon_sheet: Image = load(Icons.PATH).get_image()
+	var ink := Color8(29, 22, 38)
+	var seen_icons := {}
+	var open_icons: Array[String] = []
+	var icon_names: Array = JSON.parse_string(FileAccess.get_file_as_string(Icons.NAMES_PATH))
+	for i in icon_names.size():
+		var icon := icon_sheet.get_region(Rect2i(i % 16 * 16, i / 16 * 16, 16, 16))
+		seen_icons[icon.get_data()] = true
+		var closed := true
+		for x in 16:
+			for y in 16:
+				if icon.get_pixel(x, y).a < 0.8 or icon.get_pixel(x, y).is_equal_approx(ink):
+					continue
+				for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var near := Vector2i(x, y) + step
+					if Rect2i(0, 0, 16, 16).has_point(near) and icon.get_pixelv(near).a < 0.2:
+						closed = false
+		if not closed:
+			open_icons.append(icon_names[i])
+	_check("every icon has the same closed outline %s" % [open_icons], open_icons.is_empty())
+	_check("no two icons are the same", seen_icons.size() == icon_names.size())
 	_check("project version is 1.7.0", ProjectSettings.get_setting("application/config/version") == "1.7.0")
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):

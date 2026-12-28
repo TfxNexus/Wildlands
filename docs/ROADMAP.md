@@ -116,7 +116,8 @@ The biggest complaint about the game today, so it comes before new content. Rele
 - [x] Water, coast and ground edges reviewed beside the new art
 
 **Wave 4: icons and interface**
-- [ ] Every icon redrawn or replaced to one set of rules, plus the first 150 new ones (`docs/ART_GUIDE.md`)
+- [x] Every icon redrawn or replaced to one set of rules (`docs/ART_GUIDE.md`)
+- [ ] The first 150 new icons, mostly made with the recolour tool below
 - [ ] Recolour tool: one grey master icon, many materials
 - [ ] Panels, buttons and slots in the same style
 

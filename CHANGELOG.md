@@ -3,6 +3,7 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Icons (2.2):** all 90 now follow one set of rules, with the same dark outline. 36 are redrawn, among them the food, ores, fish, coats, helmets, torch, arrow, door and temperature symbols. The kinds of fish now differ in shape, not only in colour.
 - **Ground edges (2.2):** grass, snow, gravel, swamp and the rest end raggedly, each in its own way, with a small shadow on the lower ground. Three versions keep long borders from repeating.
 - **Coast (2.2):** waves run up the beach and back, a ripple follows them, and the sand is darker where it is wet. The sparkles on the water no longer sit in a grid.
 - **Helmets and the fur cap (2.2)** leave your eyes free, and what you carry rests on top of them.

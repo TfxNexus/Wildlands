@@ -53,7 +53,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 - **New hair, face or helmet:** type three small pictures in `HEADS`, run the script, add its name to a look or to `worn` in `data/characters.json`. It follows the head in all 40 poses by itself.
 - **New colour:** one line in `data/characters.json`. **New armour:** colours and a chest style under `worn` there.
 
-**Five icons and the wreck** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`) and `tools/draw_wreck.py` (column 1 of `structures.png`).
+**Most icons that need more than an outline, and the wreck,** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`) and `tools/draw_wreck.py` (column 1 of `structures.png`).
 
 Script order: `generate_art.py`, `import_assets.py`, `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_item_icons.py`, `draw_shelter.py`, then `build_icons.py` and last `draw_held.py`.
 
@@ -127,6 +127,8 @@ Wall, door, window, floor, roof, stairs, fence and gate of one material are draw
 Script-drawn art is good at ground, water, icons, interface, particles and simple objects. It is weak at people: use a pack or a hand drawing for those (`docs/ASSET_PLAN.md`). Creatures work when they are sculpted from 3D shapes and printed as pixels (`tools/draw_creatures.py`, D-072).
 
 ## Adding an item icon
+Rules: 16x16, fills 13 to 16 px, light from the top left, 3 to 5 shades per material. The closed 1 px outline is always `#1d1626` (icons only; things in the world keep an outline in their own colour). `build_icons.py` puts it on, and `smoke_test.gd` checks it. Kinds of one thing differ in shape or clearly in colour. The easiest way is to type the icon as text in `tools/draw_item_icons.py`: digits 1 to 5 are the material, so one shape can be made in many materials.
+
 1. Save it as a 16x16 PNG named after the item: `tools/icons/<item id>.png`.
 2. Run `python tools/build_icons.py`. It rebuilds `pack/icon_grid.png` (16 across) and the list of names, `data/icons.json`.
 3. Add the item to `data/items.json`. Its icon is found by its id.

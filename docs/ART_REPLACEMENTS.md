@@ -48,7 +48,7 @@ Numbers are places in `data/icons.json`. To replace one, save `tools/icons/<name
 - [ ] Ingots (64, 65, 66), chest (47), wall (43)
 - [x] Raft (19), approved 2026-12-26
 
-Icons that still mix pack art and script art: door, floor, bed, food, fish, clothing, status symbols. Judge the whole sheet at once, not one icon at a time.
+- [ ] The whole sheet, brought to one style 2026-12-28 (same outline everywhere, 36 redrawn), awaiting owner check. Judge it at once, not one icon at a time.
 
 ## Milestone 2.7: caves
 - [ ] Cave walls, floor and ore veins (`pack/cave_rock.png`, `pack/veins.png`, `ground.png` row 9). New design 2026-12-28, pulled forward to 2.2 at the owner's request, awaiting owner check. Other regions get their own colours in 2.7.

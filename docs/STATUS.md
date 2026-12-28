@@ -12,7 +12,7 @@
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds, test the Windows export, set the version and tag a release. That closes 2.0 and 2.1.
 3. **[owner]** Answer the question under "Decisions needed".
-4. **2.2 One look**, the rest: icons, panels and buttons.
+4. **2.2 One look**, the rest: recolour tool and the first new icons, panels and buttons.
 5. **2.3 Ground and materials**: the ground tiles you can dig up, carry and lay (grass, dirt, sand, snow, stone, paths). The owner asked about this on 2026-12-28.
 
 ## Decisions needed from the owner
@@ -46,7 +46,7 @@ Built and passing the tests, but not confirmed by hand.
 - [ ] Build a house: do walls and door look like one set, also with the door in a side wall and open?
 - [ ] Ore boulders in the mountains, and the six hazards. Is each one clear at a glance?
 - [ ] Reference scene: open `tests/scenes/look.tscn` in Godot and press F6. Is this the picture all art is judged against?
-- [ ] Icons in the bag, crafting list, hotbar and on the ground look the same as before
+- [ ] Icons (all brought to one style): in the bag, crafting list, hotbar, on the ground and in the hand
 
 **2.1**
 - [ ] View: press + and - in the game. Is Normal the right default (D-055)? In a 1440 x 810 window Far is very small; it is meant for full screen

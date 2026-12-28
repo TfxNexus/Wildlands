@@ -10,7 +10,33 @@ import os
 from PIL import Image
 
 SIZE, COLUMNS = 16, 16
+INK = (29, 22, 38, 255)            # every icon has this outline
+FILLS_SLOT = ["wall", "floor"]     # square pieces: the outline goes inside, along the edge
 ROW, GRID, NAMES = "assets/art/pack/icons.png", "assets/art/pack/icon_grid.png", "data/icons.json"
+
+
+def outlined(icon, square):
+    """The same icon with a closed outline in INK: dark edges are recoloured, bright ones get one around them."""
+    out = icon.copy()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            r, g, b, a = icon.getpixel((x, y))
+            if square:
+                if x in (0, SIZE - 1) or y in (0, SIZE - 1):
+                    out.putpixel((x, y), INK)
+                continue
+            if a < 200:
+                continue
+            for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                inside = 0 <= nx < SIZE and 0 <= ny < SIZE
+                if inside and icon.getpixel((nx, ny))[3] >= 60:
+                    continue
+                if (r * 3 + g * 6 + b) / 10 < 75:
+                    out.putpixel((x, y), INK)
+                elif inside:
+                    out.putpixel((nx, ny), INK)
+    return out
+
 
 row = Image.open(ROW).convert("RGBA")
 with open(NAMES, encoding="utf-8") as f:
@@ -27,7 +53,7 @@ for i, name in enumerate(names):
         icon = row.crop((i * SIZE, 0, (i + 1) * SIZE, SIZE))
     else:
         raise SystemExit("No picture for '%s': add tools/icons/%s.png" % (name, name))
-    grid.paste(icon, (i % COLUMNS * SIZE, i // COLUMNS * SIZE))
+    grid.paste(outlined(icon, name in FILLS_SLOT), (i % COLUMNS * SIZE, i // COLUMNS * SIZE))
 grid.save(GRID)
 with open(NAMES, "w", encoding="utf-8", newline="\n") as f:
     json.dump(names, f, indent="\t")
