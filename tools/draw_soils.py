@@ -132,6 +132,11 @@ BLOCKS = {"grass": (["567c30", "74963c", "8aab48", "a6c456", "c4dc74"], "dirt"),
           "stone": (["3a3d4e", "565a6c", "767a8c", "9095a8", "b8bccc"], None)}
 
 
+# their rows in ground.png, counted from 1: "terrain" in data/tiles.json
+TERRAIN = {"sand": 1, "stone": 2, "desert": 3, "forest": 4, "grass": 5, "snow": 6, "swamp": 7, "rock": 8,
+           "dirt": 10, "clay": 11, "mud": 12, "gravel": 13, "ice": 14}
+
+
 def block(top, sides):
     plain = Image.open(os.path.join(MASTERS, "block_sand.png" if sides is None and top[2] == "dcae62" else "block.png")).convert("RGBA")
     if sides is None:
@@ -149,6 +154,22 @@ def block(top, sides):
     return img
 
 
+def like_ground(img, terrain, sheet):
+    """The top of a block gets the brightness and tint of the ground it becomes; the sides follow halfway."""
+    x, y = 16 * T, (terrain - 1) * T
+    tile = [p for p in sheet.crop((x, y, x + T, y + T)).get_flattened_data()]
+    face = [p for p in img.crop((5, 3, 11, 7)).get_flattened_data() if p[3] > 200]
+    ratio = [sum(p[i] for p in tile) / len(tile) / (sum(p[i] for p in face) / len(face)) for i in range(3)]
+    out = img.copy()
+    for x in range(16):
+        edge = 4 + min(x, 15 - x) // 2
+        for y in range(16):
+            p = img.getpixel((x, y))
+            if p[3]:
+                out.putpixel((x, y), tuple(min(255, round(p[i] * ratio[i] ** (1 if y < edge else 0.5))) for i in range(3)) + (p[3],))
+    return out
+
+
 if __name__ == "__main__":
     path = os.path.join(OUT, "ground.png")
     old = Image.open(path).convert("RGBA").crop((0, 0, 56 * T, FIRST * T))
@@ -158,5 +179,9 @@ if __name__ == "__main__":
     done.paste(ours, (0, old.height))
     done.save(path)
     for name, (top, sides) in BLOCKS.items():
-        block(top, sides).save(os.path.join(ROOT, "tools", "icons", name + "_block.png"))
-    print("5 grounds and %d blocks" % len(BLOCKS))
+        like_ground(block(top, sides), TERRAIN[name], done).save(os.path.join(ROOT, "tools", "icons", name + "_block.png"))
+    for name in ("dirt", "clay", "mud", "gravel", "ice", "snow", "sand"):
+        own = os.path.join(MASTERS, "block_%s.png" % name)
+        plain = Image.open(own if os.path.exists(own) else os.path.join(MASTERS, "block.png")).convert("RGBA")
+        like_ground(paint(plain, SOILS[name]), TERRAIN[name], done).save(os.path.join(ROOT, "tools", "icons", name + "_block.png"))
+    print("5 grounds and %d blocks" % len(TERRAIN))

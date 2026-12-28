@@ -133,7 +133,7 @@ Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 - [x] Every tile has three slots: **ground**, **cover** (floor, path, rug) and **object**. `docs/WORLD_LAYERS.md`, section 6. (Levels come with the hills in 2.5, D-075)
 - [x] Break any ground with a shovel, pick up the block, and put it down somewhere else: grass, dirt, sand, clay, mud, gravel, snow, ice, stone ground (D-074; the named stone kinds come with their line below)
 - [x] Fill water and holes; dig ponds and channels
-- [ ] Ground blocks in caves too; grass creeps back over bare dirt
+- [x] Ground blocks in caves too; grass creeps back over bare dirt
 - [x] Paths, planks, cobbles and bricks as covers you lay and lift
 - [x] Wood kinds from the trees already in the game: oak, birch, pine, palm, mangrove, charred, later glowcap: each with its own log, walls, doors and floors (D-076)
 - [ ] A use of its own for each wood: palm for boats, charred as fuel and so on

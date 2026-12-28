@@ -60,6 +60,23 @@ func _run() -> void:
 	_check(inv.count("pine_log") >= 2 and inv.count("wood") == 0, "felling a snowy tree gives pine")
 	w.set_tile(tree, w.T.GRASS)
 
+	for i in 12:  # what the stump gives is what the tree gave
+		var cell := here + Vector2i(i % 6 - 3, 3 + i / 6)
+		w.set_tile(cell, w.T.STUMP)
+		var gives: String = TileDefs.get_def(w.T.FOREST)["harvest"]["drops"][0]["kinds"][w._chunks.look_of(cell) % 4]
+		var had: int = inv.count(gives)
+		_hold("shovel")
+		_strike(cell, 3)
+		if inv.count(gives) != had + 1:
+			_check(false, "a stump gives the wood of its tree")
+	inv.remove("birch_log", inv.count("birch_log"))
+	inv.remove("wood", inv.count("wood"))
+	inv.select(8)
+	var rock := here + Vector2i(2, 0)
+	w.set_tile(rock, w.T.ROCK)
+	_check(int(w._chunks.objects[rock].region_rect.position.y) == 32 * Materials.ROCKS.find(Materials.stone_at(w, rock)), "a rock shows its stone")
+	w.set_tile(rock, w.T.GRASS)
+
 	print("Stone")
 	var kinds := {}
 	for i in 400:

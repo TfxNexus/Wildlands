@@ -515,4 +515,10 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Status:** Accepted and built in 2.3
 - **Context:** The shovel dug everything, also stone and ice, and every rock and tree was equally hard.
 - **Decision:** A ground says which tool digs it (`dig_tool` in `data/tiles.json`): the pickaxe for stone, rocky ground and ice, the shovel for the rest. Each layer of a pit goes by its own block, so snow needs a pickaxe at the ice layer. A wood or stone item says how hard its tree or rock is (`hard`: hits more or fewer) and which pickaxe it needs (`tier`) in `data/items.json`. Only marble needs a better pickaxe: every other stone can be mined with the first one, so no start is a dead end. Surface ore goes by its own rule, not by the stone around it.
-- **Consequences:** After a rock breaks, a pickaxe leaves the ground alone until you let go of the button. A pickaxe is silent on soft open ground, and only asks for a shovel in a pit. Rocks look the same whatever they are made of; the message names the stone.
+- **Consequences:** After a rock breaks, a pickaxe leaves the ground alone until you let go of the button. A pickaxe is silent on soft open ground, and only asks for a shovel in a pit. Rocks show their stone since D-078.
+
+## D-078: What you see is what you get, blocks in caves, creeping grass
+- **Status:** Accepted and built in 2.3
+- **Context:** The owner asked for everything to match: rocks, stumps and some icons did not show what they were or gave. Ground blocks stopped at the surface, and dirt stayed bare for ever.
+- **Decision:** An item, the thing it comes from and the thing it becomes share one set of colours (`data/materials.json`). `tools/draw_houses.py` draws the rocks in every stone (`stones.png`), `draw_stumps.py` the stumps by wood, `draw_soils.py` the blocks by their ground. In caves a block lies on the rock: taking it up shows the cave floor or water again, nothing deeper, and it doesn't change the climate. Grass, forest floor and moss creep onto bare dirt beside them, in about `creep_seconds` (`data/balance.json`), only in the loaded part of the map.
+- **Consequences:** Rocks of older saves change colour, not what they give. To keep a dirt yard, lay a path or build a room. Cave walls keep one look, also where they hold marble or basalt.

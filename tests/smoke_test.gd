@@ -296,7 +296,11 @@ func _initialize() -> void:
 	var icon_names: Array = JSON.parse_string(FileAccess.get_file_as_string(Icons.NAMES_PATH))
 	for i in icon_names.size():
 		var icon := icon_sheet.get_region(Rect2i(i % 16 * 16, i / 16 * 16, 16, 16))
-		seen_icons[icon.get_data()] = true
+		var seen_part := PackedInt32Array()  # the import puts colour in see-through pixels: leave that out
+		for at in 256:
+			var c := icon.get_pixel(at % 16, at / 16)
+			seen_part.append(c.to_rgba32() if c.a > 0.0 else 0)
+		seen_icons[seen_part] = true
 		var closed := true
 		for x in 16:
 			for y in 16:
@@ -319,7 +323,7 @@ func _initialize() -> void:
 				if not Icons.has(material + "_" + shape):
 					lacking.append(material + "_" + shape)
 	_check("every material has five shades and an icon for each shape %s" % [lacking], lacking.is_empty())
-	_check("no two icons are the same, but for oak, which is the item \"wood\"", seen_icons.size() == icon_names.size() - 1 \
+	_check("no two icons are the same, but for oak and granite, the items \"wood\" and \"stone\"", seen_icons.size() == icon_names.size() - 2 \
 		and not ItemDefs.has_item("oak_log"))
 	_check("project version is 2.2.0", ProjectSettings.get_setting("application/config/version") == "2.2.0")
 	var edge_at := Vector2i(150, 150)

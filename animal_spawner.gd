@@ -49,7 +49,7 @@ func _process(delta: float) -> void:
 		cell = _world.world_to_cell(_world.player.global_position)  # a cell nothing can spawn on
 	if under and _world.lights.torch_lit(_world.ground.map_to_local(cell)):
 		return
-	var kind := kind_for(TileDefs.get_def(_world.get_tile(cell)).get("biome", ""))
+	var kind := kind_for(_world.biome_at(cell))
 	if kind != "":
 		# only hunters come as elites
 		var elite: bool = _defs[kind]["behaviour"] == "chase" and Creature.roll_elite(_world.difficulty_level())

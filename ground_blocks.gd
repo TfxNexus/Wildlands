@@ -11,11 +11,14 @@ const FLOW := 7            # tiles that water runs from a natural sea or pond
 const FLOODS: Array[String] = ["DIG_2", "DIG_3"]  # pits deep enough for water
 const DEFAULT_SOIL := ["dirt_block", "dirt_block", "dirt_block"]
 
+const CREEP_TICK := 5.0    # seconds between two looks at where grass can grow
+
 static var _grounds := {}  # item id -> tile name
 
 var _world: Node2D
 var _waiting := {}         # pits with someone in them: the water comes when they step out
 var _told_water := false
+var _creep_wait := 0.0
 
 
 func _init(world: Node2D) -> void:
@@ -68,11 +71,9 @@ func next_block(cell: Vector2i) -> String:
 func why_not(id: String, cell: Vector2i) -> String:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
-	if CaveGenerator.is_under(cell):
-		return "Ground blocks only go on the surface for now"
 	if not _world.in_bounds(cell) or _world.landmarks.blocks(cell):
 		return "Something is in the way"
-	if type == _world.T.WATER or def.has("dig") or def.has("hazard"):
+	if type == _world.T.WATER or def.has("dig") or def.has("hazard") or type == _world.T.CAVE_FLOOR:
 		return ""
 	if not def.has("block"):
 		return "Something is in the way"
@@ -93,7 +94,8 @@ func lay(id: String, cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
 	var pile: Array = GameState.laid.get(cell, [])
-	GameState.laid[cell] = pile
+	if not CaveGenerator.is_under(cell):  # there a block just lies on the rock
+		GameState.laid[cell] = pile
 	_world.effects.clear(cell)
 	_world.regrow_timers.erase(cell)
 	if int(def.get("dig", 0)) > 0:
@@ -112,6 +114,30 @@ func lay(id: String, cell: Vector2i) -> bool:
 
 func _give(id: String, cell: Vector2i) -> void:
 	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+
+
+# --- Grass ---------------------------------------------------------------------------
+
+## Grass creeps from a neighbour over bare dirt. Not in caves or rooms, nor under a path.
+## Only in the loaded part of the map. `delta` can be a whole night.
+func creep(delta: float) -> void:
+	_creep_wait += delta
+	if _creep_wait < CREEP_TICK:
+		return
+	var chance := 1.0 - exp(-_creep_wait / Balance.num("ground", "creep_seconds"))
+	_creep_wait = 0.0
+	var grown := {}
+	for cell: Vector2i in _world.data.places:
+		# "tiles" is only the loaded part: get_tile() would load the map around every old place
+		if int(_world.data.tiles.get(cell, 0)) != _world.T.DIRT \
+				or CaveGenerator.is_under(cell) or randf() >= chance:
+			continue
+		var around: Array = _world.DIRS4.map(func(step: Vector2i) -> int: return _world.ground_type(cell + step)) \
+			.filter(func(type: int) -> bool: return TileDefs.get_def(type).get("creeps", false))
+		if not around.is_empty() and not _world.building.is_enclosed(cell):
+			grown[cell] = around.pick_random()
+	for cell: Vector2i in grown:
+		_world.set_tile(cell, grown[cell])
 
 
 # --- Water --------------------------------------------------------------------------

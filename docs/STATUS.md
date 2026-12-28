@@ -13,7 +13,7 @@
 2. Fix what it finds and release it as `v2.2.1`.
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
-5. **2.3 Ground and materials**: digging up, carrying and laying ground, and shaping water, is built (D-074), and so are paths and the new storage (D-075). Wood and stone kinds are built too (D-076). Tool rules by material are built (D-077). Next: ground blocks in caves, and grass that creeps back.
+5. **2.3 Ground and materials**: digging up, carrying and laying ground, and shaping water, is built (D-074), and so are paths and the new storage (D-075). Wood and stone kinds are built too (D-076). Tool rules by material are built (D-077). So are ground blocks in caves and grass that creeps back (D-078). Next: a use of its own for each wood.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -24,6 +24,10 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.3** (ground blocks and water confirmed by the owner on 2026-12-28)
+- [ ] Look at rocks in different lands: do they have the colour of the stone they give?
+- [ ] Fell a birch and dig out its stump: pale stump, birch log
+- [ ] Lay ground blocks in a cave and take them up again
+- [ ] Lay dirt next to grass and wait about ten minutes: it grows over. Under a path it doesn't
 - [ ] Dig stone, ice and a mountain floor: a shovel shows a red marker and a pickaxe, the pickaxe digs it
 - [ ] Hold the button on a rock: the pickaxe stops when the rock is gone, and digs the ground only when you press again
 - [ ] Take down a stone wall with a pickaxe and a wooden one with an axe

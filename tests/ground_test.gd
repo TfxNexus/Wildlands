@@ -83,7 +83,52 @@ func _run() -> void:
 	_check(w.blocks.why_not("dirt_block", spot) != "", "a tree")
 	w.set_tile(spot, w.T.GRASS)
 	_check(w.blocks.why_not("grass_block", spot) != "", "the same ground")
-	_check(w.blocks.why_not("dirt_block", spot + Vector2i(0, CaveGenerator.DEPTH)) != "", "caves")
+
+	print("Caves")
+	var deep := spot + Vector2i(0, CaveGenerator.DEPTH)
+	for case: Array in [["CAVE_FLOOR", "CAVE_FLOOR"], ["WATER", "WATER"], ["CAVE_WALL", "CAVE_FLOOR"]]:
+		w._base[deep] = TileDefs.id_of(case[0])
+		w.set_tile(deep, TileDefs.id_of(case[1]))
+		_give("desert_block")
+		_give("shovel")
+		_check(w.blocks.lay("desert_block", deep) and w.get_tile(deep) == w.T.DESERT, "a block lies on %s" % case[0])
+		_check(w.biome_at(deep) != "desert" and not state.laid.has(deep), "and leaves the cave as cold as it was")
+		_give("ice_block")
+		var sand: int = w.inventory.count("desert_block")
+		_check(w.blocks.lay("ice_block", deep) and w.inventory.count("desert_block") == sand + 1, "swapping gives the old one back")
+		var ice: int = w.inventory.count("ice_block")
+		_dig(deep)
+		_check(w.get_tile(deep) == TileDefs.id_of(case[1]) and w.inventory.count("ice_block") == ice + 1, "taking it up leaves %s" % case[1])
+	w.set_tile(deep, w.T.CAVE_WALL)
+	_check(w.blocks.why_not("dirt_block", deep) != "", "not into rock")
+
+	print("Grass")
+	_clear()
+	w.set_tile(spot, w.T.DIRT)
+	w.set_tile(spot + Vector2i(1, 0), w.T.DIRT)
+	w.set_tile(here + Vector2i(0, 4), w.T.DIRT)
+	w.set_tile(here + Vector2i(0, 4), TileDefs.id_of("COBBLES"))
+	var room := here + Vector2i(-4, -4)
+	for x in 3:
+		for y in 3:
+			w.set_tile(room + Vector2i(x, y), w.T.WALL)
+	w.set_tile(room + Vector2i.ONE, w.T.DIRT)
+	w.blocks.creep(1.0)
+	_check(w.get_tile(spot) == w.T.DIRT, "not at once")
+	w.blocks.creep(100000.0)
+	_check(w.get_tile(spot) == w.T.GRASS and w.get_tile(spot + Vector2i(1, 0)) == w.T.GRASS, "grass comes back over dirt")
+	_check(w.ground_type(here + Vector2i(0, 4)) == w.T.DIRT, "not under a path")
+	_check(w.get_tile(room + Vector2i.ONE) == w.T.DIRT, "not in a room")
+	for step in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		w.set_tile(here + Vector2i(4, 4) + step, w.T.DIRT if step == Vector2i.ZERO else w.T.SAND)
+	w.blocks.creep(100000.0)
+	_check(w.get_tile(here + Vector2i(4, 4)) == w.T.DIRT, "not from sand")
+
+	var far := here + Vector2i(4000, 0)
+	w.data.places[far] = [w.T.DIRT, WorldData.NOTHING, WorldData.NOTHING]
+	w.blocks.creep(100000.0)
+	_check(not w.data.tiles.has(far), "and it doesn't load far places")
+	w.data.places.erase(far)
 
 	print("Climate")
 	var was: String = w.biome_at(here)

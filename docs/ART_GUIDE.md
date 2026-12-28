@@ -18,6 +18,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `creatures/<id>.png` | 15 × 3 cells | One sheet per creature, square cells (32 to 104 px). Rows: down, side (right), up. Columns: 2 idle, 6 walk, 2 wind-up, 1 strike, 1 hurt, 3 die. Feet at three quarters of the cell. Made by `tools/draw_creatures.py` |
 | `objects.png` | 64×96 | No longer drawn by the game since 2.2 |
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
+| `stones.png` | 192×384 | 32 px cells, six pictures each. Rows 1-6: rocks in granite, limestone, sandstone, slate, basalt, marble; rows 7-12: peaks in the same order (`draw_houses.py`) |
 | `walls.png` | 384×288 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble (`draw_houses.py`). 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
 | `furniture.png` | 144×144 | One row per wood, as in `walls.png` (`floor.png` has them too, 64 px each). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |

@@ -27,6 +27,7 @@
 	"spitter": {"share": 0.25, "keep_away": 48, "range": 120, "windup": 0.6, "cooldown": 2.5, "shot_speed": 95, "shot_damage": 0.8},
 	"bow": {"draw_seconds": 0.8, "min_draw": 0.25, "speed_min": 140, "speed_max": 260, "damage_min": 3, "damage_max": 8,
 		"range": 150, "stamina": 6, "recover_miss": 0.75, "recover_hit": 0.5},
+	"ground": {"creep_seconds": 600},
 	"effects": {"poison_damage": 1.0, "well_fed_regen": 2.0, "well_fed_stamina": 1.5},
 	"drink": {"fresh_water": 40, "skin_water": 40, "skin_charges": 3},
 	"loot": {"pickup_radius": 16, "merge_distance": 20, "toss_seconds": 0.35, "toss_height": 16, "hover_seconds": 0.35, "max_drops": 200, "despawn_seconds": 600, "drop_delay": 1.0},

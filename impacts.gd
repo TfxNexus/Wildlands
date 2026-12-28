@@ -39,24 +39,36 @@ func hit_cell(cell: Vector2i, broke: bool) -> void:
 	var kind: String = TileDefs.harvest(type).get("sound", "")
 	var at: Vector2 = _world.ground.map_to_local(cell)
 	var more := 3 if broke else 1
+	var chips := _chips(type, cell)
 	var piece: String = _world.building.piece_at(cell)
 	if kind == "mine" or TileDefs.get_def(type).get("dig_tool", "") == "mine" \
 			or (piece != "" and _world.building.best_tool(piece) == "mine"):
-		_burst(at, STONE, 6 * more, 70.0)
+		_burst(at, chips if not chips.is_empty() else STONE, 6 * more, 70.0)
 		_burst(at + Vector2(0, -3), SPARK, 3 * more, 90.0, 0.22, 1, 0.0)
 		if ORES.has(tile):
 			_burst(at, [ORES[tile]] as Array[Color], 3 * more, 50.0)
 	elif tile == "CACTUS":
 		_burst(at, LEAF, 5 * more, 50.0)
 	elif kind == "chop":
-		_burst(at, WOOD, 6 * more, 70.0)
+		_burst(at, chips if not chips.is_empty() else WOOD, 6 * more, 70.0)
 		_leaves(at, SNOW if tile.begins_with("SNOW") else LEAF, 4 * more)
 	elif _world.building.piece_at(cell) != "":
-		_burst(at, WOOD, 5 * more, 55.0)
+		_burst(at, chips if not chips.is_empty() else WOOD, 5 * more, 55.0)
 	else:
 		_burst(at, LEAF, 4 * more, 40.0)
 	if kind == "chop" or kind == "mine" or _world.building.piece_at(cell) != "":
 		shake(BREAK_SHAKE if broke else HIT_SHAKE)
+
+
+## Chips in the colour of the wood or stone that is hit; none if it is neither.
+func _chips(type: int, cell: Vector2i) -> Array[Color]:
+	var rule := TileDefs.harvest(type)
+	var kind: String = _world._gathering.kind_at(cell, rule) if not rule.is_empty() else ""
+	if kind == "":
+		kind = TileDefs.get_def(type).get("piece", "")
+	if ItemDefs.has_item(kind):
+		return Materials.colours(kind)
+	return []
 
 
 ## A weapon landing on a creature. `push` points away from the attacker.

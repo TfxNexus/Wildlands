@@ -29,7 +29,7 @@ SHEETS = {
     "character/tools": (64, True),
     "camp": (48, True), "raft": (32, True), "stumps": (32, True), "digging": (16, False),
     "hazards": (16, False), "ground": (16, False), "water": (16, False),
-    "pack/trees": (64, True), "pack/rocks": (32, True), "pack/plants": (48, True),
+    "pack/trees": (64, True), "pack/rocks": (32, True), "pack/stones": (32, True), "pack/plants": (48, True),
     "pack/landmarks": (112, True), "pack/structures": (96, True), "pack/walls": (24, False),
     "pack/furniture": (24, True), "pack/cave": (24, True), "pack/cave_rock": (24, False), "pack/veins": (24, True), "pack/props": (16, True),
     "pack/decor": (16, False), "pack/floor": (16, False), "pack/icon_grid": (16, True), "pack/stations": (48, True),
@@ -40,7 +40,7 @@ SHEETS = {
     "creatures/jellyfish": (64, False), "creatures/shoal": (40, False),
 }
 GLASS = ["water", "creatures/shark", "creatures/turtle", "creatures/jellyfish", "creatures/shoal"]  # see-through on purpose
-OWN_SHADOW = ["trees", "rocks", "plants", "walls", "stumps", "cave_rock", *(name.split("/")[1] for name in SHEETS if name.startswith("creatures/"))]  # drawn in the picture, or not needed
+OWN_SHADOW = ["trees", "rocks", "stones", "plants", "walls", "stumps", "cave_rock", *(name.split("/")[1] for name in SHEETS if name.startswith("creatures/"))]  # drawn in the picture, or not needed
 
 
 @functools.lru_cache(maxsize=None)

@@ -96,7 +96,7 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 - Grass creeps back over bare dirt slowly; not under roofs.
 - Digging under a building is blocked with a clear message.
 
-**Built so far (D-074):** the shovel digs soft ground, the pickaxe stone, rocky ground and ice (D-077). A ground is four blocks deep: its surface, then the three in `"soil"` (`data/tiles.json`); taking the last one opens the hole. Swapping open ground needs its tool in the bag. Water enters pits from the second strike on, waits while someone stands in them, and never enters a finished hole. Not built: buckets, grass creeping back, blocks in caves.
+**Built so far (D-074):** the shovel digs soft ground, the pickaxe stone, rocky ground and ice (D-077). A ground is four blocks deep: its surface, then the three in `"soil"` (`data/tiles.json`); taking the last one opens the hole. Swapping open ground needs its tool in the bag. Water enters pits from the second strike on, waits while someone stands in them, and never enters a finished hole. In caves a block lies on the rock and comes up again. Grass creeps back over bare dirt (D-078). Not built: buckets.
 
 **Paths (built, D-075):** stepping stones (1 stone for 2), boardwalk (1 wood for 2), cobbles (2 stone for 3), brick paving (2 clay and 1 wood for 4, by a furnace) and the wooden floor. They lie on any open ground, also under your feet, not over pits or water. Laying one over another gives the old one back. No walking speed bonus.
 

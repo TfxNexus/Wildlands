@@ -1,9 +1,10 @@
-"""Walls, doors and floors in every wood, walls in every stone, and the birch tree.
+"""Walls, doors and floors in every wood, walls and rocks in every stone, and the birch tree.
 Shapes come from draw_walls.py and the oak pictures, colours from data/materials.json, so a
 new material is one line there and one name here. Adds rows below the oak ones:
   pack/walls.png      one row per material: oak, birch, pine, palm, mangrove, charred, then stones
   pack/furniture.png  one row per wood (columns 0 to 3 are the doors)
   pack/floor.png      four rows per wood
+and makes pack/stones.png: rocks in every stone, then peaks in every stone, six pictures each.
 Run it after draw_walls.py and before build_icons.py:   python tools/draw_houses.py"""
 import json
 import os
@@ -92,7 +93,7 @@ def birch_tree():
     bark = [rgb(c) for c in FAMILIES["wood"]["birch"]]
     brown = [(x, y) for x in range(64) for y in range(64)
              if tree.getpixel((x, y))[3] > 200 and tree.getpixel((x, y))[0] > tree.getpixel((x, y))[1] + 12]
-    if len(brown) < 20:
+    if sum(tree.getpixel(at)[0] > tree.getpixel(at)[1] + 26 for at in brown) < 20:  # already a birch
         return
     for x in range(64):
         for y in range(64):
@@ -104,6 +105,45 @@ def birch_tree():
                 sheet.putpixel((64 + x, y), c)
             elif a > 200 and g > r and light((r, g, b)) > 45 and g - b > 25 and y < 48:
                 sheet.putpixel((64 + x, y), (min(255, int(r * 0.7 + g * 0.3)), min(255, int(g * 0.97)), int(b * 0.9), a))
+    sheet.save(path)
+
+
+def in_stone(picture, colours):
+    """A rock in another stone. Moss and shadow stay."""
+    solid = [c for c in picture.get_flattened_data() if c[3] > 200 and not mossy(c)]
+    low, high = min(map(light, solid)), max(map(light, solid))
+    out = picture.copy()
+    for x in range(out.width):
+        for y in range(out.height):
+            c = picture.getpixel((x, y))
+            if c[3] > 200 and not mossy(c):
+                out.putpixel((x, y), between(colours, (light(c) - low) / (high - low) * 4))
+    return out
+
+
+def mossy(c):
+    return c[1] > c[0] + 6 and c[1] > c[2] + 6
+
+
+def rocks():
+    """pack/stones.png, and grey rock instead of brown around the surface ore, like its item."""
+    path = os.path.join(PACK, "rocks.png")
+    sheet = Image.open(path).convert("RGBA")
+    out = Image.new("RGBA", (192, 32 * 2 * len(STONES)))
+    for i, name in enumerate(STONES):
+        colours = [rgb(c) for c in FAMILIES["stone"][name]]
+        colours[0] = tuple(int(v * 0.6) for v in colours[0][:3]) + (255,)
+        for col in range(6):
+            for part, row in enumerate((0, 2)):
+                rock = sheet.crop((col * 32, row * 32, col * 32 + 32, row * 32 + 32))
+                out.paste(in_stone(rock, colours), (col * 32, (i + part * len(STONES)) * 32))
+    out.save(os.path.join(PACK, "stones.png"))
+    grey = [rgb(c) for c in ("22222c", "3e4250", "5e6474", "828a9c", "a4acbc")]
+    for x in range(192):
+        for y in range(32, 64):
+            c = sheet.getpixel((x, y))
+            if c[3] > 200 and c[0] > c[2] + 14:
+                sheet.putpixel((x, y), between(grey, (light(c) - 28) / 21))
     sheet.save(path)
 
 
@@ -132,5 +172,7 @@ if __name__ == "__main__":
     sheet.save(os.path.join(PACK, "walls.png"))
     doors.save(os.path.join(PACK, "furniture.png"))
     floors.save(os.path.join(PACK, "floor.png"))
+    in_wood(door_icon, OAK).save(os.path.join(icons, "door.png"))
     birch_tree()
+    rocks()
     print("%d woods and %d stones" % (len(WOODS), len(STONES)))

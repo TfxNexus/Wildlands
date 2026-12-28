@@ -7,6 +7,11 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Ground blocks (2.3):** every strike with the shovel now gives you what you dug up. 13 kinds: turf, forest turf, moss turf, dirt, sand, desert sand, snow, ice, clay, mud, gravel, rocky ground and stone ground. Clay, gravel, mud and ice lie below the surface of some grounds.
 - **Lay them anywhere outdoors (2.3):** hold a block and right click, or keep the button down to draw a path. On open ground it swaps with what is there (you need a shovel for that). In a hole it fills one step, and the hole remembers what you put in.
 - **Shape water (2.3):** a block laid in water makes land. Water runs into a pit two strikes deep beside it, up to 7 tiles from a natural sea or pond, so you can dig channels and ponds.
+- **Rocks show their stone (2.3):** rocks and peaks now have the colour of the stone they give, so you can spot marble or slate from afar. Surface iron ore is grey rock, like its item.
+- **Stumps match their tree (2.3):** the cut shows the wood, and digging one out gives that wood. It was always oak before, also from birch. Cactus stumps give fibre.
+- **Icons that match (2.3):** granite is a pile of chunks like the other stones, the oak log and door have the colour of oak walls, and each ground block has the colour of the ground it becomes. Chips that fly off have the colour of what you hit.
+- **Ground blocks in caves (2.3):** lay them on the cave floor or in cave water, and take them up again with their tool. The cave rock below can't be dug.
+- **Grass creeps back (2.3):** bare dirt next to grass grows over in about ten minutes, not under paths, inside rooms or in caves.
 - **The right tool for each ground (2.3):** the shovel digs soft ground, a pickaxe digs stone, rocky ground and ice. With the wrong one, the marker turns red and shows the tool you need. Before, the shovel dug everything.
 - **Hard and soft kinds (2.3):** palm, charred wood, limestone and sandstone take one hit less, mangrove, basalt and marble one more. Marble needs a copper pick.
 - **Breaking what you built (2.3):** a pickaxe is now the quick tool for stone walls, stone paths, furnace and anvil, an axe for everything of wood. Bare hands still work.

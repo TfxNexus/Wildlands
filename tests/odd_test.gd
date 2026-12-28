@@ -69,9 +69,10 @@ func _run() -> void:
 		_strike(cell, 5)
 		_check(w.get_tile(cell) == TileDefs.id_of(pair[1]), "an axe can't take the stump out")
 		_hold("shovel")
-		var wood: int = Crafting.have("wood", w.inventory)
+		var gives := "fiber" if pair[0] == "CACTUS" else "wood"
+		var wood: int = Crafting.have(gives, w.inventory)
 		_strike(cell, 3)
-		_check(w.get_tile(cell) == TileDefs.id_of(pair[2]) and Crafting.have("wood", w.inventory) == wood + 1, "a shovel can, for one wood")
+		_check(w.get_tile(cell) == TileDefs.id_of(pair[2]) and Crafting.have(gives, w.inventory) == wood + 1, "a shovel can, for one %s" % gives)
 		w._gathering.update_regrow(2000.0)
 		_check(w.get_tile(cell) == TileDefs.id_of(pair[2]), "and then the tree stays gone")
 	var yard := here + Vector2i(0, 3)

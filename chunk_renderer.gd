@@ -335,6 +335,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	var rock := 0
 	if sheet_name == "walls":
 		col = wall_mask(cell)
+	elif sheet_name == "stones":  # a row for each stone
+		row += Materials.ROCKS.find(Materials.stone_at(_world, cell))
 	elif sheet_name == "cave_rock":
 		rock = rock_mask(cell)
 		col = rock % 16 + 16 * posmod(cell.x, 2)  # the pattern repeats every two tiles
@@ -428,7 +430,7 @@ func _is_nudged(sheet_name: String) -> bool:
 func foot_of(cell: Vector2i, sheet_name: String) -> Vector2:
 	var foot: Vector2 = _world.ground.map_to_local(cell) + Vector2(0, 6)
 	if _is_nudged(sheet_name):
-		var reach := 2 if sheet_name == "rocks" else 4
+		var reach := 2 if sheet_name == "rocks" or sheet_name == "stones" else 4
 		foot += Vector2(_rand(cell, 6) % (reach * 2 + 1) - reach, _rand(cell, 9) % 5 - 2)
 	return foot
 

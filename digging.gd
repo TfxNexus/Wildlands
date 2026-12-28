@@ -28,7 +28,7 @@ func judge(cell: Vector2i, kind: String) -> String:
 		return "ok" if kind == "dig" else ""
 	if not def.has("dig_next"):
 		return ""
-	if def.has("stump") or _world.map == null:
+	if def.has("stump") or (_world.map == null and not CaveGenerator.is_under(cell)):
 		return "ok" if kind == "dig" else ""
 	if _world.blocks.tool_for(cell) == kind:
 		return "ok"
@@ -69,7 +69,7 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 		if _world.effects.strike(cell, STUMP_STRIKES):
 			_world.regrow_timers.erase(cell)
 			_world.set_tile(cell, TileDefs.id_of(next))
-			_world._gathering.give([{"item": def.get("wood", "wood"), "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+			_world._gathering.give([{"item": def["kinds"][_world._chunks.look_of(cell) % def["kinds"].size()], "min": 1, "max": 1}], _world.ground.map_to_local(cell))
 		return true
 	if kind == "mine":
 		if not _world.effects.strike(cell, need):
@@ -79,6 +79,8 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 		_world.effects.strike(cell, 99)  # chips and a shake; the tile itself shows the progress
 	_world.regrow_timers.erase(cell)
 	_world._gathering.give([{"item": _world.blocks.dig_out(cell), "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+	if CaveGenerator.is_under(cell):
+		next = _cave_floor(cell)
 	if _world.original_tile(cell) == _world.T.WATER:
 		GameState.laid.erase(cell)
 		next = "WATER"  # land you made in the water goes back to water
@@ -123,11 +125,17 @@ func ground_before(cell: Vector2i) -> int:
 	return type if TileDefs.is_walkable(type) else TileDefs.id_of("GRASS")
 
 
+## What is below a block laid in a cave: the rock, or the water that was there.
+func _cave_floor(cell: Vector2i) -> String:
+	var was := TileDefs.get_def(_world.original_tile(cell))
+	return was["name"] if was["walkable"] else "CAVE_FLOOR"
+
+
 func _why_not(cell: Vector2i) -> String:
+	if CaveGenerator.is_under(cell):  # only what you laid there comes up
+		return "" if _world.get_tile(cell) != _world.original_tile(cell) else "Solid rock. You can't dig any deeper"
 	if _world.map == null:
 		return "The ground is too hard here. New worlds can be dug"
-	if CaveGenerator.is_under(cell):
-		return "Solid rock. You can't dig any deeper"
 	if _world.landmarks.blocks(cell):
 		return "Something is in the way"
 	var below := cell + Vector2i(0, CaveGenerator.DEPTH)

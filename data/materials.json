@@ -2,7 +2,7 @@
 	"_about": "Colours of every material, darkest to lightest. tools/recolour.py makes an icon for each shape of the family. Hardness, tool level and so on follow in 2.3.",
 	"families": [
 		{"id": "wood", "shapes": ["log", "plank", "stick", "beam"], "materials": {
-			"oak": ["4a2e1c", "744a2a", "9c6a3c", "c08c54", "dcb27a"],
+			"oak": ["452c20", "6c4036", "94614a", "b07c5a", "d8a87c"],
 			"birch": ["5c5044", "8e7e68", "bca98a", "dccdb0", "f6eeda"],
 			"pine": ["553016", "87501f", "b5752e", "d89c4a", "f2c678"],
 			"palm": ["54452a", "80693c", "aa9054", "ccb476", "e8d8a0"],

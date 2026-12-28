@@ -9,7 +9,13 @@ const LOOK := 8            # how far to look for land with a climate
 const STONES := {"grassland": "limestone_chunk", "beach": "limestone_chunk", "desert": "sandstone_chunk",
 	"snow": "slate_chunk", "swamp": "basalt_chunk", "": "basalt_chunk"}  # anywhere else: granite
 
+## The order of the rows in stones.png.
+const ROCKS: Array[String] = ["stone", "limestone_chunk", "sandstone_chunk", "slate_chunk", "basalt_chunk", "marble_chunk"]
+const COARSE := 4          # the land is looked up once for this many tiles each way
 
+
+static var _colours := {}    # item -> the colours of its chips
+static var _lands := {}      # coarse cell -> climate
 static var _known := {}      # cell -> stone
 static var _known_seed := 0
 
@@ -40,6 +46,7 @@ static func kind_of(drops: Array, world: Node2D, cell: Vector2i, look: int) -> S
 static func stone_at(world: Node2D, cell: Vector2i) -> String:
 	if _known_seed != world.world_seed or _known.size() > 4000:
 		_known.clear()
+		_lands.clear()
 		_known_seed = world.world_seed
 	if not _known.has(cell):
 		_known[cell] = _find_stone(world, cell)
@@ -57,7 +64,24 @@ static func _find_stone(world: Node2D, cell: Vector2i) -> String:
 		return "marble_chunk"   # rare, and worth looking for
 	if under and roll < 25:
 		return "basalt_chunk"
-	return STONES.get(_land(world, above), "stone")
+	var coarse := Vector2i(floori(above.x / float(COARSE)), floori(above.y / float(COARSE)))
+	if not _lands.has(coarse):
+		_lands[coarse] = _land(world, coarse * COARSE + Vector2i.ONE * (COARSE / 2))
+	return STONES.get(_lands[coarse], "stone")
+
+
+## The three middle shades of a wood or stone item, for what flies off when you hit it.
+static func colours(item: String) -> Array[Color]:
+	if _colours.is_empty():
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/materials.json"))
+		for family: Dictionary in data["families"]:
+			for material: String in family["materials"]:
+				var some: Array[Color] = []
+				for i in [2, 3, 4]:
+					some.append(Color(String(family["materials"][material][i])))
+				_colours[material] = some
+	var name := ItemDefs.material(item)
+	return _colours[name if _colours.has(name) else "oak"]
 
 
 ## The climate of the nearest land that has one of its own: rocks stand on bare stone.

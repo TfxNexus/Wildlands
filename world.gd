@@ -283,6 +283,7 @@ func _process(delta: float) -> void:
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta)
 	blocks.update()
+	blocks.creep(delta)
 	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):
 		fishing.cancel()
 		hud.toast("Stopped fishing")
@@ -312,14 +313,14 @@ func target_cell() -> Vector2i:
 ## The ground a cell stands on: under anything you built, otherwise the tile itself.
 func ground_type(cell: Vector2i) -> int:
 	var top := get_tile(cell)  # loads the map there
-	var type := data.ground(cell) if GameState.places.has(cell) else top
+	var type := data.ground(cell) if data.places.has(cell) else top
 	return original_tile(cell) if TileDefs.get_def(type).has("dig") else type  # dug earth keeps its ground
 
 
 ## The climate of a cell. Ground you laid yourself doesn't change it, so a patch of desert
 ## sand is no stove in the snow.
 func biome_at(cell: Vector2i) -> String:
-	var type := original_tile(cell) if GameState.laid.has(cell) else ground_type(cell)
+	var type := original_tile(cell) if GameState.laid.has(cell) or CaveGenerator.is_under(cell) else ground_type(cell)
 	return TileDefs.get_def(type).get("biome", "")
 
 
