@@ -10,7 +10,7 @@ const ICON := 16
 
 var _world: Node2D
 var _outlines := {}  # texture and region -> ImageTexture, two pixels bigger than the picture
-var _icons: Texture2D = load(Hud.ICONS_PATH)
+var _icons: Texture2D = load(Icons.PATH)
 
 
 func _init(world: Node2D) -> void:
@@ -77,7 +77,7 @@ func _draw() -> void:
 		draw_rect(Rect2(spot - Vector2(1, 1), Vector2(18, 18)), DARK)
 		draw_rect(Rect2(spot - Vector2(1, 1), Vector2(18, 18)), color, false, 1.0)
 		draw_texture_rect_region(_icons, Rect2(spot, Vector2(ICON, ICON)),
-			Rect2(ItemDefs.icon_index(mark["tool"]) * ICON, 0, ICON, ICON))
+			Icons.region(mark["tool"]))
 
 
 ## A one pixel line around the solid part of a picture, made once per picture.

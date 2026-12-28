@@ -3,6 +3,9 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+- **Reference scene (2.2):** `tests/scenes/look.tscn` shows the real game with one of everything side by side on grass, sand and snow, by day, at night and by torchlight. Drop a PNG on the window to see it there at its real size. For judging new art; it has its own save.
+- **Art checker (2.2):** one shared palette of 134 colours (`tools/palette.gpl`) and `tools/check_art.py`, which warns about colours off the palette, black outlines, stray and enlarged pixels, blur, wrong sizes and missing shadows.
+- **Icons by name (2.2):** an item's icon now has the item's id. Adding one is saving a picture in `tools/icons/`, with no columns to count. Nothing looks different in the game.
 - **Stumps (2.1):** a felled tree or cactus leaves a stump and grows back after 8 to 12 minutes. Dig the stump out with a shovel (three strikes, one wood) and it stays gone, or build over it. In older saves, trees you had already felled stay gone.
 - **Sleep (2.1):** right click a bed from dusk to skip to dawn, if no enemy is near. Behind walls and doors only what is in the room counts. You wake hungrier and thirstier, but rested.
 - **Holes can be filled (2.1):** three strikes with a shovel close a dug hole and remove its ladder. Let go of the button first, so digging never fills a hole by accident.

@@ -19,7 +19,7 @@ func _init(world: Node2D) -> void:
 
 
 func _ready() -> void:
-	_sprite.texture = load(PlayerLook.ICONS)
+	_sprite.texture = load(Icons.PATH)
 	_sprite.region_enabled = true
 	_sprite.scale = Vector2.ONE * (SIZE / 16.0)
 	_sprite.visible = false
@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 	_sprite.visible = up
 	if not up:
 		return
-	_sprite.region_rect = Rect2(ItemDefs.icon_index(worn()) * 16, 0, 16, 16)
+	_sprite.region_rect = Icons.region(worn())
 	_sprite.position = Vector2(player.facing) * 6.0 + Vector2(0, -4)
 	_sprite.show_behind_parent = player.facing.y < 0
 	_sprite.self_modulate = Color(2, 2, 2) if _flash > 0.0 else Color.WHITE

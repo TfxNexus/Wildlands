@@ -2,24 +2,9 @@ class_name Hud
 extends CanvasLayer
 ## Pixel-art HUD built entirely in code: hearts, hunger, item hotbar, hints, toasts, death screen.
 
-const ICONS_PATH := "res://assets/art/pack/icons.png"
 const FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"  # big headings
 const TEXT_FONT_PATH := "res://assets/fonts/wildpixel.fnt"        # everything else
 const SLOT := 20
-const ICON := 16
-const ICON_HEART_FULL := 3   # columns in icons.png (0-2 are items, see ItemDefs)
-const ICON_HEART_HALF := 4
-const ICON_HEART_EMPTY := 5
-const ICON_HUNGER_FULL := 6
-const ICON_HUNGER_HALF := 7
-const ICON_HUNGER_EMPTY := 8
-const ICON_THIRST_FULL := 36
-const ICON_THIRST_HALF := 37
-const ICON_THIRST_EMPTY := 38
-const ICON_STAMINA := 39
-const ICON_COLD := 40
-const ICON_MILD := 41
-const ICON_HOT := 42
 const BAR := Vector2(54, 3)
 const MINIMAP_SPACE := 80  # the minimap and coordinates
 const TEXT_COLOR := Color("f4efe6")
@@ -27,8 +12,6 @@ const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
 const HELP_HINT := "F1 Controls"
 var _inventory: Inventory
 var _stats: SurvivalStats
-var _icons: Texture2D = load(ICONS_PATH)
-var _icon_cache := {}
 var _root := Control.new()
 var _health_bar: ColorRect
 var _hunger_bar: ColorRect
@@ -191,15 +174,6 @@ static func make_theme() -> Theme:
 	return th
 
 
-func _icon(index: int) -> AtlasTexture:
-	if not _icon_cache.has(index):
-		var a := AtlasTexture.new()
-		a.atlas = _icons
-		a.region = Rect2(index * ICON, 0, ICON, ICON)
-		_icon_cache[index] = a
-	return _icon_cache[index]
-
-
 func _label(text: String, size: int = 8, color: Color = TEXT_COLOR) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -246,10 +220,10 @@ func _build_stats_panel() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 0)
 	p.add_child(vb)
-	_health_bar = _bar_row(vb, _small_icon(ICON_HEART_FULL), Color("ff5466"))
-	_hunger_bar = _bar_row(vb, _small_icon(ICON_HUNGER_FULL), Color("e89a4a"))
-	_thirst_bar = _bar_row(vb, _small_icon(ICON_THIRST_FULL), Color("5ab0ff"))
-	_stamina_bar = _bar_row(vb, _small_icon(ICON_STAMINA), Color("ffd23c"))
+	_health_bar = _bar_row(vb, _small_icon("heart_full"), Color("ff5466"))
+	_hunger_bar = _bar_row(vb, _small_icon("hunger_full"), Color("e89a4a"))
+	_thirst_bar = _bar_row(vb, _small_icon("thirst_full"), Color("5ab0ff"))
+	_stamina_bar = _bar_row(vb, _small_icon("stamina"), Color("ffd23c"))
 	_warmth_bar = _bar_row(vb, _warmth_icon, Color("7ad07a"))
 	_root.add_child(p)
 	_effects = _label("", 8, Color("ffb0a0"))
@@ -258,9 +232,9 @@ func _build_stats_panel() -> void:
 	_stats_box = p
 
 
-func _small_icon(index: int) -> TextureRect:
+func _small_icon(named: String) -> TextureRect:
 	var icon := TextureRect.new()
-	icon.texture = _icon(index)
+	icon.texture = Icons.texture(named)
 	return icon
 
 
@@ -433,10 +407,7 @@ static func fill_slot(slot: Button, stack: Variant) -> void:
 	count.text = ""
 	if stack == null:
 		return
-	var atlas := AtlasTexture.new()
-	atlas.atlas = load(ICONS_PATH)
-	atlas.region = Rect2(ItemDefs.icon_index(stack[0]) * ICON, 0, ICON, ICON)
-	icon.texture = atlas
+	icon.texture = Icons.texture(stack[0])
 	if int(stack[1]) > 1:
 		count.text = str(stack[1])
 
@@ -522,15 +493,15 @@ func _refresh_stats() -> void:
 	_stamina_bar.color = Color("d0603c") if _stats.exhausted else Color("ffd23c")
 	# body temperature: the bar fills from cold (left) to hot (right)
 	_warmth_bar.size.x = roundf(BAR.x * _stats.warmth / SurvivalStats.MAX_WARMTH)
-	var icon := ICON_MILD
+	var icon := "mild"
 	var color := Color("7ad07a")
 	if _stats.is_cold():
-		icon = ICON_COLD
+		icon = "cold"
 		color = Color("6ab4ff")
 	elif _stats.is_hot():
-		icon = ICON_HOT
+		icon = "hot"
 		color = Color("ff7a3c")
-	_warmth_icon.texture = _icon(icon)
+	_warmth_icon.texture = Icons.texture(icon)
 	_warmth_bar.color = color
 	_worn.visible = GameState.worn != ""
 	if _worn.visible:

@@ -26,7 +26,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `props.png` | 64×16 | Mushrooms ×2, loot chest closed and open |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `hazards.png` | 96×16 | Bramble, thin ice, quicksand, bog, vent, urchins |
-| `icons.png` | 976×16 | 61 icons (below). The game uses the longer `pack/icons.png`: 1440×16, 90 icons |
+| `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |
 | `enemy_spitter.png` | 96×16 | Spitter slime, same layout as `enemy.png` |
 | `cave_creatures.png` | 64×32 | 4 frames × bat, spider |
 | `water_creatures.png` | 64×64 | 4 frames × shoal, turtle, jellyfish, shark (`tools/draw_water_life.py`) |
@@ -39,7 +39,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 
 In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it overlaps the tile behind.
 
-**Icon columns:** 0-2 wood, stone, berries; 3-8 heart and hunger (full, half, empty); 9-19 axe, pickaxe, campfire, meat, fish, rod, fiber, resin, hide, rope, raft; 20-26 mushroom, coconut, herb, salve, ore, iron axe, iron pickaxe; 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst; 39 stamina; 40-42 cold, mild, hot; 43-47 wall, door, floor, bed, chest; then by item: 48 wood sword; 49 stone sword; 50 iron sword; 51 hide cap; 52 hide boots; 53 iron helmet; 54 iron chestplate; 55 iron boots; 56 gel; 57 slime crown; 58 boar bait; 59 king blade; 60 tusk armor; 61 copper ore; 62 coal; 63 gold ore; 64 copper ingot; 65 iron ingot; 66 gold ingot; 67 copper pickaxe; 68 copper axe; 69 copper sword; 70 gold pickaxe; 71 gold sword; 72 furnace; 73 torch; 74 wood shield; 75 iron shield; 76 bow; 77 arrow; 78 shovel; 79 anvil; 80 gold helmet; 81 gold chestplate; 82 gold boots; 83 crystal; 84 sardine; 85 trout; 86 catfish; 87 cave fish; 88 tuna; 89 iron rod. `data/items.json` is the full list.
+**Icon columns:** 0-2 wood, stone, berries; 3-8 heart and hunger (full, half, empty); 9-19 axe, pickaxe, campfire, meat, fish, rod, fiber, resin, hide, rope, raft; 20-26 mushroom, coconut, herb, salve, ore, iron axe, iron pickaxe; 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst; 39 stamina; 40-42 cold, mild, hot; 43-47 wall, door, floor, bed, chest; then by item: 48 wood sword; 49 stone sword; 50 iron sword; 51 hide cap; 52 hide boots; 53 iron helmet; 54 iron chestplate; 55 iron boots; 56 gel; 57 slime crown; 58 boar bait; 59 king blade; 60 tusk armor; 61 copper ore; 62 coal; 63 gold ore; 64 copper ingot; 65 iron ingot; 66 gold ingot; 67 copper pickaxe; 68 copper axe; 69 copper sword; 70 gold pickaxe; 71 gold sword; 72 furnace; 73 torch; 74 wood shield; 75 iron shield; 76 bow; 77 arrow; 78 shovel; 79 anvil; 80 gold helmet; 81 gold chestplate; 82 gold boots; 83 crystal; 84 sardine; 85 trout; 86 catfish; 87 cave fish; 88 tuna; 89 iron rod. `data/icons.json` is the full list, in this order.
 
 ## Pack sheets (`assets/art/pack/`)
 
@@ -72,7 +72,7 @@ The reference is the CraftPix scenery in `assets/art/pack/`: trees, rocks, bushe
 | Texture | Small clusters that show what it is made of. No flat fills, no single stray pixels |
 | Shadow | A soft oval on the ground under everything that stands or walks |
 | Pixels | One art pixel is one game pixel. **No enlarging, shrinking or free turning in the game.** Need another size or angle? Draw it |
-| Palette | One shared palette, taken from the scenery (planned in 2.2) |
+| Palette | `tools/palette.gpl`: 134 colours from the CraftPix scenery and animals, our ground and our water. Opens in Pixelorama and LibreSprite |
 
 ### Sizes
 | Thing | Height in pixels |
@@ -104,19 +104,22 @@ The player is 16 x 20 today. The larger size is a proposal: confirm it in the re
 Wall, door, window, floor, roof, stairs, fence and gate of one material are drawn on **one sheet, in one sitting, from one palette**. A set is not accepted piece by piece.
 
 ### Checks before new art goes in
-1. **Reference scene:** it stands beside a tree, a rock, the player and a house corner at 1x and looks like it belongs.
+1. **Reference scene** (`tests/scenes/look.tscn`, F6 in Godot, drop the PNG on the window): it stands beside a tree, a rock, the player and a house corner at 1x and looks like it belongs.
 2. **Reading:** you can tell what it is at 1x without its name, by day, at night and by torchlight.
 3. **Depth:** it shows a top and a front, and has its shadow.
 4. **Pixels:** no half-size or double-size pixels, no blur.
-5. **Tool:** `tools/check_art.py` passes (planned in 2.2: palette, outline, pixel size, shadow, sheet size).
+5. **Tool:** `python tools/check_art.py new.png --cell 16` passes (palette, outline, pixel size, blur, shadow, sheet size). It only warns: a glowing or see-through thing may break a rule on purpose.
 6. **[owner]** approves it. Then tick `docs/ART_REPLACEMENTS.md`.
 
 ### What each source is for
 Script-drawn art is good at ground, water, icons, interface, particles and simple objects. It is weak at people, creatures and anything organic: use a pack, a hand drawing or a cleaned-up AI sketch for those (`docs/ASSET_PLAN.md`).
 
 ## Adding an item icon
-1. Add the icon to `build_icons()` in `tools/generate_art.py`, widen the sheet, and run both art scripts.
-2. Add the item to `data/items.json` with `"icon": <column>`.
+1. Save it as a 16x16 PNG named after the item: `tools/icons/<item id>.png`.
+2. Run `python tools/build_icons.py`. It rebuilds `pack/icon_grid.png` (16 across) and the list of names, `data/icons.json`.
+3. Add the item to `data/items.json`. Its icon is found by its id.
+
+A picture in `tools/icons/` also replaces an older icon with the same name.
 
 ## Changing a sheet
-Changing a sheet's layout means updating `tile_art.gd` (or the script that loads it) and the tables above together. In 2.2 icons move from one long row to a grid with names, so that adding one no longer means counting columns.
+Changing a sheet's layout means updating `tile_art.gd` (or the script that loads it) and the tables above together.

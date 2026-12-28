@@ -332,10 +332,7 @@ func _process(delta: float) -> void:
 	var held: String = _world.inventory.held()
 	_model_item.visible = held != "" and held != GameState.equipment.get("off", "")
 	if held != "":
-		var icon := AtlasTexture.new()
-		icon.atlas = load(Hud.ICONS_PATH)
-		icon.region = Rect2(ItemDefs.icon_index(held) * 16, 0, 16, 16)
-		_model_item.texture = icon
+		_model_item.texture = Icons.texture(held)
 		# in the hand, at the same spot as in the world (3 screen px per art px)
 		var middle := _model.size / 2.0
 		_model_item.position = middle + (PlayerLook.HANDS["down"] + Vector2(3, -1)) * 3.0 - _model_item.size / 2.0

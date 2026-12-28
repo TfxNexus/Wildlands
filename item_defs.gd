@@ -1,9 +1,9 @@
 class_name ItemDefs
 extends RefCounted
 ## Item data, loaded from res://data/items.json. To add an item: add an entry there
-## (and an icon column in assets/art/icons.png). No code change is needed.
+## and a picture tools/icons/<id>.png (see tools/build_icons.py). No code change is needed.
 ##
-## Entry fields: "id", "name", "icon" (column in pack/icons.png), and optionally
+## Entry fields: "id", "name", and optionally
 ##   "food"  hunger restored when eaten; "drink" thirst restored; "well_fed" seconds
 ##   "risk"  chance (0-1) that eating it raw poisons you for "poison" seconds
 ##   "cures" removes poison; "warm" warms you up
@@ -71,11 +71,6 @@ static func has_item(id: String) -> bool:
 static func display_name(id: String) -> String:
 	_load()
 	return String(_items.get(id, {}).get("name", id.capitalize()))
-
-
-static func icon_index(id: String) -> int:
-	_load()
-	return int(_items.get(id, {}).get("icon", 0))
 
 
 static func food_value(id: String) -> float:

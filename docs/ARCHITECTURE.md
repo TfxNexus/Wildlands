@@ -22,6 +22,8 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
 | UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd`, `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd`, `view_zoom.gd` (zoom steps, interface size, camera lean; tells spawners and the chunk renderer where the view ends) |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `water_creatures`, `bosses`, `drops`, `fish`, `balance`, `climate`, `biomes` (older maps) |
+| Icons | `icons.gd` looks up item and status icons by name (`data/icons.json`, `pack/icon_grid.png`) |
+| Art checks | `tests/scenes/look.tscn` (reference scene), `tools/check_art.py`, `tools/make_palette.py`, `tools/build_icons.py` |
 | Tools and tests | `tools/generate_art.py`, `tools/import_assets.py`, `tools/generate_audio.py`, `tools/generate_underground.py`, `tools/import_art_17.py`, `tools/draw_gear.py` (with `draw_items.py`, `draw_tiles.py`), `tools/draw_water_life.py`, `tests/` (20 files, among them `view`, `water_life`, `smoke`, `controls`, `creative`, `cave`, `endless`, `endless_world`, `drops`, `impact`) |
 
 ## 2. Runtime scene tree
@@ -100,7 +102,7 @@ Everything below `Main` is created in code.
 3. To generate it on maps, add it to `data/climate.json` and bump `SaveSystem.WORLD_GEN` (this changes existing seeds, D-024).
 4. Append it to `enum T` in `world.gd` (the smoke test checks that the two match).
 
-**Add an item or recipe:** add it to `data/items.json` (plus an icon column) and `data/recipes.json`.
+**Add an item or recipe:** add it to `data/items.json` (plus `tools/icons/<id>.png`, then run `tools/build_icons.py`) and `data/recipes.json`.
 
 **Add a placeable piece:** also add it to `Building.PIECES` and give it a tile with `"built": true`.
 
@@ -115,7 +117,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 | Version | Change to the code |
 |---|---|
 | 2.1 | Built: `view_zoom.gd`, `aim.gd`, `bodies.gd` (body boxes), landmarks split into parts |
-| 2.2 | Icons by name (`item_defs.gd`, `icons.json`); creature sheets with 4 directions and attack phases (`creature.gd`); held-item sprites; `tools/check_art.py` |
+| 2.2 | Creature sheets with 4 directions and attack phases (`creature.gd`); held-item sprites |
 | 2.3 | `world_data.gd` as the only door to tiles: `(cell, level)` and three slots; `data/materials.json`; save version 7; `TileDefs` split into ground, cover and object |
 | 2.4 | `creative_menu.gd` rebuilt from the data files; `blueprint.gd`; undo list |
 | 2.5 | `level_view.gd` (one per shown level) taken out of `chunk_renderer.gd`; `height_generator.gd`; `cover_fade.gd`; `WORLD_GEN` 6 |

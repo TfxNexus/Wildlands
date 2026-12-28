@@ -4,8 +4,6 @@ extends Node2D
 ## radius, stay put while there is no room for them, and are saved with the run.
 ## GameState.drops holds rows of [x, y, id, amount, quality, age].
 
-const ICONS_PATH := "res://assets/art/pack/icons.png"
-const ICON := 16
 const PICK_DISTANCE := 6.0
 const SLIDE_SPEED := 130.0
 const MERGE_EVERY := 0.2    # seconds between stacking passes
@@ -71,7 +69,6 @@ class Drop extends Sprite2D:
 
 
 var _world: Node2D
-var _icons: Texture2D = load(ICONS_PATH)
 var _merge_in := 0.0
 var _hovered: Drop
 var _hover_time := 0.0
@@ -113,10 +110,7 @@ func spawn(id: String, amount: int, quality: int, at: Vector2, pulled: bool = fa
 		if from != Vector2.INF and not pulled:
 			drop.toss = _num("toss_seconds")
 			drop.toss_from = from - pos
-		var atlas := AtlasTexture.new()
-		atlas.atlas = _icons
-		atlas.region = Rect2(ItemDefs.icon_index(id) * ICON, 0, ICON, ICON)
-		drop.texture = atlas
+		drop.texture = Icons.texture(id)
 		add_child(drop)
 		drop.animate(0.0)
 	_trim()

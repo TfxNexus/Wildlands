@@ -7,9 +7,7 @@ extends CanvasLayer
 signal toggled(open: bool)
 signal craft_requested(recipe: Dictionary)
 
-const ICONS_PATH := "res://assets/art/pack/icons.png"
 const PANEL_PATH := "res://assets/art/ui_panel.png"
-const ICON := 16
 const NAME_WIDTH := 76
 const TEXT_COLOR := Color("f4efe6")
 const TITLE_COLOR := Color("ffe9a8")
@@ -39,8 +37,6 @@ var _stats: Label  # what the chosen recipe makes
 var _fire_was := false
 var _furnace_was := false
 var _anvil_was := false
-var _icons: Texture2D = load(ICONS_PATH)
-var _icon_cache := {}
 var _root := Control.new()
 var _list := VBoxContainer.new()
 
@@ -212,7 +208,7 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 4)
 	row.add_child(hb)
-	hb.add_child(_icon_rect(ItemDefs.icon_index(Crafting.output_id(recipe))))
+	hb.add_child(_icon_rect(Crafting.output_id(recipe)))
 	var item_name := _label(Crafting.display_name(recipe))
 	item_name.custom_minimum_size = Vector2(NAME_WIDTH, 0)
 	hb.add_child(item_name)
@@ -223,21 +219,16 @@ func _make_row(recipe: Dictionary, selected: bool) -> Control:
 		for id in inputs:
 			var need := int(inputs[id])
 			var have := Crafting.have(String(id), _inventory)
-			hb.add_child(_icon_rect(ItemDefs.icon_index(String(id))))
+			hb.add_child(_icon_rect(String(id)))
 			hb.add_child(_label("%d/%d" % [have, need], LACKING_COLOR if have < need else TEXT_COLOR))
 	var possible: bool = Crafting.can_craft(recipe, _inventory) and _station_ok(recipe)
 	row.modulate.a = 1.0 if possible else UNAFFORDABLE_ALPHA
 	return row
 
 
-func _icon_rect(index: int) -> TextureRect:
-	if not _icon_cache.has(index):
-		var a := AtlasTexture.new()
-		a.atlas = _icons
-		a.region = Rect2(index * ICON, 0, ICON, ICON)
-		_icon_cache[index] = a
+func _icon_rect(icon: String) -> TextureRect:
 	var tr := TextureRect.new()
-	tr.texture = _icon_cache[index]
+	tr.texture = Icons.texture(icon)
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return tr
 

@@ -93,9 +93,10 @@ The biggest complaint about the game today, so it comes before new content. Rele
 **Wave 1: decide and prepare**
 - [ ] **[owner]** Read the Pixel Crawler terms and settle the source (D-060)
 - [ ] **[owner]** Choose where art that can't be shared lives (D-061), before any new pack is added
-- [ ] One test scene: player, tree, rock, house corner, chest, slime and wolf side by side. **[owner]** approves it as the reference picture
-- [ ] One shared palette and `tools/check_art.py` (palette, outline, pixel size, shadow)
-- [ ] Icons looked up by name instead of column number, in a grid sheet
+- [x] One test scene: player, tree, rock, house corner, chest, slime and wolf side by side (`tests/scenes/look.tscn`)
+- [ ] **[owner]** approves the test scene as the reference picture, and the player's new size (24 to 28 px)
+- [x] One shared palette and `tools/check_art.py` (palette, outline, pixel size, shadow)
+- [x] Icons looked up by name instead of column number, in a grid sheet
 
 **Wave 2: people and creatures**
 - [ ] Player with real 4-direction frames for walk, run, chop, mine, dig, pick, fish, water, carry, swing, draw, block, hurt, die

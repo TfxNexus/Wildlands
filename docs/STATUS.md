@@ -3,16 +3,17 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-28
-- **Where we are:** 2.1 (Feel and fixes) is built, except for the last owner checks and its release. 2.0 (Water life) is built except for the owner's checks and its release. The plan is in `docs/ROADMAP.md`.
+- **Where we are:** 2.1 (Feel and fixes) is built, except for the last owner checks and its release. 2.0 (Water life) is built except for the owner's checks and its release. 2.2 (One look) has begun: the parts of wave 1 that need no new art are built. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v1.3.0` (earlier: `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`). Project version is `1.7.0`; 1.4 to 2.0 are not released.
 - **Godot:** 4.8 stable. **World gen:** 5. **Save version:** 6.
-- **Tests:** 23 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
+- **Tests:** 24 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-28).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
 2. Fix what it finds, test the Windows export, set the version and tag a release. That closes 2.0 and 2.1.
 3. **[owner]** Answer the three questions under "Decisions needed".
-4. **2.2 One look**, wave 1. New art waits for D-060 and D-061. The reference scene, the palette with `tools/check_art.py`, and icons by name can be built before that.
+4. **2.2 One look**, wave 2 (people and creatures). Blocked: new packs wait for D-060 and D-061. Without them, the script-drawn parts can go ahead: walls to match the door (A-25), ore rocks, hazards, icons.
+5. **2.3 Ground and materials**: the ground tiles you can dig up, carry and lay (grass, dirt, sand, snow, stone, paths). The owner asked about this on 2026-12-28.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -23,6 +24,11 @@
 
 ## Owner check list
 Built and passing the tests, but not confirmed by hand.
+
+**2.2**
+- [ ] Reference scene: open `tests/scenes/look.tscn` in Godot and press F6. Is this the picture all art is judged against?
+- [ ] The tall grey block beside the player is 26 px, the size planned for people and the player. Is that size right?
+- [ ] Icons in the bag, crafting list, hotbar and on the ground look the same as before
 
 **2.1**
 - [ ] View: press + and - in the game. Is Normal the right default (D-055)? In a 1440 x 810 window Far is very small; it is meant for full screen
@@ -85,6 +91,7 @@ All faults found in the audit are in `docs/AUDIT.md`. Others:
 ## Session log
 | Date | What |
 |---|---|
+| 2026-12-28 | 2.2 wave 1: reference scene, shared palette, `tools/check_art.py`, icons by name (`icons.gd`) |
 | 2026-12-28 | 2.1 Odd mechanics: stumps, sleep (`sleeping.gd`), filling holes, campfire damage, door and tree shake, flaky test. Owner confirmed Clipping |
 | 2026-12-28 | 2.1 Clipping: `bodies.gd`, `contact_shadow.gd`, `data/places.json`, ruins in parts. Owner confirmed Aim and Interface size |
 | 2026-12-28 | 2.1 Aim: `aim.gd`, `aim_marker.gd`, aim help, 8-way swings. Fixed the Interface size setting (`view_zoom.gd`) |

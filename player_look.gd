@@ -7,7 +7,6 @@ extends Sprite2D
 const ART := "res://assets/art/"
 const ORDER: Array[String] = ["body", "feet", "head", "off"]   # drawn bottom to top
 const HELD_SIZE := 10.0
-const ICONS := "res://assets/art/pack/icons.png"
 ## Right hand in the frame facing down, up and side, measured from the frame's middle.
 const HANDS := {"down": Vector2(4, 4), "up": Vector2(-5, 4), "side": Vector2(1, 4)}
 const BOB: Array[int] = [0, 1, 0, 0, -1, 0, 0, -1, 0, -1, 1]   # by sheet column
@@ -26,7 +25,7 @@ func _init() -> void:
 	_base = _image("player")
 	picture = _base
 	sheet = ImageTexture.create_from_image(_base)
-	texture = load(ICONS)
+	texture = load(Icons.PATH)
 	region_enabled = true
 	visible = false
 
@@ -57,7 +56,7 @@ func hold(id: String, way: String, column: int, flipped: bool) -> void:
 	visible = id != ""
 	if not visible:
 		return
-	region_rect = Rect2(ItemDefs.icon_index(id) * 16, 0, 16, 16)
+	region_rect = Icons.region(id)
 	var hand: Vector2 = HANDS[way] + Vector2(0, BOB[column])
 	if way == "side":
 		hand.x += -SWAY[column]

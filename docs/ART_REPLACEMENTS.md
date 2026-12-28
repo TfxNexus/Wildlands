@@ -39,7 +39,7 @@ What needs better art and how far it is. **Read this before any art task.** Rule
 | [ ] | Mine support | `pack/cave.png` column 15 | A flat T shape |
 
 ## Wave 4: icons
-All are columns of `pack/icons.png`. Redrawn in 1.7 by script and awaiting the owner's check:
+Numbers are places in `data/icons.json`. To replace one, save `tools/icons/<name>.png` and run `tools/build_icons.py`. Redrawn in 1.7 by script and awaiting the owner's check:
 
 - [ ] Wood (0), fiber (15), hide (17), rope (18)
 - [ ] Campfire (11), torch (73), furnace (72)

@@ -23,7 +23,7 @@ var _swing_time := 0.22
 var _motion := "swing"
 var _swing_dir := Vector2.DOWN
 var _tool := ""
-var _icons: Texture2D = load(Hud.ICONS_PATH)
+var _icons: Texture2D = load(Icons.PATH)
 
 
 func _init(world: Node2D) -> void:
@@ -191,7 +191,7 @@ func _draw() -> void:
 		var done: float = got["age"] / 0.5
 		var at: Vector2 = (_world.player.position + Vector2(0, -16.0 - 10.0 * sin(done * PI / 2.0))).round()
 		draw_texture_rect_region(_icons, Rect2(at - Vector2(5, 5), Vector2(10, 10)),
-			Rect2(ItemDefs.icon_index(got["id"]) * 16, 0, 16, 16), Color(1, 1, 1, minf(1.0, 3.0 * (1.0 - done))))
+			Icons.region(got["id"]), Color(1, 1, 1, minf(1.0, 3.0 * (1.0 - done))))
 	if _swing_left <= 0.0:
 		return
 	var t := 1.0 - _swing_left / _swing_time
@@ -290,7 +290,7 @@ func _face_side() -> float:
 
 
 func _icon_region() -> Rect2:
-	return Rect2(ItemDefs.icon_index(_tool) * 16, 0, 16, 16)
+	return Icons.region(_tool)
 
 
 func _draw_hand(at: Vector2) -> void:
@@ -376,5 +376,5 @@ func _draw_tool(at: Vector2, angle: float, side: float) -> void:
 		return
 	draw_set_transform_matrix(Transform2D(angle, at) * Transform2D.FLIP_Y.scaled(Vector2(1, -side)) \
 		* Transform2D(PI / 4.0, Vector2.ZERO))
-	draw_texture_rect_region(_icons, Rect2(-8, -8, 16, 16), Rect2(ItemDefs.icon_index(_tool) * 16, 0, 16, 16))
+	draw_texture_rect_region(_icons, Rect2(-8, -8, 16, 16), Icons.region(_tool))
 	draw_set_transform(Vector2.ZERO)

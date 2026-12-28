@@ -139,5 +139,5 @@ That is only possible if most are made by rule: draw one grey master (sword, pla
 2. Check the licence against the table in section 4, and correct the table if it differs.
 3. Put one sprite in the reference scene beside a tree, a rock and the player. **[owner]** says yes or no.
 4. Add cutting rules to `tools/import_assets.py`; map its colours to the shared palette.
-5. Run `tools/check_art.py` (planned in 2.2).
+5. Run `tools/check_art.py`.
 6. Record pack, author, link and licence in `CREDITS.md`, and tick the item in `docs/ART_REPLACEMENTS.md`.
