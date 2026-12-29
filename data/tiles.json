@@ -100,5 +100,7 @@
 	{"id": 98, "name": "WHITE_BRICK_WALL", "piece": "white_clay_wall", "walkable": false, "connects": true, "object": {"sheet": "walls", "row": 13, "col": 0, "variants": 1}, "terrain": 5, "biome": "", "map": "d6cab2", "built": true},
 	{"id": 99, "name": "BLUE_BRICK_WALL", "piece": "blue_clay_wall", "walkable": false, "connects": true, "object": {"sheet": "walls", "row": 14, "col": 0, "variants": 1}, "terrain": 5, "biome": "", "map": "40506c", "built": true},
 	{"id": 100, "name": "WHITE_BRICKS", "piece": "white_clay_bricks", "slot": "cover", "cover": 4, "walkable": true, "terrain": 5, "biome": "", "map": "d6cab2", "built": true},
-	{"id": 101, "name": "BLUE_BRICKS", "piece": "blue_clay_bricks", "slot": "cover", "cover": 5, "walkable": true, "terrain": 5, "biome": "", "map": "5a7090", "built": true}
+	{"id": 101, "name": "BLUE_BRICKS", "piece": "blue_clay_bricks", "slot": "cover", "cover": 5, "walkable": true, "terrain": 5, "biome": "", "map": "5a7090", "built": true},
+	{"id": 102, "name": "LADDER", "climb": "ladder", "walkable": true, "terrain": 5, "biome": "", "map": "d8b070", "built": true, "object": {"sheet": "climbs", "row": 0, "col": 0, "variants": 1, "flat": true}},
+	{"id": 103, "name": "STAIRS", "climb": "stairs", "walkable": true, "terrain": 5, "biome": "", "map": "d8b070", "built": true, "object": {"sheet": "climbs", "row": 1, "col": 0, "variants": 1, "flat": true}}
 ]

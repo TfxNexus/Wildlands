@@ -9,7 +9,9 @@ Usage (from the project folder):   python tools/draw_cliffs.py      Requires Pil
   columns 18-20  the shadow of high ground: from the north, the west, both (row 0 only)
   columns 21-22  the top step of the ramp, over the edge above it
 Rows 6-11: the edge of the high ground on the grid shifted by half a tile, one column for
-each mask (1 NW, 2 NE, 4 SW, 8 SE), as in ground.png.
+each mask (1 NW, 2 NE, 4 SW, 8 SE), as in ground.png. Then
+  columns 16-19  a ramp to the east: upper and lower half, and the step over the edge beside them
+  columns 20-23  a ramp to the north: left and right half, and the step over the edge below them
 """
 import math
 import os
@@ -134,6 +136,52 @@ def ramp(land):
             over.crop((0, 0, T, T)), over.crop((T, 0, 2 * T, T))]
 
 
+def side_ramp(land):
+    """Down to the east: the steps are seen from their side."""
+    rock = [rgb(c) for c in land[1]]
+    rng = random.Random(land[0] + "side")
+    tall = Image.new("RGBA", (T, 2 * T))
+    over = Image.new("RGBA", (T, 2 * T))
+    for y in range(2 * T):
+        side = min(y, 2 * T - 1 - y)
+        for x in range(-8, T):
+            part = (x + 8) % 4
+            tone = (5, 4, 3, 1)[part]
+            if part in (1, 2) and rng.random() < 0.12:
+                tone -= 1
+            if side < 4:
+                block = (x + 8) % 5
+                tone = 0 if side == 0 or block == 4 else 1 if side == 3 else 5 if side == 1 and y < T else 4 if y < T or side == 2 else 3
+            if x >= 0:
+                tall.putpixel((x, y), rock[tone])
+            else:
+                over.putpixel((T + x, y), rock[tone])
+    return [tall.crop((0, 0, T, T)), tall.crop((0, T, T, 2 * T)), over.crop((0, 0, T, T)), over.crop((0, T, T, 2 * T))]
+
+
+def back_ramp(land):
+    """Down to the north, away from you: only the tops of the steps can be seen."""
+    rock = [rgb(c) for c in land[1]]
+    rng = random.Random(land[0] + "back")
+    wide = Image.new("RGBA", (2 * T, T))
+    over = Image.new("RGBA", (2 * T, T))
+    for x in range(2 * T):
+        side = min(x, 2 * T - 1 - x)
+        for y in range(T + 4):
+            part = y % 4
+            tone = (1, 5, 3, 3)[part]
+            if part > 1 and rng.random() < 0.12:
+                tone = 4
+            if side < 4:
+                block = y % 5
+                tone = 0 if side == 0 or block == 4 else 1 if side == 3 else 5 if block == 0 else 4 if (side < 3) == (x < T) else 2
+            if y < T:
+                wide.putpixel((x, y), rock[tone])
+            else:
+                over.putpixel((x, y - T), rock[tone])
+    return [wide.crop((0, 0, T, T)), wide.crop((T, 0, 2 * T, T)), over.crop((0, 0, T, T)), over.crop((T, 0, 2 * T, T))]
+
+
 def shadow(north, west):
     tile = Image.new("RGBA", (T, T))
     depth = (120, 100, 78, 54, 32, 14)
@@ -201,6 +249,8 @@ def main():
             sheet.paste(tile, (column * T, row * T))
         for mask in range(1, 15):
             sheet.paste(edge(land, mask), (mask * T, (6 + row) * T))
+        for column, tile in enumerate(side_ramp(land) + back_ramp(land)):
+            sheet.paste(tile, ((16 + column) * T, (6 + row) * T))
     for column, (north, west) in enumerate(((1, 0), (0, 1), (1, 1))):
         sheet.paste(shadow(north, west), ((18 + column) * T, 0))
     sheet.save(OUT)

@@ -39,7 +39,8 @@ func shown() -> Dictionary:
 	if use.state == "ok" and aim.is_usable(use.cell) and (not block or aim.beats_block(use.cell)):
 		return {"cell": use.cell, "good": true, "picture": aim.picture_of(use.cell), "tool": ""}
 	if Building.PIECES.has(held):
-		return _square(plain, _world.building.can_place(held, plain))
+		var spot: Vector2i = _world.building.spot_for(held, plain)
+		return _square(spot, _world.building.can_place(held, spot))
 	if block:
 		return _square(plain, _world.blocks.why_not(held, plain) == "")
 	if Aim.takes_tile(held):

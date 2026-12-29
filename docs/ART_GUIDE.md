@@ -23,6 +23,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `furniture.png` | 144×144 | One row per wood, as in `walls.png` (`floor.png` has them too, 64 px each). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
+| `climbs.png` | 24×24, 4 across | Ladder and stairs, down to the south, east, west and north (`draw_climbs.py`) |
 | `cliffs.png` | 384×192 | Hills: rock faces, ramps, shadows, and edges on the half-tile grid; a row for each land (`draw_cliffs.py` explains the columns) |
 | `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
 | `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |

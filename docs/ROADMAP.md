@@ -169,7 +169,8 @@ The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
 - [x] Hills and mountains with up to three levels above the ground, with cliff faces, ramps and ledges you can drop from
 - [x] New worlds only: old worlds stay flat but can be dug and built up
 - [ ] Cliffs can be mined into anywhere; hill interiors open up as you enter
-- [ ] Stairs, ladders, rope and bridges; walk under and over a bridge
+- [x] Ladders and stairs on any edge of a hill, and natural ramps on every side (D-087)
+- [ ] Rope and bridges; walk under and over a bridge
 - [ ] New ways down: hillside caves, sinkholes with daylight falling in, wells, crevasses, hollow trees, mine heads, dug shafts (replaces the lone boulder entrance)
 - [ ] Waterfalls and rivers that follow the slope; rivers that run into caves
 - [x] High ground matters: see further, shoot further, colder peaks

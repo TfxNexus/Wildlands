@@ -49,6 +49,7 @@ var dead := false
 var locked := false
 ## Below 1 on dangerous ground (see hazards.gd).
 var speed_scale := 1.0
+var climb_scale := 1.0   # slower on a ladder
 ## Above 1 while sprinting (see survival.gd).
 var sprint_scale := 1.0
 ## True on the raft: moves over water only (see run_flow.gd).
@@ -430,7 +431,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
-	var step := dir * SPEED * speed_scale * (BOAT_SPEED if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else 1.0) * cheat_speed * delta
+	var step := dir * SPEED * speed_scale * climb_scale * (BOAT_SPEED if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else 1.0) * cheat_speed * delta
 	var world := get_parent()
 	if aim != Vector2i.ZERO and not dead and not locked:
 		facing = aim

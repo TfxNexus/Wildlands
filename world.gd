@@ -13,7 +13,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL, STUMP, SNOW_STUMP, PALM_STUMP, SWAMP_STUMP, CACTUS_STUMP, DIRT, CLAY, MUD, GRAVEL, ICE, STEPPING_STONES, BOARDWALK, COBBLES, BRICKS, BIRCH_WALL, BIRCH_DOOR, BIRCH_FLOOR, PINE_WALL, PINE_DOOR, PINE_FLOOR, PALM_WALL, PALM_DOOR, PALM_FLOOR, MANGROVE_WALL, MANGROVE_DOOR, MANGROVE_FLOOR, CHARRED_WALL, CHARRED_DOOR, CHARRED_FLOOR, GRANITE_WALL, LIMESTONE_WALL, SANDSTONE_WALL, SLATE_WALL, BASALT_WALL, MARBLE_WALL, TIN_ORE, SILVER_ORE, QUARTZ_VEIN, AMBER_VEIN, RUBY_VEIN, SAPPHIRE_VEIN, EMERALD_VEIN, COTTON, WHITE_CLAY, BLUE_CLAY, BRICK_WALL, WHITE_BRICK_WALL, BLUE_BRICK_WALL, WHITE_BRICKS, BLUE_BRICKS }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL, STUMP, SNOW_STUMP, PALM_STUMP, SWAMP_STUMP, CACTUS_STUMP, DIRT, CLAY, MUD, GRAVEL, ICE, STEPPING_STONES, BOARDWALK, COBBLES, BRICKS, BIRCH_WALL, BIRCH_DOOR, BIRCH_FLOOR, PINE_WALL, PINE_DOOR, PINE_FLOOR, PALM_WALL, PALM_DOOR, PALM_FLOOR, MANGROVE_WALL, MANGROVE_DOOR, MANGROVE_FLOOR, CHARRED_WALL, CHARRED_DOOR, CHARRED_FLOOR, GRANITE_WALL, LIMESTONE_WALL, SANDSTONE_WALL, SLATE_WALL, BASALT_WALL, MARBLE_WALL, TIN_ORE, SILVER_ORE, QUARTZ_VEIN, AMBER_VEIN, RUBY_VEIN, SAPPHIRE_VEIN, EMERALD_VEIN, COTTON, WHITE_CLAY, BLUE_CLAY, BRICK_WALL, WHITE_BRICK_WALL, BLUE_BRICK_WALL, WHITE_BRICKS, BLUE_BRICKS, LADDER, STAIRS }
 
 
 @export var world_seed: int = 0
@@ -130,6 +130,8 @@ func _ready() -> void:
 		if restoring:
 			WorldData.apply_changes(_grid, GameState.places)
 		_depth = WorldGenerator.water_depths(_grid)
+	for cell: Vector2i in GameState.places:
+		_note_climb(cell, WorldData.top(GameState.places[cell]))
 	marker = AimMarker.new(self)
 	add_child(marker)
 	landmarks.draw()
@@ -285,6 +287,7 @@ func _process(delta: float) -> void:
 		map.update(world_to_cell(player.position + creative.away))
 	_chunks.fade_around(player.position, _points_of_interest())
 	_chunks.animate(delta)
+	player.climb_scale = 1.0 if heights.climbs.get(world_to_cell(player.position), true) else Balance.num("climb", "ladder_speed")
 	if _chunks.cliffs != null:
 		_chunks.cliffs.look_from(heights.at(world_to_cell(player.position)))
 	_chunks.open_doors(player.position)
@@ -427,6 +430,7 @@ func change_together(changes: Callable) -> void:
 
 func _show_change(cell: Vector2i, old: int) -> void:
 	var type := get_tile(cell)
+	_note_climb(cell, type)
 	if map != null and (old == T.WATER) != (type == T.WATER):  # how deep the water around it is
 		for x in range(-3, 4):
 			for y in range(-3, 4):
@@ -440,6 +444,15 @@ func _show_change(cell: Vector2i, old: int) -> void:
 	else:
 		_chunks.refresh(cell)
 	tile_changed.emit(cell, old, type)
+
+
+## Ladders and stairs join two levels.
+func _note_climb(cell: Vector2i, type: int) -> void:
+	var climb: String = TileDefs.get_def(type).get("climb", "")
+	if climb == "":
+		heights.climbs.erase(cell)
+	else:
+		heights.climbs[cell] = climb != "ladder"  # creatures can't climb one
 
 
 ## Only open ground can be walked on. Water, trees, cacti, rocks, bushes and landmarks block.
@@ -462,7 +475,7 @@ func can_stand(world_pos: Vector2) -> bool:
 
 ## Slimes and animals can't use doors.
 func is_open_to_creatures(world_pos: Vector2) -> bool:
-	return is_walkable(world_pos) and not TileDefs.is_door(get_tile(world_to_cell(world_pos)))
+	return is_walkable(world_pos) and heights.climbs.get(world_to_cell(world_pos), true) and not TileDefs.is_door(get_tile(world_to_cell(world_pos)))
 
 
 ## Open ground outdoors, away from campfires.

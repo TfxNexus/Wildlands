@@ -9,6 +9,9 @@ const LANDS: Array[String] = ["grassland", "forest", "desert", "snow", "swamp", 
 const RAMP := 16      # columns in cliffs.png
 const SHADOW := 18
 const RAMP_TOP := 21
+const SIDE_RAMP := 16  # columns next to the edges: ramps to the east (west is its mirror) ...
+const BACK_RAMP := 20  # ... and to the north, each with the step that covers the edge above
+const MIRROR := TileSetAtlasSource.TRANSFORM_FLIP_H
 const EDGES := 6      # first row of the edges
 const LOWER := Color(0.05, 0.08, 0.24, 0.14)    # per level
 const HIGHER := Color(1.0, 0.98, 0.86, 0.09)
@@ -82,9 +85,27 @@ func render(cell: Vector2i) -> void:
 		return
 	var level := _heights.surface(cell)
 	_tints[level].set_cell(cell, 0, Vector2i.ZERO)
+	if _render_side_ramp(cell):
+		return
 	var picture := _picture(cell, level)
 	if picture.x >= 0:
 		_faces.set_cell(cell, 0, picture)
+
+
+## A ramp on another side than the southern one, or the ground right above it.
+func _render_side_ramp(cell: Vector2i) -> bool:
+	if _heights.at(cell) == 0:
+		return false
+	for down in Heights.SIDES:
+		for over: int in [0, 1]:
+			var ramp := cell + down * over
+			if _heights.ramp_way(ramp) != down:
+				continue
+			var half := 0 if _heights.is_first_half(ramp) else 1
+			var column := (BACK_RAMP if down == Vector2i.UP else SIDE_RAMP) + 2 * over + half
+			_faces.set_cell(cell, 0, Vector2i(column, EDGES + land_row(cell)), MIRROR if down == Vector2i.LEFT else 0)
+			return true
+	return false
 
 
 func _picture(cell: Vector2i, level: int) -> Vector2i:
@@ -104,7 +125,7 @@ func _picture(cell: Vector2i, level: int) -> Vector2i:
 	var shade := 0
 	if _heights.is_face(cell + Vector2i.UP) and not _heights.is_ramp(cell + Vector2i.UP):
 		shade |= 1
-	if _heights.at(cell + Vector2i.LEFT) > level:
+	if _heights.at(cell + Vector2i.LEFT) > level and _heights.way(cell + Vector2i.LEFT) != Vector2i.RIGHT:
 		shade |= 2
 	return Vector2i(SHADOW + shade - 1, 0) if shade > 0 else Vector2i(-1, 0)
 

@@ -37,14 +37,14 @@ func push(way: Vector2i, stuck: bool, delta: float) -> void:
 func landing(way: Vector2i) -> Vector2:
 	var from: Vector2 = _world.player.position
 	var here: Vector2i = _world.world_to_cell(from)
-	if _world.heights.is_face(here) or _world.player.boating:
+	if _world.heights.is_face(here) or _world.heights.way(here) != Vector2i.ZERO or _world.player.boating:
 		return Vector2.INF
 	var middle: Vector2 = _world.ground.map_to_local(here)
 	for i in range(1, REACH):
 		var cell := here + way * i
 		if _world.heights.is_cliff(cell):
 			continue
-		if _world.heights.is_ramp(cell) or _world.heights.at(cell) >= _world.heights.at(here):
+		if _world.heights.way(cell) != Vector2i.ZERO or _world.heights.at(cell) >= _world.heights.at(here):
 			return Vector2.INF
 		var spot := middle + Vector2(way * i) * 16.0
 		var beside := Vector2(from.x if way.x == 0 else spot.x, from.y if way.y == 0 else spot.y)

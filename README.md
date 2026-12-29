@@ -22,7 +22,7 @@ Craft a raft, point at water with the raft in hand and right click to board. Ste
 - **Materials:** six woods, six stones, three clays, seven metals, gems, cloth and hides, each good at something; dig up any ground and lay it elsewhere
 - **Raft:** build it and steer across water
 - **Endless world:** walk as far as you like; every seed gives a different world, and difficulty rises with days survived
-- **Hills and mountains** (new worlds): walk up the ramps, and keep walking against an edge to hop down
+- **Hills and mountains** (new worlds): walk up the ramps, or build ladders and stairs, and keep walking against an edge to hop down
 - **Seven biomes:** grassland, forest, desert, snow, swamp, mountains and beach, each with its own resources, creatures and hazards
 - **Landmarks:** ruins, shipwrecks, cave entrances and loot chests, with a minimap that fills in as you explore
 - **Underground:** go down a cave mouth for ores, smelt them in a furnace into better tools, and light your way with torches

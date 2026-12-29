@@ -5,7 +5,7 @@
 - **Last updated:** 2026-12-29
 - **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built, going into them is next. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.4.0` on 2026-12-28 (earlier: `v2.2.0`, `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.4.0`.
-- **Godot:** 4.8 stable. **World gen:** 6 (hills; worlds from 5 and before stay flat). **Save version:** 7.
+- **Godot:** 4.8 stable. **World gen:** 7 (hills with ramps on every side; 6 has them only on southern sides, 5 and before are flat). **Save version:** 7.
 - **Tests:** 39 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
 
 ## Next up (do this first)
@@ -14,7 +14,7 @@
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
 5. **2.3 Ground and materials** (D-074 to D-084) and **2.4 Creative workshop** (D-085) are built.
-6. **2.5 Heights and ways down:** hills, ramps and hopping down are built (D-086). Next: places on a level of their own (caves move to level -1, with a save upgrade), then digging into a hillside. Read `docs/WORLD_LAYERS.md` first.
+6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086, D-087). Next: places on a level of their own (caves move to level -1, with a save upgrade), then digging into a hillside. Read `docs/WORLD_LAYERS.md` first.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -25,12 +25,14 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.5** (start a **new** world: old ones stay flat)
-- [ ] Creative, Go: nearest hill. Walk up the ramp and down again
-- [ ] Walk against an edge until you hop down, on a southern edge and on a side. Too easy or too hard to do by accident?
-- [ ] Can you always tell what is higher and what is lower, without reading the level?
-- [ ] Nearest peak: walk down to level 0 and up again. Are there enough ramps?
+- [ ] Ramps on every side of a hill: is there a way up close by now?
+- [ ] Craft a ladder and stairs (Crafting, Build), put them on a southern edge and on a side, climb them and take them down
+- [x] Creative, Go: nearest hill. Walk up the ramp and down again
+- [x] Walk against an edge until you hop down, on a southern edge and on a side. Too easy or too hard to do by accident?
+- [x] Can you always tell what is higher and what is lower, without reading the level?
+- [x] Nearest peak: walk down to level 0 and up again (too few ramps: fixed with D-087)
 - [ ] Shoot at a creature from above, and from below a cliff
-- [ ] The map (M): can you find the hills?
+- [x] The map (M): can you find the hills?
 
 **2.4**
 - [ ] Creative (B), Build: pick a wall, draw a house with Frame, fill the floor, undo and redo

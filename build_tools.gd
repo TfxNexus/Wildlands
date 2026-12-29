@@ -95,8 +95,9 @@ func _put_state(cell: Vector2i, state: Array) -> void:
 
 
 ## Nothing goes where a ruin stands, and nothing solid on top of you.
-func _allowed(cell: Vector2i, type: int) -> bool:
-	return _world.in_bounds(cell) and not _world.landmarks.blocks(cell) and not _world.heights.is_slope(cell) \
+func _allowed(cell: Vector2i, type: int, clearing: bool = false) -> bool:
+	return _world.in_bounds(cell) and not _world.landmarks.blocks(cell) \
+		and (_world.heights.can_climb(cell) if TileDefs.get_def(type).has("climb") else clearing or not _world.heights.is_slope(cell)) \
 		and (TileDefs.is_walkable(type) or _world.player.noclip or cell != _world.world_to_cell(_world.player.position))
 
 
@@ -143,7 +144,7 @@ func erase(cell: Vector2i) -> void:
 		place[WorldData.OBJECT if place[WorldData.OBJECT] != WorldData.NOTHING else WorldData.COVER] = WorldData.NOTHING
 	else:
 		place[WorldData.COVER if layer == 2 else WorldData.OBJECT] = WorldData.NOTHING
-	if place == before[0] or not _allowed(cell, WorldData.top(place)):
+	if place == before[0] or not _allowed(cell, WorldData.top(place), true):
 		return
 	if place[WorldData.OBJECT] == WorldData.NOTHING:
 		GameState.storage.erase(cell)
@@ -160,7 +161,7 @@ func reset(cells: Array[Vector2i]) -> void:
 func _reset_all(cells: Array[Vector2i]) -> void:
 	for cell in cells:
 		var wild: int = _world.original_tile(cell)
-		if not _world.in_bounds(cell) or not _allowed(cell, wild):
+		if not _world.in_bounds(cell) or not _allowed(cell, wild, true):
 			continue
 		var before := _state(cell)
 		if before[0] == [wild, WorldData.NOTHING, WorldData.NOTHING]:

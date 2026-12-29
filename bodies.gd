@@ -43,7 +43,7 @@ func _fits(at: Vector2, size: Vector2, foot: float, creature: bool) -> bool:
 	var box := Rect2(at.x - size.x / 2.0, at.y + foot - size.y, size.x, size.y)
 	var from: Vector2i = _world.world_to_cell(box.position - Vector2(OVERHANG, OVERHANG))
 	var to: Vector2i = _world.world_to_cell(box.end + Vector2(OVERHANG, OVERHANG))
-	if _world.heights.hilly and not _on_one_level(box):
+	if _world.heights.hilly and not _on_one_level(box, creature):
 		return false
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):
@@ -57,7 +57,8 @@ func _fits(at: Vector2, size: Vector2, foot: float, creature: bool) -> bool:
 
 
 ## False if the box reaches over an edge, onto a cliff or over the side of a ramp.
-func _on_one_level(box: Rect2) -> bool:
+## Creatures can't use ladders.
+func _on_one_level(box: Rect2, creature: bool) -> bool:
 	var here: Vector2i = _world.world_to_cell(box.get_center())
 	var from: Vector2i = _world.world_to_cell(box.position)
 	var to: Vector2i = _world.world_to_cell(box.end - Vector2(0.01, 0.01))
@@ -65,7 +66,7 @@ func _on_one_level(box: Rect2) -> bool:
 		return false
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):
-			if not _world.heights.joined(here, Vector2i(x, y)):
+			if not _world.heights.joined(here, Vector2i(x, y)) or (creature and not _world.heights.climbs.get(Vector2i(x, y), true)):
 				return false
 	return true
 

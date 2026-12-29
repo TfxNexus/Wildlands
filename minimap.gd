@@ -287,7 +287,7 @@ func _color_of(cell: Vector2i) -> Color:
 	var mark: String = _world.landmarks.mark_at(cell)
 	if mark != "":
 		return MARKS[mark]
-	if _world.heights.is_ramp(cell):
+	if _world.heights.way(cell) != Vector2i.ZERO:
 		return RAMP
 	return color.darkened(0.4) if _world.heights.is_slope(cell) else color.lightened(0.13 * _world.heights.at(cell))
 

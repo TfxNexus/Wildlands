@@ -115,6 +115,8 @@
 		{"id": "stone_block", "name": "Stone ground", "hide_empty": true, "info": "Right click to lay it"},
 		{"id": "stepping_stones", "name": "Stepping stones", "hide_empty": true, "info": "Flat stones to walk on. The ground shows between them"},
 		{"id": "boardwalk", "name": "Boardwalk", "hide_empty": true, "info": "Weathered planks for a path"},
+		{"id": "ladder", "name": "Ladder", "hide_empty": true, "info": "A way up any edge of a hill. Slow, and creatures can't climb it"},
+		{"id": "stairs", "name": "Stairs", "hide_empty": true, "info": "A quick way up any edge of a hill. Creatures can use it too"},
 		{"id": "cobbles", "name": "Cobbles", "hide_empty": true, "info": "A paved road or yard"},
 		{"id": "bricks", "name": "Brick paving", "material": "fired_red", "hide_empty": true, "info": "Baked clay for a neat path or floor"},
 		{"id": "birch_log", "name": "Birch log", "group": "wood", "material": "birch", "hide_empty": true, "info": "Makes more arrows. From light green trees"},

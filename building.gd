@@ -7,12 +7,12 @@ extends RefCounted
 const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
 	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH",
 	"anvil": "ANVIL", "stepping_stones": "STEPPING_STONES", "boardwalk": "BOARDWALK", "cobbles": "COBBLES",
-	"bricks": "BRICKS"}
+	"bricks": "BRICKS", "ladder": "LADDER", "stairs": "STAIRS"}
 ## With the walls, doors and floors of every wood and stone added.
 static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
-	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2}
+	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3}
 const FIRST_STONE := 6     # row of walls.png where the stone walls start
 const STONE_HITS := 7
 const STONE_PIECES: Array[String] = ["furnace", "anvil", "stepping_stones", "cobbles", "bricks"]
@@ -67,6 +67,22 @@ static func is_cover(id: String) -> bool:
 	return PIECES.has(id) and WorldData.slot_of(TileDefs.id_of(PIECES[id])) == WorldData.COVER
 
 
+## Where this piece goes when you point at `cell`. A ladder finds the edge right beside it,
+## from above or below.
+func spot_for(id: String, cell: Vector2i) -> Vector2i:
+	if is_climb(id) and not _world.heights.can_climb(cell):
+		for step: Vector2i in _world.DIRS4:
+			var down: Vector2i = _world.heights.edge_way(cell + step)
+			if (down == -step or (down == step and _world.heights.is_face(cell + step))) and can_place(id, cell + step):
+				return cell + step
+	return cell
+
+
+## Ladders and stairs only go on the edge of a hill.
+static func is_climb(id: String) -> bool:
+	return PIECES.has(id) and TileDefs.get_def(TileDefs.id_of(PIECES[id])).has("climb")
+
+
 ## The piece that gets placed: the chosen one while you still have it, otherwise the first you carry.
 func choice() -> String:
 	var pieces := held()
@@ -93,9 +109,9 @@ func place() -> void:
 	if id == "":
 		_world.hud.toast("Nothing to place")
 		return
-	var cell: Vector2i = _world.target_cell()
+	var cell := spot_for(id, _world.target_cell())
 	if not can_place(id, cell):
-		_world.hud.toast("Can't place that here")
+		_world.hud.toast("Point at the edge of a hill" if is_climb(id) else "Can't place that here")
 		return
 	GameState.build_choice = id  # keep placing the same thing
 	if not Crafting.costless:
@@ -118,8 +134,8 @@ func place() -> void:
 func can_place(id: String, cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
-	if not def["walkable"] or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) \
-			or _world.heights.is_slope(cell):
+	if not def["walkable"] or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
+			or (not _world.heights.can_climb(cell) if is_climb(id) else _world.heights.is_slope(cell)):
 		return false
 	if is_cover(id):  # it goes under your feet
 		return type != TileDefs.id_of(PIECES[id]) and not def.has("dig")

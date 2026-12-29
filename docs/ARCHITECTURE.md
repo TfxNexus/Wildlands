@@ -124,7 +124,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 | 2.2 | Built: creature sheets with 4 directions and attack phases (`creature.gd`); held-item sprites |
 | 2.3 | `world_data.gd` as the only door to tiles: `(cell, level)` and three slots; `data/materials.json`; save version 7; `TileDefs` split into ground, cover and object |
 | 2.4 | Built: `creative_menu.gd` from the data files, `build_tools.gd`, `blueprint.gd`, `showrooms.gd`; `world.set_place()` for all layers of a tile and `world.change_together()` for many tiles at once |
-| 2.5 | Built: `heights.gd`, `cliffs.gd`, `ledges.gd`, `WORLD_GEN` 6. Ask `world.heights` about levels: `at()`, `is_slope()`, `joined()`. To come: `level_view.gd` (one per shown level) taken out of `chunk_renderer.gd`; `cover_fade.gd` |
+| 2.5 | Built: `heights.gd`, `cliffs.gd`, `ledges.gd`, `WORLD_GEN` 7. Ask `world.heights` about levels: `at()`, `is_slope()`, `way()` (ramp, ladder or stairs), `joined()`. To come: `level_view.gd` (one per shown level) taken out of `chunk_renderer.gd`; `cover_fade.gd` |
 | 2.6 | `building.gd` becomes shapes times materials; `rooms.gd`; `station.gd` (fuel, queue) |
 | 2.7 | `cave_generator.gd` replaced by regions in `data/regions.json`; places from blueprints |
 | 2.8 | `person.gd`, `data/people.json`, `places.gd` |
