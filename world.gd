@@ -56,6 +56,7 @@ var inside: Interior        # tunnels in the hills
 var bridges: Bridges
 var hazards: Hazards
 var minimap: Minimap
+var regions: CaveRegions      # what the caves look like; null on old islands
 var survival: Survival
 var stats_screen: StatsScreen
 var building: Building
@@ -141,6 +142,7 @@ func _ready() -> void:
 	if GameState.world_gen >= 4:
 		map = WorldMap.new(self)
 		heights = map.generator.heights
+		regions = CaveRegions.new(self)
 		map.spawn = map.find_spawn()
 	else:
 		heights = Heights.new(null, world_seed, GameState.world_gen)

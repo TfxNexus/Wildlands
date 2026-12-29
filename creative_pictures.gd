@@ -54,6 +54,9 @@ static func biome(named: String) -> Texture2D:
 static func site(kind: String) -> Texture2D:
 	if Landmarks.WAYS.has(kind):
 		return _cut(load(Landmarks.WAYS_SHEET), Vector2i(Landmarks.WAYS[kind][0], 0), Landmarks.WAYS_SIZE)
+	var region := CaveRegions.kind_named(kind)
+	if region >= 0:   # a pillar of its rock
+		return _part("res://assets/art/pack/%s_rock.png" % ("cave" if region == 0 else "region"), Rect2(0, maxi(0, region - 1) * 768, 24, 24))
 	match kind:
 		"ruin": return _cut(load(Landmarks.RUIN_SHEET), Vector2i.ZERO, 112)
 		"waterfall": return _part("res://assets/art/waterfall.png", Rect2(0, 8, 48, 64))

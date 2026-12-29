@@ -10,6 +10,11 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Six kinds of cave (2.7)**
+- Caves now follow the land above: **root caves** under forest, **ice caves** under snow, **sandstone halls** under desert, **fungus bogs** under swamp, **sea caves** under coasts, and **granite caves** elsewhere.
+- Each has its own rock, floor and things lying about, also in worlds you already have. The map shows them in their own colours, and the game tells you which kind you are in.
+- Creative: travel to each of them under Go.
+
 **The Deeps (2.7)**
 - **A second level below the caves**: huge halls, pillars and lakes in violet rock, lit by glowcaps. More silver, gold and gems, and stronger creatures.
 - New worlds have natural shafts in the caves. In any endless world you can build a **mine shaft** (8 wood, 2 iron ingots, 2 rope).

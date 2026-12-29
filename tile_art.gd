@@ -145,6 +145,13 @@ static func decor_tileset() -> TileSet:
 		for y in PATHS * 4:
 			paths.create_tile(Vector2i(x, y))
 	tiles.add_source(paths, 4)
+	var lying := TileSetAtlasSource.new()  # source 5: what lies in the caves (cave_regions.gd)
+	lying.texture = load("res://assets/art/region_decor.png")
+	lying.texture_region_size = Vector2i(TILE, TILE)
+	for x in 8:
+		for y in CaveRegions.NAMES.size() - 1:
+			lying.create_tile(Vector2i(x, y))
+	tiles.add_source(lying, 5)
 	return tiles
 
 

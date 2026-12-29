@@ -27,6 +27,8 @@ PACK = os.path.join(ART, "pack")
 ROCK = hexed("191a24", "2a2c39", "3a3e4d", "4d5362", "656d7b", "7b8591", "98a3aa")
 INK = (14, 13, 21)
 WIDE, HIGH = 64, 32         # the pattern repeats after this many px
+EXTRA = 20                  # a tone from here on is a colour of its own: MORE[tone - EXTRA] (draw_regions.py)
+MORE = []
 BACK, LIP = -6, 3           # where the top begins and ends in a tile, in px from its corner
 
 
@@ -83,6 +85,11 @@ def face_tone(wx, down):
     return tone + 0.6 * (rnd(wx % WIDE, down, 8) - 0.5)
 
 
+def edge_colour(wx, wy, tone):
+    """The worn edge of the top; draw_regions.py lets things grow there."""
+    return pick(ROCK, max(0.4, min(6.4, tone)))
+
+
 def rock_cell(mask, ox, oy):
     px = {}
     for x in range(-1, 17):
@@ -126,6 +133,9 @@ def rock_cell(mask, ox, oy):
                     px[x, y] = INK
                     continue
                 tone = face_tone(wx, down)
+                if tone >= EXTRA:
+                    px[x, y] = MORE[int(tone) - EXTRA]
+                    continue
                 if far[3] - foot < 2.4:
                     tone += 0.8
                 if far[1] - foot < 3:
@@ -137,10 +147,15 @@ def rock_cell(mask, ox, oy):
                     px[x, y] = INK
                 continue
             tone = top_tone(wx, wy, d)
+            if tone >= EXTRA and d >= 2.6:
+                px[x, y] = MORE[int(tone) - EXTRA]
+                continue
             if d < 2.6:                                      # the worn edge catches the light
                 tone = 5.9 if far[0] < 2.8 or far[3] < 2.8 else 5.5 if far[2] < 2.8 else 4.4
                 tone -= 1.0 if nearest(wx, wy, TOP_STONES, 1.0, 0.85, HIGH)[0] < 1.0 else 0
                 tone += 0.8 * (soft(wx, wy, 41, 2) - 0.5)
+                px[x, y] = edge_colour(wx, wy, tone)
+                continue
             elif d < 4.2:
                 tone = max(tone, 3.7)
             px[x, y] = pick(ROCK, max(0.4, min(6.4, tone)))

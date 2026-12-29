@@ -313,6 +313,8 @@ static func biomes() -> Array[String]:
 static func sites() -> Array[String]:
 	var found: Array[String] = []
 	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft"])
+	for region in CaveRegions.NAMES:
+		found.append(region.to_lower())
 	return found
 
 
@@ -395,6 +397,20 @@ func _find_below(kind: String) -> bool:
 	return true
 
 
+## The nearest cave of a kind, a place in CaveRegions.NAMES.
+func _find_region(kind: int) -> bool:
+	var here := _above()
+	for ring in range(2, SEARCH_REACH / 12 if _world.regions != null else 0):
+		var points := ring * 6
+		for i in points:
+			var cell := here + Vector2i((Vector2.from_angle(TAU * i / points) * ring * 12).round())
+			if _world.regions.at(cell) == kind and _world.map.generator.tile_at(Levels.on(cell, Levels.CAVES)) == _world.T.CAVE_FLOOR:
+				teleport(Levels.on(cell, Levels.CAVES))
+				return true
+	_world.hud.toast("No %s found" % CaveRegions.NAMES[kind].to_lower())
+	return false
+
+
 ## Beside the nearest shaft from the caves to the Deeps.
 func _find_shaft() -> bool:
 	var here := Levels.on(_above(), Levels.CAVES)
@@ -434,6 +450,8 @@ func _find_high(kind: String) -> bool:
 func find_site(type: String) -> bool:
 	if CaveGenerator.PLACES.has(type):
 		return _find_below(type)
+	if CaveRegions.kind_named(type) >= 0:
+		return _find_region(CaveRegions.kind_named(type))
 	if type == "deep shaft":
 		return _find_shaft()
 	if type == "hill" or type == "peak":

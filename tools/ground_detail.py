@@ -49,6 +49,11 @@ KINDS = [
     ((132, 122, 122), (255, 255, 255), [(SMEAR, 0, 2), (CRACK, 0, 2)]),                          # white clay
     ((34, 48, 74), (182, 204, 226), [(SMEAR, 0, 2), (CRACK, 0, 2)]),                             # blue clay
     ((20, 14, 34), (150, 134, 188), [(SLAB, 0, 2), (CRACK, 0, 1), (PIT, 0, 1)]),                # the Deeps
+    ((24, 14, 10), (176, 134, 90), [(TWIG, 1, 2), (CLOD, 0, 2), (PEBBLE, 0, 1)]),                # root caves (draw_regions.py)
+    ((58, 100, 152), (238, 252, 255), [(SHINE, 1, 2), (CRACK, 0, 2)]),                           # ice caves
+    ((110, 62, 30), (248, 220, 160), [(RIPPLE, 1, 2), (SLAB, 0, 1), (PEBBLE, 0, 1)]),             # sandstone halls
+    ((16, 22, 12), (150, 168, 92), [(MOSS, 1, 2), (PUDDLE, 0, 1)]),                              # fungus bogs
+    ((26, 44, 54), (196, 220, 210), [(PUDDLE, 0, 1), (PEBBLE, 1, 3), (RIPPLE, 0, 1)]),            # sea caves
 ]
 
 

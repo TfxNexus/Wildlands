@@ -110,7 +110,9 @@ Each region needs, before it counts as finished: floor and wall set, two decorat
 - The generator gives each surface tile a natural height from 0 to 3. Everything under that height is solid until dug. Only changes are saved, as today.
 - `WorldData` is the only script that reads or writes tiles: `get_tile(cell, level)`, `set_slot(cell, level, slot, id)`, `height(cell)`.
 
-**Built in 2.7 (D-116):** level -2, the Deeps, in `deep_generator.gd`: halls, pillars, lakes, glowcaps, and shafts from the caves. Regions come next.
+**Built in 2.7 (D-116):** level -2, the Deeps, in `deep_generator.gd`: halls, pillars, lakes, glowcaps, and shafts from the caves. Its regions come next.
+
+**Built in 2.7 (D-117):** the six regions of level -1, in `cave_regions.gd`: floor, wall and what lies on the floor. Plants, ore, creatures, places, light colour and sound are still to come.
 
 **Built in 2.3 (D-075):** the three slots, in `world_data.gd`, and save version 7. Trees, ore and pits stay part of their ground for now. **Built in 2.5 (D-089):** levels 0 and -1 in `levels.gd`, and save version 8. One level is drawn at a time for now; seeing the level below through an opening comes with the new ways down.
 

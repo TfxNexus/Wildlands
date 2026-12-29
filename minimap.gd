@@ -312,6 +312,9 @@ func _color_of(cell: Vector2i) -> Color:
 	var color := Color(String(TileDefs.get_def(_world.get_tile(shown)).get("map", "000000")))
 	if shown != cell:
 		return color
+	if Levels.of(cell) == Levels.CAVES and _world.map != null and color in [Color("2c2438"), Color("5a4f6a")]:
+		var kind: Array = CaveRegions.MAP[_world.regions.at(cell)]
+		return Color(String(kind[0 if color == Color("2c2438") else 1]))
 	if Levels.is_deep(cell) and color in [Color("2c2438"), Color("5a4f6a")]:   # floor and rock of the caves
 		return DEEP_ROCK if color == Color("5a4f6a") else DEEP_FLOOR
 	var mark: String = _world.landmarks.mark_at(cell)

@@ -20,6 +20,9 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
 | `stones.png` | 192×384 | 32 px cells, six pictures each. Rows 1-6: rocks in granite, limestone, sandstone, slate, basalt, marble; rows 7-12: peaks in the same order (`draw_houses.py`) |
 | `deep_rock.png` | 1536×768 | Same layout as `cave_rock.png`, in the violet of the Deeps (`draw_deeps.py`) |
+| `region_rock.png` | 1536×3840 | Five times the layout of `cave_rock.png`: root, ice, sandstone, fungus, sea (`draw_regions.py`). All must keep the same outline |
+| `../region_floor.png` | 896×80 | Rows like those of `ground.png`, same order |
+| `../region_decor.png` | 128×80 | 16 px, eight things that lie on the floor of each, same order |
 | `../deeps.png` | 240×48 | 48 px cells, the tile at the bottom in the middle: natural shaft, mine shaft, three groups of glowcaps (`draw_deeps.py`, which also adds row 17 of `ground.png`: the floor of the Deeps) |
 | `walls.png` | 384×646 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble, red, white and blue brick (`draw_houses.py`), then thatch, timber frame, cobble and iron (`draw_pieces.py`; their colours and patterns are in `draw_sets.py`). Cells of 24×34 px, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
 | `../roofs.png` | 160×608 | One row of 32 px per material, in the order of `walls.png`: the slope to the south, north, west and east (they repeat), then the colours of ridge, edge and outline (`draw_roofs.py`). `roofs.gd` bends them over a house |

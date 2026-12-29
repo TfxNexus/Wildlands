@@ -776,3 +776,11 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Ways down:** Natural shafts need `world_gen` 12, so the caves of older worlds don't change. In any endless world you can build a mine shaft in the caves. It takes iron, so you come prepared. Digging through the cave floor was not chosen: a pickaxe held down while mining would open holes by accident.
 - **Look:** The same rock and ore tiles, drawn with another sheet and floor by level (`chunk_renderer.gd`). The regions can use the same way.
 - **Consequences:** Code that meant "the caves" and asked `is_cave()` now has to say which level it means. House stairs and cellars stay on level -1.
+
+## D-117: Six kinds of cave, by the land above
+- **Status:** Accepted and built in 2.7, awaiting the owner's approval
+- **Context:** All caves looked the same. The roadmap has "new rock per region" and "caves follow the land above" as two items; they are one piece of work, as the land decides the rock.
+- **Decision:** `cave_regions.gd` takes the most common land within about 24 tiles above (forest and swamp count more, or their caves would hardly exist), as the land itself changes every 10 to 30 tiles and a cave should feel like one place: forest gives root caves, snow ice caves, desert sandstone halls, swamp fungus bogs, coast and water sea caves, the rest granite caves. Tunnels, ore and stone don't change.
+- **Drawing:** A shader picks the picture per pixel from a small map with one pixel per tile, so borders are ragged instead of square, and every rock keeps its outline.
+- **Old worlds:** Only the look changes and nothing is saved, so the caves of every endless world get it, also where you have dug.
+- **Consequences:** Cave floor laid on the surface stays plain. New rock needs the outline of `cave_rock.png`.

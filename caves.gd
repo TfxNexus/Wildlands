@@ -6,6 +6,7 @@ extends RefCounted
 ## only exist on the endless map. Where a hole is open to the sky, daylight falls in.
 
 const SHAFT := "MINE_SHAFT"   # the one you build
+const REGION_SECONDS := 4.0
 const SINK_SECONDS := 0.5
 const SINK_ZOOM := 1.35      # how much what you leave grows as you go down past it
 const SHAFT_RADIUS := 62.0   # px that the daylight reaches
@@ -15,6 +16,9 @@ var under := false  # the player is underground
 var _place := ""    # the underground place you are in
 var _told_water := false  # the drinking hint has been shown
 var _told_deep := false
+var _region := 0          # the kind of cave you are in
+var _region_for := 0.0    # seconds
+var _named := {}
 var _shafts := {}         # ladder -> [the ray, its light]
 
 
@@ -52,12 +56,28 @@ func update() -> void:
 			return _world.get_tile(here + d) == _world.T.WATER):
 		_told_water = true
 		_world.hud.toast("Fresh water. Point at it and right click to drink", 4.0)
+	_tell_region(here)
 	var found := CaveGenerator.place_at(GameState.world_seed, _world.world_to_cell(_world.player.position))
 	var kind: String = "" if found.is_empty() else found[0]
 	if kind != _place:
 		_place = kind
 		if kind != "":
 			_world.hud.toast("You found %s" % CaveGenerator.PLACE_NAMES[kind], 3.0)
+
+
+## Names the kind of cave when you have been in it for a moment, once for each until you go up.
+func _tell_region(here: Vector2i) -> void:
+	if _world.level != Levels.CAVES or _world.regions == null:
+		_region_for = 0.0
+		if _world.level >= 0:
+			_named.clear()
+		return
+	var region: int = _world.regions.at(here)
+	_region_for = _region_for + _world.get_process_delta_time() if region == _region else 0.0
+	_region = region
+	if _region_for > REGION_SECONDS and not _named.has(region):
+		_named[region] = true
+		_world.hud.toast(CaveRegions.NAMES[region], 2.5)
 
 
 ## Climbs down below a cell of the surface or the caves. The first visit digs out a landing with a ladder.
