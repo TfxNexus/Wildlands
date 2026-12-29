@@ -186,12 +186,12 @@ Replaces today's single wall, door and floor. D-062 (accepted), D-101 (the sets)
 - [x] Hammer: shapes times materials, paid with raw wood, stone and bricks; a whole house from one drag; taller walls that drop while you are inside (D-062, D-105)
 - [ ] Material sets, the rest: thatch, log, timber frame, cobble and iron; **drawn together so they match**
 - [x] See a ghost of the piece before placing; drag for a line or a rectangle; undo the last placement; upgrade a wall in place (D-102)
-- [ ] Rotate a piece (comes with the furniture: walls, doors and fences turn by themselves)
+- [x] Rotate a piece: R turns chairs, bookshelves and cupboards; everything else turns or joins up by itself (D-109)
 - [x] Roofs for all 15 materials in three shapes, that appear outside and fade when you walk in, and H to hide them in creative mode (D-104)
 - [x] Upper floors, stairs in every material, balconies and towers of up to four storeys (D-106)
 - [x] Cellars: a room below the house with stairs down from inside it (D-107)
 - [x] Rooms are recognised by what is in them (bedroom, kitchen, workshop, hall) and give small bonuses. No 64-tile limit (A-14, D-108)
-- [ ] Furniture: 60 pieces to start, in matching sets
+- [x] Furniture: 60 pieces to start, ten in each of the six woods (D-109)
 - [ ] Hang things on walls: torches, banners, shelves, trophies
 - [ ] Creatures can damage weak walls at higher difficulty, so stone matters (can be switched off)
 - [ ] Twelve starter blueprints, and your own

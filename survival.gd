@@ -31,6 +31,7 @@ func advance(delta: float) -> void:
 	stats.water_saved = worn_share("save_water")
 	stats.stamina_saved = worn_share("save_stamina")
 	stats.poison_resisted = worn_share("resist_poison")
+	stats.seated = _world.player.is_seated()
 	stats.regen_scale = Balance.num("rooms", "hall_regen") if _world.rooms.here("hall") else 1.0
 	stats.tick(delta, ambient(), sprinting)
 	_warn("cold", stats.is_cold())

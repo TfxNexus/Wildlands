@@ -118,6 +118,8 @@ func _spots(middle: Vector2i, step: Vector2i) -> Array[Vector2i]:
 
 func _build_items(middle: Vector2i) -> void:
 	var spots := _spots(middle, Vector2i(2, 2))
+	for cell: Vector2i in spots.duplicate():   # and between them, once those are full
+		spots.append(cell + Vector2i.ONE)
 	for cell in _area():
 		if Rect2i(middle - SIZE / 2 + Vector2i(3, 2), SIZE - Vector2i(6, 6)).has_point(cell):
 			_world.set_tile(cell, _world.T.STONE_FLOOR)
@@ -135,10 +137,16 @@ func _build_items(middle: Vector2i) -> void:
 func _build_buildings(middle: Vector2i) -> void:
 	var spots := _spots(middle, Vector2i(5, 4))
 	var next := 0
+	var sets := _spots(middle, Vector2i(4, 3)).slice(-72)   # a row for each wood, below the rest
 	for tile in TileDefs.names():
 		var type := TileDefs.id_of(tile)
 		var def := TileDefs.get_def(type)
 		if not def.get("built", false) or is_of_set(tile):
+			continue
+		if def.has("furniture"):
+			var place := TileDefs.id_of(tile) - TileDefs.id_of("TABLE")
+			_world.set_tile(sets[place / 10 * 12 + place % 10], type)
+			shown[tile] = true
 			continue
 		var at := spots[next]
 		next += 1

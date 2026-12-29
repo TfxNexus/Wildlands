@@ -15,7 +15,7 @@ func save() -> bool:
 		return false
 	GameState.day = _world.clock.day
 	GameState.time = _world.clock.time
-	GameState.player_position = _world.player.position
+	GameState.player_position = _world.player.standing_at()
 	GameState.player_level = _world.level
 	GameState.facing = _world.player.facing
 	var slimes: Array = []
@@ -32,7 +32,7 @@ func restore_campfires_and_slimes() -> void:
 	for cell: Vector2i in GameState.places:
 		if _world.get_tile(cell) == _world.T.CAMPFIRE:
 			_world.lights.add(cell)
-		elif _world.get_tile(cell) == _world.T.TORCH:
+		elif TileDefs.get_def(_world.get_tile(cell)).has("lamp"):
 			_world.lights.add_torch(cell)
 	for row in GameState.enemies:
 		_world.spawner.restore(Vector2(row[0], row[1]), int(row[2]), row.size() > 3 and int(row[3]) & 1 == 1,

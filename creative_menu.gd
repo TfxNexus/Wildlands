@@ -9,8 +9,8 @@ signal toggled(open: bool)
 const TABS := ["Things", "Build", "Life", "World", "Go", "Tests", "You"]
 ## The first two are the same everywhere. A tab without a list here has no filter.
 const KINDS := {
-	"Things": ["All", "Starred", "Tools", "Wear", "Food", "Build", "Other"],
-	"Build": ["All", "Starred", "Ground", "Nature", "Caves", "Hazards", "Floors", "Walls", "Camp"],
+	"Things": ["All", "Starred", "Tools", "Wear", "Food", "Build", "Home", "Other"],
+	"Build": ["All", "Starred", "Ground", "Nature", "Caves", "Hazards", "Floors", "Walls", "Home", "Camp"],
 	"Life": ["All", "Starred", "Night", "Land", "Caves", "Water", "Bosses"],
 }
 const PACES := {"Stopped": 0.0, "Slow": 0.25, "Normal": 1.0, "Fast": 6.0, "Very fast": 30.0}
@@ -451,6 +451,8 @@ static func kind_of_tile(tile: String) -> String:
 	var def := TileDefs.get_def(type)
 	if WorldData.slot_of(type) == WorldData.COVER:
 		return "Floors"
+	if def.has("furniture"):
+		return "Home"
 	if def.get("built", false):
 		return "Walls" if TileDefs.joins_up(def) or tile.ends_with("PILLAR") else "Camp"
 	if def.has("hazard"):
@@ -464,6 +466,8 @@ static func kind_of_tile(tile: String) -> String:
 static func kind_of(id: String) -> String:
 	if ItemDefs.slot(id) != "":
 		return "Wear"
+	if Building.PIECES.has(id) and TileDefs.get_def(TileDefs.id_of(Building.PIECES[id])).has("furniture"):
+		return "Home"
 	if Building.PIECES.has(id) or Roofs.is_roof(id) or GroundBlocks.is_block(id):
 		return "Build"
 	if ItemDefs.tool_kind(id) != "" or ItemDefs.value(id, "damage") > 0.0 or id == "arrow":

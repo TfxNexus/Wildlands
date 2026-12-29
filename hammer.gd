@@ -10,6 +10,10 @@ const CELLAR := "cellar"   # a room below a house (cellars.gd)
 const WHOLE: Array[String] = [HOUSE, STOREY, CELLAR]
 ## What there is to build, in the order you need it for a house, and what one costs.
 const COST := {"house": 0, "storey": 0, "cellar": 0, "floor": 1, "wall": 1, "door": 3, "window": 2, "roof": 1, "staircase": 4, "pillar": 2, "fence": 1, "gate": 2}
+## Furniture (furniture.gd), a page of its own on the bar. Only of wood; oak needs one less (D-079).
+const FURNITURE := {"table": 4, "counter": 5, "chair": 3, "stool": 3, "bench": 3, "bookshelf": 6, "cupboard": 6, "barrel": 4, "planter": 3, "lamp": 3}
+const WOODS: Array[String] = ["", "birch", "pine", "palm", "mangrove", "charred"]
+const OAK_SAVES := 1
 ## What each shape is for, in a few words.
 const HINTS := {
 	"house": "Right click: a small house. Hold and drag: your own size",
@@ -23,7 +27,17 @@ const HINTS := {
 	"staircase": "Right click: leads to the floor above, away from you",
 	"pillar": "Right click: holds up a porch or an upper floor",
 	"fence": "Hold right click and drag: a line, or round a field",
-	"gate": "Right click a fence to put a gate in it"}
+	"gate": "Right click a fence to put a gate in it",
+	"table": "Hold right click and drag for a big table",
+	"counter": "Hold right click and drag along a wall",
+	"chair": "Turns to the table by itself. %s turns it",
+	"stool": "Right click it to sit, with no hammer in hand",
+	"bench": "Hold right click and drag for a long one",
+	"bookshelf": "Turns its back to the wall. %s turns it",
+	"cupboard": "Holds things, like a chest. %s turns it",
+	"barrel": "Holds things, like a chest",
+	"planter": "A little green for indoors",
+	"lamp": "Lights a room, like a torch"}
 ## The first part of a piece's name, in the order of the pictures -> what it is built from.
 const RAW := {"": "wood", "birch": "birch_log", "pine": "pine_log", "palm": "palm_log", "mangrove": "mangrove_log",
 	"charred": "charred_log", "granite": "stone", "limestone": "limestone_chunk", "sandstone": "sandstone_chunk",
@@ -36,6 +50,7 @@ var shape := HOUSE
 var material := ""
 
 var _world: Node2D
+var _other := "table"  # the shape that turn_page() goes to
 var _chosen := false   # did you pick the material yourself?
 
 
@@ -49,7 +64,7 @@ func _init(world: Node2D) -> void:
 static func parts(id: String) -> Array[String]:
 	var last := id.get_slice("_", id.get_slice_count("_") - 1)
 	var first := id.trim_suffix(last).trim_suffix("_")
-	if last in WHOLE or not COST.has(last) or not RAW.has(first):
+	if last in WHOLE or not (COST.has(last) or (FURNITURE.has(last) and first in WOODS)) or not RAW.has(first):
 		return []
 	return [last, first]
 
@@ -67,7 +82,11 @@ static func piece_of(what: String, of: String) -> String:
 ## is crafted, like a bed, is worth itself.
 static func worth(id: String, times: int = 1) -> Dictionary:
 	var part := parts(id)
-	return {id: times} if part.is_empty() else {RAW[part[1]]: int(COST[part[0]]) * times}
+	return {id: times} if part.is_empty() else {RAW[part[1]]: cost_of(part[0], part[1]) * times}
+
+
+static func cost_of(what: String, of: String) -> int:
+	return int(COST[what]) if COST.has(what) else int(FURNITURE[what]) - (OAK_SAVES if of == "" else 0)
 
 
 # --- What you picked ---------------------------------------------------------------------
@@ -83,6 +102,8 @@ func piece() -> String:
 
 ## The material: the one you picked while you still have some, else what you have most of.
 func kind() -> String:
+	if FURNITURE.has(shape):
+		return _wood()
 	if Crafting.costless or (_chosen and _world.inventory.count(RAW[material]) > 0):
 		return material
 	var most := 0
@@ -94,18 +115,46 @@ func kind() -> String:
 	return material
 
 
+## The same among the woods. What you picked for the walls is kept.
+func _wood() -> String:
+	if material in WOODS and (Crafting.costless or (_chosen and _world.inventory.count(RAW[material]) > 0)):
+		return material
+	var best := ""
+	for each in WOODS:
+		if _world.inventory.count(RAW[each]) > _world.inventory.count(RAW[best]):
+			best = each
+	return best
+
+
+## The shapes on the page of the bar that is open.
+func page() -> Dictionary:
+	return FURNITURE if FURNITURE.has(shape) else COST
+
+
+## The other page, where you were on it.
+func turn_page() -> void:
+	var was := shape
+	pick_shape(_other)
+	_other = was
+
+
 ## The materials you can pick from, and always the one in use.
 func kinds() -> Array[String]:
 	var now := kind()
 	var out: Array[String] = []
 	for each: String in RAW:
+		if FURNITURE.has(shape) and not each in WOODS:
+			continue
 		if Crafting.costless or each == now or _world.inventory.count(RAW[each]) > 0:
 			out.append(each)
 	return out
 
 
 func pick_shape(what: String) -> void:
+	if FURNITURE.has(what) != FURNITURE.has(shape):
+		_other = shape
 	shape = what
+	_world.furniture.next = Furniture.BY_ITSELF
 
 
 func pick_kind(of: String) -> void:
@@ -114,8 +163,8 @@ func pick_kind(of: String) -> void:
 
 
 func next_shape(by: int = 1) -> void:
-	var all := COST.keys()
-	shape = all[posmod(all.find(shape) + by, all.size())]
+	var all := page().keys()
+	pick_shape(all[posmod(all.find(shape) + by, all.size())])
 
 
 func next_kind(by: int = 1) -> void:

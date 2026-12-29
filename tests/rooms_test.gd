@@ -100,8 +100,10 @@ func _kinds() -> void:
 	_add("TORCH", -2, -3)
 	_check(_now() == ["bedroom"], "then it is a bedroom")
 	_add("CAMPFIRE", 1, -3)
-	_add("STORAGE", 2, -3)
-	_check(_now() == ["bedroom", "kitchen"] and rooms.title(_now()) == "Bedroom and kitchen", "with a fire and a chest a kitchen too")
+	_check(rooms.look(here).missing == {"kitchen": "a table or counter"}, "a fire asks for a table")
+	_add("PINE_COUNTER", 2, -3)
+	_check(_now() == ["bedroom", "kitchen"] and rooms.title(_now()) == "Bedroom and kitchen", "with a fire and a counter a kitchen too")
+	_add("PALM_BARREL", 0, -3)
 	_add("FURNACE", -3, 0)
 	_check(rooms.look(here).missing == {"workshop": "an anvil"}, "a furnace asks for an anvil")
 	_add("ANVIL", -3, 1)
@@ -177,8 +179,8 @@ func _kitchen() -> void:
 		return [stats.hunger - 10.0, stats.well_fed]
 	var plain: Array = eat.call()
 	_add("CAMPFIRE", 8, -3)
-	_add("STORAGE", 7, -3)
-	_check(_now() == ["kitchen"], "a fire and a chest")
+	_add("TABLE", 7, -3)
+	_check(_now() == ["kitchen"], "a fire and a table")
 	var good: Array = eat.call()
 	_check(is_equal_approx(good[0], plain[0] * 1.25) and is_equal_approx(good[1], plain[1] * 1.5), "a meal does more good")
 	w.player.position = w.cell_to_world(_at(-3, 2))
@@ -209,14 +211,15 @@ func _workshop() -> void:
 
 func _hall() -> void:
 	print("Hall")
-	_room(6, 6)
-	for x in 4:
-		_add("TORCH", x - 3, -3)
-	_check(_now() == [], "36 tiles are too few")
-	_room(7, 6)
-	for x in 4:
-		_add("TORCH", x - 3, -3)
-	_check(_now() == ["hall"], "42 tiles and four lights")
+	var seats := ["CHAIR", "BIRCH_CHAIR", "STOOL", "PINE_STOOL", "BENCH", "PALM_BENCH"]
+	for wide in [6, 7]:
+		_room(wide, 6)
+		_add("TABLE", 2, 1)
+		if wide == 7:
+			_check(rooms.look(here).missing == {"hall": "6 seats"}, "a table in a big room asks for seats")
+		for x in 6:
+			_add(seats[x], x - 3, -3)
+		_check(_now() == ([] if wide == 6 else ["hall"]), "36 tiles are too few" if wide == 6 else "42 tiles, a table and six seats")
 	w.survival.advance(0.0)
 	_check(stats.regen_scale == 1.5, "you heal faster")
 	w.player.position = w.cell_to_world(_at(0, 12))

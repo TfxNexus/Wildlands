@@ -30,6 +30,7 @@ var regen_scale := 1.0     # in a hall
 var invincible := false   # creative mode: nothing drains or hurts
 var last_cause := ""     # what did the most recent damage, for the death screen
 
+var seated := false      # on a chair, stool or bench
 var _rest := 0.0         # seconds until stamina starts to come back
 
 
@@ -102,6 +103,8 @@ func _tick_stamina(delta: float, sprinting: bool) -> void:
 		rate *= Balance.num("effects", "well_fed_stamina")
 	if rested > 0.0:
 		rate *= Balance.num("rooms", "rested_stamina")
+	if seated:
+		rate *= Balance.num("rooms", "seat_stamina")
 	stamina = minf(MAX_STAMINA, stamina + rate * delta)
 	if exhausted and stamina >= Balance.num("stamina", "recover_at"):
 		exhausted = false

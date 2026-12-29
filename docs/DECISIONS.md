@@ -709,3 +709,12 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Changes to the specification:** For now the kitchen needs a campfire and a chest, and the hall 40 tiles and four lights. The table, seats and banners join when they exist. Crafting takes no time, so "faster work" became "saves material".
 - **Limits:** `Building.ROOM_LIMIT` is 400 tiles. A search is kept for every tile it looked at, and land that is not loaded yet counts as open until it is.
 - **Consequences:** Save version stays 8; `rested` is optional. A new kind of room is one more entry in `NEEDS`, `GIVES` and `KINDS`.
+
+## D-109: Furniture is ten shapes in six woods, and finds its own way
+- **Status:** Accepted and built in 2.6, awaiting the owner's approval
+- **Context:** The roadmap asks for 60 pieces in matching sets and for turning. Furniture has to be as easy as walls.
+- **Decision:** Table, counter, chair, stool, bench, bookshelf, cupboard, barrel, planter and lamp, each in the six woods, drawn by one script (`tools/draw_joinery.py`). They are a second page on the hammer's bar (V, or a click) and cost raw wood; oak needs one less (D-079). What a piece can do is a word in `data/tiles.json`: `joins`, `turns`, `seat`, `holds`, `lamp`.
+- **Turning:** A chair looks at the table beside it, a bookshelf or cupboard has its back to the wall. R changes the next one, or the one you point at; only those are saved (`GameState.turned`, optional, save version stays 8). R also starts over after death; the two never meet.
+- **Use:** You sit on seats and get stamina back faster ("seat_stamina" in "rooms" of `data/balance.json`). Cupboards and barrels hold what a chest holds. Lamps shine like torches.
+- **Changes to D-108:** The kitchen now needs a campfire and a table or counter, the hall 40 tiles, a table and six seats, as the specification says. Four lights no longer make a hall. Cupboards and barrels count as chests, lamps as lights.
+- **Consequences:** A new piece is a drawing, a row in `tiles.json` and `items.json` per wood, and a line in `Hammer.FURNITURE`. Beds and chests still come in one look.

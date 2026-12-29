@@ -315,6 +315,7 @@ func _fill_help() -> void:
 	var rows := [[moves, "Move"], [k.call("sprint"), "Run"], ["L-click", "Hit / break"], ["R-click", "Use / place"],
 		["Drag R-click", "Build many"], ["Ctrl+Z", "Take back"],
 		["%s / %s" % [k.call("build_shape"), k.call("build_kind")], "Hammer: shape / material"],
+		["%s / %s" % [k.call("build_page"), k.call("restart")], "Furniture / turn it"],
 		["1-9 / wheel", "Hotbar"]]
 	for action: String in ["interact", "attack", "drop", "inventory", "craft", "map", "smart_aim", "stats"]:
 		for entry: Array in Keybinds.ACTIONS:

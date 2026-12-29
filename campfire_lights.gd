@@ -27,9 +27,9 @@ func _init(world: Node2D) -> void:
 
 
 func on_tile_changed(cell: Vector2i, old_type: int, new_type: int) -> void:
-	if new_type == _world.T.TORCH:
+	if TileDefs.get_def(new_type).has("lamp"):
 		add_torch(cell)
-	elif old_type == _world.T.TORCH and torches.has(cell):
+	elif torches.has(cell):
 		(torches[cell] as Node).queue_free()
 		torches.erase(cell)
 	if new_type == _world.T.CAMPFIRE:

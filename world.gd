@@ -60,6 +60,7 @@ var survival: Survival
 var stats_screen: StatsScreen
 var building: Building
 var roofs: Roofs
+var furniture: Furniture
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
 var caves: Caves
@@ -117,6 +118,7 @@ func _ready() -> void:
 	_actions = PlayerActions.new(self)
 	_saver = RunSaver.new(self)
 	building = Building.new(self)
+	furniture = Furniture.new(self)
 	roofs = Roofs.new(self)
 	add_child(roofs)
 	storeys = Storeys.new(self)
@@ -548,6 +550,16 @@ func set_place(cell: Vector2i, place: Array) -> void:
 		if type != WorldData.NOTHING:
 			data.put(cell, type)
 	_show_change(cell, old)
+
+
+## Draws a cell again after something about it changed that is not its tile.
+func redraw(cell: Vector2i) -> void:
+	if storeys.has(cell):
+		storeys.changed(cell)
+	elif Levels.is_inside(cell):
+		inside.changed(cell)
+	else:
+		_chunks.refresh(cell)
 
 
 ## Many changes in one go: they are drawn together at the end, which is much faster.

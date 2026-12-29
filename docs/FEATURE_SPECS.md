@@ -204,7 +204,7 @@ All in `docs/WORLD_LAYERS.md`.
 - Hold the **hammer** and a wheel of shapes opens: wall, half wall, door, window, floor, roof, stairs, fence, gate, pillar. Pick the material from what you carry or have in chests nearby.
 - A ghost shows the piece in place, green or red with the reason. Drag draws a line or a room. R turns it. Ctrl+Z takes back the last placement and returns the material.
 - Hit a wall with better material in hand to upgrade it in place. Taking down returns everything.
-- Placing costs material directly; there is no separate step of crafting walls. *(Built, D-105: a bar instead of a wheel, with a whole house as its first shape. Half walls, turning and materials from chests are left.)*
+- Placing costs material directly; there is no separate step of crafting walls. *(Built, D-105: a bar instead of a wheel, with a whole house as its first shape. Half walls and materials from chests are left. R turns furniture, D-109.)*
 
 ### Walls, roofs and floors
 - A wall fills its tile: top face, front face, joins on all sides. Doors and windows sit **inside** the wall and take its frame.
@@ -221,7 +221,7 @@ All in `docs/WORLD_LAYERS.md`.
 | Hall | 40 tiles, table, six seats, two banners | Meeting place for settlers (3.0) |
 | Greenhouse | Glass roof, soil | Crops in winter |
 
-*(Built, D-108, rooms.gd: bedroom, kitchen, workshop and hall, with what there is now. Table, seats and banners join with the furniture; the workshop saves material.)*
+*(Built, D-108, rooms.gd: bedroom, kitchen, workshop and hall, the workshop saves material. The kitchen takes a campfire and a table or counter, the hall 40 tiles, a table and six seats, D-109. Banners join when they can hang on walls.)*
 
 A room is closed by walls and doors, up to 400 tiles. Beauty is counted simply from matching sets and decorations.
 

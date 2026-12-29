@@ -17,6 +17,7 @@ const SLIP := 6.0         # px: how far off centre you may be and still get thro
 const BOAT_SPEED := 1.4   # times walking speed
 const FRAME := CharacterArt.CELL
 const FLY_HEIGHT := 7.0
+const SEAT_LIFT := -4.0       # px: a seat is higher than the floor
 const SPRITE_OFFSET := Vector2(0, -13)  # feet land near the node's origin
 const CHEST := Vector2(0, -9)           # where swings and shots come from
 const PORTRAIT := Rect2(10, 5, 28, 36)  # the part of a standing frame with the body in it
@@ -74,11 +75,14 @@ var behind: Slope = null:
 		for part: CanvasItem in [_sprite, _shadow]:
 			part.material = _veil if value != null else null
 var _veil := _make_veil()
+var _sit_cut := _make_sit_cut()
 var _hop_from := Vector2.ZERO   # jumping down a ledge (ledges.gd)
 var _hop_to := Vector2.ZERO
 var _hop_height := 0.0
 var _hop_time := 0.0
 var _hop_left := 0.0
+var _seat := Vector2.INF       # where you sit (furniture.gd), INF when you don't
+var _rose_from := Vector2.ZERO # and where you stood before
 var rooted := false        # the keys move the free camera instead
 ## Set by the mouse (hand_controls.gd): overrides the walking direction. Zero = not aiming.
 var aim := Vector2i.ZERO
@@ -254,6 +258,8 @@ func _update_animation(moving: bool) -> void:
 	var stance := ""
 	if guarding:
 		stance = "guard"
+	elif is_seated():
+		pass
 	elif not boating and not hands_busy and PlayerLook.is_big(held_item):
 		stance = "carry"
 	elif not boating and (held_item != "" or equipment.has("off")):
@@ -264,6 +270,73 @@ func _update_animation(moving: bool) -> void:
 	anim += "_" + dir_name
 	if _sprite.animation != anim or not _sprite.is_playing():
 		_sprite.play(anim)
+
+
+# --- Sitting -------------------------------------------------------------------------------
+
+func is_seated() -> bool:
+	return _seat != Vector2.INF and position == _seat
+
+
+## On a chair, stool or bench: `middle` of its tile. Any step gets you up again.
+func sit_down(middle: Vector2, way: Vector2i, has_back: bool) -> void:
+	_rose_from = position
+	facing = way
+	# seen from behind, the back of a chair is in front of you
+	var at := Vector2(way.x, 1.0) if way.y == 0 or not has_back else Vector2(0, 7 if way.y > 0 else -1)
+	_seat = middle + (at if has_back else Vector2(0, 7))
+	position = _seat
+	behind = null
+	_sit_cut.set_shader_parameter("ahead", 0.0 if way.x == 0 else 3.0)
+	_sprite.material = _sit_cut
+	_shadow.visible = false
+	_sprite.position = _rest() + Vector2(0, SEAT_LIFT)
+
+
+func stand_up() -> void:
+	if _seat == Vector2.INF:
+		return
+	if position == _seat:
+		position = _rose_from
+	_seat = Vector2.INF
+	_sprite.material = null
+	_shadow.visible = not boating
+	_sprite.position = _rest()
+
+
+## Where your feet belong: beside the chair while you sit.
+func standing_at() -> Vector2:
+	return _rose_from if is_seated() else position
+
+
+## Sitting: the hips are lower, the shins as they were, and from the side the feet are out in front.
+static func _make_sit_cut() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+uniform float ahead = 0.0;
+const float CELL = 48.0;
+const float KNEE = 33.0;   // rows of a cell
+const float LOWER = 3.0;
+varying vec4 tint;
+void vertex() {
+	tint = COLOR;
+}
+void fragment() {
+	vec2 at = floor(UV / TEXTURE_PIXEL_SIZE);
+	float row = mod(at.y, CELL);
+	vec2 from = at;
+	if (row < KNEE) {
+		from.y -= LOWER;
+	} else {
+		from.x -= ahead;
+	}
+	bool out_of_cell = row < LOWER || floor(from.x / CELL) != floor(at.x / CELL);
+	COLOR = out_of_cell ? vec4(0.0) : tint * texture(TEXTURE, (from + 0.5) * TEXTURE_PIXEL_SIZE);
+}
+"""
+	var cut := ShaderMaterial.new()
+	cut.shader = shader
+	return cut
 
 
 func set_boating(on: bool) -> void:
@@ -280,6 +353,7 @@ func _rest() -> Vector2:
 
 ## Called by the world when health reaches zero.
 func set_dead() -> void:
+	stand_up()
 	dead = true
 	set_physics_process(false)
 	_invulnerable = 0.0
@@ -342,7 +416,7 @@ func _process(delta: float) -> void:
 	var frames := _sprite.sprite_frames
 	var shown := frames.get_frame_texture(_sprite.animation, _sprite.frame) as AtlasTexture
 	var pose := String(_sprite.animation).get_slice("_", 0)
-	var empty := dead or (pose not in PlayerLook.TOOL_POSES and (hands_busy or boating or _pose_left > 0.0))
+	var empty := dead or (pose not in PlayerLook.TOOL_POSES and (hands_busy or boating or is_seated() or _pose_left > 0.0))
 	_look.hold("" if empty or held_item == equipment.get("off", "") else held_item, pose,
 		String(_sprite.animation).get_slice("_", 1), int(shown.region.position.x) / FRAME, _sprite.flip_h)
 
@@ -423,6 +497,7 @@ func start_hit_recovery(from: Vector2) -> void:
 	if away == Vector2.ZERO:
 		away = -Vector2(facing)
 	_knock_time = Balance.num("combat", "knockback_seconds")
+	stand_up()
 	_knock_velocity = away * Balance.num("combat", "knockback_px") / _knock_time
 
 
@@ -476,6 +551,12 @@ func _physics_process(delta: float) -> void:
 			_ride(Vector2.ZERO, false, delta)  # keeps bobbing behind open menus
 		_update_animation(false)
 		return
+	if _seat != Vector2.INF:
+		var moves := not rooted and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
+		if position == _seat and not moves and not noclip:
+			_update_animation(false)
+			return
+		stand_up()   # or something else moved you away
 	var dir := Vector2.ZERO if rooted else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir != Vector2.ZERO:
 		if absf(dir.x) > absf(dir.y):

@@ -49,9 +49,9 @@ static func is_walkable(type: int) -> bool:
 	return get_def(type)["walkable"]
 
 
-## Walls, windows, doors, fences and gates: their picture goes by what is beside them.
+## Walls, windows, doors, fences, gates and some furniture: their picture goes by what is beside them.
 static func joins_up(def: Dictionary) -> bool:
-	return def.get("connects", false) or def.get("fence", false)
+	return def.get("connects", false) or def.get("fence", false) or def.has("joins") or def.has("turns")
 
 
 ## A door or gate of any material: open to the player, closed to creatures.

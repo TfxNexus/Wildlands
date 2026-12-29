@@ -127,8 +127,8 @@ func furnish() -> void:
 		_world.hud.toast("Stand in a closed room first")
 		return
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return [a.y, a.x] < [b.y, b.x])
-	for id: String in ["bed", "campfire", "furnace", "anvil", "storage", "torch", "torch", "torch"]:
-		if id != "torch" and cells.any(func(cell: Vector2i) -> bool: return _world.building.piece_at(cell) == id):
+	for id: String in ["bed", "campfire", "furnace", "anvil", "storage", "table", "chair", "chair", "stool", "stool", "stool", "stool", "lamp"]:
+		if not id in ["chair", "stool"] and cells.any(func(cell: Vector2i) -> bool: return _world.building.piece_at(cell) == id):
 			continue
 		for cell: Vector2i in cells:
 			if cell != here and not TileDefs.is_door(_world.get_tile(cell + Vector2i.DOWN)) and _world.building.can_place(id, cell):

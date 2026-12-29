@@ -82,7 +82,7 @@ func _state(cell: Vector2i) -> Array:
 	_world.get_tile(cell)  # loads the map there
 	var chest: Variant = GameState.storage.get(cell)
 	var soil: Variant = GameState.laid.get(cell)
-	return [_world.data.at(cell), null if chest == null else chest.duplicate(true), null if soil == null else soil.duplicate()]
+	return [_world.data.at(cell), null if chest == null else chest.duplicate(true), null if soil == null else soil.duplicate(), GameState.turned.get(cell)]
 
 
 func _put_state(cell: Vector2i, state: Array) -> void:
@@ -92,6 +92,8 @@ func _put_state(cell: Vector2i, state: Array) -> void:
 			entry[0].erase(cell)
 		else:
 			entry[0][cell] = entry[1].duplicate(true)
+	if state[3] != null:
+		_world.furniture.face(cell, state[3])
 
 
 ## Nothing goes where a ruin stands, and nothing solid on top of you.

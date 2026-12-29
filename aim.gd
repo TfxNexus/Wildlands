@@ -101,6 +101,9 @@ func is_usable(cell: Vector2i) -> bool:
 	for tile in USABLE:
 		if _world.get_tile(cell) == TileDefs.id_of(tile):
 			return true
+	var def := TileDefs.get_def(_world.get_tile(cell))
+	if def.has("seat") or def.has("holds"):
+		return true
 	return _world.landmarks.type_at(cell) == "chest" or Landmarks.WAYS.has(_world.landmarks.type_at(cell))
 
 

@@ -12,7 +12,7 @@ const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
 const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
-	"windows", "fences", "gates", "pillars", "low_walls", "steps"]  # sit exactly on the grid
+	"windows", "fences", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
 const STEPS_BACK := 14    # px from the foot of a staircase to its far end
 const LOW_DOOR := 4       # column of low_walls.png
@@ -230,6 +230,17 @@ func wall_mask(cell: Vector2i, type: int = -1, also: Dictionary = {}) -> int:
 			continue
 		var next := TileDefs.get_def(_world.get_tile(cell + _world.DIRS4[i]))
 		if next.get("connects", false) or (fence and next.get("fence", false)) or also.has(cell + _world.DIRS4[i]):
+			mask |= 1 << i
+	return mask
+
+
+## Which sides of a table, counter or bench have another one, of any wood. `also` as in wall_mask().
+func join_mask(cell: Vector2i, type: int, also: Dictionary = {}) -> int:
+	var mask := 0
+	var mine: String = TileDefs.get_def(type)["joins"]
+	for i in 4:
+		var next: Vector2i = cell + _world.DIRS4[i]
+		if also.has(next) or (not _world.storeys.is_gap(next) and TileDefs.get_def(_world.get_tile(next)).get("joins", "") == mine):
 			mask |= 1 << i
 	return mask
 
@@ -512,6 +523,10 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 			sheet_name = "climbs_tall"
 	elif def.has("door"):
 		col = _door_column(cell)
+	elif def.has("joins"):
+		col += join_mask(cell, _world.get_tile(cell))
+	elif def.has("turns"):
+		col += _world.furniture.way_of(cell)
 	var size: int = _sheet(sheet_name)["cell"]
 	var high: int = _sheets[sheet_name].get("high", size)
 	var s := Sprite2D.new()
@@ -597,6 +612,10 @@ func preview(cell: Vector2i, type: int, also: Dictionary = {}) -> Dictionary:
 		col = wall_mask(cell, type, also)
 	elif def.has("door"):
 		col = _door_column(cell, type)
+	elif def.has("joins"):
+		col += join_mask(cell, type, also)
+	elif def.has("turns"):
+		col += _world.furniture.way_for(cell, type)
 	var size := Vector2(_sheet(sheet_name)["cell"], _sheets[sheet_name].get("high", _sheets[sheet_name]["cell"]))
 	return {"texture": _sheets[sheet_name]["texture"], "region": Rect2(Vector2(col, int(art["row"])) * size, size),
 		"area": Rect2(foot_of(cell, sheet_name) + Vector2(-size.x / 2.0, 2.0 - size.y), size)}

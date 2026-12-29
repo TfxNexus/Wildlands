@@ -243,6 +243,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_world.building.hammer.next_shape(-1 if key.shift_pressed else 1)
 		elif held() == Hammer.ITEM and event.is_action_pressed("build_kind"):
 			_world.building.hammer.next_kind(-1 if key.shift_pressed else 1)
+		elif held() == Hammer.ITEM and event.is_action_pressed("build_page"):
+			_world.building.hammer.turn_page()
+		elif event.is_action_pressed("restart") and not _world.player.locked and not _world.creative.tools.active:
+			_world.furniture.turn(target_cell())
 		elif event.is_action_pressed("help"):
 			_world.hud.toggle_help()
 		return

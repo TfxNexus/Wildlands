@@ -8,7 +8,7 @@ const VERSION := 2  # of the default keys: see upgrade()
 const CHANGED_IN_2: Array[String] = ["interact", "inventory", "eat", "drink", "heal", "clothes", "place", "cycle", "pickup"]
 
 ## Actions added after players may have given their default key to something else.
-const ADDED := {"drop": KEY_Q, "map_zoom": KEY_X, "view_in": KEY_EQUAL, "view_out": KEY_MINUS, "build_shape": KEY_T, "build_kind": KEY_G}
+const ADDED := {"drop": KEY_Q, "map_zoom": KEY_X, "view_in": KEY_EQUAL, "view_out": KEY_MINUS, "build_shape": KEY_T, "build_kind": KEY_G, "build_page": KEY_V}
 
 const NO_KEY := "none"
 ## Keys that are known by their sign, not by a word.
@@ -30,8 +30,9 @@ const ACTIONS := [
 	["heal", "Heal", KEY_NONE], ["clothes", "Wear", KEY_NONE],
 	["cycle", "Pick piece", KEY_NONE],
 	["build_shape", "Hammer: next shape", KEY_T], ["build_kind", "Hammer: next material", KEY_G],
+	["build_page", "Hammer: house / furniture", KEY_V],
 	["stats", "Stats", KEY_TAB], ["help", "Controls", KEY_F1],
-	["creative", "Creative", KEY_B], ["restart", "Restart", KEY_R],
+	["creative", "Creative", KEY_B], ["restart", "Turn piece / restart", KEY_R],
 ]
 
 

@@ -10,6 +10,8 @@ var _world: Node2D
 var _hammer: Hammer
 var _shapes := {}      # shape -> Button
 var _kinds := {}       # material -> Button
+var _tabs: Array[Button] = []   # house, furniture
+var _page_key := Label.new()
 var _title := Label.new()
 var _hint := Label.new()
 var _shape_key := Label.new()   # the key beside each row
@@ -34,10 +36,25 @@ func _ready() -> void:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
 	_hint.add_theme_color_override("font_color", PLAIN)
+	var tabs := HBoxContainer.new()
+	tabs.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	tabs.add_theme_constant_override("separation", 2)
+	for i in 2:
+		var tab := Button.new()
+		tab.text = ["House", "Furniture"][i]
+		tab.focus_mode = Control.FOCUS_NONE
+		tab.pressed.connect(func() -> void:
+			if (_hammer.page() == Hammer.FURNITURE) != (i == 1):
+				_hammer.turn_page())
+		tabs.add_child(tab)
+		_tabs.append(tab)
+	_page_key.add_theme_color_override("font_color", Color("ffd870"))
+	tabs.add_child(_page_key)
+	add_child(tabs)
 	var row := _tray(_shape_key)
-	for shape: String in Hammer.COST:
+	for shape: String in Hammer.COST.keys() + Hammer.FURNITURE.keys():
 		var slot := Hud.make_slot()
-		slot.tooltip_text = "%s\n%s" % ["Upper floor" if shape == Hammer.STOREY else shape.capitalize(), Hammer.HINTS[shape]]
+		slot.tooltip_text = "%s\n%s" % ["Upper floor" if shape == Hammer.STOREY else shape.capitalize(), hint_of(shape)]
 		slot.pressed.connect(func() -> void: _hammer.pick_shape(shape))
 		row.add_child(slot)
 		_shapes[shape] = slot
@@ -81,11 +98,14 @@ func refresh() -> void:
 	var box: Rect2i = drag.house_box() if _hammer.shape == Hammer.HOUSE else Rect2i()
 	var counts := all.map(func(each: String) -> int: return _world.inventory.count(Hammer.RAW[each]))
 	var up: Storeys.Plan = _storey()
-	var now := [up.price if up != null else {}, up.why if up != null else "", _hammer.shape, kind, all, counts, box.size, drag.is_active(), Crafting.costless, Keybinds.name_of("build_shape"), Keybinds.name_of("build_kind")]
+	var now := [up.price if up != null else {}, up.why if up != null else "", _hammer.shape, kind, all, counts, box.size, drag.is_active(), Crafting.costless, Keybinds.name_of("build_shape"), Keybinds.name_of("build_kind"), Keybinds.name_of("build_page"), Keybinds.name_of("restart")]
 	if now == _shown:
 		return
 	_shown = now
 	for shape: String in _shapes:
+		_shapes[shape].visible = _hammer.page().has(shape)
+		if not _shapes[shape].visible:
+			continue
 		Hud.fill_slot(_shapes[shape], [_picture(shape, kind), 1])
 		Hud.mark_slot(_shapes[shape], shape == _hammer.shape)
 	for each: String in _kinds:
@@ -94,9 +114,16 @@ func refresh() -> void:
 		Hud.mark_slot(_kinds[each], each == kind)
 	_title.text = title(box)
 	_title.add_theme_color_override("font_color", Color("ffe9a8") if _enough(box) else SHORT)
-	_hint.text = up.why if up != null and up.why != "" else Hammer.HINTS[_hammer.shape]
+	_hint.text = up.why if up != null and up.why != "" else hint_of(_hammer.shape)
+	for i in 2:
+		_tabs[i].modulate = Color.WHITE if (i == 1) == Hammer.FURNITURE.has(_hammer.shape) else Color(0.6, 0.6, 0.7)
+	_page_key.text = Keybinds.name_of("build_page")
 	_shape_key.text = Keybinds.name_of("build_shape")
 	_kind_key.text = Keybinds.name_of("build_kind")
+
+
+static func hint_of(shape: String) -> String:
+	return String(Hammer.HINTS[shape]).replace("%s", Keybinds.name_of("restart"))
 
 
 static func _picture(shape: String, kind: String) -> String:

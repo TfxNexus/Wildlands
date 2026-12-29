@@ -33,7 +33,7 @@ static func can_drag(piece: String) -> bool:
 	if not Building.PIECES.has(piece):
 		return false
 	var shape := piece.get_slice("_", piece.get_slice_count("_") - 1)
-	return shape in ["wall", "fence", "floor"]
+	return shape in ["wall", "fence", "floor", "table", "counter", "bench"]
 
 
 func is_active() -> bool:
@@ -75,7 +75,7 @@ func move(cell: Vector2i) -> void:
 static func shape(piece: String, a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var box := Rect2i(a.min(b), (a - b).abs() + Vector2i.ONE)
 	var cells: Array[Vector2i]
-	if Building.is_cover(piece):
+	if Building.is_cover(piece) or piece.ends_with("table"):
 		cells = BuildTools.filled(box)
 	elif box.size.x > 2 and box.size.y > 2:
 		cells = BuildTools.outline(box)

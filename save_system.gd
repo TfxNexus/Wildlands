@@ -271,6 +271,9 @@ static func _check(data: Variant) -> String:
 		if typeof(row) != TYPE_ARRAY or row.size() != 6 or not _is_row(row.slice(0, 3), 3) \
 				or typeof(row[3]) != TYPE_STRING or not _is_number(row[4]) or typeof(row[5]) != TYPE_BOOL:
 			return DAMAGED
+	var turned: Variant = data.get("turned", [])  # optional (2.6)
+	if typeof(turned) != TYPE_ARRAY or not turned.all(func(row: Variant) -> bool: return _is_row(row, 4)):
+		return DAMAGED
 	for key in ["tiles", "regrow", "enemies"]:
 		var rows: Variant = data.get(key)
 		if typeof(rows) != TYPE_ARRAY:

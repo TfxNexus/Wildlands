@@ -13,7 +13,8 @@ static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4,
-	"window": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3}
+	"window": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
+	"table": 3, "counter": 3, "bench": 3, "chair": 2, "stool": 2, "bookshelf": 3, "cupboard": 3, "barrel": 3, "planter": 2, "lamp": 2}
 const HAMMER_HITS := 2     # for anything it can build
 const FIRST_STONE := 6     # row of walls.png where the stone walls start
 const STONE_EXTRA := 3     # hits more than the same piece of wood takes
@@ -158,6 +159,8 @@ func put(id: String, cell: Vector2i) -> Dictionary:
 	var gave := {} if old == "" or Crafting.costless else Hammer.worth(old)
 	keep(gave, cell)
 	_world.effects.clear(cell)  # hits on a floor don't carry over to what stands on it
+	if Furniture.turns(TileDefs.id_of(PIECES[id])) and _world.furniture.next != Furniture.BY_ITSELF:
+		GameState.turned[cell] = _world.furniture.next
 	_world.set_tile(cell, TileDefs.id_of(PIECES[id]))
 	return {"id": id, "cell": cell, "old": old, "before": before, "after": _world.data.at(cell), "paid": paid, "gave": gave}
 
@@ -269,8 +272,8 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	if id == "":
 		return
 	var why := ""
-	if id == "storage" and not GameState.storage.get(cell, {}).is_empty():
-		why = "Empty the chest first"
+	if not GameState.storage.get(cell, {}).is_empty():
+		why = "Empty the chest first" if id == "storage" else "Empty it first"
 	elif id == "bridge" and _world.bridges.is_used(_world.bridges.whole(cell)):
 		why = "Someone is on it"
 	elif _world.world_to_cell(_world.player.position) == cell and not is_cover(id):
@@ -348,7 +351,11 @@ func _choose_other_bed() -> void:
 ## Use on something you built. Returns true if there was something to do.
 func interact(cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
-	if type == _world.T.STORAGE:
+	var def := TileDefs.get_def(type)
+	if def.has("seat"):
+		_world.furniture.sit(cell)
+		return true
+	if def.has("holds"):
 		_world.effects.pop(_world._chunks.objects.get(cell))
 		_world.storage_menu.open_chest(cell)
 		return true
