@@ -24,7 +24,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `climbs.png` | 24×24, 4 across | Ladder and stairs, down to the south, east, west and north (`draw_climbs.py`) |
-| `cliffs.png` | 384×192 | Hills: rock faces, ramps, shadows, and edges on the half-tile grid; a row for each land (`draw_cliffs.py` explains the columns) |
+| `cliffs.png` | 16×16 | Rock faces, strips that blend two kinds of rock, edges, and the shade around a hill. Layout at the top of `draw_cliffs.py` |
+| `slopes.png` | 16×16, 3 rows per land | Natural ways up on see-through tiles: down to the south, east and north (west is mirrored) (`draw_cliffs.py`) |
 | `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
 | `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |
 | `digging.png` | 64×144 | Columns: three dig stages and the hole. One row per natural terrain (1 to 9), so the soil fits the ground |

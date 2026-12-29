@@ -417,6 +417,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.add_child(vein)
 	_world.add_child(s)
 	objects[cell] = s
+	if cliffs != null:
+		cliffs.tint(cell, s)
 	if def.has("vein"):
 		_spread_light(cell, int(def["vein"]))
 

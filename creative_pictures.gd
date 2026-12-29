@@ -57,7 +57,7 @@ static func site(kind: String) -> Texture2D:
 		"cave": return _cut(load(Landmarks.BUILT_SHEET), Vector2i.ZERO, 96)
 		"wreck": return _cut(load(Landmarks.BUILT_SHEET), Vector2i(1, 0), 96)
 		"chest": return tile(TileDefs.id_of("CAVE_CHEST"))
-		"hill": return _part("res://assets/art/cliffs.png", Rect2(256, 0, 32, 16))
+		"hill": return _part("res://assets/art/slopes.png", Rect2(0, 8, 32, 32))
 		"peak": return _part("res://assets/art/cliffs.png", Rect2(0, 80, 32, 16))
 		"mine": return tile(TileDefs.id_of("SUPPORT"))
 	return tile(TileDefs.id_of("CRYSTAL"))

@@ -576,3 +576,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Ramps were only on southern sides, so you often had to walk round the hill: about 20 tiles from its foot to a ramp.
 - **Decision:** Natural ramps also cut into eastern, western and northern edges (`WORLD_GEN` 7); the walk is now about 5 tiles. Ladders and stairs are ordinary built objects that only go on an edge. They store no direction: it follows from the land. Ladders are cheap, slow and closed to creatures; stairs are the opposite. This part of 2.5 was built before the caves move to level -1.
 - **Consequences:** Worlds made on 2026-12-29 before this (`WORLD_GEN` 6) keep southern ramps only, but ladders and stairs work there. `heights.climbs` lists what is built and is kept by `world.gd`.
+
+## D-088: Nature makes slopes, only people make steps
+- **Status:** Accepted and built in 2.5 (owner's feedback)
+- **Context:** Natural ramps looked built, which made no sense in an empty wilderness. Their tiles brought their own ground, so two kinds of land mixed inside one ramp. Near the top of a hill it was hard to tell up from down.
+- **Decision:** A natural way up is a worn trail between fallen boulders, drawn on see-through tiles over the real ground, with the rock of the hill it belongs to. Anything with straight planks or steps is built by someone. Height is shown the same way on all four sides: light rim on the high side, dark band on the low side, and a gap in both where a slope is. Trees and rocks are tinted with their ground.
+- **Consequences:** The rock kind follows most of the land around a cell, not one tile. New things that stand on the ground get their tint through `Cliffs.tint()`.

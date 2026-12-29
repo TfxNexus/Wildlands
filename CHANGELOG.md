@@ -6,6 +6,8 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 **Heights (2.5, first part). New worlds only: older worlds stay flat.**
 - **Hills and mountains** with up to three levels, about a quarter of the land, in six kinds of rock.
 - **Cliffs** stop you, creatures, arrows from below and bites. **Ramps** are the way up, on all four sides of a hill.
+- **Natural slopes:** ramps look like a worn trail between fallen boulders, and the real ground runs through them. Only stairs and ladders look built.
+- **Clearer height:** a dark band lies on the low side of every edge and a light rim on the high side. Trees and rocks above you are lighter and those below you darker, like their ground. Neighbouring rock kinds blend into each other.
 - **Ladder and stairs** (Crafting, Build) go on any edge of a hill: point at the edge, or right beside it, and right click. A ladder is cheap but slow, and creatures can't climb it. Stairs are quick, and creatures can use them too.
 - **Hop down:** keep walking against an edge for a moment. There is no hop up.
 - **High ground matters:** you uncover more of the map, arrows fly further, and it is a little colder.

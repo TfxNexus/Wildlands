@@ -25,8 +25,9 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.5** (start a **new** world: old ones stay flat)
-- [ ] Ramps on every side of a hill: is there a way up close by now?
-- [ ] Craft a ladder and stairs (Crafting, Build), put them on a southern edge and on a side, climb them and take them down
+- [ ] Hills: do the ways up look natural, and do you always see which side is higher, also near the top?
+- [x] Ramps on every side of a hill: is there a way up close by now?
+- [x] Craft a ladder and stairs (Crafting, Build), put them on a southern edge and on a side, climb them and take them down
 - [x] Creative, Go: nearest hill. Walk up the ramp and down again
 - [x] Walk against an edge until you hop down, on a southern edge and on a side. Too easy or too hard to do by accident?
 - [x] Can you always tell what is higher and what is lower, without reading the level?
