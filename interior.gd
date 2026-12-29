@@ -73,7 +73,7 @@ func start() -> void:
 
 ## Is this a cell inside a hill without rock in it?
 func is_dug(cell: Vector2i) -> bool:
-	return Levels.is_inside(cell) and GameState.places.has(cell) \
+	return Levels.is_inside(cell) and GameState.places.has(cell) and not _world.heights.decks.has(cell) \
 		and not TileDefs.get_def(WorldData.top(GameState.places[cell])).get("rock", false)
 
 
@@ -109,12 +109,12 @@ func why_not(cell: Vector2i) -> String:
 
 ## Is this cell of the surface taken away, because you are in the hill below it?
 func hides(cell: Vector2i) -> bool:
-	return _world.level > 0 and _cover.has(cell)
+	return _world.in_hill() and _cover.has(cell)
 
 
 ## Can you see what is on this cell in a hill?
 func shows(cell: Vector2i) -> bool:
-	return (_world.level > 0 and _open.has(cell)) or _mouths.has(cell)
+	return (_world.in_hill() and _open.has(cell)) or _mouths.has(cell) or _world.heights.decks.has(cell)
 
 
 # --- Changes ---------------------------------------------------------------------------
@@ -148,7 +148,8 @@ func changed(cell: Vector2i) -> void:
 ## Call every frame.
 func update(delta: float) -> void:
 	var dark := 0.0
-	if _world.level > 0:
+	var in_hill: bool = _world.in_hill()
+	if in_hill:
 		var here: Vector2i = _world.heights.real(_world.world_to_cell(_world.player.position))
 		if _stale or not _open.has(here):
 			_rebuild(here)
@@ -160,7 +161,7 @@ func update(delta: float) -> void:
 			_world.hud.toast("Inside the hill. It gets dark further in: bring a torch", 3.0)
 	elif not _cover.is_empty() and _shown <= 0.0:
 		_close()
-	_shown = move_toward(_shown, 1.0 if _world.level > 0 else 0.0, delta / OPEN_SECONDS)
+	_shown = move_toward(_shown, 1.0 if in_hill else 0.0, delta / OPEN_SECONDS)
 	for look in _looks:
 		look.set_shader_parameter("shown", _shown)
 	_dim = move_toward(_dim, dark, delta * DIM_SPEED)

@@ -368,7 +368,7 @@ func _rooms() -> void:
 		if i in [1, 2]:
 			var there := {}
 			for cell in c.rooms._area():
-				for type: int in w.data.at(cell):
+				for type: int in w.data.at(cell) + w.data.at(Levels.on(cell, 1)):
 					there[type] = true
 			_check(wanted[i].all(func(n: String) -> bool: return there.has(TileDefs.id_of(n))), "  and it really stands there")
 	_check(not w.spawner.enabled, "nothing wanders in")

@@ -7,12 +7,12 @@ extends RefCounted
 const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
 	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH",
 	"anvil": "ANVIL", "stepping_stones": "STEPPING_STONES", "boardwalk": "BOARDWALK", "cobbles": "COBBLES",
-	"bricks": "BRICKS", "ladder": "LADDER", "stairs": "STAIRS"}
+	"bricks": "BRICKS", "ladder": "LADDER", "stairs": "STAIRS", "rope": "HANGING_ROPE", "bridge": "BRIDGE"}
 ## With the walls, doors and floors of every wood and stone added.
 static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
-	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3}
+	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4}
 const FIRST_STONE := 6     # row of walls.png where the stone walls start
 const STONE_HITS := 7
 const STONE_PIECES: Array[String] = ["furnace", "anvil", "stepping_stones", "cobbles", "bricks"]
@@ -112,6 +112,9 @@ func place() -> void:
 	if id == "":
 		_world.hud.toast("Nothing to place")
 		return
+	if id == "bridge":
+		_world.bridges.build(_world.target_cell())
+		return
 	var cell := spot_for(id, _world.target_cell())
 	if not can_place(id, cell):
 		_world.hud.toast("Point at the edge of a hill" if is_climb(id) else "Can't place that here")
@@ -135,9 +138,11 @@ func place() -> void:
 
 ## Open ground (or your own floor), with nobody standing on it.
 func can_place(id: String, cell: Vector2i) -> bool:
+	if id == "bridge":
+		return _world.bridges.plan(cell).why == ""
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
-	if not def["walkable"] or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
+	if not def["walkable"] or def.has("bridge") or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
 			or (not _world.heights.can_climb(cell, id == "stairs") if is_climb(id) else _world.heights.is_slope(cell)):
 		return false
 	if is_climb(id) and _world.inside.is_dug(Levels.on(cell, _world.heights.at(cell))):
@@ -166,6 +171,8 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	var why := ""
 	if id == "storage" and not GameState.storage.get(cell, {}).is_empty():
 		why = "Empty the chest first"
+	elif id == "bridge" and _world.bridges.is_used(_world.bridges.whole(cell)):
+		why = "Someone is on it"
 	elif _world.world_to_cell(_world.player.position) == cell and not is_cover(id):
 		why = "Step out of it first"
 	if why != "":
@@ -173,7 +180,10 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 			_world.hud.toast(why)
 		return
 	if _world.effects.strike(cell, hits_needed(id)):
-		_take_back(cell, id)
+		if id == "bridge":
+			_world.bridges.take_down(cell)
+		else:
+			_take_back(cell, id)
 	else:
 		_world.audio.play(best_tool(id))
 
@@ -206,6 +216,8 @@ func _give(id: String, cell: Vector2i) -> void:
 ## The item id of the placed piece on a cell, or "".
 func piece_at(cell: Vector2i) -> String:
 	var type: int = _world.get_tile(_world.heights.climb_at(cell))
+	if Bridges.is_deck(type):
+		return "bridge"
 	for id: String in PIECES:
 		if TileDefs.id_of(PIECES[id]) == type:
 			return id

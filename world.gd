@@ -13,7 +13,7 @@ const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
 ## Append new ones at the END so existing ids never change.
-enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL, STUMP, SNOW_STUMP, PALM_STUMP, SWAMP_STUMP, CACTUS_STUMP, DIRT, CLAY, MUD, GRAVEL, ICE, STEPPING_STONES, BOARDWALK, COBBLES, BRICKS, BIRCH_WALL, BIRCH_DOOR, BIRCH_FLOOR, PINE_WALL, PINE_DOOR, PINE_FLOOR, PALM_WALL, PALM_DOOR, PALM_FLOOR, MANGROVE_WALL, MANGROVE_DOOR, MANGROVE_FLOOR, CHARRED_WALL, CHARRED_DOOR, CHARRED_FLOOR, GRANITE_WALL, LIMESTONE_WALL, SANDSTONE_WALL, SLATE_WALL, BASALT_WALL, MARBLE_WALL, TIN_ORE, SILVER_ORE, QUARTZ_VEIN, AMBER_VEIN, RUBY_VEIN, SAPPHIRE_VEIN, EMERALD_VEIN, COTTON, WHITE_CLAY, BLUE_CLAY, BRICK_WALL, WHITE_BRICK_WALL, BLUE_BRICK_WALL, WHITE_BRICKS, BLUE_BRICKS, LADDER, STAIRS }
+enum T { WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, SWAMP, MOUNTAIN, PALM, SWAMP_TREE, HERB, MUSHROOM, ORE, PEAK, BRAMBLE, THIN_ICE, QUICKSAND, BOG, VENT, URCHIN, LEANTO, WALL, DOOR, FLOOR, BED, STORAGE, CAVE_WALL, CAVE_FLOOR, COPPER_ORE, COAL, IRON_ORE, GOLD_ORE, CAVE_EXIT, FURNACE, TORCH, DIG_1, DIG_2, DIG_3, DUG_HOLE, ANVIL, CAVE_CHEST, CAVE_CHEST_OPEN, SUPPORT, CRYSTAL, STUMP, SNOW_STUMP, PALM_STUMP, SWAMP_STUMP, CACTUS_STUMP, DIRT, CLAY, MUD, GRAVEL, ICE, STEPPING_STONES, BOARDWALK, COBBLES, BRICKS, BIRCH_WALL, BIRCH_DOOR, BIRCH_FLOOR, PINE_WALL, PINE_DOOR, PINE_FLOOR, PALM_WALL, PALM_DOOR, PALM_FLOOR, MANGROVE_WALL, MANGROVE_DOOR, MANGROVE_FLOOR, CHARRED_WALL, CHARRED_DOOR, CHARRED_FLOOR, GRANITE_WALL, LIMESTONE_WALL, SANDSTONE_WALL, SLATE_WALL, BASALT_WALL, MARBLE_WALL, TIN_ORE, SILVER_ORE, QUARTZ_VEIN, AMBER_VEIN, RUBY_VEIN, SAPPHIRE_VEIN, EMERALD_VEIN, COTTON, WHITE_CLAY, BLUE_CLAY, BRICK_WALL, WHITE_BRICK_WALL, BLUE_BRICK_WALL, WHITE_BRICKS, BLUE_BRICKS, LADDER, STAIRS, BRIDGE, BRIDGE_NS, HANGING_ROPE }
 
 
 @export var world_seed: int = 0
@@ -53,6 +53,7 @@ var bosses: BossManager
 var lights: CampfireLights
 var landmarks: Landmarks
 var inside: Interior        # tunnels in the hills
+var bridges: Bridges
 var hazards: Hazards
 var minimap: Minimap
 var survival: Survival
@@ -140,6 +141,8 @@ func _ready() -> void:
 	for cell: Vector2i in GameState.places:
 		if Levels.of(cell) == 0:
 			_note_climb(cell, WorldData.top(GameState.places[cell]))
+		elif Bridges.is_deck(WorldData.top(GameState.places[cell])):
+			heights.decks[cell] = WorldData.top(GameState.places[cell])
 	inside = Interior.new(self)
 	marker = AimMarker.new(self)
 	add_child(marker)
@@ -158,6 +161,7 @@ func _ready() -> void:
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
 	_chunks = ChunkRenderer.new(self)
 	inside.start()
+	bridges = Bridges.new(self)
 	refresh_view()
 	player.interacted.connect(_gathering.interact)
 	player.ate.connect(_actions.eat)
@@ -301,11 +305,13 @@ func _process(delta: float) -> void:
 	refresh_view()
 	caves.update()
 	inside.update(delta)
+	bridges.update()
 	if map != null:
 		map.update(open_air(player.position + creative.away))
 	_chunks.fade_around(player.position, _points_of_interest())
 	_chunks.animate(delta)
-	player.climb_scale = 1.0 if heights.creatures_fit(world_to_cell(player.position)) else Balance.num("climb", "ladder_speed")
+	var climb: String = TileDefs.get_def(get_tile(heights.climb_at(world_to_cell(player.position)))).get("climb", "stairs")
+	player.climb_scale = 1.0 if climb == "stairs" else Balance.num("climb", climb + "_speed")
 	if _chunks.cliffs != null:
 		_chunks.cliffs.look_from(bodies.player_height(), delta)
 	_chunks.open_doors(player.position)
@@ -331,6 +337,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func world_to_cell(world_pos: Vector2) -> Vector2i:
 	return cell_on(world_pos, level)
+
+
+## Are you inside a hill? On a bridge you have a level of your own too.
+func in_hill() -> bool:
+	return level > 0 and not heights.decks.has(cell_on(player.position, level))
 
 
 ## The cell at this point of the screen on some level.
@@ -415,6 +426,8 @@ func ground_type(cell: Vector2i) -> int:
 ## The climate of a cell. Ground you laid yourself doesn't change it, so a patch of desert
 ## sand is no stove in the snow.
 func biome_at(cell: Vector2i) -> String:
+	if heights.decks.has(heights.real(cell)):
+		cell = Levels.flat(cell)   # on a bridge it is as below
 	var type := original_tile(cell) if GameState.laid.has(cell) or Levels.of(cell) != 0 else ground_type(cell)
 	return TileDefs.get_def(type).get("biome", "")
 
@@ -476,8 +489,19 @@ func get_tile(cell: Vector2i) -> int:
 	return int(_grid.get(cell, T.WATER))
 
 
+## A bridge only exists above the ground. False if this is no place for one.
+func _note_deck(cell: Vector2i, type: int) -> bool:
+	if not Bridges.is_deck(type):
+		return true
+	if Levels.is_inside(cell):
+		heights.decks[cell] = type
+	return Levels.is_inside(cell)
+
+
 ## Changes a tile (data and visuals) and announces it. Ignores cells outside the map.
 func set_tile(cell: Vector2i, type: int) -> void:
+	if not _note_deck(cell, type):
+		return
 	cell = heights.real(cell)
 	if map != null:
 		map.ensure(cell)
@@ -491,6 +515,8 @@ func set_tile(cell: Vector2i, type: int) -> void:
 ## Changes all that is on a cell at once: [ground, cover, object], where NOTHING leaves the
 ## ground as it is.
 func set_place(cell: Vector2i, place: Array) -> void:
+	if not _note_deck(cell, WorldData.top(place)):
+		return
 	cell = heights.real(cell)
 	if map != null:
 		map.ensure(cell)
@@ -518,6 +544,13 @@ func change_together(changes: Callable) -> void:
 
 func _show_change(cell: Vector2i, old: int) -> void:
 	var type := get_tile(cell)
+	if heights.decks.has(cell):
+		if not Bridges.is_deck(type):
+			heights.decks.erase(cell)
+		bridges.changed()
+		minimap.repaint(Levels.flat(cell))
+		tile_changed.emit(cell, old, type)
+		return
 	if Levels.is_inside(cell):
 		inside.changed(cell)
 		tile_changed.emit(cell, old, type)
@@ -544,7 +577,7 @@ func _note_climb(cell: Vector2i, type: int) -> void:
 	if climb == "":
 		heights.drop_climb(cell)
 	else:
-		heights.set_climb(cell, climb != "ladder")  # creatures can't climb one
+		heights.set_climb(cell, climb == "stairs")  # creatures can't use the others
 	if _chunks != null and _chunks.cliffs != null:
 		_chunks.cliffs.redraw(cell)
 

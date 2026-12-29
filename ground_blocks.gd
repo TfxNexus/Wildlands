@@ -73,6 +73,8 @@ func why_not(id: String, cell: Vector2i) -> String:
 	var def := TileDefs.get_def(type)
 	if _world.heights.is_slope(cell):
 		return "Not on a slope"
+	if def.has("bridge"):
+		return "Not on a bridge"
 	if not _world.in_bounds(cell) or _world.landmarks.blocks(cell):
 		return "Something is in the way"
 	if type == _world.T.WATER or def.has("dig") or def.has("hazard") or type == _world.T.CAVE_FLOOR:

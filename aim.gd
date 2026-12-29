@@ -66,7 +66,7 @@ func way() -> Vector2:
 ## in hand the rock itself.
 func touch(cell: Vector2i) -> Vector2i:
 	cell = _world.heights.real(cell)
-	if not _world.heights.hilly or _world.level != 0 or Levels.of(cell) != 0:
+	if not _world.heights.has_levels() or _world.level != 0 or Levels.of(cell) != 0 or _world.player.boating:
 		return cell
 	var ground: int = _world.bodies.floor_of(0, _world.player.position)
 	var found: Vector2i = _world.bodies.cell_for(cell, 0, ground)

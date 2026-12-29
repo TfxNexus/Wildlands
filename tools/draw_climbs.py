@@ -4,7 +4,7 @@ their icons. All original, in the browns of the door.
 Usage (from the project folder):   python tools/draw_climbs.py      Requires Pillow.
 Run it before build_icons.py.
 
-48 px cells where the tile is the 16 px square at (16, 24). Rows: ladder, stairs. Columns: down
+48 px cells where the tile is the 16 px square at (16, 24). Rows: ladder, stairs, rope. Columns: down
 to the south over one row of rock, to the east, to the west, to the north, to the south over
 two rows of rock (the tile is the lower one).
 assets/art/climbs_tall.png: 80 px cells for the sides of a tall cliff, east and west. The tile is
@@ -122,6 +122,60 @@ def ladder_side(size, x0, x1, y0, fall, wide):
     return img
 
 
+# --- Rope --------------------------------------------------------------------------------
+
+def stake(img, x, y):
+    """A short post beside the edge that holds the rope."""
+    box(img, x, y, x + 3, y + 6, WOOD)
+    box(img, x, y, x, y + 6, LIGHT)
+    box(img, x + 3, y, x + 3, y + 6, DARK)
+    box(img, x, y, x + 3, y, SHINE)
+    box(img, x, y + 3, x + 3, y + 3, ROPE)
+    box(img, x, y + 4, x + 3, y + 4, ROPE_DARK)
+
+
+def strand(img, points):
+    """A rope through these places, with a knot for your feet now and then."""
+    for i, (x, y) in enumerate(points):
+        box(img, x, y, x + 1, y + 1, ROPE)
+        if i % 3 == 2:
+            dot(img, x + 1, y + 1, ROPE_DARK)
+    for x, y in points[7::7]:
+        box(img, x - 1, y, x + 2, y + 1, ROPE)
+        box(img, x - 1, y + 2, x + 2, y + 2, ROPE_DARK)
+
+
+def rope_front(top, bottom):
+    img = Image.new("RGBA", (CELL, CELL))
+    strand(img, [(23, y) for y in range(top + 5, bottom - 1)])
+    for i in range(6):                               # the end lies on the ground
+        dot(img, 21 + i, bottom, ROPE)
+        dot(img, 22 + i, bottom + 1, ROPE_DARK)
+    stake(img, 22, top)
+    return img
+
+
+def rope_back():
+    img = Image.new("RGBA", (CELL, CELL))
+    strand(img, [(23, y) for y in range(13, 24)])
+    stake(img, 22, 21)
+    return img
+
+
+def rope_side(size, x0, x1, y0, fall):
+    img = Image.new("RGBA", (size, size))
+    long = x1 - x0
+    points = []
+    for i in range(41):                              # hangs steeper near the bottom
+        t = i / 40
+        spot = (x0 + round(long * t ** 0.8), y0 + round(fall * t ** 1.3))
+        if spot not in points:
+            points.append(spot)
+    strand(img, points)
+    stake(img, x0 - 3, y0 - 4)
+    return img
+
+
 # --- Stairs ------------------------------------------------------------------------------
 # Only their wooden edges: hills.gdshader cuts the steps out of the rock of the hill.
 
@@ -157,6 +211,8 @@ def flat_side(kind):
     """On an edge of one tile, or where there is no room for the long one."""
     if kind == "ladder":
         return ladder_side(CELL, 20, 40, 20, 11, 11)
+    if kind == "rope":
+        return rope_side(CELL, 24, 37, 28, 9)
     return stairs_side(CELL, 16, 24, 2, 0)
 
 
@@ -164,6 +220,8 @@ def tall_side(kind):
     """Down a cliff of two tiles. The ladder comes out one tile on, the stairs two."""
     if kind == "ladder":
         return ladder_side(TALL, 28, 49, 15, 32, 13)
+    if kind == "rope":
+        return rope_side(TALL, 27, 45, 22, 33)
     return stairs_side(TALL, 32, 16, 4, 8)
 
 
@@ -191,20 +249,23 @@ def icon(kind):
 
 
 def main():
-    sheet = Image.new("RGBA", (CELL * 5, CELL * 2))
-    tall = Image.new("RGBA", (TALL * 2, TALL * 2))
-    for row, kind in enumerate(("ladder", "stairs")):
+    sheet = Image.new("RGBA", (CELL * 5, CELL * 3))
+    tall = Image.new("RGBA", (TALL * 2, TALL * 3))
+    for row, kind in enumerate(("ladder", "stairs", "rope")):
         side, long = flat_side(kind), tall_side(kind)
         if kind == "ladder":
             south, north, over = ladder_front(18, 44), ladder_back(), ladder_front(2, 44)
+        elif kind == "rope":
+            south, north, over = rope_front(16, 42), rope_back(), rope_front(1, 42)
         else:
             south, north, over = stairs_front(24, 3), stairs_front(16, 4, 6, 1), stairs_front(8, 5)
         for column, img in enumerate((south, side, side.transpose(Image.FLIP_LEFT_RIGHT), north, over)):
-            sheet.paste(finish(img, 2, 2) if kind == "ladder" else img, (column * CELL, row * CELL))
-        tall.paste(finish(long, 3, 2) if kind == "ladder" else long, (0, row * TALL))
+            sheet.paste(finish(img, 2, 2) if kind != "stairs" else img, (column * CELL, row * CELL))
+        tall.paste(finish(long, 3, 2) if kind != "stairs" else long, (0, row * TALL))
         other = long.transpose(Image.FLIP_LEFT_RIGHT)
-        tall.paste(finish(other, 3, 2) if kind == "ladder" else other, (TALL, row * TALL))
-        icon(kind).save(os.path.join(HERE, "icons", kind + ".png"))
+        tall.paste(finish(other, 3, 2) if kind != "stairs" else other, (TALL, row * TALL))
+        if kind != "rope":   # it has an icon already
+            icon(kind).save(os.path.join(HERE, "icons", kind + ".png"))
     sheet.save(OUT)
     tall.save(os.path.join(os.path.dirname(OUT), "climbs_tall.png"))
     print("climbs.png", sheet.size, "climbs_tall.png", tall.size)

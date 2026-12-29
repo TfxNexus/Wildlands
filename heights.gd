@@ -54,6 +54,7 @@ const FLAT := Rect2i(-64, -4096, 1024, 128)
 
 ## Ladders and stairs you built: cell -> true if creatures can use it too. Kept by world.gd.
 var climbs := {}
+var decks := {}             # every tile of a bridge -> its tile type (bridges.gd). Kept by world.gd.
 var hilly := false          # false in worlds from before 2.5
 var face := 1               # rows of rock on a southern side
 var ramp_width := 2
@@ -102,12 +103,19 @@ func real(cell: Vector2i) -> Vector2i:
 	if not Levels.is_inside(cell):
 		return cell
 	var top := Levels.flat(cell)
-	return cell if at(top) >= Levels.of(cell) else top
+	return cell if decks.has(cell) or at(top) >= Levels.of(cell) else top
+
+
+## Is there more than flat ground in this world?
+func has_levels() -> bool:
+	return hilly or not decks.is_empty()
 
 
 ## The level of a cell. A face counts as the high ground it belongs to, and the inside of a
 ## hill as the ground you walk on there.
 func at(cell: Vector2i) -> int:
+	if decks.has(cell):
+		return Levels.of(cell) - 1
 	if not hilly or Levels.is_cave(cell):
 		return 0
 	if Levels.is_inside(cell):
@@ -121,7 +129,7 @@ func at(cell: Vector2i) -> int:
 
 ## The rock face below a southern edge, ramps included.
 func is_face(cell: Vector2i) -> bool:
-	return hilly and at(cell) > at(cell + Vector2i.DOWN * face)
+	return hilly and at(cell) > at(cell + Vector2i.DOWN * face) and not decks.has(cell)
 
 
 ## The lowest tile of a rock face. Any other cell is its own.
@@ -320,7 +328,7 @@ func surface(cell: Vector2i) -> int:
 func joined(from: Vector2i, to: Vector2i) -> bool:
 	from = real(from)
 	to = real(to)
-	if not hilly or from == to:
+	if not has_levels() or from == to:
 		return true
 	if Levels.is_inside(from) or Levels.is_inside(to):  # walls and rock are solid by themselves
 		return at(from) == at(to) and not is_face(to) and slope_on(from) == null and slope_on(to) == null

@@ -52,6 +52,8 @@ func floor_of(level: int, at: Vector2) -> int:
 func cell_for(cell: Vector2i, level: int, ground: int) -> Vector2i:
 	if level != 0:
 		return _world.heights.real(Levels.on(cell, level))
+	if ground != NONE and not _world.heights.decks.is_empty() and _world.heights.decks.has(Levels.on(cell, ground + 1)):
+		return Levels.on(cell, ground + 1)   # onto a bridge
 	if ground != NONE and _world.heights.at(cell) > ground and _world.inside.is_dug(Levels.on(cell, ground + 1)):
 		return Levels.on(cell, ground + 1)
 	return cell
@@ -59,7 +61,7 @@ func cell_for(cell: Vector2i, level: int, ground: int) -> Vector2i:
 
 ## The level after a step from one spot to another.
 func level_after(level: int, from: Vector2, to: Vector2) -> int:
-	if level < 0 or not _world.heights.hilly:
+	if level < 0 or not _world.heights.has_levels():
 		return level
 	return Levels.of(cell_for(_world.cell_on(to, 0), level, floor_of(level, from)))
 
@@ -110,7 +112,7 @@ func _fits(at: Vector2, size: Vector2, foot: float, creature: bool, behind: Slop
 	var box := Rect2(at.x - size.x / 2.0, at.y + foot - size.y, size.x, size.y)
 	var from: Vector2i = _world.cell_on(box.position - Vector2(OVERHANG, OVERHANG), 0)
 	var to: Vector2i = _world.cell_on(box.end + Vector2(OVERHANG, OVERHANG), 0)
-	if _world.heights.hilly and level >= 0 and not _on_one_level(box, creature, behind, level, ground):
+	if _world.heights.has_levels() and level >= 0 and not _on_one_level(box, creature, behind, level, ground):
 		return false
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):

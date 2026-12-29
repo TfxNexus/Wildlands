@@ -153,7 +153,7 @@ void fragment() {
 func step_to(to: Vector2) -> void:
 	var world := get_parent()
 	behind = world.bodies.behind_at(to)
-	var level: int = world.bodies.level_after(world.level, position, to)
+	var level: int = world.level if boating else world.bodies.level_after(world.level, position, to)
 	position = to
 	world.level = level
 

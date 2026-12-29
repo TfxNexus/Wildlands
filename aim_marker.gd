@@ -38,6 +38,12 @@ func shown() -> Dictionary:
 	var block := GroundBlocks.is_block(held)
 	if use.state == "ok" and aim.is_usable(use.cell) and (not block or aim.beats_block(use.cell)):
 		return {"cell": use.cell, "good": true, "picture": aim.picture_of(use.cell), "tool": ""}
+	if held == "bridge":
+		var way: Bridges.Plan = _world.bridges.plan(plain)
+		if way.cells.is_empty():
+			return _square(plain, false)
+		var enough: bool = Crafting.costless or _world.inventory.count(held) >= way.cells.size()
+		return _square(way.cells[0], way.why == "" and enough).merged({"cells": way.cells})
 	if Building.PIECES.has(held):
 		var spot: Vector2i = _world.building.spot_for(held, plain)
 		return _square(spot, _world.building.can_place(held, spot))
@@ -65,8 +71,11 @@ func _draw() -> void:
 	var picture: Sprite2D = mark["picture"]
 	var top := at.y - 8.0
 	if picture == null:
-		draw_rect(Rect2(at - Vector2(8, 8), Vector2(16, 16)), DARK, false, 3.0)
-		draw_rect(Rect2(at - Vector2(8, 8), Vector2(16, 16)), color, false, 1.0)
+		var area := Rect2(at - Vector2(8, 8), Vector2(16, 16))
+		if mark.has("cells"):   # a whole bridge
+			area = area.merge(Rect2(_world.cell_to_world(mark["cells"].back()) - Vector2(8, 8), Vector2(16, 16)))
+		draw_rect(area, DARK, false, 3.0)
+		draw_rect(area, color, false, 1.0)
 	else:
 		var line := _outline(picture)
 		if line == null:

@@ -217,7 +217,7 @@ func _process(_delta: float) -> void:
 		var at := Waypoints.coords(_cell, spawn_cell())
 		var height: int = _world.heights.at(Levels.on(_cell, _world.level))
 		_coords.text = "%d, %d%s" % [at.x, at.y, " cave" if Levels.is_cave(_cell) else ", level %d" % height if height > 0 else ""]
-		if _world.level > 0:
+		if _world.in_hill():
 			_coords.text += ", inside"
 
 
@@ -268,7 +268,7 @@ func update() -> void:
 
 
 func _reveal(center: Vector2i) -> void:
-	var reach: int = REVEAL_INSIDE if _world.level > 0 else REVEAL_RADIUS + REVEAL_HIGHER * _world.heights.at(center)
+	var reach: int = REVEAL_INSIDE if _world.in_hill() else REVEAL_RADIUS + REVEAL_HIGHER * _world.heights.at(center)
 	for x in range(-reach, reach + 1):
 		for y in range(-reach, reach + 1):
 			var cell := center + Vector2i(x, y)
@@ -303,6 +303,8 @@ func _color_of(cell: Vector2i) -> Color:
 	for level in range(1, _world.heights.at(cell) + 1):  # a tunnel shows through the hill
 		if _world.inside.is_dug(Levels.on(cell, level)):
 			shown = Levels.on(cell, level)
+	if _world.bridges != null and _world.bridges.over(cell) != Bridges.NONE:
+		shown = _world.bridges.over(cell)
 	var color := Color(String(TileDefs.get_def(_world.get_tile(shown)).get("map", "000000")))
 	if shown != cell:
 		return color

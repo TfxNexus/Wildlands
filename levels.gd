@@ -4,6 +4,7 @@ extends RefCounted
 ## are part of the surface (heights.gd). 1 to 3 are the insides of hills (D-097): on level 1
 ## you walk on ground of height 0, on level 2 of height 1, and so on. There only the cells
 ## under a higher top are places of their own; any other is the surface: Heights.real().
+## The deck of a bridge is such a place too, above lower ground (D-098, Heights.decks).
 ## A cell carries its level inside it: cave cells are stored DEPTH rows further on and those
 ## inside hills DEPTH rows back, so a dictionary of cells never mixes two levels up. Positions on screen are the real ones and
 ## the same on every level: `world.level` says which level the player and all that moves is
@@ -12,7 +13,7 @@ extends RefCounted
 
 const DEPTH := 32768
 const EDGE := 16384    # every row from here on is a cave, and before -EDGE inside a hill
-const HIGHEST := 3     # Heights.TOP
+const HIGHEST := 4     # one above Heights.TOP: a bridge between two peaks
 
 
 static func of(cell: Vector2i) -> int:

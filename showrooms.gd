@@ -93,6 +93,9 @@ func _take_down() -> void:
 	_world.creative.clear_enemies()
 	_world.change_together(func() -> void:
 		for cell in _area():
+			var deck: Vector2i = _world.bridges.over(cell)
+			if deck != Bridges.NONE:
+				_world.set_tile(deck, _world.original_tile(deck))
 			GameState.storage.erase(cell)
 			GameState.laid.erase(cell)
 			_world.set_place(cell, [_world.original_tile(cell), WorldData.NOTHING, WorldData.NOTHING]))
@@ -155,6 +158,13 @@ func _build_nature(middle: Vector2i) -> void:
 			continue
 		var at := spots[next]
 		next += 1
+		if def.has("bridge"):   # over a strip of water
+			var across := Vector2i(Bridges.way_of(type).y, Bridges.way_of(type).x)
+			for i in range(-1, 2):
+				_world.set_tile(at + Vector2i.ONE + across * i, _world.T.WATER)
+			_world.set_tile(Levels.on(at + Vector2i.ONE, 1), type)
+			shown[tile] = true
+			continue
 		var bare := type if def["walkable"] and not def.has("overlay") and not def.has("dig") else WorldData._bare(type)
 		if type == _world.T.WATER or def.get("rock", false):
 			bare = type

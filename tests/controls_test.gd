@@ -138,6 +138,8 @@ func _initialize() -> void:
 	c.primary()
 	_check(w.get_tile(spot) == w.T.GRASS and inv.count("wall") == 1, "the 4th breaks it and returns it")
 	for id: String in w.building.HITS:
+		if id == "bridge":
+			continue   # tests/bridge_test.gd
 		var had: int = inv.count(id)
 		w.set_tile(spot, TileDefs.id_of(w.building.PIECES[id]))
 		for i in w.building.HITS[id]:

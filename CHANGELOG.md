@@ -12,6 +12,9 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Inside a hill** there is stone and ore to find, and it gets darker the further in you are, so bring a torch. Creatures can follow you in, but none appear there. Put a door in the mouth and it is a room. The map shows your tunnels.
 - Rock that carries a slope, stairs, a ladder, a hole or a ruin can't be dug away; a message says why.
 - Creative, Go: "Into a hill" digs a tunnel with a small room into the nearest hillside. The brush and undo work in there too.
+- **Rope bridges** (Crafting, Build): stand at an edge or on a shore, point across and right click. The whole bridge goes up at once, one piece for each tile, up to 16, over a valley or water. A white frame shows where it will go. Walk over it, or walk or sail under it: then it turns see-through. Creatures cross it too. A few hits take it down and give every piece back. Bridges over water also work in older endless worlds.
+- **Rope** hangs from any edge of a hill (right click): slower than a ladder, but you can always have one with you. Creatures can't climb it.
+- Creative: both are in the Items and Build lists; the bridge brush spans the gap you click in, and undo works.
 - **Hopping off a side** lands you as far down as the cliff is high.
 - **More hills**, and the land in between is no longer flat to look at: soft light and shade make it roll. You always start on low ground.
 - **Biomes blend:** where two kinds of ground meet, their colours run into each other over a few tiles, on hills and on flat land, and so do the kinds of rock. This also works in older worlds.

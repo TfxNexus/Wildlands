@@ -62,6 +62,7 @@
 		{"id": "stepping_stones", "tab": "Build", "inputs": {"stone": 1}, "output": {"stepping_stones": 2}},
 		{"id": "ladder", "tab": "Build", "inputs": {"wood": 3, "rope": 1}, "output": {"ladder": 2}},
 		{"id": "stairs", "tab": "Build", "inputs": {"wood": 8, "stone": 2}, "output": {"stairs": 1}},
+		{"id": "bridge", "tab": "Build", "inputs": {"wood": 3, "rope": 1}, "output": {"bridge": 3}},
 		{"id": "boardwalk", "tab": "Build", "best": {"item": "mangrove_log", "makes": 4}, "inputs": {"wood": 1}, "output": {"boardwalk": 2}},
 		{"id": "cobbles", "tab": "Build", "inputs": {"stone": 2}, "output": {"cobbles": 3}},
 		{"id": "bricks", "tab": "Build", "made_of": "bricks", "inputs": {"clay_block": 2, "wood": 1}, "output": {"bricks": 4}, "near": "furnace"},

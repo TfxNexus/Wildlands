@@ -105,6 +105,11 @@ func _allowed(cell: Vector2i, type: int, clearing: bool = false) -> bool:
 func put(cell: Vector2i, place: Array) -> void:
 	cell = _world.heights.real(cell)
 	var top := WorldData.top(place)
+	if top != WorldData.NOTHING and Bridges.is_deck(top):
+		_put_bridge(Levels.flat(cell), top)
+		return
+	if _world.heights.decks.has(cell):
+		return   # nothing stands on a bridge
 	if top == WorldData.NOTHING or not _allowed(cell, top):
 		return
 	var before := _state(cell)
@@ -123,6 +128,25 @@ func put(cell: Vector2i, place: Array) -> void:
 	_note(cell, before)
 
 
+## A whole bridge over the gap that this cell is in.
+func _put_bridge(cell: Vector2i, type: int) -> void:
+	var plan: Bridges.Plan = _world.bridges.plan_over(cell, TileDefs.get_def(type)["name"])
+	if plan.why != "":
+		return
+	for one in plan.cells:
+		_world.heights.decks[one] = type
+		var before := _state(one)
+		_world.set_tile(one, type)
+		_note(one, before)
+
+
+func _take_bridge(deck: Vector2i) -> void:
+	for one: Vector2i in _world.bridges.whole(deck):
+		var before := _state(one)
+		_world.set_tile(one, _world.original_tile(one))
+		_note(one, before)
+
+
 func paint(cell: Vector2i) -> void:
 	if _world.creative.brush == "":
 		return
@@ -134,6 +158,10 @@ func paint(cell: Vector2i) -> void:
 
 ## Takes the top layer away, or the chosen one. At the bottom the wild ground comes back.
 func erase(cell: Vector2i) -> void:
+	var deck: Vector2i = _world.bridges.over(cell)
+	if deck != Bridges.NONE:
+		_take_bridge(deck)
+		return
 	cell = _world.heights.climb_at(cell)
 	if not _world.in_bounds(cell) or _world.landmarks.blocks(cell):
 		return
