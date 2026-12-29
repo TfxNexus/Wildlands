@@ -21,6 +21,9 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Rivers and waterfalls**, in new worlds: a river starts at a spring on a hill, winds along the top, falls over the cliff once for every level and ends in a lake, the sea or a pond. Some run into the side of a hill, where you can walk in along the bank to steps further down.
 - Rivers are real water: drink, fish, sail and bridge them. A raft can't go over a fall. Fill in the river above a fall and it stops; dig it out and it falls again.
 - Creative, Go: "Waterfall" and "River cave".
+- **A river that runs into a cave looks like one river:** its banks go on up to the rock, and the same moving water disappears into the dark under the arch.
+- **Sinkholes and crevasses redrawn** with far more detail: layers of soil over round stones, roots and vines, turf hanging over the edge, a lit cave floor with fallen rock, facets of blue ice.
+- **Nothing stands on two levels any more:** no rock, bush, cactus or tree grows where its picture would hang over a cliff or slope. Ruins, ways down, waterfalls, river banks and cave mouths are kept clear too, and trees over an opened cave turn see-through.
 - **Rope bridges** (Crafting, Build): stand at an edge or on a shore, point across and right click. The whole bridge goes up at once, one piece for each tile, up to 16, over a valley or water. A white frame shows where it will go. Walk over it, or walk or sail under it: then it turns see-through. Creatures cross it too. A few hits take it down and give every piece back. Bridges over water also work in older endless worlds.
 - **Rope** hangs from any edge of a hill (right click): slower than a ladder, but you can always have one with you. Creatures can't climb it.
 - Creative: both are in the Items and Build lists; the bridge brush spans the gap you click in, and undo works.

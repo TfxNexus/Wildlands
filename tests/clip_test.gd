@@ -119,8 +119,8 @@ func _run() -> void:
 	_check(w.player.position.x < _at(here).x + 8.0, "but not through it")
 
 	print("Places")
-	for place: String in ["grassland", "forest", "desert", "snow", "swamp", "mountains", "cave", "wreck"]:
-		var size := 96 if place in ["cave", "wreck"] else 112
+	for place: String in ["grassland", "forest", "desert", "snow", "swamp", "mountains", "cave", "hollow_tree", "well", "wreck"]:
+		var size := 96 if place == "wreck" else 112
 		var fine := true
 		for part: Dictionary in w.landmarks.parts_of(place):
 			for box: Array in part["rects"] + part["solid"]:

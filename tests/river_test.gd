@@ -30,6 +30,7 @@ func _run() -> void:
 	await _fall()
 	await _raft()
 	await _cave()
+	_one_level()
 	await _saved()
 	await _older_world()
 	SaveSystem.delete()
@@ -179,6 +180,7 @@ func _cave() -> void:
 	_check(w.get_tile(mouth) == w.T.WATER and inside.call(0, -1) == w.T.WATER and inside.call(1, -5) == w.T.WATER, "the water runs in")
 	_check(range(1, 6).all(func(y: int) -> bool: return TileDefs.is_walkable(inside.call(2, -y))), "beside a bank")
 	_check(w.is_open(Levels.on(mouth + Vector2i(3, -5), level)) and inside.call(3, -6) == TileDefs.id_of("CAVE_STAIRS"), "to stairs further down")
+	_check(w.inside.runs_in(mouth + Vector2i.UP) and not w.inside.runs_in(mouth + Vector2i(2, -1)) and not w.inside.runs_in(mouth + Vector2i(0, -2)), "its banks go on up to the rock, and only there")
 	_check(_water(mouth, 60).size() >= 20, "it comes from somewhere")
 	var player: Node2D = w.player
 	player.position = w.cell_to_world(mouth + Vector2i(2, 0))
@@ -188,6 +190,26 @@ func _cave() -> void:
 			w.level = w.bodies.level_after(w.level, player.position, to)
 			player.position = to
 	_check(w.level == level, "you walk in along it")
+
+
+## No tree, rock or bush whose picture lies on two levels, and none in front of a fall.
+func _one_level() -> void:
+	print("What grows")
+	var heights: Heights = w.map.generator.heights
+	var seen := 0
+	var wrong := 0
+	for x in range(-64, 64):
+		for y in range(-64, 64):
+			var cell := Vector2i(x, y)
+			var def := TileDefs.get_def(w.get_tile(cell))
+			if def["walkable"] or not def.has("object"):
+				continue
+			seen += 1
+			for step in Heights.CROWN if def["object"].get("sheet", "") == "trees" else Heights.BESIDE:
+				if heights.at(cell + step) != heights.at(cell):
+					wrong += 1
+					break
+	_check(seen > 300 and wrong == 0, "%d plants and rocks, %d of them on two levels" % [seen, wrong])
 
 
 func _saved() -> void:

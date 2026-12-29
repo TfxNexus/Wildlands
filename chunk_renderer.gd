@@ -282,9 +282,13 @@ func _render_corner(at: Vector2i, onto: Sheets = _open) -> void:
 	var levels: Array[int] = []
 	var land := 0
 	var deep := 0
+	var under_rock := false   # no foam up on the cliff
 	for i in 4:
 		var cell := at + QUAD[i]
 		var level := TileArt.ORDER.find(int(TileDefs.get_def(_world.ground_type(cell))["terrain"])) + 1  # 0 is water
+		if level > 0 and onto == _open and _world.inside.runs_in(cell):
+			level = 0   # a river that goes on into the hill keeps its banks
+			under_rock = true
 		levels.append(level)
 		if level > 0:
 			land |= 1 << i
@@ -294,7 +298,7 @@ func _render_corner(at: Vector2i, onto: Sheets = _open) -> void:
 		onto.deep.set_cell(Levels.flat(at), 0, Vector2i(0, 1 + deep))
 	if land == 0:
 		return
-	if land != 15:
+	if land != 15 and not (under_rock and _world.heights.is_face(at)):
 		onto.shore.set_cell(Levels.flat(at), 0, Vector2i(land, 0))
 	for level in range(1, TileArt.TERRAINS + 1):
 		# the lowest land always reaches the water, so coasts keep a sandy rim

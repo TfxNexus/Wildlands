@@ -53,7 +53,7 @@ static func biome(named: String) -> Texture2D:
 ## A place you can travel to: "ruin", "wreck", "cave", "chest", "mine", "grotto", "hill" or "peak".
 static func site(kind: String) -> Texture2D:
 	if Landmarks.WAYS.has(kind):
-		return _cut(load(Landmarks.WAYS_SHEET), Vector2i(Landmarks.WAYS[kind][0], 0), 96)
+		return _cut(load(Landmarks.WAYS_SHEET), Vector2i(Landmarks.WAYS[kind][0], 0), Landmarks.WAYS_SIZE)
 	match kind:
 		"ruin": return _cut(load(Landmarks.RUIN_SHEET), Vector2i.ZERO, 112)
 		"waterfall": return _part("res://assets/art/waterfall.png", Rect2(0, 8, 48, 64))

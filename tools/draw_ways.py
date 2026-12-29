@@ -1,4 +1,4 @@
-"""Draws the ways down into the caves (landmarks.gd): assets/art/ways.png, 96 px cells in one row:
+"""Draws the ways down into the caves (landmarks.gd): assets/art/ways.png, 112 px cells in one row:
 mine head, sinkhole in grass, sinkhole in the desert, hollow tree, crevasse, well.
 Also cave_stairs.png (24 px, the way down inside a hill), daylight.png (what falls through a
 hole into the cave) and hanging.png (roots and icicles over the mouth of a hillside cave).
@@ -13,10 +13,12 @@ import random
 
 from PIL import Image
 
+import draw_holes
 from draw_climbs import DARK, DEEP, FACE, HERE, INK, LIGHT, ROPE, ROPE_DARK, SHADOW, SHINE, WOOD, box, dot, rgb, stake, strand
 
 ART = os.path.join(HERE, "..", "assets", "art")
-C = 96
+C = 96         # what stands is drawn on 96 px, in the lower middle of its cell
+CELL = draw_holes.N
 FLOOR = [rgb(c) for c in ("171222", "211a30", "2f2640", "433856", "5c5070", "7b6f8c")]   # the caves, dark to lit
 VOID = rgb("100c16")
 BARK = [rgb(c) for c in ("2e1a18", "452c20", "5b3a28", "754c32", "93643f", "b58152")]
@@ -54,112 +56,6 @@ def on_ground(img, spots):
                     under.putpixel((x, y), SHADOW)
     under.alpha_composite(img)
     return under
-
-
-# --- Holes in the ground -----------------------------------------------------------------
-
-def hole(tones, top_of, low_of, x0, x1, deep, seed, lit, grass):
-    """You look in from the south: the far wall shows, the near one is hidden by its own edge."""
-    rng = random.Random(seed)
-    img = new()
-    tops = {x: top_of(x) for x in range(x0, x1 + 1)}
-    lows = {x: low_of(x) for x in range(x0, x1 + 1)}
-    inside = lambda x, y: x in tops and tops[x] <= y <= lows[x]
-    # trodden, cracked earth round the edge
-    for x in range(x0 - 4, x1 + 5):
-        for y in range(C):
-            if inside(x, y):
-                continue
-            near = min((abs(i) + abs(j) for i in range(-4, 5) for j in range(-4, 5) if inside(x + i, y + j)), default=9)
-            if near <= 2 or (near == 3 and (x * 7 + y * 5 + seed) % 3) or (near == 4 and (x * 5 + y * 3 + seed) % 4 == 0):
-                img.putpixel((x, y), tones[5 if near == 1 else 4 if near == 2 else 3])
-    middle = (x0 + x1) / 2
-    for x in range(x0, x1 + 1):
-        side = (x - middle) / ((x1 - x0) / 2)
-        wall = min(lows[x] - tops[x], round(deep * (1 - 0.35 * abs(side) ** 3)))
-        for y in range(tops[x], lows[x] + 1):
-            down = y - tops[x]
-            if down < wall:       # rock in broken layers, darker further down
-                layer = (down + (x // 5 * 3 + seed) % 4) // 5
-                joint = (down + (x // 5 * 3 + seed) % 4) % 5 == 4 or (x + layer * 3) % 7 == 0
-                tone = 4.4 - 4.4 * down / deep + (0.7 if side > 0.45 else -0.9 if side < -0.55 else 0)
-                tone -= 1.1 if joint else 0
-                tone = int(max(-1, tone))
-                img.putpixel((x, y), VOID if tone < 0 else tones[tone])
-            else:                 # the floor of the cave, bright where daylight falls
-                cx, cy, rx, ry = lit
-                far = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                tone = 5 if far < 0.35 else 4 if far < 0.7 else 3 if far < 1.1 else 2 if far < 1.7 else 1
-                if (x * 3 + y * 5 + (x * y) % 7) % 11 == 0:
-                    tone = max(0, tone - 1)
-                if down - wall < 2:
-                    tone = max(0, tone - 2)
-                img.putpixel((x, y), FLOOR[tone])
-        img.putpixel((x, tops[x]), tones[0])
-        for up in (1, 2):         # the near edge catches the light
-            if lows[x] + up < C:
-                img.putpixel((x, lows[x] + up), tones[5 if up == 1 else 2])
-    for _ in range(5):            # stones that fell in
-        x = rng.randint(int(lit[0] - lit[2]), int(lit[0] + lit[2]))
-        y = rng.randint(int(lit[1] - lit[3] / 2), int(lit[1] + lit[3]))
-        if inside(x, y + 3) and inside(x + 3, y + 3) and inside(x - 1, y - 1):
-            box(img, x, y, x + 3, y + 2, tones[3])
-            box(img, x, y, x + 2, y, tones[5])
-            box(img, x + 3, y + 1, x + 3, y + 2, tones[1])
-            box(img, x, y + 3, x + 3, y + 3, FLOOR[0])
-    if grass:                     # turf hangs over the far edge
-        for x in range(x0 + 1, x1):
-            long = 1 + (x * 5 + seed) % 4 + (2 if (x * 3 + seed) % 11 == 0 else 0)
-            for y in range(tops[x] - 2, tops[x] + long):
-                dot(img, x, y, tones[6 if y < tops[x] - 1 else 7 if y < tops[x] + long - 1 else 8])
-    return img
-
-
-def way_in(img, x, top, bottom):
-    strand(img, [(x + 1, y) for y in range(top + 5, bottom)])
-    stake(img, x, top)
-    box(img, x - 1, top - 1, x + 4, top - 1, INK)
-    for y in range(top, top + 7):
-        dot(img, x - 1, y, INK)
-        dot(img, x + 4, y, INK)
-
-
-def sinkhole(row, grass):
-    wave = lambda x, s: 1.6 * math.sin(x * 0.31 + s) + 1.1 * math.sin(x * 0.73 + s * 2)
-    half = lambda x: math.sqrt(max(0.0, 1 - ((x - 47.5) / 36.5) ** 2)) ** 0.8
-    img = hole(tones_of(row), lambda x: round(63 - 24 * half(x) + wave(x, row)), lambda x: round(65 + 21 * half(x) + wave(x, row + 2)),
-               12, 83, 24, 3 + row, (52, 75, 19, 8), grass)
-    way_in(img, 40, 33, 72)
-    return img
-
-
-def crevasse():
-    tones = tones_of(3)
-    jag = [0, 2, 4, 2, 3, 0, -2, 0, 1, -2, -3, -1, 0]
-    def middle(x):
-        i = (x - 6) / 84 * (len(jag) - 1)
-        a = int(i)
-        return 76 + jag[a] + (jag[min(a + 1, len(jag) - 1)] - jag[a]) * (i - a) - (x - 48) * 0.12
-    wide = lambda x: min(1.0, (x - 5) / 26, (91 - x) / 30)
-    img = hole(tones, lambda x: round(middle(x) - 13 * wide(x)), lambda x: round(middle(x) + 7 * wide(x)), 6, 90, 22, 8, (50, 90, 1, 1), False)
-    for x in range(8, 89):        # blue ice in the far wall
-        top = round(middle(x) - 13 * wide(x))
-        low = round(middle(x) + 7 * wide(x))
-        for y in range(top + 1, low + 1):
-            down = (y - top) / 21
-            shade = ("9fd4ee", "6fb0dc", "4787c0", "2f619c", "214676", "182f54")[min(5, int(down * 6 + ((x // 4 + y // 5) % 3 == 0)))]
-            img.putpixel((x, y), rgb(shade))
-        if (x * 7) % 9 == 0 and low - top > 9:
-            for y in range(top + 1, top + 7):
-                dot(img, x, y, rgb("d4eefa"))
-    way_in(img, 55, 55, 78)
-    # snow drifts against it
-    for x in range(10, 88, 1):
-        top = round(middle(x) - 13 * wide(x))
-        if math.sin(x * 0.4) + math.sin(x * 0.17) > 0.5 and not 53 <= x <= 60:
-            dot(img, x, top, tones[6])
-            dot(img, x, top + 1, tones[5])
-    return img
 
 
 # --- Things that stand ----------------------------------------------------------------------
@@ -440,14 +336,8 @@ def daylight():
 
 
 def hanging():
-    """32 px cells, laid over mouths.png: roots, icicles, a river that runs in."""
-    img = Image.new("RGBA", (96, 32))
-    for x in range(8, 24):
-        for y in range(17, 32):
-            t = (y - 17) / 14
-            sparkle = (x * 5 + y * 3) % 17 == 0 and y > 22
-            tone = rgb("62a8e6") if sparkle else rgb("3d86d0") if (x + y * 3) % 13 == 0 else rgb("2a64a8")
-            img.putpixel((64 + x, y), tone[:3] + (int(255 * min(1, round(t * 6 + 0.4) / 6)),))
+    """32 px cells, laid over mouths.png: roots, icicles."""
+    img = Image.new("RGBA", (64, 32))
     for x, long in ((8, 9), (10, 5), (13, 7), (17, 4), (20, 8), (22, 12)):
         for i in range(long):
             bend = round(math.sin(i * 0.6 + x))
@@ -463,10 +353,11 @@ def hanging():
 
 
 def main():
-    pictures = [mine_head(), sinkhole(0, True), sinkhole(2, False), hollow_tree(), crevasse(), well()]
-    sheet = Image.new("RGBA", (C * len(pictures), C))
+    pictures = [mine_head(), draw_holes.sinkhole(tones_of(0), True, 5), draw_holes.sinkhole(tones_of(2), False, 9),
+                hollow_tree(), draw_holes.crevasse(), well()]
+    sheet = Image.new("RGBA", (CELL * len(pictures), CELL))
     for i, img in enumerate(pictures):
-        sheet.paste(img, (i * C, 0))
+        sheet.paste(img, (i * CELL + (CELL - img.width) // 2, CELL - img.height))
     sheet.save(os.path.join(ART, "ways.png"))
     cave_stairs().save(os.path.join(ART, "cave_stairs.png"))
     daylight().save(os.path.join(ART, "daylight.png"))

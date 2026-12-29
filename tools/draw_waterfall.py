@@ -1,5 +1,7 @@
 """Draws the waterfall (rivers.gd): assets/art/waterfall.png, 4 frames of 48 x 72 px side by
-side. The water is 32 px wide from x = 8, bends over the edge at y = 14, falls 32 px and foams
+side, and river_in.png, a river that runs into a cave (interior.gd): 32 x 40 px cells laid over
+mouths.png, 4 frames across, rows: no bank, bank on the left, on the right, on both sides. It is
+cut from water.png and foam.png, so it is the same water as outside. In waterfall.png the water is 32 px wide from x = 8, bends over the edge at y = 14, falls 32 px and foams
 in the pool below. Original, in the colours of water.png and foam.png.
 
 Usage (from the project folder):   python tools/draw_waterfall.py      Requires Pillow.
@@ -95,7 +97,40 @@ def frame(n):
     return img
 
 
+def river_in():
+    art = os.path.dirname(OUT)
+    water = Image.open(os.path.join(art, "water.png")).convert("RGBA")
+    foam = Image.open(os.path.join(art, "foam.png")).convert("RGBA")
+    dark, cold = (16, 12, 22), (13, 18, 56)
+    blend = lambda a, b, t: tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+    sheet = Image.new("RGBA", (32 * 4, 40 * 4))
+    for banks in range(4):
+        for n in range(4):
+            for y in range(15, 35):
+                for x in range(16):
+                    tone = water.getpixel((n * 16 + x, (y - 16) % 16))[:3]
+                    if x % 16 in (3, 4, 10, 11) and (y * 2 + x + n * 3) % 11 == 0:
+                        tone = blend(tone, (168, 218, 242), 0.45)     # it draws together and runs
+                    for side, column in ((1, 5), (2, 10)):
+                        if banks & side and (x < 8) == (side == 1):
+                            f = foam.getpixel((column * 16 + (x + 8) % 16, n * 16 + y % 16))
+                            tone = blend(tone, f[:3], f[3] / 255)
+                    ragged = [0, 1, 0, -1, 0, 0, 1, 0][(x * 5 + banks) % 8] * 0.6
+                    deep = min(1.0, max(0.0, (32 - y + ragged) / 17))
+                    deep = round(deep * 7) / 7                        # steps, not a smooth fade
+                    tone = blend(blend(tone, cold, 0.34), dark, deep ** 1.15)
+                    sheet.putpixel((n * 32 + 8 + x, banks * 40 + y), tone + (255,))
+                if banks & 2 and 19 < y < 32:                              # wet stones along the bank
+                    lit = 1 - (32 - y) / 14
+                    for x, tone in ((14, (96, 84, 104)), (15, (62, 52, 70))):
+                        if (y + (x == 14)) % 5:
+                            sheet.putpixel((n * 32 + 8 + x, banks * 40 + y), blend(dark, tone, 0.3 + 0.7 * lit) + (255,))
+    sheet.save(os.path.join(art, "river_in.png"))
+    print("river_in.png", sheet.size)
+
+
 def main():
+    river_in()
     sheet = Image.new("RGBA", (W * FRAMES, H))
     for n in range(FRAMES):
         sheet.paste(frame(n), (n * W, 0))

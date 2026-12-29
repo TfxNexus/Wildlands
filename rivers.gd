@@ -25,8 +25,9 @@ const NOWHERE := Vector2i(-1, -1)
 enum {STUCK, GOES_ON, ENDS}
 
 const CODE := """shader_type canvas_item;
+uniform float speed = 9.0;   // pictures a second
 void vertex() {
-	UV.x += floor(mod(TIME * 9.0, 4.0)) * 0.25;
+	UV.x += floor(mod(TIME * speed, 4.0)) * 0.25;
 }
 """
 
@@ -38,7 +39,8 @@ var _looked := {}       # area -> [heights, flags, rows done]
 var _work := {}         # area -> how far the search for its river is, see step()
 var _pictures := {}     # foot of a fall -> Sprite2D
 var _holder := Node2D.new()
-static var _moving := _make_moving()
+static var _moving := _make_moving(9.0)
+static var still := _make_moving(1.0 / TileArt.WATER_FRAME_SECONDS)   # as fast as other water
 
 
 func _init(world: Node2D, marks: Landmarks) -> void:
@@ -47,10 +49,11 @@ func _init(world: Node2D, marks: Landmarks) -> void:
 	_holder.z_index = -1
 
 
-static func _make_moving() -> ShaderMaterial:
+static func _make_moving(speed: float) -> ShaderMaterial:
 	var out := ShaderMaterial.new()
 	out.shader = Shader.new()
 	out.shader.code = CODE
+	out.set_shader_parameter("speed", speed)
 	return out
 
 
@@ -232,7 +235,7 @@ func _into_lake(region: Vector2i, grid: AStarGrid2D, from: Vector2i, wet: Dictio
 	for y in range(EDGE, SIZE - EDGE - 1):
 		for x in range(EDGE, SIZE - EDGE - 1):
 			var at := Vector2i(x, y)
-			if flags[y * SIZE + x] == LAKE and not grid.is_point_solid(at) \
+			if flags[y * SIZE + x] == LAKE and not grid.is_point_solid(at) and _is_wide(flags, y * SIZE + x) \
 					and (best.x < 0 or (at - from).length_squared() < (best - from).length_squared()):
 				best = at
 	if best.x < 0:
@@ -240,6 +243,11 @@ func _into_lake(region: Vector2i, grid: AStarGrid2D, from: Vector2i, wet: Dictio
 	var way := grid.get_id_path(from, best)
 	_wet_path(wet, way)
 	return not way.is_empty()
+
+
+## A lake, not a puddle: a river that ends in one looks cut off.
+static func _is_wide(flags: PackedByteArray, i: int) -> bool:
+	return flags[i - 2] == LAKE and flags[i + 2] == LAKE and flags[i - 2 * SIZE] == LAKE and flags[i + 2 * SIZE] == LAKE
 
 
 ## Into the side of a hill, where the water goes on beside a bank that you can walk on.
@@ -377,8 +385,15 @@ func _fill(region: Vector2i, wet: Dictionary, feet: Array[Vector2i]) -> void:
 	var corner := region * SIZE
 	for cell: Vector2i in wet:
 		_marks.put_water(corner + cell)
+	for cell: Vector2i in wet:   # you can walk along it, and nothing stands half in the water
+		for way in Heights.DOWNS:
+			if not wet.has(cell + way):
+				_marks.clear_plant(corner + cell + way)
 	for foot in feet:
 		falls.append(corner + foot)
+		for x in range(-2, 4):       # nothing hides a fall
+			for y in range(-3, 6):
+				_marks.clear_plant(corner + foot + Vector2i(x, y), true)
 		_marks.sites.append({"type": "waterfall", "cell": corner + foot + Vector2i(1, 2), "biome": ""})
 		_draw(corner + foot)
 

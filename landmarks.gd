@@ -8,7 +8,8 @@ extends RefCounted
 
 const RUIN_SHEET := "res://assets/art/pack/landmarks.png"  # 112 px cells
 const BUILT_SHEET := "res://assets/art/pack/structures.png"# 96 px cells: the wreck in column 1
-const WAYS_SHEET := "res://assets/art/ways.png"          # 96 px cells
+const WAYS_SHEET := "res://assets/art/ways.png"          # 112 px cells
+const WAYS_SIZE := 112
 const PARTS_PATH := "res://data/places.json"
 const CHEST_SHEET := "res://assets/art/pack/stations.png"  # 48 px: closed in column 2, open in 3
 const CHEST_SIZE := 48
@@ -195,6 +196,28 @@ func _clear_above(grid: Dictionary, cell: Vector2i, rows: int, floor_id: int) ->
 			var type: int = grid.get(at, _world.map.generator.tile_at(at) if _world.map != null else floor_id)
 			if not TileDefs.is_walkable(type) and not TileDefs.harvest(type).is_empty():
 				grid[at] = floor_id
+	if _world.map != null:
+		_clear_trees(Rect2i(cell - Vector2i(5, 6), Vector2i(11, 11)))
+		for x in range(-4, 5):   # and nothing smaller right beside it
+			for y in range(-6, 4):
+				clear_plant(cell + Vector2i(x, y))
+
+
+## Endless map: no tree here, whose crown would cover what stands behind or beside it.
+func _clear_trees(area: Rect2i) -> void:
+	for x in range(area.position.x, area.end.x):
+		for y in range(area.position.y, area.end.y):
+			clear_plant(Vector2i(x, y), true)
+
+
+## Endless map: plain ground instead of the tree, rock or bush that would grow here.
+func clear_plant(cell: Vector2i, trees_only: bool = false) -> void:
+	if _cleared.has(cell):
+		return
+	var def := TileDefs.get_def(_world.map.generator.tile_at(cell))
+	if def["walkable"] or not def.has("object") or (trees_only and def["object"].get("sheet", "") != "trees"):
+		return
+	_cleared[cell] = TileDefs.id_of(FLOOR.get(def.get("biome", ""), "GRASS"))
 
 
 ## Has the area of this chunk been decided? If not, this works out a part of its hills, so that
@@ -329,7 +352,7 @@ func has_hillside_room(low: Vector2i, room: Vector2i, wide: int) -> bool:
 	for x in range(-room.x - 1, room.x + wide + 1):   # solid hill all round, and level ground in front
 		for y in range(-room.y - 1, 2):
 			var top := low + Vector2i(x, y)
-			if heights.slope_on(top) != null or _blocked.has(top) or under_picture.has(top) and y < 0:
+			if heights.slope_on(top) != null or _blocked.has(top) or under_picture.has(top) and y < 0 or hollow.has(Levels.on(top, level)):
 				return false
 			if (y < 0 and heights.at(top) < level) or (y >= 0 and x >= -1 and x <= wide and (heights.at(top) != level - 1 or heights.is_face(top) or generator.is_water(top))):
 				return false
@@ -358,6 +381,7 @@ func open_hillside(low: Vector2i, room: Vector2i, wet: bool = false) -> void:
 			if not TileDefs.is_walkable(type) or TileDefs.get_def(type).has("hazard"):
 				var biome: String = TileDefs.get_def(type).get("biome", "")
 				_cleared[low + Vector2i(x, y)] = TileDefs.id_of(FLOOR.get(biome, "GRASS"))
+	_clear_trees(Rect2i(low - Vector2i(2, 0), Vector2i(wide + 4, 5)))   # nor hides it
 	sites.append({"type": "river cave" if wet else "hillside", "cell": low + Vector2i(2 if wet else 0, 0), "biome": TileDefs.get_def(generator.tile_at(low)).get("biome", "")})
 	_dig_below(Levels.flat(steps))
 	if _world.inside != null:
@@ -497,7 +521,7 @@ func _add_sprite(site: Dictionary) -> void:
 			_chests[site["cell"]] = s
 		_:
 			s.texture = load(WAYS_SHEET)
-			size = 96
+			size = WAYS_SIZE
 			column = WAYS[site["type"]][0] + int(site["type"] == "sinkhole" and site["biome"] == "desert")
 	s.region_enabled = true
 	s.region_rect = Rect2(column * size, 0, size, size)

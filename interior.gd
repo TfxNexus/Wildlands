@@ -18,13 +18,13 @@ const FIRST_COLUMN: Array[int] = [0, 4, 5, 6]   # in mouths.png; a southern mout
 
 ## What hangs over a hillside cave: columns of hanging.png.
 const HANGING := {"grassland": 0, "forest": 0, "swamp": 0, "snow": 1}
-const RIVER_IN := 2           # water that runs into the dark
 
 var _world: Node2D
 var _open := {}       # cells of the tunnel you are in -> steps to daylight
 var _cover := {}      # cells of the surface that are taken away -> the cell inside that shows
 var _dug := {}        # chunk of the surface -> {cell inside: true}
 var _drawn := {}      # chunks of the surface that are on screen
+var _thin := {}       # trees beside the opened part, see-through for now
 var _mouths := {}     # cell inside -> [Sprite2D]
 var _redo := {}       # cells that changed since the tunnel was last drawn
 var _ends := {}       # cells of the tunnel -> true if they lie next to daylight
@@ -226,6 +226,7 @@ func _rebuild(here: Vector2i) -> void:
 			_uncover(top)
 	var before := _cover
 	_cover = cover
+	_thin_out()
 	_todo = _todo.filter(func(top: Vector2i) -> bool: return cover.has(top))
 	var waiting := {}
 	for top in _todo:
@@ -249,6 +250,22 @@ func _draw(top: Vector2i) -> void:
 	_world._chunks.draw_inside(_cover[top], _sheets)
 	if _world._chunks.objects.has(top):
 		_world._chunks.objects[top].hide()
+
+
+## Trees on the hill whose crowns hang over the opened part turn see-through.
+func _thin_out() -> void:
+	for cell: Vector2i in _thin:
+		if _world._chunks.objects.has(cell):
+			_world._chunks.objects[cell].self_modulate.a = 1.0
+	_thin.clear()
+	for top: Vector2i in _cover:
+		for step in Heights.CROWN:
+			var cell := top - step
+			if _thin.has(cell) or _cover.has(cell) or not _world._chunks.objects.has(cell):
+				continue
+			if TileDefs.get_def(_world.get_tile(cell)).get("object", {}).get("sheet", "") == "trees":
+				_thin[cell] = true
+				_world._chunks.objects[cell].self_modulate.a = ChunkRenderer.FADE_ALPHA
 
 
 func _is_near_change(cell: Vector2i) -> bool:
@@ -296,6 +313,7 @@ func _close() -> void:
 	for top: Vector2i in _cover:
 		_uncover(top)
 	_cover = {}
+	_thin_out()
 	_todo.clear()
 
 
@@ -388,12 +406,32 @@ func _draw_mouth(cell: Vector2i) -> void:
 		if way == Vector2i.DOWN and hangs >= 0 and _world.landmarks.hollow.has(cell) and not _by_river(cell):
 			_hang(part, hangs)
 		if way == Vector2i.DOWN and _world.get_tile(cell) == _world.T.WATER:
-			_hang(part, RIVER_IN)
+			part.add_child(_river_in(cell))
 	if parts.is_empty():
 		return
 	_mouths[cell] = parts
 	if not _open.has(cell):
 		_world._chunks._set_object(cell, TileDefs.get_def(_world.get_tile(cell)))
+
+
+## The river in its mouth: the same water as outside, that gets lost in the dark.
+func _river_in(cell: Vector2i) -> Sprite2D:
+	var water := Sprite2D.new()
+	water.texture = load("res://assets/art/river_in.png")
+	water.region_enabled = true
+	var banks := int(_world.get_tile(cell + Vector2i.LEFT) != _world.T.WATER) + 2 * int(_world.get_tile(cell + Vector2i.RIGHT) != _world.T.WATER)
+	water.region_rect = Rect2(0, banks * 40, MOUTH_SIZE, 40)   # a little longer: over the grass at the foot
+	water.position.y = 4
+	water.material = Rivers.still
+	return water
+
+
+## Is this the foot of a cliff that a river runs into?
+func runs_in(cell: Vector2i) -> bool:
+	if Levels.of(cell) != 0 or not _world.heights.is_face(cell) or _world.heights.is_face(cell + Vector2i.DOWN):
+		return false
+	var within := Levels.on(cell, _world.heights.at(cell))
+	return is_dug(within) and _world.get_tile(within) == _world.T.WATER
 
 
 ## Beside water that runs in, in the same mouth?

@@ -41,7 +41,10 @@ const RIDGE_FAR := 5       # tiles from its first tile that a ridge can reach
 const SPOT := 8            # tiles: places for a ridge are looked up in squares of this size
 ## The tiles that the picture of a tree covers, seen from its foot.
 const CROWN: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, -1), Vector2i(1, -1),
-	Vector2i(-2, -1), Vector2i(2, -1), Vector2i(0, -2), Vector2i(-1, -2), Vector2i(1, -2), Vector2i(-2, -2), Vector2i(2, -2), Vector2i(0, -3)]
+	Vector2i(-2, -1), Vector2i(2, -1), Vector2i(0, -2), Vector2i(-1, -2), Vector2i(1, -2), Vector2i(-2, -2), Vector2i(2, -2), Vector2i(0, -3),
+	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(1, 1), Vector2i(-2, 0), Vector2i(2, 0), Vector2i(-1, -3), Vector2i(1, -3)]
+## The same for a rock, bush or cactus.
+const BESIDE: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(0, -2)]
 const DOWNS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 ## Plain ground for the cliffs and the ends of a ramp, where nothing may grow.
 const PLAIN := {"beach": "SAND", "grassland": "GRASS", "forest": "FOREST_FLOOR", "desert": "DESERT",
@@ -380,18 +383,23 @@ func cleared(cell: Vector2i, tile: int) -> int:
 	if not hilly:
 		return tile
 	var def := TileDefs.get_def(tile)
-	var tall: bool = ridges and def.get("object", {}).get("sheet", "") == "trees"
-	if not (is_slope(cell) or _ends_ramp(cell) or (tall and _spans_two(cell))):
-		return tile
 	if def["walkable"] and not def.has("hazard"):
+		return tile
+	var reach: Array[Vector2i] = []
+	if ridges and def.has("object"):
+		reach = CROWN if def["object"].get("sheet", "") == "trees" else BESIDE
+	if not (is_slope(cell) or _ends_ramp(cell) or _spans_two(cell, reach)):
 		return tile
 	return TileDefs.id_of(PLAIN.get(def.get("biome", ""), "GRASS"))
 
 
-## Would the crown of a tree here hang over another level? It looked as if it stood on both.
-func _spans_two(cell: Vector2i) -> bool:
+## Would the picture of a tree or rock here hang over another level? It looked as if it stood
+## on both.
+func _spans_two(cell: Vector2i, reach: Array[Vector2i]) -> bool:
+	if reach.is_empty():
+		return false
 	var level := at(cell)
-	for step in CROWN:
+	for step in reach:
 		if at(cell + step) != level or slope_on(cell + step) != null:
 			return true
 	return false

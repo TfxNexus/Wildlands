@@ -26,7 +26,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `climbs.png` | 48×48, 5 across | Ladder, and the wooden edges of the stairs (the stone is drawn by `hills.gdshader`), down to the south over one row of rock, east, west, north, and south over two rows (`draw_climbs.py`) |
 | `climbs_tall.png` | 80×80, 2 across | The same down the side of a tall cliff, east and west: the ladder one tile long, the stairs two (`draw_climbs.py`) |
 | `cliffs.png` | 64×64 per land | Rock that repeats every way, in grey steps that stand for the colours in `cliff_colours.png`. `hills.gdshader` shapes and lights it (`draw_cliffs.py`) |
-| `ways.png` | 96×96 | Ways down: mine head, sinkhole in grass, sinkhole in sand, hollow tree, crevasse, well (`draw_ways.py`, also `cave_stairs.png`, `daylight.png`, `hanging.png`) |
+| `ways.png` | 112×112 | Ways down: mine head, sinkhole in grass, sinkhole in sand, hollow tree, crevasse, well (`draw_ways.py`; the holes are in `draw_holes.py`, also `cave_stairs.png`, `daylight.png`, `hanging.png`) |
 | `bridges.png` | 48×48 | Rope bridge: end, two middles, end, single; rows east-west, its front rope, north-south, shadows (`draw_bridges.py`) |
 | `mouths.png` | 32×32, a row per land | Mouths of tunnels: front alone, left end, middle, right end, east, west, back (`draw_mouths.py`, after `draw_cliffs.py`) |
 | `cliff_colours.png` | 12×1 per land | Colours of the rock, the edge on top, the light and the plants at the foot |
@@ -35,6 +35,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
 | `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |
 | `waterfall.png` | 192×72 | Four frames of 48×72 side by side: a fall two tiles wide and two high, edge at y 14, foam at y 47 (`draw_waterfall.py`) |
+| `river_in.png` | 128×160 | River in a cave mouth, 32×40 cells laid over `mouths.png`: 4 frames across; rows: no bank, left, right, both. Cut from `water.png` and `foam.png`, so run `draw_waterfall.py` again when those change |
 | `digging.png` | 64×144 | Columns: three dig stages and the hole. One row per natural terrain (1 to 9), so the soil fits the ground |
 | `paths.png` | 256×384 | Six paths (stepping stones, boardwalk, cobbles, bricks, white and blue bricks), 4 rows each: the quarters of a pattern of 2 × 2 tiles. Columns: the sides where the path goes on (1 north, 2 east, 4 south, 8 west). `draw_paths.py`, which also makes the icons |
 | `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
