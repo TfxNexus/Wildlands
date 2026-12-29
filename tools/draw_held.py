@@ -14,7 +14,7 @@ INK = (29, 22, 38, 255)
 CELL, ICON, ACROSS = 32, 16, 16
 SMALL = 9            # px, the longest side of food and materials, without the outline
 # where the fist holds a long thing, on its icon
-GRIPS = {"axe": (5, 11), "pickaxe": (5, 11), "sword": (3, 12), "blade": (3, 12), "shovel": (5, 11),
+GRIPS = {"axe": (5, 11), "pickaxe": (5, 11), "hammer": (5, 10), "sword": (3, 12), "blade": (3, 12), "shovel": (5, 11),
          "rod": (3, 12), "arrow": (7, 8), "torch": (7, 12)}
 BOW = [".##.....", "#ej#....", "#Wee#...", ".W#ee#..", ".W.#de#.", ".W.#de#.", ".W..#de#", ".W..#de#", ".W..#jh#", ".W..#zZ#"]
 BOW_COLOURS = {"#": "1d1626", "e": "d8a66a", "d": "ae7845", "j": "ffd95c", "h": "c87a1c", "W": "b8ab9c", "z": "c23a3a", "Z": "7c1f2c"}

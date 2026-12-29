@@ -902,8 +902,8 @@ func _test_building() -> void:
 	inv.add("wood", 100)
 	inv.add("stone", 10)
 	inv.add("hide", 2)
-	_check("building pieces can be crafted", ["wall", "door", "floor", "bed", "storage"].all(func(id: String) -> bool:
-		return Crafting.craft(_recipe(id), inv)) and inv.count("wall") == 2 and inv.count("floor") == 3)
+	_check("building pieces can be crafted", ["hammer", "bed", "storage"].all(func(id: String) -> bool:
+		return Crafting.craft(_recipe(id), inv)))
 	_check("every item and status has an icon", (ItemDefs.order() + ["heart_full", "hunger_full", "thirst_full",
 		"stamina", "cold", "mild", "hot"]).all(func(id: String) -> bool:
 			return Icons.has(id) and Icons.region(id).end.y <= (load(Icons.PATH) as Texture2D).get_height()))

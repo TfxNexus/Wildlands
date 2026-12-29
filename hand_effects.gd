@@ -84,6 +84,8 @@ static func motion_for(id: String) -> String:
 	if id == "":
 		return "punch"
 	var kind := ItemDefs.tool_kind(id)
+	if kind == "build":
+		return "chop"
 	return kind if kind in ["chop", "mine", "dig"] else "swing"
 
 

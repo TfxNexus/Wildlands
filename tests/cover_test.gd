@@ -35,11 +35,12 @@ func _run() -> void:
 		_check(w.ground_type(spot) == w.T.GRASS and w.cover_at(spot) == tile, "with the grass still below")
 		_check(not w.building.can_place(id, spot) and w.is_walkable(w.ground.map_to_local(spot)), "once, and you can walk on it")
 		_strike(spot, 3)
-		_check(w.get_tile(spot) == w.T.GRASS and w.inventory.count(id) == had, "hitting it gives it back")
+		_check(w.get_tile(spot) == w.T.GRASS and (w.inventory.count(id) == had or (id == "floor" and w.inventory.count("wood") == 1)), "hitting it gives it back, a floor as wood")
 		_check(not state.places.has(spot) or w._base[spot] != w.T.GRASS, "and leaves nothing to save")
 
 	print("Three things on one tile")
 	_clear()
+	w.inventory.remove("wood", w.inventory.count("wood"))   # room in the hotbar
 	_hold("sand_block")
 	_need("shovel")
 	w.blocks.lay("sand_block", spot)

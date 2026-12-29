@@ -99,10 +99,11 @@ func _every_piece() -> void:
 			for i in 9:
 				if w.building.piece_at(here + spot) == id:
 					w.building.strike(here + spot)
-			if w.get_tile(here + spot) != w.T.GRASS or w.inventory.count(id) != 1:
+			var back: Dictionary = load("res://hammer.gd").worth(id)
+			if w.get_tile(here + spot) != w.T.GRASS or w.inventory.count(back.keys()[0]) != int(back.values()[0]):
 				again = false
 				print("    not taken back: ", id)
-			w.inventory.remove(id, w.inventory.count(id))
+			w.inventory.remove(back.keys()[0], w.inventory.count(back.keys()[0]))
 	_check(whole, "each has an item, a tile and an icon")
 	_check(drawn, "each has a picture")
 	_check(looks.size() == 15 * SHAPES.size(), "and no two are the same (%d)" % looks.size())
@@ -115,12 +116,13 @@ func _every_piece() -> void:
 func _recipes() -> void:
 	print("Recipes")
 	var made := {}
-	for recipe in Crafting.recipes():
-		if recipe["tab"] == "Build":
-			for id: String in Crafting.outputs(recipe):
-				made[id] = true
-				if not ItemDefs.has_item(id):
-					_check(false, "%s makes %s, which does not exist" % [recipe["id"], id])
+	var kind: GDScript = load("res://hammer.gd")
+	for shape: String in kind.COST:
+		for of: String in kind.RAW:
+			var id: String = kind.piece_of(shape, of)
+			made[id] = true
+			if shape != "house" and not (ItemDefs.has_item(id) and ItemDefs.has_item(kind.RAW[of])):
+				_check(false, "the hammer makes %s, which does not exist" % id)
 	var missing: Array[String] = []
 	for set_name: String in WOODS + STONES + BRICKS:
 		for shape: String in SHAPES + (["floor"] if not set_name in BRICKS else []):

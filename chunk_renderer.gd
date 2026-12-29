@@ -12,8 +12,9 @@ const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
 const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
-	"windows", "fences", "gates", "pillars"]  # sit exactly on the grid
+	"windows", "fences", "gates", "pillars", "low_walls"]  # sit exactly on the grid
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
+const LOW_DOOR := 4       # column of low_walls.png
 const FLOOR_REPEAT := 4   # tiles: the planks in floor.png go on over 4 x 4 tiles
 # the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
 const ROCK_AROUND: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
@@ -38,6 +39,8 @@ var _open: Sheets                     # the ground under the open sky and in the
 var blend := GroundBlend.new()   # softens the lines between biomes
 var cliffs: Cliffs                    # null in a world without hills
 var _faded: Array[Sprite2D] = []
+var _low := {}                        # walls between you and the room you are in: drawn knee high
+var _low_for := []                    # where you stood when that was worked out
 static var _wind := _make_wind()  # shared by every tree and bush
 
 
@@ -235,7 +238,35 @@ func open_doors(walker: Vector2) -> void:
 			continue
 		var s: Sprite2D = objects[cell]
 		var near: bool = walker.distance_to(_world.cell_to_world(cell)) < TILE * 0.9
-		s.region_rect.position.x = (_door_column(cell) + (1 if near else 0)) * s.region_rect.size.x
+		s.region_rect.position.x = ((LOW_DOOR if _low.has(cell) else _door_column(cell)) + (1 if near else 0)) * s.region_rect.size.x
+
+
+## Inside a house the walls in front of you drop, so that you see the whole room (D-105).
+## `built` counts the changes to the map.
+func lower_walls(here: Vector2i, built: int) -> void:
+	if _low_for == [here, built]:
+		return
+	_low_for = [here, built]
+	var low := {}
+	if _world.building.is_wall(here):   # in the doorway it stays as it was
+		low = _low.duplicate()
+	else:
+		for cell: Vector2i in _world.building.room(here):
+			var wall := cell + Vector2i.DOWN
+			var def := TileDefs.get_def(_world.get_tile(wall))
+			if def.get("connects", false) and (not def.has("door") or _door_column(wall) == 0):
+				low[wall] = true
+	var changed := {}
+	for wall: Vector2i in low.merged(_low):
+		if low.has(wall) != _low.has(wall):
+			changed[wall] = true
+			for step: Vector2i in _world.DIRS4:
+				changed[wall + step] = true
+	_low = low
+	for cell: Vector2i in changed:
+		var def := TileDefs.get_def(_world.get_tile(cell))
+		if objects.has(cell) and def.get("connects", false):
+			_set_object(cell, def)
 
 
 ## Columns 0 and 1: a door in a wall running east-west; 2 and 3: north-south.
@@ -436,8 +467,18 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	var row := int(art["row"])
 	var sheet_name: String = art.get("sheet", "")
 	var rock := 0
-	if sheet_name in ["walls", "windows", "fences"]:  # a picture for every way to join up
+	var arms := 0   # low walls that begin at this high one: 1 east, 2 west
+	if _low.has(cell) and def.get("connects", false):
+		var mask := wall_mask(cell)
+		col = LOW_DOOR if def.has("door") else (mask >> 1 & 1) | (mask >> 2 & 2)
+		sheet_name = "low_walls"
+	elif sheet_name in ["walls", "windows", "fences"]:  # a picture for every way to join up
 		col = wall_mask(cell)
+		if sheet_name != "fences":
+			for i in 4:
+				if _low.has(cell + _world.DIRS4[i]):
+					col &= ~(1 << i)
+					arms |= [0, 1, 0, 2][i]
 	elif sheet_name == "stones":  # a row for each stone
 		row += Materials.ROCKS.find(Materials.stone_at(_world, cell))
 	elif sheet_name == "cave_rock":
@@ -454,12 +495,13 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	elif def.has("door"):
 		col = _door_column(cell)
 	var size: int = _sheet(sheet_name)["cell"]
+	var high: int = _sheets[sheet_name].get("high", size)
 	var s := Sprite2D.new()
 	s.texture = _sheets[sheet_name]["texture"]
 	s.region_enabled = true
-	s.region_rect = Rect2(col * size, row * size, size, size)
+	s.region_rect = Rect2(col * size, row * high, size, high)
 	s.position = foot_of(cell, sheet_name)  # y-sort point near the base
-	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
+	s.offset = Vector2(0, 2 - high / 2.0)  # the bottom of the art sits at the bottom of the cell
 	if sheet_name == "climbs":
 		s.offset.y += CLIMB_FOOT
 	elif sheet_name == "climbs_tall":
@@ -492,6 +534,14 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.add_child(vein)
 	if def.get("connects", false):
 		_floor_edges(s, cell)
+	if arms > 0:
+		var stub := Sprite2D.new()
+		stub.texture = _sheet("low_walls")["texture"]
+		stub.region_enabled = true
+		stub.region_rect = Rect2(arms * size, row * size, size, size)
+		stub.offset = Vector2(0, 2 - size / 2.0)
+		stub.show_behind_parent = true
+		s.add_child(stub)
 	_world.add_child(s)
 	objects[cell] = s
 	if Levels.is_inside(cell):
@@ -522,7 +572,7 @@ func preview(cell: Vector2i, type: int, also: Dictionary = {}) -> Dictionary:
 		col = wall_mask(cell, type, also)
 	elif def.has("door"):
 		col = _door_column(cell, type)
-	var size := Vector2.ONE * float(_sheet(sheet_name)["cell"])
+	var size := Vector2(_sheet(sheet_name)["cell"], _sheets[sheet_name].get("high", _sheets[sheet_name]["cell"]))
 	return {"texture": _sheets[sheet_name]["texture"], "region": Rect2(Vector2(col, int(art["row"])) * size, size),
 		"area": Rect2(foot_of(cell, sheet_name) + Vector2(-size.x / 2.0, 2.0 - size.y), size)}
 
@@ -531,6 +581,16 @@ func preview(cell: Vector2i, type: int, also: Dictionary = {}) -> Dictionary:
 func _floor_edges(s: Sprite2D, cell: Vector2i) -> void:
 	if _world.cover_at(cell) != WorldData.NOTHING:
 		return
+	if TileDefs.is_door(_world.get_tile(cell)):   # you see the floor through a doorway
+		var under := TileDefs.get_def(_world.cover_at(cell + Vector2i.UP))
+		if under.get("slot", "") == "cover" and not under.has("cover") and _door_column(cell) == 0:
+			var whole := Sprite2D.new()
+			whole.texture = load(TileArt.FLOOR_PATH)
+			whole.region_enabled = true
+			whole.region_rect = Rect2(posmod(cell.x, FLOOR_REPEAT) * TILE, (posmod(cell.y, FLOOR_REPEAT) + int(under.get("floor", 0)) * FLOOR_REPEAT) * TILE, TILE, TILE)
+			whole.position = _world.cell_to_world(cell) - s.position
+			whole.z_index = -1
+			s.add_child(whole)
 	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
 		var def := TileDefs.get_def(_world.cover_at(cell + side))
 		if def.get("slot", "") != "cover" or def.has("cover"):   # nothing, or a path

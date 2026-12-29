@@ -406,5 +406,7 @@
 	"roof",
 	"sandstone_roof",
 	"slate_roof",
-	"white_clay_roof"
+	"white_clay_roof",
+	"build_house",
+	"hammer"
 ]

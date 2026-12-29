@@ -19,12 +19,13 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `objects.png` | 64×96 | No longer drawn by the game since 2.2 |
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
 | `stones.png` | 192×384 | 32 px cells, six pictures each. Rows 1-6: rocks in granite, limestone, sandstone, slate, basalt, marble; rows 7-12: peaks in the same order (`draw_houses.py`) |
-| `walls.png` | 384×360 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble, red, white and blue brick (`draw_houses.py`). 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
+| `walls.png` | 384×510 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble, red, white and blue brick (`draw_houses.py`). Cells of 24×34 px, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
 | `../roofs.png` | 160×480 | One row of 32 px per material, in the order of `walls.png`: the slope to the south, north, west and east (they repeat), then the colours of ridge, edge and outline (`draw_roofs.py`). `roofs.gd` bends them over a house |
-| `windows.png`, `fences.png` (in `assets/art/`) | 384×360 | Rows and neighbour masks as in `walls.png` (`draw_pieces.py`). Stone windows have an oak frame in cut stone |
+| `windows.png` (24×34 cells), `fences.png` (24×24), both in `assets/art/` | 384×510, 384×360 | Rows and neighbour masks as in `walls.png` (`draw_pieces.py`). Stone windows have an oak frame in cut stone |
 | `gates.png` (in `assets/art/`) | 96×360 | Rows as in `walls.png`: east-west shut and open, north-south shut and open (`draw_pieces.py`) |
-| `pillars.png` (in `assets/art/`) | 24×360 | Rows as in `walls.png` (`draw_pieces.py`) |
-| `furniture.png` | 144×360 | One row per material, as in `walls.png` (`floor.png` has the woods and stones, 64 px each; those of stone and brick come from `draw_pieces.py`). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
+| `low_walls.png` (in `assets/art/`) | 144×360 | Rows as in `walls.png`: walls between you and the room you are in, knee high (joined to nothing, east, west, both), then the door shut and open (`draw_pieces.py`) |
+| `pillars.png` (in `assets/art/`) | 24×510 | 24×34 cells. Rows as in `walls.png` (`draw_pieces.py`) |
+| `doors.png` (in `assets/art/`; `furniture.png` is only a step on the way) | 96×510 | 24×34 cells. One row per material, as in `walls.png` (`floor.png` has the woods and stones, 64 px each; those of stone and brick come from `draw_pieces.py`). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | No longer used by the game |
 | `wreck.png` | 112×112 | The shipwreck (`draw_wreck.py`) |
@@ -49,7 +50,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
 | `ui.png` | 24×24, 6 across | Frames, buttons, slots and bars of every menu, from `tools/draw_ui.py`. Only the edges keep their detail; the middle is stretched. Order and edge widths are in `ui_style.gd` |
 
-In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it overlaps the tile behind.
+In the 24 px cells, the tile is the 16 px square at (4, 8), in those of 24×34 px at (4, 18); anything above it overlaps the tile behind.
 
 **Icon columns:** 0-2 wood, stone, berries; 3-8 heart and hunger (full, half, empty); 9-19 axe, pickaxe, campfire, meat, fish, rod, fiber, resin, hide, rope, raft; 20-26 mushroom, coconut, herb, salve, ore, iron axe, iron pickaxe; 27-35 cooked meat, cooked fish, stew, tea, waterskin, water, coat, sun wrap, lean-to; 36-38 thirst; 39 stamina; 40-42 cold, mild, hot; 43-47 wall, door, floor, bed, chest; then by item: 48 wood sword; 49 stone sword; 50 iron sword; 51 hide cap; 52 hide boots; 53 iron helmet; 54 iron chestplate; 55 iron boots; 56 gel; 57 slime crown; 58 boar bait; 59 king blade; 60 tusk armor; 61 copper ore; 62 coal; 63 gold ore; 64 copper ingot; 65 iron ingot; 66 gold ingot; 67 copper pickaxe; 68 copper axe; 69 copper sword; 70 gold pickaxe; 71 gold sword; 72 furnace; 73 torch; 74 wood shield; 75 iron shield; 76 bow; 77 arrow; 78 shovel; 79 anvil; 80 gold helmet; 81 gold chestplate; 82 gold boots; 83 crystal; 84 sardine; 85 trout; 86 catfish; 87 cave fish; 88 tuna; 89 iron rod. `data/icons.json` is the full list, in this order.
 

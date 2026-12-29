@@ -4,15 +4,17 @@ the front, so a house is one set. All original.
 Usage (from the project folder):   python tools/draw_walls.py      Requires Pillow.
 Run it after draw_gear.py and before build_icons.py.
 
-24 px cells where the tile is the 16 px square at (4, 8). A wall is as high as the door:
-its top is a 5 px strip, its face reaches the ground.
+Cells of 24 x 34 px where the tile is the 16 px square at (4, 18). A wall is taller than you are:
+its top is a 5 px strip, its face of 26 px reaches the ground (D-105). `low_wall` is what is left
+of a wall that stands between you and the room you are in: 24 px cells, the tile at (4, 8).
 """
 import os
 
 from PIL import Image
 
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "art", "pack")
-CELL = 24
+CELL = 24          # the width of every cell, and the height of low things
+HIGH = 34          # the height of a cell with a wall, window, door or pillar
 N, E, S, W = 1, 2, 4, 8
 
 
@@ -25,7 +27,7 @@ INK = rgb("2e1a18")
 WOOD = [rgb(c) for c in ("452c20", "5d3731", "6c4036", "82503f", "94614a", "ab7757", "c8966c", "deb588")]
 BRASS = (rgb("f2c23a"), rgb("8a5a1c"))
 LEFT, RIGHT = 8, 15          # a wall running north-south
-TOP, FACE, FOOT = 2, 7, 23   # first row of the top, of the face, and the last row
+TOP, FACE, FOOT = 2, 7, 33   # first row of the top, of the face, and the last row
 
 
 KIND = "wood"                # or "stone" or "brick": what `top` and `post` are made of
@@ -41,10 +43,11 @@ def chance(*key):
 
 
 def face(x, y):
-    """Three round logs on top of each other, with bark cracks, grain and knots."""
+    """Five round logs on top of each other, with bark cracks, grain and knots."""
     if y in (FACE, FOOT):
         return 0                                   # the shadow of the top, and of the ground
     row, part = divmod(y - FACE - 1, 5)
+    row = min(row, 4)
     tile = (x - 4) % 16
     level = (6, 6, 5, 3, 1)[part]
     if row == 0:
@@ -54,9 +57,10 @@ def face(x, y):
         level -= 1
     elif part == 0 and grain > 0.72 and row:
         level += 1
-    if row == 1 and part in (1, 2) and 3 <= tile <= 6:       # one knot, drawn out along the grain
-        level = 2 if tile in (4, 5) and part == 2 else 3 if part == 2 or tile in (4, 5) else level
-    if tile == (6, 14, 2)[row] and part in (2, 3):
+    knot = {1: 3, 3: 10}.get(row, 99)              # two knots, drawn out along the grain
+    if part in (1, 2) and knot <= tile <= knot + 3:
+        level = 2 if tile - knot in (1, 2) and part == 2 else 3 if part == 2 or tile - knot in (1, 2) else level
+    if tile == (6, 14, 2, 10, 5)[row] and part in (2, 3):
         level -= 2                                 # a crack
     return max(1, min(7, level))
 
@@ -117,17 +121,35 @@ def wall(mask):
     if mask & (N | S):  # the part running north-south covers the middle
         for y in range(TOP if not mask & N else TOP - 2, (FOOT if mask & S else FACE - 1) + 1):
             for x in range(LEFT, RIGHT + 1):
-                px[x, y] = top(x - LEFT, y - 8, RIGHT - LEFT + 1)
+                px[x, y] = top(x - LEFT, y - 2, RIGHT - LEFT + 1)
     if not mask & N and mask & S:
         for x in range(LEFT, RIGHT + 1):
             px[x, TOP] = 7
-    img = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
+    return outlined(px, mask, HIGH)
+
+
+def low_wall(mask):
+    """Knee high. It only joins up to the east and west."""
+    px = {}
+    x0, x1 = 4 if mask & W else LEFT, 19 if mask & E else RIGHT
+    for x in range(x0, x1 + 1):
+        for y in range(8, 13):
+            px[x, y] = top(y - 8, x - 4, 5)
+        for y in range(13, 24):
+            end = x0 if not mask & W and x < x0 + 4 else x1 - 3 if not mask & E and x > x1 - 4 else None
+            px[x, y] = 0 if y == 23 else face(x, y - 13 + FACE) if end is None else post(x, y - 13 + FACE, end)
+    return outlined(px, mask, CELL)
+
+
+def outlined(px, mask, high):
+    """The picture, with ink all round but not where the next tile carries on."""
+    img = Image.new("RGBA", (CELL, high), (0, 0, 0, 0))
     for (x, y), level in px.items():
         img.putpixel((x, y), WOOD[level])
-    for (x, y) in px:  # outline, but not where the next tile carries on
+    for (x, y) in px:
         for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             at = (x + a, y + b)
-            if at in px or not (0 <= at[0] < CELL and 0 <= at[1] < CELL):
+            if at in px or not (0 <= at[0] < CELL and 0 <= at[1] < high):
                 continue
             if (at[0] < 4 and mask & W) or (at[0] > 19 and mask & E) or (at[1] < TOP and mask & N and LEFT <= at[0] <= RIGHT):
                 continue
@@ -175,7 +197,10 @@ def patch(name, cells):
 
 
 if __name__ == "__main__":
-    patch("walls.png", {mask * CELL: wall(mask) for mask in range(16)})
+    sheet = Image.new("RGBA", (16 * CELL, HIGH))      # draw_houses.py adds the other materials
+    for mask in range(16):
+        sheet.paste(wall(mask), (mask * CELL, 0))
+    sheet.save(os.path.join(ART, "walls.png"))
     patch("furniture.png", {2 * CELL: side_door(False), 3 * CELL: side_door(True)})
     patch("icons.png", {43 * 16: wall(E | W).crop((4, 5, 20, 21))})
     print("walls written to", os.path.abspath(ART))

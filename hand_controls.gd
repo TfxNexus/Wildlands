@@ -30,6 +30,11 @@ func held() -> String:
 	return _world.inventory.held()
 
 
+## The same, or with a hammer in hand the piece it builds: "birch_wall" or "house".
+func held_piece() -> String:
+	return _world.building.hammer.piece() if held() == Hammer.ITEM else held()
+
+
 ## Where the mouse points in the world, or null while the keys aim.
 func pointer() -> Variant:
 	return _world.get_global_mouse_position() if mouse_aim else null
@@ -120,7 +125,7 @@ func secondary() -> bool:
 	if not _world.player.boating and (_world.building.interact(cell) or _world.landmarks.interact(cell) \
 			or _world.caves.interact(cell)):
 		return true
-	var id := held()
+	var id := held_piece()
 	if Roofs.is_roof(id) and not _world.player.boating:
 		_world.roofs.put_on(id, cell)
 		return true
@@ -183,7 +188,7 @@ func begin_drag(under: Vector2i) -> bool:
 	if aim.is_usable(cell):
 		return false
 	_pressed_at = under
-	return _world.building.drag.start(held(), cell)
+	return _world.building.drag.start(held_piece(), cell)
 
 
 ## Every frame: the tile under the mouse, and whether the button is still down.
@@ -191,7 +196,7 @@ func drag_on(under: Vector2i, down: bool) -> void:
 	var drag: BuildDrag = _world.building.drag
 	if not drag.is_active():
 		return
-	if _world.is_over() or _world.player.locked or held() != drag.id:
+	if _world.is_over() or _world.player.locked or held_piece() != drag.id:
 		drag.cancel()
 		return
 	# aim help may have picked the tile next to the mouse: a plain click stays on it
@@ -228,6 +233,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameSettings.aim_help = (GameSettings.aim_help + 1) % Aim.HELP_NAMES.size()
 			GameSettings.save()
 			_world.hud.toast("Aim help: %s" % Aim.HELP_NAMES[GameSettings.aim_help])
+		elif held() == Hammer.ITEM and event.is_action_pressed("build_shape"):
+			_world.building.hammer.next_shape(-1 if key.shift_pressed else 1)
+		elif held() == Hammer.ITEM and event.is_action_pressed("build_kind"):
+			_world.building.hammer.next_kind(-1 if key.shift_pressed else 1)
 		elif event.is_action_pressed("help"):
 			_world.hud.toggle_help()
 		return
@@ -246,10 +255,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		mouse_aim = true
 		if begin_drag(_world.world_to_cell(_world.get_global_mouse_position())):
 			return
-		_laying = GroundBlocks.is_block(held()) or Building.is_cover(held())
+		_laying = GroundBlocks.is_block(held()) or Building.is_cover(held_piece())
 		_wait = LAY_REPEAT * 1.5
 		_guarding = not secondary()
 		_world.shield.held = _guarding
+	elif click.pressed and held() == Hammer.ITEM and click.shift_pressed and click.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_world.building.hammer.next_shape(-1 if click.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 	elif click.pressed and click.button_index == MOUSE_BUTTON_WHEEL_UP:
 		_world.inventory.select(_world.inventory.selected - 1)
 	elif click.pressed and click.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -275,7 +286,7 @@ func _process(delta: float) -> void:
 		_laying = false
 	elif _laying and _wait <= 0.0:  # draw a path with the button held
 		_wait = LAY_REPEAT
-		if Building.is_cover(held()) and _world.building.can_place(held(), target_cell()):
+		if Building.is_cover(held_piece()) and _world.building.can_place(held_piece(), target_cell()):
 			secondary()
 		else:
 			_lay(target_cell())

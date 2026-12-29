@@ -14,7 +14,7 @@ const ROWS: Array[String] = ["", "birch", "pine", "palm", "mangrove", "charred",
 const FIRST_STONE := 6
 const TILE := 16
 const OVER := 2             # px that a roof sticks out
-const WALL := 16            # px of the wall in front that stay in sight
+const WALL := 26            # px of the wall in front that stay in sight
 const RISE := 22            # px, the most a roof rises
 const TOP := RISE + 2
 const SHADE := 4            # px of shadow under the edge
@@ -137,9 +137,15 @@ func _look(id: String, cell: Vector2i, pointed: Group) -> Plan:
 			if not seen.has(wall) and _world.building.is_wall(wall) and (not covers(wall) or GameState.roofs[wall][0] == id or _is_lone(wall, seen)):
 				seen[wall] = true
 	out.cells.assign(seen.keys())
-	if not Crafting.costless and _world.inventory.count(id) < out.room.size():
-		out.why = "This room needs %d pieces, you have %d" % [out.room.size(), _world.inventory.count(id)]
+	var hammer: Hammer = _world.building.hammer
+	if hammer.stock(id) < out.room.size():
+		out.why = "This room needs %d pieces, you have enough for %d" % [out.room.size(), hammer.stock(id)]
 	return out
+
+
+## A roof over the room around a cell, wherever you point.
+func plan_over(id: String, cell: Vector2i) -> Plan:
+	return _look(id, cell, null)
 
 
 func _another_shape(out: Plan, group: Group) -> Plan:
@@ -174,7 +180,8 @@ func put_on(id: String, cell: Vector2i) -> bool:
 	return true
 
 
-func lay(id: String, what: Plan) -> void:
+## Returns what Ctrl+Z needs. `alone`: it is a step of its own.
+func lay(id: String, what: Plan, alone: bool = true) -> Dictionary:
 	var before := {}
 	var after := {}
 	var back := {}   # pieces of the old roof
@@ -191,14 +198,15 @@ func lay(id: String, what: Plan) -> void:
 			before[cell] = GameState.roofs[cell]
 			after[cell] = [id, what.shape, GameState.roofs[cell][2]]
 			GameState.roofs[cell] = after[cell]
-	if not Crafting.costless:
-		_world.inventory.remove(id, what.room.size())
-		_give_back(back, what.cells[0])
-	else:
+	var paid: Dictionary = _world.building.hammer.pay(id, what.room.size()) if not what.room.is_empty() else {}
+	if Crafting.costless:
 		back = {}
-	_world.building.drag.note([{"id": id, "cell": what.cells[0], "old": "", "before": before, "after": after,
-		"used": 0 if Crafting.costless else what.room.size(), "back": back}])
+	_give_back(back, what.cells[0])
+	var step := {"id": id, "cell": what.cells[0], "old": "", "before": before, "after": after, "paid": paid, "back": back}
+	if alone:
+		_world.building.drag.note([step])
 	_dirty = true
+	return step
 
 
 func _joined(from: Vector2i, id: String) -> Array[Vector2i]:
@@ -217,8 +225,7 @@ func _joined(from: Vector2i, id: String) -> Array[Vector2i]:
 
 func _give_back(pieces: Dictionary, cell: Vector2i) -> void:
 	for id: String in pieces:
-		for i in int(pieces[id]):
-			_world.building.keep(id, cell)
+		_world.building.keep(Hammer.worth(id, int(pieces[id])), cell)
 
 
 ## Ctrl+Z (build_drag.gd). False if something else happened to it since.
@@ -226,17 +233,19 @@ func undo(step: Dictionary) -> bool:
 	for cell: Vector2i in step["after"]:
 		if GameState.roofs.get(cell) != step["after"][cell]:
 			return false
+	var price := {}
 	for id: String in step["back"]:
-		if _world.inventory.count(id) < int(step["back"][id]):
-			return false
-	for id: String in step["back"]:
-		_world.inventory.remove(id, int(step["back"][id]))
+		price.merge(Hammer.worth(id, int(step["back"][id])))
+	if price.keys().any(func(raw: String) -> bool: return _world.inventory.count(raw) < int(price[raw])):
+		return false
+	for raw: String in price:
+		_world.inventory.remove(raw, int(price[raw]))
 	for cell: Vector2i in step["before"]:
 		if step["before"][cell] == null:
 			GameState.roofs.erase(cell)
 		else:
 			GameState.roofs[cell] = step["before"][cell]
-	_give_back({step["id"]: step["used"]}, step["cell"])
+	_world.building.keep(step["paid"], step["cell"])
 	_dirty = true
 	return true
 
@@ -269,6 +278,8 @@ static func best_tool(id: String) -> String:
 
 
 func hits_needed(id: String) -> int:
+	if _world.building.hammer.is_held():
+		return Building.HAMMER_HITS
 	return maxi(2, HITS + (Building.STONE_EXTRA if _is_stone(id) else 0) \
 		- mini(3, ItemDefs.tool_bonus(best_tool(id), _world.inventory)))
 

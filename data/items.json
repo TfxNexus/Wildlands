@@ -77,6 +77,7 @@
 		{"id": "bow", "name": "Bow", "max": 1, "hide_empty": true, "damage": 2, "info": "Hold left click to draw, release to shoot"},
 		{"id": "arrow", "name": "Arrow", "hide_empty": true, "info": "Ammunition for the bow"},
 		{"id": "shovel", "name": "Shovel", "max": 1, "hide_empty": true, "tool": "dig", "damage": 2, "info": "Dig down, fill holes, dig out stumps"},
+		{"id": "hammer", "name": "Hammer", "max": 1, "hide_empty": true, "tool": "build", "damage": 3, "info": "Hold it to build houses from wood, stone or bricks"},
 		{"id": "rabbit_meat", "name": "Raw rabbit", "food": 12, "risk": 0.25, "poison": 8, "group": "meat", "cooked": "cooked_rabbit_meat", "hide_empty": true},
 		{"id": "cooked_rabbit_meat", "name": "Cooked rabbit", "food": 34, "well_fed": 60, "hide_empty": true},
 		{"id": "boar_meat", "name": "Raw boar", "food": 18, "risk": 0.3, "poison": 8, "group": "meat", "cooked": "cooked_boar_meat", "hide_empty": true},
@@ -119,7 +120,7 @@
 		{"id": "stairs", "name": "Stairs", "hide_empty": true, "info": "A quick way up any edge of a hill. Creatures can use it too"},
 		{"id": "bridge", "name": "Rope bridge", "hide_empty": true, "info": "Stand at an edge or shore and point across: one piece for each tile, up to 16"},
 		{"id": "cobbles", "name": "Cobbles", "hide_empty": true, "info": "A paved road or yard"},
-		{"id": "bricks", "name": "Brick paving", "material": "fired_red", "hide_empty": true, "info": "Baked clay for a neat path or floor"},
+		{"id": "bricks", "name": "Bricks", "material": "fired_red", "hide_empty": true, "info": "Lay them as a floor, or build with a hammer"},
 		{"id": "birch_log", "name": "Birch log", "group": "wood", "material": "birch", "hide_empty": true, "info": "Makes more arrows. From light green trees"},
 		{"id": "pine_log", "name": "Pine log", "group": "wood", "material": "pine", "hide_empty": true, "info": "Makes more torches. From snowy trees"},
 		{"id": "palm_log", "hard": -1, "name": "Palm log", "group": "wood", "material": "palm", "hide_empty": true, "info": "A raft takes half as much. From palms"},
@@ -296,8 +297,8 @@
 		{"id": "slate_floor", "material": "slate", "name": "Slate floor", "hide_empty": true, "info": "Laid ground for your base"},
 		{"id": "basalt_floor", "material": "basalt", "name": "Basalt floor", "hide_empty": true, "info": "Laid ground for your base"},
 		{"id": "marble_floor", "material": "marble", "name": "Marble floor", "hide_empty": true, "info": "Laid ground for your base"},
-		{"id": "white_clay_bricks", "name": "White paving", "material": "fired_white", "info": "Baked clay for a neat path or floor", "hide_empty": true},
-		{"id": "blue_clay_bricks", "name": "Blue paving", "material": "fired_blue", "info": "Baked clay for a neat path or floor", "hide_empty": true},
+		{"id": "white_clay_bricks", "name": "White bricks", "material": "fired_white", "info": "Lay them as a floor, or build with a hammer", "hide_empty": true},
+		{"id": "blue_clay_bricks", "name": "Blue bricks", "material": "fired_blue", "info": "Lay them as a floor, or build with a hammer", "hide_empty": true},
 		{"id": "jug", "name": "Clay jug", "max": 1, "info": "Holds 6 more sips of fresh water", "hide_empty": true}
 	]
 }

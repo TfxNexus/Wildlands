@@ -134,18 +134,21 @@ func _initialize() -> void:
 	_check(not w.effects.damage.has(spot), "F (use) never damages a wall")
 	for i in 3:
 		c.primary()
+	var wood: int = inv.count("wood")
 	_check(w.get_tile(spot) == w.T.WALL and w.effects.damage[spot]["hits"] == 3, "a wall survives 3 punches")
 	c.primary()
-	_check(w.get_tile(spot) == w.T.GRASS and inv.count("wall") == 1, "the 4th breaks it and returns it")
+	_check(w.get_tile(spot) == w.T.GRASS and inv.count("wood") == wood + 1, "the 4th breaks it and returns its wood")
 	for id: String in w.building.HITS:
 		if id == "bridge":
 			continue   # tests/bridge_test.gd
-		var had: int = inv.count(id)
+		var back: Dictionary = load("res://hammer.gd").worth(id)   # built pieces come back as wood
+		var raw: String = back.keys()[0]
+		var had: int = inv.count(raw)
 		w.set_tile(spot, TileDefs.id_of(w.building.PIECES[id]))
 		for i in w.building.HITS[id]:
 			w.player.facing = Vector2i.LEFT
 			c.primary()
-		_check(w.get_tile(spot) != TileDefs.id_of(w.building.PIECES[id]) and inv.count(id) == had + 1,
+		_check(w.get_tile(spot) != TileDefs.id_of(w.building.PIECES[id]) and inv.count(raw) == had + int(back[raw]),
 			"%s breaks by hand and comes back" % id)
 		w.set_tile(spot, TileDefs.id_of("GRASS"))
 	_check(w.building.PIECES.keys().all(func(id: String) -> bool: return w.building.hits_needed(id) >= 2), "every piece can be broken")

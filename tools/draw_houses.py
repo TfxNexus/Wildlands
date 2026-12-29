@@ -2,7 +2,7 @@
 Shapes come from draw_walls.py and the oak pictures, colours from data/materials.json, so a
 new material is one line there and one name here. Adds rows below the oak ones:
   pack/walls.png      one row per material: oak, birch, pine, palm, mangrove, charred, then stones, then bricks
-  pack/furniture.png  one row per wood (columns 0 to 3 are the doors)
+  pack/furniture.png  one row per wood (its doors are not used any more: draw_depth.py makes doors.png)
   pack/floor.png      four rows per wood
 and makes pack/stones.png: rocks in every stone, then peaks in every stone, six pictures each.
 Run it after draw_walls.py and before build_icons.py:   python tools/draw_houses.py"""
@@ -70,11 +70,12 @@ def masonry(x, y):
         return 0
     tile, down = (x - 4) % 16, y - walls.FACE - 1
     around = lambda d: (d + 8) % 16 - 8
+    stones = STONES_IN_WALL + [(a + 7, b + 15, tone) for a, b, tone in STONES_IN_WALL]
     near = sorted((max(abs(around(tile - a)) / 3.0, abs(down - b) / 2.6) * 0.65 + (abs(around(tile - a)) / 3.0 + abs(down - b) / 2.6) * 0.35,
-                   around(tile - a), down - b, tone) for a, b, tone in STONES_IN_WALL)[:2]
+                   around(tile - a), down - b, tone) for a, b, tone in stones)[:2]
     gap = near[1][0] - near[0][0]
     if gap < 0.3:
-        return 1 if near[0][1] + near[0][2] < 1 or down > 11 else 0
+        return 1 if near[0][1] + near[0][2] < 1 or down > 21 else 0
     _, dx, dy, tone = near[0]
     level = 5 + tone * 0.6 - 0.45 * dx - 0.75 * dy
     if walls.chance(tile, down, 4) < 0.1:
@@ -177,8 +178,8 @@ def rocks():
 
 if __name__ == "__main__":
     masks = range(16)
-    size = walls.CELL
-    sheet = tall("walls.png", 16 * size, (1 + len(WOODS) + len(STONES) + len(BRICKS)) * size, size)
+    size, high = walls.CELL, walls.HIGH
+    sheet = tall("walls.png", 16 * size, (1 + len(WOODS) + len(STONES) + len(BRICKS)) * high, high)
     doors = tall("furniture.png", 144, (1 + len(WOODS)) * size, size)
     floors = tall("floor.png", 64, (1 + len(WOODS)) * 64, 64)
     icons = os.path.join(ROOT, "tools", "icons")
@@ -191,7 +192,7 @@ if __name__ == "__main__":
         walls.face = OAK_FACE if wood else brickwork if name in BRICKS else masonry
         walls.KIND = "wood" if wood else "brick" if name in BRICKS else "stone"
         for mask in masks:
-            sheet.paste(walls.wall(mask), (mask * size, row * size))
+            sheet.paste(walls.wall(mask), (mask * size, row * high))
         walls.wall(walls.E | walls.W).crop((4, 5, 20, 21)).save(os.path.join(icons, name + "_wall.png"))
         if wood:
             doors.paste(in_wood(front, colours), (0, row * size))

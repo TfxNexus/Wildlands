@@ -41,19 +41,18 @@ func _run() -> void:
 	w.set_tile(here + Vector2i.LEFT, w.T.FURNACE)
 	for clay: String in FIRED:
 		_only({clay: 4, "wood": 2})
-		_check(Crafting.craft(_recipe("brick_wall"), inv) and inv.count(FIRED[clay][0]) == 2, "%s makes %s" % [clay, FIRED[clay][0]])
-		_check(Crafting.craft(_recipe("bricks"), inv) and inv.count(FIRED[clay][1]) == 4, "and %s" % FIRED[clay][1])
+		_check(Crafting.craft(_recipe("bricks"), inv) and inv.count(FIRED[clay][1]) == 4, "%s makes %s" % [clay, FIRED[clay][1]])
+		_check(load("res://hammer.gd").worth(FIRED[clay][0]) == {FIRED[clay][1]: 1}, "and those make %s" % FIRED[clay][0])
 		for id: String in FIRED[clay]:
 			_check(Icons.has(id) and w.building.PIECES.has(id) and w.building.hits_needed(id) > 0, "%s can be built" % id)
 		_check(w.building.hits_needed(FIRED[clay][0]) == w.building.hits_needed("marble_wall"), "as strong as stone")
 		_check(w.building.hits_needed(FIRED[clay][1]) == w.building.hits_needed("bricks"), "paving comes up like any other")
 		w.set_tile(spot, w.T.GRASS)
-		inv.select(inv.slots.find(inv.slots.filter(func(s: Variant) -> bool: return s != null and s[0] == FIRED[clay][0])[0]))
 		w.set_tile(spot, TileDefs.id_of(w.building.PIECES[FIRED[clay][0]]))
 		_check(not w.is_walkable(spot), "the wall stands in the way")
 		w.set_tile(spot, w.T.GRASS)
 	_only({"clay_block": 1, "blue_clay_block": 1, "wood": 1})
-	_check(not Crafting.craft(_recipe("brick_wall"), inv), "a wall is one colour")
+	_check(not Crafting.craft(_recipe("bricks"), inv), "bricks are one colour")
 
 	print("Jug and salve")
 	_only({"clay_block": 2, "blue_clay_block": 2, "wood": 1})

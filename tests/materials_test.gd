@@ -97,22 +97,9 @@ func _run() -> void:
 	inv.add("palm_log", 3)
 	var pickaxe := _recipe("pickaxe")
 	_check(Crafting.craft(pickaxe, inv) and inv.count("birch_log") + inv.count("palm_log") == 0, "a pickaxe takes any wood, mixed")
-	inv.add("birch_log", 2)
-	inv.add("palm_log", 2)
-	_check(not Crafting.can_craft(_recipe("wall"), inv), "a wall needs enough of one kind")
-	inv.add("birch_log", 4)
-	inv.add("palm_log", 4)
-	Crafting.picked.clear()
-	var first := Crafting.output_id(_recipe("wall"), inv)
-	Crafting.step_kind(_recipe("wall"), "wood", inv)
-	var second := Crafting.output_id(_recipe("wall"), inv)
-	_check([first, second] == ["birch_wall", "palm_wall"] or [first, second] == ["palm_wall", "birch_wall"], "you can pick the kind (%s, %s)" % [first, second])
-	_check(Crafting.craft(_recipe("wall"), inv) and inv.count(second) == 2 and inv.count("%s_log" % second.get_slice("_", 0)) == 3, "and get that wall")
 	Crafting.picked.clear()
 	inv.add("wood", 3)
-	_check(Crafting.output_id(_recipe("stone_wall"), inv) == "granite_wall", "a stone wall without stone shows granite")
 	inv.add("marble_chunk", 4)
-	_check(Crafting.craft(_recipe("stone_wall"), inv) and inv.count("marble_wall") == 2, "marble makes marble walls")
 
 	print("What each wood is best at")
 	_only({"palm_log": 20, "rope": 5, "resin": 6, "hide": 4})
@@ -194,6 +181,8 @@ func _run() -> void:
 		pieces.append_array([wood + "_wall", wood + "_door", wood + "_floor"])
 	for stone in STONES:
 		pieces.append(stone + "_wall")
+	var kind: GDScript = load("res://hammer.gd")
+	_check(kind.worth("palm_wall") == {"palm_log": 1} and kind.worth("marble_door") == {"marble_chunk": 3} and kind.worth("bed") == {"bed": 1}, "a piece is worth its own wood or stone")
 	for id in pieces:
 		_check(ItemDefs.has_item(id) and w.building.PIECES.has(id) and Icons.region(id) != Icons.region("no such thing"), "%s: item, piece and icon" % id)
 		inv.add(id, 1)
@@ -205,7 +194,7 @@ func _run() -> void:
 		for i in 8:
 			if w.building.piece_at(tree) == id:
 				w.building.strike(tree)
-		_check(w.get_tile(tree) == w.T.GRASS and inv.count(id) >= 1, "and taken back")
+		_check(w.get_tile(tree) == w.T.GRASS and inv.count(kind.worth(id).keys()[0]) >= 1, "and taken back")
 	_check(w.building.hits_needed("marble_wall") > w.building.hits_needed("birch_wall"), "stone is stronger")
 	for x in range(-1, 2):
 		for y in range(-4, -1):

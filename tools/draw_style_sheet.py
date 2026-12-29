@@ -10,7 +10,7 @@ K = 3
 ROWS = [
     ("Leaves", [(P + "trees.png", (0, 0, 64, 64)), (P + "trees.png", (0, 192, 64, 256)), (P + "plants.png", (0, 0, 48, 48)), (P + "plants.png", (144, 48, 192, 96))],
      "193926 2d603d 357137 4d843b 68963d 87ab3e 97ba3a"),
-    ("Wood", [(P + "walls.png", (120, 0, 168, 24)), (P + "furniture.png", (0, 0, 24, 24)), (P + "stations.png", (48, 0, 96, 48)), ("assets/art/climbs.png", (0, 0, 48, 48)),
+    ("Wood", [(P + "walls.png", (120, 0, 168, 34)), ("assets/art/doors.png", (0, 0, 24, 34)), (P + "stations.png", (48, 0, 96, 48)), ("assets/art/climbs.png", (0, 0, 48, 48)),
               (P + "stations.png", (480, 0, 528, 48))],
      "2e1a18 452c20 5d3731 82503f 94614a c8966c deb588"),
     ("Rock", [(P + "stones.png", (0, 0, 64, 32)), (P + "stones.png", (0, 64, 64, 96)), (P + "structures.png", (0, 0, 96, 96))],

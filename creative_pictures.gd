@@ -13,7 +13,7 @@ static func tile(type: int) -> Texture2D:
 	if def.has("object"):
 		var art: Dictionary = def["object"]
 		var sheet := TileArt.object_sheet(art.get("sheet", ""))
-		var picture := _cut(sheet["texture"], Vector2i(int(art["col"]), int(art["row"])), sheet["cell"])
+		var picture := _cut(sheet["texture"], Vector2i(int(art["col"]), int(art["row"])), sheet["cell"], sheet.get("high", sheet["cell"]))
 		if art.get("sheet", "") == "stations":  # big cells with small things in them
 			picture.region = Rect2(picture.region.position + Vector2(8, 16), Vector2(32, 32))
 		return picture
@@ -74,8 +74,8 @@ static func _part(path: String, area: Rect2) -> AtlasTexture:
 	return picture
 
 
-static func _cut(sheet: Texture2D, at: Vector2i, cell: int) -> AtlasTexture:
+static func _cut(sheet: Texture2D, at: Vector2i, cell: int, high: int = cell) -> AtlasTexture:
 	var picture := AtlasTexture.new()
 	picture.atlas = sheet
-	picture.region = Rect2(at * cell, Vector2(cell, cell))
+	picture.region = Rect2(at * Vector2i(cell, high), Vector2(cell, high))
 	return picture

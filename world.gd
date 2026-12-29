@@ -235,6 +235,7 @@ func _ready() -> void:
 	add_child(archery)
 	controls = HandControls.new(self)
 	add_child(controls)
+	hud.add_above_hotbar(HammerBar.new(self))
 	player.attacked.connect(controls.attack)
 	audio = GameAudio.new()
 	add_child(audio)
@@ -318,6 +319,7 @@ func _process(delta: float) -> void:
 	player.climb_scale = 1.0 if climb == "stairs" else Balance.num("climb", climb + "_speed")
 	if _chunks.cliffs != null:
 		_chunks.cliffs.look_from(bodies.player_height(), delta)
+	_chunks.lower_walls(world_to_cell(player.position), building.changes)
 	_chunks.open_doors(player.position)
 	roofs.update(delta)
 	landmarks.fade_around(player.position)

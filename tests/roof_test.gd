@@ -99,11 +99,7 @@ func _items() -> void:
 		whole = whole and ItemDefs.has_item(id) and w.roofs._row(id) == row and Icons.region(id) != Icons.region("no such thing")
 	_check(whole and w.roofs.ROWS.size() == 15, "a roof in all 15 materials, each with an icon")
 	_empty_bag()
-	var recipes: Array = Crafting.recipes()
-	var made: Array = recipes.filter(func(r: Dictionary) -> bool: return r.get("made_of", "") == "roof")
-	_check(made.size() == 3, "made of wood, stone and brick")
-	w.inventory.add("wood", 2)
-	_check(Crafting.craft(made[0], w.inventory) and _have("roof") == 4, "two wood give four pieces")
+	_check(load("res://hammer.gd").worth("brick_roof", 4) == {"bricks": 4}, "one brick for every tile of the room")
 
 
 func _covering() -> void:
@@ -160,17 +156,17 @@ func _swapping() -> void:
 	print("Another material")
 	_empty_bag()
 	w.inventory.add("slate_roof", 6)
-	_check(w.roofs.put_on("slate_roof", _at(1, 1)) and _have("slate_roof") == 0 and _have("roof") == 6, "the old pieces come back")
+	_check(w.roofs.put_on("slate_roof", _at(1, 1)) and _have("slate_roof") == 0 and _have("wood") == 6, "the old roof comes back as wood")
 	w.roofs.update(0.1)
 	_check(w.roofs.groups.size() == 1 and w.roofs.groups[0].id == "slate_roof" and w.roofs.groups[0].cells.size() == 20, "all of it is slate now")
 
 
 func _undoing() -> void:
 	print("Ctrl+Z")
-	_check(w.building.drag.undo() and _have("slate_roof") == 6 and _have("roof") == 0 and state.roofs[_at(1, 1)][0] == "roof", "the swap is taken back")
+	_check(w.building.drag.undo() and _have("slate_roof") == 6 and _have("wood") == 0 and state.roofs[_at(1, 1)][0] == "roof", "the swap is taken back")
 	for i in 3:
 		w.building.drag.undo()   # the three shapes
-	_check(w.building.drag.undo() and state.roofs.is_empty() and _have("roof") == 6, "and the roof itself")
+	_check(w.building.drag.undo() and state.roofs.is_empty(), "and the roof itself")
 
 
 func _taking_off() -> void:
@@ -188,7 +184,8 @@ func _taking_off() -> void:
 		w.roofs.strike(w.roofs.groups[0])
 	_check(not state.roofs.is_empty(), "one hit is not enough")
 	w.roofs.strike(w.roofs.groups[0])
-	_check(state.roofs.is_empty() and _have("roof") == 6, "it comes off and you get every piece back")
+	_check(state.roofs.is_empty() and _have("wood") == 6, "it comes off and you get all of its wood back")
+	w.inventory.add("roof", 6)
 	w.roofs.put_on("roof", _at(1, 1))
 	w.set_tile(_at(2, 0), w.T.GRASS)
 	w.roofs.update(0.1)
@@ -197,7 +194,7 @@ func _taking_off() -> void:
 		w.set_tile(_at(x, 0), w.T.GRASS)
 		w.set_tile(_at(x, 3), w.T.GRASS)
 	w.roofs.update(0.1)
-	_check(state.roofs.is_empty() and _have("roof") == 6, "without its walls it comes down")
+	_check(state.roofs.is_empty() and _have("wood") == 12, "without its walls it comes down")
 
 
 func _pictures() -> void:

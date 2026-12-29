@@ -14,6 +14,7 @@ static var PIECES: Dictionary = _all_pieces()
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4,
 	"window": 3, "fence": 2, "gate": 3, "pillar": 4}
+const HAMMER_HITS := 2     # for anything it can build
 const FIRST_STONE := 6     # row of walls.png where the stone walls start
 const STONE_EXTRA := 3     # hits more than the same piece of wood takes
 const STONE_PIECES: Array[String] = ["furnace", "anvil", "stepping_stones", "cobbles", "bricks"]
@@ -22,13 +23,18 @@ const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stan
 
 var _world: Node2D
 var drag: BuildDrag
+var hammer: Hammer
+var changes := 0  # goes up whenever the map changes
 var _rooms := {}  # cell -> bool, cleared whenever the map changes
 
 
 func _init(world: Node2D) -> void:
 	_world = world
 	drag = BuildDrag.new(world)
-	_world.tile_changed.connect(func(_cell: Vector2i, _old: int, _new: int) -> void: _rooms.clear())
+	hammer = Hammer.new(world)
+	_world.tile_changed.connect(func(_cell: Vector2i, _old: int, _new: int) -> void:
+		changes += 1
+		_rooms.clear())
 
 
 ## Every piece: the basic ones, and those named by "piece" in data/tiles.json.
@@ -91,6 +97,8 @@ static func is_climb(id: String) -> bool:
 
 ## The piece that gets placed: the chosen one while you still have it, otherwise the first you carry.
 func choice() -> String:
+	if hammer.is_held():
+		return hammer.piece()
 	var pieces := held()
 	if pieces.has(GameState.build_choice):
 		return GameState.build_choice
@@ -120,7 +128,10 @@ func place() -> void:
 		return
 	var cell := spot_for(id, _world.target_cell())
 	if not can_place(id, cell):
-		_world.hud.toast("Point at the edge of a hill" if is_climb(id) else "Can't place that here")
+		_world.hud.toast(why_not(id, cell), 1.6)
+		return
+	if hammer.stock(id) <= 0:
+		_world.hud.toast(hammer.short_of(id), 1.6)
 		return
 	GameState.build_choice = id  # keep placing the same thing
 	drag.note([put(id, cell)])
@@ -134,19 +145,18 @@ func place() -> void:
 		_world.hud.toast("Placed %s" % ItemDefs.display_name(id))
 
 
-## Puts a piece down and takes it out of your bag. Returns what is needed to take it back.
+## Puts a piece down and takes its price out of your bag. Returns what is needed to take it back.
 func put(id: String, cell: Vector2i) -> Dictionary:
 	var before: Array = _world.data.at(cell)
 	var old := ""
 	if replaces(id, cell) or (is_cover(id) and _world.cover_at(cell) != WorldData.NOTHING):
 		old = piece_at(cell)  # the old wall, floor or path makes room
-	if not Crafting.costless:
-		_world.inventory.remove(id, 1)
-		if old != "":
-			keep(old, cell)
+	var paid := hammer.pay(id)
+	var gave := {} if old == "" or Crafting.costless else Hammer.worth(old)
+	keep(gave, cell)
 	_world.effects.clear(cell)  # hits on a floor don't carry over to what stands on it
 	_world.set_tile(cell, TileDefs.id_of(PIECES[id]))
-	return {"id": id, "cell": cell, "old": old, "before": before, "after": _world.data.at(cell)}
+	return {"id": id, "cell": cell, "old": old, "before": before, "after": _world.data.at(cell), "paid": paid, "gave": gave}
 
 
 ## A cell as it was before, when a piece is taken back.
@@ -158,11 +168,13 @@ func restore(cell: Vector2i, place: Array) -> void:
 
 
 ## Into your bag, or on the ground when it is full.
-func keep(id: String, cell: Vector2i) -> void:
-	if _world.drops.room(id) > 0:
-		_world.inventory.add(id, 1)
-	else:
-		_give(id, cell)
+func keep(things: Dictionary, cell: Vector2i) -> void:
+	for id: String in things:
+		var fits := mini(int(things[id]), _world.drops.room(id))
+		if fits > 0:
+			_world.inventory.add(id, fits)
+		if fits < int(things[id]):
+			_give({id: int(things[id]) - fits}, cell)
 
 
 ## True if this wall, window or door can take the place of the one that stands there, or this
@@ -178,6 +190,35 @@ func replaces(id: String, cell: Vector2i) -> bool:
 
 ## Open ground (or your own floor), with nobody standing on it. Or a wall that makes room.
 func can_place(id: String, cell: Vector2i) -> bool:
+	return why_not(id, cell) == ""
+
+
+## "" if it can go there, otherwise what is in the way, in words you can act on.
+func why_not(id: String, cell: Vector2i) -> String:
+	if _fits(id, cell):
+		return ""
+	if is_climb(id):
+		return "Point at the edge of a hill"
+	if id == "bridge":
+		return _world.bridges.plan(cell).why
+	if not is_free(cell) and not is_cover(id):
+		return "You stand in the way" if _world.world_to_cell(_world.player.position) == cell else "Someone is in the way"
+	var type: int = _world.get_tile(cell)
+	var def := TileDefs.get_def(type)
+	if piece_at(cell) == id or (is_cover(id) and _world.cover_at(cell) == TileDefs.id_of(PIECES[id])):
+		return "That is there already"
+	if type == _world.T.WATER or def.get("terrain", 1) == 0:
+		return "Not on water"
+	if _world.heights.is_slope(cell) or _world.heights.is_edge(cell):
+		return "Not on a slope or an edge"
+	if def.has("dig"):
+		return "Fill the hole first"
+	if def.has("harvest"):
+		return "Clear what grows or lies there first"
+	return "Something is in the way" if def.get("built", false) else "Can't place that here"
+
+
+func _fits(id: String, cell: Vector2i) -> bool:
 	if id == "bridge":
 		return _world.bridges.plan(cell).why == ""
 	if replaces(id, cell):
@@ -237,6 +278,8 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 
 ## The right tool needs fewer hits, but never only one: an axe for wood, a pickaxe for stone.
 func hits_needed(id: String) -> int:
+	if hammer.is_held() and not Hammer.parts(id).is_empty():
+		return HAMMER_HITS
 	return maxi(2, _hits(id) - mini(3, ItemDefs.tool_bonus(best_tool(id), _world.inventory)))
 
 
@@ -253,13 +296,14 @@ func _take_back(cell: Vector2i, id: String) -> void:
 	_world.effects.puff(cell)
 	_world.audio.play(best_tool(id))
 	_world.digging.pause()
-	_give(id, cell)
+	_give(Hammer.worth(id), cell)
 	if GameState.bed == cell:
 		_choose_other_bed()
 
 
-func _give(id: String, cell: Vector2i) -> void:
-	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.cell_to_world(cell))
+func _give(things: Dictionary, cell: Vector2i) -> void:
+	_world._gathering.give(things.keys().map(func(id: String) -> Dictionary:
+		return {"item": id, "min": things[id], "max": things[id]}), _world.cell_to_world(cell))
 
 
 ## The item id of the placed piece on a cell, or "".

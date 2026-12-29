@@ -423,7 +423,7 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Consequences:** Keeps D-031 for now. Anyone can copy the art until then, and going private does not undo copies. Files already in the public history stay there until it is rewritten, which is a separate decision.
 
 ## D-062: Building is shapes times materials
-- **Status:** Proposed
+- **Status:** Accepted by the owner on 2026-12-29, the hammer is built in 2.6 (D-105)
 - **Context:** One wall, one door and one floor, from two art styles.
 - **Decision:** Shapes (wall, door, window, floor, roof, stairs, fence, gate, pillar) in full material sets, placed with a hammer, a ghost and dragging. Roofs and upper floors are real and fade when you are under them.
 - **Consequences:** Replaces the crafted wall, door and floor items; old ones become oak or log pieces. Weak walls can be damaged at higher difficulty.
@@ -680,3 +680,10 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** The plan asks for roofs that cover a closed room by themselves, in three shapes, and open up when you are inside. Tiles have three slots (ground, cover, object) and a roof is none of them.
 - **Decision:** Roofs have a list of their own, `GameState.roofs`: cell -> item, shape, paid for. Using a roof on a closed room (at most 64 tiles, as for being indoors) covers the room and its walls and costs one piece per tile inside. Cells of one material that touch are one roof with one shape. It fades to an outline while you are under it, and to half while it covers someone. A roof you see takes the hits; it comes off whole. It falls when fewer than half of its outer walls stand. `roofs.gd` bends a small sheet of shingles over any floor plan by the distance to the edge, so no house shape needs its own picture.
 - **Consequences:** The save version stays 8: `roofs` is optional, and older saves load without it. A room without a roof still counts as indoors, so old houses keep working; a roof makes it warmer. Blueprints and the undo of the creative building tools don't include roofs yet. A new material is one more row in `draw_houses.py`, `draw_roofs.py` and `Roofs.ROWS`. Upper floors (next) will need roofs on their own level.
+
+## D-105: The hammer pays with raw material, and walls are taller than you
+- **Status:** Accepted (asked for by the owner on 2026-12-29), the result awaits the owner's approval
+- **Context:** The owner wants building to be easy to understand and to look good without effort, straight from materials, with taller walls.
+- **Decision:** `hammer.gd` holds a shape and a material; together they name an existing piece, so tiles and saves stay the same. One table of prices for every material (wall, floor, roof, fence 1; window, pillar, gate 2; door 3). `Hammer.worth()` is what a piece costs and what you always get back, so nothing can be gained or lost. Bricks are the raw material of brick walls: baking happens once, at the furnace. The recipes of the pieces are gone; pieces in old bags still work and give raw material when taken down. "House" is a shape like the others and plans floor, walls, windows, door and roof over the box you drag.
+- **Walls:** 34 px high cells with a face of 26 px. In a closed room the walls to the south drop to a 24 px picture (`low_walls.png`) for as long as you are inside or in the doorway; corners stay high.
+- **Consequences:** A new shape is one line in `Hammer.COST` and `HINTS`, a new material one line in `RAW`, both with their tiles. `Building.why_not()` says in words what is in the way. Materials in chests nearby don't count yet.

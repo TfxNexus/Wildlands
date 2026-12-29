@@ -40,11 +40,12 @@ var _clock_night := false
 var _toast: Label
 var _toast_tween: Tween
 var _held: Label
+var _messages := VBoxContainer.new()   # what is stacked above the hotbar
 ## Set while a menu that has its own texts is open: hides the line about what you hold.
 var quiet := false:
 	set(value):
 		quiet = value
-		_held.visible = _held.text != "" and not quiet
+		_refresh_held()
 
 
 func _ready() -> void:
@@ -313,6 +314,7 @@ func _fill_help() -> void:
 	var moves: String = k.call("move_up") + k.call("move_left") + k.call("move_down") + k.call("move_right")
 	var rows := [[moves, "Move"], [k.call("sprint"), "Run"], ["L-click", "Hit / break"], ["R-click", "Use / place"],
 		["Drag R-click", "Build many"], ["Ctrl+Z", "Take back"],
+		["%s / %s" % [k.call("build_shape"), k.call("build_kind")], "Hammer: shape / material"],
 		["1-9 / wheel", "Hotbar"]]
 	for action: String in ["interact", "attack", "drop", "inventory", "craft", "map", "smart_aim", "stats"]:
 		for entry: Array in Keybinds.ACTIONS:
@@ -399,7 +401,7 @@ static func fill_slot(slot: Button, stack: Variant) -> void:
 
 ## Stacked above the hotbar: messages, what you wear, what you hold. Plus the aim help, bottom left.
 func _build_messages() -> void:
-	var column := VBoxContainer.new()
+	var column := _messages
 	column.add_theme_constant_override("separation", 2)
 	column.anchor_left = 0.5
 	column.anchor_right = 0.5
@@ -464,7 +466,17 @@ func _refresh_inventory() -> void:
 		mark_slot(_hotbar[i], i == _inventory.selected)
 	var id := _inventory.held()
 	_held.text = ItemStats.summary(id, _inventory) if id != "" else ""
-	_held.visible = id != "" and not quiet
+	_refresh_held()
+
+
+## The hammer has a bar of its own (hammer_bar.gd).
+func _refresh_held() -> void:
+	_held.visible = _held.text != "" and not quiet and (_inventory == null or _inventory.held() != Hammer.ITEM)
+
+
+## Right above the hotbar, under the messages.
+func add_above_hotbar(part: Control) -> void:
+	_messages.add_child(part)
 
 
 func _refresh_stats() -> void:

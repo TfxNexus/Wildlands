@@ -10,7 +10,7 @@ const LAND := Heights.FLAT   # landmarks.gd puts nothing here
 const SETS: Array[String] = ["", "BIRCH_", "PINE_", "PALM_", "MANGROVE_", "CHARRED_", "GRANITE_", "LIMESTONE_", "SANDSTONE_",
 	"SLATE_", "BASALT_", "MARBLE_", "BRICK_", "WHITE_BRICK_", "BLUE_BRICK_"]
 const SET_PIECES := {"#": "WALL", "o": "WINDOW", "D": "DOOR", ".": "FLOOR", "I": "PILLAR", "+": "FENCE", "=": "GATE"}
-const HOUSE: Array[String] = ["##o##", "o...o", "#...#", "#oDo#", "+I I+", "+   +", "++=++"]
+const HOUSE: Array[String] = ["##o##", "o...o", "#...#", "#oDo#", "+   +", "+I I+", "++=++"]
 const APART := 128                            # tiles between two rooms
 const SIZE := Vector2i(56, 36)
 

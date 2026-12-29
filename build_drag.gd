@@ -15,8 +15,12 @@ var from := Vector2i.ZERO
 
 var _world: Node2D
 var _to := Vector2i.ZERO
+var _plan_of_house := {}
 var _plan := {}           # cell -> OK, SAME, SHORT or BAD
 var _looked := 0
+var _house := {}          # cell -> piece, while a whole house is planned (hammer.gd)
+var _house_for := []
+var _why := ""             # what stops the house
 var _steps: Array[Array] = []   # of what Building.put() returned
 
 
@@ -37,8 +41,11 @@ func is_active() -> bool:
 
 
 func start(piece: String, cell: Vector2i) -> bool:
-	if not can_drag(piece) or not _world.building.can_place(piece, cell):
-		return false
+	if piece != Hammer.HOUSE:
+		if not can_drag(piece) and not (_world.building.hammer.is_held() and Building.is_cover(piece)):
+			return false
+		if not _world.building.can_place(piece, cell):
+			return false
 	id = piece
 	from = cell
 	_to = cell
@@ -57,9 +64,11 @@ func move(cell: Vector2i) -> void:
 		return
 	_to = cell
 	_look()
+	if id == Hammer.HOUSE:
+		return           # the bar tells its size and price
 	var fits := _plan.values().count(OK)
 	var short := _plan.values().count(SHORT)
-	_world.hud.toast("%s x%d%s" % [ItemDefs.display_name(id), fits + short, ", you have %d" % _world.inventory.count(id) if short > 0 else ""], 1.5)
+	_world.hud.toast("%s x%d%s" % [ItemDefs.display_name(id), fits + short, ", enough for %d" % _world.building.hammer.stock(id) if short > 0 else ""], 1.5)
 
 
 ## The cells of the drag, those near its start first.
@@ -90,8 +99,11 @@ func plan() -> Dictionary:
 
 func _look() -> void:
 	_looked = Time.get_ticks_msec()
+	if id == Hammer.HOUSE:
+		_plan = house_plan()
+		return
 	_plan = {}
-	var left: int = 1 << 20 if Crafting.costless else _world.inventory.count(id)
+	var left: int = _world.building.hammer.stock(id)
 	for cell in shape(id, from, _to):
 		var state := BAD
 		if _stays(cell):
@@ -100,6 +112,64 @@ func _look() -> void:
 			state = OK if left > 0 else SHORT
 			left -= 1
 		_plan[cell] = state
+
+
+# --- A whole house (hammer.gd) -------------------------------------------------------------
+
+func house_box() -> Rect2i:
+	if is_active():
+		return Hammer.house_box(from, _to)
+	var cell: Vector2i = _world.controls.target_cell()
+	return Hammer.house_box(cell, cell)
+
+
+## What would happen on every cell of the house you point at.
+func house_plan() -> Dictionary:
+	var hammer: Hammer = _world.building.hammer
+	var box := house_box()
+	var wanted := [box, hammer.kind(), Time.get_ticks_msec() / LOOK_AGAIN]
+	if wanted == _house_for:
+		return _plan_of_house
+	_house_for = wanted
+	_house = Hammer.house(box, hammer.kind())
+	_why = hammer.house_problem(box, hammer.kind())
+	_plan_of_house = {}
+	for cell: Vector2i in _house:
+		var state := OK if _why == "" else SHORT
+		if _world.building.piece_at(cell) == _house[cell]:
+			state = SAME
+		elif not _world.building.can_place(_house[cell], cell):
+			state = BAD
+		_plan_of_house[cell] = state
+	return _plan_of_house
+
+
+## The piece that goes on a cell.
+func piece_on(cell: Vector2i) -> String:
+	return _house.get(cell, "")
+
+
+func house_problem() -> String:
+	house_plan()
+	return _why
+
+
+func _finish_house() -> int:
+	_house_for = []
+	var why := house_problem()
+	var hammer: Hammer = _world.building.hammer
+	var box := house_box()
+	cancel()
+	if why != "":
+		_world.hud.toast(why, 2.5)
+		return 0
+	var steps := hammer.build_house(box, hammer.kind())
+	note(steps)
+	for corner in [Vector2i.ZERO, Vector2i(box.size.x - 1, 0), Vector2i(0, box.size.y - 1), box.size - Vector2i.ONE]:
+		_world.effects.puff(box.position + corner)
+	_world.audio.play(_world.building.best_tool(Hammer.piece_of("wall", hammer.kind())))
+	_world.hud.toast("Your house stands. Ctrl+Z takes it back", 3.0)
+	return steps.size()
 
 
 ## The same piece, or a door, gate or window in the way of a wall or fence: those are meant to be there.
@@ -114,12 +184,16 @@ func _stays(cell: Vector2i) -> bool:
 func finish() -> int:
 	if not is_active():
 		return 0
+	if id == Hammer.HOUSE:
+		return _finish_house()
 	_look()
 	var piece := id
 	var cells := _plan.keys().filter(func(cell: Vector2i) -> bool: return _plan[cell] == OK)
 	var short: bool = _plan.values().has(SHORT)
 	cancel()
 	if cells.is_empty():
+		if short:
+			_world.hud.toast(_world.building.hammer.short_of(piece), 1.6)
 		return 0
 	GameState.build_choice = piece
 	var step := []
@@ -154,7 +228,8 @@ func undo() -> bool:
 					done[0] += 1)
 		if done[0] > 0:
 			_world.audio.play(_world.building.best_tool(step[0]["id"]))
-			_world.hud.toast("Took back %s%s" % [ItemDefs.display_name(step[0]["id"]), " x%d" % done[0] if done[0] > 1 else ""], 1.5)
+			var one: bool = step.all(func(made: Dictionary) -> bool: return made["id"] == step[0]["id"])
+			_world.hud.toast("Took back %s%s" % [ItemDefs.display_name(step[0]["id"]) if one else "the house", " x%d" % done[0] if one and done[0] > 1 else ""], 1.5)
 			return true
 	_world.hud.toast("Nothing to take back")
 	return false
@@ -164,8 +239,8 @@ func _take_back(made: Dictionary) -> bool:
 	if made.has("back"):
 		return _world.roofs.undo(made)
 	var cell: Vector2i = made["cell"]
-	var piece: String = made["id"]
 	var old: String = made["old"]
+	var gave: Dictionary = made["gave"]
 	if _world.data.at(cell) != made["after"] or Levels.of(cell) != Levels.of(_world.world_to_cell(_world.player.position)):
 		return false     # something else happened there since, or you are on another level
 	if _world.cell_to_world(cell).distance_to(_world.player.position) > FAR * TileArt.TILE:
@@ -174,10 +249,12 @@ func _take_back(made: Dictionary) -> bool:
 		return false
 	if old != "" and not Building.is_cover(old) and not _world.building.is_free(cell):
 		return false     # someone stands in the doorway
-	if old != "" and not Crafting.costless and not _world.inventory.remove(old, 1):
-		return false     # you used the old piece for something else
+	if not Crafting.costless:
+		if gave.keys().any(func(raw: String) -> bool: return _world.inventory.count(raw) < int(gave[raw])):
+			return false     # you used what the old piece gave for something else
+		for raw: String in gave:
+			_world.inventory.remove(raw, int(gave[raw]))
 	_world.effects.clear(cell)
 	_world.building.restore(cell, made["before"])
-	if not Crafting.costless:
-		_world.building.keep(piece, cell)
+	_world.building.keep(made["paid"], cell)
 	return true

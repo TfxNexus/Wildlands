@@ -71,7 +71,8 @@ static func objects_texture() -> Texture2D:
 	return load(OBJECTS_PATH)
 
 
-## Sprite sheets named by "object.sheet" in tiles.json: texture and cell size.
+## Sprite sheets named by "object.sheet" in tiles.json: texture and cell size. Cells are square
+## unless there is a "high".
 static func object_sheet(sheet: String) -> Dictionary:
 	match sheet:
 		"cave": return {"texture": load("res://assets/art/pack/cave.png"), "cell": 24}
@@ -83,12 +84,13 @@ static func object_sheet(sheet: String) -> Dictionary:
 		"climbs_tall": return {"texture": load("res://assets/art/climbs_tall.png"), "cell": 80}
 		"torch": return {"texture": load(TORCH_PATH), "cell": 24}
 		"stations": return {"texture": load("res://assets/art/pack/stations.png"), "cell": 48}
-		"walls": return {"texture": load("res://assets/art/pack/walls.png"), "cell": 24}
-		"build": return {"texture": load("res://assets/art/pack/furniture.png"), "cell": 24}
-		"windows": return {"texture": load("res://assets/art/windows.png"), "cell": 24}
+		"walls": return {"texture": load("res://assets/art/pack/walls.png"), "cell": 24, "high": 34}
+		"build": return {"texture": load("res://assets/art/doors.png"), "cell": 24, "high": 34}
+		"windows": return {"texture": load("res://assets/art/windows.png"), "cell": 24, "high": 34}
+		"low_walls": return {"texture": load("res://assets/art/low_walls.png"), "cell": 24}
 		"fences": return {"texture": load("res://assets/art/fences.png"), "cell": 24}
 		"gates": return {"texture": load("res://assets/art/gates.png"), "cell": 24}
-		"pillars": return {"texture": load("res://assets/art/pillars.png"), "cell": 24}
+		"pillars": return {"texture": load("res://assets/art/pillars.png"), "cell": 24, "high": 34}
 		"props": return {"texture": load("res://assets/art/pack/props.png"), "cell": TILE}
 		"trees": return {"texture": load("res://assets/art/pack/trees.png"), "cell": 64}
 		"stumps": return {"texture": load("res://assets/art/stumps.png"), "cell": 32}

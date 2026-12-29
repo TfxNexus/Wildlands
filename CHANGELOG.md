@@ -3,6 +3,13 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+**The hammer (2.6)**
+- **Build with a hammer.** Craft one (2 wood, 2 stone) and hold it: a bar shows shapes, the materials you carry, the price and a short hint. Right click builds straight from wood, stone or bricks; there are no walls or doors to craft first any more. **T** and **G** or a click change shape and material, left click takes a piece down again and gives everything back.
+- **A whole house at once.** The first shape on the bar is a house: right click for a small one, or hold and drag for your own size. It comes with floor, windows, door and roof, and one Ctrl+Z takes it back.
+- **Walls are taller than you**, with taller doors, windows and pillars, and roofs sit higher. Inside a room, the walls in front of you drop to knee height, so you see all of it.
+- When something can't be built, the game says why ("Clear what grows or lies there first").
+- Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
+
 **One look, with depth (2.6)**
 - **Shipwreck redrawn**, bigger: round beams, ribs in the torn hull, a cabin with a door, a ragged sail, anchor, cargo half buried in the sand. The **ruins** have clear edges and single stones.
 - **Building pieces redrawn** in all 15 materials: walls of round logs, fitted stones or single bricks, floors with grain, nails and cracks, fences tied with rope, and clearer edges on paths, windows and pillars.

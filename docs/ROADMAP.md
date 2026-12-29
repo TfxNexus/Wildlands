@@ -179,10 +179,11 @@ The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
 **Done when:** you can climb a mountain, enter a cave in its side, come out through a sinkhole, and always know which level you are on without reading any text.
 
 ## 2.6: Homes and halls
-Replaces today's single wall, door and floor. D-062 (proposed), D-101 (the sets).
+Replaces today's single wall, door and floor. D-062 (accepted), D-101 (the sets), D-105 (the hammer).
 
 - [x] Matching sets for the materials there are (6 woods, 6 stones, 3 bricks): window, fence, gate and pillar for all, doors for stone and brick, floors for stone. They join up, close rooms and are made in the crafting menu (D-101)
 
+- [x] Hammer: shapes times materials, paid with raw wood, stone and bricks; a whole house from one drag; taller walls that drop while you are inside (D-062, D-105)
 - [ ] Material sets, the rest: thatch, log, timber frame, cobble and iron; stairs for every set, **drawn together so they match**
 - [x] See a ghost of the piece before placing; drag for a line or a rectangle; undo the last placement; upgrade a wall in place (D-102)
 - [ ] Rotate a piece (comes with the furniture: walls, doors and fences turn by themselves)

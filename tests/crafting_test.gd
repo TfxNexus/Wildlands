@@ -31,7 +31,7 @@ func _run() -> void:
 	inv = w.inventory
 
 	print("Tabs")
-	_check(Crafting.tabs().size() == 8 and Crafting.listed().filter(func(r: Dictionary) -> bool: return r["id"] in ["salve", "gel_salve", "wall", "stone_wall", "brick_window"]).size() == 2,
+	_check(Crafting.tabs().size() == 8 and Crafting.listed().filter(func(r: Dictionary) -> bool: return r["id"] in ["salve", "gel_salve", "clay_salve"]).size() == 1,
 		"eight tabs, and what can be made in several ways is listed once")
 	for case: Array in [["waterskin", "Tools"], ["salve", "Food"], ["rope", "Materials"], ["iron_ingot", "Materials"], ["stepping_stones", "Build"], ["raft", "Special"]]:
 		_check(_recipe(case[0])["tab"] == case[1], "%s is under %s" % case)
@@ -87,16 +87,17 @@ func _run() -> void:
 
 	print("Which kind")
 	_only({"wood": 10, "birch_log": 10, "pine_log": 10, "coal": 1, "gel": 5})
-	menu.choose(_recipe("wall"))
+	_only({"clay_block": 10, "white_clay_block": 10, "wood": 2})
+	menu.choose(_recipe("bricks"))
 	await _frames()
-	var first := Crafting.output_id(_recipe("wall"), inv)
+	var first := Crafting.output_id(_recipe("bricks"), inv)
 	await _click(menu._details._rows[0]["right"])
-	var second := Crafting.output_id(_recipe("wall"), inv)
-	_check(first != second and inv.count(Crafting.raw_for(_recipe("wall"), inv)) == 10, "the arrow goes to another wood you have (%s, %s)" % [first, second])
-	_check(Crafting.output_id(_recipe("door"), inv).get_slice("_", 0) == second.get_slice("_", 0), "doors follow")
-	_check(_card_of("wall")["name"].text == ItemDefs.display_name(second), "and so does the list")
+	var second := Crafting.output_id(_recipe("bricks"), inv)
+	_check(first != second and inv.count(Crafting.raw_for(_recipe("bricks"), inv)) == 10, "the arrow goes to another clay you have (%s, %s)" % [first, second])
+	_check(_card_of("bricks")["name"].text == ItemDefs.display_name(second), "and so does the list")
 	await _click(menu._details._rows[0]["left"])
-	_check(Crafting.output_id(_recipe("wall"), inv) == first, "and back")
+	_check(Crafting.output_id(_recipe("bricks"), inv) == first, "and back")
+	_only({"wood": 10, "birch_log": 10, "pine_log": 10, "coal": 1, "gel": 5})
 	menu.choose(_recipe("wood_sword"))
 	await _frames()
 	_check(menu._details._rows[0]["name"].text == "Any wood", "a sword takes any wood")

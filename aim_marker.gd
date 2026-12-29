@@ -30,7 +30,7 @@ func shown() -> Dictionary:
 		return {}
 	var aim: Aim = _world.controls.aim
 	aim.pointer = _world.controls.pointer()
-	var held: String = _world.inventory.held()
+	var held: String = _world.controls.held_piece()
 	var plain := aim.plain_cell()
 	var water: bool = _world.get_tile(plain) == _world.T.WATER
 	if _world.player.boating:
@@ -46,6 +46,9 @@ func shown() -> Dictionary:
 			return _square(plain, false)
 		var enough: bool = Crafting.costless or _world.inventory.count(held) >= way.cells.size()
 		return _square(way.cells[0], way.why == "" and enough).merged({"cells": way.cells})
+	if held == Hammer.HOUSE:
+		var whole: Dictionary = _world.building.drag.house_plan()
+		return _square(plain, _world.building.drag.house_problem() == "").merged({"plan": whole, "piece": held})
 	if Roofs.is_roof(held):
 		var what: Roofs.Plan = _world.roofs.plan(held, plain)
 		return _square(plain, what.why == "").merged({"roof": what, "piece": held})
@@ -57,7 +60,7 @@ func shown() -> Dictionary:
 		return _square(drag.from, true).merged({"plan": drag.plan(), "piece": drag.id})
 	if Building.PIECES.has(held):
 		var spot: Vector2i = _world.building.spot_for(held, plain)
-		var fits: bool = _world.building.can_place(held, spot)
+		var fits: bool = _world.building.can_place(held, spot) and _world.building.hammer.stock(held) > 0
 		return _square(spot, fits).merged({"plan": {spot: BuildDrag.OK if fits else BuildDrag.BAD}, "piece": held})
 	if block:
 		return _square(plain, _world.blocks.why_not(held, plain) == "")
@@ -79,7 +82,7 @@ func _draw() -> void:
 	if mark.is_empty():
 		return
 	if mark.has("plan"):
-		_draw_plan(mark["plan"], TileDefs.id_of(Building.PIECES[mark["piece"]]))
+		_draw_plan(mark["plan"], mark["piece"])
 		if mark["plan"].size() > 1:
 			return
 	var color := GOOD if mark["good"] else BAD
@@ -88,7 +91,7 @@ func _draw() -> void:
 			draw_texture_rect_region(piece[0], piece[1], piece[2], GHOST if mark["good"] else GHOST_BAD)
 	if mark.has("around"):   # a whole roof
 		var box: Rect2i = mark["around"]
-		var edge := Rect2(box.position * 16 - Vector2i(2, 18), box.size * 16 + Vector2i(4, 2))
+		var edge := Rect2(box.position * 16 - Vector2i(2, Roofs.WALL + 2), box.size * 16 + Vector2i(4, 2))
 		draw_rect(edge, DARK, false, 3.0)
 		draw_rect(edge, color, false, 1.0)
 		return
@@ -121,18 +124,24 @@ func _draw() -> void:
 
 
 ## The pieces themselves, see-through: red where they don't fit or where you run out.
-func _draw_plan(plan: Dictionary, type: int) -> void:
+func _draw_plan(plan: Dictionary, piece: String) -> void:
+	var drag: BuildDrag = _world.building.drag
+	var piece_on := func(cell: Vector2i) -> String: return drag.piece_on(cell) if piece == Hammer.HOUSE else piece
 	var cells := plan.keys().filter(func(cell: Vector2i) -> bool: return plan[cell] != BuildDrag.SAME)
-	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y)
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: 
+		var flat := [Building.is_cover(piece_on.call(a)), Building.is_cover(piece_on.call(b))]
+		return a.y < b.y if flat[0] == flat[1] else flat[0])   # floors first, walls over them
 	var together := {}   # what will stand there
 	var wished := {}     # and with the pieces you lack
 	for cell: Vector2i in cells:
+		if piece == Hammer.HOUSE and Building.is_cover(piece_on.call(cell)):
+			continue
 		if plan[cell] == BuildDrag.OK:
 			together[cell] = true
 		if plan[cell] != BuildDrag.BAD:
 			wished[cell] = true
 	for cell: Vector2i in cells:
-		var look: Dictionary = _world._chunks.preview(cell, type, together if plan[cell] == BuildDrag.OK else wished)
+		var look: Dictionary = _world._chunks.preview(cell, TileDefs.id_of(Building.PIECES[piece_on.call(cell)]), together if plan[cell] == BuildDrag.OK else wished)
 		if not look.is_empty():
 			draw_texture_rect_region(look["texture"], look["area"], look["region"], GHOST if plan[cell] == BuildDrag.OK else GHOST_BAD)
 

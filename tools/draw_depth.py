@@ -4,7 +4,7 @@
 Usage (from the project folder):   python tools/draw_depth.py      Requires Pillow.
 Run it after draw_houses.py, draw_stations.py and clear_ground.py, and before build_icons.py.
 
-  pack/furniture.png  the doors, one row per wood (columns 0 to 3)
+  doors.png           the doors, one row per wood; draw_pieces.py adds stone and brick. 24 x 34 px cells
   pack/rocks.png      row 1: iron ore in the same boulders as the other rocks
   pack/stations.png   bed, chests, anvil (columns 0 to 5 and 10)
   pack/props.png      mushrooms without their own grass
@@ -74,13 +74,13 @@ def leaf(img, x0, y0, x1, y1, w):
 
 def frame(w):
     """Heavy posts and a beam that stands out over the wall."""
-    img = Image.new("RGBA", (24, 24))
+    img = Image.new("RGBA", (24, walls.HIGH))
     ink = w[0] if sum(w[0][:3]) < 200 else w[1]
     for x in (4, 17):                      # posts
-        box(img, x, 5, x + 2, 23, w[4])
-        box(img, x, 5, x, 23, w[6])
-        box(img, x + 2, 5, x + 2, 23, w[2])
-        box(img, x, 23, x + 2, 23, ink)
+        box(img, x, 5, x + 2, 33, w[4])
+        box(img, x, 5, x, 33, w[6])
+        box(img, x + 2, 5, x + 2, 33, w[2])
+        box(img, x, 33, x + 2, 33, ink)
     box(img, 3, 0, 20, 5, ink)             # beam: its top, a lit edge, its front
     box(img, 4, 1, 19, 1, w[7])
     box(img, 4, 2, 19, 2, w[6])
@@ -93,30 +93,48 @@ def frame(w):
 
 def door_shut(w):
     img = frame(w)
-    leaf(img, 7, 6, 16, 22, w)
+    leaf(img, 7, 6, 16, 32, w)
     box(img, 7, 6, 16, 6, w[0])            # in the shade of the beam
     for x in range(7, 17):
         c = img.getpixel((x, 7))
         img.putpixel((x, 7), tuple(int(v * 0.72) for v in c[:3]) + (255,))
-    box(img, 7, 6, 7, 22, w[1])            # set back behind the posts
-    box(img, 13, 14, 14, 16, w[1])         # ring
-    img.putpixel((13, 14), BRASS[2])
-    img.putpixel((14, 14), BRASS[1])
-    img.putpixel((13, 15), BRASS[1])
-    img.putpixel((14, 15), BRASS[0])
-    box(img, 7, 22, 16, 22, SILL[2])       # stone step
-    box(img, 7, 23, 16, 23, SILL[0])
+    box(img, 7, 6, 7, 32, w[1])            # set back behind the posts
+    box(img, 13, 20, 14, 22, w[1])         # ring
+    img.putpixel((13, 20), BRASS[2])
+    img.putpixel((14, 20), BRASS[1])
+    img.putpixel((13, 21), BRASS[1])
+    img.putpixel((14, 21), BRASS[0])
+    box(img, 7, 32, 16, 32, SILL[2])       # stone step
+    box(img, 7, 33, 16, 33, SILL[0])
     return img
 
 
 def door_open(w):
     img = frame(w)
-    for y in range(6, 22):                 # dark inside, the floor shows near the step
-        much = 255 if y < 13 else max(70, 255 - (y - 12) * 22)
+    for y in range(6, 32):                 # dark inside, the floor shows near the step
+        much = 255 if y < 22 else max(70, 255 - (y - 21) * 20)
         box(img, 7, y, 16, y, (24, 16, 24, much))
-    leaf(img, 7, 7, 9, 21, w)              # the leaf, swung in: you see it from the side
-    box(img, 9, 7, 9, 21, w[1])
+    leaf(img, 7, 7, 9, 31, w)              # the leaf, swung in: you see it from the side
+    box(img, 9, 7, 9, 31, w[1])
     box(img, 7, 6, 16, 6, w[0])
+    box(img, 7, 32, 16, 32, SILL[2])
+    box(img, 7, 33, 16, 33, SILL[0])
+    return img
+
+
+def door_low(w, is_open, board):
+    """What is left of a door while you are in the room behind it."""
+    img = Image.new("RGBA", (24, 24))
+    for x in (4, 17):
+        box(img, x - 1, 7, x + 3, 23, w[0])
+        box(img, x, 8, x + 2, 13, w[7])
+        box(img, x, 14, x + 2, 22, w[4])
+        box(img, x, 14, x, 22, w[6])
+        box(img, x + 2, 13, x + 2, 22, w[2])
+    if not is_open:
+        box(img, 7, 10, 16, 11, board[0])
+        leaf(img, 7, 12, 16, 21, board)
+        box(img, 7, 11, 16, 12, board[7])
     box(img, 7, 22, 16, 22, SILL[2])
     box(img, 7, 23, 16, 23, SILL[0])
     return img
@@ -124,8 +142,12 @@ def door_open(w):
 
 def side_frame(w):
     """In a wall that runs up and down the screen: the wall ends at two posts."""
-    img = Image.new("RGBA", (24, 24))
+    img = Image.new("RGBA", (24, walls.HIGH))
     ink = w[0] if sum(w[0][:3]) < 200 else w[1]
+    box(img, 7, 24, 16, 33, ink)           # its foot, seen when no wall goes on from here
+    for y in range(24, 33):
+        for i in range(8):
+            img.putpixel((8 + i, y), w[(6, 5, 5, 4, 4, 4, 3, 2)[i] - (1 if y % 5 == 0 else 0)])
     for y0, y1 in ((0, 5), (17, 23)):
         box(img, 7, y0, 16, y1, ink)
         box(img, 8, y0 if y0 == 0 else y0 + 1, 15, min(y1, y0 + 4), w[6])
@@ -155,25 +177,24 @@ def door_side_shut(w):
 def door_side_open(w):
     img = side_frame(w)
     box(img, 9, 6, 14, 16, (24, 16, 24, 70))
-    box(img, 14, 4, 23, 20, w[0])          # the leaf stands out to the east: you see its front
-    leaf(img, 15, 6, 22, 19, w)
-    box(img, 15, 5, 22, 5, w[7])
-    img.putpixel((21, 12), BRASS[1])
-    img.putpixel((21, 13), BRASS[0])
+    box(img, 14, 1, 23, 27, w[0])          # the leaf stands out to the east: you see its front
+    leaf(img, 15, 3, 22, 26, w)
+    box(img, 15, 2, 22, 2, w[7])
+    img.putpixel((21, 14), BRASS[1])
+    img.putpixel((21, 15), BRASS[0])
     return img
 
 
 def doors():
-    path = os.path.join(PACK, "furniture.png")
-    sheet = Image.open(path).convert("RGBA")
+    sheet = Image.new("RGBA", (96, walls.HIGH * (1 + len(houses.WOODS))))
     for row, name in enumerate(["oak"] + houses.WOODS):
         w = [tuple(c[:3]) + (255,) for c in (walls.WOOD if name == "oak" else houses.ramp("wood", name))]
         for column, make in enumerate((door_shut, door_open, door_side_shut, door_side_open)):
-            sheet.paste(make(w), (column * 24, row * 24))
+            sheet.paste(make(w), (column * 24, row * walls.HIGH))
         small = door_shut(w)               # the icon: without some rows, never made smaller
-        small = stations.without(small, [0, 1, 2, 3, 20, 21, 22, 23], [2, 4, 8, 12, 13, 17, 20, 23])
+        small = stations.without(small, [0, 1, 2, 3, 20, 21, 22, 23], [2, 4, 8, 12, 13, 15, 16, 17, 18, 19, 23, 24, 25, 26, 27, 30, 31, 33])
         small.save(os.path.join(ICONS, ("" if name == "oak" else name + "_") + "door.png"))
-    sheet.save(path)
+    sheet.save(os.path.join(ART, "doors.png"))
 
 
 # --- Ore --------------------------------------------------------------------------------
