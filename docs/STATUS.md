@@ -36,7 +36,8 @@ Built and passing the tests, but not confirmed by hand.
 - [ ] Sinkholes, crevasses and river caves after the redraw: detailed enough, and does the water match?
 - [ ] Do you still find anything that stands on two levels or clips through something?
 - [ ] **Rivers (new world):** creative (B), Go: "Waterfall" and "River cave". Does the water look like it really falls? Follow a river from its spring to its end
-- [ ] Walk into a river cave along the bank and take the steps down
+- [ ] Walk into a river cave on the left and on the right of the water, and take the steps down
+- [ ] New look of the mine head, the well and the stone steps inside hills: enough detail and depth now?
 - [ ] Raft, fishing rod, waterskin and a rope bridge on a river
 - [ ] Fill in the river right above a fall with sand, then dig it out again
 - [ ] **New world:** creative (B), Go: visit a sinkhole, hollow tree, crevasse, well, mine head and hillside cave. Do they fit the land around them?

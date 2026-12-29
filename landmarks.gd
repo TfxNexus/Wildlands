@@ -40,6 +40,7 @@ const WAY_PERCENT := 70
 const WELL_PERCENT := 35     # of ruins have a well
 const WAY_APART := 13.0      # tiles between two sites in one area
 const HILLSIDE_PERCENT := 85
+const RIVER_MOUTH := 4   # tiles: a bank, two of water, a bank
 const ROOMS: Array[Vector2i] = [Vector2i(2, 8), Vector2i(1, 6)]   # hillside caves: tiles wider than the mouth on each side, tiles deep
 const CAVE_ROOM := 150       # tiles you must be able to walk to from a passage
 const LINK_REACH := 30       # tiles a passage goes to find the nearest cave
@@ -359,22 +360,23 @@ func has_hillside_room(low: Vector2i, room: Vector2i, wide: int) -> bool:
 	return true
 
 
-## `wet`: a river runs in along the left side of a mouth three tiles wide.
+## `wet`: a river runs in through the middle of a wider mouth, with a bank on both sides.
 func open_hillside(low: Vector2i, room: Vector2i, wet: bool = false) -> void:
 	var generator: EndlessGenerator = _world.map.generator
 	var level := generator.heights.at(low) + 1
-	var wide := 3 if wet else 2
+	var wide := RIVER_MOUTH if wet else 2
 	var floor_id := TileDefs.id_of("CAVE_FLOOR")
 	for along in range(1, room.y + 1):
 		for across in (range(0, wide) if along < 4 else range(-room.x, room.x + wide)):
-			if along in [4, room.y] and across in [-room.x, room.x + wide - 1]:
+			if room.x > 0 and along in [4, room.y] and across in [-room.x, room.x + wide - 1]:
 				continue  # rounded
 			var cell := Levels.on(low + Vector2i(across, -along), level)
 			hollow[cell] = true
-			_cleared[cell] = TileDefs.id_of("WATER") if wet and across < 2 + int(along == room.y - 1) and along < room.y else floor_id
-	var steps := Levels.on(low + Vector2i(3 if wet else 0, 1 - room.y), level)
+			_cleared[cell] = TileDefs.id_of("WATER") if wet and across in [1, 2] and along < room.y else floor_id
+	var steps := Levels.on(low + Vector2i(wide - 1 + room.x if wet else 0, 1 - room.y), level)
 	_cleared[steps] = TileDefs.id_of("CAVE_STAIRS")
-	_cleared[Levels.on(low + Vector2i(-room.x if wet else room.x + 1, 1 - room.y), level)] = TileDefs.id_of("CRYSTAL")
+	if room.x > 0:
+		_cleared[Levels.on(low + Vector2i(-room.x if wet else room.x + 1, 1 - room.y), level)] = TileDefs.id_of("CRYSTAL")
 	for x in range(-1, wide + 1):  # nothing grows in the doorway
 		for y in 2:
 			var type: int = generator.tile_at(low + Vector2i(x, y))
@@ -382,7 +384,7 @@ func open_hillside(low: Vector2i, room: Vector2i, wet: bool = false) -> void:
 				var biome: String = TileDefs.get_def(type).get("biome", "")
 				_cleared[low + Vector2i(x, y)] = TileDefs.id_of(FLOOR.get(biome, "GRASS"))
 	_clear_trees(Rect2i(low - Vector2i(2, 0), Vector2i(wide + 4, 5)))   # nor hides it
-	sites.append({"type": "river cave" if wet else "hillside", "cell": low + Vector2i(2 if wet else 0, 0), "biome": TileDefs.get_def(generator.tile_at(low)).get("biome", "")})
+	sites.append({"type": "river cave" if wet else "hillside", "cell": low + Vector2i(wide - 1 if wet else 0, 0), "biome": TileDefs.get_def(generator.tile_at(low)).get("biome", "")})
 	_dig_below(Levels.flat(steps))
 	if _world.inside != null:
 		_world.inside.note_hollow()

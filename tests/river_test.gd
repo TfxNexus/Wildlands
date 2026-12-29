@@ -177,19 +177,28 @@ func _cave() -> void:
 	var mouth: Vector2i = _near("river cave")["cell"] - Vector2i(2, 0)
 	var level: int = w.map.generator.heights.at(mouth) + 1
 	var inside := func(x: int, y: int) -> int: return w.get_tile(Levels.on(mouth + Vector2i(x, y), level))
-	_check(w.get_tile(mouth) == w.T.WATER and inside.call(0, -1) == w.T.WATER and inside.call(1, -5) == w.T.WATER, "the water runs in")
-	_check(range(1, 6).all(func(y: int) -> bool: return TileDefs.is_walkable(inside.call(2, -y))), "beside a bank")
-	_check(w.is_open(Levels.on(mouth + Vector2i(3, -5), level)) and inside.call(3, -6) == TileDefs.id_of("CAVE_STAIRS"), "to stairs further down")
+	_check(w.get_tile(mouth) == w.T.WATER and inside.call(0, -1) == w.T.WATER and inside.call(1, -4) == w.T.WATER, "the water runs in")
+	var deep := 1
+	while inside.call(0, -deep) == w.T.WATER:
+		deep += 1
+	var side_room: int = 1 if deep == 7 else 0   # the wide cave or the narrow one
+	_check([-1, 2].all(func(x: int) -> bool: return range(1, deep + side_room).all(func(y: int) -> bool: return TileDefs.is_walkable(inside.call(x, -y)) or inside.call(x, -y) == TileDefs.id_of("CAVE_STAIRS"))), "between two banks")
+	_check([0, 1].all(func(x: int) -> bool: return TileDefs.is_walkable(inside.call(x, -deep))), "that meet behind the water")
+	_check([-1, 2].all(func(x: int) -> bool: return w.is_open(mouth + Vector2i(x, 0)) and not w.heights.is_face(mouth + Vector2i(x, 0))), "you can walk up to the mouth on both sides")
+	_check(inside.call(2 + side_room, 1 - deep) == TileDefs.id_of("CAVE_STAIRS"), "to stairs further down")
 	_check(w.inside.runs_in(mouth + Vector2i.UP) and not w.inside.runs_in(mouth + Vector2i(2, -1)) and not w.inside.runs_in(mouth + Vector2i(0, -2)), "its banks go on up to the rock, and only there")
 	_check(_water(mouth, 60).size() >= 20, "it comes from somewhere")
 	var player: Node2D = w.player
 	player.position = w.cell_to_world(mouth + Vector2i(2, 0))
-	for i in 90:
-		var to: Vector2 = player.position + Vector2(0, -1.0)
-		if w.can_move_to(to):
-			w.level = w.bodies.level_after(w.level, player.position, to)
-			player.position = to
-	_check(w.level == level, "you walk in along it")
+	for side: int in [2, -1]:
+		w.level = 0
+		player.position = w.cell_to_world(mouth + Vector2i(side, 0))
+		for i in 90:
+			var to: Vector2 = player.position + Vector2(0, -1.0)
+			if w.can_move_to(to):
+				w.level = w.bodies.level_after(w.level, player.position, to)
+				player.position = to
+		_check(w.level == level, "you walk in on the %s" % ("right" if side > 0 else "left"))
 
 
 ## No tree, rock or bush whose picture lies on two levels, and none in front of a fall.

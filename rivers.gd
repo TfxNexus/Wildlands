@@ -15,7 +15,7 @@ const ROWS_A_FRAME := 8       # of the look at the land: more would make the gam
 const SPAWN_CLEAR := 12.0
 const TRIES := 8
 const CAVE_PERCENT := 45      # chance to look for a hillside to run into before a lake
-const CAVE_ROOM := Vector2i(1, 7)
+const CAVE_ROOMS: Array[Vector2i] = [Vector2i(1, 7), Vector2i(0, 6)]   # the first that fits, see Landmarks.ROOMS
 const PICTURE := Vector2i(48, 72)
 const OVER_LIP := 14          # px of the picture above the edge
 const BAD := 1
@@ -250,13 +250,13 @@ static func _is_wide(flags: PackedByteArray, i: int) -> bool:
 	return flags[i - 2] == LAKE and flags[i + 2] == LAKE and flags[i - 2 * SIZE] == LAKE and flags[i + 2 * SIZE] == LAKE
 
 
-## Into the side of a hill, where the water goes on beside a bank that you can walk on.
+## Into the side of a hill, where the water goes on between two banks that you can walk on.
 func _into_cave(region: Vector2i, level: int, grid: AStarGrid2D, from: Vector2i, wet: Dictionary) -> bool:
 	for at in _mouths(region, level, grid):
-		if _touches(wet, Rect2i(at - Vector2i(3, 9), Vector2i(9, 9))):
+		if _touches(wet, Rect2i(at - Vector2i(4, 9), Vector2i(10, 9))):
 			continue
 		var way := grid.get_id_path(from, at + Vector2i(0, 2))
-		if way.size() < 6 or way.size() > 90 or _crosses(way, Rect2i(at + Vector2i(2, 0), Vector2i(2, 2))):
+		if way.size() < 6 or way.size() > 90 or _banks(at).any(func(bank: Rect2i) -> bool: return _crosses(way, bank)):
 			continue
 		_wet_path(wet, way)
 		_run_in(region, at, wet)
@@ -271,19 +271,24 @@ func _into_cave_from_lake(region: Vector2i, wet: Dictionary) -> void:
 		var from := at + Vector2i(0, 2)
 		var way := {}
 		if (_into_lake(region, grid, from, way) and way.size() < 90) or _into_pond(region, grid, from, way, 8):
-			if not _touches(way, Rect2i(at + Vector2i(2, 0), Vector2i(2, 2))):
+			if not _banks(at).any(func(bank: Rect2i) -> bool: return _touches(way, bank)):
 				wet.merge(way)
 				_run_in(region, at, wet)
 				return
 
 
+## The ground on both sides of the water in front of a mouth: you can walk in left and right.
+static func _banks(at: Vector2i) -> Array[Rect2i]:
+	return [Rect2i(at - Vector2i(2, 0), Vector2i(2, 2)), Rect2i(at + Vector2i(2, 0), Vector2i(2, 2))]
+
+
 func _run_in(region: Vector2i, at: Vector2i, wet: Dictionary) -> void:
 	_wet(wet, Rect2i(at, Vector2i(2, 2)))
-	_marks.open_hillside(region * SIZE + at, CAVE_ROOM, true)
+	_marks.open_hillside(region * SIZE + at + Vector2i.LEFT, _room_at(region, at), true)
 
 
 ## The first few places on this level where a cave could take in a river: the ground in front
-## of the left end of its mouth.
+## of the left bank's neighbour, where the water starts.
 func _mouths(region: Vector2i, level: int, grid: AStarGrid2D) -> Array[Vector2i]:
 	var heights: PackedByteArray = _looked[region][0]
 	var flags: PackedByteArray = _looked[region][1]
@@ -295,11 +300,19 @@ func _mouths(region: Vector2i, level: int, grid: AStarGrid2D) -> Array[Vector2i]
 			var at := y * SIZE + x
 			if heights[at] == level and flags[at - SIZE] == FACE and heights[at - SIZE] > level \
 					and not grid.is_point_solid(Vector2i(x, y + 2)) \
-					and _marks.has_hillside_room(region * SIZE + Vector2i(x, y), CAVE_ROOM, 3):
+					and _room_at(region, Vector2i(x, y)) != NOWHERE:
 				out.append(Vector2i(x, y))
 				if out.size() >= 4:
 					return out
 	return out
+
+
+## The biggest cave that fits behind a cliff, or NOWHERE.
+func _room_at(region: Vector2i, at: Vector2i) -> Vector2i:
+	for room in CAVE_ROOMS:
+		if _marks.has_hillside_room(region * SIZE + at + Vector2i.LEFT, room, Landmarks.RIVER_MOUTH):
+			return room
+	return NOWHERE
 
 
 # --- Small steps --------------------------------------------------------------------------

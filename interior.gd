@@ -345,7 +345,8 @@ func _is_doorstep(top: Vector2i) -> bool:
 
 ## Called for every picture that is put on a cell inside a hill.
 func dress(cell: Vector2i, picture: Sprite2D) -> void:
-	if TileDefs.get_def(_world.get_tile(cell)).get("rock", false):
+	var type: int = _world.get_tile(cell)
+	if TileDefs.get_def(type).get("rock", false) or type == _world.T.CAVE_STAIRS:   # cut from the same rock
 		picture.material = _rock_look
 		for part: Node in picture.get_children():
 			dress_ore(part)

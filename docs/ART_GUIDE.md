@@ -29,7 +29,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `climbs.png` | 48×48, 5 across | Ladder, and the wooden edges of the stairs (the stone is drawn by `hills.gdshader`), down to the south over one row of rock, east, west, north, and south over two rows (`draw_climbs.py`) |
 | `climbs_tall.png` | 80×80, 2 across | The same down the side of a tall cliff, east and west: the ladder one tile long, the stairs two (`draw_climbs.py`) |
 | `cliffs.png` | 64×64 per land | Rock that repeats every way, in grey steps that stand for the colours in `cliff_colours.png`. `hills.gdshader` shapes and lights it (`draw_cliffs.py`) |
-| `ways.png` | 112×112 | Ways down: mine head, sinkhole in grass, sinkhole in sand, hollow tree, crevasse, well (`draw_ways.py`; the holes are in `draw_holes.py`, also `cave_stairs.png`, `daylight.png`, `hanging.png`) |
+| `ways.png` | 112×112 | Ways down: mine head, sinkhole in grass, sinkhole in sand, hollow tree, crevasse, well (`draw_ways.py`; the holes are in `draw_holes.py`, the mine head, the well and the steps in `draw_shafts.py`; also `cave_stairs.png`, `daylight.png`, `hanging.png`) |
 | `bridges.png` | 48×48 | Rope bridge: end, two middles, end, single; rows east-west, its front rope, north-south, shadows (`draw_bridges.py`) |
 | `mouths.png` | 32×32, a row per land | Mouths of tunnels: front alone, left end, middle, right end, east, west, back (`draw_mouths.py`, after `draw_cliffs.py`) |
 | `cliff_colours.png` | 12×1 per land | Colours of the rock, the edge on top, the light and the plants at the foot |

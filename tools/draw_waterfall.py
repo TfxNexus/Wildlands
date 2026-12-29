@@ -120,11 +120,12 @@ def river_in():
                     deep = round(deep * 7) / 7                        # steps, not a smooth fade
                     tone = blend(blend(tone, cold, 0.34), dark, deep ** 1.15)
                     sheet.putpixel((n * 32 + 8 + x, banks * 40 + y), tone + (255,))
-                if banks & 2 and 19 < y < 32:                              # wet stones along the bank
-                    lit = 1 - (32 - y) / 14
-                    for x, tone in ((14, (96, 84, 104)), (15, (62, 52, 70))):
-                        if (y + (x == 14)) % 5:
-                            sheet.putpixel((n * 32 + 8 + x, banks * 40 + y), blend(dark, tone, 0.3 + 0.7 * lit) + (255,))
+                for side, stones in ((1, (1, 0)), (2, (14, 15))):          # wet stones along the banks
+                    if banks & side and 19 < y < 32:
+                        lit = 1 - (32 - y) / 14
+                        for x, tone in zip(stones, ((96, 84, 104), (62, 52, 70))):
+                            if (y + (x == stones[0])) % 5:
+                                sheet.putpixel((n * 32 + 8 + x, banks * 40 + y), blend(dark, tone, 0.3 + 0.7 * lit) + (255,))
     sheet.save(os.path.join(art, "river_in.png"))
     print("river_in.png", sheet.size)
 

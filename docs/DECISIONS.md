@@ -655,6 +655,7 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Decision:** `rivers.gd` plans at most one river per 64-tile area, last, around everything else there. It looks for straight southern cliffs, puts a spring above one, and finds a winding way from fall to fall to a lake, a cave or a pond. An area without a fall can have a river from a lake or spring into a hillside. The cells become ordinary WATER over the finished heights, so all rules for water work. Only the falls are pictures of their own.
 - **Consequences:** Water can be on high ground, but `is_water()` of the generator still only knows lakes and seas. Falls face the player (south) only. Planning goes in small steps from `Landmarks.prepare()`, so new steps must stay short. Only worlds from `WORLD_GEN` 11 have rivers. The raft can't enter a cave yet.
 - **Added 2026-12-29:** `Heights.CROWN` and `BESIDE` list the tiles the picture of a tree or a small thing covers; nothing wild grows where they reach another level. This also takes away some plants near cliffs in worlds from `WORLD_GEN` 9 on; what you built or changed there stays.
+- **Added later that day:** a river cave has a mouth four tiles wide, with a bank on both sides (the owner found one bank lopsided). Where the wide cave does not fit, a narrower one is tried.
 
 ## D-101: Building sets are ordinary pieces, one per shape and material
 - **Status:** Accepted and built in 2.6, awaiting the owner's approval
