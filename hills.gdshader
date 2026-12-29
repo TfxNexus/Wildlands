@@ -24,6 +24,7 @@ const float PAD = 3.0;        // tiles around the chunk in `cells`
 const float SIDE = 11.0;      // px of rock on an eastern or western side
 const float WIDE = 48.0;      // px across a ridge
 const float CLIFF = 32.0;     // px that a level is high
+const float BUILT = 128.0;    // added to the code of stairs, see Cliffs._codes_of()
 const vec3 COLD = vec3(0.05, 0.07, 0.22);
 
 float hash(vec2 p) {
@@ -73,7 +74,9 @@ vec2 land(vec2 p, out vec2 g, out vec2 h) {
 	for (int x = 0; x < 3; x++) {
 		for (int y = 0; y < 3; y++) {
 			vec4 cell = floor(texelFetch(cells, ivec2(i + PAD) + ivec2(x - 1, y - 1), 0) * 255.0 + 0.5);
-			vec2 level = vec2(mod(cell.r, 16.0) - (cell.b > 0.5 ? 1.0 : 0.0), cell.g);
+			// a ridge lies on low ground, but the first two rows of a southern one are rock
+			bool low = cell.b > 0.5 && cell.b < BUILT && (!ridges || (mod(cell.b - 1.0, 4.0) < 0.5 && mod(floor((cell.b - 1.0) / 4.0), 5.0) < 1.5));
+			vec2 level = vec2(mod(cell.r, 16.0) - (low ? 1.0 : 0.0), cell.g);
 			sum += w[x].x * w[y].y * level;
 			g += vec2(d[x].x * w[y].y, w[x].x * d[y].y) * level.x;
 			h += vec2(d[x].x * w[y].y, w[x].x * d[y].y) * level.y;
@@ -105,7 +108,7 @@ vec3 slope_at(vec2 p) {
 	for (int x = -1; x < 2; x++) {
 		for (int y = -1; y < 2; y++) {
 			ivec4 cell = cell_at(p + vec2(float(x), float(y)) * 16.0);
-			if (cell.b == 0) {
+			if (cell.b == 0 || cell.b >= int(BUILT)) {
 				continue;
 			}
 			int code = cell.b - 1;
@@ -141,20 +144,22 @@ vec3 mixed(vec2 p, int column, bool of_rock) {
 
 // The ridge at or right beside this point. x px from its left or upper side at the crest, y px
 // down from the crest, z its way as above or -1, w the level of the crest.
-vec4 ridge_at(vec2 p) {
+vec4 ridge_at(vec2 p, out bool built) {
+	built = false;
 	for (int k = 0; k < 9; k++) {
 		vec2 step_ = vec2(float((k + 4) % 9 % 3) - 1.0, float((k + 4) % 9 / 3) - 1.0) * 16.0;  // here first
 		ivec4 cell = cell_at(p + step_);
-		if (cell.b == 0) {
+		if (cell.b == 0 || (!ridges && cell.b < int(BUILT))) {
 			continue;
 		}
-		int code = cell.b - 1;
+		built = cell.b >= int(BUILT);
+		int code = built ? cell.b - int(BUILT) : cell.b - 1;
 		int way = code % 4;
 		float back = float((code / 4) % 5) * 16.0;
 		float side = float(code / 20) * 16.0;
 		vec2 at = p - (floor(p / 16.0) * 16.0 + step_);
 		vec2 on = way == 0 ? at : way == 1 ? at.yx : way == 2 ? vec2(at.y, 16.0 - at.x) : vec2(at.x, 16.0 - at.y);
-		return vec4(on.x + side, on.y + back, float(way), float(cell.r % 16) + (way == 0 && back < 32.0 ? 0.0 : 1.0));
+		return vec4(on.x + side, on.y + back, float(way), float(cell.r % 16) + ((way == 0 && back < 32.0) || (built && way == 3) ? 0.0 : 1.0));
 	}
 	return vec4(0.0, 0.0, -1.0, 0.0);
 }
@@ -166,16 +171,84 @@ vec4 rock_of(vec2 p, vec2 world, float darker) {
 	return vec4(mixed(p, int(tone), true), 1.0);
 }
 
+// Steps cut out of the rock of the hill (stairs you build). The wooden edges are a picture.
+vec4 steps(vec4 result, vec4 on, vec2 p, vec2 world, vec3 light) {
+	bool beside = on.z == 1.0 || on.z == 2.0;
+	float deep = on.z == 3.0 ? 6.0 : 8.0;     // px from one step to the next
+	float run = on.z == 0.0 ? 40.0 : on.z == 3.0 ? 24.0 : 32.0;
+	if (on.y < 0.0 || on.y >= run) {
+		return result;
+	}
+	float n = floor(on.y / deep);
+	float part = on.y - n * deep;
+	float t = on.y / run;
+	float a = on.x - (beside ? n * 8.0 + 4.0 : 0.0);
+	vec4 shade = tint(on.w - t, light);
+	float worn = noise(world / 2.5 + 200.0) > 0.72 ? 1.0 : 0.0;
+	if (a >= -1.0 && a < 17.0) {
+		float tone;
+		if (beside) {
+			tone = part < 1.0 && n > 0.0 ? 1.0 : part < 2.0 && n > 0.0 ? 3.0 : 5.0 - worn;
+			if (part >= 7.0) {
+				tone = on.z == 1.0 ? 1.0 : 3.0;
+			}
+			if (a < 0.0 || a >= 16.0) {
+				tone = a < 0.0 ? 0.0 : 1.0;
+			}
+		} else if (on.z == 0.0) {
+			tone = part < 5.0 ? 5.0 - worn : part < 6.0 ? 0.0 : 1.0;
+			if (a < 0.0 || a >= 16.0) {
+				tone = 0.0;
+			}
+		} else {
+			tone = part < 5.0 ? 4.0 - worn : 1.0;
+			if (a < 0.0 || a >= 16.0) {
+				tone = 0.0;
+			}
+		}
+		vec4 stone = vec4(mixed(p, int(tone), true), 1.0);
+		if (on.z == 0.0 && a >= 0.0 && a < 3.0 && t < 0.8) {
+			stone = over(stone, vec4(COLD, 0.3));       // the shade of the hill beside it
+		}
+		return over(stone, shade);
+	}
+	float out_ = a < 0.0 ? -1.0 - a : a - 16.0;
+	if (!beside) {
+		if (on.z == 0.0 && t > 0.8 && a > 16.0 && out_ < 3.0) {
+			return over(result, vec4(COLD, 0.36));
+		}
+		return on.z == 0.0 && t < 0.8 && out_ < 3.0 ? over(vec4(mixed(p, a < 0.0 ? 1 : 4, true), 1.0), shade) : result;
+	}
+	if (a < 0.0) {
+		return out_ < 2.0 ? over(result, vec4(COLD, 0.22 * (1.0 - t))) : result;
+	}
+	float foot = 16.0 + CLIFF - on.x;
+	if (foot > 0.0) {
+		float tuft = hash(vec2(floor(world.x), 9.0)) * 5.0 - 2.5;
+		if (foot < tuft) {
+			return vec4(mixed(p, foot < tuft - 1.5 ? 11 : 10, false), 1.0);
+		}
+		float darker = out_ < 3.0 ? 2.0 : foot < 6.0 ? 1.0 : 0.0;
+		vec4 stone = foot < 1.2 || (t > 0.97 && on.z == 1.0) || (t > 0.97 && on.z == 2.0) ? vec4(mixed(p, 0, true), 1.0) : rock_of(p, world, darker);
+		return over(stone, tint(on.w - 0.5, light));
+	}
+	return -foot < 4.0 ? over(result, vec4(COLD, 0.36)) : result;
+}
+
 // Paints a ridge over what is there. The ground itself shows on it, lit by the way it leans.
 vec4 ridge(vec4 result, vec2 p, vec2 world, vec3 light) {
-	vec4 on = ridge_at(p);
+	bool built;
+	vec4 on = ridge_at(p, built);
 	if (on.z < -0.5) {
 		return result;
 	}
 	bool beside = on.z == 1.0 || on.z == 2.0;
 	float run = on.z == 3.0 ? 32.0 : 64.0;
-	if (on.y < 0.0 && on.y > (beside ? -12.0 : on.z == 0.0 ? -6.0 : -10.0) && on.x > 1.0 && on.x < WIDE - 1.0) {
+	if (on.y < 0.0 && on.y > (beside ? -12.0 : on.z == 0.0 ? -6.0 : -10.0) && on.x > 1.0 && on.x < (built ? 16.0 : WIDE) - 1.0) {
 		return over(tint(on.w, light), swell(world, light));   // no edge across its crest
+	}
+	if (built) {
+		return steps(result, on, p, world, light);
 	}
 	if (on.y < 0.0 || on.y > run) {
 		return result;
@@ -186,8 +259,8 @@ vec4 ridge(vec4 result, vec2 p, vec2 world, vec3 light) {
 	float a = on.x + rough * min(1.0, t * 4.0) - (beside ? CLIFF * t : 0.0);
 	if (a >= 0.0 && a < WIDE) {
 		vec4 ground = tint(on.w - t, light);
-		float much = smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.45, 1.0, t));
-		float lit = on.z == 0.0 ? -0.2 : on.z == 1.0 ? -0.32 : on.z == 2.0 ? 0.3 : 0.24;
+		float much = smoothstep(0.0, 0.45, t) * (1.0 - smoothstep(0.45, 1.0, t));
+		float lit = on.z == 0.0 ? -0.2 : on.z == 1.0 ? -0.15 : on.z == 2.0 ? 0.3 : 0.24;
 		ground = over(ground, vec4(lit > 0.0 ? light : COLD, abs(lit) * floor(much * 12.0 + 0.5) / 12.0));
 		// low steps in the ground across the way, closer together on the far side
 		float every = on.z == 3.0 ? 6.0 : 11.0;
@@ -385,6 +458,6 @@ void fragment() {
 			}
 			result = over(result, vec4(COLD, shade));
 		}
-		COLOR = ridges ? ridge(result, p, world, light) : result;
+		COLOR = ridge(result, p, world, light);
 	}
 }

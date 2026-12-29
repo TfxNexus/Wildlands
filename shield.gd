@@ -67,4 +67,4 @@ func _process(delta: float) -> void:
 	_sprite.position = at[0]
 	_sprite.flip_h = player.facing.x < 0
 	_sprite.show_behind_parent = player.facing.y < 0
-	_sprite.modulate = Color(3, 3, 3, _flash / FLASH)
+	_sprite.modulate = Color(1.3, 1.3, 1.3, 0.5 * _flash / FLASH) if GameSettings.flashes else Color(3, 3, 3, _flash / FLASH)

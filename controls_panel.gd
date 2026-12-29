@@ -14,10 +14,7 @@ func _ready() -> void:
 	_root.theme = Hud.make_theme()
 	_root.visible = false
 	add_child(_root)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.7)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(dim)
+	_root.add_child(Backdrop.new())
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
@@ -36,8 +33,8 @@ func _ready() -> void:
 	box.add_child(row)
 	_button(row, "Reset to default", func() -> void:
 		Keybinds.reset()
-		_refresh())
-	_button(row, "Back", func() -> void: _root.visible = false)
+		_refresh(), "reset")
+	_button(row, "Back", func() -> void: _root.visible = false, "back")
 
 
 func open() -> void:
@@ -47,9 +44,15 @@ func open() -> void:
 	_refresh()
 
 
-func _button(parent: Control, text: String, action: Callable) -> void:
+func is_open() -> bool:
+	return _root.visible
+
+
+func _button(parent: Control, text: String, action: Callable, icon: String = "") -> void:
 	var button := Button.new()
 	button.text = text
+	if icon != "":
+		button.icon = MenuIcons.picture(icon)
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(112, 0)
 	button.pressed.connect(action)

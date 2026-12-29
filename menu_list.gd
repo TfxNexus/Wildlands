@@ -3,11 +3,14 @@ extends VBoxContainer
 ## A column of buttons (and sliders) for menus. Mouse, arrows + Enter (built in), or W/S + E.
 
 
-func add_option(text: String, action: Callable) -> Button:
+func add_option(text: String, action: Callable, icon: String = "") -> Button:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(110, 0)
+	button.custom_minimum_size = Vector2(126, 0)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.text = text
+	if icon != "":
+		button.icon = MenuIcons.picture(icon)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.pressed.connect(action)
 	add_child(button)
 	return button

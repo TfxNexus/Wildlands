@@ -535,15 +535,15 @@ func _initialize() -> void:
 	s.health = 100.0
 
 	print("Settings")
-	GameSettings.music = 5
+	GameSettings.music = 57
 	GameSettings.effects = 0
 	GameSettings.apply_audio()
 	GameSettings.save()
-	GameSettings.music = 10
-	GameSettings.effects = 10
+	GameSettings.music = 100
+	GameSettings.effects = 100
 	GameSettings._loaded = false
 	GameSettings.load_once()
-	_check("volume is remembered", GameSettings.music == 5 and GameSettings.effects == 0)
+	_check("volume is remembered", GameSettings.music == 57 and GameSettings.effects == 0)
 	_check("zero volume mutes effects", AudioServer.is_bus_mute(AudioServer.get_bus_index("Effects")))
 	DirAccess.remove_absolute(GameSettings.path)
 

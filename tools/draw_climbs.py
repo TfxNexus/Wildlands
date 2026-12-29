@@ -60,52 +60,42 @@ def finish(img, dx, dy):
     return under
 
 
-def post(img, x, top, bottom):
-    """A square post, 4 px wide: its sawn top, a lit and a dark side."""
-    box(img, x, top, x + 3, top + 1, SHINE)
-    box(img, x, top + 1, x + 3, top + 1, LIGHT)
-    box(img, x, top + 2, x + 1, bottom, WOOD)
-    box(img, x, top + 2, x, bottom, LIGHT)
-    box(img, x + 2, top + 2, x + 3, bottom, DARK)
-
-
-def tread(img, x0, y0, x1, y1, nail=True):
-    """The top of a step seen from above: a board with a lit front edge."""
-    box(img, x0, y0, x1, y1, LIGHT)
-    box(img, x0, y1, x1, y1, SHINE)
-    if nail and x1 - x0 > 8:
-        dot(img, x0 + 1, y0 + 1, WOOD)
-        dot(img, x1 - 1, y0 + 1, WOOD)
-
-
-def planks(img, x0, y0, x1, y1, seed=0):
-    """Wood that faces you: lying boards of 4 px, like the walls."""
-    for y in range(y0, y1 + 1):
-        row = (y - seed) // 4
-        for x in range(x0, x1 + 1):
-            part = (y - seed) % 4
-            colour = DARK if part == 3 else WOOD if part == 0 else FACE
-            if part != 3 and (x + row * 11) % 29 == 0:
-                colour = DARK
-            dot(img, x, y, colour)
-
-
 # --- Ladder ------------------------------------------------------------------------------
 
 def ladder_front(top, bottom):
+    """Leans against the rock: a little narrower at the top, which sticks out over the edge."""
     img = Image.new("RGBA", (CELL, CELL))
-    for y in range(top + 3, bottom - 1, 6):
-        box(img, 18, y, 29, y + 2, LIGHT)
-        box(img, 18, y, 29, y, SHINE)
-        box(img, 18, y + 2, 29, y + 2, DARK)
-    for x in (16, 29):
-        box(img, x, top, x + 2, bottom, WOOD)
-        box(img, x, top, x, bottom, LIGHT)
-        box(img, x + 2, top, x + 2, bottom, DARK)
+    slim = lambda y: 1 if y < (top + bottom) / 2 else 0
+    for y in range(top + 4, bottom - 2, 5):
+        x0, x1 = 18 + slim(y), 29 - slim(y)
+        box(img, x0, y, x1, y, SHINE)
+        box(img, x0, y + 1, x1, y + 1, LIGHT)
+        box(img, x0, y + 2, x1, y + 2, DARK)
+    for y in range(top, bottom + 1):
+        for x in (16 + slim(y), 29 - slim(y)):
+            box(img, x, y, x + 2, y, WOOD)
+            dot(img, x, y, LIGHT)
+            dot(img, x + 2, y, DARK)
+    for x in (17, 28):
         box(img, x, top, x + 2, top, SHINE)
-        for y in (top + 4, bottom - 6):              # tied with rope
-            box(img, x, y, x + 2, y, ROPE)
-            box(img, x, y + 1, x + 2, y + 1, ROPE_DARK)
+        box(img, x, top + 7, x + 2, top + 7, ROPE)       # tied to the edge
+        box(img, x, top + 8, x + 2, top + 8, ROPE_DARK)
+    return img
+
+
+def ladder_back():
+    """On the far side you only see its two ends and the first rung over the edge."""
+    img = Image.new("RGBA", (CELL, CELL))
+    for y in (17, 21):
+        box(img, 19, y, 28, y, LIGHT)
+        box(img, 19, y + 1, 28, y + 1, DARK)
+    for x in (17, 28):
+        box(img, x, 13, x + 2, 25, WOOD)
+        box(img, x, 13, x, 25, LIGHT)
+        box(img, x + 2, 13, x + 2, 25, DARK)
+        box(img, x, 13, x + 2, 13, SHINE)
+        box(img, x, 23, x + 2, 23, ROPE)
+        box(img, x, 24, x + 2, 24, ROPE_DARK)
     return img
 
 
@@ -133,67 +123,33 @@ def ladder_side(size, x0, x1, y0, fall, wide):
 
 
 # --- Stairs ------------------------------------------------------------------------------
+# Only their wooden edges: hills.gdshader cuts the steps out of the rock of the hill.
 
-def stairs_front(rows):
-    """Comes towards you: light treads, dark boards between them, a beam on both sides."""
+def edge(img, x0, y0, x1, y1, dark):
+    """The board along the front of a step: two shades, a nail near both ends."""
+    box(img, x0, y0, x1, y1, LIGHT)
+    if x1 - x0 > y1 - y0:
+        box(img, x0, y1, x1, y1, dark)
+        for x in (x0 + 2, x1 - 2):
+            dot(img, x, y0, DARK)
+    else:
+        box(img, x1, y0, x1, y1, dark)
+        for y in (y0 + 2, y1 - 2):
+            dot(img, x0, y, DARK)
+
+
+def stairs_front(top, count, every=8, at=3):
     img = Image.new("RGBA", (CELL, CELL))
-    count, deep = (3, 8) if rows == 1 else (5, 8)
-    top = 43 - count * deep
     for i in range(count):
-        y = top + i * deep
-        tread(img, 16, y, 31, y + 4)
-        box(img, 16, y + 5, 31, y + 7, WOOD)
-        box(img, 16, y + 5, 31, y + 5, DARK)         # in the shade of the board above
-        for x in (21, 26):
-            box(img, x, y + 5, x, y + 7, DARK)
-    for x in (14, 32):                               # the beams the steps rest on
-        box(img, x, top - 1, x + 1, 42, WOOD)
-        box(img, x, top - 1, x, 42, LIGHT if x == 14 else WOOD)
-        box(img, x + 1, top - 1, x + 1, 42, DARK)
-    for x in (12, 32):
-        post(img, x, top - 6, top + 3)
-        post(img, x, 33, 43)
+        edge(img, 16, top + i * every + at, 31, top + i * every + at + 1, WOOD)
     return img
 
 
-def stairs_side(size, x0, y0, steps, wide, fall, deep):
-    """From the edge at the left down to the right. You see the treads from above and the
-    planked side; `deep` is how far a tread reaches from front to back."""
+def stairs_side(size, x0, y0, count, fall):
     img = Image.new("RGBA", (size, size))
-    foot = y0 + steps * fall + deep - 1              # where it stands
-    for i in range(steps):
-        x, y = x0 + i * wide, y0 + i * fall
-        planks(img, x, y + deep, x + wide - 1, foot, foot + 1)
-    for i in range(steps):
-        x, y = x0 + i * wide, y0 + i * fall
-        box(img, x, y, x + wide - 1, y + deep - 1, LIGHT)
-        box(img, x + wide - 1, y, x + wide - 1, y + deep - 1, SHINE)      # its front edge
-        if i:
-            box(img, x, y, x, y + deep - 1, DARK)                         # shade of the step above
-            box(img, x + 1, y, x + 1, y + deep - 1, WOOD)
-        for j in range(4, deep - 1, 5):                                   # the grain of its board
-            box(img, x + 3, y + j, x + wide - 3, y + j, WOOD)
-        box(img, x, y + deep, x + wide - 1, y + deep + 1, WOOD)           # the thick end of its board
-        box(img, x, y + deep, x + wide - 1, y + deep, SHINE)
-        box(img, x, y + deep + 2, x + wide - 1, y + deep + 2, DEEP)       # and its shade on the side
-    last = x0 + steps * wide - 1
-    for x in (x0, last - 1):                                              # corner posts, flush with the side
-        top = (y0 if x == x0 else y0 + (steps - 1) * fall) + deep + 3
-        box(img, x, top, x, foot, LIGHT)
-        box(img, x + 1, top, x + 1, foot, DARK)
-    return img
-
-
-def stairs_back():
-    """Down the far side: the nearest tread is the highest, the others sink away behind it."""
-    img = Image.new("RGBA", (CELL, CELL))
-    for i, colour in enumerate((FACE, WOOD, LIGHT)):
-        y, out = 19 + i * 5, 2 - i
-        box(img, 14 + out, y, 33 - out, y + 4, colour)
-        box(img, 14 + out, y, 33 - out, y, (WOOD, LIGHT, SHINE)[i])
-        box(img, 14 + out, y + 4, 33 - out, y + 4, DARK)
-        for x in (15 + out, 32 - out):
-            dot(img, x, y + 2, DARK)
+    for i in range(count):
+        x, y = x0 + i * 8, y0 + i * fall + fall // 2
+        edge(img, x + 5, y, x + 6, y + 15, WOOD)
     return img
 
 
@@ -201,14 +157,14 @@ def flat_side(kind):
     """On an edge of one tile, or where there is no room for the long one."""
     if kind == "ladder":
         return ladder_side(CELL, 20, 40, 20, 11, 11)
-    return stairs_side(CELL, 18, 18, 3, 8, 4, 12)
+    return stairs_side(CELL, 16, 24, 2, 0)
 
 
 def tall_side(kind):
     """Down a cliff of two tiles. The ladder comes out one tile on, the stairs two."""
     if kind == "ladder":
         return ladder_side(TALL, 28, 49, 15, 32, 13)
-    return stairs_side(TALL, 32, 17, 4, 8, 8, 15)
+    return stairs_side(TALL, 32, 16, 4, 8)
 
 
 def icon(kind):
@@ -224,12 +180,13 @@ def icon(kind):
             box(img, x + 2, 1, x + 2, 14, DARK)
             box(img, x, 1, x + 2, 1, SHINE)
         return img
-    for i in range(4):                               # climbs to the right
-        x, top = 1 + i * 4 - (i > 1) - (i > 2), 10 - i * 3
-        box(img, x, top, 14, top + 1, LIGHT)
-        box(img, x, top, 14, top, SHINE)
-        box(img, x, top + 2, 14, 14, WOOD)
-        box(img, x, top + 2, x, 14, DARK)
+    stone = [rgb(c) for c in ("61535c", "a8979a", "dccfca")]
+    for i in range(4):                               # each lower step is wider and nearer
+        y, out = i * 4, i
+        box(img, 4 - out, y, 11 + out, y, stone[2])
+        box(img, 4 - out, y + 1, 11 + out, y + 1, LIGHT)
+        box(img, 4 - out, y + 2, 11 + out, y + 2, WOOD)
+        box(img, 4 - out, y + 3, 11 + out, y + 3, stone[0])
     return img
 
 
@@ -239,13 +196,14 @@ def main():
     for row, kind in enumerate(("ladder", "stairs")):
         side, long = flat_side(kind), tall_side(kind)
         if kind == "ladder":
-            south, north, over = ladder_front(22, 43), ladder_front(20, 35), ladder_front(4, 43)
+            south, north, over = ladder_front(18, 44), ladder_back(), ladder_front(2, 44)
         else:
-            south, north, over = stairs_front(1), stairs_back(), stairs_front(2)
+            south, north, over = stairs_front(24, 3), stairs_front(16, 4, 6, 1), stairs_front(8, 5)
         for column, img in enumerate((south, side, side.transpose(Image.FLIP_LEFT_RIGHT), north, over)):
-            sheet.paste(finish(img, 2, 2), (column * CELL, row * CELL))
-        tall.paste(finish(long, 3, 2), (0, row * TALL))
-        tall.paste(finish(long.transpose(Image.FLIP_LEFT_RIGHT), 3, 2), (TALL, row * TALL))
+            sheet.paste(finish(img, 2, 2) if kind == "ladder" else img, (column * CELL, row * CELL))
+        tall.paste(finish(long, 3, 2) if kind == "ladder" else long, (0, row * TALL))
+        other = long.transpose(Image.FLIP_LEFT_RIGHT)
+        tall.paste(finish(other, 3, 2) if kind == "ladder" else other, (TALL, row * TALL))
         icon(kind).save(os.path.join(HERE, "icons", kind + ".png"))
     sheet.save(OUT)
     tall.save(os.path.join(os.path.dirname(OUT), "climbs_tall.png"))

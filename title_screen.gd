@@ -17,6 +17,8 @@ var _tip := Label.new()
 const TIPS := ["Hold an axe to fell trees faster.", "A campfire keeps slimes away.", "Dig out a stump and the tree stays gone.", "Sleep in a bed to skip the night.", "Cook meat and fish before eating.",
 	"Build a bed to set where you wake.", "A raft carries you across water."]
 var _main := VBoxContainer.new()
+var _heading: Array[Label] = []  # hidden while the settings need the room
+var _backdrop := Backdrop.new()
 var _slots := MenuList.new()
 var _setup := VBoxContainer.new()
 var _setup_menu := MenuList.new()
@@ -44,6 +46,8 @@ func _ready() -> void:
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
+	_backdrop.visible = false
+	add_child(_backdrop)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
@@ -58,7 +62,8 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", Color("ffe9a8"))
 	box.add_child(title)
-	box.add_child(_label("Gather. Build. Survive. Explore."))
+	var words := _label("Gather. Build. Survive. Explore.")
+	box.add_child(words)
 	_build_main(box)
 	box.add_child(_slots)
 	_slots.visible = false
@@ -68,6 +73,7 @@ func _ready() -> void:
 	_settings.closed.connect(_show_main)
 	var version := _label("v" + String(ProjectSettings.get_setting("application/config/version", "")))
 	box.add_child(version)
+	_heading.assign([title, words, version])
 	for page: VBoxContainer in [_how, _records, _credits]:
 		page.visible = false
 		page.add_theme_constant_override("separation", 4)
@@ -81,8 +87,9 @@ func _ready() -> void:
 	_tip.offset_top = -13
 	add_child(_tip)
 	GameSettings.load_once()
-	GameSettings.apply_display()
+	ScreenFilter.watch(get_tree().root)
 	ViewZoom.watch(get_tree().root)
+	ScreenFilter.apply_settings()
 	_show_main()
 	var audio := GameAudio.new()
 	add_child(audio)
@@ -100,13 +107,13 @@ func _build_main(box: VBoxContainer) -> void:
 	_main.add_theme_constant_override("separation", 6)
 	box.add_child(_main)
 	_main.add_child(_menu)
-	_menu.add_option("New Game", _show_slots.bind(false))
-	_continue = _menu.add_option("Continue", _show_slots.bind(true))
-	_menu.add_option("How to Play", _show_info.bind(_how))
-	_menu.add_option("Records", _show_info.bind(_records))
-	_menu.add_option("Settings", _show_settings)
-	_menu.add_option("Credits", _show_info.bind(_credits))
-	_menu.add_option("Quit", func() -> void: get_tree().quit())
+	_menu.add_option("New Game", _show_slots.bind(false), "new")
+	_continue = _menu.add_option("Continue", _show_slots.bind(true), "open")
+	_menu.add_option("How to Play", _show_info.bind(_how), "help")
+	_menu.add_option("Records", _show_info.bind(_records), "records")
+	_menu.add_option("Settings", _show_settings, "settings")
+	_menu.add_option("Credits", _show_info.bind(_credits), "credits")
+	_menu.add_option("Quit", func() -> void: get_tree().quit(), "quit")
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_main.add_child(_message)
 
@@ -167,6 +174,9 @@ func _choose_person(person: int) -> void:
 func _show_page(page: Control) -> void:
 	for other: Control in [_main, _slots, _setup, _settings, _how, _records, _credits]:
 		other.visible = other == page
+	for label in _heading:
+		label.visible = page != _settings
+	_backdrop.visible = page == _settings
 	_tip.visible = page != _how and page != _settings  # tall enough to run into the tip
 
 

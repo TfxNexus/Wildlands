@@ -15,7 +15,14 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **For the new hills and slopes, start a new world.** Worlds that already have hills keep their land and slopes.
 - **Ladder and stairs** (Crafting, Build) go on any edge of a hill: point at the edge, or right beside it, and right click. A ladder is cheap but slow, and creatures can't climb it. Stairs are quick, and creatures can use them too. Both are drawn from every side and lead down the whole height of the cliff.
 - **Trees, bushes, cacti, stumps, ruins and cave mouths fit the ground they stand on:** the painted patch of grass or sand under them is gone, and a soft shadow lies there instead.
-- **Stairs and ladder redrawn** in the wood of the walls and doors, with wide light steps that you can also read at night. Stairs on the east or west side are two tiles long and need that room.
+- **Stairs and ladder redrawn:** stairs are steps cut into the rock of the hill itself, with a wooden edge on each. The ladder leans against the edge and is tied to it. Stairs on the east or west side are two tiles long and need that room.
+- **Walk behind slopes:** you show through, as behind a tree. Step onto and off the low half of a slope from the side, and hop off a ledge anywhere, also right beside a slope.
+- Fixed: a dark patch behind slopes high up on a hill. Trees no longer stand across an edge as if on two floors.
+- **Iron ore** is now a real boulder with bits of ore all over it. **Doors** have posts, a beam, iron bands and a ring. Bed, chests, anvil, raft, quicksand, bog, crystals and mushrooms got more depth.
+- **New settings menu:** five pages with pictures, smooth sliders in steps of 1, and numbers you can type. Arrows or A and D change a value, Tab turns the page.
+- **New options:** volume of everything, silent or paused when another window is in front, VSync, frame rate limit and display, brightness, contrast, colour strength, **colourblind modes** (red, green, blue) with a strength, fewer flashes, press once to run, plants that stand still, and hiding the corner map, the controls hint or the dark screen edge.
+- **Blurred background** behind the pause menu and the settings (or dark, or clear). Pictures on all menu buttons.
+- Keys are shown by their sign everywhere ("-", not "Minus").
 - **The art style is written down** in `docs/ART_GUIDE.md`, with a reference picture and colours per material.
 - **Hop down:** keep walking against an edge for a moment. There is no hop up.
 - **High ground matters:** you uncover more of the map, arrows fly further, and it is a little colder.

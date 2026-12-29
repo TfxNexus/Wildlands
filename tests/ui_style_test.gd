@@ -33,6 +33,11 @@ func _run() -> void:
 		menus[named].set_open(true)
 		if named == "pause":
 			menus[named]._show_settings(true)
+			for page: String in menus[named]._settings.PAGES:
+				menus[named]._settings.show_page(page)
+				for i in 2:
+					await process_frame
+				_fits(menus[named], "settings, " + page)
 		for i in 3:
 			await process_frame
 		_fits(menus[named], named)

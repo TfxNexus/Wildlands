@@ -612,3 +612,21 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Trees, bushes, cacti, stumps, ruins and the cave mouth had a patch of grass, sand or snow painted under them. Since biomes blend (D-092) it seldom matched. The stairs and ladder had been drawn without looking at the rest of the wood in the game.
 - **Decision:** `tools/clear_ground.py` replaces the patches by a see-through shadow. Stairs and ladder use the oak of the walls and the door; stairs to a side are two tiles long so the steps are wide enough to read. `docs/ART_GUIDE.md` defines the style: rules, colours per material, how to draw each material, and steps for drawn and for imported art, with a reference picture (`docs/media/art_style.png`).
 - **Consequences:** One picture works on every ground, day and night. New art is judged against the guide, not against memory. Built side stairs need one more free tile than a ladder.
+
+## D-094: Slopes are solid things you can walk behind, step onto and hop off
+- **Status:** Accepted and built in 2.5, awaiting the owner's approval
+- **Context:** The owner was stopped at invisible lines around slopes: hopping off searched tile by tile and gave up next to a crest, and the ground behind a slope was closed.
+- **Decision:** You walk behind the high half of a slope to the east or west (`Bodies.behind_at()`, `Player.behind`); what it covers of you shows through, as with trees. Its low half (up to half a level) can be stepped onto and off from the side. Hopping down works in px from every edge and every side of a slope (`ledges.gd`). A tree whose crown would cover ground of another level isn't drawn or solid (`Heights.cleared()`), in worlds with ridges.
+- **Consequences:** Use `player.step_to()` instead of setting the position, so `behind` stays right. Some trees near edges are gone from existing new-hill worlds.
+
+## D-095: Built stairs are cut into the hill by the hill's own shader
+- **Status:** Accepted and built in 2.5, awaiting the owner's approval (replaces the stairs of D-093)
+- **Context:** Three drawn versions looked as if they had landed on the hill.
+- **Decision:** `hills.gdshader` draws the steps in the rock, colours and light of the hill (`steps()`); `climbs.png` only adds a wooden edge to each step. The ladder leans against the edge and is tied to it; from behind you only see its tips.
+- **Consequences:** Placing or taking away stairs redraws the look of the hill around them (`Cliffs.redraw()`).
+
+## D-096: One table of settings, in percent, and a filter over the whole picture
+- **Status:** Accepted and built (owner's request)
+- **Context:** Volume went in steps of ten, some options were buttons and others sliders, and there was nothing for colour blindness.
+- **Decision:** `GameSettings.SAVED` lists every setting with its limits; the menu is built from `SettingsPanel.PAGES`. Sliders go in steps of 1 and take typed numbers. `ScreenFilter` lies over everything and shifts colours that a colourblind eye can't tell apart (Machado 2009, for red, green and blue weakness), next to brightness, contrast and colour strength; it is off, and costs nothing, while all are at their default. Keys are shown by their sign.
+- **Consequences:** Old settings files (0 to 10) are converted once. The colourblind modes follow a published model but have not been tried by someone who needs them.

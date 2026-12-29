@@ -188,7 +188,7 @@ func _initialize() -> void:
 
 	# default keys (D-039)
 	_check(Keybinds.name_of("inventory") == "E" and Keybinds.name_of("interact") == "F"
-		and Keybinds.name_of("eat") == "-" and InputMap.action_get_events("eat").is_empty(),
+		and Keybinds.name_of("eat") == Keybinds.NO_KEY and Keybinds.name_of("view_out") == "-" and Keybinds.name_of("view_in") == "+" and InputMap.action_get_events("eat").is_empty(),
 		"E is the inventory, F uses, eating has no key")
 	_key(KEY_E)
 	_check(w.bag.is_open, "E opens the inventory")

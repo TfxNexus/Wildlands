@@ -156,10 +156,10 @@ func _at(cell: Vector2i) -> Vector2:
 func _walk(from: Vector2i, way: Vector2i, tiles: float) -> Vector2i:
 	w.player.position = _at(from)
 	for i in int(tiles * 8.0):
-		var to: Vector2 = w.bodies.carry(w.player.position, Vector2(way) * 2.0)
+		var to: Vector2 = w.bodies.carry(w.player.position, Vector2(way) * 2.0, w.player.behind)
 		if not w.can_move_to(to):
 			break
-		w.player.position = to
+		w.player.step_to(to)
 	return w.world_to_cell(w.player.position)
 
 
@@ -214,10 +214,14 @@ func _walking() -> void:
 		await physics_frame
 	_check(w.world_to_cell(w.player.position) == side + Vector2i(1, 2), "and lands beside the hill, as far down as the cliff is high")
 	w.player.position = _at(side)
-	for down_there: Vector2i in [Vector2i(1, 0), Vector2i(1, 2)]:
-		w.set_tile(side + down_there, w.T.ROCK)
-	_check(not w.ledges.hop(Vector2i.RIGHT), "not onto a rock")
-	for down_there: Vector2i in [Vector2i(1, 0), Vector2i(1, 2)]:
+	var rocks: Array[Vector2i] = []
+	for x in range(1, 4):
+		for y in range(-1, 5):
+			rocks.append(Vector2i(x, y))
+	for down_there in rocks:
+		w.set_tile(side + down_there, w.T.WALL)
+	_check(not w.ledges.hop(Vector2i.RIGHT), "not into a wall")
+	for down_there in rocks:
 		w.set_tile(side + down_there, w.T.GRASS)
 
 
@@ -241,12 +245,39 @@ func _ridges() -> void:
 		var half := slope.origin + across + Vector2(down) * slope.run / 2.0 + Vector2(0, slope.sink / 2.0)
 		_check(is_equal_approx(h.height_at(w.world_to_cell(half), half), slope.level + 0.5), "half way you are half way up")
 		var off := Vector2i(absi(down.y), absi(down.x))
-		_check(slope.holds(_go(half, off, 60.0)) and slope.holds(_go(half, -off, 60.0)), "nobody walks off its sides")
+		var high := slope.origin + across + Vector2(down) * slope.run * 0.25 + Vector2(0, slope.sink * 0.25)
+		var low := slope.origin + across + Vector2(down) * slope.run * 0.75 + Vector2(0, slope.sink * 0.75)
+		for side: Vector2i in [off, -off]:
+			_check(slope.holds(_go(high, side, 60.0)), "nobody walks off its high half %s" % side)
+			var to: Vector2 = w.ledges.landing(side)
+			_check(to != Vector2.INF and h.slope_at(w.world_to_cell(to), to) == null and h.at(w.world_to_cell(to)) == slope.level, "but you can hop off there")
+			_go(low, side, 60.0)
+			if slope.holds(w.player.position + Bodies.MIDDLE):
+				to = w.ledges.landing(side)
+				_check(to != Vector2.INF and h.at(w.world_to_cell(to)) == slope.level, "off its low half too")
+			else:
+				_check(h.at(w.world_to_cell(w.player.position)) == slope.level, "you step off its low half")
+			var beside := low + Vector2(side) * (slope.width / 2.0 + (24.0 if side.y > 0 else 12.0))
+			w.player.position = beside
+			w.player.behind = null
+			_go(beside, -side, 24.0)
+			_check(slope.holds(w.player.position + Bodies.MIDDLE) or w.ledges.landing(-side) != Vector2.INF, "and onto it from the side %s" % side)
+		_go(low, -down, slope.run * 0.75 + 14.0)
+		_check(h.at(w.world_to_cell(w.player.position)) == slope.level + 1, "from the low half you walk on up")
+		for x in range(-1, 2):   # close to the edge beside its crest
+			var top := slope.origin + across - Vector2(down) * 9.0 + Vector2(off) * (slope.width / 2.0 + 14.0) + Vector2(off) * x * 5.0
+			w.player.position = top
+			w.player.behind = null
+			_check(not w.can_move_to(top) or w.ledges.landing(down) != Vector2.INF, "you can hop off right beside its crest %s" % x)
 		_check(w.bodies.pace(half, Vector2(-down)) < 1.0 and w.bodies.pace(half, Vector2(-down)) < w.bodies.pace(half, Vector2(down)), "up is slower than down")
 		_check(not w.building.can_place("wall", w.world_to_cell(half)), "nothing is built on it")
 		if down.x != 0:
 			var behind := slope.origin + Vector2(down) * slope.run * 0.8 + Vector2(0, -12)
-			_check(not slope.holds(_go(behind, Vector2i.DOWN, 40.0)), "you can't climb it from behind")
+			behind = slope.origin + Vector2(down) * slope.run * 0.25 + Vector2(0, -12)
+			_go(behind, Vector2i.DOWN, 60.0)
+			_check(w.player.behind == slope and w.player.position.y > slope.origin.y + slope.sink - 8.0 and w.bodies.player_height() == slope.level, "you walk behind its high half, down to its foot")
+			_go(w.player.position, down, slope.run)
+			_check(w.player.behind == null, "and come out at the low end")
 			var under := slope.origin + Vector2(down) * 14.0 + Vector2(0, slope.width + slope.sink + 12.0)
 			_check(not slope.holds(_go(under, Vector2i.UP, 60.0)), "nor walk up the rock below it")
 
@@ -254,10 +285,10 @@ func _ridges() -> void:
 func _go(from: Vector2, way: Vector2i, px: float) -> Vector2:
 	w.player.position = from
 	for i in int(px):
-		var to: Vector2 = w.bodies.carry(w.player.position, Vector2(way))
+		var to: Vector2 = w.bodies.carry(w.player.position, Vector2(way), w.player.behind)
 		if not w.can_move_to(to):
 			break
-		w.player.position = to
+		w.player.step_to(to)
 	return w.player.position
 
 

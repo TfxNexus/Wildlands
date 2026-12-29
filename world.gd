@@ -168,6 +168,8 @@ func _ready() -> void:
 	add_child(hud)
 	hud.setup(inventory, stats)
 	# added before the craft menu, so Esc closes that menu first
+	ScreenFilter.watch(get_tree().root)
+	ScreenFilter.apply_settings()
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
 	pause_menu.save_requested.connect(_on_save_requested)
@@ -297,7 +299,7 @@ func _process(delta: float) -> void:
 	_chunks.animate(delta)
 	player.climb_scale = 1.0 if heights.creatures_fit(world_to_cell(player.position)) else Balance.num("climb", "ladder_speed")
 	if _chunks.cliffs != null:
-		_chunks.cliffs.look_from(heights.height_at(world_to_cell(player.position), player.position), delta)
+		_chunks.cliffs.look_from(bodies.player_height(), delta)
 	_chunks.open_doors(player.position)
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
@@ -488,6 +490,8 @@ func _note_climb(cell: Vector2i, type: int) -> void:
 		heights.drop_climb(cell)
 	else:
 		heights.set_climb(cell, climb != "ladder")  # creatures can't climb one
+	if _chunks != null and _chunks.cliffs != null:
+		_chunks.cliffs.redraw(cell)
 
 
 ## Only open ground can be walked on. Water, trees, cacti, rocks, bushes and landmarks block.

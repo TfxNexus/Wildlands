@@ -39,6 +39,9 @@ const RIDGE_STEP := 0.135
 const RIDGE_APART := 9     # no two ridges of the same level and side closer than this
 const RIDGE_FAR := 5       # tiles from its first tile that a ridge can reach
 const SPOT := 8            # tiles: places for a ridge are looked up in squares of this size
+## The tiles that the picture of a tree covers, seen from its foot.
+const CROWN: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, -1), Vector2i(1, -1),
+	Vector2i(-2, -1), Vector2i(2, -1), Vector2i(0, -2), Vector2i(-1, -2), Vector2i(1, -2), Vector2i(-2, -2), Vector2i(2, -2), Vector2i(0, -3)]
 const DOWNS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 ## Plain ground for the cliffs and the ends of a ramp, where nothing may grow.
 const PLAIN := {"beach": "SAND", "grassland": "GRASS", "forest": "FOREST_FLOOR", "desert": "DESERT",
@@ -60,6 +63,7 @@ var ridges := false         # slopes are Slope.ridge, not gaps in the rock
 
 var _built := {}   # cell -> Slope, for the stairs and ladders that lead down to a side
 var _spans := {}   # chunk -> {cell: Slope}
+var _named := {}   # [first tile, way] -> Slope
 var _spots := {}   # square -> [[number, first tile, way, level, what it covers]]
 var _map: WeakRef  # the generator, which owns this
 var _seed: int
@@ -344,12 +348,24 @@ func is_flat(chunk: Vector2i) -> bool:
 
 ## What may be on a cell: cliffs, ramps and the two ends of a ramp are plain ground.
 func cleared(cell: Vector2i, tile: int) -> int:
-	if not hilly or not (is_slope(cell) or _ends_ramp(cell)):
+	if not hilly:
 		return tile
 	var def := TileDefs.get_def(tile)
+	var tall: bool = ridges and def.get("object", {}).get("sheet", "") == "trees"
+	if not (is_slope(cell) or _ends_ramp(cell) or (tall and _spans_two(cell))):
+		return tile
 	if def["walkable"] and not def.has("hazard"):
 		return tile
 	return TileDefs.id_of(PLAIN.get(def.get("biome", ""), "GRASS"))
+
+
+## Would the crown of a tree here hang over another level? It looked as if it stood on both.
+func _spans_two(cell: Vector2i) -> bool:
+	var level := at(cell)
+	for step in CROWN:
+		if at(cell + step) != level or slope_on(cell + step) != null:
+			return true
+	return false
 
 
 func _ends_ramp(cell: Vector2i) -> bool:
@@ -439,6 +455,7 @@ func _settle(chunk: Vector2i) -> PackedByteArray:
 		_starting.clear()
 		_spans.clear()
 		_spots.clear()
+		_named.clear()
 		_flat.clear()
 	var out := PackedByteArray()
 	out.resize(CHUNK * CHUNK)
@@ -663,7 +680,10 @@ func _find_ridges(chunk: Vector2i) -> Dictionary:
 				break
 		if not wins:
 			continue
-		var slope := Slope.ridge(start, mine[2], int(mine[3]) - 1)
+		var name_ := [start, mine[2]]   # one that crosses into the next chunk is the same there
+		if not _named.has(name_):
+			_named[name_] = Slope.ridge(start, mine[2], int(mine[3]) - 1)
+		var slope: Slope = _named[name_]
 		var part := slope.cells.intersection(here)
 		for x in part.size.x:
 			for y in part.size.y:

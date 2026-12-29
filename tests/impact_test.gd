@@ -132,29 +132,14 @@ func _run() -> void:
 	w.impacts._process(0.02)
 	_check(w.player.camera.offset == Vector2.ZERO, "no shake when the slider is off")
 	var widest: Array[float] = []
-	for level: int in [5, GameSettings.STEPS]:
+	for level: int in [50, GameSettings.STEPS]:
 		GameSettings.shake = level
 		w.impacts.shake(Impacts.HURT_SHAKE)
 		w.impacts._process(0.01)
 		widest.append(w.player.camera.offset.x)
 		w.impacts._process(Impacts.SHAKE_SECONDS)
 	_check(widest[0] > 0.0 and widest[0] < widest[1], "the slider sets how far it shakes")
-
-	var panel = load("res://settings_panel.gd").new()  # by path: it needs the autoload
-	w.add_child(panel)
-	panel._step(panel._coordinates, 1)
-	_check(root.gui_get_focus_owner() == panel._shake, "the keyboard reaches the slider")
-	panel._step(panel._shake, 1)
-	_check(root.gui_get_focus_owner() is Button, "and moves on past it")
-	panel._shake.value = 3
-	_check(GameSettings.shake == 3 and panel._shake_label.text == "Screen shake 30%", "moving the slider changes the setting")
-	panel._shake.value = 0
-	_check(panel._shake_label.text == "Screen shake Off", "the far left is Off")
-	var saved := ConfigFile.new()
-	saved.load(GameSettings.path)
-	_check(int(saved.get_value("display", "shake", -1)) == 0, "and it is remembered")
-	panel.free()
-	GameSettings.shake = 5
+	GameSettings.shake = 50
 
 	w.impacts._bits.clear()
 	var enemy := Enemy.new()

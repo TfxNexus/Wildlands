@@ -56,7 +56,10 @@ func _physics_process(delta: float) -> void:
 				_enter("windup")
 				_charge_dir = to_player.normalized()
 		"windup":  # flashes, so you can get out of the way
-			_sprite.modulate = Color(2, 2, 2) if fmod(_clock, 0.2) < 0.1 else _tint
+			if GameSettings.flashes:
+				_sprite.modulate = _tint.lerp(Color(1.6, 1.2, 1.0), minf(_clock / WINDUP_SECONDS, 1.0))
+			else:
+				_sprite.modulate = Color(2, 2, 2) if fmod(_clock, 0.2) < 0.1 else _tint
 			if _clock >= WINDUP_SECONDS:
 				_sprite.modulate = _tint
 				_enter("charge")

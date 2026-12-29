@@ -23,7 +23,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Chest contents | `chest_slots.gd`: a list of `[id, count, quality]` slots per chest |
 | Loot on the ground | `drops.gd` (saved through `run_saver.gd`) |
 | Look of the menus: every frame, button, slot and bar, and the theme | `ui_style.gd` (pieces from `assets/art/ui.png`) |
-| UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd` (tabs, search, filters, pictures), `craft_details.gd` (the chosen recipe), `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd`, `view_zoom.gd` (zoom steps, interface size, camera lean; tells spawners and the chunk renderer where the view ends) |
+| UI | `title_screen.gd`, `hud.gd`, `craft_menu.gd` (tabs, search, filters, pictures), `craft_details.gd` (the chosen recipe), `storage_menu.gd`, `pause_menu.gd`, `settings_panel.gd` (tabs; its `PAGES` list every option) with `setting_row.gd` (slider, switch or choice), `screen_filter.gd` (over everything: brightness, colourblind help, frame rate; `apply_settings()`), `backdrop.gd` (blur behind menus), `menu_icons.gd`, `stats_screen.gd`, `menu_list.gd`, `audio.gd`, `view_zoom.gd` (zoom steps, interface size, camera lean; tells spawners and the chunk renderer where the view ends) |
 | Data | `data/`: `tiles`, `items`, `recipes`, `creatures`, `water_creatures`, `bosses`, `drops`, `fish`, `balance`, `climate`, `biomes` (older maps) |
 | Character | `character_art.gd` stacks a look (names from `data/characters.json`) and the worn items into one sheet; `player_look.gd` shows it and the held item; `data/character_poses.json` says where the head and hand are in each pose |
 | Icons | `icons.gd` looks up item and status icons by name (`data/icons.json`, `pack/icon_grid.png`) |
@@ -85,7 +85,7 @@ Everything below `Main` is created in code.
 - JSON, save version 8 (rows start with x, y, level). Slots are `user://save.json` (slot 1), `save_2.json` and `save_3.json`.
 - Stored: seed, map rules, clock, player, stats, clothing, inventory, changed tiles, bush and tree timers, slimes, explored map, opened chests, run totals, island, hardcore, bed, ground under buildings and chest contents.
 - The world is regenerated from the seed, then the changes are applied. `SaveSystem._migrate()` upgrades saves from version 2 on.
-- All-time totals are in `user://totals.json` and settings in `user://settings.cfg`.
+- All-time totals are in `user://totals.json` and settings in `user://settings.cfg`. A new setting is a variable and a line in `SAVED` (`game_settings.gd`), a row in `SettingsPanel.PAGES` and a picture in `tools/draw_menu_icons.py`; `settings_test.gd` checks that none is missing.
 
 ### Input
 `Player._setup_input()` registers the actions (D-004) from `keybinds.gd`, which also converts older saved keys (`upgrade()`). E on another screen closes it (`bag_menu.gd`). The keys are listed in `README.md`.

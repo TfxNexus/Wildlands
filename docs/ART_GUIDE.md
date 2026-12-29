@@ -23,7 +23,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `furniture.png` | 144×144 | One row per wood, as in `walls.png` (`floor.png` has them too, 64 px each). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
-| `climbs.png` | 48×48, 5 across | Ladder and stairs, down to the south over one row of rock, east, west, north, and south over two rows (`draw_climbs.py`) |
+| `climbs.png` | 48×48, 5 across | Ladder, and the wooden edges of the stairs (the stone is drawn by `hills.gdshader`), down to the south over one row of rock, east, west, north, and south over two rows (`draw_climbs.py`) |
 | `climbs_tall.png` | 80×80, 2 across | The same down the side of a tall cliff, east and west: the ladder one tile long, the stairs two (`draw_climbs.py`) |
 | `cliffs.png` | 64×64 per land | Rock that repeats every way, in grey steps that stand for the colours in `cliff_colours.png`. `hills.gdshader` shapes and lights it (`draw_cliffs.py`) |
 | `cliff_colours.png` | 12×1 per land | Colours of the rock, the edge on top, the light and the plants at the foot |
@@ -63,7 +63,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 
 **Most icons that need more than an outline, and the wreck,** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`) and `tools/draw_wreck.py` (column 1 of `structures.png`).
 
-Script order: `generate_art.py`, `import_assets.py`, `draw_fibres.py` (cotton plant in `plants.png`, and the icons of cotton, wool and silk), `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_paths.py`, `draw_item_icons.py`, `draw_houses.py` (after `draw_walls.py`; also turns one tree in `trees.png` into a birch), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_shelter.py`, `clear_ground.py` (takes the painted ground from under trees, plants, ruins and the cave mouth), then `build_icons.py` and last `draw_held.py`.
+Script order: `generate_art.py`, `import_assets.py`, `draw_fibres.py` (cotton plant in `plants.png`, and the icons of cotton, wool and silk), `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_paths.py`, `draw_item_icons.py`, `draw_houses.py` (after `draw_walls.py`; also turns one tree in `trees.png` into a birch), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_shelter.py`, `clear_ground.py` (takes the painted ground from under trees, plants, ruins and the cave mouth), `draw_depth.py` (doors, iron ore, bed, chests, anvil, raft, mushrooms, crystal), then `build_icons.py` and last `draw_held.py`.
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 
@@ -148,7 +148,7 @@ Ground, dark to light: grass `567c30` `74963c` `8aab48` `a6c456`; desert `c4924c
 - Always see-through, so one picture fits grass, sand, snow, rock and night. In code: `contact_shadow.gd`; in a sheet: `SHADOW` in `draw_climbs.py`.
 
 ### Good and bad: the stairs
-The first two versions of our stairs were turned down, the third is the example. What changed:
+The first three versions of our stairs were turned down: they were good or bad boards, but they lay on the hill as something put down there. What we learned:
 
 | Wrong | Right |
 |---|---|
@@ -157,6 +157,17 @@ The first two versions of our stairs were turned down, the third is the example.
 | All browns nearly the same, gone at night | Tops two shades lighter than the side, a light edge on each step |
 | Colours of its own | The oak of the walls and the door |
 | Squeezed into one tile | Two tiles long, so every step is 8 px wide |
+| A thing that lies on the hill | Part of the hill: `hills.gdshader` cuts the steps out of its rock, in its colours and light. The picture only adds a wooden edge to each step |
+| Rails on both sides of the front stairs: reads as a ladder | No rails. Broad stone, a thin wooden edge, a dark line below |
+
+### Depth: what every object needs
+An object that looks flat misses one of these (examples in `tools/draw_depth.py`):
+1. A **top** you look down on, lighter than the **front**.
+2. A lit left edge and a dark right edge or underside.
+3. Parts that overlap: a door is set back behind its posts, under a beam that stands out.
+4. Small things that catch light: nails, a band of iron, a ring.
+5. A shadow to the lower right, or a wet dark side and foam in water.
+6. **Ore** is a normal boulder with 15 to 20 pieces of metal in five sizes, all over it, duller on its dark side.
 
 ### Making new art, step by step
 **Drawn by a script:** copy the shape of `tools/draw_climbs.py`. Pick colours from the table, draw the big parts as boxes, add the light edge and dark gap, then a little texture, and let `finish()` add the outline and the shadow.

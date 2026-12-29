@@ -10,6 +10,12 @@ const CHANGED_IN_2: Array[String] = ["interact", "inventory", "eat", "drink", "h
 ## Actions added after players may have given their default key to something else.
 const ADDED := {"drop": KEY_Q, "map_zoom": KEY_X, "view_in": KEY_EQUAL, "view_out": KEY_MINUS}
 
+const NO_KEY := "none"
+## Keys that are known by their sign, not by a word.
+const SIGNS := {KEY_EQUAL: "+", KEY_MINUS: "-", KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/", KEY_BACKSLASH: "\\",
+	KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_QUOTELEFT: "`",
+	KEY_KP_ADD: "Num +", KEY_KP_SUBTRACT: "Num -", KEY_KP_MULTIPLY: "Num *", KEY_KP_DIVIDE: "Num /", KEY_KP_PERIOD: "Num ."}
+
 # [action, label, default key]
 const ACTIONS := [
 	["move_up", "Move up", KEY_W], ["move_down", "Move down", KEY_S],
@@ -56,9 +62,9 @@ static func key_of(action: String) -> int:
 
 static func name_of(action: String) -> String:
 	var key := key_of(action)
-	if key == KEY_EQUAL:
-		return "+"  # what the key is known for
-	return "-" if key == KEY_NONE else OS.get_keycode_string(key as Key)
+	if key == KEY_NONE:
+		return NO_KEY
+	return SIGNS[key] if SIGNS.has(key) else OS.get_keycode_string(key as Key)
 
 
 ## Converts keys saved before version 2. Own choices are kept, except where the default

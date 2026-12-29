@@ -103,6 +103,17 @@ def ice(rng):
     return img
 
 
+def sunken(img, shape, dark, light):
+    """The ground stands higher than the pool: a shaded wall at the top, a lit rim below."""
+    for x, y in shape:
+        if (x, y - 1) not in shape:
+            put(img, x, y, dark[0])
+        elif (x, y - 2) not in shape:
+            put(img, x, y, dark[1])
+        elif (x, y + 1) not in shape:
+            put(img, x, y, light)
+
+
 def quicksand(rng):
     """Wet sand turning slowly around a sinking middle."""
     img = new()
@@ -124,6 +135,7 @@ def quicksand(rng):
     for k in range(4):
         put(img, 7 + side * (k + 1), 6 - k // 2, rgb("efe3c4") if k else rgb("bda983"))
     put(img, 7 + side * 5, 4, rgb("efe3c4")); put(img, 7 + side * 5, 6, rgb("efe3c4"))
+    sunken(img, shape, (rgb("5a3a22"), rgb("7c5630")), rgb("ecc684"))
     return img
 
 
@@ -148,6 +160,7 @@ def bog(rng):
             put(img, x, y, rgb("f0ffa8")); put(img, x + 1, y, rgb("cdea62"))
         else:
             put(img, x, y, rgb("d8f070")); put(img, x + 1, y, rgb("8cb02c")); put(img, x, y + 1, rgb("33481a"))
+    sunken(img, shape, (rgb("16200f"), rgb("2c3c18")), rgb("9ab84a"))
     return img
 
 

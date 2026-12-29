@@ -62,6 +62,18 @@ var noclip := false:       # flying: over and through everything
 		if not boating:
 			_sprite.position = _rest()
 var cheat_speed := 1.0
+## The slope you are hidden behind (bodies.gd), or null. You show through it, as through a tree.
+var _running := false        # with GameSettings.run_toggle: until you stand still
+var behind: Slope = null:
+	set(value):
+		if value == behind:
+			return
+		behind = value
+		if value != null:
+			_veil.set_shader_parameter("line", Vector4(value.origin.x, value.origin.y, value.way.x * value.sink / value.run, 0.0))
+		for part: CanvasItem in [_sprite, _shadow]:
+			part.material = _veil if value != null else null
+var _veil := _make_veil()
 var _hop_from := Vector2.ZERO   # jumping down a ledge (ledges.gd)
 var _hop_to := Vector2.ZERO
 var _hop_height := 0.0
@@ -117,6 +129,32 @@ func _ready() -> void:
 	add_child(camera)
 
 
+## Fades what is below the upper line of the slope in front of you.
+static func _make_veil() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+uniform vec4 line;   // a point of it and how much it falls per px
+varying vec2 at;
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+void fragment() {
+	if (floor(at.y) > line.y + (floor(at.x) + 0.5 - line.x) * line.z) {
+		COLOR.a *= 0.38;
+	}
+}
+"""
+	var veil := ShaderMaterial.new()
+	veil.shader = shader
+	return veil
+
+
+## One step to a spot that is free (bodies.gd): notes whether you are behind a slope there.
+func step_to(to: Vector2) -> void:
+	behind = get_parent().bodies.behind_at(to)
+	position = to
+
+
 func _setup_input() -> void:
 	Keybinds.apply()
 
@@ -138,6 +176,9 @@ func _build_sprite() -> void:
 	_sprite.position = SPRITE_OFFSET
 	add_child(_sprite)
 	_sprite.add_child(_look)
+	for part: Node in [_look] + _look.get_children():
+		if part is CanvasItem:
+			part.use_parent_material = true
 	_sprite.play("idle_down")
 
 
@@ -275,17 +316,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		dropped.emit(key != null and key.ctrl_pressed)
 	elif event.is_action_pressed("attack"):
 		_try_attack()
+	elif event.is_action_pressed("sprint"):
+		_running = not _running
 
 
 ## True while Shift is held and the player is trying to move.
 func wants_sprint() -> bool:
-	return not dead and not locked and not boating and not guarding and not drawing and Input.is_action_pressed("sprint") \
+	return not dead and not locked and not boating and not guarding and not drawing \
+		and (_running if GameSettings.run_toggle else Input.is_action_pressed("sprint")) \
 		and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
 
 
 ## Keeps the worn armour and the held item up to date.
 func _process(delta: float) -> void:
 	_aim_time += delta
+	if _running and Input.get_vector("move_left", "move_right", "move_up", "move_down") == Vector2.ZERO:
+		_running = false
 	_look.dress(look, equipment)
 	var frames := _sprite.sprite_frames
 	var shown := frames.get_frame_texture(_sprite.animation, _sprite.frame) as AtlasTexture
@@ -387,10 +433,10 @@ func _update_hit_recovery(delta: float) -> void:
 		position += step
 		return
 	var world := get_parent()
-	if world.can_move_to(global_position + Vector2(step.x, 0)):
-		position.x += step.x
-	if world.can_move_to(global_position + Vector2(0, step.y)):
-		position.y += step.y
+	for part: Vector2 in [Vector2(step.x, 0), Vector2(0, step.y)]:
+		var to: Vector2 = world.bodies.carry(position, part, behind)
+		if world.can_move_to(to):
+			step_to(to)
 
 
 ## Red flash when an enemy hits the player.
@@ -399,7 +445,7 @@ func flash_hurt() -> void:
 		return
 	if _hurt_tween:
 		_hurt_tween.kill()
-	_sprite.modulate = Color(1, 0.35, 0.35)
+	_sprite.modulate = Color(1, 0.75, 0.75) if GameSettings.flashes else Color(1, 0.35, 0.35)
 	_hurt_tween = create_tween()
 	_hurt_tween.tween_property(_sprite, "modulate", Color.WHITE, 0.25)
 	_sprite.scale = Vector2(1.3, 0.75)   # flinch
@@ -437,15 +483,15 @@ func _physics_process(delta: float) -> void:
 		facing = aim
 	var before := position
 	if not noclip and not boating:
-		step *= world.bodies.pace(position, dir)
+		step *= world.bodies.pace(position, dir) if behind == null else 1.0
 	if noclip:
 		position += step
 		step = Vector2.ZERO
-	var beside: Vector2 = world.bodies.carry(position, Vector2(step.x, 0))
-	if world.can_move_to(beside):
-		position = beside
-	if world.can_move_to(global_position + Vector2(0, step.y)):
-		position.y += step.y
+		behind = null
+	for part: Vector2 in [Vector2(step.x, 0), Vector2(0, step.y)]:
+		var to: Vector2 = world.bodies.carry(position, part, behind)
+		if world.can_move_to(to):
+			step_to(to)
 	if position == before and step != Vector2.ZERO and not boating:
 		_slip_round(step, world)
 	if step != Vector2.ZERO and (step.x == 0.0 or step.y == 0.0):
@@ -467,7 +513,7 @@ func _slip_round(step: Vector2, world: Node) -> void:
 	var side := Vector2(step.y, step.x).abs()
 	for way: Vector2 in [side, -side]:
 		if world.can_move_to(global_position + way.normalized() * SLIP + step) and world.can_move_to(global_position + way):
-			position += way
+			step_to(position + way)
 			return
 
 

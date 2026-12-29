@@ -302,7 +302,7 @@ func _initialize() -> void:
 
 	state.equipment.clear()
 	GameSettings.keys = {"map": KEY_Q}
-	_check(Keybinds.name_of("drop") == "-" and Keybinds.upgrade({"map": KEY_Q}) == {"map": KEY_Q},
+	_check(Keybinds.name_of("drop") == Keybinds.NO_KEY and Keybinds.upgrade({"map": KEY_Q}) == {"map": KEY_Q},
 		"a key already on Q is left alone")
 	GameSettings.keys = {}
 

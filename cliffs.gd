@@ -144,12 +144,16 @@ func _cells_of(chunk: Vector2i) -> Image:
 			for ny in range(maxi(0, y - MORE), mini(wide, y + MORE + 1)):
 				for nx in range(maxi(0, x - MORE), mini(wide, x + MORE + 1)):
 					near[ny * wide + nx] = 1
-	var codes := {}                  # place in `levels` -> how a ridge is drawn there
+	var codes := _codes_of(first, wide)   # place in `levels` -> how a slope is drawn there
+	for from: int in codes:          # stairs, so far
+		for ny in range(-1, 2):
+			for nx in range(-1, 2):
+				near[from + ny * wide + nx] = 1
 	if _heights.ridges:
 		for y in range(MORE - 1, wide - MORE + 1):
 			for x in range(MORE - 1, wide - MORE + 1):
 				var slope := _heights.slope_on(first + Vector2i(x, y))
-				if slope == null or slope.climb != Vector2i.MAX:
+				if slope == null or slope.climb != Vector2i.MAX or codes.has(y * wide + x):
 					continue
 				codes[y * wide + x] = _code(slope, first + Vector2i(x, y))
 				for ny in range(y - 1, y + 2):
@@ -184,6 +188,39 @@ func _cells_of(chunk: Vector2i) -> Image:
 				_rocks[spot] = _rock(spot * AREA + Vector2i.ONE * (AREA / 2))
 			data[i + 3] = 16 * (DESERT if land < 0 else land) + _rocks[spot]
 	return Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, data)
+
+
+## The stairs in this square, `wide` tiles each way: they are cut into the hill like a narrow
+## ridge. 128 + their way + 4 * tiles from the top + 20 * tiles from the side.
+func _codes_of(first: Vector2i, wide: int) -> Dictionary:
+	var out := {}
+	var room := Rect2i(first, Vector2i.ONE * wide).grow(-MORE + 1)
+	for cell: Vector2i in _heights.climbs:
+		if not _heights.climbs[cell] or not room.grow(4).has_point(cell):
+			continue
+		var way := _heights.edge_way(cell)
+		var slope := _heights.slope_on(cell + way)
+		var parts := {}
+		if way.x != 0 and slope != null and slope.climb == cell:
+			for x in slope.cells.size.x:
+				for y in slope.cells.size.y:
+					var one := slope.cells.position + Vector2i(x, y)
+					parts[one] = _code(slope, one) - 1
+		elif way == Vector2i.DOWN and _heights.face == 2:
+			parts = {cell + Vector2i.UP: 0, cell: 4}
+		elif way == Vector2i.UP:
+			parts = {cell: 3}
+		for one: Vector2i in parts:
+			if room.has_point(one):
+				out[(one.y - first.y) * wide + one.x - first.x] = 128 + int(parts[one])
+	return out
+
+
+## Paints the chunks around a cell again, after stairs came or went there.
+func redraw(cell: Vector2i) -> void:
+	for chunk: Vector2i in _drawn:
+		if Rect2i(chunk * CHUNK, Vector2i.ONE * CHUNK).grow(PAD + 3).has_point(cell):
+			_drawn[chunk].material.set_shader_parameter("cells", ImageTexture.create_from_image(_cells_of(chunk)))
 
 
 ## Which part of a ridge: 1 + its way + 4 * tiles from the crest + 20 * tiles from its side.

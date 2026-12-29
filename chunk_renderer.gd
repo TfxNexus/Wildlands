@@ -38,23 +38,28 @@ var _decor := TileMapLayer.new()
 var blend := GroundBlend.new()   # softens the lines between biomes
 var cliffs: Cliffs                    # null in a world without hills
 var _faded: Array[Sprite2D] = []
-var _wind := _make_wind()  # shared by every tree and bush
+static var _wind := _make_wind()  # shared by every tree and bush
 
 
 static func _make_wind() -> ShaderMaterial:
 	var shader := Shader.new()
 	shader.code = """shader_type canvas_item;
+uniform float sway = 1.0;
 void vertex() {
 	// only the upper vertices move, in whole pixels; position gives each plant its own phase
 	float top = step(VERTEX.y, -16.0);
 	float phase = MODEL_MATRIX[3].x * 0.05 + MODEL_MATRIX[3].y * 0.03;
 	// a steady breeze plus a slower gust
-	VERTEX.x += top * round(sin(TIME * 1.4 + phase) + 0.6 * sin(TIME * 0.45 + phase * 0.3));
+	VERTEX.x += sway * top * round(sin(TIME * 1.4 + phase) + 0.6 * sin(TIME * 0.45 + phase * 0.3));
 }
 """
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	return material
+
+
+static func set_sway(on: bool) -> void:
+	_wind.set_shader_parameter("sway", 1.0 if on else 0.0)
 
 
 func _init(world: Node2D) -> void:

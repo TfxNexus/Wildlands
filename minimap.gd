@@ -25,6 +25,7 @@ var _world: Node2D
 var _image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 var _texture: ImageTexture
 var _small := TextureRect.new()
+var _small_frame: Control
 var _view := AtlasTexture.new()
 var _dot := ColorRect.new()
 var _marks := Control.new()      # waypoint markers on the corner map
@@ -63,7 +64,8 @@ func _ready() -> void:
 	_small.offset_bottom = 6 + SMALL
 	_small.mouse_filter = Control.MOUSE_FILTER_STOP
 	_small.gui_input.connect(_on_small_input)
-	add_child(_frame(_small))
+	_small_frame = _frame(_small)
+	add_child(_small_frame)
 	add_child(_small)
 	_dot.size = Vector2(3, 3)
 	_dot.color = Color.WHITE
@@ -206,6 +208,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	update()
 	_marks.queue_redraw()
+	_small.visible = GameSettings.minimap and not full_open
+	_small_frame.visible = _small.visible
 	_coords.visible = GameSettings.coordinates and not full_open
 	if _coords.visible:
 		var at := Waypoints.coords(_cell, spawn_cell())

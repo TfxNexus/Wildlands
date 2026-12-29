@@ -7,6 +7,7 @@ extends RefCounted
 
 const TILE := 16
 const CLIFF := 32.0          # px of screen that one level is high
+const STEP := 0.5            # of a level: how high a side you can step over
 const RIDGE_WIDTH := 3       # tiles
 ## Tiles from the crest to the foot, as you see them. To the north the ridge hides itself.
 const RIDGE_LONG := {Vector2i.DOWN: 4, Vector2i.RIGHT: 4, Vector2i.LEFT: 4, Vector2i.UP: 2}
@@ -93,6 +94,11 @@ func is_wall(at: Vector2) -> bool:
 ## How high you are there, between the two levels.
 func height(at: Vector2) -> float:
 	return level + 1.0 - clampf(along(at), 0.0, 1.0)
+
+
+## True where its side is so low that you just step over it.
+func is_low(at: Vector2) -> bool:
+	return climb == Vector2i.MAX and height(at) - level <= STEP
 
 
 func pace(dir: Vector2) -> float:

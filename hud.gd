@@ -20,6 +20,8 @@ var _help_panel: PanelContainer
 var _help_grid := GridContainer.new()
 var _worn: Label
 var _smart: Label
+var _edge := TextureRect.new()  # the darker edge of the screen
+var _hint: Label
 var _stamina_bar: ColorRect
 var _warmth_bar: ColorRect
 var _warmth_icon := TextureRect.new()
@@ -68,6 +70,11 @@ func setup(inventory: Inventory, stats: SurvivalStats) -> void:
 	_stats.changed.connect(_refresh_stats)
 	_refresh_inventory()
 	_refresh_stats()
+
+
+func _process(_delta: float) -> void:
+	_edge.visible = GameSettings.vignette
+	_hint.visible = GameSettings.hint or _help_panel.visible
 
 
 ## Short floating message above the hotbar, e.g. "+3 Wood".
@@ -178,7 +185,7 @@ func _build_vignette() -> void:
 	gt.fill_to = Vector2(1.0, 0.5)
 	gt.width = 96
 	gt.height = 54
-	var v := TextureRect.new()
+	var v := _edge
 	v.texture = gt
 	v.set_anchors_preset(Control.PRESET_FULL_RECT)
 	v.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -282,6 +289,7 @@ func _build_hint_panel() -> void:
 	column.offset_top = MINIMAP_SPACE  # the minimap sits above
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var hint := _chip("%s Controls" % Keybinds.name_of("help"), Color("cfc4e0"))
+	_hint = hint
 	hint.size_flags_horizontal = Control.SIZE_SHRINK_END
 	column.add_child(hint)
 	_help_panel = _panel()
