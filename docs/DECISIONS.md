@@ -718,3 +718,11 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Use:** You sit on seats and get stamina back faster ("seat_stamina" in "rooms" of `data/balance.json`). Cupboards and barrels hold what a chest holds. Lamps shine like torches.
 - **Changes to D-108:** The kitchen now needs a campfire and a table or counter, the hall 40 tiles, a table and six seats, as the specification says. Four lights no longer make a hall. Cupboards and barrels count as chests, lamps as lights.
 - **Consequences:** A new piece is a drawing, a row in `tiles.json` and `items.json` per wood, and a line in `Hammer.FURNITURE`. Beds and chests still come in one look.
+
+## D-110: What hangs on a wall is kept beside the map
+- **Status:** Accepted and built in 2.6, awaiting the owner's approval
+- **Context:** A tile holds one object, and in a wall that is the wall. Making every wall also exist with a torch, a banner and so on would take hundreds of tiles.
+- **Decision:** `GameState.hung` keeps wall -> [item, look], and `hangings.gd` draws it as a part of the wall's own picture, so it fades, drops and hides with it. The torch is the one you already have; banners are crafted from cloth in one item with six colours; shelves come from the hammer in six woods with four fillings; trophies drop from animals (1 in 10) and bosses (always).
+- **Rules:** Only on the front of a wall, the side that you see, when it goes on to both sides: no corners, doors, windows or side walls. You stand in front of it. One on each tile. One swing takes it down, then the wall is next. If the wall goes or its front is covered, it falls into your bag. Other walls of the same shape keep it.
+- **Rooms:** Torches on the walls count as lights, and a hall now also needs two banners, as in the specification.
+- **Consequences:** Save version stays 8; "hung" is optional. Blueprints and the undo of the creative tools don't copy hangings yet. The faces of caves can't hold a torch.

@@ -41,27 +41,32 @@
 			{"item": "king_blade", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
 			{"item": "king_blade", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
 			{"item": "gel", "min": 6, "max": 10, "chance": 1.0, "rarity": "common"},
-			{"item": "ore", "min": 3, "max": 6, "chance": 1.0, "rarity": "uncommon"}
+			{"item": "ore", "min": 3, "max": 6, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "slime_king_trophy", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
 		],
 		"great_boar": [
 			{"item": "tusk_armor", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
 			{"item": "tusk_armor", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
 			{"item": "boar_meat", "min": 6, "max": 8, "chance": 1.0, "rarity": "common"},
-			{"item": "thick_hide", "min": 4, "max": 6, "chance": 1.0, "rarity": "common"}
+			{"item": "thick_hide", "min": 4, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "great_boar_trophy", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
 		],
 		"rabbit": [
 			{"item": "rabbit_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
-			{"item": "hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+			{"item": "hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "rabbit_trophy", "min": 1, "max": 1, "chance": 0.1, "rarity": "rare"}
 		],
 		"boar": [
 			{"item": "boar_meat", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
 			{"item": "thick_hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
-			{"item": "hide_cap", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"}
+			{"item": "hide_cap", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"},
+			{"item": "boar_trophy", "min": 1, "max": 1, "chance": 0.1, "rarity": "rare"}
 		],
 		"wolf": [
 			{"item": "wolf_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
 			{"item": "hide", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
-			{"item": "hide_boots", "min": 1, "max": 1, "chance": 0.08, "rarity": "rare"}
+			{"item": "hide_boots", "min": 1, "max": 1, "chance": 0.08, "rarity": "rare"},
+			{"item": "wolf_trophy", "min": 1, "max": 1, "chance": 0.1, "rarity": "rare"}
 		],
 		"scorpion": [
 			{"item": "scorpion_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
@@ -74,7 +79,8 @@
 			{"item": "goat_meat", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
 			{"item": "wool", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
 			{"item": "hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
-			{"item": "hide_boots", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"}
+			{"item": "hide_boots", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"},
+			{"item": "goat_trophy", "min": 1, "max": 1, "chance": 0.1, "rarity": "rare"}
 		],
 		"turtle": [
 			{"item": "turtle_meat", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},
@@ -85,7 +91,8 @@
 		],
 		"shark": [
 			{"item": "shark_meat", "min": 3, "max": 3, "chance": 1.0, "rarity": "common"},
-			{"item": "tuna", "min": 1, "max": 1, "chance": 0.3, "rarity": "uncommon"}
+			{"item": "tuna", "min": 1, "max": 1, "chance": 0.3, "rarity": "uncommon"},
+			{"item": "shark_trophy", "min": 1, "max": 1, "chance": 0.1, "rarity": "rare"}
 		],
 		"crab": [
 			{"item": "crab_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}

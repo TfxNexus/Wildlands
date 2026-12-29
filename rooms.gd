@@ -7,14 +7,15 @@ extends RefCounted
 const KINDS: Array[String] = ["bedroom", "kitchen", "workshop", "hall"]
 ## Which tiles count as what.
 static var GROUPS := {"bed": ["BED"], "fire": ["CAMPFIRE"], "furnace": ["FURNACE"], "anvil": ["ANVIL"], "light": Furniture.tiles_that("lamp") + ["CAMPFIRE"],
-	"chest": Furniture.tiles_that("holds"), "table": Furniture.tables(), "seat": Furniture.tiles_that("seat")}
-const PLAIN: Array[String] = ["light", "chest", "table", "seat"]   # they stand anywhere, and say nothing yet
+	"chest": Furniture.tiles_that("holds"), "table": Furniture.tables(), "seat": Furniture.tiles_that("seat"), "banner": []}
+const ON_WALLS := {"light": Hangings.TORCH, "banner": Hangings.BANNER}   # hangings that count too
+const PLAIN: Array[String] = ["light", "chest", "table", "seat", "banner"]   # they stand anywhere, and say nothing yet
 ## What it takes: [in words, a group, how many]. The first one gives you the idea.
 const NEEDS := {
 	"bedroom": [["a bed", "bed", 1], ["a light", "light", 1]],
 	"kitchen": [["a campfire", "fire", 1], ["a table or counter", "table", 1]],
 	"workshop": [["a furnace", "furnace", 1], ["an anvil", "anvil", 1], ["a chest", "chest", 1]],
-	"hall": [["a table", "table", 1], ["6 seats", "seat", 6]]}
+	"hall": [["a table", "table", 1], ["6 seats", "seat", 6], ["2 banners", "banner", 2]]}
 const HALL_TILES := 40
 const GIVES := {
 	"bedroom": "You wake up rested",
@@ -68,6 +69,8 @@ func _look_at(cells: Array[Vector2i]) -> Look:
 			var have := 0
 			for tile: String in GROUPS[need[1]]:
 				have += int(counts.get(TileDefs.id_of(tile), 0))
+			if ON_WALLS.has(need[1]):
+				have += _world.hangings.count_in(cells, ON_WALLS[need[1]])
 			if have < int(need[2]):
 				lacks.append(need[0])
 			elif not need[1] in PLAIN:
@@ -76,7 +79,7 @@ func _look_at(cells: Array[Vector2i]) -> Look:
 			continue
 		if lacks.is_empty():
 			out.kinds.append(kind)
-		elif begun or (kind == "hall" and lacks.size() == 1):
+		elif begun or (kind == "hall" and lacks.size() < NEEDS[kind].size()):
 			out.missing[kind] = " and ".join(lacks)
 	return out
 

@@ -374,6 +374,20 @@
 		{"id": "charred_cupboard", "material": "charred", "name": "Charred cupboard", "hide_empty": true, "info": "Holds things, like a chest"},
 		{"id": "charred_barrel", "material": "charred", "name": "Charred barrel", "hide_empty": true, "info": "Holds things, like a chest"},
 		{"id": "charred_planter", "material": "charred", "name": "Charred planter", "hide_empty": true, "info": "A little green for indoors"},
-		{"id": "charred_lamp", "material": "charred", "name": "Charred lamp", "hide_empty": true, "info": "Lights a room, like a torch"}
+		{"id": "charred_lamp", "material": "charred", "name": "Charred lamp", "hide_empty": true, "info": "Lights a room, like a torch"},
+		{"id": "banner", "name": "Banner", "hide_empty": true, "info": "Hangs on a wall, in six colours. Two of them for a hall"},
+		{"id": "shelf", "name": "Shelf", "hide_empty": true, "info": "Hangs on a wall, with books, jars, plants or treasure"},
+		{"id": "birch_shelf", "material": "birch", "name": "Birch shelf", "hide_empty": true, "info": "Hangs on a wall, with books, jars, plants or treasure"},
+		{"id": "pine_shelf", "material": "pine", "name": "Pine shelf", "hide_empty": true, "info": "Hangs on a wall, with books, jars, plants or treasure"},
+		{"id": "palm_shelf", "material": "palm", "name": "Palm shelf", "hide_empty": true, "info": "Hangs on a wall, with books, jars, plants or treasure"},
+		{"id": "mangrove_shelf", "material": "mangrove", "name": "Mangrove shelf", "hide_empty": true, "info": "Hangs on a wall, with books, jars, plants or treasure"},
+		{"id": "charred_shelf", "material": "charred", "name": "Charred shelf", "hide_empty": true, "info": "Hangs on a wall, with books, jars, plants or treasure"},
+		{"id": "rabbit_trophy", "name": "Rabbit trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "goat_trophy", "name": "Goat trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "boar_trophy", "name": "Boar trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "wolf_trophy", "name": "Wolf trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "shark_trophy", "name": "Shark trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "great_boar_trophy", "name": "Great Boar trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "slime_king_trophy", "name": "Slime King trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"}
 ]
 }

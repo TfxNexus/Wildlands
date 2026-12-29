@@ -110,7 +110,7 @@ func _pieces() -> void:
 	var looks := {}
 	_clear()
 	for wood in WOODS:
-		for shape: String in hammer.FURNITURE:
+		for shape: String in hammer.FURNITURE.keys().filter(func(s: String) -> bool: return s != "shelf"):   # hangings_test.gd
 			var id: String = wood + shape
 			var raw: String = hammer.RAW[wood.trim_suffix("_")]
 			var cost: int = hammer.FURNITURE[shape] - (1 if wood == "" else 0)
@@ -216,7 +216,7 @@ func _bar() -> void:
 	_check(hammer.piece() == "pine_table" and hammer.kinds() == (["pine"] as Array[String]), "furniture is of wood")
 	_key("build_shape")
 	_check(hammer.piece() == "pine_counter", "the next piece")
-	for i in 9:
+	for i in 10:
 		_key("build_shape")
 	_check(hammer.shape == "table", "round and round")
 	_key("build_page")

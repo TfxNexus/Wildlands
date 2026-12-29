@@ -221,7 +221,7 @@ All in `docs/WORLD_LAYERS.md`.
 | Hall | 40 tiles, table, six seats, two banners | Meeting place for settlers (3.0) |
 | Greenhouse | Glass roof, soil | Crops in winter |
 
-*(Built, D-108, rooms.gd: bedroom, kitchen, workshop and hall, the workshop saves material. The kitchen takes a campfire and a table or counter, the hall 40 tiles, a table and six seats, D-109. Banners join when they can hang on walls.)*
+*(Built, D-108, rooms.gd: bedroom, kitchen, workshop and hall, the workshop saves material. The kitchen takes a campfire and a table or counter, the hall 40 tiles, a table, six seats and two banners on its walls, D-109 and D-110.)*
 
 A room is closed by walls and doors, up to 400 tiles. Beauty is counted simply from matching sets and decorations.
 

@@ -65,6 +65,7 @@ func _at(x: int, y: int) -> Vector2i:
 
 ## An empty room of this size inside, with its corner at (-3, -3), and you in it at (0, 0).
 func _room(wide: int, high: int) -> void:
+	state.hung.clear()
 	w.change_together(func() -> void:
 		for x in range(-6, 22):
 			for y in range(-6, 22):
@@ -216,10 +217,12 @@ func _hall() -> void:
 		_room(wide, 6)
 		_add("TABLE", 2, 1)
 		if wide == 7:
-			_check(rooms.look(here).missing == {"hall": "6 seats"}, "a table in a big room asks for seats")
+			_check(rooms.look(here).missing == {"hall": "6 seats and 2 banners"}, "a table in a big room asks for the rest")
 		for x in 6:
 			_add(seats[x], x - 3, -3)
-		_check(_now() == ([] if wide == 6 else ["hall"]), "36 tiles are too few" if wide == 6 else "42 tiles, a table and six seats")
+		for x in [-2, 1]:
+			w.hangings.put("banner", _at(x, -4))
+		_check(_now() == ([] if wide == 6 else ["hall"]), "36 tiles are too few" if wide == 6 else "42 tiles, a table, six seats and two banners")
 	w.survival.advance(0.0)
 	_check(stats.regen_scale == 1.5, "you heal faster")
 	w.player.position = w.cell_to_world(_at(0, 12))

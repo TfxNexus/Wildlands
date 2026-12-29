@@ -64,6 +64,7 @@
 		{"id": "bricks", "tab": "Build", "made_of": "bricks", "inputs": {"clay_block": 2, "wood": 1}, "output": {"bricks": 4}, "near": "furnace"},
 		{"id": "campfire", "tab": "Camp", "inputs": {"wood": 5, "stone": 3}, "output": {"campfire": 1}},
 		{"id": "torch", "tab": "Camp", "best": {"item": "pine_log", "makes": 5}, "also": {"coal": ["gel", "charred_log"]}, "inputs": {"wood": 1, "coal": 1}, "output": {"torch": 3}},
+		{"id": "banner", "tab": "Camp", "also": {"plant_cloth": ["cotton_cloth", "wool_cloth", "silk_cloth"]}, "inputs": {"wood": 1, "plant_cloth": 2}, "output": {"banner": 1}},
 		{"id": "leanto", "tab": "Camp", "inputs": {"wood": 12}, "output": {"leanto": 1}},
 		{"id": "bed", "tab": "Camp", "best": {"item": "wood", "need": 4}, "also": {"hide": ["plant_cloth", "cotton_cloth", "wool_cloth", "silk_cloth"]}, "inputs": {"wood": 8, "hide": 2}, "output": {"bed": 1}},
 		{"id": "storage", "tab": "Camp", "best": {"item": "wood", "need": 5}, "inputs": {"wood": 10, "stone": 2}, "output": {"storage": 1}},

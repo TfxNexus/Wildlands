@@ -61,6 +61,7 @@ var stats_screen: StatsScreen
 var building: Building
 var roofs: Roofs
 var furniture: Furniture
+var hangings: Hangings
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
 var caves: Caves
@@ -119,6 +120,7 @@ func _ready() -> void:
 	_saver = RunSaver.new(self)
 	building = Building.new(self)
 	furniture = Furniture.new(self)
+	hangings = Hangings.new(self)
 	roofs = Roofs.new(self)
 	add_child(roofs)
 	storeys = Storeys.new(self)
@@ -331,6 +333,7 @@ func _process(delta: float) -> void:
 	_chunks.open_doors(player.position)
 	storeys.update(delta)
 	roofs.update(delta)
+	hangings.update()
 	rooms.update()
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)

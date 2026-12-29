@@ -140,6 +140,11 @@ func secondary() -> bool:
 		return true
 	if id == "torch" and _world.shield.worn() != "" and _threatened():
 		return false  # in a fight the shield comes before placing a light
+	if Hangings.can_hang(id) and not _world.player.boating:
+		var wall: Vector2i = _world.hangings.aimed()
+		if wall != Hangings.NONE or id != Hangings.TORCH:
+			_world.hangings.put_on(id, wall)
+			return true
 	# drinking comes first, even with a torch or food in your hand
 	if not _world.player.boating and id != "raft" and (id == "torch" or not Building.PIECES.has(id)) \
 			and _world.get_tile(cell) == _world.T.WATER and _world.survival.use_water(cell):

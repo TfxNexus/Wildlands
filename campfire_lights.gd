@@ -29,9 +29,8 @@ func _init(world: Node2D) -> void:
 func on_tile_changed(cell: Vector2i, old_type: int, new_type: int) -> void:
 	if TileDefs.get_def(new_type).has("lamp"):
 		add_torch(cell)
-	elif torches.has(cell):
-		(torches[cell] as Node).queue_free()
-		torches.erase(cell)
+	else:
+		remove_torch(cell)
 	if new_type == _world.T.CAMPFIRE:
 		add(cell)
 	elif old_type == _world.T.CAMPFIRE and cells.has(cell):
@@ -47,6 +46,12 @@ func add(cell: Vector2i) -> void:
 	light.visible = _world.sees(cell)
 	_world.add_child(light)
 	cells[cell] = light
+
+
+func remove_torch(cell: Vector2i) -> void:
+	if torches.has(cell):
+		(torches[cell] as Node).queue_free()
+		torches.erase(cell)
 
 
 func add_torch(cell: Vector2i) -> void:

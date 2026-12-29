@@ -135,6 +135,10 @@ func furnish() -> void:
 				_world.building.put(id, cell)
 				cells.erase(cell)
 				break
+	var walls: Array = _world.building.room(here).map(func(cell: Vector2i) -> Vector2i: return cell + Vector2i.UP).filter(_world.hangings.has_front)
+	for wall: Vector2i in walls:
+		if _world.hangings.at(wall) == "" and _world.hangings.count_in(_world.building.room(here), Hangings.BANNER) < 2:
+			_world.hangings.put(Hangings.BANNER, wall)
 
 
 ## "slime", "spitter", or an id from data/creatures.json, a few tiles from the player, or one

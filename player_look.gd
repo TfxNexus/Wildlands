@@ -14,7 +14,7 @@ const SHOVEL_PATH := "res://assets/art/character/shovel.png"   # digging: four s
 ## What you build, and the raft. Not what burns.
 const BIG: Array[String] = ["leanto", "wall", "door", "floor", "bed", "storage", "furnace", "anvil", "raft"]
 const SHAPES: Array[String] = ["wall", "door", "floor", "window", "fence", "gate", "pillar", "roof", "staircase",
-	"table", "counter", "chair", "stool", "bench", "bookshelf", "cupboard", "barrel", "planter", "lamp"]  # in any material
+	"table", "counter", "chair", "stool", "bench", "bookshelf", "cupboard", "barrel", "planter", "lamp", "shelf"]  # in any material
 const HAT_HEIGHT := 5.0       # px: what you carry sits this much higher on a hat or helmet
 const TORCH_CELL := 24
 const TORCH_STEPS := 4        # of the flame

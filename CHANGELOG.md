@@ -10,11 +10,20 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**On the walls (2.6)**
+- **Hang things on your walls,** inside and outside: point at the front of a wall and right click. One swing takes it down again.
+  - **Torches** burn in a bracket and light the room without standing in the way.
+  - **Banners** (1 wood, 2 cloth) in six colours.
+  - **Shelves** in all six woods, with books, jars, plants or treasure. They are on the hammer's furniture page.
+  - **Trophies:** rabbit, goat, boar, wolf and shark sometimes leave one, the Great Boar and the Slime King always.
+- **R** changes the colour of a banner or what stands on a shelf, before or after you hang it.
+- A hall now also needs two banners on its walls.
+
 **Furniture (2.6)**
 - **60 pieces of furniture:** tables, counters, chairs, stools, benches, bookshelves, cupboards, barrels, planters and lamps, each in all six woods to match your walls. They are on a second page of the hammer's bar: press **V** or click "Furniture".
 - **They fit together by themselves.** Drag out a table as big as you like; counters and benches join up too. Chairs turn to the table, bookshelves and cupboards put their back to the wall. **R** turns them another way.
 - **They are useful.** Sit down on a seat (right click or F) and your stamina comes back faster. Cupboards and barrels hold things like a chest. Lamps light the room.
-- A kitchen now needs a campfire and a table or counter; a hall needs 40 tiles, a table and six seats.
+- A kitchen now needs a campfire and a table or counter; a hall needs a table and seats.
 - Creative mode: "Home" on the Things and Build tabs shows all of it.
 
 **Rooms (2.6)**
@@ -22,7 +31,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
   - **Bedroom** (bed, light): a night costs half as much food and water, and you wake up rested, so stamina comes back faster for a day.
   - **Kitchen** (campfire, table or counter): cook anywhere in it. Meals fill you a quarter more and keep you well fed longer.
   - **Workshop** (furnace, anvil, chest): use both from anywhere in it. One in four things you make gives back some material.
-  - **Hall** (40 tiles, a table, 6 seats): you heal faster.
+  - **Hall** (40 tiles, a table, 6 seats, 2 banners): you heal faster.
 - When something is missing it says so: "Add a light to make this a bedroom". The stats screen (Tab) shows it too. One room can be several things at once.
 - **Fixed:** slimes no longer appear inside a big hall. A room may have 400 tiles now, not 64 (A-14).
 - Creative mode: "Furnish this room" on the Tests tab.

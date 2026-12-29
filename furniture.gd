@@ -77,6 +77,9 @@ static func turns(type: int) -> bool:
 
 ## R: turns the piece you point at, or the one you are about to place. False if there is none.
 func turn(cell: Vector2i) -> bool:
+	var wall: Vector2i = _world.hangings.aimed()
+	if wall != Hangings.NONE and _world.hangings.turn(wall):
+		return true
 	if not _world.storeys.is_gap(cell) and turns(_world.get_tile(cell)):
 		if _world.player.is_seated():
 			_world.player.stand_up()
@@ -85,6 +88,8 @@ func turn(cell: Vector2i) -> bool:
 		_world.audio.play("click")
 		return true
 	var id: String = _world.controls.held_piece()
+	if _world.hangings.turn_next(id):
+		return true
 	if not Building.PIECES.has(id):
 		return false
 	var type := TileDefs.id_of(Building.PIECES[id])

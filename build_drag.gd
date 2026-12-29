@@ -240,6 +240,8 @@ func undo() -> bool:
 func _take_back(made: Dictionary) -> bool:
 	if made.has("storey"):
 		return _world.storeys.undo(made)
+	if made.has("hung"):
+		return _world.hangings.undo(made)
 	if made.has("back"):
 		return _world.roofs.undo(made)
 	var cell: Vector2i = made["cell"]

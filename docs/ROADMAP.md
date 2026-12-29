@@ -192,7 +192,7 @@ Replaces today's single wall, door and floor. D-062 (accepted), D-101 (the sets)
 - [x] Cellars: a room below the house with stairs down from inside it (D-107)
 - [x] Rooms are recognised by what is in them (bedroom, kitchen, workshop, hall) and give small bonuses. No 64-tile limit (A-14, D-108)
 - [x] Furniture: 60 pieces to start, ten in each of the six woods (D-109)
-- [ ] Hang things on walls: torches, banners, shelves, trophies
+- [x] Hang things on walls: torches, banners, shelves, trophies (D-110)
 - [ ] Creatures can damage weak walls at higher difficulty, so stone matters (can be switched off)
 - [ ] Twelve starter blueprints, and your own
 

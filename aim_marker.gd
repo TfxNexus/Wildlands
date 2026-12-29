@@ -61,6 +61,12 @@ func shown() -> Dictionary:
 	var drag: BuildDrag = _world.building.drag
 	if drag.is_active():
 		return _square(drag.from, true).merged({"plan": drag.plan(), "piece": drag.id})
+	if Hangings.can_hang(held):
+		var wall: Vector2i = _world.hangings.aimed()
+		if wall != Hangings.NONE:
+			return _square(wall, _world.building.hammer.stock(held) > 0).merged({"hang": held})
+		if held != Hangings.TORCH:   # that one can stand on the ground too
+			return _square(plain, false)
 	if Building.PIECES.has(held):
 		var spot: Vector2i = _world.building.spot_for(held, plain)
 		var fits: bool = _world.building.can_place(held, spot) and _world.building.hammer.stock(held) > 0
@@ -108,6 +114,11 @@ func _draw() -> void:
 		var area := Rect2(at - Vector2(8, 8), Vector2(16, 16))
 		if mark.has("cells"):   # a whole bridge
 			area = area.merge(Rect2(_world.cell_to_world(mark["cells"].back()) - Vector2(8, 8), Vector2(16, 16)))
+		if mark.has("hang"):
+			area = Rect2(Hangings.FACE.position + at, Hangings.FACE.size)
+			if _world.hangings.at(mark["cell"]) != mark["hang"]:
+				var look: Dictionary = _world.hangings.preview(mark["hang"], mark["cell"])
+				draw_texture_rect_region(look["texture"], look["area"], look["region"], GHOST if mark["good"] else GHOST_BAD)
 		draw_rect(area, DARK, false, 3.0)
 		draw_rect(area, color, false, 1.0)
 	else:

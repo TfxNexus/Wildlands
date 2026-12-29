@@ -128,6 +128,13 @@ func place() -> void:
 	if id == "bridge":
 		_world.bridges.build(_world.target_cell())
 		return
+	if Roofs.is_roof(id):
+		_world.roofs.put_on(id, _world.target_cell())
+		return
+	var wall: Vector2i = _world.hangings.aimed()
+	if Hangings.can_hang(id) and (wall != Hangings.NONE or id != Hangings.TORCH):
+		_world.hangings.put_on(id, wall)
+		return
 	var cell := spot_for(id, _world.target_cell())
 	if not can_place(id, cell):
 		_world.hud.toast(why_not(id, cell), 1.6)
@@ -268,6 +275,8 @@ func is_free(cell: Vector2i) -> bool:
 ## `quiet` leaves out the messages about why it did not work.
 func strike(cell: Vector2i, quiet: bool = false) -> void:
 	cell = _world.heights.climb_at(cell)
+	if not quiet and _world.hangings.strike(cell):
+		return
 	var id := piece_at(cell)
 	if id == "":
 		return
@@ -303,7 +312,7 @@ func hits_needed(id: String) -> int:
 func best_tool(id: String) -> String:
 	if Roofs.is_roof(id):
 		return Roofs.best_tool(id)
-	return "mine" if id in STONE_PIECES or _is_masonry(id) else "chop"
+	return "mine" if id in STONE_PIECES or (PIECES.has(id) and _is_masonry(id)) else "chop"
 
 
 ## Removes a piece, puts back what was under it and returns the item.

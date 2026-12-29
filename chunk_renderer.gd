@@ -578,6 +578,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		stub.offset = Vector2(0, 2 - size / 2.0)
 		stub.show_behind_parent = true
 		s.add_child(stub)
+	if not _low.has(cell) and _world.hangings.at(cell) != "":
+		s.add_child(_world.hangings.picture(cell))
 	_world.add_child(s)
 	objects[cell] = s
 	if def.get("well", false) and not _world.storeys.has(cell):

@@ -11,7 +11,7 @@ const WHOLE: Array[String] = [HOUSE, STOREY, CELLAR]
 ## What there is to build, in the order you need it for a house, and what one costs.
 const COST := {"house": 0, "storey": 0, "cellar": 0, "floor": 1, "wall": 1, "door": 3, "window": 2, "roof": 1, "staircase": 4, "pillar": 2, "fence": 1, "gate": 2}
 ## Furniture (furniture.gd), a page of its own on the bar. Only of wood; oak needs one less (D-079).
-const FURNITURE := {"table": 4, "counter": 5, "chair": 3, "stool": 3, "bench": 3, "bookshelf": 6, "cupboard": 6, "barrel": 4, "planter": 3, "lamp": 3}
+const FURNITURE := {"table": 4, "counter": 5, "chair": 3, "stool": 3, "bench": 3, "bookshelf": 6, "cupboard": 6, "barrel": 4, "planter": 3, "lamp": 3, "shelf": 2}
 const WOODS: Array[String] = ["", "birch", "pine", "palm", "mangrove", "charred"]
 const OAK_SAVES := 1
 ## What each shape is for, in a few words.
@@ -37,7 +37,8 @@ const HINTS := {
 	"cupboard": "Holds things, like a chest. %s turns it",
 	"barrel": "Holds things, like a chest",
 	"planter": "A little green for indoors",
-	"lamp": "Lights a room, like a torch"}
+	"lamp": "Lights a room, like a torch",
+	"shelf": "Point at the front of a wall. %s: other things on it"}
 ## The first part of a piece's name, in the order of the pictures -> what it is built from.
 const RAW := {"": "wood", "birch": "birch_log", "pine": "pine_log", "palm": "palm_log", "mangrove": "mangrove_log",
 	"charred": "charred_log", "granite": "stone", "limestone": "limestone_chunk", "sandstone": "sandstone_chunk",

@@ -34,6 +34,9 @@ func restore_campfires_and_slimes() -> void:
 			_world.lights.add(cell)
 		elif TileDefs.get_def(_world.get_tile(cell)).has("lamp"):
 			_world.lights.add_torch(cell)
+	for wall: Vector2i in GameState.hung:
+		if _world.hangings.at(wall) == Hangings.TORCH:
+			_world.lights.add_torch(wall)
 	for row in GameState.enemies:
 		_world.spawner.restore(Vector2(row[0], row[1]), int(row[2]), row.size() > 3 and int(row[3]) & 1 == 1,
 			row.size() > 3 and int(row[3]) & 2 == 2, int(row[3]) >> 2 if row.size() > 3 and int(row[3]) >= 4 else mini(_world.level, 0))

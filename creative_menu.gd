@@ -464,6 +464,8 @@ static func kind_of_tile(tile: String) -> String:
 
 ## Which of KINDS an item belongs to.
 static func kind_of(id: String) -> String:
+	if Hangings.can_hang(id) and id != Hangings.TORCH:
+		return "Home"
 	if ItemDefs.slot(id) != "":
 		return "Wear"
 	if Building.PIECES.has(id) and TileDefs.get_def(TileDefs.id_of(Building.PIECES[id])).has("furniture"):
