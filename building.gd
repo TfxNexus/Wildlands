@@ -71,10 +71,13 @@ static func is_cover(id: String) -> bool:
 ## from above or below.
 func spot_for(id: String, cell: Vector2i) -> Vector2i:
 	if is_climb(id) and not _world.heights.can_climb(cell):
+		if can_place(id, _world.heights.foot(cell)):
+			return _world.heights.foot(cell)
 		for step: Vector2i in _world.DIRS4:
 			var down: Vector2i = _world.heights.edge_way(cell + step)
-			if (down == -step or (down == step and _world.heights.is_face(cell + step))) and can_place(id, cell + step):
-				return cell + step
+			var edge: Vector2i = _world.heights.foot(cell + step)
+			if (down == -step or (down == step and _world.heights.is_face(edge))) and can_place(id, edge):
+				return edge
 	return cell
 
 
@@ -152,6 +155,7 @@ func can_place(id: String, cell: Vector2i) -> bool:
 ## One hit on the piece on a cell. The last hit breaks it. Does nothing to anything else.
 ## `quiet` leaves out the messages about why it did not work.
 func strike(cell: Vector2i, quiet: bool = false) -> void:
+	cell = _world.heights.climb_at(cell)
 	var id := piece_at(cell)
 	if id == "":
 		return
@@ -197,7 +201,7 @@ func _give(id: String, cell: Vector2i) -> void:
 
 ## The item id of the placed piece on a cell, or "".
 func piece_at(cell: Vector2i) -> String:
-	var type: int = _world.get_tile(cell)
+	var type: int = _world.get_tile(_world.heights.climb_at(cell))
 	for id: String in PIECES:
 		if TileDefs.id_of(PIECES[id]) == type:
 			return id

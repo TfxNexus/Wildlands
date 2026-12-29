@@ -23,9 +23,11 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `furniture.png` | 144×144 | One row per wood, as in `walls.png` (`floor.png` has them too, 64 px each). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
-| `climbs.png` | 24×24, 4 across | Ladder and stairs, down to the south, east, west and north (`draw_climbs.py`) |
-| `cliffs.png` | 16×16 | Rock faces, strips that blend two kinds of rock, edges, and the shade around a hill. Layout at the top of `draw_cliffs.py` |
-| `slopes.png` | 16×16, 3 rows per land | Natural ways up on see-through tiles: down to the south, east and north (west is mirrored) (`draw_cliffs.py`) |
+| `climbs.png` | 48×48, 5 across | Ladder and stairs, down to the south over one row of rock, east, west, north, and south over two rows (`draw_climbs.py`) |
+| `cliffs.png` | 64×64 per land | Rock that repeats every way, in grey steps that stand for the colours in `cliff_colours.png`. `hills.gdshader` shapes and lights it (`draw_cliffs.py`) |
+| `cliff_colours.png` | 12×1 per land | Colours of the rock, the edge on top, the light and the plants at the foot |
+| `hill_sites.png` | 32×32 | Hill and peak for the creative menu |
+| `slopes.png` | 48×32 per land | Small ledges and stones on a slope, see-through (`draw_cliffs.py`) |
 | `hazards.png` | 96×96 | Columns: bramble, thin ice, quicksand, bog, vent, urchins. Rows 0-2: three versions. Rows 3-5: the vent, 4 frames across (`draw_hazards.py`) |
 | `icons.png` | 976×16 | 61 icons (below). The longer `pack/icons.png` (1440×16, 90 icons) is where `tools/build_icons.py` starts from; the game loads `pack/icon_grid.png` |
 | `digging.png` | 64×144 | Columns: three dig stages and the hole. One row per natural terrain (1 to 9), so the soil fits the ground |

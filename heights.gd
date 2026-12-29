@@ -3,14 +3,17 @@ extends RefCounted
 ## How high the land is (2.5, D-086): 0 for the ground up to 3 for a peak. It comes from the
 ## seed, so nothing is saved. Only worlds from world_gen 6 have hills; elsewhere all is 0.
 ##
-## The southern row of high ground is its cliff face, which nobody can stand on. Some faces
-## are a ramp, two tiles wide. On the other sides a ramp cuts into the edge. You can also
-## build ladders and stairs on any edge. Two edges are always at least
-## three tiles apart and water keeps its distance, so a face is exactly one tile high.
+## The southern rows of high ground are its cliff face, which nobody can stand on: two rows, so
+## that a cliff is taller than you (D-090). On every side there are slopes, gaps in the rock
+## where the ground runs down. You can also build ladders and stairs on any edge. Edges keep
+## their distance from each other and from water, so a face always has its full height.
+##
+## Since world_gen 8 the shapes are worked out on blocks of two by two tiles and rounded off,
+## which makes broad hills without small dents. Older worlds keep their land.
 
 const CHUNK := 16
 const TOP := 3
-const PAD := 16             # tiles around a chunk that can change its heights
+const PAD := 16             # cells around a chunk that can change its heights (blocks since gen 8)
 const GAP := 3              # tiles between two edges
 const FROM := 0.2           # relief where the first hill starts
 const STEP := 0.17          # relief from one level to the next
@@ -22,9 +25,18 @@ const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 const SIDE_REACH := 5       # the same for ramps on the other three sides
 const FIRST_GEN := 6
 const SIDES_GEN := 7       # ramps on every side, not only the southern one
+const BROAD_GEN := 8       # broad hills with tall cliffs and wide slopes
+const BLOCKS := 8          # blocks across a chunk
+const BLOCK_GAP := 6       # between two edges: 2 for each block, 3 for a diagonal one
+const BROAD_FROM := 0.17
+const BROAD_STEP := 0.15
+const BROAD_REACH := 7     # no two slopes of the same level and side closer than this
+const DOWNS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 ## Plain ground for the cliffs and the ends of a ramp, where nothing may grow.
 const PLAIN := {"beach": "SAND", "grassland": "GRASS", "forest": "FOREST_FLOOR", "desert": "DESERT",
 	"snow": "SNOW", "swamp": "SWAMP", "mountains": "MOUNTAIN"}
+
+const NO_RAMP := [Vector2i.ZERO, 0, 0]
 
 ## The land kept free for the test rooms of creative mode (showrooms.gd).
 const FLAT := Rect2i(-64, -4096, 1024, 128)
@@ -32,6 +44,9 @@ const FLAT := Rect2i(-64, -4096, 1024, 128)
 ## Ladders and stairs you built: cell -> true if creatures can use it too. Kept by world.gd.
 var climbs := {}
 var hilly := false          # false in worlds from before 2.5
+var face := 1               # rows of rock on a southern side
+var ramp_width := 2
+var ramp_length := 1        # tiles from the crest to the foot; 1 on the far side of a hill
 
 var _map: WeakRef  # the generator, which owns this
 var _seed: int
@@ -42,9 +57,9 @@ var _raw := {}     # chunk -> PackedInt32Array, before the edges are kept apart
 var _done := {}    # chunk -> PackedByteArray
 var _flat := {}    # chunk -> true if all of it is level 0
 var _sides := false
-var _ways := {}    # cell -> way down of its ramp, or ZERO
-var _side_starts := {}  # [cell, way] -> true
-var _ramps := {}   # cell -> true if a ramp starts here (its left half)
+var _broad := false
+var _ways := {}    # cell -> [way down of its ramp or ZERO, tiles from the foot, tiles from its first side]
+var _starting := {}  # [cell, way] -> true if a ramp starts here
 
 
 func _init(map: EndlessGenerator, world_seed: int, world_gen: int) -> void:
@@ -52,6 +67,11 @@ func _init(map: EndlessGenerator, world_seed: int, world_gen: int) -> void:
 	_seed = world_seed
 	hilly = map != null and world_gen >= FIRST_GEN
 	_sides = world_gen >= SIDES_GEN
+	_broad = world_gen >= BROAD_GEN
+	if _broad:
+		face = 2
+		ramp_width = 3
+		ramp_length = 2
 	_low = WorldGenerator._noise(world_seed, 0.03)
 	_low.fractal_type = FastNoiseLite.FRACTAL_NONE
 	_continent = WorldGenerator._noise(world_seed + 3, 0.006)
@@ -72,23 +92,45 @@ func at(cell: Vector2i) -> int:
 
 ## The rock face below a southern edge, ramps included.
 func is_face(cell: Vector2i) -> bool:
-	return hilly and at(cell) > at(cell + Vector2i.DOWN)
+	return hilly and at(cell) > at(cell + Vector2i.DOWN * face)
+
+
+## The lowest tile of a rock face. Any other cell is its own.
+func foot(cell: Vector2i) -> Vector2i:
+	while is_face(cell) and at(cell + Vector2i.DOWN) == at(cell):
+		cell += Vector2i.DOWN
+	return cell
 
 
 ## The way down of a natural ramp, or ZERO.
 func ramp_way(cell: Vector2i) -> Vector2i:
+	return ramp_part(cell)[0]
+
+
+## [way down, tiles from the foot, tiles from its left or upper side] of a natural ramp.
+func ramp_part(cell: Vector2i) -> Array:
 	if not hilly or at(cell) == 0:
-		return Vector2i.ZERO
+		return NO_RAMP
 	var found: Variant = _ways.get(cell)
 	if found == null:
-		found = _find_way(cell)
+		found = _find_ramp(cell)
 		_ways[cell] = found
 	return found
 
 
 ## The way down over a ramp, ladder or stairs, or ZERO.
 func way(cell: Vector2i) -> Vector2i:
-	return edge_way(cell) if climbs.has(cell) else ramp_way(cell)
+	return edge_way(cell) if climbs.has(foot(cell)) else ramp_way(cell)
+
+
+## Where the ladder or stairs that cover this cell stand, or the cell itself.
+func climb_at(cell: Vector2i) -> Vector2i:
+	return foot(cell) if not climbs.is_empty() and climbs.has(foot(cell)) else cell
+
+
+## False on a ladder: creatures can't climb one. Over a rock face it covers all rows.
+func creatures_fit(cell: Vector2i) -> bool:
+	return climbs.is_empty() or climbs.get(foot(cell), true)
 
 
 ## Which way the ground drops at the edge of high ground: where a ladder here would lead.
@@ -103,17 +145,29 @@ func edge_way(cell: Vector2i) -> Vector2i:
 	return Vector2i.ZERO
 
 
+## A ladder over a rock face stands on its lowest tile.
 func can_climb(cell: Vector2i) -> bool:
-	return not climbs.has(cell) and ramp_way(cell) == Vector2i.ZERO and edge_way(cell) != Vector2i.ZERO
+	return cell == foot(cell) and not climbs.has(cell) and ramp_way(cell) == Vector2i.ZERO and edge_way(cell) != Vector2i.ZERO
 
 
 func is_ramp(cell: Vector2i) -> bool:
 	return ramp_way(cell) != Vector2i.ZERO
 
 
-## The left half of a ramp on a southern side.
+## The lower left tile of a ramp on a southern side.
 func is_ramp_start(cell: Vector2i) -> bool:
-	return is_face(cell) and _starts_ramp(cell)
+	return is_face(cell) and _starts(cell, Vector2i.DOWN)
+
+
+## True beside or on an edge, where the rock is drawn.
+func is_edge(cell: Vector2i) -> bool:
+	if not hilly:
+		return false
+	var level := surface(cell)
+	for step in AROUND:
+		if surface(cell + step) != level or at(cell + step) != level:
+			return true
+	return false
 
 
 ## A face you can't walk on.
@@ -201,10 +255,12 @@ func prepare(chunk: Vector2i) -> bool:
 			_raw_chunk(near)
 			return false
 		if Array(_raw[near]).max() > 0:
-			for beside in AROUND:
-				if not _raw.has(near + beside):
-					_raw_chunk(near + beside)
-					return false
+			var reach := 2 if _broad else 1
+			for x in range(-reach, reach + 1):
+				for y in range(-reach, reach + 1):
+					if not _raw.has(near + Vector2i(x, y)):
+						_raw_chunk(near + Vector2i(x, y))
+						return false
 		_settle(near)
 		return false
 	return true
@@ -217,9 +273,22 @@ func _raw_chunk(chunk: Vector2i) -> PackedInt32Array:
 	if found != null:
 		return found
 	var out := PackedInt32Array()
-	out.resize(CHUNK * CHUNK)
 	var map: EndlessGenerator = _map.get_ref()
 	var flat := FLAT.intersects(Rect2i(chunk * CHUNK, Vector2i.ONE * CHUNK))
+	if _broad:
+		out.resize(BLOCKS * BLOCKS)
+		for i in BLOCKS * BLOCKS:
+			var cell := chunk * CHUNK + Vector2i(i % BLOCKS, i / BLOCKS) * 2
+			if flat or map.is_water(cell) or map.is_water(cell + Vector2i.ONE) \
+					or map.is_water(cell + Vector2i.RIGHT) or map.is_water(cell + Vector2i.DOWN):
+				out[i] = -1
+				continue
+			var relief := _low.get_noise_2d(cell.x, cell.y) * 0.13 + _continent.get_noise_2d(cell.x, cell.y) * 0.45 \
+				+ _hills.get_noise_2d(cell.x, cell.y) * 0.5
+			out[i] = clampi(floori((relief - BROAD_FROM) / BROAD_STEP) + 1, 0, TOP)
+		_raw[chunk] = out
+		return out
+	out.resize(CHUNK * CHUNK)
 	for y in CHUNK:
 		for x in CHUNK:
 			var cell := chunk * CHUNK + Vector2i(x, y)
@@ -239,9 +308,8 @@ func _settle(chunk: Vector2i) -> PackedByteArray:
 	if _done.size() > CACHE_LIMIT:
 		_done.clear()
 		_raw.clear()
-		_ramps.clear()
 		_ways.clear()
-		_side_starts.clear()
+		_starting.clear()
 		_flat.clear()
 	var out := PackedByteArray()
 	out.resize(CHUNK * CHUNK)
@@ -249,6 +317,8 @@ func _settle(chunk: Vector2i) -> PackedByteArray:
 		_done[chunk] = out
 		_flat[chunk] = true
 		return out
+	if _broad:
+		return _settle_broad(chunk, out)
 	var size := CHUNK + 2 * PAD
 	var far := PackedInt32Array()
 	far.resize(size * size)
@@ -274,28 +344,28 @@ func _settle(chunk: Vector2i) -> PackedByteArray:
 	return out
 
 
-## Each value becomes at most one more than the lowest beside it (corners count as beside).
-static func _spread(far: PackedInt32Array, size: int) -> void:
+## Each value becomes at most `straight` more than those beside it, `slant` more at a corner.
+static func _spread(far: PackedInt32Array, size: int, straight: int = 1, slant: int = 1) -> void:
 	for y in range(1, size):
 		for x in size:
 			var i := y * size + x
-			var best := far[i - size]
+			var best := far[i - size] + straight
 			if x > 0:
-				best = mini(best, mini(far[i - 1], far[i - size - 1]))
+				best = mini(best, mini(far[i - 1] + straight, far[i - size - 1] + slant))
 			if x < size - 1:
-				best = mini(best, far[i - size + 1])
-			if best + 1 < far[i]:
-				far[i] = best + 1
+				best = mini(best, far[i - size + 1] + slant)
+			if best < far[i]:
+				far[i] = best
 	for y in range(size - 2, -1, -1):
 		for x in range(size - 1, -1, -1):
 			var i := y * size + x
-			var best := far[i + size]
+			var best := far[i + size] + straight
 			if x < size - 1:
-				best = mini(best, mini(far[i + 1], far[i + size + 1]))
+				best = mini(best, mini(far[i + 1] + straight, far[i + size + 1] + slant))
 			if x > 0:
-				best = mini(best, far[i + size - 1])
-			if best + 1 < far[i]:
-				far[i] = best + 1
+				best = mini(best, far[i + size - 1] + slant)
+			if best < far[i]:
+				far[i] = best
 
 
 ## The lowest (or highest) of three in a row, `step` apart.
@@ -309,99 +379,134 @@ static func _pass(from: PackedInt32Array, size: int, step: int, lowest: bool) ->
 	return out
 
 
-## Two faces side by side in one row could carry a ramp. Of all such places close together
-## the one with the lowest number gets it, so every cliff has at least one.
-func _starts_ramp(cell: Vector2i) -> bool:
-	var found: Variant = _ramps.get(cell)
-	if found != null:
-		return found
-	var yes := _could_ramp(cell)
-	if yes:
-		var mine := [WorldGenerator.cell_rand(_seed, cell, 31), cell]
-		var level := at(cell)
-		for y in range(-RAMP_REACH.y, RAMP_REACH.y + 1):
-			for x in range(-RAMP_REACH.x, RAMP_REACH.x + 1):
-				var other := cell + Vector2i(x, y)
-				if other != cell and at(other) == level and _could_ramp(other) \
-						and [WorldGenerator.cell_rand(_seed, other, 31), other] < mine:
-					yes = false
-					break
-			if not yes:
-				break
-	_ramps[cell] = yes
-	return yes
+## The same on blocks of two by two tiles. Dents and spurs less than four blocks wide go, with
+## corners cut off, so the outline is broad and round.
+func _settle_broad(chunk: Vector2i, out: PackedByteArray) -> PackedByteArray:
+	var size := BLOCKS + 2 * PAD
+	var raw := PackedInt32Array()
+	raw.resize(size * size)
+	for cy in range(-2, 3):
+		for cx in range(-2, 3):
+			var part := _raw_chunk(chunk + Vector2i(cx, cy))
+			for y in BLOCKS:
+				for x in BLOCKS:
+					raw[(PAD + cy * BLOCKS + y) * size + PAD + cx * BLOCKS + x] = part[y * BLOCKS + x]
+	var far := _round(_round(raw, size, false), size, true)
+	for i in size * size:
+		far[i] = (raw[i] if raw[i] < 0 else far[i]) * BLOCK_GAP
+	_spread(far, size, 2, 3)
+	for i in size * size:
+		far[i] = maxi(0, ceili(far[i] / float(BLOCK_GAP)))
+	var level := _round(_round(far, size, true), size, false)
+	var highest := 0
+	for y in CHUNK:
+		for x in CHUNK:
+			var here := level[(PAD + y / 2) * size + PAD + x / 2]
+			out[y * CHUNK + x] = here
+			highest = maxi(highest, here)
+	_done[chunk] = out
+	if highest == 0:
+		_flat[chunk] = true
+	return out
 
 
-func _could_ramp(cell: Vector2i) -> bool:
-	if not is_face(cell):
-		return false
-	var beside := cell + Vector2i.RIGHT
-	return at(beside) == at(cell) and is_face(beside)
+## Shrinks (lowest) or grows by a square of four by four blocks without two of its corners, so
+## each side keeps a straight piece where a slope fits. One after the other, the shape moves
+## there and back again.
+static func _round(from: PackedInt32Array, size: int, lowest: bool) -> PackedInt32Array:
+	var out := from
+	var back := 1 if lowest else -1
+	for steps: Array in [[back], [back * size], [1, -1, size, -size, size - 1, 1 - size]]:
+		var next := out.duplicate()
+		for y in range(1, size - 1):
+			for i in range(y * size + 1, y * size + size - 1):
+				var best := out[i]
+				for step: int in steps:
+					best = mini(best, out[i + step]) if lowest else maxi(best, out[i + step])
+				next[i] = best
+		out = next
+	return out
 
 
-func _find_way(cell: Vector2i) -> Vector2i:
-	if is_face(cell):
-		return Vector2i.DOWN if _starts_ramp(cell) or _starts_ramp(cell + Vector2i.LEFT) else Vector2i.ZERO
-	if _sides:
-		for down in SIDES:
-			if _starts_side(cell, down) or _starts_side(cell - _along(down), down):
-				return down
-	return Vector2i.ZERO
+# --- Ramps ---------------------------------------------------------------------------------
 
-
-## From the first tile of a side ramp to its second.
+## From the first tile of a ramp to the one beside it.
 static func _along(down: Vector2i) -> Vector2i:
 	return Vector2i.DOWN if down.x != 0 else Vector2i.RIGHT
 
 
-## True for the upper or left half of a natural ramp on one of the other three sides.
-func is_first_half(cell: Vector2i) -> bool:
-	return _starts_side(cell, ramp_way(cell))
+## You see the far side of a hill foreshortened, so its slopes are short.
+func length_of(down: Vector2i) -> int:
+	return 1 if down == Vector2i.UP else ramp_length
 
 
-## As on the southern side: of all places close together, one gets the ramp.
-func _starts_side(cell: Vector2i, down: Vector2i) -> bool:
-	if not _could_side(cell, down):
+func _find_ramp(cell: Vector2i) -> Array:
+	for down in DOWNS:
+		if (down == Vector2i.DOWN) != is_face(cell) or (down != Vector2i.DOWN and not _sides):
+			continue
+		for back in length_of(down):
+			for across in ramp_width:
+				if _starts(cell + down * back - _along(down) * across, down):
+					return [down, back, across]
+	return NO_RAMP
+
+
+## A ramp starts at its first tile on the edge. Of all places close together the one with the
+## lowest number gets it, so every hill has some.
+func _starts(cell: Vector2i, down: Vector2i) -> bool:
+	if not _could(cell, down):
 		return false
 	var key := [cell, down]
-	if _side_starts.has(key):
-		return _side_starts[key]
-	var mine := [_side_number(cell, down), cell, down]
+	if _starting.has(key):
+		return _starting[key]
+	var reach := Vector2i(SIDE_REACH, SIDE_REACH)
+	if _broad:
+		reach = Vector2i(BROAD_REACH, BROAD_REACH)
+	elif down == Vector2i.DOWN:
+		reach = RAMP_REACH
+	var mine := [_number(cell, down), cell, down]
 	var level := at(cell)
 	var yes := true
-	for y in range(-SIDE_REACH, SIDE_REACH + 1):
-		for x in range(-SIDE_REACH, SIDE_REACH + 1):
+	for y in range(-reach.y, reach.y + 1):
+		for x in range(-reach.x, reach.x + 1):
 			var other := cell + Vector2i(x, y)
 			if at(other) != level:
 				continue
-			for its_way in SIDES:
-				if _could_side(other, its_way) and [_side_number(other, its_way), other, its_way] < mine:
+			for its_way: Vector2i in [down] if down == Vector2i.DOWN else SIDES:
+				if _could(other, its_way) and [_number(other, its_way), other, its_way] < mine:
 					yes = false
 					break
 			if not yes:
 				break
 		if not yes:
 			break
-	_side_starts[key] = yes
+	_starting[key] = yes
 	return yes
 
 
-func _side_number(cell: Vector2i, down: Vector2i) -> int:
-	return WorldGenerator.cell_rand(_seed, cell, 37 + SIDES.find(down))
+func _number(cell: Vector2i, down: Vector2i) -> int:
+	return WorldGenerator.cell_rand(_seed, cell, 31 if down == Vector2i.DOWN else 37 + SIDES.find(down))
 
 
-## Two tiles along a straight edge, open ground before and behind them, and high ground on
-## both sides.
-func _could_side(cell: Vector2i, down: Vector2i) -> bool:
+## A straight piece of edge with high ground on both sides, and room before and behind.
+func _could(cell: Vector2i, down: Vector2i) -> bool:
 	var level := at(cell)
-	if down == Vector2i.ZERO or level == 0 or at(cell + down) != level - 1:
+	if level == 0 or at(cell + down) != level - 1:
 		return false
+	if down == Vector2i.DOWN:
+		for i in range(-1, ramp_width + 1) if _broad else range(ramp_width):
+			var one := cell + Vector2i(i, 0)
+			if at(one) != level or at(one + down) != level - 1:
+				return false
+		return true
 	var along := _along(down)
-	for one: Vector2i in [cell, cell + along]:
-		if at(one) != level or is_face(one) or at(one + down) != level - 1 or is_face(one + down) \
-				or at(one - down) != level or is_face(one - down):
+	for i in range(-1, ramp_width + 1):
+		var one := cell + along * i
+		if at(one) != level or is_face(one):
 			return false
-	for beside: Vector2i in [cell - along, cell + along * 2]:
-		if at(beside) != level or is_face(beside):
+		if (_broad or (i >= 0 and i < ramp_width)) and (at(one + down) != level - 1 or is_face(one + down)):
 			return false
+		for back in range(1, length_of(down) + 1):
+			if (_broad or (i >= 0 and i < ramp_width)) and (at(one - down * back) != level or is_face(one - down * back)):
+				return false
 	return true

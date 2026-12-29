@@ -133,6 +133,7 @@ func paint(cell: Vector2i) -> void:
 
 ## Takes the top layer away, or the chosen one. At the bottom the wild ground comes back.
 func erase(cell: Vector2i) -> void:
+	cell = _world.heights.climb_at(cell)
 	if not _world.in_bounds(cell) or _world.landmarks.blocks(cell):
 		return
 	var before := _state(cell)

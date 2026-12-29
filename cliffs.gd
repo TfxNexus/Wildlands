@@ -1,72 +1,41 @@
 class_name Cliffs
 extends Node2D
 ## Draws the hills (2.5, heights.gd) over the ground, so that you always see which side is
-## higher (D-088): rock faces to the south, walls to the east and west, a light rim on the
-## high side, a dark band all around on the low side, and a gap in it where a slope leads up.
-## Every level that is not yours is tinted, with all that stands on it: higher is lighter,
-## lower is cooler and darker. The pictures are in cliffs.png and slopes.png
-## (tools/draw_cliffs.py). Slopes are see-through: the real ground shows.
+## higher (D-090). Each chunk is one rectangle painted by hills.gdshader, which gets the
+## levels of the tiles as a small picture and makes one smooth shape of them. The rock and its
+## colours are in cliffs.png, cliff_colours.png and slopes.png (tools/draw_cliffs.py).
+## What stands on a higher or lower level is tinted with its ground.
 
 const TILE := 16
+const CHUNK := 16
+const PAD := 3        # tiles around the chunk the shader looks at
+const MORE := 4       # tiles around those that decide what is near an edge
 const LANDS: Array[String] = ["grassland", "forest", "desert", "snow", "swamp", "mountains"]
-const BLEND := 16     # columns in cliffs.png
-const EDGES := 6      # first row of the edges
-const SHADE := 12     # row of the dark band
-const SLOPE_ROWS := 3 # rows of slopes.png for each land
-const LOOK := 4       # tiles each way that decide the kind of rock, so small patches don't
-const LOWER := Color(0.05, 0.08, 0.24, 0.2)    # per level
-const HIGHER := Color(1.0, 0.98, 0.86, 0.12)
-const LOWER_THINGS := Color(0.82, 0.84, 0.91)  # the same for trees and rocks
-const HIGHER_THINGS := Color(1.1, 1.09, 1.05)
+const DESERT := 2
+const LOOK := 10      # tiles each way that decide the kind of rock, so small patches don't
+const AREA := 16      # tiles that share one kind of rock
+const LOWER_THINGS := Color(0.8, 0.82, 0.9)  # per level, for trees and rocks
+const HIGHER_THINGS := Color(1.1, 1.09, 1.03)
 const TINT_SECONDS := 0.4
-const MIRROR := TileSetAtlasSource.TRANSFORM_FLIP_H
+const REPEAT := 8192  # px after which the shader's patterns start again, so its numbers stay small
 
 var _world: Node2D
 var _heights: Heights
-var _tints: Array[TileMapLayer] = []  # one per level
-var _rim := TileMapLayer.new()        # on the grid shifted by half a tile
-var _faces := TileMapLayer.new()
-var _shade := TileMapLayer.new()      # like _rim
-var _blends := TileMapLayer.new()
-var _slopes := TileMapLayer.new()
+var _shader: Shader = load("res://hills.gdshader")
+var _white: Texture2D
+var _drawn := {}      # chunk -> Sprite2D
+var _rocks := {}      # area -> row of its rock
+var _rows := {}       # tile id -> row of its land
 var _level := -1
+var _shown := 0.0     # the level the colours are seen from, which follows _level
 
 
 func _init(world: Node2D) -> void:
 	_world = world
 	_heights = world.heights
-	var white := Image.create(TILE, TILE, false, Image.FORMAT_RGBA8)
+	var white := Image.create(1, 1, false, Image.FORMAT_RGBA8)
 	white.fill(Color.WHITE)
-	var plain := _tiles(ImageTexture.create_from_image(white))
-	for i in Heights.TOP + 1:
-		var layer := TileMapLayer.new()
-		layer.tile_set = plain
-		layer.modulate = Color(1, 1, 1, 0)
-		_tints.append(layer)
-		add_child(layer)
-	var pictures := _tiles(load("res://assets/art/cliffs.png"))
-	_rim.tile_set = pictures
-	_rim.position = ChunkRenderer.CORNER_OFFSET
-	_shade.tile_set = pictures
-	_shade.position = ChunkRenderer.CORNER_OFFSET
-	_faces.tile_set = pictures
-	_blends.tile_set = pictures
-	_slopes.tile_set = _tiles(load("res://assets/art/slopes.png"))
-	for layer: TileMapLayer in [_shade, _rim, _faces, _blends, _slopes]:
-		add_child(layer)
-
-
-static func _tiles(texture: Texture2D) -> TileSet:
-	var atlas := TileSetAtlasSource.new()
-	atlas.texture = texture
-	atlas.texture_region_size = Vector2i(TILE, TILE)
-	for x in texture.get_width() / TILE:
-		for y in texture.get_height() / TILE:
-			atlas.create_tile(Vector2i(x, y))
-	var tiles := TileSet.new()
-	tiles.tile_size = Vector2i(TILE, TILE)
-	tiles.add_source(atlas)
-	return tiles
+	_white = ImageTexture.create_from_image(white)
 
 
 ## The level the colours are seen from.
@@ -75,17 +44,18 @@ func look_from(level: int) -> void:
 		return
 	var at_once := _level < 0
 	_level = level
-	var fade := create_tween().set_parallel()
-	for i in _tints.size():
-		var colour := HIGHER if i > level else LOWER
-		colour.a *= absi(i - level)
-		if at_once:
-			_tints[i].modulate = colour
-		else:
-			fade.tween_property(_tints[i], "modulate", colour, TINT_SECONDS)
-	fade.tween_interval(0.01)  # a tween needs something to do
+	if at_once:
+		_show_from(level)
+	else:
+		create_tween().tween_method(_show_from, _shown, float(level), TINT_SECONDS)
 	for cell: Vector2i in _world._chunks.objects:
 		tint(cell, _world._chunks.objects[cell])
+
+
+func _show_from(level: float) -> void:
+	_shown = level
+	for chunk: Vector2i in _drawn:
+		_drawn[chunk].material.set_shader_parameter("look", level)
 
 
 ## Colours what stands on a cell like the ground there. Leaves see-through trees see-through.
@@ -99,101 +69,115 @@ func tint(cell: Vector2i, thing: Sprite2D) -> void:
 	thing.modulate = colour
 
 
-## Which row of the pictures fits the land here: what most of the ground around it is.
-func land_row(cell: Vector2i) -> int:
+## The kind of land on a cell, as a row of the pictures; -1 for beaches and water. Asks the
+## generator, not the world: that would load the chunks around.
+func _land(cell: Vector2i) -> int:
+	var tile: int = _world.map.generator._wild(cell)
+	if not _rows.has(tile):
+		_rows[tile] = LANDS.find(TileDefs.get_def(tile).get("biome", ""))
+	return _rows[tile]
+
+
+## The kind of rock: what most of the ground around here is, so a cliff rarely changes.
+func _rock(cell: Vector2i) -> int:
 	var votes := {}
-	for step: Vector2i in [Vector2i.ZERO, Vector2i(-LOOK, 0), Vector2i(LOOK, 0), Vector2i(0, -LOOK), Vector2i(0, LOOK)]:
-		var row := maxi(0, LANDS.find(_world.biome_at(cell + step).replace("beach", "desert")))
-		votes[row] = int(votes.get(row, 0)) + 1
-	var best: int = votes.keys()[0]
+	for x in range(-LOOK, LOOK + 1, LOOK / 2):
+		for y in range(-LOOK, LOOK + 1, LOOK / 2):
+			var row := _land(cell + Vector2i(x, y))
+			if row >= 0:
+				votes[row] = int(votes.get(row, 0)) + 1
+	var best := 0
 	for row: int in votes:
-		if votes[row] > votes[best]:
+		if votes[row] > votes.get(best, 0):
 			best = row
 	return best
 
 
-func render(cell: Vector2i) -> void:
-	if Levels.is_cave(cell):
+func draw_chunk(chunk: Vector2i) -> void:
+	if Levels.is_cave(chunk * CHUNK) or _drawn.has(chunk):
 		return
-	_tints[_heights.at(cell) - (1 if _heights.is_face(cell) else 0)].set_cell(cell, 0, Vector2i.ZERO)
-	_render_slope(cell)
-	if _heights.is_face(cell) and not _heights.is_ramp(cell):
-		_render_face(cell)
+	var paint := ShaderMaterial.new()
+	paint.shader = _shader
+	paint.set_shader_parameter("cells", ImageTexture.create_from_image(_cells_of(chunk)))
+	paint.set_shader_parameter("rock", load("res://assets/art/cliffs.png"))
+	paint.set_shader_parameter("colours", load("res://assets/art/cliff_colours.png"))
+	paint.set_shader_parameter("marks", load("res://assets/art/slopes.png"))
+	paint.set_shader_parameter("origin", Vector2(posmod(chunk.x * CHUNK * TILE, REPEAT), posmod(chunk.y * CHUNK * TILE, REPEAT)))
+	paint.set_shader_parameter("ramp", Vector2(_heights.ramp_width, _heights.ramp_length))
+	paint.set_shader_parameter("look", _shown)
+	var sheet := Sprite2D.new()
+	sheet.texture = _white
+	sheet.centered = false
+	sheet.scale = Vector2.ONE * CHUNK * TILE
+	sheet.position = chunk * CHUNK * TILE
+	sheet.material = paint
+	add_child(sheet)
+	_drawn[chunk] = sheet
 
 
-func _render_face(cell: Vector2i) -> void:
-	var level := _heights.at(cell)
-	var row := land_row(cell + Vector2i.UP)
-	var ends := 0
-	if _heights.at(cell + Vector2i.LEFT) < level:  # not against more of the hill
-		ends |= 1
-	if _heights.at(cell + Vector2i.RIGHT) < level:
-		ends |= 2
-	_faces.set_cell(cell, 0, Vector2i(posmod(cell.x, 4) + 4 * ends, row))
-	var next := cell + Vector2i.RIGHT
-	if _heights.is_face(next) and _heights.at(next) == level:
-		var other := land_row(next + Vector2i.UP)
-		if other != row:
-			_blends.set_cell(cell, 0, Vector2i(BLEND + posmod(cell.x, 4), other))
+func erase_chunk(chunk: Vector2i) -> void:
+	if _drawn.has(chunk):
+		_drawn[chunk].queue_free()
+		_drawn.erase(chunk)
 
 
-## A natural way up covers three tiles: the ground above it, the slope, and its foot.
-func _render_slope(cell: Vector2i) -> void:
-	for down: Vector2i in [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]:
-		for part in 3:
-			var ramp := cell - down * (part - 1)
-			if _heights.ramp_way(ramp) != down:
+func is_drawn(chunk: Vector2i) -> bool:
+	return _drawn.has(chunk)
+
+
+## The tiles of a chunk and those around it for the shader. Red: level, + 16 near an edge.
+## Green: level of what you can stand on, so a face or slope has that of its foot. Blue: 0, or
+## for a slope 1 + its way + 4 * tiles from its foot + 16 * tiles from its side. Alpha: rock + 16 * land.
+func _cells_of(chunk: Vector2i) -> Image:
+	if _heights.is_flat(chunk):
+		return _flat_cells()
+	var size := CHUNK + 2 * PAD
+	var wide := size + 2 * MORE
+	var first := chunk * CHUNK - Vector2i.ONE * (PAD + MORE)
+	var levels := PackedByteArray()  # read once: asking for each neighbour again is slow
+	levels.resize(wide * wide)
+	for y in wide:
+		for x in wide:
+			levels[y * wide + x] = _heights.at(first + Vector2i(x, y))
+	var near := PackedByteArray()    # 1 where the shader has more to do than one colour
+	near.resize(wide * wide)
+	for y in wide - 1:
+		for x in wide - 1:
+			var here := levels[y * wide + x]
+			if here == levels[y * wide + x + 1] and here == levels[(y + 1) * wide + x]:
 				continue
-			var first: bool = _heights.is_ramp_start(ramp) if down == Vector2i.DOWN else _heights.is_first_half(ramp)
-			var half := 0 if first else 1
-			var start := ramp - (Vector2i.ZERO if first else Heights._along(down))
-			var at := Vector2i(half, part)
-			if down.x != 0:
-				at = Vector2i(2 + part, half)
-			elif down == Vector2i.UP:
-				at = Vector2i(5 + half, 2 - part)
-			at.y += SLOPE_ROWS * land_row(start - down)
-			_slopes.set_cell(cell, 0, at, MIRROR if down == Vector2i.LEFT else 0)
-			return
+			for ny in range(maxi(0, y - MORE), mini(wide, y + MORE + 1)):
+				for nx in range(maxi(0, x - MORE), mini(wide, x + MORE + 1)):
+					near[ny * wide + nx] = 1
+	var data := PackedByteArray()
+	data.resize(size * size * 4)
+	for y in size:
+		for x in size:
+			var cell := chunk * CHUNK + Vector2i(x - PAD, y - PAD)
+			var from := (y + MORE) * wide + x + MORE
+			var i := (y * size + x) * 4
+			var level := levels[from]
+			data[i] = level
+			data[i + 1] = level
+			if near[from] == 0:
+				if level > 0:
+					data[i + 3] = 16 * maxi(0, _land(cell))
+				continue
+			data[i] = level + 16
+			var part: Array = _heights.ramp_part(cell)
+			if part[0] != Vector2i.ZERO:
+				data[i + 1] = level - 1
+				data[i + 2] = 1 + Heights.DOWNS.find(part[0]) + 4 * int(part[1]) + 16 * int(part[2])
+			elif level > levels[from + wide * _heights.face]:
+				data[i + 1] = level - 1
+			var land := _land(cell)
+			var spot := Vector2i(floori(cell.x / float(AREA)), floori(cell.y / float(AREA)))
+			if not _rocks.has(spot):
+				_rocks[spot] = _rock(spot * AREA + Vector2i.ONE * (AREA / 2))
+			data[i + 3] = 16 * (DESERT if land < 0 else land) + _rocks[spot]
+	return Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, data)
 
 
-## The edge where four cells meet: the highest of them has a rim, the others lie in its shade.
-func render_corner(at: Vector2i) -> void:
-	if Levels.is_cave(at):
-		return
-	var seen: Array[int] = []   # the level of what you see: a rock face belongs to its foot
-	var solid: Array[int] = []  # the level of the land
-	for step in ChunkRenderer.QUAD:
-		var cell := at + step
-		var level := _heights.at(cell)
-		var down := _heights.ramp_way(cell)
-		if down != Vector2i.ZERO:  # high where it begins and low where it ends: no edge across it
-			var side := -step * 2 - Vector2i.ONE
-			if side.x * down.x + side.y * down.y > 0:
-				level -= 1
-			seen.append(level)
-		else:
-			seen.append(level - (1 if _heights.is_face(cell) else 0))
-		solid.append(level)
-	var mask := _mask(seen)
-	if mask > 0:
-		_rim.set_cell(at, 0, Vector2i(mask, EDGES + land_row(at + ChunkRenderer.QUAD[seen.find(seen.max())])))
-	mask = _mask(solid)
-	if mask > 0:
-		_shade.set_cell(at, 0, Vector2i(mask, SHADE))
-
-
-static func _mask(levels: Array[int]) -> int:
-	var top: int = levels.max()
-	if levels.min() == top:
-		return 0
-	var mask := 0
-	for i in 4:
-		if levels[i] == top:
-			mask |= 1 << i
-	return mask
-
-
-func erase(cell: Vector2i) -> void:
-	for layer: TileMapLayer in _tints + [_rim, _shade, _faces, _blends, _slopes]:
-		layer.erase_cell(cell)
+## Level 0 everywhere: the only colour it needs is that of a level below you.
+func _flat_cells() -> Image:
+	return Image.create_empty(CHUNK + 2 * PAD, CHUNK + 2 * PAD, false, Image.FORMAT_RGBA8)

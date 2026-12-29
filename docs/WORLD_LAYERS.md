@@ -43,12 +43,12 @@ The world has seven levels, from -3 to 3. A hill is solid ground up to its top. 
 The hard part of a top-down game: the player must know the level without reading a number. Seven rules, used everywhere.
 
 1. **The grid never shifts.** A tile on level 2 is drawn at the same place on screen as the tile below it. So the mouse always points at the tile it seems to point at, and building stays exact. (The other way, sliding high ground up the screen, looks taller but breaks aiming and hides tiles.)
-2. **Cliffs have a face.** The south edge of high ground shows one full tile of rock face, lit from the top left. North, east and west edges show a bright rim. Steps between levels are at least two tiles apart, so a face is always exactly one tile tall. The face takes the place of the hill's southern row: you can't stand on it from above, and from below it is the tile you mine to break in.
-3. **Lower means cooler and darker, higher means lighter.** Each level away from yours is tinted by about a tenth. High ground throws a soft shadow on the ground below it.
+2. **A hill is one solid shape (D-090).** Rock shows on every side: two full tiles to the south, taller than the player, a band of 11 px to the east and west, and a thin one to the north. The light comes from the north-west: western rock is bright, eastern rock dark, and the hill throws its shadow to the south-east. The southern face takes the place of the hill's two southern rows: you can't stand on it from above, and from below it is what you mine to break in. Edges are at least six tiles apart, and nothing smaller than two tiles sticks out or in.
+3. **Lower means cooler and darker, higher means lighter.** Each level away from yours is tinted by about a sixth. High ground throws a soft shadow on the ground below it.
 4. **What covers you opens up.** Walk under a roof, a bridge, an upper floor or into a hill, and only the connected cover above you fades out, leaving a thin outline. Everything else stays.
 5. **Front walls lower themselves.** Inside a house, walls between you and the camera drop to a knee-high stub.
 6. **Openings show what is below.** Through a stair hole, a sinkhole or over a cliff edge you see the next level down in its real place, darkened. One level only.
-7. **Every way up or down has one clear shape,** the same everywhere: natural slopes between fallen boulders, ladders with a lit top, holes with a rim. They pulse gently when you point at them.
+7. **Every way up or down has one clear shape,** the same everywhere: natural slopes as gaps in the rock where the ground runs down, ladders with a lit top, holes with a rim. They pulse gently when you point at them.
 
 A small sign beside the coordinates gives the level and its name, as a backup.
 

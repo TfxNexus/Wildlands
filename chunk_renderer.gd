@@ -12,6 +12,7 @@ const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
 const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "camp", "stations", "torch", "climbs"]  # sit exactly on the grid
+const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
 const FLOOR_REPEAT := 4   # tiles: the planks in floor.png go on over 4 x 4 tiles
 # the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
 const ROCK_AROUND: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
@@ -290,23 +291,22 @@ func _variant(at: Vector2i, terrain: int) -> int:
 
 func _load(chunk: Vector2i) -> void:
 	_loaded[chunk] = true
+	if cliffs != null:
+		cliffs.draw_chunk(chunk)
 	for cell in _cells(chunk):
 		_render_cell(cell)
 		_render_corner(cell)
-		if cliffs != null:
-			cliffs.render(cell)
-			cliffs.render_corner(cell)
 
 
 func _unload(chunk: Vector2i) -> void:
 	_loaded.erase(chunk)
+	if cliffs != null:
+		cliffs.erase_chunk(chunk)
 	for cell in _cells(chunk):
 		_world.ground.erase_cell(Levels.flat(cell))
 		_world.shore.erase_cell(Levels.flat(cell))
 		_decor.erase_cell(Levels.flat(cell))
 		_deep.erase_cell(Levels.flat(cell))
-		if cliffs != null:
-			cliffs.erase(cell)
 		for layer in _terrain:
 			layer.erase_cell(Levels.flat(cell))
 		_remove_object(cell)
@@ -335,7 +335,7 @@ func _render_cell(cell: Vector2i) -> void:
 	if _world.cover_at(cell) != WorldData.NOTHING:
 		_draw_cover(cell)
 	elif def.get("built", false) or _world.landmarks.under_picture.has(cell) \
-			or _world.heights.is_slope(cell):
+			or _world.heights.is_edge(cell):
 		pass  # no grass tufts poking through furniture, ruins or cliffs
 	elif def.has("dig"):
 		var soil := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
@@ -383,6 +383,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		row = rock / 16
 	elif sheet_name == "climbs":  # a picture for each side of a hill
 		col = 1 + Heights.SIDES.find(_world.heights.edge_way(cell))
+		if col == 0 and _world.heights.face == 2:
+			col = 4  # over both rows of the rock
 	elif def.has("door"):
 		col = _door_column(cell)
 	var size: int = _sheet(sheet_name)["cell"]
@@ -392,6 +394,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	s.region_rect = Rect2(col * size, row * size, size, size)
 	s.position = foot_of(cell, sheet_name)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
+	if sheet_name == "climbs":
+		s.offset.y += CLIMB_FOOT
 	if _is_nudged(sheet_name):
 		s.flip_h = _rand(cell, 8) % 2 == 0
 	if art.get("sway", false):

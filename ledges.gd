@@ -5,8 +5,9 @@ extends RefCounted
 
 const PUSH_SECONDS := 0.28   # so nobody falls off by accident
 const HOP_SECONDS := 0.26
+const HOP_MORE := 0.08       # for each tile beyond two
 const HOP_HEIGHT := 7.0
-const REACH := 3             # cells looked at: a southern edge has its face in between
+const REACH := 4             # cells looked at: a southern edge has its face in between
 
 var hopping := false
 
@@ -60,7 +61,7 @@ func hop(way: Vector2i) -> bool:
 	if hopping or to == Vector2.INF:
 		return false
 	hopping = true
-	_world.player.hop(to, HOP_HEIGHT, HOP_SECONDS)
+	_world.player.hop(to, HOP_HEIGHT, HOP_SECONDS + HOP_MORE * maxf(0.0, _world.player.position.distance_to(to) / 16.0 - 2.0))
 	_world.audio.play("chop")
 	return true
 

@@ -98,8 +98,9 @@ func _run() -> void:
 		await _open()
 		var after := _facts()
 		for key: String in before:
-			_check(after[key] == before[key], "%s: %s" % [pass_name, key])
-			if after[key] != before[key]:
+			var same: bool = _all_near(after[key], before[key]) if key == "slimes" else after[key] == before[key]
+			_check(same, "%s: %s" % [pass_name, key])
+			if not same:
 				print("      ", str(before[key]).left(300), "\n      ", str(after[key]).left(300))
 		_check(w._saver.save(), "%s: saves" % pass_name)
 	_check(int(JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path + ".old"))["version"]) == 7, "the old file is kept")
@@ -140,7 +141,12 @@ func _facts() -> Dictionary:
 	return {"level": w.level, "place": w.player.position, "changed tiles": state.places, "chests": state.storage,
 		"bed": state.bed, "loot on the ground": drops, "explored map": seen,
 		"waypoints": state.waypoints.map(func(p: Dictionary) -> Array: return [p["cell"], p["name"]]),
-		"slimes": w.spawner.enemies().map(func(e: Node2D) -> Vector2: return (e.position / 64.0).round()), "lights": [w.lights.cells.keys(), w.lights.torches.keys()]}
+		"slimes": w.spawner.enemies().map(func(e: Node2D) -> Vector2: return e.position), "lights": [w.lights.cells.keys(), w.lights.torches.keys()]}
+
+
+## Slimes wander a little between the two looks.
+func _all_near(some: Array, others: Array) -> bool:
+	return some.size() == others.size() and range(some.size()).all(func(i: int) -> bool: return some[i].distance_to(others[i]) < 64.0)
 
 
 func _open_near(cell: Vector2i) -> Vector2i:

@@ -345,7 +345,7 @@ func _find_high(kind: String) -> bool:
 					if kind == "hill" and _world.heights.is_ramp_start(cell) and _world.heights.at(cell) == 1:
 						teleport(cell + Vector2i.DOWN)
 						return true
-					if kind == "peak" and _world.heights.at(cell) == Heights.TOP and not _world.heights.is_slope(cell):
+					if kind == "peak" and _world.heights.at(cell) == Heights.TOP and not _world.heights.is_slope(cell) and _world.is_open(cell):
 						teleport(cell)
 						return true
 	_world.hud.toast("No %s found" % kind if _world.heights.hilly else "This world is flat. New worlds have hills")

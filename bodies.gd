@@ -66,7 +66,7 @@ func _on_one_level(box: Rect2, creature: bool) -> bool:
 		return false
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):
-			if not _world.heights.joined(here, Vector2i(x, y)) or (creature and not _world.heights.climbs.get(Vector2i(x, y), true)):
+			if not _world.heights.joined(here, Vector2i(x, y)) or (creature and not _world.heights.creatures_fit(Vector2i(x, y))):
 				return false
 	return true
 

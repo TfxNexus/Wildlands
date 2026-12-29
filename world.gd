@@ -295,7 +295,7 @@ func _process(delta: float) -> void:
 		map.update(world_to_cell(player.position + creative.away))
 	_chunks.fade_around(player.position, _points_of_interest())
 	_chunks.animate(delta)
-	player.climb_scale = 1.0 if heights.climbs.get(world_to_cell(player.position), true) else Balance.num("climb", "ladder_speed")
+	player.climb_scale = 1.0 if heights.creatures_fit(world_to_cell(player.position)) else Balance.num("climb", "ladder_speed")
 	if _chunks.cliffs != null:
 		_chunks.cliffs.look_from(heights.at(world_to_cell(player.position)))
 	_chunks.open_doors(player.position)
@@ -518,7 +518,7 @@ func can_stand(world_pos: Vector2) -> bool:
 
 ## Slimes and animals can't use doors.
 func is_open_to_creatures(world_pos: Vector2) -> bool:
-	return is_walkable(world_pos) and heights.climbs.get(world_to_cell(world_pos), true) and not TileDefs.is_door(get_tile(world_to_cell(world_pos)))
+	return is_walkable(world_pos) and heights.creatures_fit(world_to_cell(world_pos)) and not TileDefs.is_door(get_tile(world_to_cell(world_pos)))
 
 
 ## Open ground outdoors, away from campfires.

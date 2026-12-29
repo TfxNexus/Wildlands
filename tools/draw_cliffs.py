@@ -1,18 +1,16 @@
-"""Draws assets/art/cliffs.png (rock faces, edges and shade of the hills) and slopes.png (the
-natural ways up). All original.
+"""Draws what hills.gdshader needs to paint the hills. All original.
 
 Usage (from the project folder):   python tools/draw_cliffs.py      Requires Pillow.
 
-cliffs.png, 16 px tiles. Rows 0-5 are the kinds of land in LANDS:
-  columns 0-15   the face: 4 pieces that follow each other, + 4 if its left side is open,
-                 + 8 if its right side is
-  columns 16-19  a ragged strip of the same 4 pieces, laid over the tile before it where two
-                 kinds of rock meet
-Rows 6-11: the edge of the high ground on the grid shifted by half a tile, one column for
-each mask (1 NW, 2 NE, 4 SW, 8 SE), as in ground.png. Row 12: the shade around a hill, the
-same masks.
-slopes.png, 16 px tiles, 3 rows for each land: columns 0-1 down to the south (above the edge,
-the slope, below it), 2-4 to the east (the same from left to right, 2 rows), 5-6 to the north.
+One row (or block of rows) for each kind of land in LANDS:
+  cliffs.png          64 x 64 px of rock that repeats every way. Grey steps of 40 stand for the
+                      colours 0 (cracks) to 5 (lit edges) of that land, so the shader can make
+                      a side darker or lighter and stay within the palette.
+  cliff_colours.png   12 colours: the six of the rock, the edge of the ground on top (lit,
+                      plain, dark), the light on higher ground, plants at the foot (light, dark).
+  hill_sites.png      two 32 px pictures for the creative menu: a hill and a peak.
+  slopes.png          48 x 32 px of small ledges and stones that lie on a slope, seen with its
+                      foot at the bottom. See-through: the real ground shows.
 """
 import math
 import os
@@ -20,297 +18,164 @@ import random
 
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "art", "cliffs.png")
-T = 16
-STRIP = 4 * T
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "art")
+SIZE = 64
 
 
 def rgb(text, alpha=255):
     return tuple(int(text[i:i + 2], 16) for i in (0, 2, 4)) + (alpha,)
 
 
-# rock from dark to light, then the edge of the ground on top: light, dark; plants at the foot
+# name, rock from dark to light, edge (lit, plain, dark), light, plants (light, dark),
+# stones: width, height
 LANDS = [
-    ("grassland", ["2e1a18", "553826", "74503a", "946a48", "b3885e", "cda678"], "b9d468", "567c30", True),
-    ("forest", ["241a18", "443228", "5f4838", "7a5f49", "967a5e", "b09678"], "80a84a", "385a28", True),
-    ("desert", ["4a2a18", "8a5428", "a86a34", "c4853f", "d9a457", "eec880"], "fbe6a8", "b47c3a", False),
-    ("snow", ["26304a", "3f5472", "587292", "7893b2", "9db6cf", "c4d4e6"], "ffffff", "9db6cf", False),
-    ("swamp", ["1c1a16", "35322a", "4a463a", "605b4a", "78725c", "918a70"], "7e8c56", "3a4428", True),
-    ("mountains", ["28252c", "474350", "5f5a64", "7a747a", "969090", "b4aeaa"], "c9c2b6", "5e574f", False),
+    ("grassland", ["3a2622", "5c4034", "7c5a45", "9a755a", "b89272", "d6b592"], ["bcd668", "9cbc50", "527a34"], "f6f2a8", ["8cb446", "4a7030"], (12, 24)),
+    ("forest", ["26211f", "433a34", "5e5248", "7a6c5e", "968878", "b4a794"], ["8fb452", "6b9440", "31522a"], "e8f0a8", ["5f8c3a", "2f4f28"], (13, 22)),
+    ("desert", ["5a3020", "8c5230", "b06f3e", "cc8c50", "e4ab6c", "f8d298"], ["fff0c0", "f2cf88", "a86c38"], "fff2c4", ["e0b060", "a86c38"], (20, 9)),
+    ("snow", ["2c3856", "4a6084", "6680a4", "86a0c0", "a8c0d8", "d0e2f0"], ["ffffff", "eaf4fc", "8aa6c4"], "ffffff", ["e4f0fa", "a4bcd6"], (12, 26)),
+    ("swamp", ["22241e", "44463a", "5f6150", "7a7c66", "96987c", "b6b896"], ["b0bc74", "7e8c50", "2e3a22"], "d8dc9c", ["5c6e3a", "2c3820"], (12, 18)),
+    ("mountains", ["2a2a34", "464652", "62626e", "80808a", "a0a0a6", "c6c4c4"], ["e2ddd0", "b2aca2", "5a5660"], "f6f0e0", ["8a8a86", "56565e"], (11, 28)),
 ]
 
 
-def boulders(seed):
-    """{(x, y): tone 0-5} of a wall of stones that repeats after STRIP pixels."""
-    rng = random.Random(seed)
-    stones = []
-    for y, wide, shift in ((3, 11, 0), (10, 13, 6), (17, 11, 2)):
-        x = shift
-        while x < STRIP + shift - 4:
-            stones.append((x + rng.uniform(-1.5, 1.5), y + rng.uniform(-1.5, 1.5)))
-            x += wide + rng.choice((-2, 0, 2))
+def rock(land, row):
+    """{(x, y): tone} of upright blocks of stone with cracks between them."""
+    name, _, _, _, _, (wide, high) = land
+    rng = random.Random(300 + row)
+    points = []
+    rows = max(2, round(SIZE / high))
+    count = max(3, round(SIZE / wide))
+    for j in range(rows):
+        shift = rng.random()
+        for i in range(count):
+            points.append((((i + shift + rng.uniform(-0.25, 0.25)) * SIZE / count) % SIZE,
+                           ((j + rng.uniform(-0.28, 0.28) + (i % 2) * 0.35) * SIZE / rows) % SIZE, rng.choice((-1, 0, 0, 0, 1))))
     out = {}
-    for x in range(STRIP):
-        for y in range(T):
+    for x in range(SIZE):
+        for y in range(SIZE):
+            bend = 1.2 * math.sin((y / SIZE) * math.tau * 2 + x * 0.2)
             near = []
-            for sx, sy in stones:
-                dx = (x - sx + STRIP / 2) % STRIP - STRIP / 2
-                near.append((math.hypot(dx * 0.8, (y - sy) * 1.15), dx, y - sy))
+            for px, py, light in points:
+                dx = (x + bend - px + SIZE / 2) % SIZE - SIZE / 2
+                dy = (y - py + SIZE / 2) % SIZE - SIZE / 2
+                near.append((max(abs(dx) / wide, abs(dy) / high) * 0.6 + math.hypot(dx / wide, dy / high) * 0.4, dx / wide, dy / high, light))
             near.sort()
             gap = near[1][0] - near[0][0]
-            if gap < 0.9:
-                tone = 0 if gap < 0.55 else 1
+            _, dx, dy, light = near[0]
+            if gap < 0.05:
+                tone = 0
+            elif gap < 0.12:
+                tone = 1 if dx + dy > 0 else 4      # the shaded and the lit edge of a stone
             else:
-                light = -0.45 * near[0][1] - 0.9 * near[0][2]  # from the top left
-                tone = 5 if light > 3.6 else 4 if light > 1.4 else 3 if light > -1.6 else 2
+                tone = 3 if dx < 0.12 else 2
+                if dy < -0.3 and dx < 0.2:
+                    tone = 4
+                if light and gap > 0.2:
+                    tone = max(2, min(4, tone + light))
             out[x, y] = tone
-    return out
-
-
-def face(land, row):
-    _, rock, lip, dark, plants = land
-    rock = [rgb(c) for c in rock]
-    tones = boulders(40 + row)
-    rng = random.Random(row)
-    strip = Image.new("RGBA", (STRIP, T))
-    for (x, y), tone in tones.items():
-        if y < 2:
-            tone = min(tone, y)          # under the overhang
-        elif y == 2:
-            tone = min(tone, 3)
-        elif y >= 13:
-            tone = max(0, tone - (1 if y < 15 else 3))
-        strip.putpixel((x, y), rock[tone])
-    for x in range(STRIP):               # the ground hangs over
-        for y in range(rng.choice((0, 0, 1, 1, 2))):
-            strip.putpixel((x, y), rgb(dark))
-        if plants and rng.random() < 0.3:
-            for y in range(rng.choice((1, 2, 3))):
-                strip.putpixel((x, T - 1 - y), rgb(lip if y == 2 else dark))
-    tiles = []
-    for ends in range(4):
-        for part in range(4):
-            tile = strip.crop((part * T, 0, part * T + T, T))
-            for y in range(T):
-                cut = {15: 2, 14: 1}.get(y, 0)
-                if ends & 1:
-                    for x in range(cut):
-                        tile.putpixel((x, y), (0, 0, 0, 0))
-                    tile.putpixel((cut, y), rock[0])
-                    if 2 <= y < 13:
-                        tile.putpixel((1, y), rock[4])
-                if ends & 2:
-                    for x in range(cut):
-                        tile.putpixel((T - 1 - x, y), (0, 0, 0, 0))
-                    tile.putpixel((T - 1 - cut, y), rock[0])
-                    if 2 <= y < 14:
-                        tile.putpixel((T - 2 - cut, y), rock[1])
-                        tile.putpixel((T - 3 - cut, y), rock[2])
-            tiles.append(tile)
-    return tiles
-
-
-def blend(tiles, row):
-    """The rock of the next tile creeping into this one, where two kinds of rock meet."""
-    rng = random.Random(90 + row)
-    out = []
-    for part in range(4):
-        tile = Image.new("RGBA", (T, T))
-        wide = 6
-        for y in range(T):
-            wide = max(3, min(11, wide + rng.choice((-2, -1, 0, 1, 2))))
-            for x in range(T - wide, T):
-                tile.putpixel((x, y), tiles[part].getpixel((x, y)))
-        out.append(tile)
-    return out
-
-
-# --- Slopes: a worn trail between fallen boulders, on see-through tiles so that the real
-# ground shows. Each is 32 px wide and 48 long: 16 above the edge, the slope, 16 below it.
-
-TRAIL = {"grassland": ("8a6844", "6b4f34", "b08c5e"), "forest": ("6f5540", "523d2e", "947657"),
-         "desert": ("c08a48", "9c6a34", "ecc888"), "snow": ("a9bdd4", "8aa2be", "f2f8ff"),
-         "swamp": ("55503a", "3f3b2c", "7a7354"), "mountains": ("a09a94", "68625e", "c4beb6")}
-
-
-def boulder(img, cx, cy, r, rock, rng):
-    squash = rng.uniform(0.75, 0.9)
-    lump = [rng.uniform(-0.12, 0.12) for _ in range(8)]
-    for x in range(int(cx - r - 2), int(cx + r + 3)):
-        for y in range(int(cy - r - 2), int(cy + r + 3)):
-            if not (0 <= x < img.width and 0 <= y < img.height):
-                continue
-            dx, dy = x - cx, (y - cy) / squash
-            turn = int((math.atan2(dy, dx) / math.tau) * 8) % 8
-            d = math.hypot(dx, dy) / (r * (1 + lump[turn]))
-            if d > 1:
-                continue
-            light = (-0.6 * dx - 0.8 * dy) / r
-            tone = 0 if d > 0.8 else 5 if light > 0.45 else 4 if light > 0.1 else 3 if light > -0.35 else 2
-            img.putpixel((x, y), rock[tone])
-
-
-def over(img, x, y, colour, alpha):
-    """Lays a colour over what is there."""
-    if not (0 <= x < img.width and 0 <= y < img.height):
-        return
-    r, g, b, a = img.getpixel((x, y))
-    total = alpha + a * (255 - alpha) // 255
-    mix = [(c * alpha + o * a * (255 - alpha) // 255) // max(1, total) for c, o in zip(colour, (r, g, b))]
-    img.putpixel((x, y), (*mix, total))
-
-
-def slope(land, way):
-    """`way`: "south", "east" or "north", the direction it goes down."""
-    name, rock, _, _, _ = land
-    rock = [rgb(c) for c in rock]
-    worn, dent, dust = (rgb(c)[:3] for c in TRAIL[name])
-    rng = random.Random(name + way)
-    img = Image.new("RGBA", (2 * T, 3 * T))     # drawn going down the picture, then turned
-    # the light: the crest catches it, the slope itself lies darker
-    for x in range(2 * T):
-        for y in range(11, 42):
-            # light on the crest, then darker and darker down to the foot, and out again
-            shade = {11: -25, 12: -50, 13: -80, 14: -110, 15: -70}.get(y, (y - 15) * 6 if y < 32 else 102 - (y - 31) * 10)
-            if shade > 0:
-                over(img, x, y, (18, 20, 44), shade)
-            elif shade < 0:
-                over(img, x, y, (255, 250, 225), -shade)
-    # the trail: ragged, wider at both ends, fading out on the flat
-    left, right = 9.0, 23.0
-    for y in range(3, 46):
-        left = min(12, max(7, left + rng.uniform(-1, 1)))
-        right = max(20, min(25, right + rng.uniform(-1, 1)))
-        fade = min(1.0, (y - 2) / 9, (46 - y) / 11)
-        for x in range(int(left), int(right) + 1):
-            side = min(x - left, right - x)
-            if rng.random() > fade * (0.55 if side < 1.5 else 1.0) + 0.05:
-                continue
-            over(img, x, y, dent if side < 1 else dust if rng.random() < 0.08 else worn, int(210 * fade) if 13 < y < 36 else int(165 * fade))
-    # ledges that feet and rain have cut, never in one line
-    for y in (18, 23, 28):
-        start = rng.randint(7, 11)
-        length = rng.randint(9, 14)
-        bend = rng.choice((-1, 1))
-        for i in range(length):
-            at = y + (bend if i > length // 2 else 0)
-            over(img, start + i, at, dust, 190)
-            over(img, start + i, at + 1, dent, 230)
-            if rng.random() < 0.5:
-                over(img, start + i, at + 2, dent, 110)
-    for _ in range(9):                          # loose stones
-        x, y = rng.randint(6, 25), rng.randint(15, 42)
-        for dx, dy, tone in ((0, 0, 4), (1, 0, 3), (0, 1, 1), (1, 1, 1)):
-            over(img, x + dx, y + dy, rock[tone][:3], 255)
-    turned = img
-    if way == "east":
-        turned = img.transpose(Image.ROTATE_90)     # down becomes right
-    elif way == "north":
-        turned = img.transpose(Image.FLIP_TOP_BOTTOM)
-    # boulders are drawn after turning, so all are lit from the top left; big above, small below
-    spots = []
-    for edge_at in (2.5, 29.5):
-        y = 12.0
-        while y < 35:
-            size = 5.6 - (y - 12) * 0.11
-            size *= rng.choice((0.55, 0.8, 1.0, 1.15))
-            out = rng.uniform(-1.0, 2.6) * (1 if edge_at < 16 else -1)
-            spots.append((edge_at + out, y + rng.uniform(-1, 1), size))
-            y += size * 1.2 + rng.choice((0.5, 1.0, 3.0))
-        spots.append((edge_at + (7 if edge_at < 16 else -7), rng.uniform(33, 40), rng.uniform(1.6, 2.6)))  # one rolled down
-    placed = []
-    for x, y, r in spots:
-        if way == "east":
-            placed.append((y, 2 * T - 1 - x, r))
-        elif way == "north":
-            placed.append((x, 3 * T - 1 - y, r))
-        else:
-            placed.append((x, y, r))
-    for x, y, r in sorted(placed, key=lambda s: s[1]):
-        boulder(turned, x, y, r, rock, rng)
-    return turned
-
-
-REACH = 14
-ROUND = 5
-
-
-def edge(land, mask):
-    """The rim of the high ground, which fills the quarters in `mask`."""
-    _, rock, lip, dark, _ = land
-    rock = [rgb(c) for c in rock]
-    span = range(-REACH, T + REACH)
-
-    def high(x, y):
-        return bool(mask >> ((1 if x >= 8 else 0) + (2 if y >= 8 else 0)) & 1)
-
-    disc = [(x, y) for x in range(-ROUND, ROUND + 1) for y in range(-ROUND, ROUND + 1) if x * x + y * y <= ROUND * ROUND + 2]
-    core = {(x, y) for x in span for y in span if all(high(x + a, y + b) for a, b in disc)}
-    body = {(x + a, y + b) for x, y in core for a, b in disc}
-    outside = [(x, y) for x in span for y in span if (x, y) not in body]
-    tile = Image.new("RGBA", (T, T))
-    for x in range(T):
-        for y in range(T):
-            if (x, y) not in body:
-                if high(x, y) and y >= 3 and not high(x, y + 6) and not high(x, 15):
-                    tile.putpixel((x, y), rock[1])   # a rounded corner above a face
-                continue
-            d, ox, oy = min((math.hypot(ox - x, oy - y), ox - x, oy - y) for ox, oy in outside)
-            sideways = abs(ox) / d
-            wall = 4.4 * max(0.0, sideways - 0.15)
-            if d < 1.3:
-                colour = rock[0] if oy <= 0 or sideways > 0.5 else rgb(dark)
-            elif d < 1.3 + wall:
-                tone = 4 if ox < 0 else 2
-                if (y + (2 if d > 3 else 0)) % 8 == 5:   # joints between the stones
-                    tone = 1
-                elif (y + (2 if d > 3 else 0)) % 8 == 6:
-                    tone += 1
-                elif d > 1.3 + wall - 1:
-                    tone -= 1
-                colour = rock[tone]
-            elif d < 2.5 + wall:
-                colour = rgb(lip)
-            elif d < 7 + wall:
-                colour = (255, 252, 230, int(62 * (1 - (d - 2.5 - wall) / 4.5)))
+    for _ in range(26):                              # chips and short cracks
+        x, y, long = rng.randrange(SIZE), rng.randrange(SIZE), rng.randint(2, 5)
+        for i in range(long):
+            if name == "desert":
+                at = ((x + i * 2) % SIZE, y)
             else:
+                at = ((x + (i // 3)) % SIZE, (y + i) % SIZE)
+            if out[at] > 1:
+                out[at] = 1 if out[at] < 4 else 2
+                beside = ((at[0] + 1) % SIZE, at[1])
+                if out[beside] in (2, 3):
+                    out[beside] += 1
+    return out
+
+
+def slope(land, row):
+    """Little ledges that rain and roots have cut, sagging down the slope."""
+    name, tones, _, light, plants, _ = land
+    lit, dark = rgb(light, 70), rgb(plants[1], 150)
+    rng = random.Random(500 + row)
+    img = Image.new("RGBA", (48, 32))
+    for j in range(5):
+        y = 3.5 + j * 6
+        x = rng.randint(-3, 3) + (j % 2) * 7
+        while x < 44:
+            long = rng.randint(6, 9)
+            sag = rng.uniform(1.6, 2.6)
+            y += rng.uniform(-0.8, 0.8)
+            if rng.random() < 0.35:
+                x += long
                 continue
-            tile.putpixel((x, y), colour)
-    return tile
+            for i in range(long):
+                at = int(y + sag * math.sin(math.pi * i / max(1, long - 1)))
+                px = x + i
+                if 0 <= px < 48:
+                    for dy, colour in ((0, lit), (1, dark), (2, dark[:3] + (60,))):
+                        if 0 <= at + dy < 32 and not (dy == 2 and i in (0, 1, long - 2, long - 1)):
+                            img.putpixel((px, at + dy), colour)
+            x += long + rng.randint(5, 10)
+    stones = [rgb(c) for c in tones]
+    for _ in range(5):
+        x, y = rng.choice((rng.randint(6, 11), rng.randint(36, 41))), rng.randint(3, 27)
+        big = rng.random() < 0.4
+        for dx in range(4 if big else 2):
+            for dy in range(3 if big else 2):
+                if big and (dx, dy) in ((0, 0), (3, 0)):
+                    continue
+                tone = 4 if dy == 0 or (big and dy == 1 and dx < 2) else 1 if dy == (2 if big else 1) else 3
+                img.putpixel((x + dx, y + dy), stones[tone])
+    return img
 
 
-def shade(mask):
-    """The dark band on the low ground around a hill, 8 px wide, the same on every side."""
-    def high(x, y):
-        return bool(mask >> ((1 if x >= 8 else 0) + (2 if y >= 8 else 0)) & 1)
+def site(peak):
+    """A small picture of a hill with a slope, or of a peak, for the creative menu."""
+    _, tones, edge, _, plants, _ = LANDS[5 if peak else 0]
+    stone = rock(LANDS[5 if peak else 0], 5 if peak else 0)
+    img = Image.new("RGBA", (32, 32))
+    low, high = ("6e6a70", "a8a29c") if peak else ("5f8c3a", "9cbc50")
 
-    tile = Image.new("RGBA", (T, T))
-    for x in range(T):
-        for y in range(T):
-            if high(x, y):
-                continue
-            d = min((math.hypot(ox - x, oy - y) for ox in range(-9, T + 9) for oy in range(-9, T + 9) if high(ox, oy)), default=99)
-            if d < 9:
-                tile.putpixel((x, y), (14, 16, 40, int(150 * (1 - (d - 1) / 8) ** 1.25) if d > 1 else 150))
-    return tile
+    def hill(x0, y0, x1, y1, tall, top, gap=None):
+        for x in range(x0, x1 + 1):
+            cut = 1 if x in (x0, x1) else 0
+            for y in range(y0 + cut, y1 + tall - cut + 1):
+                if gap and gap[0] <= x <= gap[1] and y > y1:
+                    colour = rgb(plants[0] if (x + y * 2) % 7 else edge[2])
+                elif y > y1:
+                    tone = stone[x % SIZE, (y - y1) % SIZE] - (1 if y > y1 + tall - 3 else 0)
+                    colour = rgb(tones[max(0, tone if y > y1 + 1 else 1)])
+                elif x == x0 or y == y0 or y == y1:
+                    colour = rgb(edge[0])
+                else:
+                    colour = rgb(top)
+                img.putpixel((x, y), colour)
+
+    for x in range(32):
+        for y in range(3, 32):
+            if (x - 15.5) ** 2 / 250 + (y - 18) ** 2 / 190 < 1:
+                img.putpixel((x, y), rgb(low))
+    hill(3, 6, 28, 15, 10, high, None if peak else (12, 19))
+    if peak:
+        hill(9, 1, 23, 6, 8, "d8d4cc")
+    return img
 
 
 def main():
-    sheet = Image.new("RGBA", (20 * T, 13 * T))
-    slopes = Image.new("RGBA", (7 * T, 3 * T * len(LANDS)))
+    cliffs = Image.new("RGB", (SIZE, SIZE * len(LANDS)))
+    colours = Image.new("RGBA", (12, len(LANDS)))
+    slopes = Image.new("RGBA", (48, 32 * len(LANDS)))
     for row, land in enumerate(LANDS):
-        tiles = face(land, row)
-        for column, tile in enumerate(tiles + blend(tiles, row)):
-            sheet.paste(tile, (column * T, row * T))
-        for mask in range(1, 15):
-            sheet.paste(edge(land, mask), (mask * T, (6 + row) * T))
-        for column, way in ((0, "south"), (2, "east"), (5, "north")):
-            slopes.paste(slope(land, way), (column * T, 3 * T * row))
-    for mask in range(1, 15):
-        sheet.paste(shade(mask), (mask * T, 12 * T))
-    slopes.save(OUT.replace("cliffs.png", "slopes.png"))
-    sheet.save(OUT)
-    print("cliffs.png", sheet.size)
+        for (x, y), tone in rock(land, row).items():
+            cliffs.putpixel((x, row * SIZE + y), (tone * 40,) * 3)
+        _, tones, edge, light, plants, _ = land
+        for i, colour in enumerate(tones + edge + [light] + plants):
+            colours.putpixel((i, row), rgb(colour))
+        slopes.paste(slope(land, row), (0, row * 32))
+    sites = Image.new("RGBA", (64, 32))
+    sites.paste(site(False), (0, 0))
+    sites.paste(site(True), (32, 0))
+    sites.save(os.path.join(ART, "hill_sites.png"))
+    cliffs.save(os.path.join(ART, "cliffs.png"))
+    colours.save(os.path.join(ART, "cliff_colours.png"))
+    slopes.save(os.path.join(ART, "slopes.png"))
+    print("cliffs.png", cliffs.size, "cliff_colours.png", colours.size, "slopes.png", slopes.size)
 
 
 if __name__ == "__main__":
