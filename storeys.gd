@@ -15,6 +15,7 @@ const DIM := 0.62           # of the land outside while you are upstairs
 const VEIL_ROOM := 14       # tiles around the house
 const STAIRS_COST := 4
 const TOO_HIGH := "That is as high as you can build"
+const NO_STAIRS := "No room for stairs: they need three free tiles behind each other"
 const THICK := 4            # px of a floor's edge
 const EDGE := 0.5           # px: half of how thick the sides of a staircase are
 const BESIDE: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
@@ -45,6 +46,8 @@ class Plan:
 
 var houses: Array[House] = []
 
+var cellars: Cellars
+
 var _world: Node2D
 var _dirty := true
 var _built := 0              # how often anything here changed
@@ -60,6 +63,7 @@ var _plan_for := []
 
 func _init(world: Node2D) -> void:
 	_world = world
+	cellars = Cellars.new(world)
 	y_sort_enabled = true
 	_veil.z_index = 7
 	_veil.visible = false
@@ -97,14 +101,14 @@ func player_is_up() -> bool:
 	return _world.level > 1 and has(_world.world_to_cell(_world.player.position))
 
 
-## The cell one floor lower: another upper floor or the ground.
+## The cell one floor lower: another upper floor, the ground or a cellar.
 func below(cell: Vector2i) -> Vector2i:
 	return _world.heights.real(Levels.on(cell, Levels.of(cell) - 1))
 
 
 ## The same place one floor higher, whether there is anything or not.
 func above(cell: Vector2i) -> Vector2i:
-	return Levels.on(cell, _world.heights.at(cell) + 2)
+	return Levels.on(cell, _world.heights.at(cell) + 2 if not Levels.is_cave(cell) else 0)
 
 
 ## Is there a floor above this cell?
@@ -125,8 +129,13 @@ func _is_steps(cell: Vector2i) -> bool:
 	return TileDefs.get_def(_world.get_tile(cell)).get("steps", false)
 
 
-func _is_well(cell: Vector2i) -> bool:
-	return has(cell) and TileDefs.get_def(_world.get_tile(cell)).get("well", false)
+## Stairs in a cellar.
+func is_way_down(cell: Vector2i) -> bool:
+	return Levels.is_cave(cell) and _is_steps(cell) and is_well(above(cell))
+
+
+func is_well(cell: Vector2i) -> bool:
+	return not is_gap(cell) and TileDefs.get_def(_world.get_tile(cell)).get("well", false)
 
 
 # --- Rules -------------------------------------------------------------------------------
@@ -177,7 +186,7 @@ func holds_up(cell: Vector2i) -> bool:
 func keeps(cell: Vector2i, id: String) -> String:
 	if holds_up(cell):
 		return "It holds up the floor above"
-	if _is_well(cell):
+	if is_well(cell):
 		return "Take the stairs down from below"
 	if has(cell) and Building.is_cover(id) and _world.world_to_cell(_world.player.position) == cell:
 		return "Step off it first"
@@ -191,12 +200,16 @@ func stairs_problem(cell: Vector2i, id: String) -> String:
 	var up := above(cell)
 	var landing := up + Vector2i.UP
 	var ground: int = _world.heights.at(cell)
-	if _world.level < 0 or (Levels.is_inside(cell) and not has(cell)):
+	if Levels.is_inside(cell) and not has(cell):
 		return "Not under the ground"
 	if _is_top(cell):
 		return TOO_HIGH
 	if _world.heights.real(cell + Vector2i.DOWN) == cell or _world.heights.at(_world.heights.real(cell + Vector2i.DOWN)) != ground or is_gap(cell + Vector2i.DOWN) or not _world.is_open(cell + Vector2i.DOWN):
 		return "Leave a free tile in front of the stairs"
+	if Levels.is_cave(cell):   # out of the caves, to wherever this is
+		if _world.map == null or _world.heights.at(up) != 0 or _world.heights.is_slope(up) or _world.heights.is_edge(up):
+			return "There is a hill above"
+		return "" if _world.building.why_not("torch", up) == "" and _world.is_open(landing) and _world.heights.at(landing) == 0 else "Something stands in the way above"
 	if has(up) and (_world.get_tile(up) != _world.cover_at(up) or not _world.building.is_free(up)):
 		return "Something stands in the way upstairs"
 	if has(landing) and not _world.is_open(landing):
@@ -217,6 +230,8 @@ func stairs_problem(cell: Vector2i, id: String) -> String:
 ## With the two tiles of floor that they lead to.
 func stairs_price(cell: Vector2i, id: String) -> Dictionary:
 	var raw: String = Hammer.worth(id).keys()[0]
+	if Levels.is_cave(cell):
+		return {raw: STAIRS_COST}
 	var missing := [above(cell), above(cell) + Vector2i.UP].filter(func(spot: Vector2i) -> bool: return not has(spot)).size()
 	return {raw: STAIRS_COST + missing}
 
@@ -226,39 +241,39 @@ func put_stairs(id: String, cell: Vector2i) -> Dictionary:
 	var up := above(cell)
 	var laid := Hammer.piece_of("floor", Hammer.parts(id)[1])
 	var price := stairs_price(cell, id)
-	var step := _begin([cell, up, up + Vector2i.UP], id)
+	var step := begin([cell, up, up + Vector2i.UP], id)
 	if not Crafting.costless:
 		if _world.inventory.count(id) > 0:   # from before, or a gift
 			_world.inventory.remove(id, 1)
 			step["paid"] = {id: 1}
 		else:
-			_take(price)
+			take(price)
 			step["paid"] = price
 	for spot: Vector2i in [up, up + Vector2i.UP]:
-		if not has(spot):
+		if not has(spot) and Levels.of(spot) > 0:
 			_world.set_tile(spot, TileDefs.id_of(Building.PIECES[laid]))
 	_world.set_tile(up, TileDefs.id_of("STAIRWELL"))
 	_world.set_tile(cell, TileDefs.id_of(Building.PIECES[id]))
-	return _end(step)
+	return end(step)
 
 
 ## The stairs on this cell are gone: the opening above closes.
 func close_well(cell: Vector2i) -> void:
 	var up := above(cell)
-	if _is_well(up):
+	if is_well(up):
 		_world.set_tile(up, _world.data.below_top(up))
 
 
 ## The level after a step to this spot: in the middle of a staircase you change floors.
 func level_after(level: int, to: Vector2) -> int:
-	if _world.heights.decks.is_empty() or level < 0:
+	if _world.map == null:
 		return level
 	var at := to + Bodies.MIDDLE
 	var cell: Vector2i = _world.heights.real(_world.cell_on(at, level))
 	var upper: bool = at.y < _world.cell_to_world(cell).y
-	if upper and _is_steps(cell) and _is_well(above(cell)):
+	if upper and _is_steps(cell) and is_well(above(cell)):
 		return Levels.of(above(cell))
-	if not upper and _is_well(cell):
+	if not upper and is_well(cell):
 		return Levels.of(below(cell))
 	return level
 
@@ -266,7 +281,7 @@ func level_after(level: int, to: Vector2) -> int:
 ## Stairs have two sides and one end: you go up from the south and come out in the north.
 func blocks(cell: Vector2i, box: Rect2, creature: bool) -> bool:
 	var steps := _is_steps(cell)
-	if not steps and not _is_well(cell):
+	if not steps and not is_well(cell):
 		return false
 	var corner: Vector2 = _world.cell_to_world(cell) - Vector2(8, 8)
 	if creature:
@@ -287,7 +302,7 @@ func plan(cell: Vector2i, of: String) -> Plan:
 	return _plan
 
 
-func _room_at(cell: Vector2i) -> Array[Vector2i]:
+func room_at(cell: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if is_gap(cell):
 		return out
@@ -302,7 +317,7 @@ func _room_at(cell: Vector2i) -> Array[Vector2i]:
 
 func _make_plan(cell: Vector2i, of: String) -> Plan:
 	var out := Plan.new()
-	out.room = _room_at(cell)
+	out.room = room_at(cell)
 	if out.room.is_empty():
 		out.why = "Stand in a house first: walls all round and a door"
 		return out
@@ -339,22 +354,18 @@ func _make_plan(cell: Vector2i, of: String) -> Plan:
 			piece = Hammer.piece_of("window" if hole else "wall", of)
 		out.cells[up] = [laid, piece]
 	if not out.room.any(_is_steps):
-		out.stairs = _spot_for_stairs(inner)
+		out.stairs = spot_for_stairs(inner)
 		if out.stairs == Vector2i.MAX:
-			out.why = "No room for stairs: they need three free tiles behind each other"
+			out.why = NO_STAIRS
 			return out
 		out.stair_id = Hammer.piece_of("staircase", of)
 	_plan_roof(out, inner, around, of)
-	_count(out)
-	if not Crafting.costless:
-		for raw: String in out.price:
-			if _world.inventory.count(raw) < int(out.price[raw]):
-				out.why = "Needs %d %s, you have %d" % [out.price[raw], ItemDefs.display_name(raw).to_lower(), _world.inventory.count(raw)]
+	count(out)
 	return out
 
 
 ## In a corner at the back, not in front of a door.
-func _spot_for_stairs(room: Dictionary) -> Vector2i:
+func spot_for_stairs(room: Dictionary) -> Vector2i:
 	var best := Vector2i.MAX
 	var least := INF
 	var me: Vector2i = _world.world_to_cell(_world.player.position)
@@ -363,8 +374,10 @@ func _spot_for_stairs(room: Dictionary) -> Vector2i:
 			continue
 		if _world.get_tile(low) != _world.cover_at(low) and TileDefs.get_def(_world.get_tile(low)).get("built", false):
 			continue   # furniture
-		if not _world.is_open(low) or not _world.is_open(low + Vector2i.DOWN):
+		if not _world.is_open(low) or not _world.is_open(low + Vector2i.DOWN) or not _world.is_open(low + Vector2i.UP):
 			continue
+		if _is_steps(low + Vector2i.UP) or is_well(low + Vector2i.DOWN):
+			continue   # the way to other stairs
 		var cost := float(low.y) * 2.0
 		for step in BESIDE:
 			var next := low + step
@@ -407,7 +420,8 @@ func _plan_roof(out: Plan, inner: Dictionary, around: Dictionary, of: String) ->
 	out.roof_shape = Hammer.house_roof(Roofs.box_of(spots))
 
 
-func _count(out: Plan) -> void:
+## Adds up the price, and says what you lack.
+func count(out: Plan) -> void:
 	var pieces := []
 	for up: Vector2i in out.cells:
 		pieces.append_array(out.cells[up].filter(func(id: String) -> bool: return id != ""))
@@ -419,6 +433,15 @@ func _count(out: Plan) -> void:
 	for id: String in pieces:
 		for raw: String in Hammer.worth(id):
 			out.price[raw] = int(out.price.get(raw, 0)) + int(Hammer.worth(id)[raw])
+	if not Crafting.costless:
+		for raw: String in out.price:
+			if _world.inventory.count(raw) < int(out.price[raw]):
+				out.why = "Needs %d %s, you have %d" % [out.price[raw], ItemDefs.display_name(raw).to_lower(), _world.inventory.count(raw)]
+
+
+## What the hammer would add to a house here: one more floor or a cellar. Null for other shapes.
+func plan_of(shape: String, cell: Vector2i, of: String) -> Plan:
+	return cellars.plan(cell, of) if shape == Hammer.CELLAR else plan(cell, of) if shape == Hammer.STOREY else null
 
 
 ## Builds it. False if it did not work.
@@ -432,9 +455,9 @@ func build(cell: Vector2i, of: String) -> bool:
 	var touched: Array = what.cells.keys()
 	if what.stairs != Vector2i.MAX:
 		touched.append(what.stairs)
-	var step := _begin(touched, Hammer.STOREY)
+	var step := begin(touched, Hammer.STOREY)
 	if not Crafting.costless:
-		_take(what.price)
+		take(what.price)
 		step["paid"] = what.price
 	for up: Vector2i in what.cells:
 		var place: Array = what.cells[up]
@@ -455,7 +478,7 @@ func build(cell: Vector2i, of: String) -> bool:
 		step["roofs"][up] = null
 		GameState.roofs[up] = [what.roof_id, what.roof_shape, paid.has(up)]
 	_world.roofs.changed()
-	_world.building.drag.note([_end(step)])
+	_world.building.drag.note([end(step)])
 	for i in mini(what.room.size(), 6):
 		_world.effects.puff(what.room[i * what.room.size() / mini(what.room.size(), 6)])
 	_world.audio.play(_world.building.best_tool(Hammer.piece_of("wall", of)))
@@ -465,20 +488,20 @@ func build(cell: Vector2i, of: String) -> bool:
 
 # --- Taking back ----------------------------------------------------------------------------
 
-func _begin(cells: Array, id: String) -> Dictionary:
+func begin(cells: Array, id: String) -> Dictionary:
 	var before := {}
 	for cell: Vector2i in cells:
 		before[cell] = _world.data.at(cell) if not is_gap(cell) else []
 	return {"id": id, "storey": before, "after": {}, "paid": {}, "roofs": {}}
 
 
-func _end(step: Dictionary) -> Dictionary:
+func end(step: Dictionary) -> Dictionary:
 	for cell: Vector2i in step["storey"]:
 		step["after"][cell] = _world.data.at(cell)
 	return step
 
 
-func _take(price: Dictionary) -> void:
+func take(price: Dictionary) -> void:
 	for raw: String in price:
 		_world.inventory.remove(raw, int(price[raw]))
 
@@ -486,7 +509,12 @@ func _take(price: Dictionary) -> void:
 ## Ctrl+Z (build_drag.gd). False if you are up there, or something changed since.
 func undo(step: Dictionary) -> bool:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
+	for drop: Drops.Drop in _world.drops.all():
+		if step["after"].has(_world.cell_on(drop.position, drop.level)) and drop.level < 0:
+			return false
 	for cell: Vector2i in step["after"]:
+		if Levels.is_cave(cell) and Levels.is_cave(here):
+			return false
 		if cell == here or _world.data.at(cell) != step["after"][cell] or GameState.storage.has(cell):
 			return false
 		if step["storey"][cell] == [] and (Levels.of(here) == Levels.of(cell) or is_covered(cell)):
@@ -696,7 +724,7 @@ func _undress(house: House) -> void:
 func _floor(cell: Vector2i, onto: Node2D) -> Sprite2D:
 	var part := Sprite2D.new()
 	part.region_enabled = true
-	if _is_well(cell):
+	if is_well(cell):
 		part.texture = load("res://assets/art/steps.png")
 		part.region_rect = Rect2(48 + 4, _row_of(cell) * 34 + 18, 16, 16)
 	else:
@@ -765,10 +793,23 @@ func place(cell: Vector2i, s: Sprite2D, solid: float, lift: float) -> void:
 
 ## Called for every picture that is put on an upper floor.
 func dress(cell: Vector2i, s: Sprite2D) -> void:
-	if _is_well(cell):
+	if is_well(cell):
 		s.region_rect.position.y = _row_of(cell) * s.region_rect.size.y
 	var now := look(cell)
 	place(cell, s, now.x, now.y)
+
+
+## The opening over a cellar: the hole in the floor under its railing.
+func open(cell: Vector2i, s: Sprite2D) -> void:
+	s.region_rect.position.y = _row_of(cell) * s.region_rect.size.y
+	var hole := Sprite2D.new()
+	hole.texture = s.texture
+	hole.region_enabled = true
+	hole.region_rect = Rect2(48 + 4, _row_of(cell) * 34 + 18, 16, 16)
+	hole.position = _world.cell_to_world(cell) - s.position
+	hole.z_as_relative = false
+	hole.z_index = -1
+	s.add_child(hole)
 
 
 ## Upstairs, the things on the floors below go out of sight.

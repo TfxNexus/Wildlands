@@ -49,8 +49,8 @@ func shown() -> Dictionary:
 	if held == Hammer.HOUSE:
 		var whole: Dictionary = _world.building.drag.house_plan()
 		return _square(plain, _world.building.drag.house_problem() == "").merged({"plan": whole, "piece": held})
-	if held == Hammer.STOREY:
-		var next: Storeys.Plan = _world.storeys.plan(plain, _world.building.hammer.kind())
+	if held in [Hammer.STOREY, Hammer.CELLAR]:
+		var next: Storeys.Plan = _world.storeys.plan_of(held, plain, _world.building.hammer.kind())
 		return _square(plain, next.why == "").merged({"storey": next})
 	if Roofs.is_roof(held):
 		var what: Roofs.Plan = _world.roofs.plan(held, plain)
@@ -129,7 +129,7 @@ func _draw() -> void:
 			Icons.region(mark["tool"]))
 
 
-## Where the next floor begins, and the stairs that will lead there.
+## Where the next floor begins or what the cellar takes up, and the stairs that will lead there.
 func _draw_storey(what: Storeys.Plan, color: Color) -> void:
 	if what.cells.is_empty():
 		return
@@ -137,11 +137,13 @@ func _draw_storey(what: Storeys.Plan, color: Color) -> void:
 	for cell: Vector2i in what.cells:
 		spots[Levels.flat(cell)] = true
 	var box := Roofs.box_of(spots)
-	var edge := Rect2(box.position * 16 - Vector2i(1, Storeys.HIGH), box.size * 16 + Vector2i(2, 0))
+	var deep := Levels.is_cave(what.cells.keys()[0])
+	var edge := Rect2(box.position * 16 - Vector2i(1, Storeys.HIGH if not deep else 0), box.size * 16 + Vector2i(2, 0))
 	draw_rect(edge, DARK, false, 3.0)
 	draw_rect(edge, color, false, 1.0)
 	if what.stairs != Vector2i.MAX:
-		var look: Dictionary = _world._chunks.preview(what.stairs, TileDefs.id_of(Building.PIECES[what.stair_id]))
+		var look: Dictionary = _world._chunks.preview(what.stairs, TileDefs.id_of(Building.PIECES[what.stair_id])) if not deep \
+			else _world._chunks.preview(Levels.flat(what.stairs), TileDefs.id_of("STAIRWELL"))
 		draw_texture_rect_region(look["texture"], look["area"], look["region"], GHOST if what.why == "" else GHOST_BAD)
 
 

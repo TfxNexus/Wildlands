@@ -97,6 +97,8 @@ func _show_daylight() -> void:
 				var top := Levels.flat(cell)
 				if _world.landmarks.is_open_to_sky(top) or _world.get_tile(top) == _world.T.DUG_HOLE:
 					wanted[cell] = true
+			elif Levels.is_cave(cell) and _world.storeys.is_way_down(cell):
+				wanted[cell] = true
 	for cell: Vector2i in _shafts.keys():
 		if not wanted.has(cell):
 			for part: Node in _shafts[cell]:
@@ -107,6 +109,11 @@ func _show_daylight() -> void:
 	for cell: Vector2i in wanted:
 		if not _shafts.has(cell):
 			_shafts[cell] = _make_shaft(cell)
+		if _world.storeys.is_way_down(cell):   # light from the house
+			_shafts[cell][0].hide()
+			_shafts[cell][1].energy = 0.7
+			_shafts[cell][1].color = Color(1.0, 0.86, 0.64)
+			continue
 		_shafts[cell][0].modulate = Color(sky, 0.12 + 0.45 * bright)
 		_shafts[cell][1].energy = 0.15 + 0.5 * bright
 		_shafts[cell][1].color = sky.lerp(Color(1.0, 0.94, 0.8), 0.4)
@@ -176,6 +183,17 @@ func toggle() -> void:
 		_arrive(Levels.on(here, 0))
 	else:
 		enter(here)
+
+
+## Down or up the stairs of a cellar: you are on them already.
+func walk(level: int) -> void:
+	var before := _view()
+	var down: bool = level < _world.level
+	_world.level = level
+	_sink(before, down)
+	_world.map.update(_world.world_to_cell(_world.player.position))
+	_world.refresh_view()
+	update()
 
 
 func _arrive(cell: Vector2i) -> void:

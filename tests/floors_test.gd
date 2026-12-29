@@ -156,7 +156,7 @@ func _build() -> void:
 	stairs = what.stairs
 	_check(_have("stone") == 99 - int(what.price["stone"]), "and that is what is taken")
 	_check(_piece(0, -1, 2) == "granite_window" and _piece(-3, -5, 2) == "granite_wall" and _piece(0, -3, 2) == "granite_floor", "walls, a floor, and a window over the door")
-	_check(w.building.piece_at(stairs) == "granite_staircase" and storeys._is_well(storeys.above(stairs)), "stairs, and an opening above them")
+	_check(w.building.piece_at(stairs) == "granite_staircase" and storeys.is_well(storeys.above(stairs)), "stairs, and an opening above them")
 	_check(state.roofs.size() == 35 and state.roofs.keys().all(func(c: Vector2i) -> bool: return Levels.of(c) == 2), "the roof lies on the new floor")
 	_check(w.building.is_enclosed(_at(0, -3, 2)) and w.building.is_enclosed(_at(0, -3)), "both floors are closed rooms")
 	_check(w.data.at(_at(0, -3)) == [w.T.GRASS, w.T.FLOOR, WorldData.NOTHING], "nothing below changed")

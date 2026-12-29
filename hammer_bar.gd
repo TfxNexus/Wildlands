@@ -103,13 +103,13 @@ static func _picture(shape: String, kind: String) -> String:
 	return "build_" + shape if shape in Hammer.WHOLE else Hammer.piece_of(shape, kind)
 
 
-## What one more floor would be here, while you chose that.
+## What one more floor or a cellar would be here, while you chose that.
 func _storey() -> Storeys.Plan:
-	return _world.storeys.plan(_world.controls.target_cell(), _hammer.kind()) if _hammer.shape == Hammer.STOREY else null
+	return _world.storeys.plan_of(_hammer.shape, _world.controls.target_cell(), _hammer.kind())
 
 
 func _price(box: Rect2i) -> Dictionary:
-	if _hammer.shape == Hammer.STOREY:
+	if _storey() != null:
 		return _storey().price
 	return Hammer.house_price(box, _hammer.kind()) if _hammer.shape == Hammer.HOUSE else Hammer.worth(_hammer.piece())
 
@@ -123,7 +123,7 @@ func _enough(box: Rect2i) -> bool:
 func title(box: Rect2i) -> String:
 	var raw: String = Hammer.RAW[_hammer.kind()]
 	var name := ItemDefs.display_name(raw).to_lower()
-	var what := "House %d x %d" % [box.size.x, box.size.y] if _hammer.shape == Hammer.HOUSE else "Upper floor" if _hammer.shape == Hammer.STOREY else ItemDefs.display_name(_hammer.piece())
+	var what := "House %d x %d" % [box.size.x, box.size.y] if _hammer.shape == Hammer.HOUSE else "Upper floor" if _hammer.shape == Hammer.STOREY else "Cellar" if _hammer.shape == Hammer.CELLAR else ItemDefs.display_name(_hammer.piece())
 	if Crafting.costless:
 		return "%s: free" % what
 	var parts := _price(box)

@@ -434,7 +434,7 @@ func _lay_ground(cell: Vector2i, def: Dictionary, onto: Sheets) -> void:
 	var decor := onto.decor
 	onto.water.set_cell(Levels.flat(cell), 0, Vector2i.ZERO)
 	decor.erase_cell(Levels.flat(cell))
-	if _world.cover_at(cell) != WorldData.NOTHING:
+	if _world.cover_at(cell) != WorldData.NOTHING and not def.has("well"):   # that one is a hole in the floor
 		_draw_cover(cell, onto)
 	elif def.get("built", false) or _world.landmarks.under_picture.has(cell) \
 			or _world.heights.is_edge(cell):
@@ -565,6 +565,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.add_child(stub)
 	_world.add_child(s)
 	objects[cell] = s
+	if def.get("well", false) and not _world.storeys.has(cell):
+		_world.storeys.open(cell, s)
 	if _world.storeys.has(cell):
 		_world.storeys.dress(cell, s)
 	elif Levels.is_inside(cell):

@@ -129,6 +129,9 @@ func secondary() -> bool:
 	if id == Hammer.STOREY and not _world.player.boating:
 		_world.storeys.build(cell, _world.building.hammer.kind())
 		return true
+	if id == Hammer.CELLAR and not _world.player.boating:
+		_world.storeys.cellars.build(cell, _world.building.hammer.kind())
+		return true
 	if Roofs.is_roof(id) and not _world.player.boating:
 		_world.roofs.put_on(id, cell)
 		return true

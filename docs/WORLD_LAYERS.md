@@ -1,6 +1,6 @@
 # World levels: underground, ground, and above
 
-Design for milestones 2.3 (data), 2.5 (hills and ways down), 2.6 (upper floors), 2.7 (caves) and 3.5 (the Core). **Built so far (D-086 to D-089): caves on level -1, hills, cliffs, ramps, ladders, stairs, hopping down, tints, the map, and upper floors (D-106)** (`heights.gd`, `cliffs.gd`, `ledges.gd`). The rest is planned. Decisions D-057 to D-059.
+Design for milestones 2.3 (data), 2.5 (hills and ways down), 2.6 (upper floors), 2.7 (caves) and 3.5 (the Core). **Built so far (D-086 to D-089): caves on level -1, hills, cliffs, ramps, ladders, stairs, hopping down, tints, the map, upper floors (D-106) and cellars (D-107)** (`heights.gd`, `cliffs.gd`, `ledges.gd`). The rest is planned. Decisions D-057 to D-059.
 
 Before 2.5 the world was flat: one surface, and one cave layer hidden far to the south in the same grid (D-045).
 

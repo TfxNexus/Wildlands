@@ -6,13 +6,15 @@ extends RefCounted
 const ITEM := "hammer"
 const HOUSE := "house"
 const STOREY := "storey"   # one more floor on a house (storeys.gd)
-const WHOLE: Array[String] = [HOUSE, STOREY]
+const CELLAR := "cellar"   # a room below a house (cellars.gd)
+const WHOLE: Array[String] = [HOUSE, STOREY, CELLAR]
 ## What there is to build, in the order you need it for a house, and what one costs.
-const COST := {"house": 0, "storey": 0, "floor": 1, "wall": 1, "door": 3, "window": 2, "roof": 1, "staircase": 4, "pillar": 2, "fence": 1, "gate": 2}
+const COST := {"house": 0, "storey": 0, "cellar": 0, "floor": 1, "wall": 1, "door": 3, "window": 2, "roof": 1, "staircase": 4, "pillar": 2, "fence": 1, "gate": 2}
 ## What each shape is for, in a few words.
 const HINTS := {
 	"house": "Right click: a small house. Hold and drag: your own size",
 	"storey": "Right click in your house: one more floor, with stairs",
+	"cellar": "Right click in your house: a room below it, with stairs",
 	"floor": "Hold right click and drag to fill a room",
 	"wall": "Hold right click and drag: a line, or a whole room",
 	"door": "Right click a wall to put a door in it",
@@ -74,7 +76,7 @@ func is_held() -> bool:
 	return _world.inventory.held() == ITEM
 
 
-## What the hammer places now: "birch_wall", "house" or "storey".
+## What the hammer places now: "birch_wall", "house", "storey" or "cellar".
 func piece() -> String:
 	return piece_of(shape, kind())
 

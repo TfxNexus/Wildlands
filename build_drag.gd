@@ -229,9 +229,9 @@ func undo() -> bool:
 				if _take_back(step[i]):
 					done[0] += 1)
 		if done[0] > 0:
-			_world.audio.play(_world.building.best_tool(step[0]["id"]) if step[0]["id"] != Hammer.STOREY else "chop")
+			_world.audio.play(_world.building.best_tool(step[0]["id"]) if not step[0]["id"] in Hammer.WHOLE else "chop")
 			var one: bool = step.all(func(made: Dictionary) -> bool: return made["id"] == step[0]["id"])
-			_world.hud.toast("Took back %s%s" % ["the floor above" if step[0]["id"] == Hammer.STOREY else ItemDefs.display_name(step[0]["id"]) if one else "the house", " x%d" % done[0] if one and done[0] > 1 else ""], 1.5)
+			_world.hud.toast("Took back %s%s" % ["the floor above" if step[0]["id"] == Hammer.STOREY else "the cellar" if step[0]["id"] == Hammer.CELLAR else ItemDefs.display_name(step[0]["id"]) if one else "the house", " x%d" % done[0] if one and done[0] > 1 else ""], 1.5)
 			return true
 	_world.hud.toast("Nothing to take back")
 	return false

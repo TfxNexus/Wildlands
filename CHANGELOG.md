@@ -10,6 +10,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Cellars (2.6)**
+- **A cellar with a click.** Stand on the ground floor of your house, choose "Cellar" on the hammer's bar and right click: a room as big as the house below it, with floor, walls and stairs in your material.
+- **Walk down the stairs** from behind and up again from the front. Light from the house falls on them; bring a torch for the rest. It is a closed room, so no slimes appear in it, and a door in its wall can lead to your mine.
+- Ore in the rock goes into your bag, if you carry the pickaxe for it. Ctrl+Z fills the cellar in again.
+- With the hammer you can also build stairs out of a cave, up to the surface.
+
 **Upper floors (2.6)**
 - **One floor more with a click.** Stand in your house, choose "Upper floor" on the hammer's bar and right click: floor, walls, windows and stairs in your material, and the roof moves up. Up to four storeys in all.
 - **Walk up the stairs** from the front. Upstairs you see that floor, with the land outside darker below you. From outside the house is really taller, and it turns see-through when you are behind it.

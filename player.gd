@@ -155,7 +155,10 @@ func step_to(to: Vector2) -> void:
 	behind = world.bodies.behind_at(to)
 	var level: int = world.level if boating else world.bodies.level_after(world.level, position, to)
 	position = to
-	world.level = level
+	if level != world.level and mini(level, world.level) < 0:
+		world.caves.walk(level)   # cellar stairs
+	else:
+		world.level = level
 
 
 func _setup_input() -> void:

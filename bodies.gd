@@ -64,9 +64,9 @@ func cell_for(cell: Vector2i, level: int, ground: int) -> Vector2i:
 
 ## The level after a step from one spot to another.
 func level_after(level: int, from: Vector2, to: Vector2) -> int:
-	if level < 0 or not _world.heights.has_levels():
-		return level
 	var stairs: int = _world.storeys.level_after(level, to)
+	if level < 0 or not _world.heights.has_levels():
+		return stairs
 	return stairs if stairs != level else Levels.of(cell_for(_world.cell_on(to, 0), level, floor_of(level, from)))
 
 
