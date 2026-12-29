@@ -388,6 +388,21 @@
 		{"id": "wolf_trophy", "name": "Wolf trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
 		{"id": "shark_trophy", "name": "Shark trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
 		{"id": "great_boar_trophy", "name": "Great Boar trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
-		{"id": "slime_king_trophy", "name": "Slime King trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"}
+		{"id": "slime_king_trophy", "name": "Slime King trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "halfwall", "name": "Half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "birch_halfwall", "material": "birch", "name": "Birch half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "pine_halfwall", "material": "pine", "name": "Pine half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "palm_halfwall", "material": "palm", "name": "Palm half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "mangrove_halfwall", "material": "mangrove", "name": "Mangrove half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "charred_halfwall", "material": "charred", "name": "Charred half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "granite_halfwall", "material": "granite", "name": "Granite half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "limestone_halfwall", "material": "limestone", "name": "Limestone half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "sandstone_halfwall", "material": "sandstone", "name": "Sandstone half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "slate_halfwall", "material": "slate", "name": "Slate half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "basalt_halfwall", "material": "basalt", "name": "Basalt half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "marble_halfwall", "material": "marble", "name": "Marble half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "brick_halfwall", "material": "fired_red", "name": "Brick half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "white_clay_halfwall", "material": "fired_white", "name": "White brick half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"},
+		{"id": "blue_clay_halfwall", "material": "fired_blue", "name": "Blue brick half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony"}
 ]
 }

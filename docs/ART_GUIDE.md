@@ -22,6 +22,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `walls.png` | 384×510 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble, red, white and blue brick (`draw_houses.py`). Cells of 24×34 px, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
 | `../roofs.png` | 160×480 | One row of 32 px per material, in the order of `walls.png`: the slope to the south, north, west and east (they repeat), then the colours of ridge, edge and outline (`draw_roofs.py`). `roofs.gd` bends them over a house |
 | `windows.png` (24×34 cells), `fences.png` (24×24), both in `assets/art/` | 384×510, 384×360 | Rows and neighbour masks as in `walls.png` (`draw_pieces.py`). Stone windows have an oak frame in cut stone |
+| `halfwalls.png` (in `assets/art/`) | 384×510 | 24×34 cells. Rows and columns as in `walls.png`, 13 px high (`draw_pieces.py`, `half_wall` in `draw_walls.py`) |
 | `gates.png` (in `assets/art/`) | 96×360 | Rows as in `walls.png`: east-west shut and open, north-south shut and open (`draw_pieces.py`) |
 | `low_walls.png` (in `assets/art/`) | 144×360 | Rows as in `walls.png`: walls between you and the room you are in, knee high (joined to nothing, east, west, both), then the door shut and open (`draw_pieces.py`) |
 | `steps.png` (in `assets/art/`) | 72×510 | 24×34 cells. Rows as in `walls.png`: stairs from below, the railing upstairs, the opening in the floor (`draw_steps.py`) |

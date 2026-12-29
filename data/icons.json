@@ -512,5 +512,20 @@
 	"plan_pen",
 	"plan_stall",
 	"plan_storehouse",
-	"plan_workshop"
+	"plan_workshop",
+	"basalt_halfwall",
+	"birch_halfwall",
+	"blue_clay_halfwall",
+	"brick_halfwall",
+	"charred_halfwall",
+	"granite_halfwall",
+	"halfwall",
+	"limestone_halfwall",
+	"mangrove_halfwall",
+	"marble_halfwall",
+	"palm_halfwall",
+	"pine_halfwall",
+	"sandstone_halfwall",
+	"slate_halfwall",
+	"white_clay_halfwall"
 ]

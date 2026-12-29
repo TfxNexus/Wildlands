@@ -13,7 +13,7 @@ static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4,
-	"window": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
+	"window": 3, "halfwall": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
 	"table": 3, "counter": 3, "bench": 3, "chair": 2, "stool": 2, "bookshelf": 3, "cupboard": 3, "barrel": 3, "planter": 2, "lamp": 2}
 const HAMMER_HITS := 2     # for anything it can build
 const FIRST_STONE := 6     # row of walls.png where the stone walls start
@@ -209,7 +209,16 @@ func replaces(id: String, cell: Vector2i) -> bool:
 	var mine := TileDefs.get_def(TileDefs.id_of(PIECES[id]))
 	if type == TileDefs.id_of(PIECES[id]) or not there.get("built", false):
 		return false
+	if there.get("connects", false) and mine.get("half", false):   # lower a wall, unless it carries something
+		return not there.has("door") and _world.storeys.keeps(cell, id) == ""
+	if there.get("half", false) and mine.get("connects", false):   # or raise it again
+		return true
 	return ["connects", "fence"].any(func(kind: String) -> bool: return there.get(kind, false) and mine.get(kind, false))
+
+
+## A wall you look over.
+static func is_half(id: String) -> bool:
+	return PIECES.has(id) and TileDefs.get_def(TileDefs.id_of(PIECES[id])).get("half", false)
 
 
 ## Open ground (or your own floor), with nobody standing on it. Or a wall that makes room.

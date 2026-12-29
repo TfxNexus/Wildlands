@@ -141,6 +141,32 @@ def low_wall(mask):
     return outlined(px, mask, CELL)
 
 
+def half_wall(mask):
+    """A wall you look over, 13 px high, with a flat cap that shades its face. It joins on all sides."""
+    px = {}
+    x0, x1 = 4 if mask & W else LEFT, 19 if mask & E else RIGHT
+    up = 16                                        # first row of its top
+    for x in range(x0, x1 + 1):
+        for y in range(up, up + 5):
+            px[x, y] = top(y - up, x - 4, 5)
+        for y in range(up + 5, FOOT + 1):
+            end = x0 if not mask & W and x < x0 + 4 else x1 - 3 if not mask & E and x > x1 - 4 else None
+            level = 0 if y == FOOT else face(x, y - up - 5 + FACE) if end is None else post(x, y - up - 5 + FACE, end)
+            px[x, y] = 0 if y == up + 5 else max(0, level - 1) if y == up + 6 else level
+    if mask & (N | S):                             # its top, going up or down the screen
+        for y in range(up - 11 if mask & N else up, (FOOT if mask & S else up + 4) + 1):
+            for x in range(LEFT, RIGHT + 1):
+                px[x, y] = top(x - LEFT, y - 2, RIGHT - LEFT + 1)
+    if not mask & N and mask & S:
+        for x in range(LEFT, RIGHT + 1):
+            px[x, up] = 7
+    img = outlined(px, mask, HIGH)
+    if mask & N:                                   # open where the next one goes on
+        for x in range(LEFT, RIGHT + 1):
+            img.putpixel((x, up - 12), (0, 0, 0, 0))
+    return img
+
+
 def outlined(px, mask, high):
     """The picture, with ink all round but not where the next tile carries on."""
     img = Image.new("RGBA", (CELL, high), (0, 0, 0, 0))

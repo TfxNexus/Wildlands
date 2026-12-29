@@ -12,7 +12,7 @@ const COPY := Plans.COPY   # the tool that makes one of your own
 const WHOLE: Array[String] = [HOUSE, STOREY, CELLAR, PLAN, COPY]
 const PAGES: Array[String] = ["House", "Furniture", "Plans"]
 ## What there is to build, in the order you need it for a house, and what one costs.
-const COST := {"house": 0, "storey": 0, "cellar": 0, "floor": 1, "wall": 1, "door": 3, "window": 2, "roof": 1, "staircase": 4, "pillar": 2, "fence": 1, "gate": 2}
+const COST := {"house": 0, "storey": 0, "cellar": 0, "floor": 1, "wall": 1, "halfwall": 1, "door": 3, "window": 2, "roof": 1, "staircase": 4, "pillar": 2, "fence": 1, "gate": 2}
 ## Furniture (furniture.gd), a page of its own on the bar. Only of wood; oak needs one less (D-079).
 const FURNITURE := {"table": 4, "counter": 5, "chair": 3, "stool": 3, "bench": 3, "bookshelf": 6, "cupboard": 6, "barrel": 4, "planter": 3, "lamp": 3, "shelf": 2}
 const WOODS: Array[String] = ["", "birch", "pine", "palm", "mangrove", "charred"]
@@ -24,6 +24,7 @@ const HINTS := {
 	"cellar": "Right click in your house: a room below it, with stairs",
 	"floor": "Hold right click and drag to fill a room",
 	"wall": "Hold right click and drag: a line, or a whole room",
+	"halfwall": "You look over it. Click a wall to lower it",
 	"door": "Right click a wall to put a door in it",
 	"window": "Right click a wall to put a window in it",
 	"roof": "Right click in a closed room. Again: another shape",

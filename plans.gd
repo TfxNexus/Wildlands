@@ -103,7 +103,7 @@ class Plan:
 				var at := Vector2i((Vector2(x, y) / scale).floor())
 				var kind := kind_at(at)
 				var tone := Color("ffd95c") if kind in ["door", "gate"] else Color("9fd4ff") if kind == "window" \
-					else Color.WHITE if kind in ["wall", "fence", "pillar"] else Color("7fb0e6") if kind != "" \
+					else Color.WHITE if kind in ["wall", "halfwall", "fence", "pillar"] else Color("7fb0e6") if kind != "" \
 					else Color("3a6cb2") if floors.has(at) else Color.TRANSPARENT
 				if tone.a > 0.0:
 					image.set_pixelv(corner + Vector2i(x, y), tone)

@@ -6,7 +6,7 @@ extends SceneTree
 const WOODS: Array[String] = ["", "birch_", "pine_", "palm_", "mangrove_", "charred_"]
 const STONES: Array[String] = ["granite_", "limestone_", "sandstone_", "slate_", "basalt_", "marble_"]
 const BRICKS: Array[String] = ["brick_", "white_clay_", "blue_clay_"]
-const SHAPES: Array[String] = ["wall", "window", "door", "fence", "gate", "pillar"]
+const SHAPES: Array[String] = ["wall", "window", "door", "fence", "gate", "pillar", "halfwall"]
 
 var _failed := 0
 var w: Node2D
@@ -44,6 +44,7 @@ func _run() -> void:
 	_joining()
 	_rooms()
 	_passing()
+	_half_walls()
 	await _saving()
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
@@ -211,6 +212,50 @@ func _passing() -> void:
 	for y in range(-4, -1):
 		_put(Vector2i(0, y), "fence")
 	_check(w.can_move_to(w.cell_to_world(here + Vector2i(0, -3)) + Vector2(10, 0)), "beside a straight fence there is room")
+	_clear()
+
+
+func _half_walls() -> void:
+	print("Half walls")
+	var middle := here + Vector2i(0, -3)
+	_ring("slate_halfwall", "gate")
+	_check(not w.building.is_enclosed(middle), "they close no room")
+	_put(Vector2i(0, -3), "floor")
+	_check(_sprite(Vector2i(-1, -3)).get_child_count() == 1 and _sprite(Vector2i(1, -3)).get_child_count() == 1, "the floor of a porch goes on to them")
+	_check(not w.can_move_to(w.cell_to_world(middle) + Vector2(16, 0)) and not Projectile.blocked(w, w.cell_to_world(middle + Vector2i.RIGHT)), "you can't walk through one, but shoot over it")
+	_check(_column(Vector2i(-1, -4)) == 6 and _column(Vector2i(0, -4)) == 10 and _column(Vector2i(-1, -3)) == 5 and _column(Vector2i(0, -2)) == 0, "they join each other and the gate")
+	_clear()
+	_put(Vector2i(0, -3), "wall")
+	_put(Vector2i(1, -3), "birch_halfwall")
+	_check(_column(Vector2i(0, -3)) == 0 and _column(Vector2i(1, -3)) == 8 and _sprite(Vector2i(0, -3)).get_child_count() == 1, "one goes on to the post of a wall")
+	_put(Vector2i(1, -3), "gate")
+	_check(_sprite(Vector2i(0, -3)).get_child_count() == 0, "and that end goes with it")
+	_clear()
+	var drag: RefCounted = w.building.drag
+	var hammer: RefCounted = w.building.hammer
+	w.player.position = w.cell_to_world(here)
+	for id: String in w.inventory.all().keys():
+		w.inventory.remove(id, w.inventory.count(id))
+	w.inventory.add("hammer", 1)
+	w.inventory.select(0)
+	w.inventory.add("wood", 20)
+	for x in range(-2, 3):
+		_put(Vector2i(x, -4), "wall" if x != 0 else "door")
+	hammer.pick_shape("halfwall")
+	hammer.pick_kind("")
+	_check(hammer.piece() == "halfwall" and w.controls.held_piece() == "halfwall", "the hammer makes them")
+	drag.start("halfwall", here + Vector2i(-2, -4))
+	drag.move(here + Vector2i(2, -2))
+	_check(drag.finish() == 7 and w.building.piece_at(here + Vector2i(1, -4)) == "wall" and w.building.piece_at(here + Vector2i(0, -4)) == "door" and w.building.piece_at(here + Vector2i(2, -2)) == "halfwall", "a drag along a house leaves the house alone")
+	_check(w.inventory.count("wood") == 13, "one wood each")
+	drag.undo()
+	_check(w.inventory.count("wood") == 20 and w.building.piece_at(here + Vector2i(2, -2)) == "", "Ctrl+Z")
+	drag.start("halfwall", here + Vector2i(1, -4))
+	_check(drag.finish() == 1 and w.building.piece_at(here + Vector2i(1, -4)) == "halfwall" and w.inventory.count("wood") == 20, "a click lowers one wall, and gives it back")
+	_check(not w.building.can_place("halfwall", here + Vector2i(0, -4)), "not a door")
+	hammer.pick_shape("wall")
+	drag.start("wall", here + Vector2i(1, -4))
+	_check(drag.finish() == 1 and w.building.piece_at(here + Vector2i(1, -4)) == "wall", "and a wall raises it again")
 	_clear()
 
 

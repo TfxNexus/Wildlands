@@ -743,3 +743,10 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Where:** The building lies on the far side of the tile you point at, whichever way you look, so you are not in its way. R turns it by a quarter.
 - **Your own:** A copy tool keeps what stands in a box as a blueprint file (`user://blueprints/`), trimmed to the pieces, with its roof, turned pieces and hangings, but not what is in chests. Six are shown; right click twice throws one away. Files of others are read with care: only what a hammer builds is used, and it is paid for like anything else.
 - **Consequences:** Plans have one floor; "Upper floor" and "Cellar" add to them afterwards. The creative list of blueprints stays as it was and shows your copies too, but pasting there leaves out roofs and hangings.
+
+## D-113: A half wall is a fence that looks like a wall
+- **Status:** Accepted and built in 2.6, awaiting the owner's approval
+- **Context:** The hammer's list in the specs had a half wall. Fences were the only low thing to build.
+- **Decision:** 15 pieces (tiles 259 to 273, `half` in `data/tiles.json`), one per material, for one wood, stone or brick. In the rules it is a fence: it joins walls, fences and gates, you shoot over it, it closes no room and carries no floor. It is drawn by the code that draws the walls, so logs, stones and bricks match.
+- **Lowering:** A click with a half wall on a wall or window lowers it, unless it carries a floor above; a wall raises it again. Dragging half walls along a house leaves the house as it is, so a yard never opens your rooms.
+- **Consequences:** A wall that stops beside a fence or half wall now has no gap to it, and porch floors reach their thin sides.

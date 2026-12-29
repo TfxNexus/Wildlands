@@ -10,6 +10,11 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Half walls (2.6)**
+- **Half walls** in every wood, stone and brick, for yards, porches and balconies. You look and shoot over them.
+- Click a wall with one to lower it, and with a wall to raise it again.
+- Fixed: a small gap between the end of a wall and the fence beside it.
+
 **Plans (2.6)**
 - **Twelve ready-made buildings** on the third page of the hammer's bar (V): hut, cottage, kitchen, storehouse, workshop, library, longhouse, inn, great hall, market stall, pen and garden. In any material, furnished, with a roof.
 - **R turns a plan.** You see all of it before you build, and Ctrl+Z takes all of it back.

@@ -66,7 +66,7 @@ for i, name in enumerate(names):
         icon = made[name]
     else:
         raise SystemExit("No picture for '%s': add tools/icons/%s.png" % (name, name))
-    grid.paste(outlined(icon, name.endswith(FILLS_SLOT)), (i % COLUMNS * SIZE, i // COLUMNS * SIZE))
+    grid.paste(outlined(icon, name.endswith(FILLS_SLOT) and not name.endswith("halfwall")), (i % COLUMNS * SIZE, i // COLUMNS * SIZE))
 grid.save(GRID)
 with open(NAMES, "w", encoding="utf-8", newline="\n") as f:
     json.dump(names, f, indent="\t")

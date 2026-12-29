@@ -12,7 +12,7 @@ const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
 const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
-	"windows", "fences", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
+	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
 const STEPS_BACK := 14    # px from the foot of a staircase to its far end
 const LOW_DOOR := 4       # column of low_walls.png
@@ -501,9 +501,9 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		var mask := wall_mask(cell)
 		col = LOW_DOOR if def.has("door") else (mask >> 1 & 1) | (mask >> 2 & 2)
 		sheet_name = "low_walls"
-	elif sheet_name in ["walls", "windows", "fences"]:  # a picture for every way to join up
+	elif sheet_name in ["walls", "windows", "fences", "halfwalls"]:  # a picture for every way to join up
 		col = wall_mask(cell)
-		if sheet_name != "fences":
+		if not def.get("fence", false):
 			for i in 4:
 				if _low.has(cell + _world.DIRS4[i]):
 					col &= ~(1 << i)
@@ -568,7 +568,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		vein.region_rect = Rect2((1 if rock & 4 else 0) * size, int(def["vein"]) * size, size, size)
 		vein.offset = s.offset
 		s.add_child(vein)
-	if def.get("connects", false):
+	if def.get("connects", false) or def.get("half", false):
 		_floor_edges(s, cell)
 	if arms > 0:
 		var stub := Sprite2D.new()
@@ -578,6 +578,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		stub.offset = Vector2(0, 2 - size / 2.0)
 		stub.show_behind_parent = true
 		s.add_child(stub)
+	if art.get("sheet", "") in ["walls", "windows"]:
+		_meet_fences(s, cell)
 	if not _low.has(cell) and _world.hangings.at(cell) != "":
 		s.add_child(_world.hangings.picture(cell))
 	if _world.siege.worn.has(cell):
@@ -612,7 +614,7 @@ func preview(cell: Vector2i, type: int, also: Dictionary = {}) -> Dictionary:
 	if def.has("climb"):
 		return {}
 	var col := int(art["col"])
-	if sheet_name in ["walls", "windows", "fences"]:
+	if sheet_name in ["walls", "windows", "fences", "halfwalls"]:
 		col = wall_mask(cell, type, also)
 	elif def.has("door"):
 		col = _door_column(cell, type)
@@ -623,6 +625,24 @@ func preview(cell: Vector2i, type: int, also: Dictionary = {}) -> Dictionary:
 	var size := Vector2(_sheet(sheet_name)["cell"], _sheets[sheet_name].get("high", _sheets[sheet_name]["cell"]))
 	return {"texture": _sheets[sheet_name]["texture"], "region": Rect2(Vector2(col, int(art["row"])) * size, size),
 		"area": Rect2(foot_of(cell, sheet_name) + Vector2(-size.x / 2.0, 2.0 - size.y), size)}
+
+
+## A wall ends in a post that is thinner than its tile. A fence or half wall beside it goes on to that post.
+func _meet_fences(s: Sprite2D, cell: Vector2i) -> void:
+	for i: int in [1, 3]:   # east and west
+		var next: Vector2i = cell + _world.DIRS4[i]
+		var def := TileDefs.get_def(_world.get_tile(next))
+		if not def.get("fence", false) or def.has("door") or _world.storeys.is_gap(next):
+			continue
+		var sheet := _sheet(def["object"]["sheet"])
+		var size := Vector2(sheet["cell"], sheet.get("high", sheet["cell"]))
+		var end := Sprite2D.new()
+		end.texture = sheet["texture"]
+		end.region_enabled = true
+		end.region_rect = Rect2(Vector2(1 << i, int(def["object"]["row"])) * size, size)
+		end.offset = Vector2(0, 2 - size.y / 2.0)
+		end.show_behind_parent = true
+		s.add_child(end)
 
 
 ## A floor goes on to the wall beside it: walls that run up the screen are thinner than their tile.

@@ -9,6 +9,7 @@ Run it after draw_houses.py and draw_depth.py, and before build_icons.py.
 walls.png:
   windows.png   16 columns, the neighbour masks of walls.png (1 north, 2 east, 4 south, 8 west)
   fences.png    16 columns, the same masks
+  halfwalls.png 16 columns, the same masks, cells of 24 x 34
   gates.png     east-west shut and open, north-south shut and open
   pillars.png   one column
   low_walls.png       walls and doors that are lowered while you are in the room behind them.
@@ -406,7 +407,7 @@ def main():
     rows = len(SETS)
     high = walls.HIGH
     sheets = {name: Image.new("RGBA", (wide * CELL, rows * tall)) for name, wide, tall in (
-        ("windows", 16, high), ("fences", 16, CELL), ("gates", 4, CELL), ("pillars", 1, high), ("low_walls", 6, CELL))}
+        ("windows", 16, high), ("fences", 16, CELL), ("halfwalls", 16, high), ("gates", 4, CELL), ("pillars", 1, high), ("low_walls", 6, CELL))}
     pack = houses.PACK
     doors = Image.open(os.path.join(ART, "doors.png")).convert("RGBA").crop((0, 0, 96, 6 * high))
     doors = grown(doors, rows * high)
@@ -419,6 +420,7 @@ def main():
         for mask in range(16):
             sheets["windows"].paste(window(mask, c, wood), (mask * CELL, row * high))
             sheets["fences"].paste(fence(mask, c, wood), (mask * CELL, row * CELL))
+            sheets["halfwalls"].paste(walls.half_wall(mask), (mask * CELL, row * high))
         for column in range(4):
             sheets["gates"].paste(gate(column, c, wood), (column * CELL, row * CELL))
         sheets["pillars"].paste(pillar(c, wood, brick), (0, row * high))
@@ -427,6 +429,15 @@ def main():
         for column in range(2):
             sheets["low_walls"].paste(depth.door_low(c, column == 1, c if wood else colours_of("oak")), ((4 + column) * CELL, row * CELL))
         window(E | W, c, wood).crop((4, 11, 20, 27)).save(os.path.join(ICONS, first + "window.png"))
+        icon = Image.new("RGBA", (16, 16))         # one end of it, as low as it is
+        for side, x in ((E, 7), (W, 9)):
+            half = walls.half_wall(side)
+            icon.paste(half.crop((x, 15, x + 8, 25)), (0 if side == E else 8, 3))
+            icon.paste(half.crop((x, 32, x + 8, 33)), (0 if side == E else 8, 13))
+        for i in range(16):                        # ink all round
+            for at in ((i, 3), (i, 14)) + (((0, i), (15, i)) if 3 <= i <= 14 else ()):
+                icon.putpixel(at, INK)
+        icon.save(os.path.join(ICONS, first + "halfwall.png"))
         fence_icon(c, wood).save(os.path.join(ICONS, first + "fence.png"))
         gate(0, c, wood).crop((4, 7, 20, 23)).save(os.path.join(ICONS, first + "gate.png"))
         icon = Image.new("RGBA", (16, 16))

@@ -5,7 +5,7 @@ extends RefCounted
 ## morning is mended. Can be switched off in the settings (Play).
 
 const NONE := Vector2i.MAX
-const KINDS: Array[String] = ["wall", "window", "door", "fence", "gate"]
+const KINDS: Array[String] = ["wall", "window", "door", "halfwall", "fence", "gate"]
 const PROBE := 4.0          # px: how far ahead something counts as in the way
 
 const BAR_MSEC := 3000      # how long the bar stays after a bite

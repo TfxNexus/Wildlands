@@ -115,7 +115,8 @@ func _picking() -> void:
 	hammer.next_kind()
 	_check(hammer.kind() == "granite" and hammer.piece() == "granite_wall", "the next material")
 	hammer.next_shape()
-	_check(hammer.piece() == "granite_door", "the next shape")
+	_check(hammer.piece() == "granite_halfwall", "the next shape")
+	hammer.next_shape()
 	w.inventory.remove("stone", 2)
 	_check(hammer.kind() == "birch", "out of stone: back to what you have")
 	Crafting.costless = true

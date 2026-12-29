@@ -34,7 +34,7 @@ static func can_drag(piece: String) -> bool:
 	if not Building.PIECES.has(piece):
 		return false
 	var shape := piece.get_slice("_", piece.get_slice_count("_") - 1)
-	return shape in ["wall", "fence", "floor", "table", "counter", "bench"]
+	return shape in ["wall", "halfwall", "fence", "floor", "table", "counter", "bench"]
 
 
 func is_active() -> bool:
@@ -256,6 +256,8 @@ func _stays(cell: Vector2i) -> bool:
 		return false
 	if there == id or (Building.is_cover(id) and _world.cover_at(cell) == TileDefs.id_of(Building.PIECES[id])):
 		return true
+	if from != _to and Building.is_half(id) and TileDefs.get_def(_world.get_tile(cell)).get("connects", false):
+		return true   # a drag along your house leaves its walls as they are
 	return _world.building.replaces(id, cell) and not can_drag(there) and not Building.is_cover(id)
 
 
