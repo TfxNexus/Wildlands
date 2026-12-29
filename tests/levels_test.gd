@@ -172,7 +172,7 @@ func _rock_below(from: Vector2i) -> Vector2i:
 ## Standing as close to its south side as you can get, your feet are sorted after it.
 func _in_front(rock: Vector2i) -> bool:
 	var at: Vector2 = w.cell_to_world(rock + Vector2i.DOWN)
-	while w.bodies._fits(at + Vector2.UP, Bodies.PLAYER, Bodies.PLAYER_FOOT, false):
+	while w.bodies._fits(at + Vector2.UP, Bodies.PLAYER, Bodies.PLAYER_FOOT, false, null, -1):
 		at += Vector2.UP
 	return at.y > w._chunks.objects[rock].position.y
 

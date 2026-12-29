@@ -1,12 +1,18 @@
 class_name Caves
 extends RefCounted
-## Going down and up (roadmap 1.4). A cave mouth leads to a ladder underground, and the
-## ladder leads back. Both only exist on the endless map.
+## Going down and up (roadmap 1.4, D-099). Every way down (landmarks.gd, a hole you dug, the
+## steps in a hillside cave) leads to a ladder right below it, and the ladder leads back. They
+## only exist on the endless map. Where a hole is open to the sky, daylight falls in.
+
+const SINK_SECONDS := 0.5
+const SINK_ZOOM := 1.35      # how much what you leave grows as you go down past it
+const SHAFT_RADIUS := 62.0   # px that the daylight reaches
 
 var _world: Node2D
 var under := false  # the player is underground
 var _place := ""    # the underground place you are in
 var _told_water := false  # the drinking hint has been shown
+var _shafts := {}         # ladder -> [the ray, its light]
 
 
 func _init(world: Node2D) -> void:
@@ -21,6 +27,7 @@ func update() -> void:
 	if now != under:
 		under = now
 		_world.audio.play_music("night" if under or _world.clock.is_night() else "day")
+	_show_daylight()
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	if under and not _told_water and _world.DIRS4.any(func(d: Vector2i) -> bool:
 			return _world.get_tile(here + d) == _world.T.WATER):
@@ -35,11 +42,11 @@ func update() -> void:
 
 
 ## Climbs down below a surface cell. The first visit digs out a landing with a ladder.
-func enter(mouth: Vector2i) -> void:
+func enter(mouth: Vector2i, words: String = "Down into the dark") -> void:
 	if _world.map == null:
 		_world.hud.toast("The cave has collapsed. New worlds have open ones", 2.0)
 		return
-	var ladder := Levels.on(mouth, -1)
+	var ladder := Levels.on(Levels.flat(mouth), -1)
 	if _world.get_tile(ladder) != _world.T.CAVE_EXIT:
 		for x in range(-2, 3):
 			for y in range(-1, 3):
@@ -52,12 +59,12 @@ func enter(mouth: Vector2i) -> void:
 		_world.set_tile(ladder, _world.T.CAVE_EXIT)
 	_arrive(ladder + Vector2i.DOWN)
 	GameState.count("caves")
-	_world.hud.toast("Down into the dark. Right click the ladder to leave", 3.0)
+	_world.hud.toast(words + ". Right click the ladder to leave", 3.0)
 
 
 ## Climbs the ladder on this cell. Returns true if there was one.
 func interact(cell: Vector2i) -> bool:
-	if _world.get_tile(cell) == _world.T.DUG_HOLE:
+	if _world.get_tile(cell) in [_world.T.DUG_HOLE, _world.T.CAVE_STAIRS]:
 		enter(cell)
 		return true
 	if _world.get_tile(cell) == _world.T.CAVE_CHEST:
@@ -69,22 +76,97 @@ func interact(cell: Vector2i) -> bool:
 		return true
 	if _world.get_tile(cell) != _world.T.CAVE_EXIT:
 		return false
-	_arrive(Levels.on(cell, 0) + Vector2i.DOWN)
+	_arrive(_above(cell) + Vector2i.DOWN)
 	return true
 
 
-## The climb: the screen comes back from black.
-func _fade_in() -> void:
+## Where a ladder comes out: in the hillside cave above it, or under the open sky.
+func _above(ladder: Vector2i) -> Vector2i:
+	for level in range(1, Heights.TOP + 1):
+		if _world.landmarks.hollow.has(Levels.on(ladder, level)):
+			return Levels.on(ladder, level)
+	return Levels.flat(ladder)
+
+
+## A ray of daylight on every ladder in view that has the open sky above it.
+func _show_daylight() -> void:
+	var wanted := {}
+	if under:
+		for cell: Vector2i in _world._chunks.objects:
+			if Levels.is_cave(cell) and _world.get_tile(cell) == _world.T.CAVE_EXIT:
+				var top := Levels.flat(cell)
+				if _world.landmarks.is_open_to_sky(top) or _world.get_tile(top) == _world.T.DUG_HOLE:
+					wanted[cell] = true
+	for cell: Vector2i in _shafts.keys():
+		if not wanted.has(cell):
+			for part: Node in _shafts[cell]:
+				part.queue_free()
+			_shafts.erase(cell)
+	var sky: Color = _world.clock.sky()
+	var bright := 1.0 - CampfireLights.darkness(sky)
+	for cell: Vector2i in wanted:
+		if not _shafts.has(cell):
+			_shafts[cell] = _make_shaft(cell)
+		_shafts[cell][0].modulate = Color(sky, 0.12 + 0.45 * bright)
+		_shafts[cell][1].energy = 0.15 + 0.5 * bright
+		_shafts[cell][1].color = sky.lerp(Color(1.0, 0.94, 0.8), 0.4)
+
+
+func _make_shaft(cell: Vector2i) -> Array:
+	var ray := Sprite2D.new()
+	ray.texture = load("res://assets/art/daylight.png")
+	var paint := CanvasItemMaterial.new()
+	paint.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	paint.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	ray.material = paint
+	ray.position = _world.cell_to_world(cell)   # behind whoever stands in front of the ladder
+	ray.offset = Vector2(0, -26)
+	_world.add_child(ray)
+	var light: PointLight2D = _world.lights.make_light(SHAFT_RADIUS, 1.0, Color.WHITE)
+	light.position = _world.cell_to_world(cell) + Vector2(0, 10)
+	_world.add_child(light)
+	return [ray, light]
+
+
+## The camera sinks: what you leave fades while it grows and slides up past you, and what is
+## below shows through. On the way up it is the other way round.
+func _sink(before: Image, down: bool) -> void:
+	if before == null or before.is_empty():
+		return
 	var layer := CanvasLayer.new()
-	var black := ColorRect.new()
-	black.color = Color.BLACK
-	black.set_anchors_preset(Control.PRESET_FULL_RECT)
-	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(black)
+	layer.layer = 0   # over the world, under the hearts and the map
+	var left := TextureRect.new()
+	left.texture = ImageTexture.create_from_image(before)
+	left.set_anchors_preset(Control.PRESET_FULL_RECT)
+	left.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(left)
 	_world.add_child(layer)
-	var tween := layer.create_tween()
-	tween.tween_property(black, "modulate:a", 0.0, 0.5)
-	tween.tween_callback(layer.queue_free)
+	left.pivot_offset = _world.get_viewport().get_visible_rect().size / 2.0
+	for i in 2:   # drawing the new place takes a moment, which is not part of the move
+		await _world.get_tree().process_frame
+		if not is_instance_valid(layer):
+			return
+	var tween := layer.create_tween().set_parallel()
+	tween.tween_property(left, "scale", Vector2.ONE * (SINK_ZOOM if down else 1.0 / SINK_ZOOM), SINK_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_property(left, "modulate:a", 0.0, SINK_SECONDS)
+	tween.chain().tween_callback(layer.queue_free)
+
+
+## What the world looks like right now, without the hearts and the map.
+func _view() -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var hidden: Array[CanvasLayer] = []
+	for layer: Node in _world.get_children():
+		if layer is CanvasLayer and (layer as CanvasLayer).visible:
+			hidden.append(layer)
+			(layer as CanvasLayer).hide()
+	RenderingServer.force_draw(false)
+	var image: Image = _world.get_viewport().get_texture().get_image()
+	for layer in hidden:
+		layer.show()
+	return image
 
 
 ## Creative mode: straight down from here, or straight back up.
@@ -97,8 +179,10 @@ func toggle() -> void:
 
 
 func _arrive(cell: Vector2i) -> void:
+	var before := _view()
+	var was: int = _world.level
 	_world.creative.teleport(cell)  # the nearest open spot
-	_fade_in()
+	_sink(before, _world.level < was)
 	_world.map.update(_world.world_to_cell(_world.player.position))
 	_world.refresh_view()
 	for child in _world.player.get_children():

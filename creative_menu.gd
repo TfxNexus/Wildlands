@@ -251,7 +251,7 @@ func _build_go() -> void:
 		_card(biomes, CreativePictures.biome(biome), "Nearest " + biome, "biome:" + biome, _travel.bind(_creative.find_biome.bind(biome)))
 	var sites := _card_grid(CARD + 4)
 	for site in Creative.sites():
-		_card(sites, CreativePictures.site(site), "Nearest " + site, "site:" + site, _travel.bind(_creative.find_site.bind(site)))
+		_card(sites, CreativePictures.site(site), "Nearest " + String(Landmarks.CALLED.get(site, site)), "site:" + site, _travel.bind(_creative.find_site.bind(site)))
 	_under_mouse = Label.new()
 	_under_mouse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_under_mouse.text = "Biomes above, places below"

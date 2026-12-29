@@ -109,7 +109,7 @@ func is_sheltered() -> bool:
 			if Vector2(x, y).length() <= reach and _world.get_tile(here + Vector2i(x, y)) == leanto:
 				return true
 	for site: Dictionary in _world.landmarks.sites:
-		if site["type"] in ["ruin", "cave"] and Vector2(here - site["cell"]).length() <= float(rules["ruin_tiles"]):
+		if site["type"] in ["ruin", "cave", "hollow_tree"] and Vector2(here - site["cell"]).length() <= float(rules["ruin_tiles"]):
 			return true
 	return false
 

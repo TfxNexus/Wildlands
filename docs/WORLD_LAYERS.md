@@ -65,7 +65,7 @@ A small sign beside the coordinates gives the level and its name, as a backup.
 
 ## 4. How the surface and the caves connect
 
-Today a cave entrance is a boulder on flat ground and a fade to black. New ways in, each visible from a distance and each telling you what is below:
+Built in 2.5 (D-099): hillside cave, sinkhole, hollow tree, crevasse, well, mine head and your own shaft. The rest is still to come. Ways in, each visible from a distance and each telling you what is below:
 
 | Way in | Where | What you see |
 |---|---|---|

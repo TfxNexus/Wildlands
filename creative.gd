@@ -290,7 +290,7 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + ["hill", "peak"])
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + ["hillside", "hill", "peak"])
 	return found
 
 
@@ -416,7 +416,7 @@ func find_site(type: String) -> bool:
 		if best_d < INF and not far_enough:
 			teleport(best + Vector2i(0, 2))
 			return true
-	_world.hud.toast("No %s found" % type)
+	_world.hud.toast("No %s found" % Landmarks.CALLED.get(type, type))
 	return false
 
 

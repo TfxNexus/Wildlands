@@ -105,5 +105,6 @@
 	{"id": 103, "name": "STAIRS", "climb": "stairs", "walkable": true, "terrain": 5, "biome": "", "map": "d8b070", "built": true, "object": {"sheet": "climbs", "row": 1, "col": 0, "variants": 1, "flat": true}},
 	{"id": 104, "name": "BRIDGE", "bridge": "east", "walkable": true, "terrain": 5, "biome": "", "map": "c8966c"},
 	{"id": 105, "name": "BRIDGE_NS", "bridge": "south", "walkable": true, "terrain": 5, "biome": "", "map": "c8966c"},
-	{"id": 106, "name": "HANGING_ROPE", "climb": "rope", "walkable": true, "terrain": 5, "biome": "", "map": "d8c08a", "built": true, "object": {"sheet": "climbs", "row": 2, "col": 0, "variants": 1, "flat": true}}
+	{"id": 106, "name": "HANGING_ROPE", "climb": "rope", "walkable": true, "terrain": 5, "biome": "", "map": "d8c08a", "built": true, "object": {"sheet": "climbs", "row": 2, "col": 0, "variants": 1, "flat": true}},
+	{"id": 107, "name": "CAVE_STAIRS", "walkable": false, "terrain": 9, "biome": "cave", "map": "ffffff", "object": {"sheet": "cave_stairs", "row": 0, "col": 0, "variants": 1}}
 ]

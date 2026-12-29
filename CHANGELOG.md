@@ -12,6 +12,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Inside a hill** there is stone and ore to find, and it gets darker the further in you are, so bring a torch. Creatures can follow you in, but none appear there. Put a door in the mouth and it is a room. The map shows your tunnels.
 - Rock that carries a slope, stairs, a ladder, a hole or a ruin can't be dug away; a message says why.
 - Creative, Go: "Into a hill" digs a tunnel with a small room into the nearest hillside. The brush and undo work in there too.
+- **New ways down into the caves**, in new worlds: sinkholes in grassland and desert, hollow trees in forest and swamp, blue crevasses in the snow, dry wells beside ruins, and **hillside caves** that you simply walk into, with roots or icicles over the mouth and steps down at the end. The lone boulder in the mountains is now a **mine head**, in older worlds too.
+- They are joined to the caves: you can walk from one to the next below ground and come out somewhere else.
+- **Daylight falls in** under sinkholes, crevasses, wells and holes you dug. It follows the hour, so a bright ray shows you the way out by day.
+- Going down no longer goes through a black screen: the surface grows and fades past you.
+- Creative, Go: a card for each kind of way down.
+- The short freeze when you reached a new area is gone; its hills are now worked out bit by bit ahead of you.
 - **Rope bridges** (Crafting, Build): stand at an edge or on a shore, point across and right click. The whole bridge goes up at once, one piece for each tile, up to 16, over a valley or water. A white frame shows where it will go. Walk over it, or walk or sail under it: then it turns see-through. Creatures cross it too. A few hits take it down and give every piece back. Bridges over water also work in older endless worlds.
 - **Rope** hangs from any edge of a hill (right click): slower than a ladder, but you can always have one with you. Creatures can't climb it.
 - Creative: both are in the Items and Build lists; the bridge brush spans the gap you click in, and undo works.

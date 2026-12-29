@@ -16,6 +16,9 @@ const MOUTH_SIZE := 32       # px, a cell of mouths.png
 const WAYS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 const FIRST_COLUMN: Array[int] = [0, 4, 5, 6]   # in mouths.png; a southern mouth can be wide
 
+## What hangs over a hillside cave: columns of hanging.png.
+const HANGING := {"grassland": 0, "forest": 0, "swamp": 0, "snow": 1}
+
 var _world: Node2D
 var _open := {}       # cells of the tunnel you are in -> steps to daylight
 var _cover := {}      # cells of the surface that are taken away -> the cell inside that shows
@@ -43,6 +46,7 @@ func _init(world: Node2D) -> void:
 	for cell: Vector2i in GameState.places:
 		if Levels.is_inside(cell):
 			_note(cell)
+	note_hollow()
 
 
 ## Call once the layers of the surface are there: these go over them.
@@ -73,8 +77,11 @@ func start() -> void:
 
 ## Is this a cell inside a hill without rock in it?
 func is_dug(cell: Vector2i) -> bool:
-	return Levels.is_inside(cell) and GameState.places.has(cell) and not _world.heights.decks.has(cell) \
-		and not TileDefs.get_def(WorldData.top(GameState.places[cell])).get("rock", false)
+	if not Levels.is_inside(cell) or _world.heights.decks.has(cell):
+		return false
+	if not GameState.places.has(cell):
+		return _world.landmarks.hollow.has(cell)
+	return not TileDefs.get_def(WorldData.top(GameState.places[cell])).get("rock", false)
 
 
 ## The sides on which a cell inside a hill lies next to open ground of its own height.
@@ -131,6 +138,12 @@ func _note(cell: Vector2i) -> void:
 		_dug[chunk][cell] = true
 	elif _dug.has(chunk):
 		_dug[chunk].erase(cell)
+
+
+## The caves that were always there.
+func note_hollow() -> void:
+	for cell: Vector2i in _world.landmarks.hollow:
+		_note(cell)
 
 
 ## A tile inside a hill is different now.
@@ -370,6 +383,13 @@ func _draw_mouth(cell: Vector2i) -> void:
 		part.position = _world.cell_to_world(cell) + Vector2(0, 8 - MOUTH_SIZE / 2)
 		_mouth_holder.add_child(part)
 		parts.append(part)
+		var hangs: int = HANGING.get(_world.biome_at(Levels.flat(cell)), -1)
+		if way == Vector2i.DOWN and hangs >= 0 and _world.landmarks.hollow.has(cell):
+			var over := Sprite2D.new()
+			over.texture = load("res://assets/art/hanging.png")
+			over.region_enabled = true
+			over.region_rect = Rect2(hangs * MOUTH_SIZE, 0, MOUTH_SIZE, MOUTH_SIZE)
+			part.add_child(over)
 	if parts.is_empty():
 		return
 	_mouths[cell] = parts

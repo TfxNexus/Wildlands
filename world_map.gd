@@ -49,7 +49,7 @@ func update(cell: Vector2i) -> void:
 	for x in range(-reach.x, reach.x + 1):
 		for y in range(-reach.y, reach.y + 1):
 			if not _loaded.has(center + Vector2i(x, y)):
-				if generator.heights.prepare(center + Vector2i(x, y)):
+				if _world.landmarks.prepare(center + Vector2i(x, y)) and generator.heights.prepare(center + Vector2i(x, y)):
 					_load(center + Vector2i(x, y))
 				return
 

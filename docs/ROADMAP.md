@@ -171,7 +171,7 @@ The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
 - [x] Cliffs can be mined into anywhere; hill interiors open up as you enter (D-097)
 - [x] Ladders and stairs on any edge of a hill, and natural ramps on every side (D-087)
 - [x] Rope and bridges; walk under and over a bridge (D-098)
-- [ ] New ways down: hillside caves, sinkholes with daylight falling in, wells, crevasses, hollow trees, mine heads, dug shafts (replaces the lone boulder entrance)
+- [x] New ways down: hillside caves, sinkholes with daylight falling in, wells, crevasses, hollow trees, mine heads, dug shafts (replaces the lone boulder entrance; D-099)
 - [ ] Waterfalls and rivers that follow the slope; rivers that run into caves
 - [x] High ground matters: see further, shoot further, colder peaks
 - [x] Map shows height with shading; the level you are on is shown beside the coordinates

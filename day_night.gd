@@ -72,6 +72,11 @@ func _tint() -> void:
 		color = color.lerp(CAVE_COLOR, deep)
 
 
+## The light of the sky at this hour, also while you are below.
+func sky() -> Color:
+	return _gradient.sample(time)
+
+
 func is_night() -> bool:
 	return time >= NIGHT_START or time < NIGHT_END
 

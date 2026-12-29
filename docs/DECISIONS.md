@@ -642,3 +642,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Under a bridge everything must stay as it is: ground, trees, water, creatures, the raft.
 - **Decision:** A deck uses the levels of D-097 the other way round: a cell on level k with lower ground below it, where you walk at height k-1. `Heights.decks` knows every tile, the tiles are saved like any other, and `bridges.gd` plans, draws and removes whole bridges, never single tiles, so nothing hangs in the air. A bridge joins two places of the same height in a straight line of at most 16 tiles. It is drawn above the things below it, with its front rope over whoever walks there, and fades while you are under it.
 - **Consequences:** `world.level > 0` no longer means inside a hill: ask `world.in_hill()`. `Levels.HIGHEST` is 4. Nothing can be built on a bridge yet. Rope is placed like a ladder.
+
+## D-099: Ways down belong to the land, and are joined to the caves
+- **Status:** Accepted and built in 2.5, awaiting the owner's approval
+- **Context:** The only way in was a boulder on flat ground in the mountains, with a black screen, and from below you could never find another way out.
+- **Decision:** `Landmarks.WAYS` lists the kinds; the land decides which one stands there. Each has a room with a ladder right below it and a passage to the nearest cave that goes on. All of it comes from the seed, so nothing is saved. A hillside cave is a tunnel that was always there (`Landmarks.hollow`), so everything that works in a tunnel you dig works in it. Only worlds from `WORLD_GEN` 10 have them; older ones keep their land, and their boulder is drawn as a mine head.
+- **Consequences:** `Landmarks.prepare()` spreads the work for an area over many frames; call it before planning one. A new kind needs a column in `ways.png`, its parts in `data/places.json`, a footprint and a map colour.

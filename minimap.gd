@@ -15,7 +15,8 @@ const RAMP := Color("d8b070")
 const SMALL := 56                # size of the corner map in pixels
 const SMALL_ZOOMS: Array[int] = [112, 56, 28]  # tiles it can show
 const UNSEEN := Color(0.08, 0.06, 0.12, 0.85)
-const MARKS := {"ruin": Color("ff70d0"), "wreck": Color("ff9040"), "cave": Color("101010"), "chest": Color("ffe040")}
+const MARKS := {"ruin": Color("ff70d0"), "wreck": Color("ff9040"), "cave": Color("101010"), "sinkhole": Color("101010"),
+	"hollow_tree": Color("101010"), "crevasse": Color("101010"), "well": Color("101010"), "chest": Color("ffe040")}
 
 signal toggled_editing(on: bool)
 
