@@ -113,7 +113,7 @@ func land_row(cell: Vector2i) -> int:
 
 
 func render(cell: Vector2i) -> void:
-	if CaveGenerator.is_under(cell):
+	if Levels.is_cave(cell):
 		return
 	_tints[_heights.at(cell) - (1 if _heights.is_face(cell) else 0)].set_cell(cell, 0, Vector2i.ZERO)
 	_render_slope(cell)
@@ -159,7 +159,7 @@ func _render_slope(cell: Vector2i) -> void:
 
 ## The edge where four cells meet: the highest of them has a rim, the others lie in its shade.
 func render_corner(at: Vector2i) -> void:
-	if CaveGenerator.is_under(at):
+	if Levels.is_cave(at):
 		return
 	var seen: Array[int] = []   # the level of what you see: a rock face belongs to its foot
 	var solid: Array[int] = []  # the level of the land

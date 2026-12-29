@@ -22,14 +22,14 @@ func board(cell: Vector2i) -> void:
 	_world.fishing.cancel()
 	GameState.boating = true
 	_world.player.set_boating(true)
-	_world.player.position = _world.ground.map_to_local(cell)
+	_world.player.position = _world.cell_to_world(cell)
 	_world.audio.play("craft")
 	_world.hud.toast("Steer to land and right click it to go ashore", 4.0)
 
 
 ## Right click from aboard: step onto the land you face.
 func go_ashore(cell: Vector2i) -> void:
-	var pos: Vector2 = _world.ground.map_to_local(cell)
+	var pos: Vector2 = _world.cell_to_world(cell)
 	if not _world.is_walkable(pos):
 		_world.hud.toast("Face open land to go ashore")
 		return
@@ -58,7 +58,7 @@ func try_sail(cell: Vector2i) -> void:
 func _sail(cell: Vector2i) -> void:
 	_world.inventory.remove("raft", 1)
 	var raft := Boat.still_sprite(_world.player.facing)
-	raft.position = _world.ground.map_to_local(cell)
+	raft.position = _world.cell_to_world(cell)
 	_world.add_child(raft)
 	_world.sailing = true
 	_stop_the_world()
@@ -120,6 +120,7 @@ func respawn() -> void:
 	GameState.day = _world.clock.day + 1
 	GameState.time = DayNight.START_TIME
 	GameState.player_position = _world.building.wake_position()
+	GameState.player_level = Levels.of(GameState.bed)
 	GameState.facing = Vector2i(0, 1)
 	GameState.enemies = []
 	GameState.drops = _world.drops.to_rows()  # loot waits where it fell

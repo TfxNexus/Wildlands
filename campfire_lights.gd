@@ -43,7 +43,8 @@ func add(cell: Vector2i) -> void:
 	if cells.has(cell):
 		return
 	var light := make_light(_world.CAMPFIRE_SAFE_RADIUS, 1.1, Color(1.0, 0.8, 0.5))
-	light.position = _world.ground.map_to_local(cell)
+	light.position = _world.cell_to_world(cell)
+	light.visible = Levels.of(cell) == _world.level
 	_world.add_child(light)
 	cells[cell] = light
 
@@ -52,9 +53,16 @@ func add_torch(cell: Vector2i) -> void:
 	if torches.has(cell):
 		return
 	var light := make_light(TORCH_RADIUS, 0.9, Color(1.0, 0.82, 0.55))
-	light.position = _world.ground.map_to_local(cell)
+	light.position = _world.cell_to_world(cell)
+	light.visible = Levels.of(cell) == _world.level
 	_world.add_child(light)
 	torches[cell] = light
+
+
+func show_level(level: int) -> void:
+	for lamps: Dictionary in [cells, torches]:
+		for cell: Vector2i in lamps:
+			(lamps[cell] as Node2D).visible = Levels.of(cell) == level
 
 
 ## 0 in daylight, 1 in the middle of the night.
@@ -90,7 +98,7 @@ func _update_player_light(dark: float) -> void:
 ## True if a placed torch lights this point.
 func torch_lit(pos: Vector2) -> bool:
 	for cell: Vector2i in torches:
-		if pos.distance_to(_world.ground.map_to_local(cell)) <= TORCH_RADIUS:
+		if Levels.of(cell) == _world.level and pos.distance_to(_world.cell_to_world(cell)) <= TORCH_RADIUS:
 			return true
 	return false
 
@@ -98,7 +106,7 @@ func torch_lit(pos: Vector2) -> bool:
 ## True if a point is within any campfire's safe radius.
 func covers(pos: Vector2) -> bool:
 	for cell: Vector2i in cells:
-		if pos.distance_to(_world.ground.map_to_local(cell)) <= _world.CAMPFIRE_SAFE_RADIUS:
+		if Levels.of(cell) == _world.level and pos.distance_to(_world.cell_to_world(cell)) <= _world.CAMPFIRE_SAFE_RADIUS:
 			return true
 	return false
 

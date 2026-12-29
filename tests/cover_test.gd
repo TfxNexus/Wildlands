@@ -84,7 +84,7 @@ func _run() -> void:
 	_check(state.load_game() == "" and state.places == before, "all three slots come back")
 
 	print("A save from version 6")
-	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path))
+	var old: Dictionary = load("res://tests/scenes/old_saves.gd").to_v7(JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path)))
 	var at := [spot.x, spot.y]
 	old["version"] = 6
 	old["tiles"] = [at + [w.T.BED], [spot.x, spot.y + 1, w.T.FLOOR], [spot.x, spot.y + 2, w.T.WALL], [spot.x, spot.y + 3, w.T.DIG_2], [spot.x, spot.y + 4, 9999]]
@@ -106,7 +106,7 @@ func _run() -> void:
 	_check(w._saver.save(), "saving upgrades the file")
 	var kept: Variant = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path + ".old"))
 	_check(kept != null and int(kept["version"]) == 6, "and keeps a copy of the old one")
-	_check(int(JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path))["version"]) == 7, "version 7")
+	_check(int(JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path))["version"]) == SaveSystem.VERSION, "the newest version")
 
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))

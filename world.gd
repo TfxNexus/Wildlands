@@ -80,6 +80,11 @@ var bag: BagMenu
 var creative_menu: CreativeMenu
 var _dead := false
 var sailing := false  # leaving for the next island
+var level := 0:       # the level you and all that moves is on (levels.gd)
+	set(value):
+		if value != level:
+			level = value
+			_on_level_changed()
 
 
 func _ready() -> void:
@@ -140,8 +145,11 @@ func _ready() -> void:
 		player.facing = GameState.facing
 		# zero means "no saved spot" (just sailed, or a bed with nowhere to stand)
 		player.set_boating(map != null and GameState.boating)
+		level = GameState.player_level if map != null else 0
 		if GameState.player_position != Vector2.ZERO and (GameState.creative or can_stand(GameState.player_position)):
 			player.position = GameState.player_position
+		else:
+			level = 0
 	add_child(player)
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
 	_chunks = ChunkRenderer.new(self)
@@ -312,7 +320,34 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- Tile queries and changes -------------------------------------------------
 
 func world_to_cell(world_pos: Vector2) -> Vector2i:
-	return ground.local_to_map(ground.to_local(world_pos))
+	return cell_on(world_pos, level)
+
+
+## The cell at this point of the screen on some level.
+func cell_on(world_pos: Vector2, on_level: int) -> Vector2i:
+	return Levels.on(ground.local_to_map(ground.to_local(world_pos)), on_level)
+
+
+## The middle of a cell. It is the same on every level.
+func cell_to_world(cell: Vector2i) -> Vector2:
+	return ground.map_to_local(Levels.flat(cell))
+
+
+## Everything with a position belongs to one level: what you left behind goes out of sight,
+## and creatures and shots don't follow you.
+func _on_level_changed() -> void:
+	landmarks.show_level(level)
+	if lights != null:
+		lights.show_level(level)
+	if drops != null:
+		drops.show_level(level)
+	if spawner == null or water_life == null or bosses == null:
+		return  # still starting up
+	fishing.cancel()
+	for one: Node2D in creatures() + water_life.all() + get_children().filter(func(n: Node) -> bool: return n is Projectile):
+		one.hide()
+		one.queue_free()
+	bosses.dismiss()
 
 
 ## The cell that the player's hands act on.
@@ -332,7 +367,7 @@ func ground_type(cell: Vector2i) -> int:
 ## The climate of a cell. Ground you laid yourself doesn't change it, so a patch of desert
 ## sand is no stove in the snow.
 func biome_at(cell: Vector2i) -> String:
-	var type := original_tile(cell) if GameState.laid.has(cell) or CaveGenerator.is_under(cell) else ground_type(cell)
+	var type := original_tile(cell) if GameState.laid.has(cell) or Levels.is_cave(cell) else ground_type(cell)
 	return TileDefs.get_def(type).get("biome", "")
 
 
@@ -457,8 +492,16 @@ func _note_climb(cell: Vector2i, type: int) -> void:
 
 ## Only open ground can be walked on. Water, trees, cacti, rocks, bushes and landmarks block.
 func is_walkable(world_pos: Vector2) -> bool:
-	var cell := world_to_cell(world_pos)
-	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell) and not landmarks.is_solid_at(world_pos) \
+	return _is_open(world_to_cell(world_pos), world_pos)
+
+
+## The same for the middle of a cell on any level.
+func is_open(cell: Vector2i) -> bool:
+	return _is_open(cell, cell_to_world(cell))
+
+
+func _is_open(cell: Vector2i, at: Vector2) -> bool:
+	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell) and not landmarks.is_solid_at(cell, at) \
 		and not heights.is_cliff(cell)
 
 
@@ -480,7 +523,7 @@ func is_open_to_creatures(world_pos: Vector2) -> bool:
 
 ## Open ground outdoors, away from campfires.
 func can_spawn_at(cell: Vector2i) -> bool:
-	var pos := ground.map_to_local(cell)
+	var pos := cell_to_world(cell)
 	return is_open_to_creatures(pos) and not in_safe_zone(pos) and not building.is_enclosed(cell)
 
 
@@ -492,14 +535,15 @@ func give_loot(loot: Array, at: Vector2) -> void:
 ## Things near the player that trees should not hide.
 func _points_of_interest() -> Array[Vector2]:
 	var points: Array[Vector2] = []
-	for cell: Vector2i in lights.cells:
-		points.append(ground.map_to_local(cell))
+	for cell: Vector2i in lights.cells.keys().filter(func(c: Vector2i) -> bool: return Levels.of(c) == level):
+		points.append(cell_to_world(cell))
 	for enemy in spawner.enemies():
 		points.append(enemy.position)
-	points.append_array(landmarks.chest_points())
+	if level == 0:
+		points.append_array(landmarks.chest_points())
 	for cell: Vector2i in _chunks.objects:
 		if get_tile(cell) == T.LEANTO:
-			points.append(ground.map_to_local(cell))
+			points.append(cell_to_world(cell))
 	for child in get_children():
 		if child is Animal or child is Boss:
 			points.append((child as Node2D).position)
@@ -643,7 +687,7 @@ func is_over() -> bool:
 
 func _find_spawn() -> Vector2:
 	if map != null:
-		return ground.map_to_local(map.spawn)
+		return cell_to_world(map.spawn)
 	var center := Vector2i(MAP_W / 2, MAP_H / 2)
 	var best := center
 	var best_d := INF
@@ -653,4 +697,4 @@ func _find_spawn() -> Vector2:
 			if d < best_d:
 				best_d = d
 				best = cell
-	return ground.map_to_local(best)
+	return cell_to_world(best)

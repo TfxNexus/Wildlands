@@ -192,7 +192,7 @@ func _take_back(cell: Vector2i, id: String) -> void:
 
 
 func _give(id: String, cell: Vector2i) -> void:
-	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.cell_to_world(cell))
 
 
 ## The item id of the placed piece on a cell, or "".
@@ -243,8 +243,8 @@ func wake_position() -> Vector2:
 		var cell := queue[i]
 		i += 1
 		var type: int = _world.get_tile(cell)
-		var pos: Vector2 = _world.ground.map_to_local(cell)
-		if _world.is_walkable(pos) and not TileDefs.is_door(type) and not TileDefs.get_def(type).has("hazard"):
+		var pos: Vector2 = _world.cell_to_world(cell)
+		if _world.is_open(cell) and not TileDefs.is_door(type) and not TileDefs.get_def(type).has("hazard"):
 			return pos
 		for step: Vector2i in _world.DIRS4:
 			var next := cell + step

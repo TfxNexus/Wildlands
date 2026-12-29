@@ -165,7 +165,7 @@ The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
 
 > Order changed (D-086): hills came first, because nothing needs places on a level of their own until you can go inside a hill.
 
-- [ ] A place is x, y and level: caves move from the far south to level -1, with a save upgrade (D-057, D-075)
+- [x] A place is x, y and level: caves move from the far south to level -1, with a save upgrade (D-057, D-075, D-089)
 - [x] Hills and mountains with up to three levels above the ground, with cliff faces, ramps and ledges you can drop from
 - [x] New worlds only: old worlds stay flat but can be dug and built up
 - [ ] Cliffs can be mined into anywhere; hill interiors open up as you enter

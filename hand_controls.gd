@@ -64,7 +64,7 @@ func attack() -> void:
 	if near != null:
 		to = near.position - _world.player.position
 	elif target.state != "":
-		to = _world.ground.map_to_local(cell) - _world.player.position
+		to = _world.cell_to_world(cell) - _world.player.position
 	var way := Aim.eight(to)
 	if near != null and not _in_swing(cell, way):
 		cell = here + way  # what stands behind the creature, but never your own walls
@@ -84,7 +84,7 @@ func attack() -> void:
 
 
 func _in_swing(cell: Vector2i, way: Vector2i) -> bool:
-	var to: Vector2 = _world.ground.map_to_local(cell) - _world.player.position
+	var to: Vector2 = _world.cell_to_world(cell) - _world.player.position
 	return aim.in_reach(cell) and to.normalized().dot(Vector2(way).normalized()) >= 0.5
 
 

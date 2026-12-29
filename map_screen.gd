@@ -121,7 +121,7 @@ func _build_side() -> void:
 		GameSettings.save()
 		refresh(), "Coordinates, also in Settings")
 	_layer = _button(box, "", func() -> void:
-		var down := CaveGenerator.DEPTH if not _viewing_under() else -CaveGenerator.DEPTH
+		var down := Levels.DEPTH if not _viewing_under() else -Levels.DEPTH
 		view.centre.y += down
 		refresh(), "Look at the surface or underground map")
 	_layer.visible = _world.map != null
@@ -143,7 +143,7 @@ func _build_side() -> void:
 
 
 func _viewing_under() -> bool:
-	return CaveGenerator.is_under(Vector2i(view.centre.floor()))
+	return Levels.is_cave(Vector2i(view.centre.floor()))
 
 
 func refresh() -> void:
@@ -155,8 +155,8 @@ func refresh() -> void:
 	var here := _map.player_cell()
 	var points := Waypoints.here()
 	points.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return Vector2(Waypoints.flat(a["cell"]) - Waypoints.flat(here)).length_squared() \
-			< Vector2(Waypoints.flat(b["cell"]) - Waypoints.flat(here)).length_squared())
+		return Vector2(Levels.flat(a["cell"]) - Levels.flat(here)).length_squared() \
+			< Vector2(Levels.flat(b["cell"]) - Levels.flat(here)).length_squared())
 	for point: Dictionary in points:
 		_add_entry(point, here)
 	if points.is_empty():
@@ -172,8 +172,8 @@ func refresh() -> void:
 ## Two lines: the name, then distance, direction and notes.
 func _add_entry(point: Dictionary, here: Vector2i) -> void:
 	var note := Waypoints.bearing(here, point["cell"])
-	if CaveGenerator.is_under(point["cell"]) != CaveGenerator.is_under(here):
-		note += ", below" if CaveGenerator.is_under(point["cell"]) else ", above"
+	if Levels.is_cave(point["cell"]) != Levels.is_cave(here):
+		note += ", below" if Levels.is_cave(point["cell"]) else ", above"
 	if point["hidden"]:
 		note += ", hidden"
 	var entry := _button(_list, "%s\n%s" % [point["name"], note], _select.bind(point), "")

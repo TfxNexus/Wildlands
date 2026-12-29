@@ -39,7 +39,7 @@ func landing(way: Vector2i) -> Vector2:
 	var here: Vector2i = _world.world_to_cell(from)
 	if _world.heights.is_face(here) or _world.heights.way(here) != Vector2i.ZERO or _world.player.boating:
 		return Vector2.INF
-	var middle: Vector2 = _world.ground.map_to_local(here)
+	var middle: Vector2 = _world.cell_to_world(here)
 	for i in range(1, REACH):
 		var cell := here + way * i
 		if _world.heights.is_cliff(cell):

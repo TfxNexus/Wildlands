@@ -240,21 +240,22 @@ func _move_near(cell: Vector2i) -> void:
 				if maxi(absi(x), absi(y)) != reach:
 					continue
 				var at := cell + Vector2i(x, y)
-				if _world.in_bounds(at) and _world.is_walkable(_world.ground.map_to_local(at)):
-					_world.player.position = _world.ground.map_to_local(at)
+				if _world.in_bounds(at) and _world.is_open(at):
+					_world.level = Levels.of(at)
+					_world.player.position = _world.cell_to_world(at)
 					return
 	_world.hud.toast("Nowhere to stand there")
 
 
 func go_home() -> void:
-	teleport(_world.world_to_cell(_world._find_spawn()))
+	teleport(Levels.flat(_world.world_to_cell(_world._find_spawn())))
 
 
 ## The nearest walkable tile of a biome. Returns false if none was found.
 func find_biome(biome: String) -> bool:
 	var here := _above()
 	if biome == "cave":
-		if _world.map == null or CaveGenerator.is_under(_world.world_to_cell(_world.player.position)):
+		if _world.map == null or Levels.is_cave(_world.world_to_cell(_world.player.position)):
 			_world.hud.toast("You are in the caves" if _world.map != null else "No caves on this island")
 			return false
 		_world.caves.toggle()
@@ -295,14 +296,14 @@ static func sites() -> Array[String]:
 ## Your cell, or the one above it when you are in the caves.
 func _above() -> Vector2i:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
-	return here - Vector2i(0, CaveGenerator.DEPTH) if CaveGenerator.is_under(here) else here
+	return Levels.flat(here)
 
 
 ## One level up or down, if you aren't there already.
 func change_level(down: bool) -> void:
 	if _world.map == null:
 		_world.hud.toast("No caves on this island")
-	elif down != CaveGenerator.is_under(_world.world_to_cell(_world.player.position)):
+	elif down != Levels.is_cave(_world.world_to_cell(_world.player.position)):
 		_world.caves.toggle()
 	else:
 		_world.hud.toast("This is the %s level" % ("lowest" if down else "highest"))
@@ -310,7 +311,7 @@ func change_level(down: bool) -> void:
 
 ## The nearest mine or grotto. They are only in the caves.
 func _find_below(kind: String) -> bool:
-	var here := _above() + Vector2i(0, CaveGenerator.DEPTH)
+	var here := Levels.on(_above(), -1)
 	var region := Vector2i((Vector2(here) / CaveGenerator.REGION).floor())
 	var best := Vector2i.ZERO
 	var best_d := INF

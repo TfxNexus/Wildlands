@@ -77,7 +77,7 @@ func solid_box(cell: Vector2i, creature: bool = false) -> Rect2:
 	var def := TileDefs.get_def(type)
 	if def["walkable"] and not (creature and TileDefs.is_door(type)):
 		return Rect2()
-	var middle: Vector2 = _world.ground.map_to_local(cell)
+	var middle: Vector2 = _world.cell_to_world(cell)
 	var object: Dictionary = def.get("object", {})
 	if def.get("rock", false) and not TileDefs.get_def(_world.get_tile(cell + Vector2i.UP)).get("rock", false):
 		# its rim stands up above the tile: keep back a little, or it hides your legs

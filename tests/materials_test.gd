@@ -88,7 +88,7 @@ func _run() -> void:
 	_check(int(kinds["marble_chunk"]) < 60, "marble is rare")
 	var below := {}
 	for i in 200:
-		below[Materials.stone_at(w, Vector2i(i * 53 % 800, i * 29 % 800 + CaveGenerator.DEPTH))] = true
+		below[Materials.stone_at(w, Vector2i(i * 53 % 800, i * 29 % 800 + Levels.DEPTH))] = true
 	_check(below.has("marble_chunk") and below.has("basalt_chunk") and below.size() >= 4, "and in caves")
 
 	print("Recipes")

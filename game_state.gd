@@ -14,6 +14,7 @@ var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
 var time := DayNight.START_TIME
 var player_position := Vector2.ZERO
+var player_level := 0    # 0 or -1, see levels.gd; the slimes in `enemies` are on it too
 var facing := Vector2i(0, 1)
 var enemies: Array = []  # [x, y, hp] per slime
 var drops: Array = []    # loot on the ground, rows as in drops.gd
@@ -63,6 +64,7 @@ func new_run() -> void:
 	day = 1
 	time = DayNight.START_TIME
 	player_position = Vector2.ZERO
+	player_level = 0
 	facing = Vector2i(0, 1)
 	enemies = []
 	drops = []
@@ -111,6 +113,7 @@ func next_island(from_day: int) -> void:
 	day = from_day + 1  # the crossing takes the night
 	time = DayNight.START_TIME
 	player_position = Vector2.ZERO  # in the sea, so the world picks its start point
+	player_level = 0
 	facing = Vector2i(0, 1)
 	stats.warmth = Balance.num("temperature", "comfort")
 	arrived = true
@@ -127,19 +130,20 @@ func count(key: String, amount: float = 1.0) -> void:
 func save_game() -> bool:
 	var timers: Array = []
 	for cell: Vector2i in regrow:
-		timers.append([cell.x, cell.y, regrow[cell]])
+		timers.append(Levels.to_row(cell) + [regrow[cell]])
 	var chests: Array = []
 	for cell: Vector2i in opened_chests:
-		chests.append([cell.x, cell.y])
+		chests.append(Levels.to_row(cell))
 	var ground: Array = []
 	for cell: Vector2i in laid:
-		ground.append([cell.x, cell.y, laid[cell]])
+		ground.append(Levels.to_row(cell) + [laid[cell]])
 	var boxes: Array = []
 	for cell: Vector2i in storage:
-		boxes.append([cell.x, cell.y, storage[cell]])
+		boxes.append(Levels.to_row(cell) + [storage[cell]])
 	var seen_chunks: Array = []
 	for chunk: Vector2i in explored_chunks:
-		seen_chunks.append([chunk.x, chunk.y, Marshalls.raw_to_base64(explored_chunks[chunk])])
+		var corner := Levels.to_row(chunk * Minimap.CHUNK)
+		seen_chunks.append([corner[0] / Minimap.CHUNK, corner[1] / Minimap.CHUNK, corner[2], Marshalls.raw_to_base64(explored_chunks[chunk])])
 	return SaveSystem.write({
 		"explored_chunks": seen_chunks,
 		"island": island,
@@ -149,7 +153,7 @@ func save_game() -> bool:
 		"selected": inventory.selected,
 		"creative": creative,
 		"hardcore": hardcore,
-		"bed": [bed.x, bed.y],
+		"bed": Levels.to_row(bed),
 		"laid": ground,
 		"storage": boxes,
 		"explored": Marshalls.raw_to_base64(explored.compress()) if not explored.is_empty() else "",
@@ -171,7 +175,7 @@ func save_game() -> bool:
 		"equipment": equipment,
 		"item_data": inventory.data,
 		"totals": totals,
-		"player": [player_position.x, player_position.y],
+		"player": [player_position.x, player_position.y, player_level],
 		"facing": [facing.x, facing.y],
 		"inventory": inventory.all(),
 		"tiles": WorldData.to_rows(places),
@@ -209,6 +213,7 @@ func load_game() -> String:
 	for key in data["totals"]:
 		totals[String(key)] = float(data["totals"][key])
 	player_position = Vector2(data["player"][0], data["player"][1])
+	player_level = clampi(int(data["player"][2]), -1, 0)
 	facing = Vector2i(int(data["facing"][0]), int(data["facing"][1]))
 	for id in data["inventory"]:
 		inventory.add(String(id), int(data["inventory"][id]))
@@ -219,18 +224,19 @@ func load_game() -> String:
 		inventory.set_quality(String(id), int(found[id].get("quality", 0)))
 	places = WorldData.from_rows(data["tiles"])
 	for row in data["regrow"]:
-		regrow[Vector2i(int(row[0]), int(row[1]))] = float(row[2])
+		regrow[Levels.from_row(row)] = float(row[3])
 	enemies = data["enemies"]
 	drops = data.get("drops", [])  # optional
 	var seen: String = data.get("explored", "")
 	if seen != "":
 		explored = Marshalls.base64_to_raw(seen).decompress(Minimap.CELLS)
 	for row in data.get("explored_chunks", []):
-		var bytes := Marshalls.base64_to_raw(row[2])
+		var bytes := Marshalls.base64_to_raw(row[3])
 		bytes.resize(Minimap.CHUNK * Minimap.CHUNK)
-		explored_chunks[Vector2i(int(row[0]), int(row[1]))] = bytes
+		var corner := Vector2i(int(row[0]), int(row[1])) * Minimap.CHUNK
+		explored_chunks[Levels.from_row([corner.x, corner.y, row[2]]) / Minimap.CHUNK] = bytes
 	for row in data.get("chests", []):
-		opened_chests[Vector2i(int(row[0]), int(row[1]))] = true
+		opened_chests[Levels.from_row(row)] = true
 	waypoints = Waypoints.from_rows(data.get("waypoints", []))  # optional
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))
@@ -240,15 +246,15 @@ func load_game() -> String:
 	boating = bool(data.get("boating", false))  # optional
 	creative = bool(data.get("creative", false))
 	hardcore = bool(data["hardcore"])
-	bed = Vector2i(int(data["bed"][0]), int(data["bed"][1]))
+	bed = Levels.from_row(data["bed"])
 	if world_gen < 4 and bed == Vector2i(-1, -1):  # how older saves wrote "no bed"
 		bed = NO_BED
 	for row in data.get("laid", []):  # optional (2.3)
-		laid[Vector2i(int(row[0]), int(row[1]))] = row[2].filter(func(id: Variant) -> bool: return GroundBlocks.is_block(str(id)))
+		laid[Levels.from_row(row)] = row[3].filter(func(id: Variant) -> bool: return GroundBlocks.is_block(str(id)))
 	for row in data["storage"]:
 		var box: Array = []
-		for slot: Variant in row[2]:  # JSON reads numbers back as floats
+		for slot: Variant in row[3]:  # JSON reads numbers back as floats
 			box.append(null if slot == null else [String(slot[0]), int(slot[1]), int(slot[2])])
-		storage[Vector2i(int(row[0]), int(row[1]))] = box
+		storage[Levels.from_row(row)] = box
 	pending_load = true
 	return ""

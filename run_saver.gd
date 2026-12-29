@@ -16,6 +16,7 @@ func save() -> bool:
 	GameState.day = _world.clock.day
 	GameState.time = _world.clock.time
 	GameState.player_position = _world.player.position
+	GameState.player_level = _world.level
 	GameState.facing = _world.player.facing
 	var slimes: Array = []
 	for e in _world.spawner.enemies():

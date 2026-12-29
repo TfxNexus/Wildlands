@@ -29,7 +29,7 @@ func _run() -> void:
 	var chest := Vector2i.ZERO
 	for x in range(-160, 160):
 		for y in range(-160, 160):
-			var cell := Vector2i(x, y + CaveGenerator.DEPTH)
+			var cell := Vector2i(x, y + Levels.DEPTH)
 			var tile := gen.tile_at(cell)
 			found[tile] = true
 			if tile == w.T.CAVE_CHEST:

@@ -519,7 +519,7 @@ func _process(_delta: float) -> void:
 
 
 func _box_of(area: Rect2i) -> Rect2:
-	var corner: Vector2 = _world.ground.map_to_local(area.position) - Vector2.ONE * 8.0
+	var corner: Vector2 = _world.cell_to_world(area.position) - Vector2.ONE * 8.0
 	return Rect2(corner, area.size * 16)
 
 

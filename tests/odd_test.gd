@@ -96,7 +96,7 @@ func _run() -> void:
 	_check(w.get_tile(hole) == w.T.DUG_HOLE, "holding the button on does not fill it again")
 	w.controls.secondary()
 	_check(w.caves.under or w.world_to_cell(w.player.position).y > here.y + 1000, "right click still climbs down")
-	var ladder := hole + Vector2i(0, CaveGenerator.DEPTH)
+	var ladder := Levels.on(hole, -1)
 	_check(w.get_tile(ladder) == w.T.CAVE_EXIT, "to a ladder")
 	w.caves.interact(ladder)
 	w.player.position = _at(here)

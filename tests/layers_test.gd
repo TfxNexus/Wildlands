@@ -59,7 +59,7 @@ func _run() -> void:
 	w.minimap.set_full(true)
 	_check(screen._layer.text == "Map: Underground", "the map opens on your layer")
 	screen._layer.pressed.emit()
-	_check(screen._layer.text == "Map: Surface" and not CaveGenerator.is_under(Vector2i(screen.view.centre)), "and can show the surface")
+	_check(screen._layer.text == "Map: Surface" and not Levels.is_cave(Vector2i(screen.view.centre)), "and can show the surface")
 
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))

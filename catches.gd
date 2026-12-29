@@ -41,7 +41,7 @@ static func pick(water: String, biome: String, deep: bool, good_rod: bool, roll:
 
 ## The fish for a cast at `cell`, from where the player stands.
 static func at(world: Node2D, cell: Vector2i) -> String:
-	var water := "cave" if CaveGenerator.is_under(cell) \
+	var water := "cave" if Levels.is_cave(cell) \
 		else ("sea" if world._actions.reaches_open_sea(cell) else "pond")
 	var here: Vector2i = world.world_to_cell(world.player.position)
 	var biome := _biome(world, here)

@@ -177,7 +177,7 @@ func plan_region(chunk: Vector2i) -> void:
 	if _planned.has(region):
 		return
 	_planned[region] = true
-	if CaveGenerator.is_under(region * REGION * EndlessGenerator.CHUNK):
+	if Levels.is_cave(region * REGION * EndlessGenerator.CHUNK):
 		return  # no ruins underground
 	if Showrooms.LAND.intersects(Rect2i(region * REGION * EndlessGenerator.CHUNK, Vector2i.ONE * REGION * EndlessGenerator.CHUNK)):
 		return  # kept free for the test rooms of creative mode
@@ -260,9 +260,10 @@ func _add_sprite(site: Dictionary) -> void:
 			_chests[site["cell"]] = s
 	s.region_enabled = true
 	s.region_rect = Rect2(column * size, 0, size, size)
-	var foot: Vector2 = _world.ground.map_to_local(site["cell"]) + Vector2(0, 6)
+	var foot: Vector2 = _world.cell_to_world(site["cell"]) + Vector2(0, 6)
 	s.position = foot
 	s.offset = Vector2(0, 2 - size / 2.0)
+	s.visible = _world.level == 0
 	_world.add_child(s)
 	pictures.append([s, site])
 	if site["type"] == "chest":
@@ -288,6 +289,7 @@ func _stand_up(whole: Sprite2D, corner: Vector2, place: String) -> void:
 			s.region_rect = Rect2(whole.region_rect.position + box.position, box.size)
 			s.position = corner + Vector2(box.get_center().x, part["foot"])
 			s.offset = Vector2(0, box.get_center().y - float(part["foot"]))
+			s.visible = _world.level == 0
 			_world.add_child(s)
 			standing.append(s)
 	_big.append([corner + whole.region_rect.size / 2.0, standing])
@@ -310,8 +312,8 @@ static func _rect(edges: Array) -> Rect2:
 
 
 func _add_solid(box: Rect2) -> void:
-	var from: Vector2i = _world.world_to_cell(box.position)
-	var to: Vector2i = _world.world_to_cell(box.end)
+	var from: Vector2i = _world.cell_on(box.position, 0)
+	var to: Vector2i = _world.cell_on(box.end, 0)
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):
 			var cell := Vector2i(x, y)
@@ -321,8 +323,8 @@ func _add_solid(box: Rect2) -> void:
 
 
 ## True if a point is inside something solid of a ruin, wreck, cave or chest.
-func is_solid_at(at: Vector2) -> bool:
-	for box: Rect2 in solids.get(_world.world_to_cell(at), []):
+func is_solid_at(cell: Vector2i, at: Vector2) -> bool:
+	for box: Rect2 in solids.get(cell, []):
 		if box.has_point(at):
 			return true
 	return false
@@ -357,6 +359,15 @@ func picture_at(cell: Vector2i) -> Sprite2D:
 			if is_same(place[1], sites[_blocked[cell]]):
 				return place[0]
 	return null
+
+
+## These places are all on the surface.
+func show_level(level: int) -> void:
+	for place: Array in pictures:
+		(place[0] as Sprite2D).visible = level == 0
+	for place: Array in _big:
+		for s: Sprite2D in place[1]:
+			s.visible = level == 0
 
 
 ## The solid cell of a place that is closest to `from`.
@@ -406,4 +417,4 @@ func _open(site: Dictionary) -> void:
 	_world.effects.pop(_chests[cell])
 	_world.effects.puff(cell)
 	_world.give_loot(DropTables.roll("chest_" + String(site["biome"])),
-		_world.ground.map_to_local(cell))
+		_world.cell_to_world(cell))

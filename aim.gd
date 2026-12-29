@@ -48,7 +48,7 @@ func _here() -> Vector2i:
 
 
 func _centre(cell: Vector2i) -> Vector2:
-	return _world.ground.map_to_local(cell)
+	return _world.cell_to_world(cell)
 
 
 func in_reach(cell: Vector2i) -> bool:
@@ -228,8 +228,8 @@ func pointed() -> Array[Vector2i]:
 			if picture != null and covers(picture, pointer):
 				under.append([picture.position.y, cell])
 	for place: Array in _world.landmarks.pictures:
-		if covers(place[0], pointer):
-			under.append([_world.ground.map_to_local(place[1]["cell"]).y + 6.0, _world.landmarks.closest_cell(place[1], _here())])
+		if place[0].visible and covers(place[0], pointer):
+			under.append([_world.cell_to_world(place[1]["cell"]).y + 6.0, _world.landmarks.closest_cell(place[1], _here())])
 	under.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var cells: Array[Vector2i] = []
 	for entry: Array in under:

@@ -38,7 +38,7 @@ func hit_cell(cell: Vector2i, broke: bool) -> void:
 	var type: int = _world.get_tile(cell)
 	var tile: String = TileDefs.get_def(type)["name"]
 	var kind: String = TileDefs.harvest(type).get("sound", "")
-	var at: Vector2 = _world.ground.map_to_local(cell)
+	var at: Vector2 = _world.cell_to_world(cell)
 	var more := 3 if broke else 1
 	var chips := _chips(type, cell)
 	var piece: String = _world.building.piece_at(cell)

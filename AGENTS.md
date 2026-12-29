@@ -65,7 +65,7 @@ If the repo contents and these docs disagree, **the code is the truth**. Tell th
 6. **Pixel-art project settings matter**: stretch `canvas_items`, fractional scale mode (`view_zoom.gd` keeps the world in whole pixels), Nearest filter, vertex snapping (transform snapping off). `view_zoom.gd` sets the interface size and the camera zoom (D-055). Never assume a view of 480×270: ask `ViewZoom`. Menus must fit 480×270.
 6b. **Don't change ground/shore `z_index`** (-2/-1) or `y_sort_enabled` on `Main`: they keep trees and the player depth-sorted correctly. Trees, rocks, bushes, walls and furniture are Sprite2Ds.
 6c. **Run the tests** after changes: `godot --headless --path . -s tests/smoke_test.gd` (needs `Godot.exe` on PATH or its full path). Expect `RESULT: PASS`.
-6d. **Depth sorting underground is coarse.** Godot's y-sort treats heights within 0.001% as equal, which is 5 px in the caves. Objects there are sorted by the middle of their solid part (`_sort_lift()` in `chunk_renderer.gd`); anything new that stands in a cave needs the same.
+6d. **A cell has a level, a position does not** (D-089). Use `world.world_to_cell()` and `world.cell_to_world()`, not `ground.map_to_local()`, and keep anything new that has a position (light, loot, creature, picture) on its own level.
 7. **`_grid.get()` returns a Variant**, so assign it to an untyped `var` or cast it explicitly to avoid type errors.
 8. **Unsigned Windows exes show a SmartScreen warning.** This is expected and is already explained in the README.
 9. **Click inside the running game window** before testing keyboard input.
@@ -128,7 +128,7 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Audio | `audio.gd`; WAVs from `tools/generate_audio.py` |
 | Save | `game_state.gd` (autoload `GameState`), `save_system.gd`, three slots: `user://save.json`, `save_2.json`, `save_3.json` |
 | Scripts | All in the project root; the full map is in `docs/ARCHITECTURE.md` section 1. Data is in `data/*.json` |
-| Map | Endless, loaded in 16-tile chunks (`world_gen` 7, with hills; 5 is flat). Caves are stored far to the south in the same grid (levels are planned in 2.3). Older saves keep their 192 × 192 island. 16 px per tile |
+| Map | Endless, loaded in 16-tile chunks (`world_gen` 7, with hills; 5 is flat). Caves are level -1, right below the surface (`levels.gd`). Older saves keep their 192 × 192 island. 16 px per tile |
 | Internal resolution | Drawn at screen resolution. The view is 640 × 360 by default, 480 × 270 or 960 × 540 with + and - (D-055); the window starts at 1440 × 810 |
 | Controls | WASD move, Shift sprint, left click hit / break, right click use, E inventory / close, F use, C craft, Space attack, M map, X map zoom, Z aim help, + / - view zoom, Tab stats, Esc pause, R after death (D-039) |
 | Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, and more: the full list is in `data/tiles.json` |

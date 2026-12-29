@@ -41,7 +41,7 @@ func _init(world_seed: int, world_gen: int = 5) -> void:
 
 ## The finished tile at any cell, however far away.
 func tile_at(cell: Vector2i) -> int:
-	return _caves.tile_at(cell) if CaveGenerator.is_under(cell) else heights.cleared(cell, _wild(cell))
+	return _caves.tile_at(cell) if Levels.is_cave(cell) else heights.cleared(cell, _wild(cell))
 
 
 ## The tile before cliffs and ramps are cleared.
@@ -63,7 +63,7 @@ func generate_chunk(chunk: Vector2i) -> Dictionary:
 		_smooth.clear()
 		_kept.clear()
 	var cells := {}
-	var plain := not CaveGenerator.is_under(chunk * CHUNK) and heights.is_flat(chunk)
+	var plain := not Levels.is_cave(chunk * CHUNK) and heights.is_flat(chunk)
 	for x in range(chunk.x * CHUNK, (chunk.x + 1) * CHUNK):
 		for y in range(chunk.y * CHUNK, (chunk.y + 1) * CHUNK):
 			cells[Vector2i(x, y)] = _wild(Vector2i(x, y)) if plain else tile_at(Vector2i(x, y))

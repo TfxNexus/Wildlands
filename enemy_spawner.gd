@@ -72,7 +72,7 @@ func _try_spawn() -> void:
 
 ## Spawns a slime on a cell if it is open ground, outdoors and not in a safe zone. Returns it, or null.
 func spawn_at(cell: Vector2i, elite: bool = false, spits: bool = false) -> Enemy:
-	var pos: Vector2 = _world.ground.map_to_local(cell)
+	var pos: Vector2 = _world.cell_to_world(cell)
 	if not _world.can_spawn_at(cell):
 		return null
 	return _add(pos, elite, spits)

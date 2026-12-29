@@ -60,25 +60,20 @@ static func here() -> Array:
 
 ## Visible waypoints on the same layer (surface or underground) as `cell`.
 static func shown_with(cell: Vector2i) -> Array:
-	var under := CaveGenerator.is_under(cell)
+	var under := Levels.is_cave(cell)
 	return here().filter(func(p: Dictionary) -> bool:
-		return not p["hidden"] and CaveGenerator.is_under(p["cell"]) == under)
-
-
-## A cell with the underground shift taken off, so both layers share coordinates.
-static func flat(cell: Vector2i) -> Vector2i:
-	return cell - Vector2i(0, CaveGenerator.DEPTH) if CaveGenerator.is_under(cell) else cell
+		return not p["hidden"] and Levels.is_cave(p["cell"]) == under)
 
 
 ## Tiles from spawn: east is +X, north is +Y.
 static func coords(cell: Vector2i, spawn: Vector2i) -> Vector2i:
-	var at := flat(cell)
+	var at := Levels.flat(cell)
 	return Vector2i(at.x - spawn.x, spawn.y - at.y)
 
 
 ## "120 NE": how far `to` is from `from`, and which way.
 static func bearing(from: Vector2i, to: Vector2i) -> String:
-	var way := Vector2(flat(to) - flat(from))
+	var way := Vector2(Levels.flat(to) - Levels.flat(from))
 	if way.length() < 1.0:
 		return "here"
 	var names := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
@@ -102,11 +97,11 @@ static func draw_icon(on: CanvasItem, icon: String, colour: int, at: Vector2) ->
 
 static func to_rows() -> Array:
 	return GameState.waypoints.map(func(p: Dictionary) -> Array:
-		return [p["cell"].x, p["cell"].y, p["name"], p["icon"], p["colour"], p["hidden"], p["island"], p["death"]])
+		return Levels.to_row(p["cell"]) + [p["name"], p["icon"], p["colour"], p["hidden"], p["island"], p["death"]])
 
 
 static func from_rows(rows: Array) -> Array:
 	return rows.map(func(row: Array) -> Dictionary:
-		return {"cell": Vector2i(int(row[0]), int(row[1])), "name": clean(String(row[2])),
-			"icon": String(row[3]), "colour": int(row[4]), "hidden": bool(row[5]),
-			"island": int(row[6]), "death": bool(row[7])})
+		return {"cell": Levels.from_row(row), "name": clean(String(row[3])),
+			"icon": String(row[4]), "colour": int(row[5]), "hidden": bool(row[6]),
+			"island": int(row[7]), "death": bool(row[8])})

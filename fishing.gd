@@ -32,7 +32,7 @@ func start(water_cell: Vector2i, from: Vector2) -> void:
 	cell = water_cell
 	position = from
 	_time_left = randf_range(MIN_WAIT, MAX_WAIT)
-	_bobber.position = (Vector2(water_cell) + Vector2(0.5, 0.5)) * TileArt.TILE
+	_bobber.position = (Vector2(Levels.flat(water_cell)) + Vector2(0.5, 0.5)) * TileArt.TILE
 	_bobber.visible = true
 	_age = 0.0
 	_fly()

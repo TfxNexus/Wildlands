@@ -34,7 +34,7 @@ func _run() -> void:
 	var found := {}
 	for x in range(-150, 150):
 		for y in range(-150, 150):
-			var tile := caves.tile_at(Vector2i(x, y + CaveGenerator.DEPTH))
+			var tile := caves.tile_at(Vector2i(x, y + Levels.DEPTH))
 			found[tile] = found.get(tile, 0) + 1
 	var amounts := GEMS.map(func(gem: String) -> int: return found.get(TileDefs.id_of(gem.to_upper() + "_VEIN"), 0))
 	print("     %s: %s, gold %d" % [GEMS, amounts, found.get(w.T.GOLD_ORE, 0)])

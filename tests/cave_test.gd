@@ -32,7 +32,7 @@ func _initialize() -> void:
 			mouth = site["cell"]
 	_check(w.landmarks.interact(mouth), "E on the cave mouth")
 	await process_frame
-	var ladder := mouth + Vector2i(0, CaveGenerator.DEPTH)
+	var ladder := Levels.on(mouth, -1)
 	_check(w.caves.under and w.get_tile(ladder) == T.CAVE_EXIT, "you are underground by a ladder")
 	_check(w.world_to_cell(w.player.position) == ladder + Vector2i.DOWN, "standing below the ladder")
 	_check(w.clock.color == DayNight.CAVE_COLOR and w.spawner.underground, "it is dark and slimes may come")

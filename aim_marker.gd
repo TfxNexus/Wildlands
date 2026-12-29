@@ -32,7 +32,7 @@ func shown() -> Dictionary:
 	var plain := aim.plain_cell()
 	var water: bool = _world.get_tile(plain) == _world.T.WATER
 	if _world.player.boating:
-		var works: bool = water and ItemDefs.tool_kind(held) == "fish" or _world.is_walkable(_world.ground.map_to_local(plain))
+		var works: bool = water and ItemDefs.tool_kind(held) == "fish" or _world.is_walkable(_world.cell_to_world(plain))
 		return _square(plain, true) if works else {}
 	var use := aim.use()
 	var block := GroundBlocks.is_block(held)
@@ -61,7 +61,7 @@ func _draw() -> void:
 	if mark.is_empty():
 		return
 	var color := GOOD if mark["good"] else BAD
-	var at: Vector2 = _world.ground.map_to_local(mark["cell"])
+	var at: Vector2 = _world.cell_to_world(mark["cell"])
 	var picture: Sprite2D = mark["picture"]
 	var top := at.y - 8.0
 	if picture == null:

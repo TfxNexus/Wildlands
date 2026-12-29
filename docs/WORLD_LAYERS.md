@@ -1,8 +1,8 @@
 # World levels: underground, ground, and above
 
-Design for milestones 2.3 (data), 2.5 (hills and ways down), 2.6 (upper floors), 2.7 (caves) and 3.5 (the Core). **Built so far (D-086): hills, cliffs, ramps, ladders, stairs, hopping down, tints and the map** (`heights.gd`, `cliffs.gd`, `ledges.gd`). The rest is planned. Decisions D-057 to D-059.
+Design for milestones 2.3 (data), 2.5 (hills and ways down), 2.6 (upper floors), 2.7 (caves) and 3.5 (the Core). **Built so far (D-086 to D-089): caves on level -1, hills, cliffs, ramps, ladders, stairs, hopping down, tints and the map** (`heights.gd`, `cliffs.gd`, `ledges.gd`). The rest is planned. Decisions D-057 to D-059.
 
-Today the world is flat: one surface, and one cave layer hidden far to the south in the same grid (D-045).
+Before 2.5 the world was flat: one surface, and one cave layer hidden far to the south in the same grid (D-045).
 
 ## 1. The idea in one paragraph
 
@@ -98,7 +98,7 @@ Each region needs, before it counts as finished: floor and wall set, two decorat
 
 ## 6. How it is stored
 
-- A place is `(x, y, level)`. Each level is its own set of chunks, so two levels can be shown at once. This replaces the trick of keeping caves 32,768 tiles to the south (A-29).
+- A place is `(x, y, level)`. Each level is its own set of chunks, so two levels can be shown at once. This replaces the trick of placing caves 32,768 tiles to the south (A-29).
 - Every tile has three slots instead of one id:
 
 | Slot | Holds | Example |
@@ -110,7 +110,7 @@ Each region needs, before it counts as finished: floor and wall set, two decorat
 - The generator gives each surface tile a natural height from 0 to 3. Everything under that height is solid until dug. Only changes are saved, as today.
 - `WorldData` is the only script that reads or writes tiles: `get_tile(cell, level)`, `set_slot(cell, level, slot, id)`, `height(cell)`.
 
-**Built in 2.3 (D-075):** the three slots, in `world_data.gd`, and save version 7. Trees, ore and pits stay part of their ground for now. Levels and the move of the caves come in 2.5 as their own save upgrade.
+**Built in 2.3 (D-075):** the three slots, in `world_data.gd`, and save version 7. Trees, ore and pits stay part of their ground for now. **Built in 2.5 (D-089):** levels 0 and -1 in `levels.gd`, and save version 8. One level is drawn at a time for now; seeing the level below through an opening comes with the new ways down.
 
 **Old saves (the plan as a whole):** cave tiles move to level -1; the `under` list becomes `ground` and `cover`; the visible tile becomes `object`. Old worlds keep their flat land and can be built and dug in. New worlds get hills (`WORLD_GEN` 6).
 

@@ -96,12 +96,11 @@ static func _bare(type: int) -> int:
 
 # --- Saving -------------------------------------------------------------------
 
-## One row per changed tile: [x, y, ground, cover, object].
+## One row per changed tile: [x, y, level, ground, cover, object].
 static func to_rows(changes: Dictionary) -> Array:
 	var rows: Array = []
 	for cell: Vector2i in changes:
-		var place: Array = changes[cell]
-		rows.append([cell.x, cell.y, place[GROUND], place[COVER], place[OBJECT]])
+		rows.append(Levels.to_row(cell) + changes[cell])
 	return rows
 
 
@@ -111,15 +110,15 @@ static func from_rows(rows: Array) -> Dictionary:
 	for row: Array in rows:
 		var place: Array = [NOTHING, NOTHING, NOTHING]
 		for slot in 3:
-			var type := int(row[2 + slot])
+			var type := int(row[3 + slot])
 			if type != NOTHING and TileDefs.exists(type):
 				place[slot] = type
 		if top(place) != NOTHING:
-			found[Vector2i(int(row[0]), int(row[1]))] = place
+			found[Levels.from_row(row)] = place
 	return found
 
 
-## Version 6 kept the topmost tile and, apart from it, a list of what was below.
+## To version 7. Version 6 kept the topmost tile and, apart from it, a list of what was below.
 static func rows_from_v6(tops: Array, under: Array) -> Array:
 	var rows := {}
 	for row: Array in under + tops:  # from the bottom up

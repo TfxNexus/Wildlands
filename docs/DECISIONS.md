@@ -582,3 +582,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Natural ramps looked built, which made no sense in an empty wilderness. Their tiles brought their own ground, so two kinds of land mixed inside one ramp. Near the top of a hill it was hard to tell up from down.
 - **Decision:** A natural way up is a worn trail between fallen boulders, drawn on see-through tiles over the real ground, with the rock of the hill it belongs to. Anything with straight planks or steps is built by someone. Height is shown the same way on all four sides: light rim on the high side, dark band on the low side, and a gap in both where a slope is. Trees and rocks are tinted with their ground.
 - **Consequences:** The rock kind follows most of the land around a cell, not one tile. New things that stand on the ground get their tint through `Cliffs.tint()`.
+
+## D-089: Caves on level -1, at the same place as the surface above
+- **Status:** Accepted and built in 2.5 (part of D-057)
+- **Context:** Caves were drawn 32,768 tiles to the south. A climb moved you half a million pixels, which made depth sorting coarse and made it impossible to ever see one level from the other.
+- **Decision:** Positions are the real ones on every level, and `world.level` says which level the player and all moving things are on. In memory a cell still carries its level inside its row number, so every dictionary of cells kept working. Save files hold the real x, y and level (version 8).
+- **Consequences:** Ids, seeds and cave shapes are unchanged. Creatures, shots and a summoned boss don't follow you to another level, as before. Only one level is drawn at a time; showing the one below through openings comes later. The surface still ends about 16,000 tiles to the south (A-29).

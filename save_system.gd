@@ -3,7 +3,7 @@ extends RefCounted
 ## Writes and reads the save file (JSON). A missing, damaged or unknown-version file is
 ## reported as an error message; it never crashes the game.
 
-const VERSION := 7      # save format: when it changes, add a step to _migrate()
+const VERSION := 8      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
 const WORLD_GEN := 7    # bump if a seed would produce a different map (1: packed, 2: no moisture,
                         # 3: fixed island with climate, 4: endless, 6: hills, 7: ramps on every side)
@@ -110,6 +110,9 @@ static func _migrate(data: Variant) -> Variant:
 	if version == 6:  # v7 gives every tile a ground, a cover and an object
 		_migrate_tiles(data)
 		version = 7
+	if version == 7:  # v8 gives every place its real x and y, and a level
+		_migrate_levels(data)
+		version = 8
 	data["version"] = version
 	return data
 
@@ -142,6 +145,34 @@ static func _migrate_tiles(data: Dictionary) -> void:
 	data.erase("under")
 
 
+## Caves used to lie far to the south of the surface. A damaged row is left as it is.
+static func _migrate_levels(data: Dictionary) -> void:
+	const PIXELS := 16.0        # drops and the player are stored in pixels
+	const CHUNKS := 1.0 / 16.0  # the explored map in chunks
+	var units := {"tiles": 1.0, "regrow": 1.0, "chests": 1.0, "laid": 1.0, "storage": 1.0, "waypoints": 1.0,
+		"drops": PIXELS, "explored_chunks": CHUNKS}
+	for key: String in units:
+		if typeof(data.get(key)) == TYPE_ARRAY:
+			for row: Variant in data[key]:
+				_add_level(row, units[key])
+	_add_level(data.get("bed"), 1.0)
+	_add_level(data.get("player"), PIXELS)
+	if typeof(data.get("enemies")) == TYPE_ARRAY and _is_row(data.get("player"), 3) and data["player"][2] == -1:
+		for row: Variant in data["enemies"]:  # they are on your level
+			if typeof(row) == TYPE_ARRAY and row.size() > 1 and _is_number(row[1]) and row[1] >= Levels.EDGE * 16:
+				row[1] -= Levels.DEPTH * 16
+
+
+## Turns [x, y, ...] into [x, y, level, ...]. `unit`: how many of its steps make one tile.
+static func _add_level(row: Variant, unit: float) -> void:
+	if typeof(row) != TYPE_ARRAY or row.size() < 2 or not _is_number(row[1]):
+		return
+	var below: bool = row[1] >= Levels.EDGE * unit
+	if below:
+		row[1] -= Levels.DEPTH * unit
+	row.insert(2, -1 if below else 0)
+
+
 static func _version_of(file: String) -> int:
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(file)) != OK or typeof(json.data) != TYPE_DICTIONARY:
@@ -170,7 +201,7 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	if float(data["health"]) <= 0.0:
 		return DAMAGED
-	if not _is_row(data.get("player"), 2) or not _is_row(data.get("facing"), 2):
+	if not _is_row(data.get("player"), 3) or not _is_row(data.get("facing"), 2):
 		return DAMAGED
 	for key in ["play_seconds", "slimes_slain", "rabbits_hunted"]:  # optional
 		if not _is_number(data.get(key, 0)):
@@ -191,8 +222,8 @@ static func _check(data: Variant) -> String:
 	if typeof(seen_chunks) != TYPE_ARRAY:
 		return DAMAGED
 	for row in seen_chunks:
-		if typeof(row) != TYPE_ARRAY or row.size() != 3 or not _is_number(row[0]) \
-				or not _is_number(row[1]) or typeof(row[2]) != TYPE_STRING:
+		if typeof(row) != TYPE_ARRAY or row.size() != 4 or not _is_row(row.slice(0, 3), 3) \
+				or typeof(row[3]) != TYPE_STRING:
 			return DAMAGED
 	if not _is_waypoints(data.get("waypoints", [])):  # optional (1.6)
 		return DAMAGED
@@ -200,7 +231,7 @@ static func _check(data: Variant) -> String:
 	if typeof(chests) != TYPE_ARRAY:
 		return DAMAGED
 	for row in chests:
-		if not _is_row(row, 2):
+		if not _is_row(row, 3):
 			return DAMAGED
 	if typeof(data.get("worn")) != TYPE_STRING or typeof(data.get("totals")) != TYPE_DICTIONARY:
 		return DAMAGED
@@ -215,21 +246,21 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	if not _is_number(data.get("island")) or int(data["island"]) < 1:
 		return DAMAGED
-	if typeof(data.get("hardcore")) != TYPE_BOOL or not _is_row(data.get("bed"), 2):
+	if typeof(data.get("hardcore")) != TYPE_BOOL or not _is_row(data.get("bed"), 3):
 		return DAMAGED
 	var boxes: Variant = data.get("storage")
 	if typeof(boxes) != TYPE_ARRAY:
 		return DAMAGED
 	for box in boxes:
-		if typeof(box) != TYPE_ARRAY or box.size() != 3 or not _is_number(box[0]) or not _is_number(box[1]) \
-				or not _is_slots(box[2]):
+		if typeof(box) != TYPE_ARRAY or box.size() != 4 or not _is_row(box.slice(0, 3), 3) \
+				or not _is_slots(box[3]):
 			return DAMAGED
 	var laid: Variant = data.get("laid", [])  # optional (2.3)
 	if typeof(laid) != TYPE_ARRAY:
 		return DAMAGED
 	for row in laid:
-		if typeof(row) != TYPE_ARRAY or row.size() != 3 or not _is_number(row[0]) or not _is_number(row[1]) \
-				or typeof(row[2]) != TYPE_ARRAY:
+		if typeof(row) != TYPE_ARRAY or row.size() != 4 or not _is_row(row.slice(0, 3), 3) \
+				or typeof(row[3]) != TYPE_ARRAY:
 			return DAMAGED
 	for key in ["tiles", "regrow", "enemies"]:
 		var rows: Variant = data.get(key)
@@ -237,23 +268,23 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 		for row in rows:
 			# a slime has a fourth number if it is an elite (1.3)
-			if not _is_row(row, 5 if key == "tiles" else 3) and not (key == "enemies" and _is_row(row, 4)):
+			if not _is_row(row, {"tiles": 6, "regrow": 4, "enemies": 3}[key]) and not (key == "enemies" and _is_row(row, 4)):
 				return DAMAGED
 	return ""
 
 
-## [x, y, name, icon, colour, hidden, island, death] per waypoint
+## [x, y, level, name, icon, colour, hidden, island, death] per waypoint
 static func _is_waypoints(value: Variant) -> bool:
 	if typeof(value) != TYPE_ARRAY:
 		return false
 	return value.all(func(row: Variant) -> bool:
-		if typeof(row) != TYPE_ARRAY or row.size() != 8:
+		if typeof(row) != TYPE_ARRAY or row.size() != 9:
 			return false
-		for i: int in [0, 1, 4, 6]:
+		for i: int in [0, 1, 2, 5, 7]:
 			if not _is_number(row[i]):
 				return false
-		return typeof(row[2]) == TYPE_STRING and typeof(row[3]) == TYPE_STRING \
-			and typeof(row[5]) == TYPE_BOOL and typeof(row[7]) == TYPE_BOOL)
+		return typeof(row[3]) == TYPE_STRING and typeof(row[4]) == TYPE_STRING \
+			and typeof(row[6]) == TYPE_BOOL and typeof(row[8]) == TYPE_BOOL)
 
 
 ## {item id: {"quality": number}}

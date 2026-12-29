@@ -28,6 +28,7 @@ var shown := {}        # what the open room holds: id or tile name -> true (for 
 var _world: Node2D
 var _room := 0
 var _back := Vector2.ZERO
+var _back_level := 0
 var _exhibits: Array[Node] = []
 
 
@@ -48,6 +49,7 @@ func visit(room: int) -> bool:
 		_take_down()
 	else:
 		_back = _world.player.position
+		_back_level = _world.level
 	_room = room
 	inside = true
 	shown = {}
@@ -73,6 +75,7 @@ func leave() -> void:
 	inside = false
 	_world.creative.apply()
 	_world.creative.away = Vector2.ZERO
+	_world.level = _back_level
 	_world.player.position = _back
 	_world.refresh_view()
 	_world.player.camera.reset_smoothing()
@@ -114,7 +117,7 @@ func _build_items(middle: Vector2i) -> void:
 		var item := Sprite2D.new()
 		item.texture = Icons.texture(id)
 		item.offset = Vector2(0, -6)
-		item.position = _world.ground.map_to_local(spots[i])
+		item.position = _world.cell_to_world(spots[i])
 		item.add_child(ContactShadow.new(12, 1.0))
 		_show(item)
 		shown[id] = true
@@ -185,7 +188,7 @@ func _build_creatures(middle: Vector2i) -> void:
 	for def: Dictionary in ItemDefs.load_json(BossManager.PATH):
 		var boss := Boss.new()  # only to look at: the real one comes one at a time
 		boss.setup(_world, def)
-		boss.position = _world.ground.map_to_local(spots[next])
+		boss.position = _world.cell_to_world(spots[next])
 		_show(boss)
 		boss.set_physics_process(false)
 		shown[def["id"]] = true

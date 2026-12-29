@@ -1,11 +1,8 @@
 class_name CaveGenerator
 extends RefCounted
-## The underground layer of the endless map. It shares the surface's coordinates, far to
-## the south: the cave under surface cell (x, y) is at (x, y + DEPTH). So chunks, saving,
-## building and the minimap work down there without any changes.
+## What the caves of the endless map (level -1, levels.gd) are made of. The noise is read at
+## the cave cells, not at the place above, so caves stay as they were in older saves.
 
-const DEPTH := 32768   # tiles between a cave mouth and the ladder below it
-const EDGE := 16384    # every row from here on is underground
 const REGION := 32     # tiles: each region may hold one place
 const PLACE_PERCENT := 45
 const PLACE_NAMES := {"mine": "an abandoned mine", "grotto": "a crystal grotto"}
@@ -42,10 +39,6 @@ func _init(world_seed: int) -> void:
 	for rule: Array in [["GOLD_ORE", 0.62, 13], ["IRON_ORE", 0.55, 14], ["COPPER_ORE", 0.48, 15], ["COAL", 0.48, 16],
 			["SILVER_ORE", 0.58, 21], ["TIN_ORE", 0.5, 22]]:
 		_veins[rule[0]] = [WorldGenerator._noise(world_seed + int(rule[2]), 0.13), rule[1]]
-
-
-static func is_under(cell: Vector2i) -> bool:
-	return cell.y >= EDGE
 
 
 ## The place covering a cell, as [kind, layout key], or [] if there is none.

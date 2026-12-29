@@ -303,9 +303,9 @@ func _flying() -> void:
 	c.roam(false)
 	_check(c.away == Vector2.ZERO and not w.player.rooted, "and comes back")
 	c.change_level(true)
-	_check(CaveGenerator.is_under(w.world_to_cell(w.player.position)), "a level down")
+	_check(Levels.is_cave(w.world_to_cell(w.player.position)), "a level down")
 	c.change_level(false)
-	_check(not CaveGenerator.is_under(w.world_to_cell(w.player.position)), "and up")
+	_check(not Levels.is_cave(w.world_to_cell(w.player.position)), "and up")
 
 
 func _world_and_life() -> void:

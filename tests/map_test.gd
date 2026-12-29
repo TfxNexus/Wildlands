@@ -56,7 +56,7 @@ func _initialize() -> void:
 
 	_check(GameSettings.coordinates and map._coords.visible and map._coords.text == "0, 0", "coordinates are on and 0, 0 at spawn")
 	_check(points.coords(spawn + Vector2i(3, -4), spawn) == Vector2i(3, 4), "east is +X and north is +Y")
-	_check(points.coords(spawn + Vector2i(0, CaveGenerator.DEPTH), spawn) == Vector2i.ZERO, "the cave shares coordinates")
+	_check(points.coords(Levels.on(spawn, -1), spawn) == Vector2i.ZERO, "the cave shares coordinates")
 	_check(points.bearing(spawn, spawn + Vector2i(10, -10)) == "14 NE", "distance and direction")
 
 	_key(KEY_X)
@@ -127,7 +127,7 @@ func _initialize() -> void:
 	_check(state.waypoints.size() == 2 and state.waypoints[1]["cell"] == spawn + Vector2i(4, 4), "one death marker, the latest")
 	state.waypoints[0]["hidden"] = true
 	_check(points.shown_with(spawn).size() == 1, "hidden ones are not drawn")
-	_check(points.shown_with(spawn + Vector2i(0, CaveGenerator.DEPTH)).is_empty(), "nor ones from the other layer")
+	_check(points.shown_with(Levels.on(spawn, -1)).is_empty(), "nor ones from the other layer")
 
 	_check(w._saver.save(), "saving works")
 	w.free()

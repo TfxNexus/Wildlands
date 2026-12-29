@@ -221,7 +221,7 @@ func use_water(cell: Vector2i) -> bool:
 	var room: bool = _world.inventory.count("water") < charges
 	if not thirsty and not room:
 		return false
-	if not CaveGenerator.is_under(cell) and _world._actions.reaches_open_sea(cell):
+	if not Levels.is_cave(cell) and _world._actions.reaches_open_sea(cell):
 		if ItemDefs.has_tool("fish", _world.inventory):
 			return false  # fishing in the sea matters more than a reminder
 		_world.hud.toast("Salt water. Find a pond")
@@ -234,7 +234,7 @@ func use_water(cell: Vector2i) -> bool:
 		_world.effects.use("drink", "water")
 	if room:
 		var vessel := "waterskin" if _world.inventory.count("waterskin") > 0 else "jug"
-		_world.effects.use("fill", vessel, _world.ground.map_to_local(cell) - _world.player.position)
+		_world.effects.use("fill", vessel, _world.cell_to_world(cell) - _world.player.position)
 		_world.inventory.add("water", charges - _world.inventory.count("water"))
 		parts.append("Filled the %s" % vessel)
 	_world.audio.play("eat")

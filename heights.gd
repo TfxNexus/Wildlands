@@ -61,7 +61,7 @@ func _init(map: EndlessGenerator, world_seed: int, world_gen: int) -> void:
 
 ## The level of a cell. A face counts as the high ground it belongs to.
 func at(cell: Vector2i) -> int:
-	if not hilly or CaveGenerator.is_under(cell):
+	if not hilly or Levels.is_cave(cell):
 		return 0
 	var chunk := Vector2i(cell.x >> 4, cell.y >> 4)
 	var found: Variant = _done.get(chunk)
@@ -191,7 +191,7 @@ func _ends_ramp(cell: Vector2i) -> bool:
 ## Does one small part of the work for a chunk, so walking never stutters. True when there
 ## is nothing left to do.
 func prepare(chunk: Vector2i) -> bool:
-	if not hilly or CaveGenerator.is_under(chunk * CHUNK):
+	if not hilly or Levels.is_cave(chunk * CHUNK):
 		return true
 	for step in AROUND:
 		var near := chunk + step

@@ -41,14 +41,14 @@ func _process(delta: float) -> void:
 	if not enabled or _timer < SPAWN_INTERVAL or _animals.size() >= ViewZoom.crowd(MAX_ANIMALS):
 		return
 	_timer = 0.0
-	var under: bool = CaveGenerator.is_under(_world.world_to_cell(_world.player.global_position))
+	var under: bool = Levels.is_cave(_world.world_to_cell(_world.player.global_position))
 	var cell := Vector2i.ZERO
 	for attempt in (8 if under else 1):  # much of a cave is rock, so look harder
 		cell = _world.world_to_cell(ViewZoom.outside(ViewZoom.centre_of(_world)))
-		if not under or (_world.can_spawn_at(cell) and not _world.lights.torch_lit(_world.ground.map_to_local(cell))):
+		if not under or (_world.can_spawn_at(cell) and not _world.lights.torch_lit(_world.cell_to_world(cell))):
 			break
 		cell = _world.world_to_cell(_world.player.global_position)  # a cell nothing can spawn on
-	if under and _world.lights.torch_lit(_world.ground.map_to_local(cell)):
+	if under and _world.lights.torch_lit(_world.cell_to_world(cell)):
 		return
 	var kind := kind_for(_world.biome_at(cell))
 	if kind != "":
@@ -69,7 +69,7 @@ func animals() -> Array[Animal]:
 
 ## Spawns a creature on a walkable cell outside any safe zone. Returns it, or null.
 func spawn_at(cell: Vector2i, kind: String = "rabbit", elite: bool = false) -> Animal:
-	var pos: Vector2 = _world.ground.map_to_local(cell)
+	var pos: Vector2 = _world.cell_to_world(cell)
 	if not _world.can_spawn_at(cell) or cell == _world.world_to_cell(_world.player.position):
 		return null
 	var a := Animal.new()

@@ -3,10 +3,10 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-29
-- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built, going into them is next. The plan is in `docs/ROADMAP.md`.
+- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built and the caves have a level of their own; going into hills is next. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.4.0` on 2026-12-28 (earlier: `v2.2.0`, `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.4.0`.
-- **Godot:** 4.8 stable. **World gen:** 7 (hills with ramps on every side; 6 has them only on southern sides, 5 and before are flat). **Save version:** 7.
-- **Tests:** 39 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
+- **Godot:** 4.8 stable. **World gen:** 7 (hills with ramps on every side; 6 has them only on southern sides, 5 and before are flat). **Save version:** 8.
+- **Tests:** 40 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
@@ -14,7 +14,7 @@
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
 5. **2.3 Ground and materials** (D-074 to D-084) and **2.4 Creative workshop** (D-085) are built.
-6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086, D-087). Next: places on a level of their own (caves move to level -1, with a save upgrade), then digging into a hillside. Read `docs/WORLD_LAYERS.md` first.
+6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-088), and caves are on level -1 (D-089). Next: digging into a hillside, with the inside opening up as you enter. Read `docs/WORLD_LAYERS.md` first.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -25,6 +25,8 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.5** (start a **new** world: old ones stay flat)
+- [ ] Open an old save: go into a cave you know, look at what you built there, come up again, save and load
+- [ ] Put a campfire and some loot beside a cave mouth, go down and up: they stay above
 - [ ] Hills: do the ways up look natural, and do you always see which side is higher, also near the top?
 - [x] Ramps on every side of a hill: is there a way up close by now?
 - [x] Craft a ladder and stairs (Crafting, Build), put them on a southern edge and on a side, climb them and take them down

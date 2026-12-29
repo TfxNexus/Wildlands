@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 	_timer = 0.0
 	if _world.is_over() or all().size() >= ViewZoom.crowd(MAX_CREATURES):
 		return
-	if CaveGenerator.is_under(_world.world_to_cell(_world.player.global_position)):
+	if Levels.is_cave(_world.world_to_cell(_world.player.global_position)):
 		return  # caves have their own life
 	# creatures swim in from outside the view; shoals may also fade up from below, or a
 	# pond you can see all of would never have any
@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 		if rises:
 			at = _world.player.global_position + Vector2.from_angle(randf() * TAU) * randf_range(SURFACE_MIN_DIST, SURFACE_MAX_DIST)
 		var cell: Vector2i = _world.world_to_cell(at)
-		if _world.get_tile(cell) != _world.T.WATER or CaveGenerator.is_under(cell):
+		if _world.get_tile(cell) != _world.T.WATER or Levels.is_cave(cell):
 			continue
 		# one look at the size of this water per spawn, as the search can be long
 		var water := "sea" if _world._actions.reaches_open_sea(cell) else "pond"
@@ -122,7 +122,7 @@ func spawn_at(cell: Vector2i, kind: String) -> WaterCreature:
 		return null
 	var c := WaterCreature.new()
 	c.setup(_world, _defs[kind])
-	var pos: Vector2 = _world.ground.map_to_local(cell)
+	var pos: Vector2 = _world.cell_to_world(cell)
 	if not c.can_swim(pos):
 		c.free()
 		return null

@@ -54,10 +54,8 @@ static func stone_at(world: Node2D, cell: Vector2i) -> String:
 
 
 static func _find_stone(world: Node2D, cell: Vector2i) -> String:
-	var above := cell
-	var under := CaveGenerator.is_under(cell)
-	if under:
-		above.y -= CaveGenerator.DEPTH
+	var above := Levels.flat(cell)
+	var under := Levels.is_cave(cell)
 	var patch := Vector2i(floori(cell.x / float(PATCH)), floori(cell.y / float(PATCH)))
 	var roll := WorldGenerator.cell_rand(world.world_seed, patch, 31) % 100
 	if roll < (10 if under else 6):

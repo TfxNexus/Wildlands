@@ -96,7 +96,7 @@ func lay(id: String, cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
 	var pile: Array = GameState.laid.get(cell, [])
-	if not CaveGenerator.is_under(cell):  # there a block just lies on the rock
+	if not Levels.is_cave(cell):  # there a block just lies on the rock
 		GameState.laid[cell] = pile
 	_world.effects.clear(cell)
 	_world.regrow_timers.erase(cell)
@@ -115,7 +115,7 @@ func lay(id: String, cell: Vector2i) -> bool:
 
 
 func _give(id: String, cell: Vector2i) -> void:
-	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+	_world._gathering.give([{"item": id, "min": 1, "max": 1}], _world.cell_to_world(cell))
 
 
 # --- Grass ---------------------------------------------------------------------------
@@ -132,7 +132,7 @@ func creep(delta: float) -> void:
 	for cell: Vector2i in _world.data.places:
 		# "tiles" is only the loaded part: get_tile() would load the map around every old place
 		if int(_world.data.tiles.get(cell, 0)) != _world.T.DIRT \
-				or CaveGenerator.is_under(cell) or randf() >= chance:
+				or Levels.is_cave(cell) or randf() >= chance:
 			continue
 		var around: Array = _world.DIRS4.map(func(step: Vector2i) -> int: return _world.ground_type(cell + step)) \
 			.filter(func(type: int) -> bool: return TileDefs.get_def(type).get("creeps", false))

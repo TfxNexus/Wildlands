@@ -28,7 +28,7 @@ func judge(cell: Vector2i, kind: String) -> String:
 		return "ok" if kind == "dig" else ""
 	if not def.has("dig_next"):
 		return ""
-	if def.has("stump") or (_world.map == null and not CaveGenerator.is_under(cell)):
+	if def.has("stump") or (_world.map == null and not Levels.is_cave(cell)):
 		return "ok" if kind == "dig" else ""
 	if _world.blocks.tool_for(cell) == kind:
 		return "ok"
@@ -69,7 +69,7 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 		if _world.effects.strike(cell, STUMP_STRIKES):
 			_world.regrow_timers.erase(cell)
 			_world.set_tile(cell, TileDefs.id_of(next))
-			_world._gathering.give([{"item": def["kinds"][_world._chunks.look_of(cell) % def["kinds"].size()], "min": 1, "max": 1}], _world.ground.map_to_local(cell))
+			_world._gathering.give([{"item": def["kinds"][_world._chunks.look_of(cell) % def["kinds"].size()], "min": 1, "max": 1}], _world.cell_to_world(cell))
 		return true
 	if kind == "mine":
 		if not _world.effects.strike(cell, need):
@@ -78,8 +78,8 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 	else:
 		_world.effects.strike(cell, 99)  # chips and a shake; the tile itself shows the progress
 	_world.regrow_timers.erase(cell)
-	_world._gathering.give([{"item": _world.blocks.dig_out(cell), "min": 1, "max": 1}], _world.ground.map_to_local(cell))
-	if CaveGenerator.is_under(cell):
+	_world._gathering.give([{"item": _world.blocks.dig_out(cell), "min": 1, "max": 1}], _world.cell_to_world(cell))
+	if Levels.is_cave(cell):
 		next = _cave_floor(cell)
 	if _world.original_tile(cell) == _world.T.WATER:
 		GameState.laid.erase(cell)
@@ -106,7 +106,7 @@ func pause() -> void:
 
 ## A hole gets its first block: the ladder below it goes (A-13).
 func close_below(cell: Vector2i) -> void:
-	var below := cell + Vector2i(0, CaveGenerator.DEPTH)
+	var below := Levels.on(cell, -1)
 	if _world.get_tile(below) == _world.T.CAVE_EXIT:
 		_world.set_tile(below, _world.T.CAVE_FLOOR)
 
@@ -132,7 +132,7 @@ func _cave_floor(cell: Vector2i) -> String:
 
 
 func _why_not(cell: Vector2i) -> String:
-	if CaveGenerator.is_under(cell):  # only what you laid there comes up
+	if Levels.is_cave(cell):  # only what you laid there comes up
 		return "" if _world.get_tile(cell) != _world.original_tile(cell) else "Solid rock. You can't dig any deeper"
 	if _world.map == null:
 		return "The ground is too hard here. New worlds can be dug"
@@ -140,7 +140,7 @@ func _why_not(cell: Vector2i) -> String:
 		return "You can't dig into a slope yet"
 	if _world.landmarks.blocks(cell):
 		return "Something is in the way"
-	var below := cell + Vector2i(0, CaveGenerator.DEPTH)
+	var below := Levels.on(cell, -1)
 	_world.map.ensure(below)
 	if TileDefs.get_def(_world.get_tile(below)).get("built", false):
 		return "You built something right below"

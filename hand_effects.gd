@@ -65,7 +65,7 @@ func gained(id: String) -> void:
 
 ## Dust around the foot of a tile.
 func puff(cell: Vector2i) -> void:
-	_puffs.append({"at": _world.ground.map_to_local(cell), "age": 0.0})
+	_puffs.append({"at": _world.cell_to_world(cell), "age": 0.0})
 
 
 ## A quick squash and spring back: something landing, or a chest lid.
@@ -160,8 +160,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for cell: Vector2i in damage:
+		if Levels.of(cell) != _world.level:
+			continue
 		var done: float = damage[cell]["hits"] / float(damage[cell]["need"])
-		var at: Vector2 = _world.ground.map_to_local(cell)
+		var at: Vector2 = _world.cell_to_world(cell)
 		# more cracks as it takes more damage
 		var cracks := [[0, -6, -3, -2], [-3, -2, -1, 1], [1, -5, 4, -1], [-1, 1, -5, 3], [4, -1, 2, 4], [-1, 1, 1, 6]]
 		for i in ceili(done * cracks.size()):
@@ -335,7 +337,7 @@ func _draw_line_out() -> void:
 
 ## The rod whips up, the line comes back and the water splashes.
 func _draw_reel(t: float) -> void:
-	var water: Vector2 = _world.ground.map_to_local(_world.fishing.cell)
+	var water: Vector2 = _world.cell_to_world(_world.fishing.cell)
 	var tip := _rod_tip(water, 7.0 * sin(t * PI))
 	_draw_rod(tip)
 	var end := water.lerp(tip, ease(t, 2.0))
@@ -347,7 +349,7 @@ func _draw_reel(t: float) -> void:
 
 ## Z's drifting up from the bed.
 func _draw_sleep(t: float) -> void:
-	var bed: Vector2 = _world.ground.map_to_local(GameState.bed)
+	var bed: Vector2 = _world.cell_to_world(GameState.bed)
 	for i in 3:
 		var rise := t * 1.5 - i * 0.25
 		if rise <= 0.0 or rise >= 1.0:

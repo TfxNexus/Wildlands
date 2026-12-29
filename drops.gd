@@ -2,7 +2,7 @@ class_name Drops
 extends Node2D
 ## Loot lying in the world (D-043). Items arc into place, bob and glow, stack up, slide to the player inside the pickup
 ## radius, stay put while there is no room for them, and are saved with the run.
-## GameState.drops holds rows of [x, y, id, amount, quality, age].
+## GameState.drops holds rows of [x, y, level, id, amount, quality, age].
 
 const PICK_DISTANCE := 6.0
 const SLIDE_SPEED := 130.0
@@ -17,6 +17,7 @@ static var instant := false
 class Drop extends Sprite2D:
 	var id := ""
 	var amount := 1
+	var level := 0       # which level it lies on (levels.gd)
 	var quality := 0
 	var age := 0.0
 	var wait := 0.0      # seconds before it can be picked up (you just dropped it)
@@ -81,8 +82,19 @@ func _init(world: Node2D) -> void:
 	y_sort_enabled = true
 
 
+## The piles on your level.
 func list() -> Array:
+	return all().filter(func(d: Drop) -> bool: return d.level == _world.level)
+
+
+## The piles on every level.
+func all() -> Array:
 	return get_children().filter(func(d: Node) -> bool: return not d.is_queued_for_deletion())
+
+
+func show_level(level: int) -> void:
+	for drop: Drop in all():
+		drop.visible = drop.level == level
 
 
 ## The most one pile can hold.
@@ -104,6 +116,7 @@ func spawn(id: String, amount: int, quality: int, at: Vector2, pulled: bool = fa
 		drop.amount = mini(amount, limit(id))
 		amount -= drop.amount
 		drop.quality = quality
+		drop.level = _world.level
 		drop.pulled = pulled
 		drop.wait = wait
 		drop.position = pos
@@ -119,11 +132,11 @@ func spawn(id: String, amount: int, quality: int, at: Vector2, pulled: bool = fa
 
 ## Stacks landed piles of the same thing that lie close, up to a full stack.
 func _merge() -> void:
-	var all := list()
-	for i in all.size():
-		var into: Drop = all[i]
-		for j in range(i + 1, all.size()):
-			var other: Drop = all[j]
+	var piles := list()
+	for i in piles.size():
+		var into: Drop = piles[i]
+		for j in range(i + 1, piles.size()):
+			var other: Drop = piles[j]
 			var space := limit(into.id) - into.amount
 			if space <= 0:
 				break
@@ -207,11 +220,14 @@ func _physics_process(delta: float) -> void:
 		_merge_in = MERGE_EVERY
 		_merge()
 	var target: Vector2 = _world.player.position
-	for drop: Drop in list():
+	for drop: Drop in all():
 		drop.age += delta
-		drop.animate(delta)
+		if drop.level == _world.level:
+			drop.animate(delta)
 		if ItemDefs.max_stack(drop.id) <= 0 and drop.age >= _num("despawn_seconds"):
 			drop.queue_free()  # gear never despawns
+			continue
+		if drop.level != _world.level:
 			continue
 		if drop.wait > 0.0:
 			drop.wait -= delta
@@ -299,7 +315,7 @@ func _open_spot(at: Vector2) -> Vector2:
 		var best := Vector2.INF
 		for x in range(-reach, reach + 1):
 			for y in range(-reach, reach + 1):
-				var pos: Vector2 = _world.ground.map_to_local(cell + Vector2i(x, y))
+				var pos: Vector2 = _world.cell_to_world(cell + Vector2i(x, y))
 				if _world.is_walkable(pos) and pos.distance_to(_world.player.position) < best.distance_to(_world.player.position):
 					best = pos
 		if best != Vector2.INF:
@@ -309,11 +325,11 @@ func _open_spot(at: Vector2) -> Vector2:
 
 ## Over the limit, the oldest ordinary drops go first. Gear is kept.
 func _trim() -> void:
-	var all := list()
-	var extra := all.size() - int(_num("max_drops"))
+	var piles := all()
+	var extra := piles.size() - int(_num("max_drops"))
 	if extra <= 0:
 		return
-	var ordinary := all.filter(func(d: Drop) -> bool: return ItemDefs.max_stack(d.id) <= 0)
+	var ordinary := piles.filter(func(d: Drop) -> bool: return ItemDefs.max_stack(d.id) <= 0)
 	ordinary.sort_custom(func(a: Drop, b: Drop) -> bool: return a.age > b.age)
 	for drop: Drop in ordinary.slice(0, extra):
 		drop.queue_free()
@@ -324,12 +340,17 @@ static func _num(key: String) -> float:
 
 
 func to_rows() -> Array:
-	return list().map(func(d: Drop) -> Array:
-		return [d.position.x, d.position.y, d.id, d.amount, d.quality, d.age])
+	return all().map(func(d: Drop) -> Array:
+		return [d.position.x, d.position.y, d.level, d.id, d.amount, d.quality, d.age])
 
 
 func restore(rows: Array) -> void:
 	for row: Variant in rows:
-		if typeof(row) == TYPE_ARRAY and row.size() == 6 and int(row[3]) > 0:
-			var drop := spawn(String(row[2]), int(row[3]), int(row[4]), Vector2(row[0], row[1]))
-			drop.age = float(row[5])
+		if typeof(row) == TYPE_ARRAY and row.size() == 7 and int(row[4]) > 0:
+			var at := Vector2(row[0], row[1])
+			var drop := spawn(String(row[3]), int(row[4]), int(row[5]), at)
+			drop.age = float(row[6])
+			if int(row[2]) != _world.level:  # it lies where it lay: the open spot was looked for here
+				drop.level = int(row[2])
+				drop.position = at
+				drop.hide()

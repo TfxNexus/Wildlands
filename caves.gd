@@ -15,7 +15,7 @@ func _init(world: Node2D) -> void:
 
 ## Call every frame: darkness and slimes follow whether the player is underground.
 func update() -> void:
-	var now := CaveGenerator.is_under(_world.world_to_cell(_world.player.position))
+	var now: bool = _world.level < 0
 	_world.spawner.underground = now
 	_world.clock.set_underground(now)
 	if now != under:
@@ -39,7 +39,7 @@ func enter(mouth: Vector2i) -> void:
 	if _world.map == null:
 		_world.hud.toast("The cave has collapsed. New worlds have open ones", 2.0)
 		return
-	var ladder := mouth + Vector2i(0, CaveGenerator.DEPTH)
+	var ladder := Levels.on(mouth, -1)
 	if _world.get_tile(ladder) != _world.T.CAVE_EXIT:
 		for x in range(-2, 3):
 			for y in range(-1, 3):
@@ -59,22 +59,21 @@ func enter(mouth: Vector2i) -> void:
 func interact(cell: Vector2i) -> bool:
 	if _world.get_tile(cell) == _world.T.DUG_HOLE:
 		enter(cell)
-		_fade_in()
 		return true
 	if _world.get_tile(cell) == _world.T.CAVE_CHEST:
 		var place := CaveGenerator.place_at(GameState.world_seed, cell)
 		_world.set_tile(cell, _world.T.CAVE_CHEST_OPEN)
 		_world.audio.play("craft")
 		_world._gathering.give(DropTables.roll("grotto_chest" if not place.is_empty() and place[0] == "grotto"
-			else "mine_chest"), _world.ground.map_to_local(cell + Vector2i.DOWN))
+			else "mine_chest"), _world.cell_to_world(cell + Vector2i.DOWN))
 		return true
 	if _world.get_tile(cell) != _world.T.CAVE_EXIT:
 		return false
-	_arrive(cell - Vector2i(0, CaveGenerator.DEPTH) + Vector2i.DOWN)
+	_arrive(Levels.on(cell, 0) + Vector2i.DOWN)
 	return true
 
 
-## The climb down: the screen comes back from black.
+## The climb: the screen comes back from black.
 func _fade_in() -> void:
 	var layer := CanvasLayer.new()
 	var black := ColorRect.new()
@@ -84,22 +83,22 @@ func _fade_in() -> void:
 	layer.add_child(black)
 	_world.add_child(layer)
 	var tween := layer.create_tween()
-	tween.tween_property(black, "modulate:a", 0.0, 0.6)
+	tween.tween_property(black, "modulate:a", 0.0, 0.5)
 	tween.tween_callback(layer.queue_free)
 
 
 ## Creative mode: straight down from here, or straight back up.
 func toggle() -> void:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
-	if CaveGenerator.is_under(here):
-		_arrive(here - Vector2i(0, CaveGenerator.DEPTH))
+	if Levels.is_cave(here):
+		_arrive(Levels.on(here, 0))
 	else:
 		enter(here)
 
 
 func _arrive(cell: Vector2i) -> void:
-	_world.spawner.despawn_all()
 	_world.creative.teleport(cell)  # the nearest open spot
+	_fade_in()
 	_world.map.update(_world.world_to_cell(_world.player.position))
 	_world.refresh_view()
 	for child in _world.player.get_children():

@@ -209,7 +209,7 @@ func _process(_delta: float) -> void:
 	_coords.visible = GameSettings.coordinates and not full_open
 	if _coords.visible:
 		var at := Waypoints.coords(_cell, spawn_cell())
-		_coords.text = "%d, %d%s" % [at.x, at.y, " cave" if CaveGenerator.is_under(_cell) \
+		_coords.text = "%d, %d%s" % [at.x, at.y, " cave" if Levels.is_cave(_cell) \
 			else ", level %d" % _world.heights.at(_cell) if _world.heights.at(_cell) > 0 else ""]
 
 

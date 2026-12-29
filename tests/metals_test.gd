@@ -35,7 +35,7 @@ func _run() -> void:
 	var found := {}
 	for x in range(-150, 150):
 		for y in range(-150, 150):
-			var tile := caves.tile_at(Vector2i(x, y + CaveGenerator.DEPTH))
+			var tile := caves.tile_at(Vector2i(x, y + Levels.DEPTH))
 			found[tile] = found.get(tile, 0) + 1
 	print("     copper %d, tin %d, iron %d, silver %d, gold %d" % [found.get(w.T.COPPER_ORE, 0), found.get(w.T.TIN_ORE, 0),
 		found.get(w.T.IRON_ORE, 0), found.get(w.T.SILVER_ORE, 0), found.get(w.T.GOLD_ORE, 0)])

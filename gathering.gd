@@ -22,7 +22,7 @@ func interact() -> void:
 	if type == _world.T.WATER:
 		if not _world.survival.use_water(cell):
 			if ItemDefs.has_tool("fish", _world.inventory) \
-					or (not CaveGenerator.is_under(cell) and _world._actions.reaches_open_sea(cell)):
+					or (not Levels.is_cave(cell) and _world._actions.reaches_open_sea(cell)):
 				_fish(cell)
 			else:
 				_world.hud.toast("You're not thirsty yet")
@@ -75,7 +75,7 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	if not _told_stump and TileDefs.get_def(_world.get_tile(cell)).has("stump"):
 		_told_stump = true
 		_world.hud.toast("It grows back. Dig the stump out to stop it", 3.0)
-	_give(drops, _world.ground.map_to_local(cell))
+	_give(drops, _world.cell_to_world(cell))
 
 
 ## The wood or stone on a cell, "" if it is neither. Ore is ore, whatever stone it lies in.
@@ -156,7 +156,7 @@ func _fish(cell: Vector2i) -> void:
 
 
 func on_fishing_finished(caught: bool) -> void:
-	var water: Vector2 = _world.ground.map_to_local(_world.fishing.cell)
+	var water: Vector2 = _world.cell_to_world(_world.fishing.cell)
 	_world.effects.use("reel", "")
 	# a float dropped near a shoal always gets a bite, and two fish (2.0)
 	var shoal: WaterCreature = _world.water_life.shoal_near(water) if _world.water_life != null else null
@@ -221,7 +221,7 @@ func update_regrow(delta: float) -> void:
 
 ## True if the player or a creature is on or right next to a cell.
 func _is_occupied(cell: Vector2i) -> bool:
-	var pos: Vector2 = _world.ground.map_to_local(cell)
+	var pos: Vector2 = _world.cell_to_world(cell)
 	if _world.player.position.distance_to(pos) < _world.TILE * 2:
 		return true
 	for creature: Node2D in _world.creatures():

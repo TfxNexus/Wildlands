@@ -13,6 +13,8 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **High ground matters:** you uncover more of the map, arrows fly further, and it is a little colder.
 - Levels above you look lighter and levels below you darker. The map shows heights, cliffs and ramps, and the level stands beside the coordinates.
 - Creative, Go: the nearest hill and the nearest peak.
+- **Caves lie right below the surface** now, on a level of their own, instead of far to the south. You climb down and stand at the same spot. Lights, loot and creatures stay on their own level.
+- **Save version 8.** Older saves are upgraded when you save, and the old file is kept as `.old`. Older versions of the game can't open a new save.
 - You can't build on, dig into or lay ground on a cliff or ramp yet, apart from ladders and stairs. Going into hills comes next.
 - Fixed: a test still expected version 2.2.0, so it failed in v2.4.0. The game itself was not affected.
 

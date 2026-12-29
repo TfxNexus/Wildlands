@@ -46,7 +46,7 @@ func summon(id: String) -> bool:
 			for y: int in [-reach, reach]:
 				var cell := here + Vector2i(x, y)
 				if _world.can_spawn_at(cell):
-					_spawn(id, _world.ground.map_to_local(cell))
+					_spawn(id, _world.cell_to_world(cell))
 					return true
 	_world.hud.toast("No room for it here")
 	return false

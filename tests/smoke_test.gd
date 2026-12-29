@@ -516,14 +516,14 @@ func _initialize() -> void:
 	gs.world_seed = 12345
 	gs.inventory.add("wood", 7)
 	gs.save_game()
-	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path))
+	var old: Dictionary = load("res://tests/scenes/old_saves.gd").to_v7(JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path)))
 	old["version"] = 2
 	old.erase("world_gen")
 	_write_test_save(JSON.stringify(old))
 	_check("version 2 save is upgraded and loads", gs.load_game() == "" and gs.inventory.count("wood") == 7)
 	_check("an old save keeps its old map", gs.world_gen == 1)
 	gs.save_game()
-	var v3: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path))
+	var v3: Dictionary = load("res://tests/scenes/old_saves.gd").to_v7(JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path)))
 	for key in ["thirst", "stamina", "warmth", "poison", "well_fed", "worn", "totals"]:
 		v3.erase(key)
 	v3["version"] = 3
@@ -1130,7 +1130,7 @@ func _test_slots() -> void:
 	gs.new_run()
 	gs.world_seed = 12345
 	gs.save_game()
-	var v4: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path))
+	var v4: Dictionary = load("res://tests/scenes/old_saves.gd").to_v7(JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.path)))
 	for key in ["island", "hardcore", "bed", "under", "storage"]:
 		v4.erase(key)
 	v4["version"] = 4

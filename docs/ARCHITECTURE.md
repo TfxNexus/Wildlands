@@ -11,7 +11,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Hands | `hand_controls.gd` (mouse, hotbar keys), `aim.gd` (what your hands act on, aim help), `aim_marker.gd` (the outline), `hand_effects.gd` (swing, cracks), `bag_menu.gd`, `inventory.gd` |
 | Creative | `creative.gd` (cheats, travel, creatures, free camera), `creative_menu.gd` (panel, lists straight from the data), `creative_pictures.gd` (its pictures), `build_tools.gd` (mouse tools, undo), `build_bar.gd` (their buttons), `blueprint.gd` (copies and files), `showrooms.gd` (test rooms) |
 | World | `world.gd` (tile data, wiring, night, combat), `world_map.gd`, `endless_generator.gd`, `heights.gd` (level of every cell, from the seed), `cliffs.gd` (draws them), `ledges.gd` (hopping down), `world_generator.gd` (old islands), `chunk_renderer.gd`, `tile_defs.gd`, `tile_art.gd`, `landmarks.gd` (big places, cut into parts by `data/places.json`), `bodies.gd` (who fits where), `contact_shadow.gd`, `minimap.gd`, `map_screen.gd`, `map_view.gd`, `waypoints.gd`, `hazards.gd`, `ambient_particles.gd`, `campfire_lights.gd`, `day_night.gd` |
-| Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles) |
+| Underground | `caves.gd` (going down and up), `cave_generator.gd` (cave tiles), `levels.gd` (which level a cell is on) |
 | Player and items | `player.gd`, `boat.gd` (how the raft looks: heading, paddle, bob, wake), `impacts.gd` (chips, leaves, sparks, camera shake), `shield.gd` (off-hand blocking), `archery.gd` (drawing the bow), `projectile.gd` (anything that flies), `spitter.gd` (the slime that shoots), `digging.gd` (shovel and pickaxe on the ground), `ground_blocks.gd` (which block a ground gives, laying blocks, water running into pits; what lies below laid ground is in `GameState.laid`), `player_actions.gd` (eat, heal, craft), `gathering.gd`, `fishing.gd`, `inventory.gd`, `item_defs.gd`, `crafting.gd` |
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
 | What is on every tile | `world_data.gd`: ground, cover and object per tile, and the save rows; `world.gd` passes on `get_tile()` (the topmost thing), `ground_type()` and `cover_at()` |
@@ -63,7 +63,7 @@ Everything below `Main` is created in code.
 - `is_walkable()` is for the player. Slimes and animals use `is_open_to_creatures()`, which also excludes doors.
 
 ### Underground
-- The cave layer shares the surface's grid, far to the south: the cave under `(x, y)` is at `(x, y + CaveGenerator.DEPTH)`. So chunks, saving, building and the minimap work unchanged.
+- **Levels (`levels.gd`, D-089):** 0 is the surface, -1 the caves. A cell carries its level inside it (cave cells are stored `Levels.DEPTH` rows further on), so dictionaries of cells never mix levels. Positions are the real ones and the same on every level; `world.level` is the level of the player and of all that moves. Convert with `world.world_to_cell()` and `world.cell_to_world()`, never with `ground.map_to_local()`. Go up or down through `creative.teleport(cell)` or by setting `world.level` before the position. Anything new with a position must stay on its level: see `_on_level_changed()` in `world.gd`.
 - `CaveGenerator.EDGE` (row 16,384) is where the surface ends and cave rows begin. Real levels replace this in 2.3 (D-057).
 - `Caves` moves the player between a cave mouth and its ladder, and tells the clock and slime spawner when you are under.
 - Ore tiles carry a `tier` in `tiles.json`; the pickaxe must be at least that good. Furnace recipes need a furnace nearby.
@@ -82,7 +82,7 @@ Everything below `Main` is created in code.
 `RunFlow` changes `GameState`, sets `pending_load` and reloads the scene, so the next `world._ready()` builds the new situation the same way it loads a save.
 
 ### Saving
-- JSON, save version 7. Slots are `user://save.json` (slot 1), `save_2.json` and `save_3.json`.
+- JSON, save version 8 (rows start with x, y, level). Slots are `user://save.json` (slot 1), `save_2.json` and `save_3.json`.
 - Stored: seed, map rules, clock, player, stats, clothing, inventory, changed tiles, bush and tree timers, slimes, explored map, opened chests, run totals, island, hardcore, bed, ground under buildings and chest contents.
 - The world is regenerated from the seed, then the changes are applied. `SaveSystem._migrate()` upgrades saves from version 2 on.
 - All-time totals are in `user://totals.json` and settings in `user://settings.cfg`.

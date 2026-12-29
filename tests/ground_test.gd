@@ -85,7 +85,7 @@ func _run() -> void:
 	_check(w.blocks.why_not("grass_block", spot) != "", "the same ground")
 
 	print("Caves")
-	var deep := spot + Vector2i(0, CaveGenerator.DEPTH)
+	var deep := Levels.on(spot, -1)
 	for case: Array in [["CAVE_FLOOR", "CAVE_FLOOR"], ["WATER", "WATER"], ["CAVE_WALL", "CAVE_FLOOR"]]:
 		w._base[deep] = TileDefs.id_of(case[0])
 		w.set_tile(deep, TileDefs.id_of(case[1]))

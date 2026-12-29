@@ -197,7 +197,7 @@ func open_doors(walker: Vector2) -> void:
 		if not TileDefs.is_door(_world.get_tile(cell)):
 			continue
 		var s: Sprite2D = objects[cell]
-		var near: bool = walker.distance_to(_world.ground.map_to_local(cell)) < TILE * 0.9
+		var near: bool = walker.distance_to(_world.cell_to_world(cell)) < TILE * 0.9
 		s.region_rect.position.x = (_door_column(cell) + (1 if near else 0)) * s.region_rect.size.x
 
 
@@ -245,10 +245,10 @@ func animate(delta: float) -> void:
 
 ## Draws the ground where four cells meet. Higher terrains are painted over lower ones.
 func _render_corner(at: Vector2i) -> void:
-	_deep.erase_cell(at)
-	_world.shore.erase_cell(at)
+	_deep.erase_cell(Levels.flat(at))
+	_world.shore.erase_cell(Levels.flat(at))
 	for layer in _terrain:
-		layer.erase_cell(at)
+		layer.erase_cell(Levels.flat(at))
 	var levels: Array[int] = []
 	var land := 0
 	var deep := 0
@@ -261,11 +261,11 @@ func _render_corner(at: Vector2i) -> void:
 		elif _world.water_depth(cell) > 2:
 			deep |= 1 << i
 	if land != 15 and deep > 0:
-		_deep.set_cell(at, 0, Vector2i(0, 1 + deep))
+		_deep.set_cell(Levels.flat(at), 0, Vector2i(0, 1 + deep))
 	if land == 0:
 		return
 	if land != 15:
-		_world.shore.set_cell(at, 0, Vector2i(land, 0))
+		_world.shore.set_cell(Levels.flat(at), 0, Vector2i(land, 0))
 	for level in range(1, TileArt.TERRAINS + 1):
 		# the lowest land always reaches the water, so coasts keep a sandy rim
 		if not (levels.has(level) or (level == 1 and land != 15)):
@@ -277,7 +277,7 @@ func _render_corner(at: Vector2i) -> void:
 		var edges := _rand(at, 11) % TileArt.EDGE_SETS
 		var terrain := TileArt.ORDER[level - 1]
 		var column := mask + (8 + 16 * edges if edges > 0 else 0) if mask != 15 else 16 + _variant(at, terrain)
-		_terrain[level - 1].set_cell(at, 0, Vector2i(column, terrain - 1))
+		_terrain[level - 1].set_cell(Levels.flat(at), 0, Vector2i(column, terrain - 1))
 
 
 ## Which plain picture to use: grass (terrain 5) sometimes has flowers, in columns 5-7.
@@ -301,14 +301,14 @@ func _load(chunk: Vector2i) -> void:
 func _unload(chunk: Vector2i) -> void:
 	_loaded.erase(chunk)
 	for cell in _cells(chunk):
-		_world.ground.erase_cell(cell)
-		_world.shore.erase_cell(cell)
-		_decor.erase_cell(cell)
-		_deep.erase_cell(cell)
+		_world.ground.erase_cell(Levels.flat(cell))
+		_world.shore.erase_cell(Levels.flat(cell))
+		_decor.erase_cell(Levels.flat(cell))
+		_deep.erase_cell(Levels.flat(cell))
 		if cliffs != null:
 			cliffs.erase(cell)
 		for layer in _terrain:
-			layer.erase_cell(cell)
+			layer.erase_cell(Levels.flat(cell))
 		_remove_object(cell)
 	for ore: Vector2i in _cells(chunk):
 		if TileDefs.get_def(_world.get_tile(ore)).has("vein"):
@@ -329,9 +329,9 @@ func _render_cell(cell: Vector2i) -> void:
 	var def := TileDefs.get_def(_world.get_tile(cell))
 	if _lit.get(cell, {}).get(cell, -1) != int(def.get("vein", -1)):
 		_end_light(cell)   # just mined, or another ore now
-	_world.ground.set_cell(cell, 0, Vector2i.ZERO)
+	_world.ground.set_cell(Levels.flat(cell), 0, Vector2i.ZERO)
 	_set_object(cell, def)
-	_decor.erase_cell(cell)
+	_decor.erase_cell(Levels.flat(cell))
 	if _world.cover_at(cell) != WorldData.NOTHING:
 		_draw_cover(cell)
 	elif def.get("built", false) or _world.landmarks.under_picture.has(cell) \
@@ -339,24 +339,24 @@ func _render_cell(cell: Vector2i) -> void:
 		pass  # no grass tufts poking through furniture, ruins or cliffs
 	elif def.has("dig"):
 		var soil := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
-		_decor.set_cell(cell, 3, Vector2i(int(def["dig"]), clampi(soil, 1, TileArt.DUG_SOILS) - 1))
+		_decor.set_cell(Levels.flat(cell), 3, Vector2i(int(def["dig"]), clampi(soil, 1, TileArt.DUG_SOILS) - 1))
 	elif def.has("overlay"):
-		_decor.set_cell(cell, 1, TileArt.hazard_picture(int(def["overlay"]), _rand(cell, 7)))
+		_decor.set_cell(Levels.flat(cell), 1, TileArt.hazard_picture(int(def["overlay"]), _rand(cell, 7)))
 	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):
-		_decor.set_cell(cell, 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
+		_decor.set_cell(Levels.flat(cell), 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
 
 
 ## A floor or path. Paths have an edge on the sides where nothing is laid.
 func _draw_cover(cell: Vector2i) -> void:
 	var def := TileDefs.get_def(_world.cover_at(cell))
 	if not def.has("cover"):
-		_decor.set_cell(cell, 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT))
+		_decor.set_cell(Levels.flat(cell), 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT))
 		return
 	var mask := 0
 	for i in 4:
 		if _world.cover_at(cell + _world.DIRS4[i]) != WorldData.NOTHING:
 			mask |= 1 << i
-	_decor.set_cell(cell, 4, Vector2i(mask, int(def["cover"]) * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2)))
+	_decor.set_cell(Levels.flat(cell), 4, Vector2i(mask, int(def["cover"]) * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2)))
 
 
 ## A number that picks the picture of a tree or rock. Its wood goes by it too.
@@ -392,9 +392,6 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	s.region_rect = Rect2(col * size, row * size, size, size)
 	s.position = foot_of(cell, sheet_name)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
-	var lift := _sort_lift(cell, s.position.y)
-	s.position.y -= lift
-	s.offset.y += lift
 	if _is_nudged(sheet_name):
 		s.flip_h = _rand(cell, 8) % 2 == 0
 	if art.get("sway", false):
@@ -404,7 +401,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	if art.get("flat", false):
 		s.z_index = -1  # low enough to step over: always under your feet
 	if art.has("shadow"):
-		s.add_child(ContactShadow.new(int(art["shadow"]), lift))
+		s.add_child(ContactShadow.new(int(art["shadow"]), 0.0))
 	if sheet_name == "cave_rock" and rock & 4:  # not on the face of a wall
 		for ore: Vector2i in _lit.get(cell, {}):
 			_light_rock(s, cell, ore, _lit[cell][ore])
@@ -472,23 +469,11 @@ func _is_nudged(sheet_name: String) -> bool:
 ## Where the picture on a cell stands, nudge included. bodies.gd uses it too, so what
 ## stops you is always where the picture is.
 func foot_of(cell: Vector2i, sheet_name: String) -> Vector2:
-	var foot: Vector2 = _world.ground.map_to_local(cell) + Vector2(0, 6)
+	var foot: Vector2 = _world.cell_to_world(cell) + Vector2(0, 6)
 	if _is_nudged(sheet_name):
 		var reach := 2 if sheet_name == "rocks" or sheet_name == "stones" else 4
 		foot += Vector2(_rand(cell, 6) % (reach * 2 + 1) - reach, _rand(cell, 9) % 5 - 2)
 	return foot
-
-
-## How far north of its foot an underground object is sorted. The caves are half a million
-## pixels south of the start, and Godot's y-sort takes two heights as equal when they differ
-## by less than a hundred-thousandth: 5 px down there. Sorted by its foot, a rock was drawn
-## over you when you stood right in front of it. The middle of its solid part is always
-## further away than that.
-func _sort_lift(cell: Vector2i, foot: float) -> float:
-	if not CaveGenerator.is_under(cell):
-		return 0.0
-	var solid: Rect2 = _world.bodies.solid_box(cell)
-	return roundf(foot - solid.get_center().y) if solid.has_area() else 0.0
 
 
 func _sheet(sheet_name: String) -> Dictionary:

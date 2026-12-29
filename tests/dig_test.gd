@@ -41,16 +41,16 @@ func _run() -> void:
 	_check(w.stats.stamina < stamina, "digging is tiring")
 
 	# a chest already down there must survive the landing being cleared
-	var below := spot + Vector2i(0, CaveGenerator.DEPTH)
+	var below := Levels.on(spot, -1)
 	var chest := below + Vector2i.RIGHT
 	w.map.ensure(chest)
 	w.set_tile(chest, TileDefs.id_of("STORAGE"))
 	_check(w.caves.interact(spot), "the hole leads down")
 	_check(w.get_tile(below) == w.T.CAVE_EXIT, "the ladder is right below the hole")
 	_check(w.get_tile(chest) == w.T.STORAGE, "your chest is left alone")
-	_check(CaveGenerator.is_under(w.world_to_cell(w.player.position)), "you are underground")
+	_check(Levels.is_cave(w.world_to_cell(w.player.position)), "you are underground")
 	_check(w.caves.interact(below), "the ladder leads back")
-	_check(not CaveGenerator.is_under(w.world_to_cell(w.player.position)), "back on the surface")
+	_check(not Levels.is_cave(w.world_to_cell(w.player.position)), "back on the surface")
 
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
