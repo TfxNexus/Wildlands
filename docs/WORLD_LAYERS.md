@@ -48,7 +48,7 @@ The hard part of a top-down game: the player must know the level without reading
 4. **What covers you opens up.** Walk under a roof, a bridge, an upper floor or into a hill, and only the connected cover above you fades out, leaving a thin outline. Everything else stays.
 5. **Front walls lower themselves.** Inside a house, walls between you and the camera drop to a knee-high stub.
 6. **Openings show what is below.** Through a stair hole, a sinkhole or over a cliff edge you see the next level down in its real place, darkened. One level only.
-7. **Every way up or down has one clear shape,** the same everywhere: natural slopes as gaps in the rock where the ground runs down, ladders with a lit top, holes with a rim. They pulse gently when you point at them.
+7. **Every way up or down has one clear shape,** the same everywhere: natural slopes as ridges that you really climb, also up the screen (D-091), ladders with a lit top, holes with a rim. They pulse gently when you point at them.
 
 A small sign beside the coordinates gives the level and its name, as a backup.
 

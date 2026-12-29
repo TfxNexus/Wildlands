@@ -343,7 +343,7 @@ func _find_high(kind: String) -> bool:
 					continue
 				for cell in BuildTools.filled(Rect2i((center + Vector2i(x, y)) * WorldMap.CHUNK, Vector2i.ONE * WorldMap.CHUNK)):
 					if kind == "hill" and _world.heights.is_ramp_start(cell) and _world.heights.at(cell) == 1:
-						teleport(cell + Vector2i.DOWN)
+						teleport(cell + Vector2i.DOWN * (3 if _world.heights.ridges else 1))
 						return true
 					if kind == "peak" and _world.heights.at(cell) == Heights.TOP and not _world.heights.is_slope(cell) and _world.is_open(cell):
 						teleport(cell)

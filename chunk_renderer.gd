@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "camp", "stations", "torch", "climbs"]  # sit exactly on the grid
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "camp", "stations", "torch", "climbs", "climbs_tall"]  # sit exactly on the grid
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
 const FLOOR_REPEAT := 4   # tiles: the planks in floor.png go on over 4 x 4 tiles
 # the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
@@ -35,6 +35,7 @@ var _time := 0.0
 var _deep: TileMapLayer               # rounded patches of deeper water
 var _terrain: Array[TileMapLayer] = []  # one layer per land terrain, in TileArt.ORDER
 var _decor := TileMapLayer.new()
+var blend := GroundBlend.new()   # softens the lines between biomes
 var cliffs: Cliffs                    # null in a world without hills
 var _faded: Array[Sprite2D] = []
 var _wind := _make_wind()  # shared by every tree and bush
@@ -65,6 +66,7 @@ func _init(world: Node2D) -> void:
 	var ground_set := TileArt.ground_tileset()
 	for i in TileArt.TERRAINS:
 		_terrain.append(_corner_layer(holder, ground_set))
+		_terrain[i].material = blend.material_for(TileArt.ORDER[i])
 	if _world.heights.hilly:
 		cliffs = Cliffs.new(_world)
 		holder.add_child(cliffs)
@@ -236,6 +238,7 @@ func _fade_covering(pos: Vector2) -> void:
 
 ## Steps the frames of animated objects (campfires).
 func animate(delta: float) -> void:
+	blend.update()
 	_time += delta
 	for cell: Vector2i in _animated:
 		var s: Sprite2D = objects[cell]
@@ -330,6 +333,7 @@ func _render_cell(cell: Vector2i) -> void:
 	if _lit.get(cell, {}).get(cell, -1) != int(def.get("vein", -1)):
 		_end_light(cell)   # just mined, or another ore now
 	_world.ground.set_cell(Levels.flat(cell), 0, Vector2i.ZERO)
+	blend.note(Levels.flat(cell), int(TileDefs.get_def(_world.ground_type(cell))["terrain"]))
 	_set_object(cell, def)
 	_decor.erase_cell(Levels.flat(cell))
 	if _world.cover_at(cell) != WorldData.NOTHING:
@@ -385,6 +389,9 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		col = 1 + Heights.SIDES.find(_world.heights.edge_way(cell))
 		if col == 0 and _world.heights.face == 2:
 			col = 4  # over both rows of the rock
+		elif _world.heights.slope_on(cell + _world.heights.edge_way(cell)) != null:
+			col -= 1  # down the whole height of a tall cliff
+			sheet_name = "climbs_tall"
 	elif def.has("door"):
 		col = _door_column(cell)
 	var size: int = _sheet(sheet_name)["cell"]
@@ -396,6 +403,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	s.offset = Vector2(0, 2 - size / 2.0)  # the bottom of the art sits at the bottom of the cell
 	if sheet_name == "climbs":
 		s.offset.y += CLIMB_FOOT
+	elif sheet_name == "climbs_tall":
+		s.offset = Vector2(16 if col == 0 else -16, 10)  # its tile is not in the middle
 	if _is_nudged(sheet_name):
 		s.flip_h = _rand(cell, 8) % 2 == 0
 	if art.get("sway", false):

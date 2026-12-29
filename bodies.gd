@@ -62,13 +62,62 @@ func _on_one_level(box: Rect2, creature: bool) -> bool:
 	var here: Vector2i = _world.world_to_cell(box.get_center())
 	var from: Vector2i = _world.world_to_cell(box.position)
 	var to: Vector2i = _world.world_to_cell(box.end - Vector2(0.01, 0.01))
-	if _world.heights.is_cliff(here):
+	var heights: Heights = _world.heights
+	var middle := box.get_center()
+	var under := heights.slope_on(here)
+	if under != null and under.holds(middle):  # on a slope: only its two sides stop you
+		var half := box.size.y / 2.0 if under.way.x != 0 else box.size.x / 2.0
+		return absf(under.across(middle) - under.width / 2.0) <= under.width / 2.0 - half and (under.creatures or not creature)
+	if under != null and (under.is_wall(middle) or heights.is_face(here)):
 		return false
+	if under == null and heights.is_cliff(here):
+		return false
+	for corner: Vector2 in [box.position, Vector2(box.end.x, box.position.y), Vector2(box.position.x, box.end.y), box.end]:
+		var slope := heights.slope_on(_world.world_to_cell(corner))
+		if slope == null:
+			continue
+		var ahead := slope.along(middle)
+		var side := slope.across(middle)
+		if (ahead <= 0.0 or ahead >= 1.0) and side >= 0.0 and side <= slope.width and (slope.creatures or not creature):
+			continue  # coming in over one of its ends
+		if slope.is_wall(corner) or slope.holds(corner):
+			return false
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):
+			var cell := Vector2i(x, y)
+			if heights.slope_on(cell) != null:
+				continue
+			if under != null:  # the low ground behind a ridge
+				if heights.at(cell) != heights.at(here) or heights.is_face(cell):
+					return false
+				continue
 			if not _world.heights.joined(here, Vector2i(x, y)) or (creature and not _world.heights.creatures_fit(Vector2i(x, y))):
 				return false
 	return true
+
+
+## Where a step takes you: on a slope to the side you also go down or up the screen, by the
+## height of the cliff from one end to the other (D-091).
+func carry(from: Vector2, step: Vector2) -> Vector2:
+	var to := from + step
+	if step.x == 0.0 or not _world.heights.hilly:
+		return to
+	for spot: Vector2 in [from, to]:
+		var slope: Slope = _world.heights.slope_on(_world.world_to_cell(spot))
+		if slope == null or slope.way.x == 0:
+			continue
+		var sunk := Vector2(to.x, to.y + slope.sink * (clampf(slope.along(to), 0.0, 1.0) - clampf(slope.along(from), 0.0, 1.0)))
+		if slope.holds(from) or slope.holds(sunk):
+			return sunk
+	return to
+
+
+## Uphill is slow, downhill quick.
+func pace(at: Vector2, dir: Vector2) -> float:
+	if not _world.heights.hilly or dir == Vector2.ZERO:
+		return 1.0
+	var slope: Slope = _world.heights.slope_at(_world.world_to_cell(at), at)
+	return slope.pace(dir) if slope != null and slope.climb == Vector2i.MAX else 1.0
 
 
 ## The solid part of a tile in the world. Empty when you can walk over it.

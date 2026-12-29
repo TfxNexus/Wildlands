@@ -80,11 +80,13 @@ func _shapes() -> void:
 			var down := map.heights.ramp_way(cell)
 			if down != Vector2i.ZERO:
 				ways[down] = ways.get(down, 0) + 1
-				var part: Array = map.heights.ramp_part(cell)
-				var low := cell + down * (int(part[1]) + 1)
-				var high := low - down * (map.heights.length_of(down) + 1)
-				ends = ends and again.heights.ramp_way(cell) == down and map.heights.at(low) == level - 1 and map.heights.at(high) == level \
-					and map.heights.joined(cell + down, cell) and map.heights.joined(cell, cell - down)
+				var slope := map.heights.slope_on(cell)
+				var middle := slope.origin + (Vector2(0, slope.width / 2.0) if down.x != 0 else Vector2(slope.width / 2.0, 0))
+				var low := Vector2i(((middle + Vector2(down) * (slope.run + 8.0) + Vector2(0, slope.sink)) / 16.0).floor())
+				var high := Vector2i(((middle - Vector2(down) * 8.0) / 16.0).floor())
+				ends = ends and again.heights.ramp_way(cell) == down and map.heights.at(low) == slope.level and map.heights.at(high) == slope.level + 1 \
+					and not map.heights.is_slope(low) and not map.heights.is_slope(high) \
+					and (map.heights.way(cell) == Vector2i.ZERO or map.heights.joined(cell, low)) and map.heights.joined(cell, high) == (map.heights.joined(cell, low))
 				for step: Vector2i in [down, -down, Vector2i.ZERO]:
 					var land := TileDefs.get_def(map.tile_at(cell + step))
 					bare = bare and land["walkable"] and not land.has("hazard")
@@ -111,6 +113,7 @@ func _shapes() -> void:
 	_check(faces, "a cliff is exactly two tiles high")
 	_check(dry, "no water on a hill")
 	_check(ways.size() == 4 and ends, "ramps on all four sides, each joining two levels %s" % ways)
+	_check(not GroundBlend.new().material_for(1) == null and GroundBlend.new().material_for(11) == null, "wild ground blends, laid soils keep their edge")
 	_check(kept and hash(before) == OLD_LAND, "worlds from the first hills keep their land and ramps")
 	_check(smooth, "no dents of a single tile")
 	_check(_tops_reached(map), "every top can be reached on foot")
@@ -136,7 +139,7 @@ func _tops_reached(map: EndlessGenerator) -> bool:
 					if maxi(absi(next.x), absi(next.y)) > 90:
 						way_down = true  # it goes on outside
 					elif h2.is_ramp(next):
-						way_down = way_down or h2.at(next) == h2.at(start)
+						way_down = way_down or h2.slope_on(next).level == h2.at(start) - 1
 					elif not seen.has(next) and h2.at(next) == h2.at(start) and not h2.is_slope(next):
 						seen[next] = true
 						todo.append(next)
@@ -153,7 +156,7 @@ func _at(cell: Vector2i) -> Vector2:
 func _walk(from: Vector2i, way: Vector2i, tiles: float) -> Vector2i:
 	w.player.position = _at(from)
 	for i in int(tiles * 8.0):
-		var to: Vector2 = w.player.position + Vector2(way) * 2.0
+		var to: Vector2 = w.bodies.carry(w.player.position, Vector2(way) * 2.0)
 		if not w.can_move_to(to):
 			break
 		w.player.position = to
@@ -172,16 +175,16 @@ func _walking() -> void:
 		if h.is_ramp_start(cell):
 			ramp = cell
 	_check(h.is_ramp_start(ramp), "and puts you at the foot of its ramp")
-	var up := _walk(ramp + Vector2i.DOWN, Vector2i.UP, 3.0)
+	var up := _walk(ramp + Vector2i.DOWN * 3, Vector2i.UP, 5.0)
 	_check(h.at(up) == 1 and not h.is_face(up), "you walk up the ramp")
-	var down := _walk(ramp + Vector2i.UP * 2, Vector2i.DOWN, 3.0)
+	var down := _walk(ramp + Vector2i.UP * 2, Vector2i.DOWN, 5.0)
 	_check(h.at(down) == 0, "and down again")
 	_check(_walk(ramp, Vector2i.LEFT, 2.0) == ramp, "but not off its side")
+	_ridges()
 	# a wide place with nothing in the way: a cliff to the south and one to the side
 	for cell: Vector2i in w.creative.tools.square(ramp, 61):
-		for x in range(-1, 2):
-			for y in range(-1, 3):
-				w.get_tile(cell + Vector2i(x, y))
+		if w.creative.tools.square(cell, 7).any(func(near: Vector2i) -> bool: return h.slope_on(near) != null):
+			continue
 		if cliff == Vector2i.ZERO and h.at(cell) == 1 and h.foot(cell) == cell and h.is_cliff(cell) and h.is_cliff(cell + Vector2i.LEFT) and h.is_cliff(cell + Vector2i.RIGHT):
 			cliff = cell
 		if side == Vector2i.ZERO and h.surface(cell) == 1 and h.surface(cell + Vector2i.RIGHT) == 0 and not h.is_face(cell) and not h.is_face(cell + Vector2i.RIGHT):
@@ -209,11 +212,53 @@ func _walking() -> void:
 	_check(w.ledges.hop(Vector2i.RIGHT), "a hop to the side works too")
 	for i in 40:
 		await physics_frame
-	_check(w.world_to_cell(w.player.position) == side + Vector2i.RIGHT, "and lands beside the hill")
+	_check(w.world_to_cell(w.player.position) == side + Vector2i(1, 2), "and lands beside the hill, as far down as the cliff is high")
 	w.player.position = _at(side)
-	w.set_tile(side + Vector2i.RIGHT, w.T.ROCK)
+	for down_there: Vector2i in [Vector2i(1, 0), Vector2i(1, 2)]:
+		w.set_tile(side + down_there, w.T.ROCK)
 	_check(not w.ledges.hop(Vector2i.RIGHT), "not onto a rock")
-	w.set_tile(side + Vector2i.RIGHT, w.T.GRASS)
+	for down_there: Vector2i in [Vector2i(1, 0), Vector2i(1, 2)]:
+		w.set_tile(side + down_there, w.T.GRASS)
+
+
+## Slopes to every side really climb: you, and creatures, end up higher on the screen too.
+func _ridges() -> void:
+	for down: Vector2i in Heights.DOWNS:
+		var slope: Slope
+		for cell: Vector2i in w.creative.tools.square(ramp, 121):
+			var one := h.slope_on(cell)
+			if one != null and one.way == down:
+				slope = one
+				break
+		for cell: Vector2i in w.creative.tools.square(slope.cells.get_center(), 13):
+			if TileDefs.get_def(w.get_tile(cell)).has("harvest"):
+				w.set_place(cell, [w.T.GRASS, -1, -1])
+		var across := Vector2(0, slope.width / 2.0) if down.x != 0 else Vector2(slope.width / 2.0, 0)
+		var foot := slope.origin + across + Vector2(down) * (slope.run + 10.0) + Vector2(0, slope.sink)
+		var crest := slope.origin + across - Vector2(down) * 10.0
+		_check(_go(foot, -down, slope.run + 20.0).distance_to(crest) < 3.0, "%s: you walk up and stand %d px higher" % [down, foot.y - crest.y])
+		_check(_go(crest, down, slope.run + 20.0).distance_to(foot) < 3.0, "and down again to the same place")
+		var half := slope.origin + across + Vector2(down) * slope.run / 2.0 + Vector2(0, slope.sink / 2.0)
+		_check(is_equal_approx(h.height_at(w.world_to_cell(half), half), slope.level + 0.5), "half way you are half way up")
+		var off := Vector2i(absi(down.y), absi(down.x))
+		_check(slope.holds(_go(half, off, 60.0)) and slope.holds(_go(half, -off, 60.0)), "nobody walks off its sides")
+		_check(w.bodies.pace(half, Vector2(-down)) < 1.0 and w.bodies.pace(half, Vector2(-down)) < w.bodies.pace(half, Vector2(down)), "up is slower than down")
+		_check(not w.building.can_place("wall", w.world_to_cell(half)), "nothing is built on it")
+		if down.x != 0:
+			var behind := slope.origin + Vector2(down) * slope.run * 0.8 + Vector2(0, -12)
+			_check(not slope.holds(_go(behind, Vector2i.DOWN, 40.0)), "you can't climb it from behind")
+			var under := slope.origin + Vector2(down) * 14.0 + Vector2(0, slope.width + slope.sink + 12.0)
+			_check(not slope.holds(_go(under, Vector2i.UP, 60.0)), "nor walk up the rock below it")
+
+
+func _go(from: Vector2, way: Vector2i, px: float) -> Vector2:
+	w.player.position = from
+	for i in int(px):
+		var to: Vector2 = w.bodies.carry(w.player.position, Vector2(way))
+		if not w.can_move_to(to):
+			break
+		w.player.position = to
+	return w.player.position
 
 
 ## Every kind of edge gets a ladder, then stairs.
@@ -222,6 +267,7 @@ func _climbs() -> void:
 	for cell: Vector2i in w.creative.tools.square(ramp, 81):
 		var down := h.edge_way(cell)
 		if down != Vector2i.ZERO and not found.has(down) and h.can_climb(cell) and h.at(cell - down) == h.at(cell) \
+				and not w.creative.tools.square(cell, 9).any(func(near: Vector2i) -> bool: return h.slope_on(near) != null or w.landmarks.blocks(near)) \
 				and (down == Vector2i.DOWN or not h.is_slope(cell - down)) and not h.is_slope(cell + down) and h.at(cell + down) == 0 \
 				and not w.landmarks.blocks(cell) and not w.landmarks.blocks(cell + down) and not w.landmarks.blocks(cell - down):
 			found[down] = cell
@@ -231,11 +277,11 @@ func _climbs() -> void:
 		for cell: Vector2i in w.creative.tools.square(edge, 5):
 			if not h.is_slope(cell):
 				w.set_place(cell, [w.T.GRASS, -1, -1])
-		var low := edge + down
+		var low := edge + down + (Vector2i(down.x, 2) if down.x != 0 else Vector2i.ZERO)  # to a side you come out lower
 		var high := edge - down * (h.face if down == Vector2i.DOWN else 1)
-		_check(_walk(low, -down, 3.0) == low, "%s: closed at first" % down)
-		_check(w.building.can_place("ladder", edge) and not w.building.can_place("ladder", low + down), "a ladder goes on the edge, not on open ground")
-		w.player.position = _at(low)
+		_check(h.at(_walk(low, -down, 3.0)) == 0, "%s: closed at first" % down)
+		_check(w.building.can_place("ladder", edge) and not w.building.can_place("ladder", low + down * 2), "a ladder goes on the edge, not on open ground")
+		w.player.position = _at(low if down.x == 0 else edge + down)
 		w.inventory.slots.fill(null)
 		w.inventory.add("ladder", 1)
 		w.inventory.select(0)
@@ -245,26 +291,27 @@ func _climbs() -> void:
 			w.player.facing = facing
 			w.controls.secondary()
 			_check((w.get_tile(edge) == w.T.LADDER) == (facing == -down), "right click %s the hill" % ("towards" if facing == -down else "away from"))
-		_check(w.building.spot_for("stairs", low) != edge, "one ladder is enough for an edge")
-		_check(h.at(_walk(low, -down, 3.0 if down == Vector2i.DOWN else 2.0)) == 1 and w.world_to_cell(w.player.position) == high, "you climb it %s %s" % [low, w.world_to_cell(w.player.position)])
-		_check(_walk(high, down, 3.0 if down == Vector2i.DOWN else 2.0) == low, "and climb down")
-		_check(not w.bodies._on_one_level(Rect2(_at(low) - Vector2(5, 3) - Vector2(down) * 6.0, Vector2(10, 6)), true) and not w.can_spawn_at(edge), "creatures can't")
 		w.player.position = _at(low)
-		w.player.facing = -down
+		_check(w.building.spot_for("stairs", low) != edge, "one ladder is enough for an edge")
+		_check(h.at(_walk(low, -down, 2.0 if down == Vector2i.UP else 3.0)) == 1 and w.world_to_cell(w.player.position) == high, "you climb it %s %s" % [low, w.world_to_cell(w.player.position)])
+		_check(_walk(high, down, 2.0 if down == Vector2i.UP else 3.0) == low, "and climb down")
+		_check(not w.bodies._on_one_level(Rect2(_half_way(edge, low, down) - Vector2(5, 3), Vector2(10, 6)), true) and not w.can_spawn_at(edge), "creatures can't")
+		w.player.position = _at(low if down.x == 0 else edge - down)
+		w.player.facing = -down if down.x == 0 else down
 		for i in 3:
 			w.controls.attack()
 		_check(w.get_tile(edge) != w.T.LADDER and w.inventory.count("ladder") + w.drops.get_child_count() > 0, "hitting it gives it back")
 		w.set_tile(edge, w.T.LADDER)
 		_check(not w.building.can_place("wall", edge) and not w.building.can_place("ladder", edge), "nothing else fits there")
 		w.set_tile(edge, w.T.STAIRS)
-		_check(_walk(low, -down, 3.0 if down == Vector2i.DOWN else 2.0) == high and w.bodies._on_one_level(Rect2(_at(low) - Vector2(5, 3) - Vector2(down) * 6.0, Vector2(10, 6)), true), "stairs work for all")
+		_check(_walk(low, -down, 2.0 if down == Vector2i.UP else 3.0) == high and w.bodies._on_one_level(Rect2(_half_way(edge, low, down) - Vector2(5, 3), Vector2(10, 6)), true), "stairs work for all")
 		var sprite: Sprite2D = w._chunks.objects.get(edge)
-		_check(sprite == null or int(sprite.region_rect.position.x) == 48 * (4 if down == Vector2i.DOWN else 1 + Heights.SIDES.find(down)), "with the picture for this side")
+		_check(sprite == null or int(sprite.region_rect.position.x) == (80 * Heights.SIDES.find(down) if down.x != 0 else 48 * (4 if down == Vector2i.DOWN else 3)), "with the picture for this side")
 		w.player.position = _at(low + down)
 		w.building.strike(edge)
 		w.building.strike(edge)
 		w.building.strike(edge)
-		_check(w.get_tile(edge) != w.T.STAIRS and _walk(low, -down, 3.0) == low, "taken down, the edge is closed again")
+		_check(w.get_tile(edge) != w.T.STAIRS and h.at(_walk(low, -down, 3.0)) == 0, "taken down, the edge is closed again")
 		w.creative.tools.put(edge, [-1, -1, w.T.LADDER])
 		_check(w.get_tile(edge) == w.T.LADDER, "the building tools place one")
 		w.creative.tools.erase(edge)
@@ -281,6 +328,10 @@ func _climbs() -> void:
 	w.player.position = _at(cliff + Vector2i.DOWN)
 	w._process(0.0)
 	_check(w.player.climb_scale == 1.0, "the ground is not")
+
+
+func _half_way(edge: Vector2i, low: Vector2i, down: Vector2i) -> Vector2:
+	return _at(edge + down + Vector2i.DOWN) if down.x != 0 else _at(low) - Vector2(down) * 6.0
 
 
 func _rules() -> void:

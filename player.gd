@@ -436,11 +436,14 @@ func _physics_process(delta: float) -> void:
 	if aim != Vector2i.ZERO and not dead and not locked:
 		facing = aim
 	var before := position
+	if not noclip and not boating:
+		step *= world.bodies.pace(position, dir)
 	if noclip:
 		position += step
 		step = Vector2.ZERO
-	if world.can_move_to(global_position + Vector2(step.x, 0)):
-		position.x += step.x
+	var beside: Vector2 = world.bodies.carry(position, Vector2(step.x, 0))
+	if world.can_move_to(beside):
+		position = beside
 	if world.can_move_to(global_position + Vector2(0, step.y)):
 		position.y += step.y
 	if position == before and step != Vector2.ZERO and not boating:
@@ -484,6 +487,8 @@ func _fly_on(delta: float) -> void:
 	_sprite.position = _rest() - Vector2(0, sin(done * PI) * _hop_height)
 	if _hop_left == 0.0:
 		_sprite.position = _rest()
+		_sprite.scale = Vector2(1.2, 0.8)  # knees bend
+		create_tween().tween_property(_sprite, "scale", Vector2.ONE, 0.16)
 		get_parent().ledges.landed()
 
 

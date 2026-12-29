@@ -297,7 +297,7 @@ func _process(delta: float) -> void:
 	_chunks.animate(delta)
 	player.climb_scale = 1.0 if heights.creatures_fit(world_to_cell(player.position)) else Balance.num("climb", "ladder_speed")
 	if _chunks.cliffs != null:
-		_chunks.cliffs.look_from(heights.at(world_to_cell(player.position)))
+		_chunks.cliffs.look_from(heights.height_at(world_to_cell(player.position), player.position), delta)
 	_chunks.open_doors(player.position)
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
@@ -485,9 +485,9 @@ func _show_change(cell: Vector2i, old: int) -> void:
 func _note_climb(cell: Vector2i, type: int) -> void:
 	var climb: String = TileDefs.get_def(type).get("climb", "")
 	if climb == "":
-		heights.climbs.erase(cell)
+		heights.drop_climb(cell)
 	else:
-		heights.climbs[cell] = climb != "ladder"  # creatures can't climb one
+		heights.set_climb(cell, climb != "ladder")  # creatures can't climb one
 
 
 ## Only open ground can be walked on. Water, trees, cacti, rocks, bushes and landmarks block.

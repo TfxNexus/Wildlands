@@ -140,6 +140,8 @@ func can_place(id: String, cell: Vector2i) -> bool:
 	if not def["walkable"] or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
 			or (not _world.heights.can_climb(cell) if is_climb(id) else _world.heights.is_slope(cell)):
 		return false
+	if is_climb(id) and not _world.heights.climb_room(cell).all(func(low: Vector2i) -> bool: return _world.is_open(low)):
+		return false
 	if is_cover(id):  # it goes under your feet
 		return type != TileDefs.id_of(PIECES[id]) and not def.has("dig")
 	if _world.world_to_cell(_world.player.position) == cell:

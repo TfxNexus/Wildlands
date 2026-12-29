@@ -7,6 +7,8 @@ Run it before build_icons.py.
 48 px cells where the tile is the 16 px square at (16, 24). Rows: ladder, stairs. Columns: down
 to the south over one row of rock, to the east, to the west, to the north, to the south over
 two rows of rock (the tile is the lower one).
+assets/art/climbs_tall.png: 80 px cells for the sides of a tall cliff, east and west. The tile is
+the 16 px square at (16, 16), mirrored for the west.
 """
 import os
 
@@ -15,6 +17,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "assets", "art", "climbs.png")
 CELL = 48
+TALL = 80
 
 
 def rgb(text):
@@ -166,6 +169,54 @@ def north(kind):
     return shaded(img, 2, 1)
 
 
+def tall_east(kind):
+    """The same down a cliff of two tiles: from the edge at the left to the ground, 32 px lower.
+    What you walk on runs from (32, 16) to (48, 64), 16 px high at both ends."""
+    img = Image.new("RGBA", (TALL, TALL))
+    x0, x1, y0, y1 = 28, 50, 13, 45               # the upper rail
+    if kind == "ladder":
+        long = 24
+        for i in range(1, 8):                     # rungs, from the far rail to the near one
+            x, y = x0 + round((x1 - x0) * i / 8), y0 + round((y1 - y0) * i / 8)
+            box(img, x, y, x + 2, y + 16, INK)
+            box(img, x, y + 1, x, y + 15, SHINE)
+            box(img, x + 1, y + 1, x + 1, y + 15, WOOD)
+        for down in (0, 15):
+            for i in range(long * 2 + 1):
+                x, y = x0 + round((x1 - x0) * i / long / 2), y0 + down + round((y1 - y0) * i / long / 2)
+                box(img, x - 1, y - 1, x + 2, y + 2, INK)
+            for i in range(long * 2 + 1):
+                x, y = x0 + round((x1 - x0) * i / long / 2), y0 + down + round((y1 - y0) * i / long / 2)
+                box(img, x, y, x, y + 1, LIGHT)
+                box(img, x + 1, y, x + 1, y + 1, WOOD)
+        for down in (0, 15):
+            box(img, x0, y0 + down + 2, x0 + 2, y0 + down + 3, ROPE)
+        return shaded(img, 2, 3)
+    steps, wide, fall, deep = 8, 3, 4, 17
+    foot = y1 + deep + 3
+    for i in range(steps):
+        x, top = x0 - 1 + i * wide, y0 + 1 + i * fall
+        box(img, x, top, x + wide, foot, INK)
+        box(img, x + 1, top + 1, x + wide, top + deep, LIGHT if i % 2 else WOOD)   # what you step on
+        box(img, x + wide, top + 1, x + wide, top + deep, SHINE)
+        box(img, x, top + deep + 1, x + wide, foot - 1, DARK)                      # the side towards you
+        box(img, x, top + deep + 1, x + wide, top + deep + 1, INK)
+        box(img, x, top + deep + 2, x + wide, top + deep + 2, WOOD)
+    for x in range(x0 + 4, x0 + steps * wide, 7):   # posts below
+        for y in range(y0 + deep, foot):
+            if img.getpixel((x, y)) == DARK:
+                dot(img, x, y, LIGHT)
+                dot(img, x + 1, y, INK)
+    for i in range(steps * wide + 1):               # a rail on the near side
+        x, y = x0 - 1 + i, y0 + deep - 6 + round(i * fall / wide)
+        box(img, x, y - 1, x, y + 2, INK)
+        dot(img, x, y, SHINE)
+        dot(img, x, y + 1, WOOD)
+    post(img, x0 - 2, y0 + deep - 9, y0 + deep + 4)
+    post(img, x0 + steps * wide - 3, y1 + deep - 9, foot)
+    return shaded(img, 2, 1)
+
+
 def icon(kind):
     img = Image.new("RGBA", (16, 16))
     if kind == "ladder":
@@ -194,6 +245,12 @@ def main():
             sheet.paste(img, (column * CELL, row * CELL))
         icon(kind).save(os.path.join(HERE, "icons", kind + ".png"))
     sheet.save(OUT)
+    tall = Image.new("RGBA", (TALL * 2, TALL * 2))
+    for row, kind in enumerate(("ladder", "stairs")):
+        side = tall_east(kind)
+        tall.paste(side, (0, row * TALL))
+        tall.paste(side.transpose(Image.FLIP_LEFT_RIGHT), (TALL, row * TALL))
+    tall.save(os.path.join(os.path.dirname(OUT), "climbs_tall.png"))
     print("climbs.png", sheet.size)
 
 

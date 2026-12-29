@@ -7,10 +7,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Hills and mountains** with up to three levels, about a quarter of the land, in six kinds of rock.
 - **Cliffs** are two tiles high, taller than you. They stop you, creatures, arrows from below and bites.
 - **Hills with a real shape:** broad and round, without small dents, with rock on every side: tall towards you, a band to the east and west, a thin one at the back. Sunlight comes from the north-west, so one side is bright and the other dark, and the hill throws a shadow on the ground.
-- **Slopes** are the way up, on all four sides: gaps in the rock where the ground itself runs down. Only stairs and ladders look built.
+- **Slopes that really climb:** ridges of ground that run down from the hill, on all four sides. On a slope to the side you also move up or down the screen by the height of the cliff. Uphill is slower, downhill quicker, and the light changes with every step. Creatures use them the same way.
+- **Hopping off a side** lands you as far down as the cliff is high.
+- **More hills**, and the land in between is no longer flat to look at: soft light and shade make it roll. You always start on low ground.
+- **Biomes blend:** where two kinds of ground meet, their colours run into each other over a few tiles, on hills and on flat land, and so do the kinds of rock. This also works in older worlds.
 - **Clearer height:** a lit edge on top, darker rock towards the foot, and the ground gets lighter with every level. Trees and rocks above you are lighter and those below you darker, like their ground.
-- **For the new hills, start a new world.** Worlds that already have hills keep their land, with its cliffs of one tile, but are drawn in the new way.
-- **Ladder and stairs** (Crafting, Build) go on any edge of a hill: point at the edge, or right beside it, and right click. A ladder is cheap but slow, and creatures can't climb it. Stairs are quick, and creatures can use them too. Both are drawn from every side and reach over the whole cliff.
+- **For the new hills and slopes, start a new world.** Worlds that already have hills keep their land and slopes.
+- **Ladder and stairs** (Crafting, Build) go on any edge of a hill: point at the edge, or right beside it, and right click. A ladder is cheap but slow, and creatures can't climb it. Stairs are quick, and creatures can use them too. Both are drawn from every side and lead down the whole height of the cliff.
 - **Hop down:** keep walking against an edge for a moment. There is no hop up.
 - **High ground matters:** you uncover more of the map, arrows fly further, and it is a little colder.
 - Levels above you look lighter and levels below you darker. The map shows heights, cliffs and ramps, and the level stands beside the coordinates.

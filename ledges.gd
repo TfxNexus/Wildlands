@@ -49,8 +49,9 @@ func landing(way: Vector2i) -> Vector2:
 			return Vector2.INF
 		var spot := middle + Vector2(way * i) * 16.0
 		var beside := Vector2(from.x if way.x == 0 else spot.x, from.y if way.y == 0 else spot.y)
-		for place: Vector2 in [beside, spot]:
-			if _world.is_walkable(place) and _world.can_move_to(place):
+		var drop := Vector2(0, Slope.CLIFF if way.x != 0 and _world.heights.face == 2 else 0.0)
+		for place: Vector2 in [beside + drop, spot + drop, beside, spot]:  # beside a tall cliff you land lower
+			if _world.heights.at(_world.world_to_cell(place)) == _world.heights.at(cell) and _world.is_walkable(place) and _world.can_move_to(place):
 				return place
 		return Vector2.INF
 	return Vector2.INF

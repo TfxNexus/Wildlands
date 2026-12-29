@@ -38,24 +38,17 @@ func _init(world: Node2D) -> void:
 	_white = ImageTexture.create_from_image(white)
 
 
-## The level the colours are seen from.
-func look_from(level: int) -> void:
-	if level == _level:
-		return
-	var at_once := _level < 0
-	_level = level
-	if at_once:
-		_show_from(level)
-	else:
-		create_tween().tween_method(_show_from, _shown, float(level), TINT_SECONDS)
-	for cell: Vector2i in _world._chunks.objects:
-		tint(cell, _world._chunks.objects[cell])
-
-
-func _show_from(level: float) -> void:
-	_shown = level
-	for chunk: Vector2i in _drawn:
-		_drawn[chunk].material.set_shader_parameter("look", level)
+## The height the colours are seen from. They follow you up a slope, bit by bit.
+func look_from(height: float, delta: float) -> void:
+	var before := _shown
+	_shown = height if _level < 0 else move_toward(_shown, height, delta / TINT_SECONDS)
+	if _shown != before or _level < 0:
+		for chunk: Vector2i in _drawn:
+			_drawn[chunk].material.set_shader_parameter("look", _shown)
+	if roundi(height) != _level:
+		_level = roundi(height)
+		for cell: Vector2i in _world._chunks.objects:
+			tint(cell, _world._chunks.objects[cell])
 
 
 ## Colours what stands on a cell like the ground there. Leaves see-through trees see-through.
@@ -104,6 +97,8 @@ func draw_chunk(chunk: Vector2i) -> void:
 	paint.set_shader_parameter("marks", load("res://assets/art/slopes.png"))
 	paint.set_shader_parameter("origin", Vector2(posmod(chunk.x * CHUNK * TILE, REPEAT), posmod(chunk.y * CHUNK * TILE, REPEAT)))
 	paint.set_shader_parameter("ramp", Vector2(_heights.ramp_width, _heights.ramp_length))
+	paint.set_shader_parameter("wild", _world._chunks.blend.picture)
+	paint.set_shader_parameter("ridges", _heights.ridges)
 	paint.set_shader_parameter("look", _shown)
 	var sheet := Sprite2D.new()
 	sheet.texture = _white
@@ -127,7 +122,7 @@ func is_drawn(chunk: Vector2i) -> bool:
 
 ## The tiles of a chunk and those around it for the shader. Red: level, + 16 near an edge.
 ## Green: level of what you can stand on, so a face or slope has that of its foot. Blue: 0, or
-## for a slope 1 + its way + 4 * tiles from its foot + 16 * tiles from its side. Alpha: rock + 16 * land.
+## for a slope 1 + its way + 4 * tiles from its foot + 16 * tiles from its side (a ridge: _code()). Alpha: rock + 16 * land.
 func _cells_of(chunk: Vector2i) -> Image:
 	if _heights.is_flat(chunk):
 		return _flat_cells()
@@ -149,6 +144,17 @@ func _cells_of(chunk: Vector2i) -> Image:
 			for ny in range(maxi(0, y - MORE), mini(wide, y + MORE + 1)):
 				for nx in range(maxi(0, x - MORE), mini(wide, x + MORE + 1)):
 					near[ny * wide + nx] = 1
+	var codes := {}                  # place in `levels` -> how a ridge is drawn there
+	if _heights.ridges:
+		for y in range(MORE - 1, wide - MORE + 1):
+			for x in range(MORE - 1, wide - MORE + 1):
+				var slope := _heights.slope_on(first + Vector2i(x, y))
+				if slope == null or slope.climb != Vector2i.MAX:
+					continue
+				codes[y * wide + x] = _code(slope, first + Vector2i(x, y))
+				for ny in range(y - 1, y + 2):
+					for nx in range(x - 1, x + 2):
+						near[ny * wide + nx] = 1
 	var data := PackedByteArray()
 	data.resize(size * size * 4)
 	for y in size:
@@ -164,7 +170,9 @@ func _cells_of(chunk: Vector2i) -> Image:
 					data[i + 3] = 16 * maxi(0, _land(cell))
 				continue
 			data[i] = level + 16
-			var part: Array = _heights.ramp_part(cell)
+			var part: Array = _heights.ramp_part(cell) if not _heights.ridges else Heights.NO_RAMP
+			if codes.has(from):
+				data[i + 2] = codes[from]
 			if part[0] != Vector2i.ZERO:
 				data[i + 1] = level - 1
 				data[i + 2] = 1 + Heights.DOWNS.find(part[0]) + 4 * int(part[1]) + 16 * int(part[2])
@@ -176,6 +184,14 @@ func _cells_of(chunk: Vector2i) -> Image:
 				_rocks[spot] = _rock(spot * AREA + Vector2i.ONE * (AREA / 2))
 			data[i + 3] = 16 * (DESERT if land < 0 else land) + _rocks[spot]
 	return Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, data)
+
+
+## Which part of a ridge: 1 + its way + 4 * tiles from the crest + 20 * tiles from its side.
+static func _code(slope: Slope, cell: Vector2i) -> int:
+	var at := cell - slope.cells.position
+	var far := slope.cells.size - Vector2i.ONE - at
+	var along: int = {Vector2i.DOWN: at.y, Vector2i.RIGHT: at.x, Vector2i.LEFT: far.x, Vector2i.UP: far.y}[slope.way]
+	return 1 + Heights.DOWNS.find(slope.way) + 4 * along + 20 * (at.x if slope.way.x == 0 else at.y)
 
 
 ## Level 0 everywhere: the only colour it needs is that of a level below you.

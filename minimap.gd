@@ -289,7 +289,7 @@ func _color_of(cell: Vector2i) -> Color:
 		return MARKS[mark]
 	if _world.heights.way(cell) != Vector2i.ZERO:
 		return RAMP
-	return color.darkened(0.4) if _world.heights.is_slope(cell) else color.lightened(0.13 * _world.heights.at(cell))
+	return color.darkened(0.4) if _world.heights.is_cliff(cell) else color.lightened(0.13 * _world.heights.at(cell))
 
 
 func _remember(cell: Vector2i) -> void:

@@ -9,7 +9,9 @@ extends RefCounted
 ## their distance from each other and from water, so a face always has its full height.
 ##
 ## Since world_gen 8 the shapes are worked out on blocks of two by two tiles and rounded off,
-## which makes broad hills without small dents. Older worlds keep their land.
+## which makes broad hills without small dents. Since world_gen 9 slopes are ridges that stand
+## out from the hill and really climb (slope.gd), and there are more hills. Older worlds keep
+## their land.
 
 const CHUNK := 16
 const TOP := 3
@@ -31,6 +33,12 @@ const BLOCK_GAP := 6       # between two edges: 2 for each block, 3 for a diagon
 const BROAD_FROM := 0.17
 const BROAD_STEP := 0.15
 const BROAD_REACH := 7     # no two slopes of the same level and side closer than this
+const RIDGE_GEN := 9       # slopes that climb, and more hills
+const RIDGE_FROM := 0.1
+const RIDGE_STEP := 0.135
+const RIDGE_APART := 9     # no two ridges of the same level and side closer than this
+const RIDGE_FAR := 5       # tiles from its first tile that a ridge can reach
+const SPOT := 8            # tiles: places for a ridge are looked up in squares of this size
 const DOWNS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 ## Plain ground for the cliffs and the ends of a ramp, where nothing may grow.
 const PLAIN := {"beach": "SAND", "grassland": "GRASS", "forest": "FOREST_FLOOR", "desert": "DESERT",
@@ -48,6 +56,11 @@ var face := 1               # rows of rock on a southern side
 var ramp_width := 2
 var ramp_length := 1        # tiles from the crest to the foot; 1 on the far side of a hill
 
+var ridges := false         # slopes are Slope.ridge, not gaps in the rock
+
+var _built := {}   # cell -> Slope, for the stairs and ladders that lead down to a side
+var _spans := {}   # chunk -> {cell: Slope}
+var _spots := {}   # square -> [[number, first tile, way, level, what it covers]]
 var _map: WeakRef  # the generator, which owns this
 var _seed: int
 var _low: FastNoiseLite     # the big shapes of the generator's own elevation
@@ -68,6 +81,7 @@ func _init(map: EndlessGenerator, world_seed: int, world_gen: int) -> void:
 	hilly = map != null and world_gen >= FIRST_GEN
 	_sides = world_gen >= SIDES_GEN
 	_broad = world_gen >= BROAD_GEN
+	ridges = world_gen >= RIDGE_GEN
 	if _broad:
 		face = 2
 		ramp_width = 3
@@ -104,7 +118,77 @@ func foot(cell: Vector2i) -> Vector2i:
 
 ## The way down of a natural ramp, or ZERO.
 func ramp_way(cell: Vector2i) -> Vector2i:
+	if ridges:
+		var slope := slope_on(cell)
+		return slope.way if slope != null and slope.climb == Vector2i.MAX else Vector2i.ZERO
 	return ramp_part(cell)[0]
+
+
+## The slope whose picture covers this cell, or null. It may hold only a part of the cell.
+func slope_on(cell: Vector2i) -> Slope:
+	if not hilly:
+		return null
+	var one: Slope = _built.get(cell)
+	if one != null or not ridges or Levels.is_cave(cell):
+		return one
+	var chunk := Vector2i(cell.x >> 4, cell.y >> 4)
+	var found: Variant = _spans.get(chunk)
+	if found == null:
+		found = _find_ridges(chunk)
+	return found.get(cell)
+
+
+## The slope you stand on at this very spot, or null.
+func slope_at(cell: Vector2i, at_px: Vector2) -> Slope:
+	var slope := slope_on(cell)
+	return slope if slope != null and slope.holds(at_px) else null
+
+
+## The height at a spot, also between two levels.
+func height_at(cell: Vector2i, at_px: Vector2) -> float:
+	var slope := slope_at(cell, at_px)
+	if slope != null:
+		return slope.height(at_px)
+	if is_face(cell):
+		var top := float((foot(cell).y - face + 1) * Slope.TILE)
+		return at(cell) - clampf((at_px.y - top) / (face * Slope.TILE), 0.0, 1.0)
+	return at(cell)
+
+
+## Notes a ladder or stairs. On a side of a tall cliff they lead down the screen as well.
+func set_climb(cell: Vector2i, for_creatures: bool) -> void:
+	drop_climb(cell)
+	climbs[cell] = for_creatures
+	var down := edge_way(cell)
+	if down.x == 0 or face != 2 or not _sinks(cell, down):
+		return
+	var slope := Slope.built(cell, down, at(cell) - 1, for_creatures)
+	for x in slope.cells.size.x:
+		for y in slope.cells.size.y:
+			_built[slope.cells.position + Vector2i(x, y)] = slope
+
+
+func drop_climb(cell: Vector2i) -> void:
+	climbs.erase(cell)
+	for near: Vector2i in _built.keys():
+		if _built[near].climb == cell:
+			_built.erase(near)
+
+
+## Where stairs on this edge would stand, besides the edge itself: that must be free.
+func climb_room(cell: Vector2i) -> Array[Vector2i]:
+	var down := edge_way(cell)
+	if down.x == 0 or face != 2:
+		return []
+	return [cell + down, cell + down + Vector2i.DOWN, cell + down + Vector2i.DOWN * 2, cell + down * 2 + Vector2i.DOWN * 2]
+
+
+## Is there level ground of the height below for them?
+func _sinks(cell: Vector2i, down: Vector2i) -> bool:
+	for low: Vector2i in climb_room(cell):
+		if at(low) != at(cell) - 1 or is_face(low) or slope_on(low) != null:
+			return false
+	return down.x != 0
 
 
 ## [way down, tiles from the foot, tiles from its left or upper side] of a natural ramp.
@@ -120,17 +204,25 @@ func ramp_part(cell: Vector2i) -> Array:
 
 ## The way down over a ramp, ladder or stairs, or ZERO.
 func way(cell: Vector2i) -> Vector2i:
-	return edge_way(cell) if climbs.has(foot(cell)) else ramp_way(cell)
+	var slope := slope_on(cell)
+	if slope != null:
+		return slope.way if slope.holds(Vector2(cell * Slope.TILE) + Vector2(8, 8)) else Vector2i.ZERO
+	if climbs.is_empty() or not climbs.has(foot(cell)):
+		return Vector2i.ZERO if ridges else ramp_way(cell)
+	var down := edge_way(cell)
+	return Vector2i.ZERO if _built.has(cell + down) and _built[cell + down].climb == cell else down
 
 
 ## Where the ladder or stairs that cover this cell stand, or the cell itself.
 func climb_at(cell: Vector2i) -> Vector2i:
+	if _built.has(cell):
+		return _built[cell].climb
 	return foot(cell) if not climbs.is_empty() and climbs.has(foot(cell)) else cell
 
 
 ## False on a ladder: creatures can't climb one. Over a rock face it covers all rows.
 func creatures_fit(cell: Vector2i) -> bool:
-	return climbs.is_empty() or climbs.get(foot(cell), true)
+	return climbs.is_empty() or (_built[cell].creatures if _built.has(cell) else climbs.get(foot(cell), true))
 
 
 ## Which way the ground drops at the edge of high ground: where a ladder here would lead.
@@ -147,7 +239,10 @@ func edge_way(cell: Vector2i) -> Vector2i:
 
 ## A ladder over a rock face stands on its lowest tile.
 func can_climb(cell: Vector2i) -> bool:
-	return cell == foot(cell) and not climbs.has(cell) and ramp_way(cell) == Vector2i.ZERO and edge_way(cell) != Vector2i.ZERO
+	if cell != foot(cell) or climbs.has(cell) or is_ramp(cell):
+		return false
+	var down := edge_way(cell)
+	return down != Vector2i.ZERO and slope_on(cell + down) == null and (down.x == 0 or face != 2 or _sinks(cell, down))
 
 
 func is_ramp(cell: Vector2i) -> bool:
@@ -156,6 +251,9 @@ func is_ramp(cell: Vector2i) -> bool:
 
 ## The lower left tile of a ramp on a southern side.
 func is_ramp_start(cell: Vector2i) -> bool:
+	if ridges:
+		var slope := slope_on(cell)
+		return slope != null and slope.way == Vector2i.DOWN and cell == slope.cells.position + Vector2i.DOWN
 	return is_face(cell) and _starts(cell, Vector2i.DOWN)
 
 
@@ -165,6 +263,8 @@ func is_edge(cell: Vector2i) -> bool:
 		return false
 	var level := surface(cell)
 	for step in AROUND:
+		if ridges and slope_on(cell + step) != null:
+			return true
 		if surface(cell + step) != level or at(cell + step) != level:
 			return true
 	return false
@@ -172,17 +272,20 @@ func is_edge(cell: Vector2i) -> bool:
 
 ## A face you can't walk on.
 func is_cliff(cell: Vector2i) -> bool:
+	var slope := slope_on(cell)
+	if slope != null:  # what lies behind a ridge or under it is no place to stand
+		return not slope.holds(Vector2(cell * Slope.TILE) + Vector2(8, 8))
 	return is_face(cell) and way(cell) == Vector2i.ZERO
 
 
 ## True where nothing else can be built, dug or grown: cliffs and ramps.
 func is_slope(cell: Vector2i) -> bool:
-	return is_face(cell) or is_ramp(cell)
+	return is_face(cell) or is_ramp(cell) or _built.has(cell)
 
 
 ## The level of what you see on a cell: a face or ramp belongs to the ground at its foot.
 func surface(cell: Vector2i) -> int:
-	return at(cell) - (1 if is_slope(cell) else 0)
+	return at(cell) - (1 if is_face(cell) or (not ridges and is_ramp(cell)) else 0)
 
 
 ## Can someone whose feet are on `from` have a foot on `to`, a cell beside it?
@@ -191,6 +294,14 @@ func joined(from: Vector2i, to: Vector2i) -> bool:
 		return true
 	if is_cliff(to):
 		return false
+	var one := slope_on(from)
+	var other := slope_on(to)
+	if one != null or other != null:
+		if one != null and other != null:
+			return one == other
+		var slope := one if one != null else other
+		var beyond := slope.along(Vector2((to if one != null else from) * Slope.TILE) + Vector2(8, 8))
+		return (beyond < 0.0 or beyond > 1.0) and at(to if one != null else from) == slope.level + (1 if beyond < 0.0 else 0)
 	var first := way(from)
 	var second := way(to)
 	if first != Vector2i.ZERO and second != Vector2i.ZERO:
@@ -235,6 +346,12 @@ func cleared(cell: Vector2i, tile: int) -> int:
 
 
 func _ends_ramp(cell: Vector2i) -> bool:
+	if ridges:
+		for step in DOWNS:
+			var slope := slope_on(cell + step)
+			if slope != null and slope.climb == Vector2i.MAX and (slope.way == step or slope.way == -step):
+				return true
+		return false
 	for step: Vector2i in [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]:
 		var down := ramp_way(cell + step)
 		if down == step or down == -step:
@@ -247,8 +364,8 @@ func _ends_ramp(cell: Vector2i) -> bool:
 func prepare(chunk: Vector2i) -> bool:
 	if not hilly or Levels.is_cave(chunk * CHUNK):
 		return true
-	for step in AROUND:
-		var near := chunk + step
+	for i in 25 if ridges else 9:  # a ridge depends on the edges two chunks around
+		var near := chunk + (Vector2i(i % 5 - 2, i / 5 - 2) if ridges else AROUND[i])
 		if _done.has(near):
 			continue
 		if not _raw.has(near):
@@ -262,6 +379,9 @@ func prepare(chunk: Vector2i) -> bool:
 						_raw_chunk(near + Vector2i(x, y))
 						return false
 		_settle(near)
+		return false
+	if ridges and not _spans.has(chunk):
+		_find_ridges(chunk)
 		return false
 	return true
 
@@ -285,7 +405,7 @@ func _raw_chunk(chunk: Vector2i) -> PackedInt32Array:
 				continue
 			var relief := _low.get_noise_2d(cell.x, cell.y) * 0.13 + _continent.get_noise_2d(cell.x, cell.y) * 0.45 \
 				+ _hills.get_noise_2d(cell.x, cell.y) * 0.5
-			out[i] = clampi(floori((relief - BROAD_FROM) / BROAD_STEP) + 1, 0, TOP)
+			out[i] = clampi(floori((relief - (RIDGE_FROM if ridges else BROAD_FROM)) / (RIDGE_STEP if ridges else BROAD_STEP)) + 1, 0, TOP)
 		_raw[chunk] = out
 		return out
 	out.resize(CHUNK * CHUNK)
@@ -310,6 +430,8 @@ func _settle(chunk: Vector2i) -> PackedByteArray:
 		_raw.clear()
 		_ways.clear()
 		_starting.clear()
+		_spans.clear()
+		_spots.clear()
 		_flat.clear()
 	var out := PackedByteArray()
 	out.resize(CHUNK * CHUNK)
@@ -508,5 +630,86 @@ func _could(cell: Vector2i, down: Vector2i) -> bool:
 			return false
 		for back in range(1, length_of(down) + 1):
 			if (_broad or (i >= 0 and i < ramp_width)) and (at(one - down * back) != level or is_face(one - down * back)):
+				return false
+	return true
+
+
+# --- Ridges --------------------------------------------------------------------------------
+
+## The ridges that cover a part of this chunk. Of all places close together the one with the
+## lowest number gets it, so every hill has some, and no two touch.
+func _find_ridges(chunk: Vector2i) -> Dictionary:
+	var out := {}
+	_spans[chunk] = out
+	if is_flat(chunk):
+		return out
+	var here := Rect2i(chunk * CHUNK, Vector2i.ONE * CHUNK)
+	for mine: Array in _places(here.grow(RIDGE_FAR)):
+		if not here.intersects(mine[4]):
+			continue
+		var start: Vector2i = mine[1]
+		var wins := true
+		for other: Array in _places(Rect2i(start, Vector2i.ONE).grow(RIDGE_APART)):
+			if other[3] == mine[3] and other < mine and (mine[4].grow(1).intersects(other[4]) \
+					or ((other[2] == Vector2i.DOWN) == (mine[2] == Vector2i.DOWN) and _within(start, other[1]))):
+				wins = false
+				break
+		if not wins:
+			continue
+		var slope := Slope.ridge(start, mine[2], int(mine[3]) - 1)
+		var part := slope.cells.intersection(here)
+		for x in part.size.x:
+			for y in part.size.y:
+				out[part.position + Vector2i(x, y)] = slope
+	return out
+
+
+static func _within(one: Vector2i, other: Vector2i) -> bool:
+	return maxi(absi(one.x - other.x), absi(one.y - other.y)) <= RIDGE_APART
+
+
+## Every place in this area where a ridge could start.
+func _places(area: Rect2i) -> Array:
+	var out := []
+	for x in range(area.position.x >> 3, ((area.end.x - 1) >> 3) + 1):
+		for y in range(area.position.y >> 3, ((area.end.y - 1) >> 3) + 1):
+			var square := Vector2i(x, y)
+			if not _spots.has(square):
+				_spots[square] = _look_for_places(square)
+			out.append_array(_spots[square])
+	return out
+
+
+func _look_for_places(square: Vector2i) -> Array:
+	var out := []
+	for x in range(square.x * SPOT, (square.x + 1) * SPOT):
+		for y in range(square.y * SPOT, (square.y + 1) * SPOT):
+			var cell := Vector2i(x, y)
+			var level := at(cell)
+			if level == 0:
+				continue
+			for down in DOWNS:
+				if at(cell + down) == level - 1 and _room_for_ridge(cell, down, level):
+					out.append([_number(cell, down), cell, down, level, Slope.area(cell, down, Slope.RIDGE_WIDTH, Slope.RIDGE_LONG[down])])
+	return out
+
+
+## A straight piece of edge, high ground behind it, and level ground where the ridge lies.
+func _room_for_ridge(cell: Vector2i, down: Vector2i, level: int) -> bool:
+	var along := _along(down)
+	var behind := 2 if down == Vector2i.DOWN else 1   # past the rows of rock
+	for i in range(-1, Slope.RIDGE_WIDTH + 1):
+		var one := cell + along * i
+		if at(one) != level or is_face(one) != (down == Vector2i.DOWN) or at(one - down * behind) != level or is_face(one - down * behind):
+			return false
+	var low := Slope.area(cell, down, Slope.RIDGE_WIDTH, Slope.RIDGE_LONG[down])
+	if down == Vector2i.DOWN:  # its upper two rows lie on the rock
+		low.position.y += 2
+		low.size.y -= 2
+	low = low.grow_individual(1 if down != Vector2i.RIGHT else 0, 1 if down != Vector2i.DOWN else 0, \
+		1 if down != Vector2i.LEFT else 0, 1 if down != Vector2i.UP else 0)
+	for x in range(low.position.x, low.end.x):
+		for y in range(low.position.y, low.end.y):
+			if at(Vector2i(x, y)) != level - 1 or is_face(Vector2i(x, y)):
 				return false
 	return true

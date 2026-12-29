@@ -82,6 +82,7 @@ func find_spawn() -> Vector2i:
 		for i in maxi(1, ring * 8):
 			var cell := Vector2i((Vector2.from_angle(TAU * i / maxi(1, ring * 8)) * reach).round())
 			if not tried.has(cell) and generator.tile_at(cell) == grass \
+					and (not generator.heights.ridges or generator.heights.at(cell) == 0) \
 					and generator.heights.is_level(Rect2i(cell - Vector2i.ONE * 2, Vector2i.ONE * 5)) and _has_room(cell, tried):
 				return cell
 	return Vector2i.ZERO
