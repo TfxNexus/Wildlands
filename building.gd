@@ -21,11 +21,13 @@ const ROOM_LIMIT := 64     # tiles: a bigger space than this does not count as i
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 
 var _world: Node2D
+var drag: BuildDrag
 var _rooms := {}  # cell -> bool, cleared whenever the map changes
 
 
 func _init(world: Node2D) -> void:
 	_world = world
+	drag = BuildDrag.new(world)
 	_world.tile_changed.connect(func(_cell: Vector2i, _old: int, _new: int) -> void: _rooms.clear())
 
 
@@ -121,12 +123,7 @@ func place() -> void:
 		_world.hud.toast("Point at the edge of a hill" if is_climb(id) else "Can't place that here")
 		return
 	GameState.build_choice = id  # keep placing the same thing
-	if not Crafting.costless:
-		_world.inventory.remove(id, 1)
-	if is_cover(id) and _world.cover_at(cell) != WorldData.NOTHING:
-		_give(piece_at(cell), cell)  # the old floor or path makes room
-	_world.effects.clear(cell)  # hits on a floor don't carry over to what stands on it
-	_world.set_tile(cell, TileDefs.id_of(PIECES[id]))
+	drag.note([put(id, cell)])
 	_world.effects.puff(cell)
 	_world.effects.pop(_world._chunks.objects.get(cell))
 	_world.audio.play("chop")
@@ -137,10 +134,54 @@ func place() -> void:
 		_world.hud.toast("Placed %s" % ItemDefs.display_name(id))
 
 
-## Open ground (or your own floor), with nobody standing on it.
+## Puts a piece down and takes it out of your bag. Returns what is needed to take it back.
+func put(id: String, cell: Vector2i) -> Dictionary:
+	var before: Array = _world.data.at(cell)
+	var old := ""
+	if replaces(id, cell) or (is_cover(id) and _world.cover_at(cell) != WorldData.NOTHING):
+		old = piece_at(cell)  # the old wall, floor or path makes room
+	if not Crafting.costless:
+		_world.inventory.remove(id, 1)
+		if old != "":
+			keep(old, cell)
+	_world.effects.clear(cell)  # hits on a floor don't carry over to what stands on it
+	_world.set_tile(cell, TileDefs.id_of(PIECES[id]))
+	return {"id": id, "cell": cell, "old": old, "before": before, "after": _world.data.at(cell)}
+
+
+## A cell as it was before, when a piece is taken back.
+func restore(cell: Vector2i, place: Array) -> void:
+	GameState.storage.erase(cell)
+	_world.set_place(cell, place)
+	if GameState.bed == cell:
+		_choose_other_bed()
+
+
+## Into your bag, or on the ground when it is full.
+func keep(id: String, cell: Vector2i) -> void:
+	if _world.drops.room(id) > 0:
+		_world.inventory.add(id, 1)
+	else:
+		_give(id, cell)
+
+
+## True if this wall, window or door can take the place of the one that stands there, or this
+## fence or gate of another. You get the old one back.
+func replaces(id: String, cell: Vector2i) -> bool:
+	var type: int = _world.get_tile(cell)
+	var there := TileDefs.get_def(type)
+	var mine := TileDefs.get_def(TileDefs.id_of(PIECES[id]))
+	if type == TileDefs.id_of(PIECES[id]) or not there.get("built", false):
+		return false
+	return ["connects", "fence"].any(func(kind: String) -> bool: return there.get(kind, false) and mine.get(kind, false))
+
+
+## Open ground (or your own floor), with nobody standing on it. Or a wall that makes room.
 func can_place(id: String, cell: Vector2i) -> bool:
 	if id == "bridge":
 		return _world.bridges.plan(cell).why == ""
+	if replaces(id, cell):
+		return is_free(cell)
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
 	if not def["walkable"] or def.has("bridge") or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
@@ -152,6 +193,11 @@ func can_place(id: String, cell: Vector2i) -> bool:
 		return false
 	if is_cover(id):  # it goes under your feet
 		return type != TileDefs.id_of(PIECES[id]) and not def.has("dig")
+	return is_free(cell)
+
+
+## Nobody stands there.
+func is_free(cell: Vector2i) -> bool:
 	if _world.world_to_cell(_world.player.position) == cell:
 		return false
 	for creature: Node2D in _world.creatures():

@@ -1,0 +1,181 @@
+class_name BuildDrag
+extends RefCounted
+## Placing many pieces at once (2.6, D-102): hold the right button and drag. Walls and fences
+## make a straight line, or the outline of a room when you drag across; floors fill the box.
+## Also remembers what was placed, so Ctrl+Z can take it back.
+
+const MOST := 16          # tiles each way
+const STEPS := 20         # how far back you can go
+const FAR := 24.0         # tiles from you: further off nothing is taken back
+const LOOK_AGAIN := 200   # ms between two looks at whether it still fits
+enum {OK, SAME, SHORT, BAD}   # fits; stays as it is; not enough pieces; no room
+
+var id := ""              # what is being dragged, "" when nothing is
+var from := Vector2i.ZERO
+
+var _world: Node2D
+var _to := Vector2i.ZERO
+var _plan := {}           # cell -> OK, SAME, SHORT or BAD
+var _looked := 0
+var _steps: Array[Array] = []   # of what Building.put() returned
+
+
+func _init(world: Node2D) -> void:
+	_world = world
+
+
+## Walls, fences and floors. Paths are drawn freely instead, and the rest goes one at a time.
+static func can_drag(piece: String) -> bool:
+	if not Building.PIECES.has(piece):
+		return false
+	var shape := piece.get_slice("_", piece.get_slice_count("_") - 1)
+	return shape in ["wall", "fence", "floor"]
+
+
+func is_active() -> bool:
+	return id != ""
+
+
+func start(piece: String, cell: Vector2i) -> bool:
+	if not can_drag(piece) or not _world.building.can_place(piece, cell):
+		return false
+	id = piece
+	from = cell
+	_to = cell
+	_look()
+	return true
+
+
+func cancel() -> void:
+	id = ""
+	_plan = {}
+
+
+func move(cell: Vector2i) -> void:
+	cell = from + (cell - from).clampi(1 - MOST, MOST - 1)
+	if cell == _to:
+		return
+	_to = cell
+	_look()
+	var fits := _plan.values().count(OK)
+	var short := _plan.values().count(SHORT)
+	_world.hud.toast("%s x%d%s" % [ItemDefs.display_name(id), fits + short, ", you have %d" % _world.inventory.count(id) if short > 0 else ""], 1.5)
+
+
+## The cells of the drag, those near its start first.
+static func shape(piece: String, a: Vector2i, b: Vector2i) -> Array[Vector2i]:
+	var box := Rect2i(a.min(b), (a - b).abs() + Vector2i.ONE)
+	var cells: Array[Vector2i]
+	if Building.is_cover(piece):
+		cells = BuildTools.filled(box)
+	elif box.size.x > 2 and box.size.y > 2:
+		cells = BuildTools.outline(box)
+	elif box.size.x >= box.size.y:   # straight, even if your hand slips a little
+		cells = BuildTools.filled(Rect2i(box.position.x, a.y, box.size.x, 1))
+	else:
+		cells = BuildTools.filled(Rect2i(a.x, box.position.y, 1, box.size.y))
+	cells.sort_custom(func(one: Vector2i, two: Vector2i) -> bool:
+		var near := absi(one.x - a.x) + absi(one.y - a.y)
+		var far := absi(two.x - a.x) + absi(two.y - a.y)
+		return near < far if near != far else one < two)
+	return cells
+
+
+## What would happen on every cell.
+func plan() -> Dictionary:
+	if Time.get_ticks_msec() - _looked > LOOK_AGAIN:
+		_look()
+	return _plan
+
+
+func _look() -> void:
+	_looked = Time.get_ticks_msec()
+	_plan = {}
+	var left: int = 1 << 20 if Crafting.costless else _world.inventory.count(id)
+	for cell in shape(id, from, _to):
+		var state := BAD
+		if _stays(cell):
+			state = SAME
+		elif _world.building.can_place(id, cell):
+			state = OK if left > 0 else SHORT
+			left -= 1
+		_plan[cell] = state
+
+
+## The same piece, or a door, gate or window in the way of a wall or fence: those are meant to be there.
+func _stays(cell: Vector2i) -> bool:
+	var there: String = _world.building.piece_at(cell)
+	if there == id or (Building.is_cover(id) and _world.cover_at(cell) == TileDefs.id_of(Building.PIECES[id])):
+		return true
+	return _world.building.replaces(id, cell) and not can_drag(there) and not Building.is_cover(id)
+
+
+## Builds it. Returns how many pieces were placed.
+func finish() -> int:
+	if not is_active():
+		return 0
+	_look()
+	var piece := id
+	var cells := _plan.keys().filter(func(cell: Vector2i) -> bool: return _plan[cell] == OK)
+	var short: bool = _plan.values().has(SHORT)
+	cancel()
+	if cells.is_empty():
+		return 0
+	GameState.build_choice = piece
+	var step := []
+	_world.change_together(func() -> void:
+		for cell: Vector2i in cells:
+			step.append(_world.building.put(piece, cell)))
+	note(step)
+	for i in mini(cells.size(), 12):    # a cloud here and there, not hundreds
+		_world.effects.puff(cells[i * cells.size() / mini(cells.size(), 12)])
+	_world.audio.play(_world.building.best_tool(piece))
+	var what := "Placed %s" % ItemDefs.display_name(piece) if cells.size() == 1 else "Placed %s x%d" % [ItemDefs.display_name(piece), cells.size()]
+	_world.hud.toast(what + (". You ran out" if short else ""), 1.5)
+	return cells.size()
+
+
+# --- Taking back ------------------------------------------------------------------
+
+func note(step: Array) -> void:
+	_steps.append(step)
+	if _steps.size() > STEPS:
+		_steps.pop_front()
+
+
+## Ctrl+Z: what you placed last goes back into your bag, and what was there before returns.
+func undo() -> bool:
+	while not _steps.is_empty():
+		var step: Array = _steps.pop_back()
+		var done := [0]
+		_world.change_together(func() -> void:
+			for i in range(step.size() - 1, -1, -1):
+				if _take_back(step[i]):
+					done[0] += 1)
+		if done[0] > 0:
+			_world.audio.play(_world.building.best_tool(step[0]["id"]))
+			_world.hud.toast("Took back %s%s" % [ItemDefs.display_name(step[0]["id"]), " x%d" % done[0] if done[0] > 1 else ""], 1.5)
+			return true
+	_world.hud.toast("Nothing to take back")
+	return false
+
+
+func _take_back(made: Dictionary) -> bool:
+	var cell: Vector2i = made["cell"]
+	var piece: String = made["id"]
+	var old: String = made["old"]
+	if _world.data.at(cell) != made["after"] or Levels.of(cell) != Levels.of(_world.world_to_cell(_world.player.position)):
+		return false     # something else happened there since, or you are on another level
+	if _world.cell_to_world(cell).distance_to(_world.player.position) > FAR * TileArt.TILE:
+		return false
+	if not GameState.storage.get(cell, {}).is_empty():
+		return false
+	if old != "" and not Building.is_cover(old) and not _world.building.is_free(cell):
+		return false     # someone stands in the doorway
+	if old != "" and not Crafting.costless and not _world.inventory.remove(old, 1):
+		return false     # you used the old piece for something else
+	_world.effects.clear(cell)
+	_world.building.restore(cell, made["before"])
+	if not Crafting.costless:
+		_world.building.keep(piece, cell)
+	return true

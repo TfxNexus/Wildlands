@@ -216,13 +216,13 @@ func rock_mask(cell: Vector2i) -> int:
 
 
 ## Which sides of a cell have a wall, window or door: 1 north, 2 east, 4 south, 8 west.
-## A fence or gate also joins other fences.
-func wall_mask(cell: Vector2i) -> int:
+## A fence or gate also joins other fences. `also`: cells where more of `type` is about to go.
+func wall_mask(cell: Vector2i, type: int = -1, also: Dictionary = {}) -> int:
 	var mask := 0
-	var fence: bool = TileDefs.get_def(_world.get_tile(cell)).get("fence", false)
+	var fence: bool = TileDefs.get_def(_world.get_tile(cell) if type < 0 else type).get("fence", false)
 	for i in 4:
 		var next := TileDefs.get_def(_world.get_tile(cell + _world.DIRS4[i]))
-		if next.get("connects", false) or (fence and next.get("fence", false)):
+		if next.get("connects", false) or (fence and next.get("fence", false)) or also.has(cell + _world.DIRS4[i]):
 			mask |= 1 << i
 	return mask
 
@@ -238,8 +238,8 @@ func open_doors(walker: Vector2) -> void:
 
 
 ## Columns 0 and 1: a door in a wall running east-west; 2 and 3: north-south.
-func _door_column(cell: Vector2i) -> int:
-	var mask := wall_mask(cell)
+func _door_column(cell: Vector2i, type: int = -1) -> int:
+	var mask := wall_mask(cell, type)
 	return 2 if mask & 5 != 0 and mask & 10 == 0 else 0
 
 
@@ -495,6 +495,29 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		cliffs.tint(cell, s)
 	if def.has("vein"):
 		_spread_light(cell, int(def["vein"]))
+
+
+## How a piece would look on a cell: {"texture", "region", "area" in the world}, or {} for a ladder.
+func preview(cell: Vector2i, type: int, also: Dictionary = {}) -> Dictionary:
+	var def := TileDefs.get_def(type)
+	if not def.has("object"):
+		var at := Vector2i(0, int(def.get("cover", 0)) * 4)
+		if not def.has("cover"):
+			at = Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT)
+		return {"texture": load("res://assets/art/paths.png" if def.has("cover") else TileArt.FLOOR_PATH),
+			"region": Rect2(at * TILE, Vector2(TILE, TILE)), "area": Rect2(_world.cell_to_world(cell) - Vector2(TILE, TILE) / 2.0, Vector2(TILE, TILE))}
+	var art: Dictionary = def["object"]
+	var sheet_name: String = art.get("sheet", "")
+	if def.has("climb"):
+		return {}
+	var col := int(art["col"])
+	if sheet_name in ["walls", "windows", "fences"]:
+		col = wall_mask(cell, type, also)
+	elif def.has("door"):
+		col = _door_column(cell, type)
+	var size := Vector2.ONE * float(_sheet(sheet_name)["cell"])
+	return {"texture": _sheets[sheet_name]["texture"], "region": Rect2(Vector2(col, int(art["row"])) * size, size),
+		"area": Rect2(foot_of(cell, sheet_name) + Vector2(-size.x / 2.0, 2.0 - size.y), size)}
 
 
 ## A floor goes on to the wall beside it: walls that run up the screen are thinner than their tile.

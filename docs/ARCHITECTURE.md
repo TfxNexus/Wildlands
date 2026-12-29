@@ -16,7 +16,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Survival | `survival_stats.gd` (stat rules), `survival.gd` (temperature, shelter, clothing, water, sprint), `balance.gd` |
 | What is on every tile | `world_data.gd`: ground, cover and object per tile, and the save rows; `world.gd` passes on `get_tile()` (the topmost thing), `ground_type()` and `cover_at()` |
 | Kinds of wood and stone | `materials.gd` (what a tree or rock gives); `Crafting.ingredient()` decides what goes in for each ingredient, for the menu and for crafting alike; `picked` and `step_kind()` hold what the player chose; `"best"` and `"also"` in a recipe give a kind its own use; `made_from()` says what one kind becomes; `"way_of"` marks another way to make the same thing |
-| Building and run | `building.gd` (place, break, rooms, beds), `sleeping.gd` (skip the night), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
+| Building and run | `building.gd` (place, swap, break, rooms, beds), `build_drag.gd` (drag many pieces, preview, Ctrl+Z; `aim_marker.gd` draws it), `sleeping.gd` (skip the night), `run_flow.gd` (sailing, death, respawn, hardcore autosave), `difficulty.gd` |
 | Creatures | `enemy.gd`, `enemy_spawner.gd` (slimes), `animal.gd`, `animal_spawner.gd`, `water_creature.gd`, `water_life.gd` (shoals, turtles, jellyfish, sharks; `data/water_creatures.json`) |
 | Saving | `game_state.gd` (autoload `GameState`), `save_system.gd`, `run_saver.gd`, `totals.gd`, `game_settings.gd` |
 | Inventory and chest buttons, search, filter, tooltip | `slot_tools.gd` |

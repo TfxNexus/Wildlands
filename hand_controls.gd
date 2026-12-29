@@ -17,6 +17,7 @@ var _idle := 0.0
 var _wait := 0.0
 var _holding := false
 var _laying := false
+var _pressed_at := Vector2i.ZERO   # the tile under the mouse when a drag began
 var _guarding := false  # right button is down for the shield
 
 
@@ -164,6 +165,36 @@ func _lay(cell: Vector2i) -> bool:
 	return _world.blocks.lay(held(), cell)
 
 
+## Right button down with a wall, fence or floor in hand: hold it to drag (build_drag.gd).
+func begin_drag(under: Vector2i) -> bool:
+	if _world.is_over() or _world.player.locked or _world.player.boating:
+		return false
+	var cell := target_cell()
+	if aim.is_usable(cell):
+		return false
+	_pressed_at = under
+	return _world.building.drag.start(held(), cell)
+
+
+## Every frame: the tile under the mouse, and whether the button is still down.
+func drag_on(under: Vector2i, down: bool) -> void:
+	var drag: BuildDrag = _world.building.drag
+	if not drag.is_active():
+		return
+	if _world.is_over() or _world.player.locked or held() != drag.id:
+		drag.cancel()
+		return
+	# aim help may have picked the tile next to the mouse: a plain click stays on it
+	drag.move(drag.from if under == _pressed_at else under)
+	if not down:
+		drag.finish()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and _world != null and _world.building != null:
+		_world.building.drag.cancel()
+
+
 func _threatened() -> bool:
 	return _world.creatures().any(func(c: Node2D) -> bool:
 		return c.position.distance_to(_world.player.position) <= GUARD_RANGE)
@@ -180,6 +211,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key != null and key.pressed and not key.echo:
 		if key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
 			_world.inventory.select(key.physical_keycode - KEY_1)
+		elif key.ctrl_pressed and key.keycode == KEY_Z:
+			if not _world.player.locked and not _world.creative.tools.active:
+				_world.building.drag.undo()
 		elif event.is_action_pressed("smart_aim"):
 			GameSettings.aim_help = (GameSettings.aim_help + 1) % Aim.HELP_NAMES.size()
 			GameSettings.save()
@@ -191,12 +225,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if click == null or _world.player.locked or _world.minimap.full_open or _world.creative.tools.active:
 		return
 	if click.button_index == MOUSE_BUTTON_LEFT:
+		if _world.building.drag.is_active():   # changed your mind
+			_world.building.drag.cancel()
+			return
 		_holding = click.pressed
 		mouse_aim = true
 		if click.pressed:
 			primary()
 	elif click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
 		mouse_aim = true
+		if begin_drag(_world.world_to_cell(_world.get_global_mouse_position())):
+			return
 		_laying = GroundBlocks.is_block(held()) or Building.is_cover(held())
 		_wait = LAY_REPEAT * 1.5
 		_guarding = not secondary()
@@ -210,6 +249,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if _world.hud != null:
 		_world.hud.set_aim_help(GameSettings.aim_help)
+	drag_on(_world.world_to_cell(_world.get_global_mouse_position()), Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 	_wait -= delta
 	_idle += delta
 	if _idle > MOUSE_IDLE and not _holding \

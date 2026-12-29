@@ -312,6 +312,7 @@ func _fill_help() -> void:
 	var k := func(action: String) -> String: return Keybinds.name_of(action)
 	var moves: String = k.call("move_up") + k.call("move_left") + k.call("move_down") + k.call("move_right")
 	var rows := [[moves, "Move"], [k.call("sprint"), "Run"], ["L-click", "Hit / break"], ["R-click", "Use / place"],
+		["Drag R-click", "Build many"], ["Ctrl+Z", "Take back"],
 		["1-9 / wheel", "Hotbar"]]
 	for action: String in ["interact", "attack", "drop", "inventory", "craft", "map", "smart_aim", "stats"]:
 		for entry: Array in Keybinds.ACTIONS:

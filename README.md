@@ -49,6 +49,8 @@ One swing hits everything in reach, so a creature and the tree behind it both ta
 | Mouse | Aim (walking backwards keeps you facing it) |
 | Left click | Swing: hits creatures and chops, mines or breaks at once (hold to repeat) |
 | Right click | Use what you point at, or what you hold: open, sleep, place, eat, drink, heal, wear, fish, board. With nothing to use, hold it to block with a shield |
+| Drag right click | With a wall, fence or floor in hand: build a line, a room or a whole floor. Left click cancels |
+| Ctrl+Z | Take back what you built last |
 | Hold left click (bow) | Draw, then release to shoot at the mouse. Holding Space shoots the way you face |
 | 1-9, wheel | Choose the hotbar slot in your hand |
 | Q, Ctrl+Q | Drop one of what you hold, or the whole stack. In the inventory, drag an item outside the window |

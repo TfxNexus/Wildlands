@@ -4,6 +4,10 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 
 ## [Unreleased]
 **Homes and halls (2.6, first part)**
+- **See it before you build:** the piece in your hand shows see-through where it will go, joined to its neighbours, and red where it can't.
+- **Drag to build:** hold the right button with a wall or fence for a line, drag across for a whole room, or fill a floor. It tells you how many pieces you need; left click cancels.
+- **Swap in place:** put a window, door or better wall right where a wall stands, or a gate in a fence. The old piece goes back into your bag.
+- **Ctrl+Z** takes back what you built last, up to 20 steps, and returns the pieces.
 - **Matching building sets** in 6 woods, 6 stones and 3 colours of brick: new **windows, fences, gates and pillars** for all of them, **doors** for stone and brick, and **floors** of cut stone.
 - Windows sit in the wall and close a room like one. Fences and stone garden walls join up with each other and with walls.
 - **Gates** open for you and stay shut for creatures, so a fenced yard keeps things in or out. Arrows fly over fences and gates.

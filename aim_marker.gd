@@ -7,6 +7,8 @@ const GOOD := Color(1, 1, 1, 0.95)
 const BAD := Color("ff5466")
 const DARK := Color(0.07, 0.04, 0.12, 0.85)
 const ICON := 16
+const GHOST := Color(1, 1, 1, 0.62)         # what you are about to place
+const GHOST_BAD := Color(1.0, 0.36, 0.4, 0.5)
 
 var _world: Node2D
 var _outlines := {}  # texture and region -> ImageTexture, two pixels bigger than the picture
@@ -44,9 +46,13 @@ func shown() -> Dictionary:
 			return _square(plain, false)
 		var enough: bool = Crafting.costless or _world.inventory.count(held) >= way.cells.size()
 		return _square(way.cells[0], way.why == "" and enough).merged({"cells": way.cells})
+	var drag: BuildDrag = _world.building.drag
+	if drag.is_active():
+		return _square(drag.from, true).merged({"plan": drag.plan(), "piece": drag.id})
 	if Building.PIECES.has(held):
 		var spot: Vector2i = _world.building.spot_for(held, plain)
-		return _square(spot, _world.building.can_place(held, spot))
+		var fits: bool = _world.building.can_place(held, spot)
+		return _square(spot, fits).merged({"plan": {spot: BuildDrag.OK if fits else BuildDrag.BAD}, "piece": held})
 	if block:
 		return _square(plain, _world.blocks.why_not(held, plain) == "")
 	if Aim.takes_tile(held):
@@ -66,6 +72,10 @@ func _draw() -> void:
 	var mark := shown()
 	if mark.is_empty():
 		return
+	if mark.has("plan"):
+		_draw_plan(mark["plan"], TileDefs.id_of(Building.PIECES[mark["piece"]]))
+		if mark["plan"].size() > 1:
+			return
 	var color := GOOD if mark["good"] else BAD
 	var at: Vector2 = _world.cell_to_world(mark["cell"])
 	var picture: Sprite2D = mark["picture"]
@@ -93,6 +103,23 @@ func _draw() -> void:
 		draw_rect(Rect2(spot - Vector2(1, 1), Vector2(18, 18)), color, false, 1.0)
 		draw_texture_rect_region(_icons, Rect2(spot, Vector2(ICON, ICON)),
 			Icons.region(mark["tool"]))
+
+
+## The pieces themselves, see-through: red where they don't fit or where you run out.
+func _draw_plan(plan: Dictionary, type: int) -> void:
+	var cells := plan.keys().filter(func(cell: Vector2i) -> bool: return plan[cell] != BuildDrag.SAME)
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y)
+	var together := {}   # what will stand there
+	var wished := {}     # and with the pieces you lack
+	for cell: Vector2i in cells:
+		if plan[cell] == BuildDrag.OK:
+			together[cell] = true
+		if plan[cell] != BuildDrag.BAD:
+			wished[cell] = true
+	for cell: Vector2i in cells:
+		var look: Dictionary = _world._chunks.preview(cell, type, together if plan[cell] == BuildDrag.OK else wished)
+		if not look.is_empty():
+			draw_texture_rect_region(look["texture"], look["area"], look["region"], GHOST if plan[cell] == BuildDrag.OK else GHOST_BAD)
 
 
 ## A one pixel line around the solid part of a picture, made once per picture.
