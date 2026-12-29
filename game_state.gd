@@ -174,6 +174,7 @@ func save_game() -> bool:
 		"warmth": stats.warmth,
 		"poison": stats.poison,
 		"well_fed": stats.well_fed,
+		"rested": stats.rested,
 		"worn": worn,
 		"equipment": equipment,
 		"item_data": inventory.data,
@@ -210,6 +211,7 @@ func load_game() -> String:
 	stats.warmth = float(data["warmth"])
 	stats.poison = float(data["poison"])
 	stats.well_fed = float(data["well_fed"])
+	stats.rested = float(data.get("rested", 0.0))
 	worn = String(data["worn"])
 	var gear: Dictionary = data.get("equipment", {})  # optional: head and feet
 	for slot in gear:

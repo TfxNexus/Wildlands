@@ -18,14 +18,15 @@ const HAMMER_HITS := 2     # for anything it can build
 const FIRST_STONE := 6     # row of walls.png where the stone walls start
 const STONE_EXTRA := 3     # hits more than the same piece of wood takes
 const STONE_PIECES: Array[String] = ["furnace", "anvil", "stepping_stones", "cobbles", "bricks"]
-const ROOM_LIMIT := 64     # tiles: a bigger space than this does not count as indoors
+const ROOM_LIMIT := 400    # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 
 var _world: Node2D
 var drag: BuildDrag
 var hammer: Hammer
 var changes := 0  # goes up whenever the map changes
-var _rooms := {}  # cell -> bool, cleared whenever the map changes
+var _edge := -1  # how much of the map there was when a search came to its end
+var _rooms := {}  # cell -> the closed room it is in, or [], cleared whenever the map changes
 
 
 func _init(world: Node2D) -> void:
@@ -389,26 +390,44 @@ func wake_position() -> Vector2:
 
 ## True if walls, windows and doors close this cell into a space of at most ROOM_LIMIT tiles.
 func is_enclosed(cell: Vector2i) -> bool:
-	if not _rooms.has(cell):
-		_rooms[cell] = not room(cell).is_empty()
-	return _rooms[cell]
+	return not room(cell).is_empty()
 
 
-## The tiles of the closed room that this cell is in, or none.
+## The tiles of the closed room that this cell is in, or none. Everyone shares the list: only
+## read it. All that was looked at has the same answer, so it is worked out once.
 func room(start: Vector2i) -> Array[Vector2i]:
+	if _edge >= 0 and _world.map.loads != _edge:   # there is more land to look at now
+		_rooms.clear()
+		_edge = -1
+	if not _rooms.has(start):
+		var seen := {}
+		var found := _find_room(start, seen)
+		found.make_read_only()
+		for cell: Vector2i in seen:
+			_rooms[cell] = found
+	return _rooms[start]
+
+
+## Land that is not made yet counts as open, for as long as it isn't.
+func _find_room(start: Vector2i, seen: Dictionary) -> Array[Vector2i]:
+	seen[start] = true
 	if is_wall(start):
 		return []
 	var queue: Array[Vector2i] = [start]
-	var seen := {start: true}
 	var i := 0
 	while i < queue.size():
 		for step: Vector2i in _world.DIRS4:
 			var next: Vector2i = queue[i] + step
-			if seen.has(next) or is_wall(next):
+			if seen.has(next):
+				continue
+			if _world.map != null and not Levels.is_inside(next) and not _world.map.is_loaded(WorldMap.chunk_of(next)):
+				_edge = _world.map.loads
+				return []
+			if is_wall(next):
 				continue
 			if _world.storeys.is_gap(next):   # an upper floor with a side open
 				return []
-			if queue.size() >= ROOM_LIMIT:
+			if queue.size() >= ROOM_LIMIT or _rooms.has(next):   # it goes on to a place that is open
 				return []
 			seen[next] = true
 			queue.append(next)

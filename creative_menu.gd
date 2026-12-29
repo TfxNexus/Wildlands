@@ -293,6 +293,7 @@ func _build_tests() -> void:
 	_note("")
 	var more := _grid(2)
 	_button(more, "Show speed: %s" % ("On" if _creative.speed_check else "Off"), _flip.bind("speed_check")).custom_minimum_size = Vector2(170, 0)
+	_button(more, "Furnish this room", _travel.bind(_creative.furnish)).tooltip_text = "Bed, fire, furnace, anvil, chest and lights"
 	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(170, 0)
 	_button(more, "Reset the ground around you", _reset_around).tooltip_text = "10 tiles each way, as the world was made. Undo works"
 

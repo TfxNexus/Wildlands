@@ -41,7 +41,7 @@ Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked 
 |---|---|---|---|---|
 | [x] | A-12 | Trees grow back in the yard you cleared | Every felled tree returns after 8 minutes if its tile is bare. Plan: leave a stump; a tree only returns while the stump is there | 2.1 |
 | [ ] | A-13 | Digging gives nothing, and a hole is forever | The shovel changes the tile and drops no item; nothing fills a finished hole. Filling was built in 2.1; blocks you can carry come in 2.3 | 2.3 |
-| [ ] | A-14 | Monsters appear inside a big hall | A room larger than 64 tiles doesn't count as indoors (`Building.ROOM_LIMIT`) | 2.6 |
+| [x] | A-14 | Monsters appear inside a big hall | A room larger than 64 tiles doesn't count as indoors (`Building.ROOM_LIMIT`) | 2.6 |
 | [ ] | A-15 | Ruins and wrecks are only scenery | Using one shows a line of text (`landmarks.gd`, `interact()`) | 2.8 |
 | [x] | A-16 | Sleeping doesn't pass the night | A bed only sets where you wake after dying (`building.gd`, `interact()`) | 2.1 |
 | [ ] | A-17 | You can't own two different swords of a kind | Quality is stored per kind of item, and tools are limited to one | 3.3 |

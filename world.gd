@@ -60,6 +60,7 @@ var survival: Survival
 var stats_screen: StatsScreen
 var building: Building
 var roofs: Roofs
+var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
 var caves: Caves
 var storage_menu: StorageMenu
@@ -176,6 +177,7 @@ func _ready() -> void:
 	player.placed.connect(_actions.place)
 	player.cycled_piece.connect(building.cycle)
 	player.healed.connect(_actions.heal)
+	rooms = Rooms.new(self)
 	survival = Survival.new(self)
 	player.drank.connect(survival.drink)
 	player.walked.connect(func(tiles: float) -> void: GameState.count("distance", tiles))
@@ -193,7 +195,7 @@ func _ready() -> void:
 	pause_menu.quit_requested.connect(_on_quit_requested)
 	craft_menu = CraftMenu.new()
 	add_child(craft_menu)
-	craft_menu.near_fire = survival.near_fire
+	craft_menu.near_fire = survival.can_cook
 	craft_menu.near_furnace = survival.near_furnace
 	craft_menu.near_anvil = survival.near_anvil
 	craft_menu.setup(inventory)
@@ -327,6 +329,7 @@ func _process(delta: float) -> void:
 	_chunks.open_doors(player.position)
 	storeys.update(delta)
 	roofs.update(delta)
+	rooms.update()
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)

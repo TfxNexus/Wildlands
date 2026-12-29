@@ -701,3 +701,11 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Decision:** "Cellar" on the hammer's bar builds all of it at once under the room you are in (`cellars.gd`), on the same level as the caves. The staircase tiles and their opening are those of D-106, and `Storeys.level_after()` also changes between level 0 and -1. As the caves are another place, the picture sinks as it does with a ladder.
 - **Rules:** Low ground only (height 0). Nothing built, no ladder and no chest may be below. Water is no trouble. Ore needs the pickaxe that it always needs, and Ctrl+Z brings back the rock but not the ore. One storey deep.
 - **Consequences:** Save version stays 8. Worlds from before endless maps have no cellars. A cellar can open into a cave or a mine through a door. A deeper level waits for 2.7.
+
+## D-108: A room is what stands in it, and it can be several things
+- **Status:** Accepted and built in 2.6, awaiting the owner's approval
+- **Context:** The specification lists rooms with tables, seats and banners, which come with the furniture. The things there are now already tell most rooms apart.
+- **Decision:** `rooms.gd` counts what stands in a closed room and compares it with `Rooms.NEEDS`. A room is every kind whose needs it meets, so a one-room hut loses nothing. Bonuses are small and only for what you do in the room; their numbers are in "rooms" of `data/balance.json`. You are told once when a room becomes something, and what is missing when you furnish it.
+- **Changes to the specification:** For now the kitchen needs a campfire and a chest, and the hall 40 tiles and four lights. The table, seats and banners join when they exist. Crafting takes no time, so "faster work" became "saves material".
+- **Limits:** `Building.ROOM_LIMIT` is 400 tiles. A search is kept for every tile it looked at, and land that is not loaded yet counts as open until it is.
+- **Consequences:** Save version stays 8; `rested` is optional. A new kind of room is one more entry in `NEEDS`, `GIVES` and `KINDS`.

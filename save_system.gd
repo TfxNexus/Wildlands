@@ -205,7 +205,7 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	if not _is_row(data.get("player"), 3) or not _is_row(data.get("facing"), 2):
 		return DAMAGED
-	for key in ["play_seconds", "slimes_slain", "rabbits_hunted"]:  # optional
+	for key in ["play_seconds", "slimes_slain", "rabbits_hunted", "rested"]:  # optional
 		if not _is_number(data.get(key, 0)):
 			return DAMAGED
 	if typeof(data.get("explored", "")) != TYPE_STRING:  # optional (M12)

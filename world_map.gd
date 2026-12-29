@@ -11,6 +11,8 @@ const SPAWN_ROOM := 1200          # tiles you must be able to reach from the sta
 var spawn := Vector2i.ZERO
 var generator: EndlessGenerator
 
+var loads := 0   # how many chunks were made so far
+
 var _world: Node2D
 var _loaded := {}  # chunk -> true
 var _center := Vector2i(2147483647, 0)
@@ -56,6 +58,7 @@ func update(cell: Vector2i) -> void:
 
 func _load(chunk: Vector2i) -> void:
 	_loaded[chunk] = true
+	loads += 1
 	_world.landmarks.plan_region(chunk)  # may clear ground for a site in this area
 	var cells := generator.generate_chunk(chunk)
 	_world.landmarks.clear_ground(cells)

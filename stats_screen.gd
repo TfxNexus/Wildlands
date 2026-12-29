@@ -102,7 +102,10 @@ func refresh() -> void:
 		"Air     %s" % _describe(_world.survival.ambient()),
 		"Wearing", " " + (ItemDefs.display_name(GameState.worn) if GameState.worn != "" else "nothing extra"),
 		"Attack  %d" % _world.attack_damage(), "Defence %d" % _world.survival.defense(),
-		"Near", " " + _nearby(), "Effects"])
+		"Near", " " + _nearby(), "Room"])
+	for line: String in _world.rooms.lines():
+		lines.append(" " + line)
+	lines.append("Effects")
 	var effects := stats.effects()
 	for effect in (effects if not effects.is_empty() else (["none"] as Array[String])):
 		lines.append(" " + effect)

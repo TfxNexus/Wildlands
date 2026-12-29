@@ -190,7 +190,7 @@ Replaces today's single wall, door and floor. D-062 (accepted), D-101 (the sets)
 - [x] Roofs for all 15 materials in three shapes, that appear outside and fade when you walk in, and H to hide them in creative mode (D-104)
 - [x] Upper floors, stairs in every material, balconies and towers of up to four storeys (D-106)
 - [x] Cellars: a room below the house with stairs down from inside it (D-107)
-- [ ] Rooms are recognised by what is in them (bedroom, kitchen, workshop, hall) and give small bonuses. No 64-tile limit (A-14)
+- [x] Rooms are recognised by what is in them (bedroom, kitchen, workshop, hall) and give small bonuses. No 64-tile limit (A-14, D-108)
 - [ ] Furniture: 60 pieces to start, in matching sets
 - [ ] Hang things on walls: torches, banners, shelves, trophies
 - [ ] Creatures can damage weak walls at higher difficulty, so stone matters (can be switched off)

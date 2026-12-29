@@ -19,12 +19,14 @@ var stamina := MAX_STAMINA
 var warmth := 50.0       # body temperature: 50 is comfortable
 var poison := 0.0        # seconds left
 var well_fed := 0.0      # seconds left
+var rested := 0.0        # seconds left, after a night in a bedroom
 var exhausted := false   # ran out of stamina: no sprinting until it recovers a bit
 var is_dead := false
 var pickup_radius := Balance.num("loot", "pickup_radius")  # px; a stat so it can be raised (D-043)
 var water_saved := 0.0     # shares, from what you wear
 var stamina_saved := 0.0   # only of sprinting
 var poison_resisted := 0.0
+var regen_scale := 1.0     # in a hall
 var invincible := false   # creative mode: nothing drains or hurts
 var last_cause := ""     # what did the most recent damage, for the death screen
 
@@ -56,6 +58,7 @@ func tick(delta: float, ambient: float = 50.0, sprinting: bool = false) -> void:
 	thirst = maxf(0.0, thirst - thirst_rate * (1.0 - water_saved) * delta)
 	_tick_stamina(delta, sprinting)
 	well_fed = maxf(0.0, well_fed - delta)
+	rested = maxf(0.0, rested - delta)
 
 	if hunger <= 0.0:
 		damage(Balance.num("hunger", "starve_damage") * delta, "starved")
@@ -69,7 +72,7 @@ func tick(delta: float, ambient: float = 50.0, sprinting: bool = false) -> void:
 		damage(Balance.num("effects", "poison_damage") * minf(delta, poison), "poison")
 		poison = maxf(0.0, poison - delta)
 	elif can_regenerate() and health < MAX_HEALTH:
-		var rate := Balance.num("health", "regen")
+		var rate := Balance.num("health", "regen") * regen_scale
 		if well_fed > 0.0:
 			rate *= Balance.num("effects", "well_fed_regen")
 		health = minf(MAX_HEALTH, health + rate * delta)
@@ -97,6 +100,8 @@ func _tick_stamina(delta: float, sprinting: bool) -> void:
 		rate *= Balance.num("stamina", "weak_regen_factor")
 	if well_fed > 0.0:
 		rate *= Balance.num("effects", "well_fed_stamina")
+	if rested > 0.0:
+		rate *= Balance.num("rooms", "rested_stamina")
 	stamina = minf(MAX_STAMINA, stamina + rate * delta)
 	if exhausted and stamina >= Balance.num("stamina", "recover_at"):
 		exhausted = false
@@ -165,6 +170,8 @@ func effects() -> Array[String]:
 		out.append("Exhausted")
 	if well_fed > 0.0:
 		out.append("Well fed %ds" % ceili(well_fed))
+	if rested > 0.0:
+		out.append("Rested %ds" % ceili(rested))
 	return out
 
 
@@ -189,13 +196,15 @@ func revive(new_health: float, new_hunger: float, new_thirst: float) -> void:
 	warmth = Balance.num("temperature", "comfort")
 	poison = 0.0
 	well_fed = 0.0
+	rested = 0.0
 	exhausted = false
 	last_cause = ""
 	changed.emit()
 
 
 ## A night's sleep of `seconds`: hungrier and thirstier, but rested. It never kills you.
-func sleep(seconds: float) -> void:
+## `in_bedroom`: you need less, and stay rested for a while.
+func sleep(seconds: float, in_bedroom: bool = false) -> void:
 	if is_dead or invincible:
 		return
 	if can_regenerate():
@@ -203,8 +212,10 @@ func sleep(seconds: float) -> void:
 	health = maxf(minf(health, 1.0), health - Balance.num("effects", "poison_damage") * minf(poison, seconds))
 	poison = maxf(0.0, poison - seconds)
 	well_fed = maxf(0.0, well_fed - seconds)
-	hunger = maxf(0.0, hunger - Balance.num("hunger", "drain") * seconds)
-	thirst = maxf(0.0, thirst - Balance.num("thirst", "drain") * seconds)
+	var share := 1.0 - (Balance.num("rooms", "night_saves") if in_bedroom else 0.0)
+	hunger = maxf(0.0, hunger - Balance.num("hunger", "drain") * seconds * share)
+	thirst = maxf(0.0, thirst - Balance.num("thirst", "drain") * seconds * share)
+	rested = Balance.num("rooms", "rested_seconds") if in_bedroom else 0.0
 	stamina = MAX_STAMINA
 	exhausted = false
 	changed.emit()

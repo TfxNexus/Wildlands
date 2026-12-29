@@ -46,9 +46,10 @@ func consume(id: String) -> void:
 	if not _world.inventory.remove(id, 1):
 		return
 	var stats: SurvivalStats = _world.stats
-	stats.eat(ItemDefs.food_value(id))
+	var kitchen: bool = ItemDefs.food_value(id) > 0.0 and _world.rooms.here("kitchen")
+	stats.eat(ItemDefs.food_value(id) * (Balance.num("rooms", "kitchen_food") if kitchen else 1.0))
 	stats.drink(ItemDefs.value(id, "drink"))
-	stats.feed_well(ItemDefs.value(id, "well_fed"))
+	stats.feed_well(ItemDefs.value(id, "well_fed") * (Balance.num("rooms", "kitchen_well_fed") if kitchen else 1.0))
 	stats.warm_up(ItemDefs.value(id, "warm"))
 	if ItemDefs.cures(id):
 		stats.cure()
@@ -59,7 +60,7 @@ func consume(id: String) -> void:
 		stats.add_poison(ItemDefs.value(id, "poison"))
 		_world.hud.toast("Ugh, that was bad! Cook it next time", 2.0)
 		return
-	_world.hud.toast("%s %s" % ["Ate" if ItemDefs.food_value(id) > 0.0 else "Drank", ItemDefs.display_name(id)])
+	_world.hud.toast("%s %s%s" % ["Ate" if ItemDefs.food_value(id) > 0.0 else "Drank", ItemDefs.display_name(id), " in your kitchen" if kitchen else ""])
 
 
 ## H: uses the first healing item you carry. Salve also cures poison.
@@ -104,7 +105,7 @@ func place() -> void:
 func craft(recipe: Dictionary, times: int = 1) -> void:
 	if _world.is_over():
 		return
-	if recipe.get("near", "") == "fire" and not Crafting.costless and not _world.survival.near_fire():
+	if recipe.get("near", "") == "fire" and not Crafting.costless and not _world.survival.can_cook():
 		_world.hud.toast("Stand by a campfire to cook")
 		return
 	if recipe.get("near", "") == "furnace" and not Crafting.costless and not _world.survival.near_furnace():
@@ -115,7 +116,10 @@ func craft(recipe: Dictionary, times: int = 1) -> void:
 		return
 	var made := Crafting.output_id(recipe, _world.inventory)   # before the ingredients are gone
 	var amount := int(Crafting.result(recipe, _world.inventory, times)[made])
+	var main := String(recipe["inputs"].keys()[0])
+	var used: String = Crafting.ingredient(recipe, main, _world.inventory, times)["item"]
 	if Crafting.craft(recipe, _world.inventory, times):
+		var saved := _save_material(recipe, used, times)
 		_world.audio.play("craft")
 		GameState.count("cooked" if recipe.get("near", "") == "fire" else "crafted", times)
 		_world.effects.use("craft", made)
@@ -125,11 +129,23 @@ func craft(recipe: Dictionary, times: int = 1) -> void:
 		if made == "raft":
 			_world.hud.toast("Hold the raft and right click %s!" % ("water" if _world.map != null else "the sea"), 4.0)
 		else:
-			_world.hud.toast("Crafted %s%s" % [ItemDefs.display_name(made), " x%d" % amount if amount > 1 else ""])
+			_world.hud.toast("Crafted %s%s" % [ItemDefs.display_name(made), " x%d" % amount if amount > 1 else ""] + saved)
 	elif Crafting.is_capped(recipe, _world.inventory):
 		_world.hud.toast("You already have a %s" % Crafting.display_name(recipe))
 	else:
 		_world.hud.toast("Not enough materials")
+
+
+## In a workshop one in four things made at a furnace or anvil gives back one of its main
+## material. Returns words for the message.
+func _save_material(recipe: Dictionary, used: String, times: int) -> String:
+	if Crafting.costless or not recipe.get("near", "") in ["furnace", "anvil"] or not _world.rooms.here("workshop"):
+		return ""
+	var back := floori(times * Balance.num("rooms", "workshop_saves") + randf())
+	if back == 0:
+		return ""
+	_world.building.keep({used: back}, _world.world_to_cell(_world.player.position))
+	return ". Saved %d %s" % [back, ItemDefs.display_name(used).to_lower()]
 
 
 ## True if this water connects to the edge of the map (so not an inland pond).

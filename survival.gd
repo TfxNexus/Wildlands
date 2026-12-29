@@ -31,6 +31,7 @@ func advance(delta: float) -> void:
 	stats.water_saved = worn_share("save_water")
 	stats.stamina_saved = worn_share("save_stamina")
 	stats.poison_resisted = worn_share("resist_poison")
+	stats.regen_scale = Balance.num("rooms", "hall_regen") if _world.rooms.here("hall") else 1.0
 	stats.tick(delta, ambient(), sprinting)
 	_warn("cold", stats.is_cold())
 	_warn("hot", stats.is_hot())
@@ -75,13 +76,18 @@ func near_fire() -> bool:
 	return _world.in_safe_zone(_world.player.position)
 
 
-## A furnace within a couple of tiles.
+## By a fire, or anywhere in your kitchen.
+func can_cook() -> bool:
+	return near_fire() or _world.rooms.here("kitchen")
+
+
+## A furnace within a couple of tiles, or anywhere in your workshop.
 func near_furnace() -> bool:
-	return _near(_world.T.FURNACE)
+	return _near(_world.T.FURNACE) or _world.rooms.here("workshop")
 
 
 func near_anvil() -> bool:
-	return _near(_world.T.ANVIL)
+	return _near(_world.T.ANVIL) or _world.rooms.here("workshop")
 
 
 func _near(tile: int) -> bool:

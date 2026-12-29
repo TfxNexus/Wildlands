@@ -10,6 +10,16 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Rooms (2.6)**
+- **The game knows what your rooms are.** Put the right things in a closed room and it tells you:
+  - **Bedroom** (bed, light): a night costs half as much food and water, and you wake up rested, so stamina comes back faster for a day.
+  - **Kitchen** (campfire, chest): cook anywhere in it. Meals fill you a quarter more and keep you well fed longer.
+  - **Workshop** (furnace, anvil, chest): use both from anywhere in it. One in four things you make gives back some material.
+  - **Hall** (40 tiles, 4 lights): you heal faster.
+- When something is missing it says so: "Add a light to make this a bedroom". The stats screen (Tab) shows it too. One room can be several things at once.
+- **Fixed:** slimes no longer appear inside a big hall. A room may have 400 tiles now, not 64 (A-14).
+- Creative mode: "Furnish this room" on the Tests tab.
+
 **Cellars (2.6)**
 - **A cellar with a click.** Stand on the ground floor of your house, choose "Cellar" on the hammer's bar and right click: a room as big as the house below it, with floor, walls and stairs in your material.
 - **Walk down the stairs** from behind and up again from the front. Light from the house falls on them; bring a torch for the rest. It is a closed room, so no slimes appear in it, and a door in its wall can lead to your mine.

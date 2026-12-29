@@ -119,6 +119,24 @@ func give_all() -> void:
 		give(id, 99)
 
 
+## Puts what a bedroom, kitchen, workshop and hall need into the room you are in.
+func furnish() -> void:
+	var here: Vector2i = _world.world_to_cell(_world.player.position)
+	var cells: Array = _world.building.room(here).duplicate()
+	if cells.is_empty():
+		_world.hud.toast("Stand in a closed room first")
+		return
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return [a.y, a.x] < [b.y, b.x])
+	for id: String in ["bed", "campfire", "furnace", "anvil", "storage", "torch", "torch", "torch"]:
+		if id != "torch" and cells.any(func(cell: Vector2i) -> bool: return _world.building.piece_at(cell) == id):
+			continue
+		for cell: Vector2i in cells:
+			if cell != here and not TileDefs.is_door(_world.get_tile(cell + Vector2i.DOWN)) and _world.building.can_place(id, cell):
+				_world.building.put(id, cell)
+				cells.erase(cell)
+				break
+
+
 ## "slime", "spitter", or an id from data/creatures.json, a few tiles from the player, or one
 ## from data/water_creatures.json on the nearest water deep enough for it. As many, as strong
 ## and as tame as chosen. False if not even one fitted.
