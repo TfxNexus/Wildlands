@@ -20,7 +20,10 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
 | `stones.png` | 192×384 | 32 px cells, six pictures each. Rows 1-6: rocks in granite, limestone, sandstone, slate, basalt, marble; rows 7-12: peaks in the same order (`draw_houses.py`) |
 | `walls.png` | 384×360 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble, red, white and blue brick (`draw_houses.py`). 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
-| `furniture.png` | 144×144 | One row per wood, as in `walls.png` (`floor.png` has them too, 64 px each). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
+| `windows.png`, `fences.png` (in `assets/art/`) | 384×360 | Rows and neighbour masks as in `walls.png` (`draw_pieces.py`). Stone windows have an oak frame in cut stone |
+| `gates.png` (in `assets/art/`) | 96×360 | Rows as in `walls.png`: east-west shut and open, north-south shut and open (`draw_pieces.py`) |
+| `pillars.png` (in `assets/art/`) | 24×360 | Rows as in `walls.png` (`draw_pieces.py`) |
+| `furniture.png` | 144×360 | One row per material, as in `walls.png` (`floor.png` has the woods and stones, 64 px each; those of stone and brick come from `draw_pieces.py`). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `climbs.png` | 48×48, 5 across | Ladder, and the wooden edges of the stairs (the stone is drawn by `hills.gdshader`), down to the south over one row of rock, east, west, north, and south over two rows (`draw_climbs.py`) |

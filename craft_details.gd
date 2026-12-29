@@ -244,7 +244,7 @@ func refresh() -> void:
 	_about.visible = _about.text != ""
 	var all := Crafting.ways(_listed)
 	_way_row.visible = all.size() > 1
-	_way_name.text = "Way %d of %d" % [_way + 1, all.size()]
+	_way_name.text = recipe.get("way", "Way %d of %d" % [_way + 1, all.size()])
 
 	var ids: Array = recipe["inputs"].keys()
 	for i in ROWS:

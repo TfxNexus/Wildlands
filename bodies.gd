@@ -13,6 +13,9 @@ const TILE := Vector2(16, 16)
 const CLEAR := 6.0          # px you are kept from the sides of a slope
 const MIDDLE := Vector2(0, 1)  # of the player's box, from the player's origin
 const ROCK_RIM := 4.0       # px; no more than OVERHANG
+const FENCE_THIN := 8.0     # px: a fence that runs up or down the screen
+const FENCE_ACROSS := 10    # east and west in the neighbour mask of chunk_renderer.gd
+const FENCE_ALONG := 5      # north and south
 const NONE := -1            # no floor of its own: a slope or ladder
 
 var _world: Node2D
@@ -214,6 +217,16 @@ func pace(at: Vector2, dir: Vector2) -> float:
 	return slope.pace(dir) if slope != null and slope.climb == Vector2i.MAX else 1.0
 
 
+## A fence is as thin as it looks where it runs straight. A corner fills its tile.
+func _fence_box(cell: Vector2i, middle: Vector2) -> Rect2:
+	var mask: int = _world._chunks.wall_mask(cell)
+	if mask & FENCE_ACROSS == 0 and mask != 0:
+		return Rect2(middle - Vector2(FENCE_THIN, TILE.y) / 2.0, Vector2(FENCE_THIN, TILE.y))
+	if mask & FENCE_ALONG == 0:
+		return Rect2(middle - Vector2(TILE.x / 2.0, 0), Vector2(TILE.x, TILE.y / 2.0))
+	return Rect2(middle - TILE / 2.0, TILE)
+
+
 ## The solid part of a tile in the world. Empty when you can walk over it.
 func solid_box(cell: Vector2i, creature: bool = false) -> Rect2:
 	var type: int = _world.get_tile(cell)
@@ -225,6 +238,8 @@ func solid_box(cell: Vector2i, creature: bool = false) -> Rect2:
 	if def.get("rock", false) and not TileDefs.get_def(_world.get_tile(cell + Vector2i.UP)).get("rock", false):
 		# its rim stands up above the tile: keep back a little, or it hides your legs
 		return Rect2(middle - TILE / 2.0 - Vector2(0, ROCK_RIM), TILE + Vector2(0, ROCK_RIM))
+	if def.get("fence", false) and not def.get("door", false):
+		return _fence_box(cell, middle)
 	if not object.has("solid"):
 		return Rect2(middle - TILE / 2.0, TILE)
 	var size: Array = object["solid"]  # width, depth, and how far above the picture's bottom

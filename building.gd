@@ -1,6 +1,6 @@
 class_name Building
 extends RefCounted
-## Things you put down: walls, doors, floors, paths, beds, chests, campfires and lean-tos.
+## Things you put down: walls, windows, doors, fences, gates, pillars, floors, paths, beds, chests, campfires and lean-tos.
 ## Placing, choosing, breaking (which gives the item back), using, rooms and the bed you wake in.
 
 ## Items that can be placed, and the tile each one becomes.
@@ -12,9 +12,10 @@ const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "doo
 static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
-	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4}
+	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4,
+	"window": 3, "fence": 2, "gate": 3, "pillar": 4}
 const FIRST_STONE := 6     # row of walls.png where the stone walls start
-const STONE_HITS := 7
+const STONE_EXTRA := 3     # hits more than the same piece of wood takes
 const STONE_PIECES: Array[String] = ["furnace", "anvil", "stepping_stones", "cobbles", "bricks"]
 const ROOM_LIMIT := 64     # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
@@ -38,18 +39,18 @@ static func _all_pieces() -> Dictionary:
 	return out
 
 
-## A birch wall is as strong as an oak one, a stone wall stronger.
+## A birch wall is as strong as an oak one, a stone wall stronger. The last word says what it is.
 static func _hits(id: String) -> int:
 	if HITS.has(id):
 		return int(HITS[id])
-	if _is_stone_wall(id):
-		return STONE_HITS
-	return int(HITS[id.get_slice("_", id.get_slice_count("_") - 1)])
+	return int(HITS[id.get_slice("_", id.get_slice_count("_") - 1)]) + (STONE_EXTRA if _is_masonry(id) else 0)
 
 
-static func _is_stone_wall(id: String) -> bool:
-	var art: Dictionary = TileDefs.get_def(TileDefs.id_of(PIECES[id])).get("object", {})
-	return art.get("sheet", "") == "walls" and int(art["row"]) >= FIRST_STONE
+## Of stone or brick: "masonry" in tiles.json, and every wall from FIRST_STONE on.
+static func _is_masonry(id: String) -> bool:
+	var def := TileDefs.get_def(TileDefs.id_of(PIECES[id]))
+	var art: Dictionary = def.get("object", {})
+	return def.get("masonry", false) or (art.get("sheet", "") == "walls" and int(art["row"]) >= FIRST_STONE)
 
 
 # --- Choosing and placing -----------------------------------------------------
@@ -194,7 +195,7 @@ func hits_needed(id: String) -> int:
 
 
 func best_tool(id: String) -> String:
-	return "mine" if id in STONE_PIECES or _is_stone_wall(id) else "chop"
+	return "mine" if id in STONE_PIECES or _is_masonry(id) else "chop"
 
 
 ## Removes a piece, puts back what was under it and returns the item.
@@ -277,7 +278,7 @@ func wake_position() -> Vector2:
 
 # --- Rooms --------------------------------------------------------------------
 
-## True if walls and doors close this cell into a space of at most ROOM_LIMIT tiles.
+## True if walls, windows and doors close this cell into a space of at most ROOM_LIMIT tiles.
 func is_enclosed(cell: Vector2i) -> bool:
 	if not _rooms.has(cell):
 		_rooms[cell] = _flood_room(cell)

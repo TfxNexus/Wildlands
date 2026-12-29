@@ -448,7 +448,7 @@ static func kind_of_tile(tile: String) -> String:
 	if WorldData.slot_of(type) == WorldData.COVER:
 		return "Floors"
 	if def.get("built", false):
-		return "Walls" if def.get("connects", false) else "Camp"
+		return "Walls" if TileDefs.joins_up(def) or tile.ends_with("PILLAR") else "Camp"
 	if def.has("hazard"):
 		return "Hazards"
 	if def["biome"] == "cave":

@@ -50,12 +50,14 @@ func advance(delta: float) -> void:
 	queue_redraw()
 
 
-## Water and low plants can be shot over; walls, doors, rocks and trees can't, nor can
+## Water, low plants and fences can be shot over; walls, doors, rocks and trees can't, nor can
 ## ground higher than `from_level`.
 static func blocked(world: Node2D, pos: Vector2, from_level: int = Heights.TOP) -> bool:
 	var type: int = world.get_tile(world.world_to_cell(pos))
 	if world.heights.at(world.world_to_cell(pos)) > from_level:
 		return true
+	if TileDefs.get_def(type).get("fence", false):  # and gates: low enough
+		return false
 	if TileDefs.is_door(type):
 		return true
 	if TileDefs.is_walkable(type) or type == world.T.CAMPFIRE or type == TileDefs.id_of("TORCH"):

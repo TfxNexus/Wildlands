@@ -179,9 +179,11 @@ The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
 **Done when:** you can climb a mountain, enter a cave in its side, come out through a sinkhole, and always know which level you are on without reading any text.
 
 ## 2.6: Homes and halls
-Replaces today's single wall, door and floor. D-062.
+Replaces today's single wall, door and floor. D-062 (proposed), D-101 (the sets).
 
-- [ ] Material sets: thatch, log, plank, timber frame, cobble, brick, sandstone, marble, iron. Each has wall, door, window, floor, roof, stairs, fence, gate and pillar **drawn together so they match**
+- [x] Matching sets for the materials there are (6 woods, 6 stones, 3 bricks): window, fence, gate and pillar for all, doors for stone and brick, floors for stone. They join up, close rooms and are made in the crafting menu (D-101)
+
+- [ ] Material sets, the rest: thatch, log, timber frame, cobble and iron; roof and stairs for every set, **drawn together so they match**
 - [ ] See a ghost of the piece before placing; drag for a line or a rectangle; rotate; undo the last placement; upgrade a wall in place
 - [ ] Roofs that appear outside and fade when you walk in (and a key to hide them in creative mode); upper floors and cellars; balconies and towers
 - [ ] Rooms are recognised by what is in them (bedroom, kitchen, workshop, hall) and give small bonuses. No 64-tile limit (A-14)

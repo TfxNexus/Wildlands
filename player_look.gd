@@ -13,6 +13,7 @@ const BOW_PATH := "res://assets/art/character/bow.png"     # aimed: three steps 
 const SHOVEL_PATH := "res://assets/art/character/shovel.png"   # digging: four steps, three rows
 ## What you build, and the raft. Not what burns.
 const BIG: Array[String] = ["leanto", "wall", "door", "floor", "bed", "storage", "furnace", "anvil", "raft"]
+const SHAPES: Array[String] = ["wall", "door", "floor", "window", "fence", "gate", "pillar"]  # in any material
 const HAT_HEIGHT := 5.0       # px: what you carry sits this much higher on a hat or helmet
 const TORCH_CELL := 24
 const TORCH_STEPS := 4        # of the flame
@@ -62,7 +63,7 @@ func dress(look: Dictionary, equipment: Dictionary) -> void:
 
 ## Things too big for one hand are carried on the head.
 static func is_big(id: String) -> bool:
-	return id in BIG or id.get_slice("_", 1) in ["wall", "door", "floor"]
+	return id in BIG or id.get_slice("_", id.get_slice_count("_") - 1) in SHAPES
 
 
 ## Where the right hand is in a pose, from the middle of the character's sprite.

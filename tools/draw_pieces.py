@@ -1,0 +1,406 @@
+"""Windows, fences, gates and pillars for every wood, stone and brick, doors for stone and brick
+houses, and stone floors, so each material is one matching set. All original.
+Colours come from data/materials.json, shapes of the wall from draw_walls.py.
+
+Usage (from the project folder):   python tools/draw_pieces.py      Requires Pillow.
+Run it after draw_houses.py and draw_depth.py, and before build_icons.py.
+
+24 px cells where the tile is the 16 px square at (4, 8); one row per material, in the order of
+walls.png:
+  windows.png   16 columns, the neighbour masks of walls.png (1 north, 2 east, 4 south, 8 west)
+  fences.png    16 columns, the same masks
+  gates.png     east-west shut and open, north-south shut and open
+  pillars.png   one column
+  pack/furniture.png and pack/floor.png get rows for stone below those for wood.
+"""
+import os
+
+from PIL import Image
+
+import draw_houses as houses
+import draw_walls as walls
+from draw_walls import E, FACE, FOOT, INK, LEFT, N, RIGHT, S, TOP, W
+
+CELL = 24
+ART = os.path.join(houses.ROOT, "assets", "art")
+ICONS = os.path.join(houses.ROOT, "tools", "icons")
+SETS = ["oak"] + houses.WOODS + houses.STONES + list(houses.BRICKS)
+GLASS = [walls.rgb(c) for c in ("1d3350", "2f5a86", "4c86b4", "7cb8d8", "b4e2f0", "f2fdff")]
+IRON = [walls.rgb(c) for c in ("23242e", "4a5060", "8a92a4", "c4ccd8")]
+BRASS = [walls.rgb(c) for c in ("8a5a1c", "f2c23a", "ffe9a0")]
+SOFT = (18, 16, 30, 70)
+
+
+def colours_of(name):
+    if name == "oak":
+        return list(houses.OAK)
+    if name in houses.WOODS:
+        return houses.ramp("wood", name)
+    if name in houses.BRICKS:
+        return houses.ramp("fired", houses.BRICKS[name])
+    return houses.ramp("stone", name)
+
+
+def is_wood(name):
+    return name == "oak" or name in houses.WOODS
+
+
+def use(name):
+    walls.WOOD[:] = colours_of(name)
+    walls.face = houses.OAK_FACE if is_wood(name) else houses.brickwork if name in houses.BRICKS else houses.masonry
+    return list(walls.WOOD)
+
+
+class Cell:
+    def __init__(self, picture=None):
+        self.img = picture if picture else Image.new("RGBA", (CELL, CELL))
+
+    def dot(self, x, y, c):
+        if 0 <= x < CELL and 0 <= y < CELL:
+            self.img.putpixel((x, y), c)
+
+    def box(self, x0, y0, x1, y1, c):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                self.dot(x, y, c)
+
+    def solid(self, x, y):
+        return 0 <= x < CELL and 0 <= y < CELL and self.img.getpixel((x, y))[3] > 200
+
+    def outline(self, open_sides=0):
+        """Ink all round, but not where the next tile carries on."""
+        spots = [(x, y) for x in range(CELL) for y in range(CELL) if not self.solid(x, y)
+                 and any(self.solid(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        for x, y in spots:
+            if (x < 4 and open_sides & W) or (x > 19 and open_sides & E) or (y < 8 and open_sides & N):
+                continue
+            self.dot(x, y, INK)
+        return self
+
+    def shadow(self, x0, x1, y0=22, y1=23):
+        """On the ground to the lower right."""
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                if 0 <= x < CELL and 0 <= y < CELL and self.img.getpixel((x, y))[3] == 0:
+                    self.dot(x, y, SOFT)
+        return self
+
+
+# --- Windows -----------------------------------------------------------------------------
+
+def window(mask, c, wood):
+    if mask & S:                      # you look down on a wall that runs towards you
+        out = Cell(walls.wall(mask))
+        for y in range(9, 20):        # lower than the wall, with the panes standing in the middle
+            for x in range(LEFT, RIGHT + 1):
+                out.dot(x, y, c[(5, 4, 3, 2, 2, 3, 3, 2)[x - LEFT]])
+            out.dot(10, y, c[6]); out.dot(13, y, c[1])
+            out.dot(11, y, GLASS[4 if y % 5 == 1 else 3]); out.dot(12, y, GLASS[2 if y % 5 == 1 else 1])
+        for y in (9, 14, 19):
+            for x in range(10, 14):
+                out.dot(x, y, c[7 if x < 12 else 5])
+        out.box(LEFT, 9, RIGHT, 9, c[1])
+        out.box(LEFT, 20, RIGHT, 20, c[7])
+        return out.img
+    out = Cell(walls.wall(mask | E | W))
+    for side, x0 in ((W, 4), (E, 16)):
+        if not mask & side:           # the end of a wall has its post
+            for y in range(FACE, FOOT + 1):
+                for x in range(x0, x0 + 4):
+                    out.dot(x, y, c[walls.post(x, y, x0)])
+            out.box(3 if side == W else 20, TOP, 3 if side == W else 20, FOOT, INK)
+    if wood:                          # shutters, open against the wall
+        for x0 in (4, 17):
+            for y in range(10, 19):
+                for i in range(3):
+                    edge = i == 0 or y in (10, 18)
+                    out.dot(x0 + i, y, c[6 if edge else 5 if y % 2 else 2])
+            out.box(x0, 19, x0 + 2, 19, c[0])
+        out.box(4, 9, 6, 9, c[1]); out.box(17, 9, 19, 9, c[1])
+        out.dot(6, 14, IRON[2]); out.dot(17, 14, IRON[2])
+    else:                             # cut stones round the opening
+        for y in range(9, 20):
+            for x, tone in ((6, 6), (17, 4)):
+                out.dot(x, y, c[1 if y % 4 == 0 else tone])
+        out.box(5, 7, 18, 9, c[5]); out.box(5, 7, 18, 7, c[7]); out.box(5, 9, 18, 9, c[2])
+        for x in (8, 11, 14):
+            out.box(x + (x > 11), 8, x + (x > 11), 9, c[2])
+        out.box(10, 7, 13, 9, c[6]); out.box(10, 7, 13, 7, c[7])   # keystone
+    frame = c if wood else colours_of("oak")
+    out.box(7, 9, 16, 19, INK)
+    out.box(8, 10, 15, 18, frame[6])
+    out.box(15, 11, 15, 18, frame[3]); out.box(8, 18, 15, 18, frame[3])
+    for x in range(9, 15):
+        for y in range(11, 18):
+            tone = 3.4 - (y - 11) * 0.36
+            glint = (x + y) in (21, 22) or (x + y) == 27
+            out.dot(x, y, GLASS[5 if (x + y) == 21 else 4] if glint else GLASS[max(1, int(tone + 0.5))])
+    out.box(9, 11, 14, 11, GLASS[0])  # the frame shades the panes
+    out.box(11, 11, 11, 17, frame[6]); out.box(12, 11, 12, 17, frame[2])
+    out.box(9, 14, 14, 14, frame[5]); out.dot(11, 14, frame[7])
+    out.box(6, 19, 17, 19, c[7]); out.box(6, 20, 17, 20, c[4]); out.dot(17, 19, c[5])   # sill
+    out.box(7, 21, 17, 21, c[0]); out.dot(5, 19, INK); out.dot(18, 19, INK); out.dot(5, 20, INK); out.dot(18, 20, INK)
+    return out.img
+
+
+# --- Fences ------------------------------------------------------------------------------
+
+def stake(out, x, y0, y1, c, wide=4):
+    """An upright post with a pointed, lit top."""
+    tones = (6, 5, 4, 2) if wide == 4 else (6, 4, 2)
+    for i in range(wide):
+        out.box(x + i, y0 + (0 if 0 < i < wide - 1 else 1), x + i, y1, c[tones[i]])
+    out.box(x + 1, y0, x + wide - 2, y0, c[7])
+    out.dot(x + 1, y0 + 4, c[3]); out.dot(x + 1, y0 + 8, c[3]); out.dot(x + 2, y0 + 6, c[2])
+    out.box(x, y1, x + wide - 1, y1, c[1])
+
+
+def rail(out, x0, x1, y, c):
+    out.box(x0, y, x1, y, c[7]); out.box(x0, y + 1, x1, y + 1, c[3])
+    for x in range(x0, x1 + 1):
+        if (x * 5 + y) % 9 == 0:
+            out.dot(x, y, c[5])
+
+
+def fence(mask, c, wood):
+    out = Cell()
+    if wood:
+        if mask & N:
+            out.box(10, 8, 12, 14, c[4]); out.box(10, 8, 10, 14, c[7]); out.box(12, 8, 12, 14, c[2])
+        if mask & W:
+            rail(out, 4, 10, 12, c); rail(out, 4, 10, 18, c)
+        if mask & E:
+            rail(out, 13, 19, 12, c); rail(out, 13, 19, 18, c)
+        stake(out, 10, 9, 22, c)
+        for y in (13, 19):
+            if mask & (E | W):
+                out.dot(11, y, IRON[1])
+        if mask & S:                  # towards you, over its front
+            out.box(10, 14, 12, 23, c[4]); out.box(10, 14, 10, 23, c[7]); out.box(12, 14, 12, 23, c[2])
+            out.box(10, 13, 12, 13, c[1]); out.dot(11, 17, c[3]); out.dot(11, 21, c[3])
+        out.outline(mask)
+        return out.shadow(14, 16, 22, 22).img if not mask & E else out.img
+    x0, x1 = 4 if mask & W else LEFT, 19 if mask & E else RIGHT
+    for x in range(x0, x1 + 1):       # a low wall with a cap
+        for y in range(16, 24):
+            course = walls.face(x, y - 16 + FACE) if y < 23 else 0
+            out.dot(x, y, c[course])
+        out.dot(x, 12, c[7]); out.dot(x, 13, c[6]); out.dot(x, 14, c[6 if (x * 3) % 7 else 5]); out.dot(x, 15, c[4])
+        if x % 8 == 3:
+            out.box(x, 13, x, 15, c[3])
+    for part, y0, y1 in ((N, 8, 15), (S, 12, 23)):
+        if mask & part:
+            for y in range(y0, y1 + 1):
+                for x in range(LEFT, RIGHT + 1):
+                    tone = 7 if x == LEFT else 4 if x == RIGHT else 3 if y % 8 == 7 else 6 if (x * 3 + y * 5) % 11 else 5
+                    out.dot(x, y, c[tone])
+    if not mask & N:
+        out.box(LEFT if mask & S else x0, 12, RIGHT if mask & S else x1, 12, c[7])
+    return out.outline(mask).img
+
+
+def leaf(out, x0, y0, x1, y1, c):
+    """A gate of boards with a brace, seen from the front."""
+    for x in range(x0, x1 + 1):
+        tone = (6, 5, 3)[(x - x0) % 3]
+        out.box(x, y0 + (x - x0) % 2, x, y1, c[tone])
+    for y in (y0 + 2, y1 - 2):
+        out.box(x0, y, x1, y, c[7]); out.box(x0, y + 1, x1, y + 1, c[2])
+    steps = y1 - y0 - 6
+    for i in range(steps + 1):
+        x = x0 + 1 + round((x1 - x0 - 3) * i / max(1, steps))
+        out.dot(x, y1 - 3 - i, c[7]); out.dot(x + 1, y1 - 3 - i, c[2])
+
+
+def gate(column, c, wood):
+    """The posts are of the material, the leaf of the wood, or of oak in stone."""
+    out = Cell()
+    board = c if wood else colours_of("oak")
+
+    def post(x, y0, y1):
+        if wood:
+            stake(out, x, y0, y1, c, 3)
+        else:
+            for i, tone in enumerate((6, 5, 4, 2)):
+                for y in range(y0 + 2, y1 + 1):
+                    out.dot(x + i, y, c[1 if (y - y0) % 4 == 1 else tone])
+            out.box(x - 1, y0, x + 4, y0, c[7]); out.box(x - 1, y0 + 1, x + 4, y0 + 1, c[4])
+    wide = 3 if wood else 4
+    if column < 2:                    # east-west
+        if column == 0:
+            leaf(out, 7, 11, 16, 21, board)
+            out.dot(15, 15, BRASS[1]); out.dot(15, 16, BRASS[0]); out.box(7, 13, 8, 13, IRON[2]); out.box(7, 19, 8, 19, IRON[2])
+        else:                         # swung towards you
+            for y in range(13, 24):
+                out.dot(7, y, board[7]); out.dot(8, y, board[5]); out.dot(9, y, board[2])
+            out.box(7, 12, 9, 12, board[7]); out.dot(9, 17, BRASS[1])
+        post(4, 8, 22); post(20 - wide, 8, 22)
+    else:                             # north-south
+        post(12 - wide // 2, 0, 7 if column == 2 else 9)
+        if column == 2:
+            out.box(10, 6, 13, 16, board[4]); out.box(10, 6, 10, 16, board[7]); out.box(13, 6, 13, 16, board[2])
+            out.box(10, 9, 13, 9, IRON[2]); out.dot(12, 11, BRASS[1])
+        else:
+            leaf(out, 14, 3, 22, 13, board)
+            out.dot(21, 8, BRASS[1])
+        post(12 - wide // 2, 13 if column == 2 else 11, 22)
+    out.outline(0)
+    return out.img
+
+
+# --- Pillars, doors, floors ------------------------------------------------------------------
+
+def pillar(c, wood, brick):
+    out = Cell()
+    round_ = (3, 5, 6, 7, 5, 4, 3, 1)
+    for x in range(8, 16):
+        for y in range(5, 20):
+            tone = round_[x - 8]
+            if wood:
+                if (x * 7 + y * 2) % 13 == 0 or (x == 12 and y % 6 < 3):
+                    tone -= 1
+                if y in (8, 9, 16, 17):    # carved rings
+                    tone += 1 if y in (8, 16) else -2
+            elif brick:
+                if (y - 5) % 3 == 2 or (x + (y - 5) // 3 * 2) % 4 == 0:
+                    tone = max(0, tone - 2)
+            elif x in (10, 13):
+                tone -= 2                  # flutes
+            elif y == 12:
+                tone -= 1                  # where two drums meet
+            out.dot(x, y, c[max(0, min(7, tone))])
+    out.box(8, 5, 15, 5, c[1])             # shade under the capital
+    for x0, x1, y, tone in ((5, 18, 1, 7), (5, 18, 2, 5), (6, 17, 3, 4), (7, 16, 4, 2), (7, 16, 19, 6), (6, 17, 20, 7), (6, 17, 21, 4), (6, 17, 22, 2)):
+        out.box(x0, y, x1, y, c[tone])
+        out.dot(x1, y, c[max(0, tone - 2)])
+    for x in range(6, 18, 3):
+        out.dot(x, 2, c[3])
+    out.outline()
+    return out.shadow(18, 21, 20, 23).img
+
+
+def stone_door(column, c, oak_cell):
+    """The oak door in a frame of stone."""
+    stone = houses.in_wood(oak_cell, c)
+    out = Cell(oak_cell.copy())
+    for x in range(CELL):
+        for y in range(CELL):
+            if column < 2:
+                frame = y <= 5 or x <= 6 or x >= 17
+            else:
+                frame = (y <= 6 or y >= 17) if column == 2 else (y <= 3 or y >= 21 or ((y <= 6 or y >= 17) and x <= 13))
+            if frame and oak_cell.getpixel((x, y))[3] > 200:
+                tone = stone.getpixel((x, y))
+                out.dot(x, y, tone)
+                if column < 2 and y > 6 and x in (4, 5, 6, 17, 18, 19) and (y + (x > 12) * 2) % 4 == 0:
+                    out.dot(x, y, c[1])
+                elif column < 2 and 1 <= y <= 4 and x in (7, 10, 13, 16):
+                    out.dot(x, y, c[2])
+                elif column < 2 and 1 <= y <= 4 and x in (11, 12):
+                    out.dot(x, y, c[7 if y < 3 else 6])       # keystone
+    return out.img
+
+
+def slabs(c, seed):
+    """64 px of cut slabs that repeat every way: worn edges, chips and a few cracks."""
+    out = Image.new("RGBA", (64, 64))
+    rows = ((0, 16, (0, 24, 40)), (16, 12, (10, 30, 54)), (28, 20, (0, 20, 44)), (48, 16, (12, 28, 50)))
+    for y0, tall, starts in rows:
+        for i, start in enumerate(starts):
+            end = starts[(i + 1) % len(starts)] + (64 if i == len(starts) - 1 else 0)
+            base = 3.7 + ((start * 7 + y0 * 3 + seed * 5) % 5 - 2) * 0.32
+            for x in range(start, end):
+                for y in range(y0, y0 + tall):
+                    left, up, right, down = x - start, y - y0, end - 1 - x, y0 + tall - 1 - y
+                    h = ((x % 64) * 374761393 + y * 668265263 + seed * 97) & 0xffffffff
+                    h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff
+                    r = ((h ^ (h >> 16)) & 1023) / 1023
+                    tone = base + (0.5 if r > 0.93 else -0.6 if r < 0.06 else 0)
+                    if right == 0 or down == 0:
+                        tone = 1
+                    elif left == 0 or up == 0:
+                        tone = base + 1.2
+                    elif right == 1 or down == 1:
+                        tone = base - 0.7
+                    if (left, up) in ((0, 0),) or (right, down) == (1, 1) and r > 0.4:
+                        tone = 1.4
+                    if (start + y0 + seed) % 3 == 0 and abs(left - 5 - up * 0.6 - ((up // 3) % 2)) < 0.6 and up < tall - 5:
+                        tone = base - 1.6                    # a crack
+                    out.putpixel((x % 64, y), houses.between(c, tone))
+    return out
+
+
+# --- Icons -------------------------------------------------------------------------------------
+
+def small(img):
+    """16 px of a cell, the part that shows the thing."""
+    return img.crop((4, 5, 20, 21))
+
+
+def fence_icon(c, wood):
+    out = Image.new("RGBA", (16, 16))
+    part = Cell()
+    if wood:
+        rail(part, 4, 19, 11, c); rail(part, 4, 19, 17, c)
+        for x in (5, 15):
+            stake(part, x, 7, 21, c)
+    else:
+        part = Cell(fence(E | W, c, False))
+    out.paste(part.img.crop((4, 7, 20, 23)), (0, 0))
+    return out
+
+
+def grown(sheet, height):
+    out = Image.new("RGBA", (sheet.width, height))
+    out.paste(sheet, (0, 0))
+    return out
+
+
+def main():
+    rows = len(SETS)
+    sheets = {name: Image.new("RGBA", (wide * CELL, rows * CELL)) for name, wide in (("windows", 16), ("fences", 16), ("gates", 4), ("pillars", 1))}
+    pack = houses.PACK
+    doors = Image.open(os.path.join(pack, "furniture.png")).convert("RGBA").crop((0, 0, 144, 6 * CELL))
+    doors = grown(doors, rows * CELL)
+    floors = Image.open(os.path.join(pack, "floor.png")).convert("RGBA").crop((0, 0, 64, 6 * 64))
+    floors = grown(floors, (6 + len(houses.STONES)) * 64)
+    for row, name in enumerate(SETS):
+        wood, brick = is_wood(name), name in houses.BRICKS
+        c = use(name)
+        first = "" if name == "oak" else name + "_"
+        for mask in range(16):
+            sheets["windows"].paste(window(mask, c, wood), (mask * CELL, row * CELL))
+            sheets["fences"].paste(fence(mask, c, wood), (mask * CELL, row * CELL))
+        for column in range(4):
+            sheets["gates"].paste(gate(column, c, wood), (column * CELL, row * CELL))
+        sheets["pillars"].paste(pillar(c, wood, brick), (0, row * CELL))
+        small(window(E | W, c, wood)).crop((0, 0, 16, 16)).save(os.path.join(ICONS, first + "window.png"))
+        fence_icon(c, wood).save(os.path.join(ICONS, first + "fence.png"))
+        gate(0, c, wood).crop((4, 7, 20, 23)).save(os.path.join(ICONS, first + "gate.png"))
+        icon = Image.new("RGBA", (16, 16))
+        whole = pillar(c, wood, brick)
+        icon.paste(whole.crop((4, 0, 20, 9)), (0, 0)); icon.paste(whole.crop((4, 17, 20, 24)), (0, 9))
+        icon.putdata([p if p[3] > 200 else (0, 0, 0, 0) for p in icon.get_flattened_data()])
+        icon.save(os.path.join(ICONS, first + "pillar.png"))
+        if not wood:
+            for column in range(4):
+                oak = doors.crop((column * CELL, 0, column * CELL + CELL, CELL))
+                doors.paste(stone_door(column, c, oak), (column * CELL, row * CELL))
+            doors.crop((4, row * CELL, 20, row * CELL + 9)).save(os.path.join(ICONS, name + "_door.png"))
+            icon = Image.new("RGBA", (16, 16))
+            icon.paste(doors.crop((4, row * CELL, 20, row * CELL + 14)), (0, 0)); icon.paste(doors.crop((4, row * CELL + 20, 20, row * CELL + 22)), (0, 14))
+            icon.save(os.path.join(ICONS, name + "_door.png"))
+        if name in houses.STONES:
+            i = houses.STONES.index(name)
+            floor = slabs(c, i)
+            floors.paste(floor, (0, (6 + i) * 64))
+            floor.crop((14, 18, 30, 34)).save(os.path.join(ICONS, name + "_floor.png"))
+    for name, sheet in sheets.items():
+        sheet.save(os.path.join(ART, name + ".png"))
+    doors.save(os.path.join(pack, "furniture.png"))
+    floors.save(os.path.join(pack, "floor.png"))
+    print("%d sets" % rows)
+
+
+if __name__ == "__main__":
+    main()

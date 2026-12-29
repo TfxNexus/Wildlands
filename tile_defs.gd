@@ -49,7 +49,12 @@ static func is_walkable(type: int) -> bool:
 	return get_def(type)["walkable"]
 
 
-## A door of any wood: open to the player, closed to creatures.
+## Walls, windows, doors, fences and gates: their picture goes by what is beside them.
+static func joins_up(def: Dictionary) -> bool:
+	return def.get("connects", false) or def.get("fence", false)
+
+
+## A door or gate of any material: open to the player, closed to creatures.
 static func is_door(type: int) -> bool:
 	return get_def(type).get("door", false)
 

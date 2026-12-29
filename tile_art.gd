@@ -22,7 +22,8 @@ const TERRAINS := 16  # land terrains; "terrain" in tiles.json is 0 for water, 1
 const ORDER: Array[int] = [1, 2, 3, 13, 11, 15, 16, 12, 10, 4, 5, 6, 7, 8, 14, 9]
 const DUG_SOILS := 9  # rows of digging.png: only natural ground has soil of its own
 const PATHS := 6       # kinds in paths.png ("cover" in tiles.json)
-const FLOORS := 6      # woods in floor.png, 4 rows each ("floor" in tiles.json)
+const FLOOR_PATH := "res://assets/art/pack/floor.png"
+const FLOORS := 12     # woods and stones in floor.png, 4 rows each ("floor" in tiles.json)
 const WATER_FRAMES := 4
 const WATER_FRAME_SECONDS := 0.45
 const TORCH_PATH := "res://assets/art/pack/torch.png"   # placed and in the hand
@@ -84,6 +85,10 @@ static func object_sheet(sheet: String) -> Dictionary:
 		"stations": return {"texture": load("res://assets/art/pack/stations.png"), "cell": 48}
 		"walls": return {"texture": load("res://assets/art/pack/walls.png"), "cell": 24}
 		"build": return {"texture": load("res://assets/art/pack/furniture.png"), "cell": 24}
+		"windows": return {"texture": load("res://assets/art/windows.png"), "cell": 24}
+		"fences": return {"texture": load("res://assets/art/fences.png"), "cell": 24}
+		"gates": return {"texture": load("res://assets/art/gates.png"), "cell": 24}
+		"pillars": return {"texture": load("res://assets/art/pillars.png"), "cell": 24}
 		"props": return {"texture": load("res://assets/art/pack/props.png"), "cell": TILE}
 		"trees": return {"texture": load("res://assets/art/pack/trees.png"), "cell": 64}
 		"stumps": return {"texture": load("res://assets/art/stumps.png"), "cell": 32}
@@ -110,7 +115,7 @@ static func decor_tileset() -> TileSet:
 			hazards.set_tile_animation_frame_duration(at, f, VENT_FRAME_SECONDS)
 	tiles.add_source(hazards, 1)
 	var floors := TileSetAtlasSource.new()  # source 2: laid floor
-	floors.texture = load("res://assets/art/pack/floor.png")
+	floors.texture = load(FLOOR_PATH)
 	floors.texture_region_size = Vector2i(TILE, TILE)
 	for x in 4:
 		for y in 4 * FLOORS:

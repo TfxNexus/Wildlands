@@ -214,8 +214,9 @@ func choose(recipe: Dictionary) -> void:
 ## Shows how to make an item, if it can be made.
 func look_up(item: String) -> void:
 	for recipe in Crafting.listed():
-		if item in Crafting.outputs(recipe):
-			Crafting.pick_for(recipe, item, _inventory)
+		var ways := Crafting.ways(recipe).filter(func(way: Dictionary) -> bool: return item in Crafting.outputs(way))
+		if not ways.is_empty():
+			Crafting.pick_for(ways[0], item, _inventory)
 			if not _cards.any(func(card: Dictionary) -> bool: return card["recipe"] == recipe):
 				_place = 0
 				_step_place(0)

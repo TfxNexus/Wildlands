@@ -357,15 +357,16 @@ func _rooms() -> void:
 	print("Test rooms")
 	var stood: Vector2 = w.player.position
 	var changed: int = w.data.places.size()
-	var wanted := [ItemDefs.order(), TileDefs.names().filter(func(n: String) -> bool: return TileDefs.get_def(TileDefs.id_of(n)).get("built", false)),
+	var built := TileDefs.names().filter(func(n: String) -> bool: return TileDefs.get_def(TileDefs.id_of(n)).get("built", false))
+	var wanted := [ItemDefs.order(), built.filter(func(n: String) -> bool: return not c.rooms.is_of_set(n)),
 		TileDefs.names().filter(func(n: String) -> bool: return not TileDefs.get_def(TileDefs.id_of(n)).get("built", false)),
-		w.creative_menu.creatures(w).map(func(e: Array) -> String: return e[0]), ["slime"]]
+		w.creative_menu.creatures(w).map(func(e: Array) -> String: return e[0]), ["slime"], built.filter(c.rooms.is_of_set)]
 	for i in c.rooms.ROOMS.size():
 		var start := Time.get_ticks_msec()
 		_check(c.rooms.visit(i), c.rooms.ROOMS[i])
 		var lost: Array = wanted[i].filter(func(id: String) -> bool: return not c.rooms.shown.has(id))
 		_check(lost.is_empty(), "  holds everything %s(%d ms)" % ["" if lost.is_empty() else "but %s " % [lost], Time.get_ticks_msec() - start])
-		if i in [1, 2]:
+		if i in [1, 2, 5]:
 			var there := {}
 			for cell in c.rooms._area():
 				for type: int in w.data.at(cell) + w.data.at(Levels.on(cell, 1)):

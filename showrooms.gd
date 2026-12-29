@@ -4,8 +4,13 @@ extends RefCounted
 ## a strip of land far north that nothing else uses, so they never touch what you built, and
 ## they are taken away again when you leave.
 
-const ROOMS: Array[String] = ["Everything you carry", "Everything you build", "Ground and nature", "Creatures", "Art reference"]
+const ROOMS: Array[String] = ["Everything you carry", "Everything you build", "Ground and nature", "Creatures", "Art reference", "Houses of every kind"]
 const LAND := Heights.FLAT   # landmarks.gd puts nothing here
+## The set of every wood, stone and brick: what their tile names start and end with.
+const SETS: Array[String] = ["", "BIRCH_", "PINE_", "PALM_", "MANGROVE_", "CHARRED_", "GRANITE_", "LIMESTONE_", "SANDSTONE_",
+	"SLATE_", "BASALT_", "MARBLE_", "BRICK_", "WHITE_BRICK_", "BLUE_BRICK_"]
+const SET_PIECES := {"#": "WALL", "o": "WINDOW", "D": "DOOR", ".": "FLOOR", "I": "PILLAR", "+": "FENCE", "=": "GATE"}
+const HOUSE: Array[String] = ["##o##", "o...o", "#...#", "#oDo#", "+I I+", "+   +", "++=++"]
 const APART := 128                            # tiles between two rooms
 const SIZE := Vector2i(56, 36)
 
@@ -62,7 +67,7 @@ func visit(room: int) -> bool:
 	_world.creative.teleport(middle + Vector2i(0, SIZE.y / 2 - 4))
 	_world.map.update(middle)
 	_world.refresh_view()
-	_world.change_together([_build_items, _build_buildings, _build_nature, _build_creatures, _build_look][room].bind(middle))
+	_world.change_together([_build_items, _build_buildings, _build_nature, _build_creatures, _build_look, _build_houses][room].bind(middle))
 	_world.player.camera.reset_smoothing()
 	return true
 
@@ -132,20 +137,36 @@ func _build_buildings(middle: Vector2i) -> void:
 	for tile in TileDefs.names():
 		var type := TileDefs.id_of(tile)
 		var def := TileDefs.get_def(type)
-		if not def.get("built", false):
+		if not def.get("built", false) or is_of_set(tile):
 			continue
 		var at := spots[next]
 		next += 1
-		var beside := type
-		if def.get("door", false):
-			beside = TileDefs.id_of(tile.replace("DOOR", "WALL"))
-		for x in 3:
-			if def.get("connects", false) or WorldData.slot_of(type) == WorldData.COVER:
-				_world.set_tile(at + Vector2i(x, 0), type if x == 1 else beside)
-			if WorldData.slot_of(type) == WorldData.COVER:
+		if WorldData.slot_of(type) == WorldData.COVER:
+			for x in 3:
+				_world.set_tile(at + Vector2i(x, 0), type)
 				_world.set_tile(at + Vector2i(x, 1), type)
 		_world.set_tile(at + Vector2i(1, 0), type)
 		shown[tile] = true
+
+
+## True for the walls, windows, doors and so on that stand in the room of houses.
+static func is_of_set(tile: String) -> bool:
+	return SET_PIECES.values().any(func(piece: String) -> bool: return tile.ends_with(piece) and tile.trim_suffix(piece) in SETS)
+
+
+## A small house with a yard in every wood, stone and brick. Brick has no floor: it gets paving.
+func _build_houses(middle: Vector2i) -> void:
+	var spots := _spots(middle, Vector2i(10, 8))
+	for i in SETS.size():
+		for y in HOUSE.size():
+			for x in HOUSE[y].length():
+				if not SET_PIECES.has(HOUSE[y][x]):
+					continue
+				var tile: String = SETS[i] + SET_PIECES[HOUSE[y][x]]
+				if not TileDefs.names().has(tile):
+					tile = SETS[i].trim_suffix("_") + "S"
+				_world.set_tile(spots[i] + Vector2i(x, y), TileDefs.id_of(tile))
+				shown[tile] = true
 
 
 func _build_nature(middle: Vector2i) -> void:

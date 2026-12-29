@@ -11,7 +11,8 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall"]  # sit exactly on the grid
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+	"windows", "fences", "gates", "pillars"]  # sit exactly on the grid
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
 const FLOOR_REPEAT := 4   # tiles: the planks in floor.png go on over 4 x 4 tiles
 # the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
@@ -156,7 +157,7 @@ func refresh(cell: Vector2i) -> void:
 		if is_drawn(next) and _world.cover_at(next) != WorldData.NOTHING:
 			_draw_cover(next)
 		var def := TileDefs.get_def(_world.get_tile(next))
-		if def.get("connects", false) and is_drawn(next):
+		if TileDefs.joins_up(def) and is_drawn(next):
 			_set_object(next, def)
 	for step in ROCK_AROUND:
 		var near := TileDefs.get_def(_world.get_tile(cell + step))
@@ -187,7 +188,7 @@ func refresh_many(cells: Dictionary, coast: Dictionary) -> void:
 		if _world.cover_at(cell) != WorldData.NOTHING:
 			_draw_cover(cell)
 		var def := TileDefs.get_def(_world.get_tile(cell))
-		if def.get("connects", false) or def.get("rock", false):
+		if TileDefs.joins_up(def) or def.get("rock", false):
 			_set_object(cell, def)
 	for at: Vector2i in corners:
 		if is_drawn(at):
@@ -214,11 +215,14 @@ func rock_mask(cell: Vector2i) -> int:
 	return mask
 
 
-## Which sides of a cell have a wall or door: 1 north, 2 east, 4 south, 8 west.
+## Which sides of a cell have a wall, window or door: 1 north, 2 east, 4 south, 8 west.
+## A fence or gate also joins other fences.
 func wall_mask(cell: Vector2i) -> int:
 	var mask := 0
+	var fence: bool = TileDefs.get_def(_world.get_tile(cell)).get("fence", false)
 	for i in 4:
-		if TileDefs.get_def(_world.get_tile(cell + _world.DIRS4[i])).get("connects", false):
+		var next := TileDefs.get_def(_world.get_tile(cell + _world.DIRS4[i]))
+		if next.get("connects", false) or (fence and next.get("fence", false)):
 			mask |= 1 << i
 	return mask
 
@@ -431,7 +435,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	var row := int(art["row"])
 	var sheet_name: String = art.get("sheet", "")
 	var rock := 0
-	if sheet_name == "walls":
+	if sheet_name in ["walls", "windows", "fences"]:  # a picture for every way to join up
 		col = wall_mask(cell)
 	elif sheet_name == "stones":  # a row for each stone
 		row += Materials.ROCKS.find(Materials.stone_at(_world, cell))
@@ -479,6 +483,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		vein.region_rect = Rect2((1 if rock & 4 else 0) * size, int(def["vein"]) * size, size, size)
 		vein.offset = s.offset
 		s.add_child(vein)
+	if def.get("connects", false):
+		_floor_edges(s, cell)
 	_world.add_child(s)
 	objects[cell] = s
 	if Levels.is_inside(cell):
@@ -489,6 +495,24 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		cliffs.tint(cell, s)
 	if def.has("vein"):
 		_spread_light(cell, int(def["vein"]))
+
+
+## A floor goes on to the wall beside it: walls that run up the screen are thinner than their tile.
+func _floor_edges(s: Sprite2D, cell: Vector2i) -> void:
+	if _world.cover_at(cell) != WorldData.NOTHING:
+		return
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
+		var def := TileDefs.get_def(_world.cover_at(cell + side))
+		if def.get("slot", "") != "cover" or def.has("cover"):   # nothing, or a path
+			continue
+		var half := Sprite2D.new()
+		half.texture = load(TileArt.FLOOR_PATH)
+		half.region_enabled = true
+		half.region_rect = Rect2(posmod(cell.x, FLOOR_REPEAT) * TILE + (TILE / 2.0 if side.x > 0 else 0.0),
+			(posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT) * TILE, TILE / 2.0, TILE)
+		half.position = _world.cell_to_world(cell) + Vector2(side.x * TILE / 4.0, 0) - s.position
+		half.z_index = -1   # under your feet
+		s.add_child(half)
 
 
 ## An ore faintly lights the solid rock around it, less and less until it is dark.

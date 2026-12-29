@@ -3,6 +3,15 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+**Homes and halls (2.6, first part)**
+- **Matching building sets** in 6 woods, 6 stones and 3 colours of brick: new **windows, fences, gates and pillars** for all of them, **doors** for stone and brick, and **floors** of cut stone.
+- Windows sit in the wall and close a room like one. Fences and stone garden walls join up with each other and with walls.
+- **Gates** open for you and stay shut for creatures, so a fenced yard keeps things in or out. Arrows fly over fences and gates.
+- Stone and brick pieces take more hits than wood, and a pickaxe is best for them.
+- Crafting, Build: wall, door, floor, window, fence, gate and pillar are one entry each; the arrows switch between "Of wood", "Of stone" and "Of brick".
+- A floor now goes on right up to the walls beside it, without a strip of grass.
+- Creative: all pieces are in the lists, and a new test room, "Houses of every kind", shows a small house in every material.
+
 **Heights (2.5, first part). New worlds only: older worlds stay flat.**
 - **Hills and mountains** with up to three levels, about a quarter of the land, in six kinds of rock.
 - **Cliffs** are two tiles high, taller than you. They stop you, creatures, arrows from below and bites.
