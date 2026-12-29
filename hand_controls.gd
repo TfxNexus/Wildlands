@@ -57,6 +57,13 @@ func attack() -> void:
 		_world.archery.start(false)
 		return
 	aim.pointer = pointer()
+	var roof: Roofs.Group = _world.roofs.aimed()
+	if roof != null and aim.creature(ENEMY_REACH) == null:
+		_world.player.facing = toward(Vector2.ZERO, aim.way())
+		_world.player.point_swipe(Aim.eight(aim.way()))
+		_world.effects.swing(held(), Aim.eight(aim.way()))
+		_world.roofs.strike(roof)
+		return
 	var target := aim.hit()
 	var cell := target.cell
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
@@ -114,6 +121,9 @@ func secondary() -> bool:
 			or _world.caves.interact(cell)):
 		return true
 	var id := held()
+	if Roofs.is_roof(id) and not _world.player.boating:
+		_world.roofs.put_on(id, cell)
+		return true
 	if GroundBlocks.is_block(id) and not _world.player.boating:
 		_world.hud.toast(_world.blocks.why_not(id, cell))
 		return true

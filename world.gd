@@ -59,6 +59,7 @@ var minimap: Minimap
 var survival: Survival
 var stats_screen: StatsScreen
 var building: Building
+var roofs: Roofs
 var caves: Caves
 var storage_menu: StorageMenu
 var flow: RunFlow
@@ -114,6 +115,8 @@ func _ready() -> void:
 	_actions = PlayerActions.new(self)
 	_saver = RunSaver.new(self)
 	building = Building.new(self)
+	roofs = Roofs.new(self)
+	add_child(roofs)
 	flow = RunFlow.new(self)
 	caves = Caves.new(self)
 	ground.tile_set = TileArt.water_tileset()
@@ -316,6 +319,7 @@ func _process(delta: float) -> void:
 	if _chunks.cliffs != null:
 		_chunks.cliffs.look_from(bodies.player_height(), delta)
 	_chunks.open_doors(player.position)
+	roofs.update(delta)
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)

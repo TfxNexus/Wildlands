@@ -46,6 +46,12 @@ func shown() -> Dictionary:
 			return _square(plain, false)
 		var enough: bool = Crafting.costless or _world.inventory.count(held) >= way.cells.size()
 		return _square(way.cells[0], way.why == "" and enough).merged({"cells": way.cells})
+	if Roofs.is_roof(held):
+		var what: Roofs.Plan = _world.roofs.plan(held, plain)
+		return _square(plain, what.why == "").merged({"roof": what, "piece": held})
+	var roof: Roofs.Group = _world.roofs.aimed()
+	if roof != null and not Building.PIECES.has(held):
+		return _square(plain, true).merged({"around": roof.box})
 	var drag: BuildDrag = _world.building.drag
 	if drag.is_active():
 		return _square(drag.from, true).merged({"plan": drag.plan(), "piece": drag.id})
@@ -77,6 +83,15 @@ func _draw() -> void:
 		if mark["plan"].size() > 1:
 			return
 	var color := GOOD if mark["good"] else BAD
+	if mark.has("roof") and mark["roof"].again == null and not mark["roof"].cells.is_empty():
+		for piece: Array in _world.roofs.ghost(mark["piece"], mark["roof"]):
+			draw_texture_rect_region(piece[0], piece[1], piece[2], GHOST if mark["good"] else GHOST_BAD)
+	if mark.has("around"):   # a whole roof
+		var box: Rect2i = mark["around"]
+		var edge := Rect2(box.position * 16 - Vector2i(2, 18), box.size * 16 + Vector2i(4, 2))
+		draw_rect(edge, DARK, false, 3.0)
+		draw_rect(edge, color, false, 1.0)
+		return
 	var at: Vector2 = _world.cell_to_world(mark["cell"])
 	var picture: Sprite2D = mark["picture"]
 	var top := at.y - 8.0

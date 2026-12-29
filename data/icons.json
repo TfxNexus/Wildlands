@@ -391,5 +391,20 @@
 	"white_clay_gate",
 	"white_clay_pillar",
 	"white_clay_window",
-	"window"
+	"window",
+	"basalt_roof",
+	"birch_roof",
+	"blue_clay_roof",
+	"brick_roof",
+	"charred_roof",
+	"granite_roof",
+	"limestone_roof",
+	"mangrove_roof",
+	"marble_roof",
+	"palm_roof",
+	"pine_roof",
+	"roof",
+	"sandstone_roof",
+	"slate_roof",
+	"white_clay_roof"
 ]

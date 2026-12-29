@@ -96,6 +96,7 @@ func _take_down() -> void:
 			node.queue_free()
 	_exhibits.clear()
 	_world.creative.clear_enemies()
+	_world.roofs.clear(_area())
 	_world.change_together(func() -> void:
 		for cell in _area():
 			var deck: Vector2i = _world.bridges.over(cell)
@@ -167,6 +168,10 @@ func _build_houses(middle: Vector2i) -> void:
 					tile = SETS[i].trim_suffix("_") + "S"
 				_world.set_tile(spots[i] + Vector2i(x, y), TileDefs.id_of(tile))
 				shown[tile] = true
+		for y in 4:   # the house, not its yard; every shape in turn
+			for x in 5:
+				GameState.roofs[spots[i] + Vector2i(x, y)] = [Roofs.of_row(i), i % Roofs.SHAPE_NAMES.size(), HOUSE[y][x] == "."]
+	_world.roofs.changed()
 
 
 func _build_nature(middle: Vector2i) -> void:

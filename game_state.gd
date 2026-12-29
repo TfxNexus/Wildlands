@@ -10,6 +10,7 @@ var world_gen := SaveSystem.new_gen  # which map rules this run was started with
 var inventory := Inventory.new()
 var stats := SurvivalStats.new()
 var places := {}         # Vector2i -> [ground, cover, object], only where it differs from the generated map (world_data.gd)
+var roofs := {}          # Vector2i -> [item id, shape, paid], see roofs.gd
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
 var time := DayNight.START_TIME
@@ -60,6 +61,7 @@ func new_run() -> void:
 	inventory = Inventory.new()
 	stats = SurvivalStats.new()
 	places = {}
+	roofs = {}
 	regrow = {}
 	day = 1
 	time = DayNight.START_TIME
@@ -101,6 +103,7 @@ func next_island(from_day: int) -> void:
 		world_seed = randi()
 	world_gen = SaveSystem.new_gen
 	places = {}
+	roofs = {}
 	regrow = {}
 	laid = {}
 	storage = {}
@@ -179,6 +182,7 @@ func save_game() -> bool:
 		"facing": [facing.x, facing.y],
 		"inventory": inventory.all(),
 		"tiles": WorldData.to_rows(places),
+		"roofs": Roofs.to_rows(roofs),
 		"regrow": timers,
 		"enemies": enemies,
 		"drops": drops,
@@ -223,6 +227,7 @@ func load_game() -> String:
 	for id in found:
 		inventory.set_quality(String(id), int(found[id].get("quality", 0)))
 	places = WorldData.from_rows(data["tiles"])
+	roofs = Roofs.from_rows(data.get("roofs", []))  # optional (2.6)
 	for row in data["regrow"]:
 		regrow[Levels.from_row(row)] = float(row[3])
 	enemies = data["enemies"]

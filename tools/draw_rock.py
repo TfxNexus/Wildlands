@@ -167,52 +167,35 @@ def rocks():
 
 # --- Ore ------------------------------------------------------------------------------------
 
-def chunks(put, solid, lumps, tones, seed, cracks=(), shade=lambda x, y: 0.0):
-    """Ore that breaks out of the rock: a few big lumps with flat faces, drawn from the back to
-    the front. `lumps`: (x, y, half width, half height). `cracks`: lines in the rock around it."""
-    for (x0, y0), (x1, y1) in cracks:
-        steps = int(max(abs(x1 - x0), abs(y1 - y0)))
-        for i in range(steps + 1):
-            x = round(x0 + (x1 - x0) * i / steps + (rnd(i // 2, seed) - 0.5) * 1.6)
-            y = round(y0 + (y1 - y0) * i / steps)
-            if (x, y) in solid:
-                put(x, y, tones[0])
-    for n, (cx, cy, rx, ry) in enumerate(lumps):
-        corners = 6 if rx > 2 else 5
-        turn = rnd(n, seed) * 1.0
-        ends = []
-        for i in range(corners):
-            a = turn + i * math.tau / corners
-            far = 0.88 + 0.24 * rnd(i, n, seed + 1)
-            ends.append((cx + rx * far * math.cos(a), cy + ry * far * math.sin(a)))
-        peak = (cx - rx * 0.22, cy - ry * 0.3)               # where the faces meet, towards the light
-        inside = {}
-        for x in range(int(cx - rx - 2), int(cx + rx + 3)):
-            for y in range(int(cy - ry - 2), int(cy + ry + 3)):
-                if (x, y) not in solid:
-                    continue
-                way = math.atan2(y - peak[1], x - peak[0])
-                for i in range(corners):
-                    (ax, ay), (bx, by) = ends[i], ends[(i + 1) % corners]
-                    side = lambda px, py, qx, qy: (qx - px) * (y - py) - (qy - py) * (x - px)
-                    if side(*peak, ax, ay) >= 0 and side(ax, ay, bx, by) >= 0 and side(bx, by, *peak) >= 0:
-                        mx, my = (ax + bx) / 2 - peak[0], (ay + by) / 2 - peak[1]
-                        light = -(mx * 0.6 + my * 0.8) / math.hypot(mx, my)
-                        inside[x, y] = 2.6 + 2.1 * light
-                        break
-        for x, y in inside:
-            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1)):
-                if (x + a, y + b) not in inside and (x + a, y + b) in solid:
-                    put(x + a, y + b, tones[0])
-        for (x, y), tone in inside.items():
-            if (x - 1, y) not in inside and (x, y - 1) not in inside:
-                tone += 0.8
-            put(x, y, pick(tones, max(1, min(4, tone - shade(x, y)))))
-        if rx > 2:
-            x, y = round(peak[0]), round(peak[1])
+def seams(put, tones, y0, ore, col):
+    """Metal that runs through the rock: one thick seam with thinner ones that branch off it. The
+    rock shows in between. The stone above throws its shade on it, the lower lip catches light."""
+    turn = -1 if ore % 2 else 1
+    paths = [(-9, 9, 0.0, 0.38, 2.7), (-3, 9, -3.6, -0.55, 1.5), (-9, 3, 4.4, -0.30, 1.3)]
+    inside = {}
+    for n, (start, end, at, lean, half) in enumerate(paths):
+        for step in range(start * 2, end * 2 + 1):
+            along = step / 2
+            middle = y0 + at + along * lean * turn + 0.9 * math.sin(along * 0.8 + ore * 1.7 + n * 2)
+            taper = min(1, (end - along) / 5 + 0.25, (along - start) / 5 + 0.25)
+            wide = half * taper * (0.75 + 0.5 * rnd(int(along + 20) // 2, n + ore * 5, col))
+            x = int(math.floor(12 + along))
+            for y in range(int(middle - wide - 1), int(middle + wide + 2)):
+                if abs(y - middle) <= wide:
+                    inside[x, y] = max(inside.get((x, y), 0), 1 - abs(y - middle) / (wide + 0.5))
+    for (x, y), deep in inside.items():
+        tone = 1.7 + 1.1 * deep + (rnd(x // 2, y, ore + 40) - 0.45) * 1.8
+        if (x, y - 1) not in inside:
+            tone = 0.5                                        # sunk into the rock
+        elif (x, y + 1) not in inside:
+            tone += 0.6
+        put(x, y, pick(tones, max(0, min(4, tone))))
+    for n in range(3):                                        # glints
+        best = [p for p, deep in sorted(inside.items()) if deep > 0.55 and 5 < p[0] < 18]
+        if best:
+            x, y = best[int(rnd(n, ore, 90 + col) * len(best))]
             put(x, y, tones[4])
-            if rx > 3:
-                put(x - 1, y, tones[4])
+            put(x + 1, y, tones[3])
 
 
 def crystals(put, tones, spots):
@@ -248,11 +231,7 @@ def veins():
                 y = 21 if col == 0 else 20
                 crystals(put, tones, [(8, y - 1, -2, 7, 1.5), (15, y - 1, 3, 8, 1.5), (11, y, 0, 11, 2.2), (14, y + 1, 1, 5, 1.2), (7, y + 1, -1, 4, 1.0)])
             else:
-                solid = {(x, y) for x in range(4, 20) for y in range(y0 - 1, 23)}
-                y = 17 if col == 0 else 16
-                swap = ore % 2 * 2
-                chunks(put, solid, [(15, y - 2 + swap, 3.0, 2.6), (7.5, y + 1 - swap, 2.8, 2.6), (11, y, 4.9, 4.4), (16, y + 3 - swap, 2.0, 1.8), (6, y - 3 + swap * 2, 1.4, 1.3)],
-                       tones, 70 + ore * 2 + col, [((11, y), (5, y - 5)), ((13, y), (19, y - 4)), ((12, y), (18, y + 5))])
+                seams(put, tones, 16 if col == 0 else 15, ore, col)
             sheet.paste(cell, (col * CELL, ore * CELL))
     sheet.save(os.path.join(PACK, "veins.png"))
 
@@ -272,27 +251,51 @@ def glow():
 
 
 def boulders():
-    """Iron in the boulders of the other rocks: one thick seam, and a crumb of it at the foot."""
-    tones = hexed("2b1a1c", "7c3a28", "c06c40", "ecaa78", "fff0d2")
+    """Iron in the boulders of the other rocks. The ore is part of the stone: seams that run right
+    through it, in the light and shade of the boulder itself, a little sunk in and with glints."""
+    tones = hexed("35161a", "5e2a24", "96472e", "c97443", "eba66e", "ffe2b4")
     path = os.path.join(PACK, "rocks.png")
     sheet = Image.open(path).convert("RGBA")
     stones = Image.open(os.path.join(PACK, "stones.png")).convert("RGBA")
     for column in range(6):
         rock = stones.crop((column * 32, 0, column * 32 + 32, 32))
+        old = rock.copy()
         solid = {(x, y) for x in range(32) for y in range(32) if rock.getpixel((x, y))[3] > 200}
-        solid = {p for p in solid if all((p[0] + a, p[1] + b) in solid for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
-        put = lambda x, y, c: rock.putpixel((x, y), tuple(c[:3]) + (255,)) if (x, y) in solid else None
-        light = {p: sum(rock.getpixel(p)[:3]) / 3 for p in solid}
-        shade = lambda x, y: 0.9 if light.get((x, y), 200) < 120 else 0.0
-        xs, ys = [p[0] for p in solid], [p[1] for p in solid]
-        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
-        big = min(1.0, (x1 - x0) / 24)
-        at = lambda u, v: (x0 + (x1 - x0) * u, y0 + (y1 - y0) * v)
-        u, v = [(0.42, 0.55), (0.55, 0.6), (0.5, 0.5)][column % 3]
-        cx, cy = at(u, v)
-        lumps = [(cx + 5 * big, cy - 3.4 * big, 3.2, 2.9), (cx - 4.6 * big, cy + 2.6 * big, 3.1, 2.8), (cx, cy, 4.8 * big + 0.4, 4.2 * big + 0.4),
-                 (cx + 5 * big, cy + 3.6 * big, 2.4, 2.2), (*at(0.2, 0.32), 1.9, 1.7), (*at(0.82, 0.86), 1.8, 1.6), (*at(0.6, 0.14), 1.5, 1.4)]
-        chunks(put, solid, lumps, tones, 130 + column, [((cx, cy), at(0.05, 0.3)), ((cx, cy), at(0.98, 0.35)), ((cx, cy), at(0.75, 1.0)), ((cx, cy), at(0.6, 0.05))], shade)
+        inner = {p for p in solid if all((p[0] + a, p[1] + b) in solid for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+        light = {p: sum(old.getpixel(p)[:3]) / 3 for p in inner}
+        low, high = min(light.values()), max(light.values())
+        x0, x1 = min(p[0] for p in solid), max(p[0] for p in solid)
+        y0, y1 = min(p[1] for p in solid), max(p[1] for p in solid)
+        lean = (0.55, -0.5, 0.4)[column % 3]                  # the layers of the stone, all one way
+        tall = (y1 - y0)
+        seams = [(0.30, 1.5), (0.60, 2.3), (0.88, 1.2)] if tall > 14 else [(0.42, 1.4), (0.78, 1.3)]
+
+        def seam(x, y):
+            """How deep in a seam this is, in px, or below 0."""
+            best = -9.0
+            for n, (at, half) in enumerate(seams):
+                along = (x - (x0 + x1) / 2)
+                middle = y0 + tall * at + along * lean + 1.5 * math.sin(along * 0.45 + n * 2 + column)
+                wide = half * (0.72 + 0.6 * rnd(int(along + 40) // 3, n, column))
+                best = max(best, wide - abs(y - middle))
+            return best
+        ore = {p for p in inner if seam(*p) > 0}
+        for x, y in inner:
+            if (x, y) in ore:
+                tone = 1.1 + 3.2 * (light[x, y] - low) / max(1, high - low)
+                if (x, y - 1) not in ore:
+                    tone -= 1.0                               # in the shade of the stone above it
+                elif (x, y + 1) not in ore:
+                    tone += 0.5
+                if rnd(x // 2, y, column + 9) > 0.8:
+                    tone += 1.0
+                elif rnd(x, y // 2, column + 5) < 0.16:
+                    tone -= 0.8
+                rock.putpixel((x, y), tuple(pick(tones, max(0, min(5, tone)))[:3]) + (255,))
+            elif (x, y - 1) in ore:                           # the edge of the stone below catches the light
+                rock.putpixel((x, y), tuple(mix(old.getpixel((x, y))[:3], (255, 250, 240), 0.3)[:3]) + (255,))
+            elif (x, y + 1) in ore:
+                rock.putpixel((x, y), tuple(mix(old.getpixel((x, y))[:3], INK, 0.35)[:3]) + (255,))
         sheet.paste(rock, (column * 32, 32))
     sheet.save(path)
 

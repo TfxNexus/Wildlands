@@ -264,6 +264,13 @@ static func _check(data: Variant) -> String:
 		if typeof(row) != TYPE_ARRAY or row.size() != 4 or not _is_row(row.slice(0, 3), 3) \
 				or typeof(row[3]) != TYPE_ARRAY:
 			return DAMAGED
+	var roofs: Variant = data.get("roofs", [])  # optional (2.6)
+	if typeof(roofs) != TYPE_ARRAY:
+		return DAMAGED
+	for row in roofs:
+		if typeof(row) != TYPE_ARRAY or row.size() != 6 or not _is_row(row.slice(0, 3), 3) \
+				or typeof(row[3]) != TYPE_STRING or not _is_number(row[4]) or typeof(row[5]) != TYPE_BOOL:
+			return DAMAGED
 	for key in ["tiles", "regrow", "enemies"]:
 		var rows: Variant = data.get(key)
 		if typeof(rows) != TYPE_ARRAY:

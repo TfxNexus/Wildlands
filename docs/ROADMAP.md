@@ -183,10 +183,11 @@ Replaces today's single wall, door and floor. D-062 (proposed), D-101 (the sets)
 
 - [x] Matching sets for the materials there are (6 woods, 6 stones, 3 bricks): window, fence, gate and pillar for all, doors for stone and brick, floors for stone. They join up, close rooms and are made in the crafting menu (D-101)
 
-- [ ] Material sets, the rest: thatch, log, timber frame, cobble and iron; roof and stairs for every set, **drawn together so they match**
+- [ ] Material sets, the rest: thatch, log, timber frame, cobble and iron; stairs for every set, **drawn together so they match**
 - [x] See a ghost of the piece before placing; drag for a line or a rectangle; undo the last placement; upgrade a wall in place (D-102)
 - [ ] Rotate a piece (comes with the furniture: walls, doors and fences turn by themselves)
-- [ ] Roofs that appear outside and fade when you walk in (and a key to hide them in creative mode); upper floors and cellars; balconies and towers
+- [x] Roofs for all 15 materials in three shapes, that appear outside and fade when you walk in, and H to hide them in creative mode (D-104)
+- [ ] Upper floors and cellars; balconies and towers
 - [ ] Rooms are recognised by what is in them (bedroom, kitchen, workshop, hall) and give small bonuses. No 64-tile limit (A-14)
 - [ ] Furniture: 60 pieces to start, in matching sets
 - [ ] Hang things on walls: torches, banners, shelves, trophies

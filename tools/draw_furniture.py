@@ -155,8 +155,10 @@ def chest(wood, metal, lock, is_open=False):
     base.box(17, 40, 30, 40, INK)
     base.box(17, 39, 30, 39, metal[2]); base.box(17, 39, 22, 39, metal[3])
     plate = Layer(CELL)
-    plate.box(23, 38, 25, 42, lock[2]); plate.box(23, 38, 23, 42, lock[3]); plate.box(23, 38, 25, 38, lock[4]); plate.box(25, 39, 25, 42, lock[1])
-    plate.put(24, 40, INK); plate.put(24, 41, INK)
+    # four px wide, in the very middle of the chest, with the keyhole in the middle of that
+    plate.box(22, 38, 25, 42, lock[2]); plate.box(22, 38, 25, 38, lock[4]); plate.box(22, 42, 25, 42, lock[1])
+    plate.box(22, 39, 22, 41, lock[3]); plate.box(25, 39, 25, 41, lock[3])
+    plate.box(23, 40, 24, 41, INK)
     plate.onto(base, cast=(1, 1))
     return trimmed(base)
 

@@ -161,6 +161,8 @@ func undo() -> bool:
 
 
 func _take_back(made: Dictionary) -> bool:
+	if made.has("back"):
+		return _world.roofs.undo(made)
 	var cell: Vector2i = made["cell"]
 	var piece: String = made["id"]
 	var old: String = made["old"]

@@ -454,6 +454,16 @@ func restore(cell: Vector2i) -> void:
 	_world.set_tile(cell, type)
 
 
+## Did you give this key to something else?
+static func _is_taken(key: int) -> bool:
+	return Keybinds.ACTIONS.any(func(entry: Array) -> bool: return Keybinds.key_of(entry[0]) == key)
+
+
+func hide_roofs(on: bool) -> void:
+	_world.roofs.unseen = on
+	_world.hud.toast("Roofs hidden" if on else "Roofs shown")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or not enabled() or _world.is_over() or _world.player.locked:
@@ -466,6 +476,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_world.hud.toast("Flying" if noclip else "Back on the ground")
 			now = -1.0
 		_tapped = now
+	elif key.physical_keycode == KEY_H and not _is_taken(KEY_H):
+		hide_roofs(not _world.roofs.unseen)
 	elif key.physical_keycode == KEY_PAGEUP:
 		change_level(false)
 	elif key.physical_keycode == KEY_PAGEDOWN:

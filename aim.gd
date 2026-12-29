@@ -180,7 +180,7 @@ func use() -> Target:
 
 ## Items that go on the exact tile you point at.
 static func takes_tile(id: String) -> bool:
-	return Building.PIECES.has(id) or GroundBlocks.is_block(id) or ItemDefs.tool_kind(id) == "fish" or id in ["raft", "water", "waterskin", "jug"]
+	return Building.PIECES.has(id) or Roofs.is_roof(id) or GroundBlocks.is_block(id) or ItemDefs.tool_kind(id) == "fish" or id in ["raft", "water", "waterskin", "jug"]
 
 
 ## The closest thing the held tool is for, with help on. An empty hand takes whatever

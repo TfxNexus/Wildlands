@@ -9,9 +9,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Bed, chests, furnace, anvil and campfire redrawn** with single boards, stones and iron bands. Their icons match.
 - **Hill walls** are now real blocks of stone with lit edges and deep cracks, and all 16 grounds have tufts, ripples, slabs, clods or cracks in them.
 - **Caves:** rock has a top, an edge, a face and a shadow on the floor, so you see at once what is wall and what is ground. Inside a hill the land outside goes dim, instead of staying as bright as the cave.
-- **Ore** is a few big lumps in cracks of the rock instead of many small dots; gems are crystals.
+- **Ore** runs through the rock in seams, in caves and in the boulders above ground, instead of lumps that stick out; gems are crystals. The **lock on chests** sits in the middle.
 
 **Homes and halls (2.6, first part)**
+- **Roofs** in all 15 materials: shingles of wood, slates of stone, round tiles of brick. Hold a roof and right click a closed room: one piece per tile inside, the walls are covered for free. Right click again for another shape: sloped on every side, pointed at the front, or flat.
+- From outside you see the roof; inside, only its outline stays. It turns see-through when you or a creature walk behind the house. Rooms of the same roof share one, also around corners.
+- Hit a roof to take it off, or press Ctrl+Z: every piece comes back. It comes down when more than half of its outer walls are gone. A room with a roof keeps you warmer and cooler than one without.
+- Creative: H hides all roofs, and the "Houses of every kind" have them.
 - **See it before you build:** the piece in your hand shows see-through where it will go, joined to its neighbours, and red where it can't.
 - **Drag to build:** hold the right button with a wall or fence for a line, drag across for a whole room, or fill a floor. It tells you how many pieces you need; left click cancels.
 - **Swap in place:** put a window, door or better wall right where a wall stands, or a gate in a fence. The old piece goes back into your bag.

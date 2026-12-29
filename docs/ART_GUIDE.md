@@ -20,6 +20,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
 | `stones.png` | 192×384 | 32 px cells, six pictures each. Rows 1-6: rocks in granite, limestone, sandstone, slate, basalt, marble; rows 7-12: peaks in the same order (`draw_houses.py`) |
 | `walls.png` | 384×360 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble, red, white and blue brick (`draw_houses.py`). 24 px cells, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
+| `../roofs.png` | 160×480 | One row of 32 px per material, in the order of `walls.png`: the slope to the south, north, west and east (they repeat), then the colours of ridge, edge and outline (`draw_roofs.py`). `roofs.gd` bends them over a house |
 | `windows.png`, `fences.png` (in `assets/art/`) | 384×360 | Rows and neighbour masks as in `walls.png` (`draw_pieces.py`). Stone windows have an oak frame in cut stone |
 | `gates.png` (in `assets/art/`) | 96×360 | Rows as in `walls.png`: east-west shut and open, north-south shut and open (`draw_pieces.py`) |
 | `pillars.png` (in `assets/art/`) | 24×360 | Rows as in `walls.png` (`draw_pieces.py`) |
@@ -177,7 +178,8 @@ An object that looks flat misses one of these (examples in `tools/draw_depth.py`
 3. Parts that overlap: a door is set back behind its posts, under a beam that stands out.
 4. Small things that catch light: nails, a band of iron, a ring.
 5. A shadow to the lower right, or a wet dark side and foam in water.
-6. **Ore** is a few big lumps with flat faces that sit in cracks of the rock, never many small dots (they looked like pimples).
+6. **Ore is part of the rock**, never lumps that stick out of it (they looked like pimples). It runs through the stone in seams with ragged edges, in the light and shade of the rock itself: dark along the top, where the stone hangs over it, lighter along the bottom, with two or three glints. No outline around it. Gems are crystals and may stand out.
+7. **Middle means middle:** a lock, handle or window in the middle of something with an even width is an even number of pixels wide.
 
 ### Edges and ridges: how every part is built (D-103)
 The mine head and the well set this look; the wreck, ruins, houses, furniture, cliffs and caves follow it. `Layer` in `tools/draw_shafts.py` does most of it.

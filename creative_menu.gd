@@ -305,6 +305,9 @@ func _build_you() -> void:
 	_button(grid, "Free camera: %s" % ("On" if _creative.roaming else "Off"), func() -> void:
 		_creative.roam(not _creative.roaming)
 		_build.call_deferred())
+	_button(grid, "Hide roofs (H): %s" % ("On" if _world.roofs.unseen else "Off"), func() -> void:
+		_creative.hide_roofs(not _world.roofs.unseen)
+		_build.call_deferred())
 	_button(grid, "Character: %s" % _person_name(), _next_person)
 	_note("")
 	_note("%s twice: fly or land" % Keybinds.name_of("attack"))
@@ -460,7 +463,7 @@ static func kind_of_tile(tile: String) -> String:
 static func kind_of(id: String) -> String:
 	if ItemDefs.slot(id) != "":
 		return "Wear"
-	if Building.PIECES.has(id) or GroundBlocks.is_block(id):
+	if Building.PIECES.has(id) or Roofs.is_roof(id) or GroundBlocks.is_block(id):
 		return "Build"
 	if ItemDefs.tool_kind(id) != "" or ItemDefs.value(id, "damage") > 0.0 or id == "arrow":
 		return "Tools"

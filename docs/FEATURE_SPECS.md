@@ -208,7 +208,7 @@ All in `docs/WORLD_LAYERS.md`.
 
 ### Walls, roofs and floors
 - A wall fills its tile: top face, front face, joins on all sides. Doors and windows sit **inside** the wall and take its frame.
-- A roof covers a closed room by itself when you choose "roof", with your material and one of three shapes. From outside you see it; inside it fades.
+- A roof covers a closed room by itself when you choose "roof", with your material and one of three shapes. From outside you see it; inside it fades. *(Built, D-104: one piece per tile inside; right click again changes the shape.)*
 - An upper floor needs a wall or pillar within 4 tiles below. Stairs join the levels.
 - Cellars: dig down inside the house, line the walls, add stairs.
 

@@ -241,6 +241,8 @@ func hits_needed(id: String) -> int:
 
 
 func best_tool(id: String) -> String:
+	if Roofs.is_roof(id):
+		return Roofs.best_tool(id)
 	return "mine" if id in STONE_PIECES or _is_masonry(id) else "chop"
 
 
@@ -315,7 +317,7 @@ func wake_position() -> Vector2:
 			return pos
 		for step: Vector2i in _world.DIRS4:
 			var next := cell + step
-			var wall := _is_boundary(next)
+			var wall := is_wall(next)
 			if not seen.has(next) and not wall and Vector2(next - GameState.bed).length() <= WAKE_REACH:
 				seen[next] = true
 				queue.append(next)
@@ -327,29 +329,31 @@ func wake_position() -> Vector2:
 ## True if walls, windows and doors close this cell into a space of at most ROOM_LIMIT tiles.
 func is_enclosed(cell: Vector2i) -> bool:
 	if not _rooms.has(cell):
-		_rooms[cell] = _flood_room(cell)
+		_rooms[cell] = not room(cell).is_empty()
 	return _rooms[cell]
 
 
-func _flood_room(start: Vector2i) -> bool:
-	if _is_boundary(start):
-		return false
+## The tiles of the closed room that this cell is in, or none.
+func room(start: Vector2i) -> Array[Vector2i]:
+	if is_wall(start):
+		return []
 	var queue: Array[Vector2i] = [start]
 	var seen := {start: true}
 	var i := 0
 	while i < queue.size():
 		for step: Vector2i in _world.DIRS4:
 			var next: Vector2i = queue[i] + step
-			if seen.has(next) or _is_boundary(next):
+			if seen.has(next) or is_wall(next):
 				continue
 			if queue.size() >= ROOM_LIMIT:
-				return false
+				return []
 			seen[next] = true
 			queue.append(next)
 		i += 1
-	return true
+	return queue
 
 
-func _is_boundary(cell: Vector2i) -> bool:
+## A wall, window or door: what closes a room.
+func is_wall(cell: Vector2i) -> bool:
 	var def := TileDefs.get_def(_world.get_tile(cell))
 	return def.get("connects", false) or (Levels.is_inside(cell) and def.get("rock", false))  # a room in a hill has walls of rock
