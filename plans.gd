@@ -299,7 +299,7 @@ func missing(plan: Plan) -> String:
 	var words: Array[String] = []
 	var wanted := extras(plan)
 	for id: String in wanted:
-		var lacks: int = int(wanted[id]) - _world.inventory.count(id)
+		var lacks: int = int(wanted[id]) - _world.building.stores.count(id)
 		if lacks > 0:
 			words.append(("%d x " % lacks if lacks > 1 else "") + ItemDefs.display_name(id).to_lower())
 	return "" if Crafting.costless else ", ".join(words)
@@ -318,7 +318,7 @@ func pieces(plan: Plan) -> Dictionary:
 			if id == "":
 				continue
 			if _is_crafted(id) and not Crafting.costless:
-				left[id] = int(left.get(id, _world.inventory.count(id))) - 1
+				left[id] = int(left.get(id, _world.building.stores.count(id))) - 1
 				if left[id] < 0:
 					continue
 			ids.append(id)
@@ -350,7 +350,7 @@ func problem(plan: Plan, from: Vector2i) -> String:
 	if not Crafting.costless:
 		var cost := price(plan)
 		for raw: String in cost:
-			var have: int = _world.inventory.count(raw)
+			var have: int = _world.building.stores.count(raw)
 			if have < int(cost[raw]):
 				return "Needs %d %s, you have %d" % [cost[raw], ItemDefs.display_name(raw).to_lower(), have]
 	return ""

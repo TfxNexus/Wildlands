@@ -10,6 +10,10 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Building from chests (2.6)**
+- **The hammer uses what is in chests, cupboards and barrels within 8 tiles**, on any floor of your house. Your bag pays first, and the bar shows both.
+- Ctrl+Z puts everything back where it came from.
+
 **Half walls (2.6)**
 - **Half walls** in every wood, stone and brick, for yards, porches and balconies. You look and shoot over them.
 - Click a wall with one to lower it, and with a wall to raise it again.

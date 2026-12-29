@@ -51,6 +51,8 @@ const RAW := {"": "wood", "birch": "birch_log", "pine": "pine_log", "palm": "pal
 const SMALL := Vector2i(7, 5)   # tiles: a house from one click
 const LEAST := 4                # tiles each way, with the walls
 
+const NOTHING := "-"            # no material: oak is ""
+
 var shape := HOUSE
 var material := ""
 
@@ -113,26 +115,35 @@ func piece() -> String:
 func kind() -> String:
 	if FURNITURE.has(shape):
 		return wood()
-	if Crafting.costless or (_chosen and _world.inventory.count(RAW[material]) > 0):
+	if Crafting.costless or (_chosen and _world.building.stores.count(RAW[material]) > 0):
 		return material
-	var most := 0
-	for each: String in RAW:
-		var have: int = _world.inventory.count(RAW[each])
-		if have > most:
-			most = have
-			material = each
+	var best := _most_of(RAW.keys())
+	if best != NOTHING:
+		material = best
 	return material
+
+
+## The material you carry most of, else the one the chests near you have most of.
+func _most_of(all: Array) -> String:
+	for chests: bool in [false, true]:
+		var most := 0
+		var best := NOTHING
+		for each: String in all:
+			var have: int = _world.building.stores.in_chests(RAW[each]) if chests else _world.inventory.count(RAW[each])
+			if have > most:
+				most = have
+				best = each
+		if best != NOTHING:
+			return best
+	return NOTHING
 
 
 ## The same among the woods. What you picked for the walls is kept.
 func wood() -> String:
-	if material in WOODS and (Crafting.costless or (_chosen and _world.inventory.count(RAW[material]) > 0)):
+	if material in WOODS and (Crafting.costless or (_chosen and _world.building.stores.count(RAW[material]) > 0)):
 		return material
-	var best := ""
-	for each in WOODS:
-		if _world.inventory.count(RAW[each]) > _world.inventory.count(RAW[best]):
-			best = each
-	return best
+	var best := _most_of(WOODS)
+	return best if best != NOTHING else ""
 
 
 ## The shapes on the page of the bar that is open.
@@ -158,7 +169,7 @@ func kinds() -> Array[String]:
 	for each: String in RAW:
 		if FURNITURE.has(shape) and not each in WOODS:
 			continue
-		if Crafting.costless or each == now or _world.inventory.count(RAW[each]) > 0:
+		if Crafting.costless or each == now or _world.building.stores.count(RAW[each]) > 0:
 			out.append(each)
 	return out
 
@@ -189,15 +200,15 @@ func next_kind(by: int = 1) -> void:
 
 # --- Paying -------------------------------------------------------------------------------
 
-## How many of a piece you can place: those in your bag, and with the hammer in hand what
+## How many of a piece you can place: those you have, and with the hammer in hand what
 ## your material is enough for.
 func stock(id: String) -> int:
 	if Crafting.costless:
 		return 1 << 20
-	var have: int = _world.inventory.count(id)
+	var have: int = _world.building.stores.count(id)
 	var price := worth(id)
 	if is_held() and not price.has(id):
-		have += _world.inventory.count(price.keys()[0]) / int(price.values()[0])
+		have += _world.building.stores.count(price.keys()[0]) / int(price.values()[0])
 	return have
 
 
@@ -207,21 +218,15 @@ func short_of(id: String) -> String:
 	return "You need %d %s" % [price.values()[0], ItemDefs.display_name(price.keys()[0]).to_lower()]
 
 
-## Takes the price of some pieces out of your bag. Returns what it took, to give it back.
+## Takes the price of some pieces out of your bag and the chests near you. Returns what it took, to give it back.
 func pay(id: String, times: int = 1) -> Dictionary:
 	if Crafting.costless:
 		return {}
-	var out := {}
-	var ready := mini(times, _world.inventory.count(id))   # pieces from before the hammer go first
+	var ready := mini(times, _world.building.stores.count(id))   # pieces from before the hammer go first
+	var price := {} if ready == times else worth(id, times - ready)
 	if ready > 0:
-		_world.inventory.remove(id, ready)
-		out[id] = ready
-	if ready < times:
-		var price := worth(id, times - ready)
-		for raw: String in price:
-			_world.inventory.remove(raw, price[raw])
-			out[raw] = price[raw]
-	return out
+		price[id] = int(price.get(id, 0)) + ready
+	return _world.building.stores.take(price)
 
 
 # --- A whole house ---------------------------------------------------------------------------
@@ -289,8 +294,8 @@ func house_problem(box: Rect2i, of: String) -> String:
 	if not Crafting.costless:
 		var price := house_price(box, of)
 		for raw: String in price:
-			if _world.inventory.count(raw) < int(price[raw]):
-				return "Needs %d %s, you have %d" % [price[raw], ItemDefs.display_name(raw).to_lower(), _world.inventory.count(raw)]
+			if _world.building.stores.count(raw) < int(price[raw]):
+				return "Needs %d %s, you have %d" % [price[raw], ItemDefs.display_name(raw).to_lower(), _world.building.stores.count(raw)]
 	return ""
 
 

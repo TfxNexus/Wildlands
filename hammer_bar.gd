@@ -5,6 +5,7 @@ extends VBoxContainer
 
 const PLAIN := Color("cfc4e0")
 const SHORT := Color("ff8a7a")
+const MOST_SHOWN := 999   # what fits in a slot
 
 var _world: Node2D
 var _hammer: Hammer
@@ -106,7 +107,7 @@ func refresh() -> void:
 	var plan: Plans.Plan = _hammer.plans.now() if _hammer.shape == Hammer.PLAN else null
 	var why := drag.plan_problem() if plan != null else ""
 	var box: Rect2i = drag.house_box() if _hammer.shape == Hammer.HOUSE else Rect2i()
-	var counts := all.map(func(each: String) -> int: return _world.inventory.count(Hammer.RAW[each]))
+	var counts := all.map(func(each: String) -> Array: return [_world.inventory.count(Hammer.RAW[each]), _world.building.stores.count(Hammer.RAW[each])])
 	var up: Storeys.Plan = _storey()
 	var now := [_hammer.plans.chosen, _hammer.plans.names(), plan, why, _sure, _hammer.plans.missing(plan) if plan != null else "", up.price if up != null else {}, up.why if up != null else "", _hammer.shape, kind, all, counts, box.size, drag.is_active(), Crafting.costless, Keybinds.name_of("build_shape"), Keybinds.name_of("build_kind"), Keybinds.name_of("build_page"), Keybinds.name_of("restart")]
 	if now == _shown:
@@ -125,14 +126,14 @@ func refresh() -> void:
 		_fill_plans()
 	for each: String in _kinds:
 		_kinds[each].visible = each in all
-		Hud.fill_slot(_kinds[each], [Hammer.RAW[each], _world.inventory.count(Hammer.RAW[each])])
+		Hud.fill_slot(_kinds[each], [Hammer.RAW[each], mini(_world.building.stores.count(Hammer.RAW[each]), MOST_SHOWN)])
 		Hud.mark_slot(_kinds[each], each == kind)
 	_title.text = title(box)
 	_title.add_theme_color_override("font_color", Color("ffe9a8") if _enough(box) else SHORT)
 	_hint.text = up.why if up != null and up.why != "" else _plan_hint(plan, why) if _hammer.shape == Hammer.PLAN else hint_of(_hammer.shape)
 	var lacks: String = _hammer.plans.missing(plan) if plan != null else ""
 	_lacks.visible = lacks != ""
-	_lacks.text = "Placed too if you bring it: %s" % lacks
+	_lacks.text = "Placed too if you have it: %s" % lacks
 	for i in _tabs.size():
 		_tabs[i].modulate = Color.WHITE if i == _hammer.page_of(_hammer.shape) else Color(0.6, 0.6, 0.7)
 	_page_key.text = Keybinds.name_of("build_page")
@@ -208,7 +209,7 @@ func _price(box: Rect2i) -> Dictionary:
 
 func _enough(box: Rect2i) -> bool:
 	var price := _price(box)
-	return Crafting.costless or price.keys().all(func(raw: String) -> bool: return _world.inventory.count(raw) >= int(price[raw]))
+	return Crafting.costless or price.keys().all(func(raw: String) -> bool: return _world.building.stores.count(raw) >= int(price[raw]))
 
 
 ## "Cottage 7 x 6: 62 wood (you have 99)".
@@ -222,7 +223,7 @@ func _plan_title() -> String:
 	var price := _price(Rect2i())
 	var parts: Array[String] = []
 	for raw: String in price:
-		parts.append("%d %s (%d)" % [price[raw], ItemDefs.display_name(raw).to_lower(), _world.inventory.count(raw)])
+		parts.append("%d %s (%d)" % [price[raw], ItemDefs.display_name(raw).to_lower(), _world.building.stores.count(raw)])
 	return "%s: %s" % [what, ", ".join(parts)]
 
 
@@ -239,4 +240,5 @@ func title(box: Rect2i) -> String:
 	if parts.is_empty():
 		return what
 	var price := int(parts.values()[0])
-	return "%s: %d %s, you have %d" % [what, price, name, _world.inventory.count(raw)]
+	var near: int = _world.building.stores.in_chests(raw)
+	return "%s: %d %s, you have %d%s" % [what, price, name, _world.inventory.count(raw), " + %d in chests" % near if near > 0 else ""]

@@ -77,10 +77,12 @@ func _clear(items: Dictionary = {}) -> void:
 	w.roofs.changed()
 	w.player.position = w.cell_to_world(here)
 	w.player.facing = Vector2i.UP
+	var lawn := [w.T.GRASS, WorldData.NOTHING, WorldData.NOTHING]
 	w.change_together(func() -> void:
 		for x in range(-16, 17):
 			for y in range(-16, 17):
-				w.set_place(here + Vector2i(x, y), [w.T.GRASS, WorldData.NOTHING, WorldData.NOTHING]))
+				if w.data.at(here + Vector2i(x, y)) != lawn:   # only what changed: it is quicker
+					w.set_place(here + Vector2i(x, y), lawn))
 	for id: String in w.inventory.all().keys():
 		w.inventory.remove(id, w.inventory.count(id))
 	w.inventory.add("hammer", 1)
@@ -233,7 +235,8 @@ func _own() -> void:
 	_click()
 	var corner := here + Vector2i(-3, -6)
 	w.furniture.face(here + Vector2i(-1, -2), 2)
-	state.storage[here + Vector2i(2, -5)] = {"wood": 5}
+	state.storage[here + Vector2i(2, -5)] = ChestSlots.empty()
+	ChestSlots.add(state.storage[here + Vector2i(2, -5)], "berries", 5, 0)
 	plans.pick("copy")
 	_check(w.controls.held_piece() == "copy", "the copy tool")
 	drag.start("copy", corner + Vector2i(-2, -3))

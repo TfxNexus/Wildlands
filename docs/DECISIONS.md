@@ -750,3 +750,12 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Decision:** 15 pieces (tiles 259 to 273, `half` in `data/tiles.json`), one per material, for one wood, stone or brick. In the rules it is a fence: it joins walls, fences and gates, you shoot over it, it closes no room and carries no floor. It is drawn by the code that draws the walls, so logs, stones and bricks match.
 - **Lowering:** A click with a half wall on a wall or window lowers it, unless it carries a floor above; a wall raises it again. Dragging half walls along a house leaves the house as it is, so a yard never opens your rooms.
 - **Consequences:** A wall that stops beside a fence or half wall now has no gap to it, and porch floors reach their thin sides.
+
+## D-114: The hammer builds from chests nearby
+- **Status:** Accepted and built in 2.6, awaiting the owner's approval
+- **Context:** A hall costs 274 wood. You had to carry all of it, though it lay in a chest beside you (D-105 left this open).
+- **Decision:** With the hammer in hand, everything in chests, cupboards and barrels within 8 tiles counts, on any floor of the house and in the cellar. Your bag pays first. Plans take beds, torches and other crafted things from there too. `stores.gd` is the one place that counts, takes and puts back.
+- **Ctrl+Z:** Puts everything back in the chest it came from. Is the chest gone or full, it goes to your bag.
+- **Which material:** The hammer still begins with what you carry most of; the chests decide only when your bag has nothing to build with.
+- **Not included:** Crafting still takes from your bag alone; that belongs to stations with a queue (FEATURE_SPECS). Chests found in the world don't count, only what you placed.
+- **Consequences:** Code that pays for building must use `building.stores`, not the bag, and keep what `take()` returns for undo.

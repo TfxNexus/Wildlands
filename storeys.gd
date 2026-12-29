@@ -220,9 +220,9 @@ func stairs_problem(cell: Vector2i, id: String) -> String:
 			if why != "" and not why.begins_with("Too far"):   # the stairs hold these two
 				return why
 	var price := stairs_price(cell, id)
-	if not Crafting.costless and _world.inventory.count(id) == 0:
+	if not Crafting.costless and _world.building.stores.count(id) == 0:
 		for raw: String in price:
-			if _world.inventory.count(raw) < int(price[raw]):
+			if _world.building.stores.count(raw) < int(price[raw]):
 				return "Needs %d %s with the floor above" % [price[raw], ItemDefs.display_name(raw).to_lower()]
 	return ""
 
@@ -243,12 +243,7 @@ func put_stairs(id: String, cell: Vector2i) -> Dictionary:
 	var price := stairs_price(cell, id)
 	var step := begin([cell, up, up + Vector2i.UP], id)
 	if not Crafting.costless:
-		if _world.inventory.count(id) > 0:   # from before, or a gift
-			_world.inventory.remove(id, 1)
-			step["paid"] = {id: 1}
-		else:
-			take(price)
-			step["paid"] = price
+		step["paid"] = _world.building.stores.take({id: 1} if _world.building.stores.count(id) > 0 else price)   # one from before goes first
 	for spot: Vector2i in [up, up + Vector2i.UP]:
 		if not has(spot) and Levels.of(spot) > 0:
 			_world.set_tile(spot, TileDefs.id_of(Building.PIECES[laid]))
@@ -295,7 +290,7 @@ func blocks(cell: Vector2i, box: Rect2, creature: bool) -> bool:
 
 ## One more floor on the room around this cell, or the room you are in.
 func plan(cell: Vector2i, of: String) -> Plan:
-	var wanted := [cell, of, _world.building.changes, _world.inventory.all(), GameState.roofs.size(), Crafting.costless]
+	var wanted := [cell, of, _world.building.changes, _world.building.stores.stamp(), GameState.roofs.size(), Crafting.costless]
 	if _plan == null or wanted != _plan_for:
 		_plan_for = wanted
 		_plan = _make_plan(cell, of)
@@ -435,8 +430,8 @@ func count(out: Plan) -> void:
 			out.price[raw] = int(out.price.get(raw, 0)) + int(Hammer.worth(id)[raw])
 	if not Crafting.costless:
 		for raw: String in out.price:
-			if _world.inventory.count(raw) < int(out.price[raw]):
-				out.why = "Needs %d %s, you have %d" % [out.price[raw], ItemDefs.display_name(raw).to_lower(), _world.inventory.count(raw)]
+			if _world.building.stores.count(raw) < int(out.price[raw]):
+				out.why = "Needs %d %s, you have %d" % [out.price[raw], ItemDefs.display_name(raw).to_lower(), _world.building.stores.count(raw)]
 
 
 ## What the hammer would add to a house here: one more floor or a cellar. Null for other shapes.
@@ -457,8 +452,7 @@ func build(cell: Vector2i, of: String) -> bool:
 		touched.append(what.stairs)
 	var step := begin(touched, Hammer.STOREY)
 	if not Crafting.costless:
-		take(what.price)
-		step["paid"] = what.price
+		step["paid"] = _world.building.stores.take(what.price)
 	for up: Vector2i in what.cells:
 		var place: Array = what.cells[up]
 		_world.set_place(up, [WorldData.NOTHING, TileDefs.id_of(Building.PIECES[place[0]]),
@@ -499,11 +493,6 @@ func end(step: Dictionary) -> Dictionary:
 	for cell: Vector2i in step["storey"]:
 		step["after"][cell] = _world.data.at(cell)
 	return step
-
-
-func take(price: Dictionary) -> void:
-	for raw: String in price:
-		_world.inventory.remove(raw, int(price[raw]))
 
 
 ## Ctrl+Z (build_drag.gd). False if you are up there, or something changed since.

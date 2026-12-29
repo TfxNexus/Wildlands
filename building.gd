@@ -25,6 +25,7 @@ const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stan
 var _world: Node2D
 var drag: BuildDrag
 var hammer: Hammer
+var stores: Stores
 var changes := 0  # goes up whenever the map changes
 var _edge := -1  # how much of the map there was when a search came to its end
 var _rooms := {}  # cell -> the closed room it is in, or [], cleared whenever the map changes
@@ -34,6 +35,7 @@ func _init(world: Node2D) -> void:
 	_world = world
 	drag = BuildDrag.new(world)
 	hammer = Hammer.new(world)
+	stores = Stores.new(world)
 	_world.tile_changed.connect(func(_cell: Vector2i, _old: int, _new: int) -> void:
 		changes += 1
 		_rooms.clear())
@@ -189,8 +191,14 @@ func restore(cell: Vector2i, place: Array) -> void:
 		_choose_other_bed()
 
 
-## Into your bag, or on the ground when it is full.
+## Into your bag, or on the ground when it is full. What came out of a chest goes back there.
 func keep(things: Dictionary, cell: Vector2i) -> void:
+	if things.has(Stores.CHESTS):
+		things = things.duplicate()
+		var over := stores.put_back(things[Stores.CHESTS])
+		things.erase(Stores.CHESTS)
+		for id: String in over:
+			things[id] = int(things.get(id, 0)) + int(over[id])
 	for id: String in things:
 		var fits := mini(int(things[id]), _world.drops.room(id))
 		if fits > 0:

@@ -204,7 +204,7 @@ All in `docs/WORLD_LAYERS.md`.
 - Hold the **hammer** and a wheel of shapes opens: wall, half wall, door, window, floor, roof, stairs, fence, gate, pillar. Pick the material from what you carry or have in chests nearby.
 - A ghost shows the piece in place, green or red with the reason. Drag draws a line or a room. R turns it. Ctrl+Z takes back the last placement and returns the material.
 - Hit a wall with better material in hand to upgrade it in place. Taking down returns everything.
-- Placing costs material directly; there is no separate step of crafting walls. *(Built, D-105: a bar instead of a wheel, with a whole house as its first shape. Half walls came with D-113. Materials from chests are left. R turns furniture, D-109.)*
+- Placing costs material directly; there is no separate step of crafting walls. *(Built, D-105: a bar instead of a wheel, with a whole house as its first shape. Half walls came with D-113. So did materials from chests within 8 tiles, D-114. R turns furniture, D-109.)*
 
 ### Walls, roofs and floors
 - A wall fills its tile: top face, front face, joins on all sides. Doors and windows sit **inside** the wall and take its frame.

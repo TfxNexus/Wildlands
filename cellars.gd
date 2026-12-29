@@ -17,7 +17,7 @@ func _init(world: Node2D) -> void:
 
 ## A cellar under the room around this cell, or the room you are in. `why` says what stops it.
 func plan(cell: Vector2i, of: String) -> Storeys.Plan:
-	var wanted := [cell, of, _world.building.changes, _world.inventory.all(), Crafting.costless]
+	var wanted := [cell, of, _world.building.changes, _world.building.stores.stamp(), Crafting.costless]
 	if _plan == null or wanted != _plan_for:
 		_plan_for = wanted
 		_plan = _make_plan(cell, of)
@@ -115,8 +115,7 @@ func build(cell: Vector2i, of: String) -> bool:
 			_world.set_tile(low, _world.T.CAVE_FLOOR)
 	var step: Dictionary = _world.storeys.begin(what.cells.keys() + [opening], Hammer.CELLAR)
 	if not Crafting.costless:
-		_world.storeys.take(what.price)
-		step["paid"] = what.price
+		step["paid"] = _world.building.stores.take(what.price)
 	_world.change_together(func() -> void:
 		for low: Vector2i in what.cells:
 			var place: Array = what.cells[low]

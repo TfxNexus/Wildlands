@@ -6,7 +6,7 @@
 - **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built and the caves have a level of their own; you can dig into hillsides, rope bridges join them, there are many ways down into the caves, and rivers with waterfalls. All its tasks are built; the owner's check is next. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.4.0` on 2026-12-28 (earlier: `v2.2.0`, `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.4.0`.
 - **Godot:** 4.8 stable. **World gen:** 11 (rivers; 10 has more ways down; 9 has slopes that climb, more hills; 8 has broad hills with cliffs two tiles high; 7 and 6 have low cliffs, 5 and before are flat). **Save version:** 8.
-- **Tests:** 56 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
+- **Tests:** 57 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
@@ -15,7 +15,7 @@
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
 5. **2.3 Ground and materials** (D-074 to D-084) and **2.4 Creative workshop** (D-085) are built.
 6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-096), caves are on level -1 (D-089), you can dig into hillsides (D-097) and there are ropes and bridges (D-098); there are new ways down (D-099), and rivers with waterfalls (D-100); all wait for the owner's check. The owner asked on 2026-12-29 to go on without checking in between. All tasks of 2.5 are built; after the check comes its release, then 2.6 (Homes and halls).
-7. **2.6 Homes and halls** has begun: the matching sets are built (D-101). So are the preview, dragging, swapping in place and undo (D-102), and roofs (D-104). The hammer builds straight from materials, a whole house at once if you like, and walls are taller (D-105). Upper floors with stairs and balconies are built (D-106). So are cellars (D-107). Rooms are recognised by what is in them and give small bonuses (D-108). Furniture is built: ten pieces in six woods (D-109). Torches, banners, shelves and trophies hang on walls (D-110). Slimes gnaw through wood from day 6, stone holds (D-111). Twelve plans and copies of your own go down with one click (D-112). Half walls in all 15 materials (D-113). Next: building with materials from chests nearby.
+7. **2.6 Homes and halls** has begun: the matching sets are built (D-101). So are the preview, dragging, swapping in place and undo (D-102), and roofs (D-104). The hammer builds straight from materials, a whole house at once if you like, and walls are taller (D-105). Upper floors with stairs and balconies are built (D-106). So are cellars (D-107). Rooms are recognised by what is in them and give small bonuses (D-108). Furniture is built: ten pieces in six woods (D-109). Torches, banners, shelves and trophies hang on walls (D-110). Slimes gnaw through wood from day 6, stone holds (D-111). Twelve plans and copies of your own go down with one click (D-112). Half walls in all 15 materials (D-113). The hammer also builds from chests, cupboards and barrels nearby (D-114). Next: more material sets.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -30,6 +30,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Hammer:** craft one (2 wood, 2 stone), hold it, right click for a small house. Then drag one of your own size. Is it clear without explanation?
 - [ ] Change shape and material by clicking the bar and with T and G; swap a wall for a window; take things down with left click
 - [ ] Are the walls tall enough now? Walk in: the front wall should drop so you see the room
+- [ ] **Chests nearby:** put your wood and stone in a chest, stand within 8 tiles with the hammer and build. Is it clear on the bar what you have? Does Ctrl+Z put it back in the chest?
 - [ ] **Half walls:** hold the hammer, press T until the low wall, and drag a yard in front of a house. Does it look right beside the tall walls? Click a wall of your house to lower it, and raise it again with a wall
 - [ ] **Plans:** hold the hammer and press V until "Plans". Put down a hut and a cottage, turn one with R. Is it clear what it costs and what a bed or chest in your bag does? Copy your own house with the last picture and build it again
 - [ ] Which of the twelve do you like least? Which one is missing?
