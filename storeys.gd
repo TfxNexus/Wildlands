@@ -13,7 +13,6 @@ const RISE := 130.0         # px per second that a floor comes down to you when 
 const NEAR := 44            # tiles: further ones are not drawn
 const DIM := 0.62           # of the land outside while you are upstairs
 const VEIL_ROOM := 14       # tiles around the house
-const STAIRS_COST := 4
 const TOO_HIGH := "That is as high as you can build"
 const NO_STAIRS := "No room for stairs: they need three free tiles behind each other"
 const THICK := 4            # px of a floor's edge
@@ -229,11 +228,14 @@ func stairs_problem(cell: Vector2i, id: String) -> String:
 
 ## With the two tiles of floor that they lead to.
 func stairs_price(cell: Vector2i, id: String) -> Dictionary:
-	var raw: String = Hammer.worth(id).keys()[0]
+	var out := Hammer.worth(id)
 	if Levels.is_cave(cell):
-		return {raw: STAIRS_COST}
+		return out
 	var missing := [above(cell), above(cell) + Vector2i.UP].filter(func(spot: Vector2i) -> bool: return not has(spot)).size()
-	return {raw: STAIRS_COST + missing}
+	var laid := Hammer.worth(Hammer.piece_of("floor", Hammer.parts(id)[1]), missing) if missing > 0 else {}
+	for raw: String in laid:
+		out[raw] = int(out.get(raw, 0)) + int(laid[raw])
+	return out
 
 
 ## Builds stairs and the opening above them. Returns what Ctrl+Z needs.

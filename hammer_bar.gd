@@ -70,7 +70,7 @@ func _ready() -> void:
 	row = _tray(_kind_key)
 	for kind: String in Hammer.RAW:
 		var slot := Hud.make_slot()
-		slot.tooltip_text = ItemDefs.display_name(Hammer.RAW[kind])
+		slot.tooltip_text = ItemDefs.display_name(Hammer.RAW[kind]) if not Hammer.ALSO.has(kind) else "%s and %s" % [ItemDefs.display_name(Hammer.RAW[kind]), ItemDefs.display_name(Hammer.ALSO[kind]).to_lower()]
 		slot.pressed.connect(func() -> void: _hammer.pick_kind(kind))
 		row.add_child(slot)
 		_kinds[kind] = slot
@@ -107,7 +107,7 @@ func refresh() -> void:
 	var plan: Plans.Plan = _hammer.plans.now() if _hammer.shape == Hammer.PLAN else null
 	var why := drag.plan_problem() if plan != null else ""
 	var box: Rect2i = drag.house_box() if _hammer.shape == Hammer.HOUSE else Rect2i()
-	var counts := all.map(func(each: String) -> Array: return [_world.inventory.count(Hammer.RAW[each]), _world.building.stores.count(Hammer.RAW[each])])
+	var counts := all.map(func(each: String) -> Array: return [_world.inventory.count(Hammer.RAW[each]), _hammer.has(each)])
 	var up: Storeys.Plan = _storey()
 	var now := [_hammer.plans.chosen, _hammer.plans.names(), plan, why, _sure, _hammer.plans.missing(plan) if plan != null else "", up.price if up != null else {}, up.why if up != null else "", _hammer.shape, kind, all, counts, box.size, drag.is_active(), Crafting.costless, Keybinds.name_of("build_shape"), Keybinds.name_of("build_kind"), Keybinds.name_of("build_page"), Keybinds.name_of("restart")]
 	if now == _shown:
@@ -126,7 +126,7 @@ func refresh() -> void:
 		_fill_plans()
 	for each: String in _kinds:
 		_kinds[each].visible = each in all
-		Hud.fill_slot(_kinds[each], [Hammer.RAW[each], mini(_world.building.stores.count(Hammer.RAW[each]), MOST_SHOWN)])
+		Hud.fill_slot(_kinds[each], [Hammer.RAW[each] if not Hammer.ALSO.has(each) else each + "_wall", mini(_hammer.has(each), MOST_SHOWN)])
 		Hud.mark_slot(_kinds[each], each == kind)
 	_title.text = title(box)
 	_title.add_theme_color_override("font_color", Color("ffe9a8") if _enough(box) else SHORT)
@@ -221,10 +221,13 @@ func _plan_title() -> String:
 	if Crafting.costless:
 		return what + ": free"
 	var price := _price(Rect2i())
-	var parts: Array[String] = []
-	for raw: String in price:
-		parts.append("%d %s (%d)" % [price[raw], ItemDefs.display_name(raw).to_lower(), _world.building.stores.count(raw)])
-	return "%s: %s" % [what, ", ".join(parts)]
+	return "%s: %s" % [what, _parts_of(price)]
+
+
+## "70 granite (99), 14 oak log (159)": what it takes, and what you have.
+func _parts_of(price: Dictionary) -> String:
+	return ", ".join(price.keys().map(func(raw: String) -> String:
+		return "%d %s (%d)" % [price[raw], ItemDefs.display_name(raw).to_lower(), _world.building.stores.count(raw)]))
 
 
 ## "Birch wall: 1 birch log each, you have 34".
@@ -239,6 +242,8 @@ func title(box: Rect2i) -> String:
 	var parts := _price(box)
 	if parts.is_empty():
 		return what
+	if parts.size() > 1:
+		return "%s: %s" % [what, _parts_of(parts)]
 	var price := int(parts.values()[0])
 	var near: int = _world.building.stores.in_chests(raw)
 	return "%s: %d %s, you have %d%s" % [what, price, name, _world.inventory.count(raw), " + %d in chests" % near if near > 0 else ""]

@@ -19,17 +19,17 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `objects.png` | 64×96 | No longer drawn by the game since 2.2 |
 | `camp.png` | 48×48 | Leaf shelter, item `leanto` (`draw_shelter.py`, which also makes its icon) |
 | `stones.png` | 192×384 | 32 px cells, six pictures each. Rows 1-6: rocks in granite, limestone, sandstone, slate, basalt, marble; rows 7-12: peaks in the same order (`draw_houses.py`) |
-| `walls.png` | 384×510 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble, red, white and blue brick (`draw_houses.py`). Cells of 24×34 px, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
+| `walls.png` | 384×646 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble, red, white and blue brick (`draw_houses.py`). Cells of 24×34 px, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
 | `../roofs.png` | 160×480 | One row of 32 px per material, in the order of `walls.png`: the slope to the south, north, west and east (they repeat), then the colours of ridge, edge and outline (`draw_roofs.py`). `roofs.gd` bends them over a house |
-| `windows.png` (24×34 cells), `fences.png` (24×24), both in `assets/art/` | 384×510, 384×360 | Rows and neighbour masks as in `walls.png` (`draw_pieces.py`). Stone windows have an oak frame in cut stone |
-| `halfwalls.png` (in `assets/art/`) | 384×510 | 24×34 cells. Rows and columns as in `walls.png`, 13 px high (`draw_pieces.py`, `half_wall` in `draw_walls.py`) |
-| `gates.png` (in `assets/art/`) | 96×360 | Rows as in `walls.png`: east-west shut and open, north-south shut and open (`draw_pieces.py`) |
-| `low_walls.png` (in `assets/art/`) | 144×360 | Rows as in `walls.png`: walls between you and the room you are in, knee high (joined to nothing, east, west, both), then the door shut and open (`draw_pieces.py`) |
-| `steps.png` (in `assets/art/`) | 72×510 | 24×34 cells. Rows as in `walls.png`: stairs from below, the railing upstairs, the opening in the floor (`draw_steps.py`) |
+| `windows.png` (24×34 cells), `fences.png` (24×24), both in `assets/art/` | 384×646, 384×360 | Rows and neighbour masks as in `walls.png` (`draw_pieces.py`). Stone windows have an oak frame in cut stone |
+| `halfwalls.png` (in `assets/art/`) | 384×646 | 24×34 cells. Rows and columns as in `walls.png`, 13 px high (`draw_pieces.py`, `half_wall` in `draw_walls.py`) |
+| `gates.png` (in `assets/art/`) | 96×456 | Rows as in `walls.png`: east-west shut and open, north-south shut and open (`draw_pieces.py`) |
+| `low_walls.png` (in `assets/art/`) | 144×456 | Rows as in `walls.png`: walls between you and the room you are in, knee high (joined to nothing, east, west, both), then the door shut and open (`draw_pieces.py`) |
+| `steps.png` (in `assets/art/`) | 72×646 | 24×34 cells. Rows as in `walls.png`: stairs from below, the railing upstairs, the opening in the floor (`draw_steps.py`) |
 | `joinery.png` (in `assets/art/`) | 1608×204 | 24×34 cells, a row per wood. 16 pictures each for table, counter and bench (which sides go on, as in `fences.png`), four ways (towards you, left, away, right) for chair, bookshelf and cupboard, then stool, barrel, planter and four frames of the lamp (`draw_joinery.py`) |
 | `hangings.png` (in `assets/art/`) | 168×306 | 24×34 cells that lie exactly over a wall. Row 0 the torch (4 frames), 1 banners (6 colours), 2-7 shelves (a row per wood, 4 fillings), 8 trophies (`draw_hangings.py`; faces are drawn as half a picture and mirrored) |
-| `pillars.png` (in `assets/art/`) | 24×510 | 24×34 cells. Rows as in `walls.png` (`draw_pieces.py`) |
-| `doors.png` (in `assets/art/`; `furniture.png` is only a step on the way) | 96×510 | 24×34 cells. One row per material, as in `walls.png` (`floor.png` has the woods and stones, 64 px each; those of stone and brick come from `draw_pieces.py`). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
+| `pillars.png` (in `assets/art/`) | 24×646 | 24×34 cells. Rows as in `walls.png` (`draw_pieces.py`) |
+| `doors.png` (in `assets/art/`; `furniture.png` is only a step on the way) | 96×646 | 24×34 cells. One row per material, as in `walls.png` (`floor.png` has the woods and stones, 64 px each; those of stone and brick come from `draw_pieces.py`). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | No longer used by the game |
 | `wreck.png` | 112×112 | The shipwreck (`draw_wreck.py`) |

@@ -6,6 +6,7 @@ extends SceneTree
 const WOODS: Array[String] = ["", "birch_", "pine_", "palm_", "mangrove_", "charred_"]
 const STONES: Array[String] = ["granite_", "limestone_", "sandstone_", "slate_", "basalt_", "marble_"]
 const BRICKS: Array[String] = ["brick_", "white_clay_", "blue_clay_"]
+const MORE: Array[String] = ["thatch_", "timber_", "cobble_", "iron_"]
 const SHAPES: Array[String] = ["wall", "window", "door", "fence", "gate", "pillar", "halfwall"]
 
 var _failed := 0
@@ -76,7 +77,7 @@ func _every_piece() -> void:
 	var drawn := true
 	var again := true
 	var looks := {}
-	for set_name: String in WOODS + STONES + BRICKS:
+	for set_name: String in WOODS + STONES + BRICKS + MORE:
 		for shape: String in SHAPES + (["floor"] if not set_name in BRICKS else []):
 			var id := set_name + shape
 			if not (ItemDefs.has_item(id) and w.building.PIECES.has(id) and Icons.region(id) != Icons.region("no such thing")):
@@ -107,7 +108,7 @@ func _every_piece() -> void:
 			w.inventory.remove(back.keys()[0], w.inventory.count(back.keys()[0]))
 	_check(whole, "each has an item, a tile and an icon")
 	_check(drawn, "each has a picture")
-	_check(looks.size() == 15 * SHAPES.size(), "and no two are the same (%d)" % looks.size())
+	_check(looks.size() == 19 * SHAPES.size(), "and no two are the same (%d)" % looks.size())
 	_check(again, "each can be placed and taken back")
 	_check(w.building.hits_needed("marble_gate") > w.building.hits_needed("birch_gate") and w.building.best_tool("slate_floor") == "mine"
 		and w.building.best_tool("blue_clay_window") == "mine" and w.building.best_tool("palm_window") == "chop", "stone is stronger and wants a pickaxe")
@@ -125,7 +126,7 @@ func _recipes() -> void:
 			if not shape in kind.WHOLE and not (ItemDefs.has_item(id) and ItemDefs.has_item(kind.RAW[of])):
 				_check(false, "the hammer makes %s, which does not exist" % id)
 	var missing: Array[String] = []
-	for set_name: String in WOODS + STONES + BRICKS:
+	for set_name: String in WOODS + STONES + BRICKS + MORE:
 		for shape: String in SHAPES + (["floor"] if not set_name in BRICKS else []):
 			if not made.has(set_name + shape):
 				missing.append(set_name + shape)

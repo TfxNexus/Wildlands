@@ -14,6 +14,7 @@ import os
 from PIL import Image
 
 import draw_houses as houses
+import draw_sets as sets
 from draw_pieces import ICONS, SETS, colours_of, is_wood
 from draw_walls import chance
 
@@ -86,10 +87,15 @@ def tiles(u, v, seed):
     return tone - (1.1 if part == 6 else 0) + (0.4 if part == 1 else 0)
 
 
+def roof_colours(name):
+    return sets.ROOFS[name][1] if name in sets.ROOFS else colours_of(name)
+
+
 def picture(way, name, seed):
     img = Image.new("RGBA", (SIZE, SIZE))
-    c = colours_of(name)
-    kind = shingles if is_wood(name) else tiles if name in houses.BRICKS else slates
+    c = roof_colours(name)
+    kind = shingles if is_wood(name) else tiles if name in houses.BRICKS or name == "timber" else slates
+    kind = sets.ROOFS.get(name, (None,))[0] or kind
     for x in range(SIZE):
         for y in range(SIZE):
             u, v = {SOUTH: (x, SIZE - 1 - y), NORTH: (x, y * 2), WEST: (y, x), EAST: (y, SIZE - 1 - x)}[way]
@@ -101,7 +107,7 @@ def picture(way, name, seed):
 def icon(name, seed):
     """A small roof seen from the front."""
     face, side = picture(SOUTH, name, seed), picture(EAST, name, seed)
-    c = colours_of(name)
+    c = roof_colours(name)
     out = Image.new("RGBA", (16, 16))
     for y in range(2, 14):
         half = 3.5 + (y - 2) * 0.42
@@ -125,7 +131,7 @@ def main():
     for row, name in enumerate(SETS):
         for way in range(4):
             sheet.paste(picture(way, name, row * 13), (way * SIZE, row * SIZE))
-        c = colours_of(name)
+        c = roof_colours(name)
         for i, colour in enumerate((c[7], c[3], c[6], c[4], c[1], INK, INK, INK)):
             sheet.paste(colour, (4 * SIZE + i * 4, row * SIZE, 4 * SIZE + i * 4 + 4, row * SIZE + SIZE))
         icon(name, row * 13).save(os.path.join(ICONS, ("" if name == "oak" else name + "_") + "roof.png"))

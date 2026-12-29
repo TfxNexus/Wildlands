@@ -16,7 +16,7 @@ const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "be
 	"window": 3, "halfwall": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
 	"table": 3, "counter": 3, "bench": 3, "chair": 2, "stool": 2, "bookshelf": 3, "cupboard": 3, "barrel": 3, "planter": 2, "lamp": 2}
 const HAMMER_HITS := 2     # for anything it can build
-const FIRST_STONE := 6     # row of walls.png where the stone walls start
+const STONE_ROWS := [6, 14]   # of walls.png: stone and brick
 const STONE_EXTRA := 3     # hits more than the same piece of wood takes
 const STONE_PIECES: Array[String] = ["furnace", "anvil", "stepping_stones", "cobbles", "bricks"]
 const ROOM_LIMIT := 400    # tiles: a bigger space than this does not count as indoors
@@ -58,11 +58,11 @@ static func _hits(id: String) -> int:
 	return int(HITS[id.get_slice("_", id.get_slice_count("_") - 1)]) + (STONE_EXTRA if _is_masonry(id) else 0)
 
 
-## Of stone or brick: "masonry" in tiles.json, and every wall from FIRST_STONE on.
+## Of stone or brick: "masonry" in tiles.json, and the walls in STONE_ROWS.
 static func _is_masonry(id: String) -> bool:
 	var def := TileDefs.get_def(TileDefs.id_of(PIECES[id]))
 	var art: Dictionary = def.get("object", {})
-	return def.get("masonry", false) or (art.get("sheet", "") == "walls" and int(art["row"]) >= FIRST_STONE)
+	return def.get("masonry", false) or (art.get("sheet", "") == "walls" and int(art["row"]) >= STONE_ROWS[0] and int(art["row"]) <= STONE_ROWS[1])
 
 
 # --- Choosing and placing -----------------------------------------------------

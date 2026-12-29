@@ -186,7 +186,7 @@ Replaces today's single wall, door and floor. D-062 (accepted), D-101 (the sets)
 - [x] Hammer: shapes times materials, paid with raw wood, stone and bricks; a whole house from one drag; taller walls that drop while you are inside (D-062, D-105)
 - [x] Half walls in all 15 materials: you look and shoot over them (D-113)
 - [x] Build with materials from chests, cupboards and barrels nearby (D-114)
-- [ ] Material sets, the rest: thatch, log, timber frame, cobble and iron; **drawn together so they match**
+- [x] Material sets, the rest: thatch, timber frame, cobble and iron; **drawn together so they match** (D-115). Log is what the six woods are: their walls are round logs
 - [x] See a ghost of the piece before placing; drag for a line or a rectangle; undo the last placement; upgrade a wall in place (D-102)
 - [x] Rotate a piece: R turns chairs, bookshelves and cupboards; everything else turns or joins up by itself (D-109)
 - [x] Roofs for all 15 materials in three shapes, that appear outside and fade when you walk in, and H to hide them in creative mode (D-104)

@@ -97,7 +97,7 @@ func _items() -> void:
 	for row in w.roofs.ROWS.size():
 		var id: String = w.roofs.of_row(row)
 		whole = whole and ItemDefs.has_item(id) and w.roofs._row(id) == row and Icons.region(id) != Icons.region("no such thing")
-	_check(whole and w.roofs.ROWS.size() == 15, "a roof in all 15 materials, each with an icon")
+	_check(whole and w.roofs.ROWS.size() == 19, "a roof in all 19 materials, each with an icon")
 	_empty_bag()
 	_check(load("res://hammer.gd").worth("brick_roof", 4) == {"bricks": 4}, "one brick for every tile of the room")
 
@@ -235,7 +235,7 @@ func _creative() -> void:
 	var before: int = state.roofs.size()
 	w.creative.rooms.visit(5)
 	w.roofs.update(0.1)
-	_check(state.roofs.size() == before + 15 * 20, "the houses in the test room have them")
+	_check(state.roofs.size() == before + 19 * 20, "the houses in the test room have them")
 	w.creative.rooms.leave()
 	_check(state.roofs.size() == before, "and they go with the room")
 

@@ -30,7 +30,9 @@ LEFT, RIGHT = 8, 15          # a wall running north-south
 TOP, FACE, FOOT = 2, 7, 33   # first row of the top, of the face, and the last row
 
 
-KIND = "wood"                # or "stone" or "brick": what `top` and `post` are made of
+KIND = "wood"                # or "stone", "brick", or one of draw_sets.py: what `top` and `post` are made of
+POSTS, TOPS = {}, {}         # kind -> how to draw them; draw_sets.py fills these in
+SHORT = {}                   # kind -> which row of the face goes on row `down` of a wall `high` px low
 END = ((1, 5, 4, 1), (5, 7, 6, 3), (6, 3, 5, 2), (4, 5, 3, 1), (0, 1, 1, 0))   # the sawn end of a log
 
 
@@ -70,6 +72,8 @@ def post(x, y, x0):
     i = x - x0
     if y >= FOOT:
         return 0
+    if KIND in POSTS and y > FACE:
+        return POSTS[KIND](i, y)
     if KIND == "wood":
         if y <= FACE:
             return (0, 1, 1, 0)[i]
@@ -84,7 +88,9 @@ def post(x, y, x0):
 
 def top(across, along, width):
     """The top, seen from above: half a round log, or slabs with a worn edge."""
-    if KIND == "wood":
+    if KIND in TOPS:
+        return TOPS[KIND](across, along, width)
+    if KIND in ("wood", "timber"):
         t = across / (width - 1)
         level = 7 if t < 0.2 else 6 if t < 0.62 else 5 if t < 0.9 else 3
         if chance(along % 16 // 4, across, 3) < 0.2:
@@ -128,6 +134,11 @@ def wall(mask):
     return outlined(px, mask, HIGH)
 
 
+def short(down, high):
+    """The row of the face that a lower wall shows."""
+    return FACE + 1 + (SHORT[KIND](down, high) if KIND in SHORT and down >= 0 else down)
+
+
 def low_wall(mask):
     """Knee high. It only joins up to the east and west."""
     px = {}
@@ -137,7 +148,7 @@ def low_wall(mask):
             px[x, y] = top(y - 8, x - 4, 5)
         for y in range(13, 24):
             end = x0 if not mask & W and x < x0 + 4 else x1 - 3 if not mask & E and x > x1 - 4 else None
-            px[x, y] = 0 if y == 23 else face(x, y - 13 + FACE) if end is None else post(x, y - 13 + FACE, end)
+            px[x, y] = 0 if y == 23 else face(x, short(y - 14, 9)) if end is None else post(x, y - 13 + FACE, end)
     return outlined(px, mask, CELL)
 
 
@@ -151,7 +162,7 @@ def half_wall(mask):
             px[x, y] = top(y - up, x - 4, 5)
         for y in range(up + 5, FOOT + 1):
             end = x0 if not mask & W and x < x0 + 4 else x1 - 3 if not mask & E and x > x1 - 4 else None
-            level = 0 if y == FOOT else face(x, y - up - 5 + FACE) if end is None else post(x, y - up - 5 + FACE, end)
+            level = 0 if y == FOOT else face(x, short(y - up - 6, 11)) if end is None else post(x, y - up - 5 + FACE, end)
             px[x, y] = 0 if y == up + 5 else max(0, level - 1) if y == up + 6 else level
     if mask & (N | S):                             # its top, going up or down the screen
         for y in range(up - 11 if mask & N else up, (FOOT if mask & S else up + 4) + 1):

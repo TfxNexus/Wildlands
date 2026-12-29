@@ -47,7 +47,12 @@ const HINTS := {
 const RAW := {"": "wood", "birch": "birch_log", "pine": "pine_log", "palm": "palm_log", "mangrove": "mangrove_log",
 	"charred": "charred_log", "granite": "stone", "limestone": "limestone_chunk", "sandstone": "sandstone_chunk",
 	"slate": "slate_chunk", "basalt": "basalt_chunk", "marble": "marble_chunk",
-	"brick": "bricks", "white_clay": "white_clay_bricks", "blue_clay": "blue_clay_bricks"}
+	"brick": "bricks", "white_clay": "white_clay_bricks", "blue_clay": "blue_clay_bricks",
+	"thatch": "fiber", "timber": "wood", "cobble": "cobbles", "iron": "iron_ingot"}
+## What a set needs besides, one for every piece: the clay between the beams.
+const ALSO := {"timber": "clay_block"}
+## Never chosen for you while you have anything else: you carry these for other things too.
+const ON_REQUEST: Array[String] = ["thatch", "timber", "iron"]
 const SMALL := Vector2i(7, 5)   # tiles: a house from one click
 const LEAST := 4                # tiles each way, with the walls
 
@@ -91,7 +96,12 @@ static func piece_of(what: String, of: String) -> String:
 ## is crafted, like a bed, is worth itself.
 static func worth(id: String, times: int = 1) -> Dictionary:
 	var part := parts(id)
-	return {id: times} if part.is_empty() else {RAW[part[1]]: cost_of(part[0], part[1]) * times}
+	if part.is_empty():
+		return {id: times}
+	var out := {RAW[part[1]]: cost_of(part[0], part[1]) * times}
+	if ALSO.has(part[1]):
+		out[ALSO[part[1]]] = times
+	return out
 
 
 static func cost_of(what: String, of: String) -> int:
@@ -115,12 +125,20 @@ func piece() -> String:
 func kind() -> String:
 	if FURNITURE.has(shape):
 		return wood()
-	if Crafting.costless or (_chosen and _world.building.stores.count(RAW[material]) > 0):
+	if Crafting.costless or (_chosen and has(material) > 0):
 		return material
-	var best := _most_of(RAW.keys())
+	var best := _most_of(RAW.keys().filter(func(of: String) -> bool: return not of in ON_REQUEST))
+	if best == NOTHING:
+		best = _most_of(ON_REQUEST)
 	if best != NOTHING:
 		material = best
 	return material
+
+
+## How much of a material you have, in your bag and near you. Of two things, the one there is less of.
+func has(of: String) -> int:
+	var out: int = _world.building.stores.count(RAW[of])
+	return mini(out, _world.building.stores.count(ALSO[of])) if ALSO.has(of) else out
 
 
 ## The material you carry most of, else the one the chests near you have most of.
@@ -140,7 +158,7 @@ func _most_of(all: Array) -> String:
 
 ## The same among the woods. What you picked for the walls is kept.
 func wood() -> String:
-	if material in WOODS and (Crafting.costless or (_chosen and _world.building.stores.count(RAW[material]) > 0)):
+	if material in WOODS and (Crafting.costless or (_chosen and has(material) > 0)):
 		return material
 	var best := _most_of(WOODS)
 	return best if best != NOTHING else ""
@@ -169,7 +187,7 @@ func kinds() -> Array[String]:
 	for each: String in RAW:
 		if FURNITURE.has(shape) and not each in WOODS:
 			continue
-		if Crafting.costless or each == now or _world.building.stores.count(RAW[each]) > 0:
+		if Crafting.costless or each == now or has(each) > 0:
 			out.append(each)
 	return out
 
@@ -208,14 +226,14 @@ func stock(id: String) -> int:
 	var have: int = _world.building.stores.count(id)
 	var price := worth(id)
 	if is_held() and not price.has(id):
-		have += _world.building.stores.count(price.keys()[0]) / int(price.values()[0])
+		have += price.keys().map(func(raw: String) -> int: return _world.building.stores.count(raw) / int(price[raw])).min()
 	return have
 
 
 ## Why there is nothing to place.
 func short_of(id: String) -> String:
 	var price := worth(id)
-	return "You need %d %s" % [price.values()[0], ItemDefs.display_name(price.keys()[0]).to_lower()]
+	return "You need %s" % " and ".join(price.keys().map(func(raw: String) -> String: return "%d %s" % [price[raw], ItemDefs.display_name(raw).to_lower()]))
 
 
 ## Takes the price of some pieces out of your bag and the chests near you. Returns what it took, to give it back.
@@ -274,7 +292,9 @@ static func house_price(box: Rect2i, of: String) -> Dictionary:
 		for raw: String in worth(id):
 			out[raw] = int(out.get(raw, 0)) + int(worth(id)[raw])
 	var rooms := maxi(0, box.size.x - 2) * maxi(0, box.size.y - 2)
-	out[RAW[of]] = int(out[RAW[of]]) + rooms * int(COST["roof"])
+	var roof := worth(piece_of("roof", of), rooms)
+	for raw: String in roof:
+		out[raw] = int(out.get(raw, 0)) + int(roof[raw])
 	return out
 
 

@@ -45,6 +45,7 @@ func _run() -> void:
 	w.controls.mouse_aim = false
 	_prices()
 	_picking()
+	_last_sets()
 	_placing()
 	_house()
 	_too_much()
@@ -120,8 +121,33 @@ func _picking() -> void:
 	w.inventory.remove("stone", 2)
 	_check(hammer.kind() == "birch", "out of stone: back to what you have")
 	Crafting.costless = true
-	_check(hammer.kinds().size() == 15 and hammer.stock("marble_wall") > 1000, "creative has all fifteen")
+	_check(hammer.kinds().size() == 19 and hammer.stock("marble_wall") > 1000, "creative has all nineteen")
 	Crafting.costless = false
+
+
+## Thatch, timber frame, cobble and iron (D-115).
+func _last_sets() -> void:
+	print("The last four sets")
+	_clear({"wood": 20, "fiber": 90, "iron_ingot": 60})
+	_check(hammer.kind() == "", "fiber and iron are not used up unasked")
+	_check(not "timber" in hammer.kinds() and "thatch" in hammer.kinds(), "no timber frame without clay")
+	w.inventory.add("clay_block", 3)
+	hammer.pick_shape("wall")
+	hammer.pick_kind("timber")
+	_check(hammer.kind() == "timber" and hammer.stock("timber_wall") == 3 and hammer.stock("timber_door") == 3, "wood and clay: as many as the clay allows")
+	_check(kind.worth("timber_door", 2) == {"wood": 6, "clay_block": 2}, "a door takes 3 wood and 1 clay")
+	_check(drag.start("timber_wall", here + Vector2i(-2, -3)), "drag")
+	drag.move(here + Vector2i(2, -3))
+	_check(drag.finish() == 3 and w.inventory.count("wood") == 17 and w.inventory.count("clay_block") == 0, "both are paid")
+	_check(drag.undo() and w.inventory.count("wood") == 20 and w.inventory.count("clay_block") == 3, "both come back")
+	var price: Dictionary = kind.house_price(Rect2i(0, 0, 7, 5), "timber")
+	_check(price["wood"] == 59 and price["clay_block"] == 50, "a whole house (%s)" % price)
+	_check(hammer.short_of("timber_wall") == "You need 1 oak log and 1 red clay", hammer.short_of("timber_wall"))
+	_check(w.building.best_tool("iron_wall") == "mine" and w.building.best_tool("thatch_wall") == "chop" and w.roofs.best_tool("timber_roof") == "chop" and w.roofs.best_tool("iron_roof") == "mine", "iron and cobble are hard, thatch and timber are not")
+	for id: String in ["thatch_wall", "timber_window", "cobble_wall", "iron_wall"]:
+		w.set_tile(here + Vector2i(0, -3), TileDefs.id_of(w.building.PIECES[id]))
+		_check(w.siege.is_weak(here + Vector2i(0, -3)) == (id.begins_with("t")), "slimes %s through %s" % ["get" if id.begins_with("t") else "don't get", id])
+	_clear({})
 
 
 func _placing() -> void:

@@ -759,3 +759,12 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Which material:** The hammer still begins with what you carry most of; the chests decide only when your bag has nothing to build with.
 - **Not included:** Crafting still takes from your bag alone; that belongs to stations with a queue (FEATURE_SPECS). Chests found in the world don't count, only what you placed.
 - **Consequences:** Code that pays for building must use `building.stores`, not the bag, and keep what `take()` returns for undo.
+
+## D-115: Thatch, timber frame, cobble and iron
+- **Status:** Accepted and built in 2.6, awaiting the owner's approval
+- **Context:** The roadmap asked for thatch, log, timber frame, cobble and iron, drawn together. The walls of the six woods are already round logs, so a log set would only repeat them.
+- **Decision:** Four full sets of ten pieces (tiles 274 to 309, rows 15 to 18 of the sheets). Their colours, faces, floors and roofs are in one file, `tools/draw_sets.py`, which the scripts for pieces, stairs and roofs read.
+- **Costs:** One raw thing as before: fiber, cobbles or iron ingots. A timber frame also takes one red clay for each piece (`Hammer.ALSO`), for the plaster between its beams, so a price can now have two parts.
+- **Strength:** Cobble and iron count as stone: slimes can't get through and you take them down with a pickaxe. Thatch and timber count as wood.
+- **Not chosen for you:** Thatch, timber and iron are used only when you pick them, or carry nothing else to build with, because fiber and ingots are needed for other things.
+- **Consequences:** A new set needs a row in every sheet, a line in `Hammer.RAW`, `Roofs.ROWS` and `Showrooms.SETS`, and its tiles and items. Furniture stays with the six woods.

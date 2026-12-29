@@ -212,6 +212,16 @@ All in `docs/WORLD_LAYERS.md`.
 - An upper floor needs a wall or pillar within 4 tiles below. Stairs join the levels. *(Built, D-106, storeys.gd: "Upper floor" on the hammer's bar adds a whole one.)*
 - Cellars: a room below the house with stairs. *(Built, D-107, cellars.gd: "Cellar" on the hammer's bar makes all of it.)*
 
+### The last four sets
+| Set | Made of | Good for |
+|---|---|---|
+| Thatch | Fiber | The cheapest, on the first day. Slimes gnaw through |
+| Timber frame | Wood, and 1 red clay for each piece | Looks: beams, plaster, a tiled roof and a white fence. Slimes gnaw through |
+| Cobble | Cobbles (2 stone make 3) | Strong, and cheaper than granite |
+| Iron | Iron ingots | Strong, and late in the game |
+
+All have wall, half wall, window, door, floor, fence, gate, pillar, roof and staircase. *(Built, D-115.)*
+
 ### Half walls
 - 13 px high, in every wood, stone and brick, for one wood, stone or brick. You look and shoot over them, but nobody walks through. They join tall walls, fences and gates, and close no room.
 - One click lowers a wall, a tall wall raises it again. *(Built, D-113.)*

@@ -10,6 +10,11 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Four more building materials (2.6)**
+- **Thatch, timber frame, cobble and iron**, each with wall, half wall, window, door, floor, fence, gate, pillar, roof and staircase. All drawn to match.
+- Thatch is built from fiber, cobble from cobbles, iron from ingots. A timber frame takes wood and red clay.
+- Fixed: taking back a new roof over an old one of two materials gives the right amounts.
+
 **Building from chests (2.6)**
 - **The hammer uses what is in chests, cupboards and barrels within 8 tiles**, on any floor of your house. Your bag pays first, and the bar shows both.
 - Ctrl+Z puts everything back where it came from.

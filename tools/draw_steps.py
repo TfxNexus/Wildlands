@@ -19,11 +19,12 @@ from draw_walls import INK
 HIGH = walls.HIGH
 
 
-def steps(c):
+def steps(c, riser=None):
+    riser = riser or c
     out = pieces.Cell(high=HIGH)
     for i in range(5):                 # from the lowest one up
         y = 33 - i * 5
-        out.box(5, y - 2, 18, y, c[2])            # riser
+        out.box(5, y - 2, 18, y, riser[2])        # riser
         out.box(5, y, 18, y, c[0])                # and its shade at the foot
         out.box(5, y - 4, 18, y - 3, c[6])        # tread
         out.box(5, y - 4, 18, y - 4, c[5])
@@ -71,8 +72,9 @@ def main():
     sheet = Image.new("RGBA", (72, len(pieces.SETS) * HIGH))
     for row, name in enumerate(pieces.SETS):
         c = pieces.use(name)
+        light = pieces.sets.PLASTER[2:] + pieces.sets.PLASTER[-2:] if name == "timber" else c
         for column, draw in enumerate((steps, rail, hole)):
-            sheet.paste(draw(c), (column * 24, row * HIGH))
+            sheet.paste(steps(c, light) if column == 0 else draw(c), (column * 24, row * HIGH))
         icon = Image.new("RGBA", (16, 16), (0, 0, 0, 0))   # from the side, which reads best small
         for i in range(4):
             x0, y0 = 1 + i * 3, 11 - i * 3
@@ -81,7 +83,7 @@ def main():
                     tone = 7 if y == y0 else 5 if y == y0 + 1 else 3 if (x + y) % 5 else 2
                     if y > y0 + 2 and x > x0 + 3:
                         continue
-                    icon.putpixel((x, y), c[tone])
+                    icon.putpixel((x, y), (light if y > y0 + 1 else c)[tone])
                 icon.putpixel((x, 14), c[1])
             for y in range(y0, 15):
                 icon.putpixel((x0, y), c[2] if y > y0 else c[7])

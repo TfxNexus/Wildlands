@@ -10,8 +10,9 @@ const SHAPE_NAMES: Array[String] = ["sloped on every side", "pointed at the fron
 enum { HIPPED, GABLED, FLAT }
 ## Rows of roofs.png, by the material in the item's name.
 const ROWS: Array[String] = ["", "birch", "pine", "palm", "mangrove", "charred", "granite", "limestone", "sandstone",
-	"slate", "basalt", "marble", "brick", "white_clay", "blue_clay"]
+	"slate", "basalt", "marble", "brick", "white_clay", "blue_clay", "thatch", "timber", "cobble", "iron"]
 const FIRST_STONE := 6
+const SOFT: Array[String] = ["thatch_roof", "timber_roof"]   # rows below the stones, but not of stone
 const TILE := 16
 const OVER := 2             # px that a roof sticks out
 const WALL := 26            # px of the wall in front that stay in sight
@@ -239,7 +240,9 @@ func undo(step: Dictionary) -> bool:
 			return false
 	var price := {}
 	for id: String in step["back"]:
-		price.merge(Hammer.worth(id, int(step["back"][id])))
+		var worth := Hammer.worth(id, int(step["back"][id]))
+		for raw: String in worth:
+			price[raw] = int(price.get(raw, 0)) + int(worth[raw])
 	if price.keys().any(func(raw: String) -> bool: return _world.inventory.count(raw) < int(price[raw])):
 		return false
 	for raw: String in price:
@@ -274,7 +277,7 @@ func _solid_at(pointer: Variant) -> Group:
 
 
 static func _is_stone(id: String) -> bool:
-	return _row(id) >= FIRST_STONE
+	return _row(id) >= FIRST_STONE and not id in SOFT
 
 
 static func best_tool(id: String) -> String:

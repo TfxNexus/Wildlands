@@ -372,7 +372,7 @@ func _kinds() -> void:
 		whole = whole and _have(id) == 0 and w.building.piece_at(_at(0, -2)) == id and storeys.has(_at(0, -3, 2)) and Icons.region(id) != Icons.region("no such thing")
 		var s: Sprite2D = w._chunks.objects[_at(0, -2)]
 		looks[s.texture.get_image().get_region(Rect2i(s.region_rect)).get_data().hex_encode().md5_text()] = true
-	_check(whole and looks.size() == 15, "stairs in all fifteen, each with its own look")
+	_check(whole and looks.size() == 19, "stairs in all nineteen, each with its own look")
 
 
 func _limits() -> void:
