@@ -8,18 +8,21 @@ extends RefCounted
 ##   water.png: 4 animation frames x 17 rows: shallow water, then deep water for masks 0-15
 ##   ground.png: one row per terrain (sand, stone, desert, forest, grass, snow, swamp, mountain,
 ##               cave floor (added by tools/import_pixel_crawler.py), then dirt, clay, mud,
-##               gravel, ice, white and blue clay (tools/draw_soils.py)):
+##               gravel, ice, white and blue clay (tools/draw_soils.py), and the floor of the Deeps
+##               (tools/draw_deeps.py)):
 ##               columns 0-15 = masks, columns 16-23 = plain variants
 ##               columns 24-39 and 40-55 = the masks again with other ragged edges
 ##   foam.png: 16 masks of the coast's foam and shallows, 4 rows of animation
 ## objects.png is no longer drawn; what stands on the ground comes from assets/art/pack/.
 
 const TILE := 16
-const TERRAINS := 16  # land terrains; "terrain" in tiles.json is 0 for water, 1-16 for these
+const TERRAINS := 17  # land terrains; "terrain" in tiles.json is 0 for water, 1-16 for these
+const CAVE := 9
+const DEEP := 17      # the cave floor of level -2 (chunk_renderer.gd)
 ## The terrains from the lowest to the highest: where two meet, the higher one lies over the
 ## lower. The ones you dig up (10 dirt, 11 clay, 12 mud, 13 gravel, 14 ice, 15 and 16
 ## white and blue clay) fit in between.
-const ORDER: Array[int] = [1, 2, 3, 13, 11, 15, 16, 12, 10, 4, 5, 6, 7, 8, 14, 9]
+const ORDER: Array[int] = [1, 2, 3, 13, 11, 15, 16, 12, 10, 4, 5, 6, 7, 8, 14, 9, 17]
 const DUG_SOILS := 9  # rows of digging.png: only natural ground has soil of its own
 const PATHS := 6       # kinds in paths.png ("cover" in tiles.json)
 const FLOOR_PATH := "res://assets/art/pack/floor.png"
@@ -77,6 +80,8 @@ static func object_sheet(sheet: String) -> Dictionary:
 	match sheet:
 		"cave": return {"texture": load("res://assets/art/pack/cave.png"), "cell": 24}
 		"cave_rock": return {"texture": load("res://assets/art/pack/cave_rock.png"), "cell": 24}
+		"deep_rock": return {"texture": load("res://assets/art/pack/deep_rock.png"), "cell": 24}
+		"deeps", "glowcaps": return {"texture": load("res://assets/art/deeps.png"), "cell": 48}
 		"veins": return {"texture": load("res://assets/art/pack/veins.png"), "cell": 24}
 		"cave_stairs": return {"texture": load("res://assets/art/cave_stairs.png"), "cell": 32}
 		"camp": return {"texture": load("res://assets/art/camp.png"), "cell": 48}

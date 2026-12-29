@@ -227,7 +227,7 @@ func load_game() -> String:
 	for key in data["totals"]:
 		totals[String(key)] = float(data["totals"][key])
 	player_position = Vector2(data["player"][0], data["player"][1])
-	player_level = clampi(int(data["player"][2]), -1, Levels.HIGHEST)
+	player_level = clampi(int(data["player"][2]), Levels.LOWEST, Levels.HIGHEST)
 	facing = Vector2i(int(data["facing"][0]), int(data["facing"][1]))
 	for id in data["inventory"]:
 		inventory.add(String(id), int(data["inventory"][id]))

@@ -308,5 +308,8 @@
 	{"id": 306, "name": "IRON_PILLAR", "piece": "iron_pillar", "walkable": false, "object": {"sheet": "pillars", "row": 18, "col": 0, "variants": 1, "solid": [12, 7, 1]}, "terrain": 5, "biome": "", "map": "596578", "built": true, "masonry": true},
 	{"id": 307, "name": "IRON_FLOOR", "piece": "iron_floor", "slot": "cover", "floor": 15, "walkable": true, "terrain": 5, "biome": "", "map": "596578", "built": true, "masonry": true},
 	{"id": 308, "name": "IRON_STAIRCASE", "piece": "iron_staircase", "walkable": true, "steps": true, "object": {"sheet": "steps", "row": 18, "col": 0, "variants": 1}, "terrain": 5, "biome": "", "map": "596578", "built": true, "masonry": true},
-	{"id": 309, "name": "IRON_HALFWALL", "piece": "iron_halfwall", "walkable": false, "fence": true, "object": {"sheet": "halfwalls", "row": 18, "col": 0, "variants": 1}, "terrain": 5, "biome": "", "map": "596578", "built": true, "masonry": true, "half": true}
+	{"id": 309, "name": "IRON_HALFWALL", "piece": "iron_halfwall", "walkable": false, "fence": true, "object": {"sheet": "halfwalls", "row": 18, "col": 0, "variants": 1}, "terrain": 5, "biome": "", "map": "596578", "built": true, "masonry": true, "half": true},
+	{"id": 310, "name": "DEEP_SHAFT", "walkable": false, "terrain": 9, "biome": "cave", "map": "ffffff", "object": {"sheet": "deeps", "row": 0, "col": 0, "variants": 1, "solid": [26, 15, 1], "flat": true}},
+	{"id": 311, "name": "MINE_SHAFT", "walkable": false, "terrain": 9, "biome": "cave", "map": "ffffff", "built": true, "object": {"sheet": "deeps", "row": 0, "col": 1, "variants": 1, "solid": [24, 17, 1]}},
+	{"id": 312, "name": "GLOWCAP", "walkable": false, "terrain": 9, "biome": "cave", "map": "4fd6bc", "glow": [72, "66e6d2"], "object": {"sheet": "glowcaps", "row": 0, "col": 2, "variants": 3, "solid": [14, 8, 1], "shadow": 16}, "harvest": {"becomes": "CAVE_FLOOR", "sound": "pick", "drops": [{"item": "glowcap", "min": 1, "max": 3}]}}
 ]

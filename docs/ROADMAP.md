@@ -203,7 +203,7 @@ Replaces today's single wall, door and floor. D-062 (accepted), D-101 (the sets)
 ## 2.7: Underground reborn
 Design: `docs/WORLD_LAYERS.md`, section 5.
 
-- [ ] Two full levels down: **Caves** (-1) and **Deeps** (-2). The third, the Core, comes in 3.5
+- [x] Two full levels down: **Caves** (-1) and **Deeps** (-2) (D-116). The third, the Core, comes in 3.5
 - [ ] New rock: a different look per region (dark inside, lit face and rounded edges came in 2.2)
 - [ ] Caves follow the land above: root caves under forest, ice caves under snow, sandstone halls under desert, fungus bogs under swamp, sea caves under coasts
 - [ ] Deeps regions: glowcap forest, crystal fields, sunless sea, buried city

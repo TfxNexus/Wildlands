@@ -443,6 +443,8 @@
 		{"id": "iron_floor", "name": "Iron floor", "hide_empty": true, "info": "Laid ground for your base", "material": "iron"},
 		{"id": "iron_staircase", "name": "Iron staircase", "hide_empty": true, "info": "Leads to the floor above", "material": "iron"},
 		{"id": "iron_halfwall", "name": "Iron half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony", "material": "iron"},
-		{"id": "iron_roof", "name": "Iron roof", "hide_empty": true, "info": "Covers a closed room, one piece per tile inside", "material": "iron"}
+		{"id": "iron_roof", "name": "Iron roof", "hide_empty": true, "info": "Covers a closed room, one piece per tile inside", "material": "iron"},
+		{"id": "mine_shaft", "name": "Mine shaft", "hide_empty": true, "info": "Place it in the caves: a way down to the Deeps"},
+		{"id": "glowcap", "name": "Glowcap", "food": 8, "hide_empty": true, "info": "A mushroom that shines. Burns in a torch as well as coal"}
 ]
 }

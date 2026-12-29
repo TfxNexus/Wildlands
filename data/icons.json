@@ -567,5 +567,7 @@
 	"timber_roof",
 	"timber_staircase",
 	"timber_wall",
-	"timber_window"
+	"timber_window",
+	"glowcap",
+	"mine_shaft"
 ]

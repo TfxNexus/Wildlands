@@ -1,6 +1,7 @@
 class_name Levels
 extends RefCounted
-## The level of a place (2.5, D-089): 0 is the surface, -1 the caves right below it. Hills
+## The level of a place (2.5, D-089): 0 is the surface, -1 the caves right below it, -2 the
+## Deeps below those (D-116). Hills
 ## are part of the surface (heights.gd). 1 to 3 are the insides of hills (D-097): on level 1
 ## you walk on ground of height 0, on level 2 of height 1, and so on. There only the cells
 ## under a higher top are places of their own; any other is the surface: Heights.real().
@@ -13,6 +14,9 @@ extends RefCounted
 
 const DEPTH := 32768
 const EDGE := 16384    # every row from here on is a cave, and before -EDGE inside a hill
+const CAVES := -1
+const DEEPS := -2
+const LOWEST := -2     # the Core comes in 3.5
 const HIGHEST := 4     # one above Heights.TOP: a bridge between two peaks
 
 
@@ -37,11 +41,21 @@ static func to_row(cell: Vector2i) -> Array:
 
 
 static func from_row(row: Array) -> Vector2i:
-	return on(Vector2i(int(row[0]), int(row[1])), clampi(int(row[2]), -1, HIGHEST))
+	return on(Vector2i(int(row[0]), int(row[1])), clampi(int(row[2]), LOWEST, HIGHEST))
 
 
+## Under the ground: in the caves or the Deeps.
 static func is_cave(cell: Vector2i) -> bool:
 	return cell.y >= EDGE
+
+
+static func is_deep(cell: Vector2i) -> bool:
+	return cell.y >= EDGE + DEPTH
+
+
+## Which of the maps a place is on: the surface with its hills (0), the caves or the Deeps.
+static func layer(cell: Vector2i) -> int:
+	return mini(of(cell), 0)
 
 
 ## Inside a hill, or the surface as seen from there.

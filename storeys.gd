@@ -107,7 +107,7 @@ func below(cell: Vector2i) -> Vector2i:
 
 ## The same place one floor higher, whether there is anything or not.
 func above(cell: Vector2i) -> Vector2i:
-	return Levels.on(cell, _world.heights.at(cell) + 2 if not Levels.is_cave(cell) else 0)
+	return Levels.on(cell, _world.heights.at(cell) + 2 if not Levels.is_cave(cell) else Levels.of(cell) + 1)
 
 
 ## Is there a floor above this cell?
@@ -205,6 +205,8 @@ func stairs_problem(cell: Vector2i, id: String) -> String:
 		return TOO_HIGH
 	if _world.heights.real(cell + Vector2i.DOWN) == cell or _world.heights.at(_world.heights.real(cell + Vector2i.DOWN)) != ground or is_gap(cell + Vector2i.DOWN) or not _world.is_open(cell + Vector2i.DOWN):
 		return "Leave a free tile in front of the stairs"
+	if Levels.is_deep(cell):
+		return "Too deep for stairs. A mine shaft leads down here"
 	if Levels.is_cave(cell):   # out of the caves, to wherever this is
 		if _world.map == null or _world.heights.at(up) != 0 or _world.heights.is_slope(up) or _world.heights.is_edge(up):
 			return "There is a hill above"

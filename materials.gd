@@ -60,6 +60,8 @@ static func _find_stone(world: Node2D, cell: Vector2i) -> String:
 	var roll := WorldGenerator.cell_rand(world.world_seed, patch, 31) % 100
 	if roll < (10 if under else 6):
 		return "marble_chunk"   # rare, and worth looking for
+	if Levels.is_deep(cell):
+		return "slate_chunk" if roll < 35 else "basalt_chunk"
 	if under and roll < 25:
 		return "basalt_chunk"
 	var coarse := Vector2i(floori(above.x / float(COARSE)), floori(above.y / float(COARSE)))

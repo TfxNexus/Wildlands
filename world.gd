@@ -461,11 +461,11 @@ func cover_at(cell: Vector2i) -> int:
 	return data.cover(heights.real(cell))
 
 
-## Grows with days survived and islands reached.
+## Grows with days survived and islands reached, and is higher in the Deeps.
 func difficulty_level() -> int:
 	if creative != null and creative.danger >= 0:
 		return creative.danger
-	return Difficulty.level(clock.day, GameState.island)
+	return Difficulty.level(clock.day, GameState.island) + (int(Balance.num("deeps", "harder")) if level <= Levels.DEEPS else 0)
 
 
 ## The tile that was generated here, before any changes.

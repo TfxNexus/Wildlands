@@ -43,7 +43,7 @@ func _init(world_seed: int, world_gen: int = 5) -> void:
 ## The finished tile at any cell, however far away.
 func tile_at(cell: Vector2i) -> int:
 	if Levels.is_cave(cell):
-		return _caves.tile_at(cell)
+		return _caves.deeps.tile_at(cell) if Levels.is_deep(cell) else _caves.tile_at(cell)
 	if Levels.is_inside(cell):  # solid until you dig; the outermost rock is plain
 		return _caves.rock_at(cell) if heights.real(cell) == cell and not heights.is_edge(Levels.flat(cell)) else _rock
 	return heights.cleared(cell, _wild(cell))
@@ -55,6 +55,11 @@ func _wild(cell: Vector2i) -> int:
 	if _spacing.has(tile) and not _is_kept(cell):
 		tile = _spacing[tile][1]
 	return tile
+
+
+## The natural shaft in a part of the caves, or null (deep_generator.gd).
+func shaft_in(region: Vector2i) -> Variant:
+	return _caves.deeps.shaft_in(region)
 
 
 func is_water(cell: Vector2i) -> bool:

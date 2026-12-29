@@ -71,7 +71,7 @@ func _draw() -> void:
 	var seen := Vector2i(centre.floor())  # the layer being looked at
 	for point: Dictionary in Waypoints.shown_with(seen):
 		Waypoints.draw_icon(self, point["icon"], point["colour"], point_of(point["cell"]))
-	if Levels.is_cave(here) == Levels.is_cave(seen) and fmod(Time.get_ticks_msec() / 400.0, 2.0) < 1.4:
+	if Levels.layer(here) == Levels.layer(seen) and fmod(Time.get_ticks_msec() / 400.0, 2.0) < 1.4:
 		var at := point_of(here).floor()
 		draw_rect(Rect2(at - Vector2(3, 3), Vector2(6, 6)), Color.BLACK)
 		draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color("ff3040"))

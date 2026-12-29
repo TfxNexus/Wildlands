@@ -12,6 +12,9 @@ const REVEAL_RADIUS := 13        # tiles: a bit more than half the screen height
 const REVEAL_INSIDE := 5         # in a hill
 const REVEAL_HIGHER := 4        # more for every level you stand higher
 const RAMP := Color("d8b070")
+const DEEP_ROCK := Color("4b3a64")
+const DEEP_FLOOR := Color("241a33")
+const LAYERS: Array[String] = ["", " cave", " deeps"]
 const SMALL := 56                # size of the corner map in pixels
 const SMALL_ZOOMS: Array[int] = [112, 56, 28]  # tiles it can show
 const UNSEEN := Color(0.08, 0.06, 0.12, 0.85)
@@ -217,7 +220,7 @@ func _process(_delta: float) -> void:
 	if _coords.visible:
 		var at := Waypoints.coords(_cell, spawn_cell())
 		var height: int = _world.heights.at(Levels.on(_cell, _world.level))
-		_coords.text = "%d, %d%s" % [at.x, at.y, " cave" if Levels.is_cave(_cell) else ", level %d" % height if height > 0 else ""]
+		_coords.text = "%d, %d%s" % [at.x, at.y, LAYERS[-Levels.layer(_cell)] if Levels.is_cave(_cell) else ", level %d" % height if height > 0 else ""]
 		if _world.in_hill():
 			_coords.text += ", inside"
 
@@ -309,6 +312,8 @@ func _color_of(cell: Vector2i) -> Color:
 	var color := Color(String(TileDefs.get_def(_world.get_tile(shown)).get("map", "000000")))
 	if shown != cell:
 		return color
+	if Levels.is_deep(cell) and color in [Color("2c2438"), Color("5a4f6a")]:   # floor and rock of the caves
+		return DEEP_ROCK if color == Color("5a4f6a") else DEEP_FLOOR
 	var mark: String = _world.landmarks.mark_at(cell)
 	if mark != "":
 		return MARKS[mark]

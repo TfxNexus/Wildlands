@@ -57,7 +57,9 @@ func _run() -> void:
 
 	var screen = w.minimap.screen
 	w.minimap.set_full(true)
-	_check(screen._layer.text == "Map: Underground", "the map opens on your layer")
+	_check(screen._layer.text == "Map: Caves", "the map opens on your layer")
+	screen._layer.pressed.emit()
+	_check(screen._layer.text == "Map: Deeps" and Levels.is_deep(Vector2i(screen.view.centre)), "then the Deeps")
 	screen._layer.pressed.emit()
 	_check(screen._layer.text == "Map: Surface" and not Levels.is_cave(Vector2i(screen.view.centre)), "and can show the surface")
 

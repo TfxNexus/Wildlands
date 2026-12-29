@@ -121,9 +121,8 @@ func _build_side() -> void:
 		GameSettings.save()
 		refresh(), "Coordinates, also in Settings")
 	_layer = _button(box, "", func() -> void:
-		var down := Levels.DEPTH if not _viewing_under() else -Levels.DEPTH
-		view.centre.y += down
-		refresh(), "Look at the surface or underground map")
+		view.centre.y += Levels.DEPTH if _layer_seen() > Levels.LOWEST else Levels.DEPTH * Levels.LOWEST
+		refresh(), "Look at the surface, the caves or the Deeps")
 	_layer.visible = _world.map != null
 	_button(box, "Add waypoint here", func() -> void: _edit(null, _map.player_cell()), "")
 	var scroll := ScrollContainer.new()
@@ -142,12 +141,12 @@ func _build_side() -> void:
 	_delete = _button(_actions, "", _on_delete, "")
 
 
-func _viewing_under() -> bool:
-	return Levels.is_cave(Vector2i(view.centre.floor()))
+func _layer_seen() -> int:
+	return Levels.layer(Vector2i(view.centre.floor()))
 
 
 func refresh() -> void:
-	_layer.text = "Map: Underground" if _viewing_under() else "Map: Surface"
+	_layer.text = ["Map: Surface", "Map: Caves", "Map: Deeps"][-_layer_seen()]
 	_coords.text = "Coordinates: %s" % ("On" if GameSettings.coordinates else "Off")
 	for child in _list.get_children():
 		_list.remove_child(child)
@@ -172,8 +171,8 @@ func refresh() -> void:
 ## Two lines: the name, then distance, direction and notes.
 func _add_entry(point: Dictionary, here: Vector2i) -> void:
 	var note := Waypoints.bearing(here, point["cell"])
-	if Levels.is_cave(point["cell"]) != Levels.is_cave(here):
-		note += ", below" if Levels.is_cave(point["cell"]) else ", above"
+	if Levels.layer(point["cell"]) != Levels.layer(here):
+		note += ", below" if Levels.layer(point["cell"]) < Levels.layer(here) else ", above"
 	if point["hidden"]:
 		note += ", hidden"
 	var entry := _button(_list, "%s\n%s" % [point["name"], note], _select.bind(point), "")

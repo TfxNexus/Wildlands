@@ -7,12 +7,12 @@ extends RefCounted
 const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
 	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH",
 	"anvil": "ANVIL", "stepping_stones": "STEPPING_STONES", "boardwalk": "BOARDWALK", "cobbles": "COBBLES",
-	"bricks": "BRICKS", "ladder": "LADDER", "stairs": "STAIRS", "rope": "HANGING_ROPE", "bridge": "BRIDGE"}
+	"bricks": "BRICKS", "ladder": "LADDER", "stairs": "STAIRS", "rope": "HANGING_ROPE", "bridge": "BRIDGE", "mine_shaft": "MINE_SHAFT"}
 ## With the walls, doors and floors of every wood and stone added.
 static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
-	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4,
+	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4, "mine_shaft": 5,
 	"window": 3, "halfwall": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
 	"table": 3, "counter": 3, "bench": 3, "chair": 2, "stool": 2, "bookshelf": 3, "cupboard": 3, "barrel": 3, "planter": 2, "lamp": 2}
 const HAMMER_HITS := 2     # for anything it can build
@@ -236,6 +236,8 @@ func can_place(id: String, cell: Vector2i) -> bool:
 
 ## "" if it can go there, otherwise what is in the way, in words you can act on.
 func why_not(id: String, cell: Vector2i) -> String:
+	if id == "mine_shaft" and _world.caves.shaft_problem(cell) != "":
+		return _world.caves.shaft_problem(cell)
 	if _world.storeys.is_gap(cell):
 		if not is_cover(id):
 			return "There is no floor here. Lay one first"

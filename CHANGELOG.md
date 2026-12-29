@@ -10,6 +10,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**The Deeps (2.7)**
+- **A second level below the caves**: huge halls, pillars and lakes in violet rock, lit by glowcaps. More silver, gold and gems, and stronger creatures.
+- New worlds have natural shafts in the caves. In any endless world you can build a **mine shaft** (8 wood, 2 iron ingots, 2 rope).
+- **Glowcaps**: eat them, or use them instead of coal for torches.
+- The map has a view for the caves and one for the Deeps. Waypoints keep to their level.
+- Creative: "deep shaft" under Go; Page Down now goes on to the Deeps.
+
 **Four more building materials (2.6)**
 - **Thatch, timber frame, cobble and iron**, each with wall, half wall, window, door, floor, fence, gate, pillar, roof and staircase. All drawn to match.
 - Thatch is built from fiber, cobble from cobbles, iron from ingots. A timber frame takes wood and red clay.

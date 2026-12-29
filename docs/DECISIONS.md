@@ -768,3 +768,11 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Strength:** Cobble and iron count as stone: slimes can't get through and you take them down with a pickaxe. Thatch and timber count as wood.
 - **Not chosen for you:** Thatch, timber and iron are used only when you pick them, or carry nothing else to build with, because fiber and ingots are needed for other things.
 - **Consequences:** A new set needs a row in every sheet, a line in `Hammer.RAW`, `Roofs.ROWS` and `Showrooms.SETS`, and its tiles and items. Furniture stays with the six woods.
+
+## D-116: The Deeps, a second level below the caves
+- **Status:** Accepted and built in 2.7, awaiting the owner's approval
+- **Context:** 2.7 starts with two full levels down. Regions, places and creatures of the Deeps are tasks of their own, so this one makes the level, the ways to it and a reason to go.
+- **Decision:** Level -2 works like level -1: stored one step of `Levels.DEPTH` further, saved as `[x, y, -2]`, so the save version stays 8. `deep_generator.gd` makes halls joined by winding passages, about half of it open (a third in the caves).
+- **Ways down:** Natural shafts need `world_gen` 12, so the caves of older worlds don't change. In any endless world you can build a mine shaft in the caves. It takes iron, so you come prepared. Digging through the cave floor was not chosen: a pickaxe held down while mining would open holes by accident.
+- **Look:** The same rock and ore tiles, drawn with another sheet and floor by level (`chunk_renderer.gd`). The regions can use the same way.
+- **Consequences:** Code that meant "the caves" and asked `is_cave()` now has to say which level it means. House stairs and cellars stay on level -1.

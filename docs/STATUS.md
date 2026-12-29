@@ -5,8 +5,8 @@
 - **Last updated:** 2026-12-29
 - **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built and the caves have a level of their own; you can dig into hillsides, rope bridges join them, there are many ways down into the caves, and rivers with waterfalls. All its tasks are built; the owner's check is next. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.4.0` on 2026-12-28 (earlier: `v2.2.0`, `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.4.0`.
-- **Godot:** 4.8 stable. **World gen:** 11 (rivers; 10 has more ways down; 9 has slopes that climb, more hills; 8 has broad hills with cliffs two tiles high; 7 and 6 have low cliffs, 5 and before are flat). **Save version:** 8.
-- **Tests:** 57 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
+- **Godot:** 4.8 stable. **World gen:** 12 (shafts to the Deeps; 11 has rivers; 10 has more ways down; 9 has slopes that climb, more hills; 8 has broad hills with cliffs two tiles high; 7 and 6 have low cliffs, 5 and before are flat). **Save version:** 8.
+- **Tests:** 58 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
@@ -15,7 +15,8 @@
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
 5. **2.3 Ground and materials** (D-074 to D-084) and **2.4 Creative workshop** (D-085) are built.
 6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-096), caves are on level -1 (D-089), you can dig into hillsides (D-097) and there are ropes and bridges (D-098); there are new ways down (D-099), and rivers with waterfalls (D-100); all wait for the owner's check. The owner asked on 2026-12-29 to go on without checking in between. All tasks of 2.5 are built; after the check comes its release, then 2.6 (Homes and halls).
-7. **2.6 Homes and halls** has begun: the matching sets are built (D-101). So are the preview, dragging, swapping in place and undo (D-102), and roofs (D-104). The hammer builds straight from materials, a whole house at once if you like, and walls are taller (D-105). Upper floors with stairs and balconies are built (D-106). So are cellars (D-107). Rooms are recognised by what is in them and give small bonuses (D-108). Furniture is built: ten pieces in six woods (D-109). Torches, banners, shelves and trophies hang on walls (D-110). Slimes gnaw through wood from day 6, stone holds (D-111). Twelve plans and copies of your own go down with one click (D-112). Half walls in all 15 materials (D-113). The hammer also builds from chests, cupboards and barrels nearby (D-114). Thatch, timber frame, cobble and iron are full sets too (D-115), so 2.6 is built; it waits for the owner's tests. Next: 2.7 Underground reborn.
+7. **2.6 Homes and halls** has begun: the matching sets are built (D-101). So are the preview, dragging, swapping in place and undo (D-102), and roofs (D-104). The hammer builds straight from materials, a whole house at once if you like, and walls are taller (D-105). Upper floors with stairs and balconies are built (D-106). So are cellars (D-107). Rooms are recognised by what is in them and give small bonuses (D-108). Furniture is built: ten pieces in six woods (D-109). Torches, banners, shelves and trophies hang on walls (D-110). Slimes gnaw through wood from day 6, stone holds (D-111). Twelve plans and copies of your own go down with one click (D-112). Half walls in all 15 materials (D-113). The hammer also builds from chests, cupboards and barrels nearby (D-114). Thatch, timber frame, cobble and iron are full sets too (D-115), so 2.6 is built; it waits for the owner's tests.
+8. **2.7 Underground reborn** has begun: the Deeps, a second level below the caves (D-116). Next: new rock, a different look per region. The owner plans one big playtest of everything unticked below.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -24,6 +25,13 @@
 
 ## Owner check list
 Built and passing the tests, but not confirmed by hand. The owner has seen everything since the slopes (2.5) only in pictures, not in the game (2026-12-29).
+
+**2.7**
+- [ ] **The Deeps:** new world, creative, B, Go, "deep shaft". Right click the hole. Is it clear that it is a way down?
+- [ ] Is it light enough down there with a torch, and without? Is it too much like the caves, or different enough?
+- [ ] Build a mine shaft (8 wood, 2 iron ingots, 2 rope) in a cave of an older world and go down
+- [ ] Are the creatures down there too strong? Is the ore worth the trip?
+- [ ] Map (M): the button at the side goes through surface, caves and Deeps
 
 **2.6**
 - [ ] Ore boulders above ground, ore in cave walls, and the lock on chests after the redraw

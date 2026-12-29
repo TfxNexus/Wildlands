@@ -58,11 +58,11 @@ static func here() -> Array:
 	return GameState.waypoints.filter(func(p: Dictionary) -> bool: return p["island"] == GameState.island)
 
 
-## Visible waypoints on the same layer (surface or underground) as `cell`.
+## Visible waypoints on the same layer (surface, caves or Deeps) as `cell`.
 static func shown_with(cell: Vector2i) -> Array:
-	var under := Levels.is_cave(cell)
+	var layer := Levels.layer(cell)
 	return here().filter(func(p: Dictionary) -> bool:
-		return not p["hidden"] and Levels.is_cave(p["cell"]) == under)
+		return not p["hidden"] and Levels.layer(p["cell"]) == layer)
 
 
 ## Tiles from spawn: east is +X, north is +Y.

@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
 const STEPS_BACK := 14    # px from the foot of a staircase to its far end
@@ -22,6 +22,7 @@ const ROCK_AROUND: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(
 	Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
 const GLOW_TILES := 2       # tiles each way that an ore lights the rock around it
 const GLOW_SIZE := 80
+const GLOW_ENERGY := 1.0   # of plants that shine
 const ROCK_BESIDE: Array[int] = [3, 6, 12, 9]  # the two sides next to each corner, as bits
 
 var objects := {}  # Vector2i -> Sprite2D (trees, rocks, bushes) in drawn chunks
@@ -335,7 +336,7 @@ func _render_corner(at: Vector2i, onto: Sheets = _open) -> void:
 	var under_rock := false   # no foam up on the cliff
 	for i in 4:
 		var cell := at + QUAD[i]
-		var level := TileArt.ORDER.find(int(TileDefs.get_def(_world.ground_type(cell))["terrain"])) + 1  # 0 is water
+		var level := TileArt.ORDER.find(_terrain(cell)) + 1  # 0 is water
 		if level > 0 and onto == _open and _world.inside.runs_in(cell):
 			level = 0   # a river that goes on into the hill keeps its banks
 			under_rock = true
@@ -362,6 +363,12 @@ func _render_corner(at: Vector2i, onto: Sheets = _open) -> void:
 		var terrain := TileArt.ORDER[level - 1]
 		var column := mask + (8 + 16 * edges if edges > 0 else 0) if mask != 15 else 16 + _variant(at, terrain)
 		onto.terrain[level - 1].set_cell(Levels.flat(at), 0, Vector2i(column, terrain - 1))
+
+
+## The kind of ground on a cell. The Deeps have a floor of their own.
+func _terrain(cell: Vector2i) -> int:
+	var terrain := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
+	return TileArt.DEEP if terrain == TileArt.CAVE and Levels.is_deep(cell) else terrain
 
 
 ## Which plain picture to use: grass (terrain 5) sometimes has flowers, in columns 5-7.
@@ -410,7 +417,7 @@ func _render_cell(cell: Vector2i) -> void:
 	var def := TileDefs.get_def(_world.get_tile(cell))
 	if _lit.get(cell, {}).get(cell, -1) != int(def.get("vein", -1)):
 		_end_light(cell)   # just mined, or another ore now
-	blend.note(Levels.flat(cell), int(TileDefs.get_def(_world.ground_type(cell))["terrain"]))
+	blend.note(Levels.flat(cell), _terrain(cell))
 	_set_object(cell, def)
 	_lay_ground(cell, def, _open)
 
@@ -496,6 +503,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	var row := int(art["row"])
 	var sheet_name: String = art.get("sheet", "")
 	var rock := 0
+	var look := ""  # another picture with the same layout
 	var arms := 0   # low walls that begin at this high one: 1 east, 2 west
 	if _low.has(cell) and def.get("connects", false):
 		var mask := wall_mask(cell)
@@ -514,6 +522,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		rock = rock_mask(cell)
 		col = rock % 16 + 16 * posmod(cell.x, 4)  # the pattern repeats every four tiles, two down
 		row = rock / 16 + 16 * posmod(cell.y, 2)
+		if Levels.is_deep(cell):
+			look = "deep_rock"
 	elif sheet_name == "climbs":  # a picture for each side of a hill
 		col = 1 + Heights.SIDES.find(_world.heights.edge_way(cell))
 		if col == 0 and _world.heights.face == 2:
@@ -530,7 +540,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	var size: int = _sheet(sheet_name)["cell"]
 	var high: int = _sheets[sheet_name].get("high", size)
 	var s := Sprite2D.new()
-	s.texture = _sheets[sheet_name]["texture"]
+	s.texture = _sheet(look if look != "" else sheet_name)["texture"]
 	s.region_enabled = true
 	s.region_rect = Rect2(col * size, row * high, size, high)
 	s.position = foot_of(cell, sheet_name)  # y-sort point near the base
@@ -552,6 +562,10 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.z_index = -1  # low enough to step over: always under your feet
 	if art.has("shadow"):
 		s.add_child(ContactShadow.new(int(art["shadow"]), 0.0))
+	if def.has("glow") and _world.lights != null:   # px and colour
+		var glow: PointLight2D = _world.lights.make_light(float(def["glow"][0]), GLOW_ENERGY, Color(String(def["glow"][1])))
+		glow.position = Vector2(0, -12)
+		s.add_child(glow)
 	if sheet_name == "cave_rock" and not rock & 4:   # a wall throws a shadow on the floor below it
 		var foot := Sprite2D.new()
 		foot.texture = _foot
@@ -686,7 +700,7 @@ func _spread_light(ore: Vector2i, kind: int) -> void:
 				continue
 			_lit[cell][ore] = kind
 			var s: Sprite2D = objects.get(cell)
-			if s != null and s.texture == _sheet("cave_rock")["texture"] and int(s.region_rect.position.x / s.region_rect.size.x) & 4:  # its mask
+			if s != null and s.texture in [_sheet("cave_rock")["texture"], _sheet("deep_rock")["texture"]] and int(s.region_rect.position.x / s.region_rect.size.x) & 4:  # its mask
 				_light_rock(s, cell, ore, kind)
 
 

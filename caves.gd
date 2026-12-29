@@ -1,9 +1,11 @@
 class_name Caves
 extends RefCounted
-## Going down and up (roadmap 1.4, D-099). Every way down (landmarks.gd, a hole you dug, the
+## Going down and up (roadmap 1.4, D-099). From the caves a shaft leads on to the Deeps (D-116).
+## Every way down (landmarks.gd, a hole you dug, the
 ## steps in a hillside cave) leads to a ladder right below it, and the ladder leads back. They
 ## only exist on the endless map. Where a hole is open to the sky, daylight falls in.
 
+const SHAFT := "MINE_SHAFT"   # the one you build
 const SINK_SECONDS := 0.5
 const SINK_ZOOM := 1.35      # how much what you leave grows as you go down past it
 const SHAFT_RADIUS := 62.0   # px that the daylight reaches
@@ -12,18 +14,35 @@ var _world: Node2D
 var under := false  # the player is underground
 var _place := ""    # the underground place you are in
 var _told_water := false  # the drinking hint has been shown
+var _told_deep := false
 var _shafts := {}         # ladder -> [the ray, its light]
 
 
 func _init(world: Node2D) -> void:
 	_world = world
+	world.tile_changed.connect(func(cell: Vector2i, was: int, now: int) -> void:
+		if was == TileDefs.id_of(SHAFT) and now != was:
+			world.digging.close_below(cell))
+
+
+## Why a mine shaft can't be built on this cell, or "".
+func shaft_problem(cell: Vector2i) -> String:
+	if Levels.of(cell) != Levels.CAVES:
+		return "Only in the caves: it leads down to the Deeps" if not Levels.is_deep(cell) else "The rock is too hard here"
+	var below := Levels.on(cell, Levels.DEEPS)
+	_world.map.ensure(below)
+	var type: int = _world.get_tile(below)
+	return "Something is in the way below" if TileDefs.get_def(type).get("built", false) or type == _world.T.CAVE_CHEST else ""
 
 
 ## Call every frame: darkness and slimes follow whether the player is underground.
 func update() -> void:
 	var now: bool = _world.level < 0
 	_world.spawner.underground = now
-	_world.clock.set_underground(now)
+	if _world.level == Levels.DEEPS and not _told_deep:
+		_told_deep = true
+		_world.hud.toast("The Deeps. Better ore, and stronger creatures", 4.0)
+	_world.clock.set_underground(now, _world.level <= Levels.DEEPS)
 	if now != under:
 		under = now
 		_world.audio.play_music("night" if under or _world.clock.is_night() else "day")
@@ -41,12 +60,14 @@ func update() -> void:
 			_world.hud.toast("You found %s" % CaveGenerator.PLACE_NAMES[kind], 3.0)
 
 
-## Climbs down below a surface cell. The first visit digs out a landing with a ladder.
-func enter(mouth: Vector2i, words: String = "Down into the dark") -> void:
+## Climbs down below a cell of the surface or the caves. The first visit digs out a landing with a ladder.
+func enter(mouth: Vector2i, words: String = "") -> void:
 	if _world.map == null:
 		_world.hud.toast("The cave has collapsed. New worlds have open ones", 2.0)
 		return
-	var ladder := Levels.on(Levels.flat(mouth), -1)
+	var ladder := Levels.on(mouth, Levels.layer(mouth) - 1)
+	if words == "":
+		words = "Down into the Deeps" if Levels.is_deep(ladder) else "Down into the dark"
 	if _world.get_tile(ladder) != _world.T.CAVE_EXIT:
 		for x in range(-2, 3):
 			for y in range(-1, 3):
@@ -64,7 +85,7 @@ func enter(mouth: Vector2i, words: String = "Down into the dark") -> void:
 
 ## Climbs the ladder on this cell. Returns true if there was one.
 func interact(cell: Vector2i) -> bool:
-	if _world.get_tile(cell) in [_world.T.DUG_HOLE, _world.T.CAVE_STAIRS]:
+	if _world.get_tile(cell) in [_world.T.DUG_HOLE, _world.T.CAVE_STAIRS, TileDefs.id_of("DEEP_SHAFT"), TileDefs.id_of(SHAFT)]:
 		enter(cell)
 		return true
 	if _world.get_tile(cell) == _world.T.CAVE_CHEST:
@@ -80,8 +101,10 @@ func interact(cell: Vector2i) -> bool:
 	return true
 
 
-## Where a ladder comes out: in the hillside cave above it, or under the open sky.
+## Where a ladder comes out: in the caves above the Deeps, in the hillside cave above it, or under the open sky.
 func _above(ladder: Vector2i) -> Vector2i:
+	if Levels.is_deep(ladder):
+		return Levels.on(ladder, Levels.CAVES)
 	for level in range(1, Heights.TOP + 1):
 		if _world.landmarks.hollow.has(Levels.on(ladder, level)):
 			return Levels.on(ladder, level)
@@ -93,7 +116,7 @@ func _show_daylight() -> void:
 	var wanted := {}
 	if under:
 		for cell: Vector2i in _world._chunks.objects:
-			if Levels.is_cave(cell) and _world.get_tile(cell) == _world.T.CAVE_EXIT:
+			if Levels.of(cell) == Levels.CAVES and _world.get_tile(cell) == _world.T.CAVE_EXIT:
 				var top := Levels.flat(cell)
 				if _world.landmarks.is_open_to_sky(top) or _world.get_tile(top) == _world.T.DUG_HOLE:
 					wanted[cell] = true
@@ -176,11 +199,11 @@ func _view() -> Image:
 	return image
 
 
-## Creative mode: straight down from here, or straight back up.
+## Creative mode: straight down from here, or a level back up.
 func toggle() -> void:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	if Levels.is_cave(here):
-		_arrive(Levels.on(here, 0))
+		_arrive(Levels.on(here, Levels.of(here) + 1))
 	else:
 		enter(here)
 

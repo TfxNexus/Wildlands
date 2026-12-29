@@ -20,6 +20,9 @@ const KEY := {".": "CAVE_FLOOR", "#": "SUPPORT", "i": "IRON_ORE", "c": "COAL", "
 ## The world_gen of the run: lakes and places appear from 5, so older caves don't change.
 static var rules := 5
 
+const ROCK := -1
+
+var deeps: DeepGenerator   # the level below
 var _seed: int
 var _tunnels: FastNoiseLite
 var _rooms: FastNoiseLite
@@ -30,6 +33,7 @@ var _veins := {}  # tile name -> [noise, threshold]
 
 func _init(world_seed: int) -> void:
 	_seed = world_seed
+	deeps = DeepGenerator.new(world_seed, self)
 	_tunnels = WorldGenerator._noise(world_seed + 11, 0.045)
 	_rooms = WorldGenerator._noise(world_seed + 12, 0.06)
 	_lakes = WorldGenerator._noise(world_seed + 20, 0.05)
@@ -58,16 +62,26 @@ static func place_at(world_seed: int, cell: Vector2i) -> Array:
 
 
 func tile_at(cell: Vector2i) -> int:
+	if deeps.shaft_in(DeepGenerator.region_of(cell)) == cell:
+		return TileDefs.id_of("DEEP_SHAFT")
+	if deeps.is_landing(cell):
+		return TileDefs.id_of("CAVE_FLOOR")
 	var place := place_at(_seed, cell)
 	if not place.is_empty():
 		return TileDefs.id_of(KEY[place[1]])
+	var dug := _dug_at(cell)
+	return dug if dug != ROCK else rock_at(cell)
+
+
+## The floor or water of tunnels and rooms, or ROCK.
+func _dug_at(cell: Vector2i) -> int:
 	if absf(_tunnels.get_noise_2d(cell.x, cell.y)) < 0.09 or _rooms.get_noise_2d(cell.x, cell.y) > 0.33:
 		# lakes only fill rooms, so tunnels always stay walkable
 		if rules >= 5 and _rooms.get_noise_2d(cell.x, cell.y) > 0.4 and _lakes.get_noise_2d(cell.x, cell.y) > 0.25 \
 				and absf(_tunnels.get_noise_2d(cell.x, cell.y)) >= 0.09:
 			return TileDefs.id_of("WATER")
 		return TileDefs.id_of("CAVE_FLOOR")
-	return rock_at(cell)
+	return ROCK
 
 
 ## Solid rock, with ore and gems in it. Also what hills are made of.
@@ -76,6 +90,16 @@ func rock_at(cell: Vector2i) -> int:
 		if (_veins[tile][0] as FastNoiseLite).get_noise_2d(cell.x, cell.y) > float(_veins[tile][1]):
 			return TileDefs.id_of(tile)
 	if _gems.get_noise_2d(cell.x, cell.y) > GEM_RARITY:
-		var patch := Vector2i(floori(cell.x / float(GEM_PATCH)), floori(cell.y / float(GEM_PATCH)))
-		return TileDefs.id_of(GEMS[WorldGenerator.cell_rand(_seed, patch, 37) % GEMS.size()])
+		return TileDefs.id_of(gem_of(cell))
 	return TileDefs.id_of("CAVE_WALL")
+
+
+## The kind of gem that this stretch of rock holds.
+func gem_of(cell: Vector2i) -> String:
+	var patch := Vector2i(floori(cell.x / float(GEM_PATCH)), floori(cell.y / float(GEM_PATCH)))
+	return GEMS[WorldGenerator.cell_rand(_seed, patch, 37) % GEMS.size()]
+
+
+## Bare floor, with no place on it.
+func is_plain(cell: Vector2i) -> bool:
+	return place_at(_seed, cell).is_empty() and _dug_at(cell) == TileDefs.id_of("CAVE_FLOOR")

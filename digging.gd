@@ -104,9 +104,9 @@ func pause() -> void:
 	_paused = true
 
 
-## A hole gets its first block: the ladder below it goes (A-13).
+## A hole gets its first block, or a mine shaft is taken down: the ladder below it goes (A-13).
 func close_below(cell: Vector2i) -> void:
-	var below := Levels.on(cell, -1)
+	var below := Levels.on(cell, Levels.layer(cell) - 1)
 	if _world.get_tile(below) == _world.T.CAVE_EXIT:
 		_world.set_tile(below, _world.T.CAVE_FLOOR)
 

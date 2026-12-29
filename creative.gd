@@ -312,7 +312,7 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + ["hillside", "river cave", "waterfall", "hill", "peak"])
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft"])
 	return found
 
 
@@ -322,11 +322,13 @@ func _above() -> Vector2i:
 	return Levels.flat(here)
 
 
-## One level up or down, if you aren't there already.
+## One level up or down, as far as they go.
 func change_level(down: bool) -> void:
 	if _world.map == null:
 		_world.hud.toast("No caves on this island")
-	elif down != Levels.is_cave(_world.world_to_cell(_world.player.position)):
+	elif down and _world.level > Levels.LOWEST:
+		_world.caves.enter(_world.world_to_cell(_world.player.position))
+	elif not down and _world.level < 0:
 		_world.caves.toggle()
 	else:
 		_world.hud.toast("This is the %s level" % ("lowest" if down else "highest"))
@@ -393,6 +395,22 @@ func _find_below(kind: String) -> bool:
 	return true
 
 
+## Beside the nearest shaft from the caves to the Deeps.
+func _find_shaft() -> bool:
+	var here := Levels.on(_above(), Levels.CAVES)
+	var best: Variant = null
+	if _world.map != null:
+		for step in BuildTools.filled(Rect2i(-3, -3, 7, 7)):
+			var shaft: Variant = _world.map.generator.shaft_in(DeepGenerator.region_of(here) + step)
+			if shaft != null and (shaft - here).length() > 4.0 and (best == null or (shaft - here).length() < (best - here).length()):
+				best = shaft
+	if best == null:
+		_world.hud.toast("No shaft found. You can build one from the caves")
+		return false
+	teleport(best + Vector2i.DOWN)
+	return true
+
+
 ## The foot of the nearest ramp, or the nearest place on the highest level.
 func _find_high(kind: String) -> bool:
 	var center := WorldMap.chunk_of(_above())
@@ -416,6 +434,8 @@ func _find_high(kind: String) -> bool:
 func find_site(type: String) -> bool:
 	if CaveGenerator.PLACES.has(type):
 		return _find_below(type)
+	if type == "deep shaft":
+		return _find_shaft()
 	if type == "hill" or type == "peak":
 		return _find_high(type)
 	var here := _above()
