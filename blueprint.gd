@@ -25,7 +25,7 @@ static func copy(world: Node2D, area: Rect2i) -> Blueprint:
 		for y in made.size.y:
 			var at := Vector2i(x, y)
 			world.get_tile(area.position + at)  # loads the map there
-			made.cells[at] = world.data.at(area.position + at)
+			made.cells[at] = world.data.at(world.heights.real(area.position + at))
 	return made
 
 

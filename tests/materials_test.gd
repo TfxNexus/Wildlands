@@ -214,7 +214,7 @@ func _run() -> void:
 	w.set_tile(middle, TileDefs.id_of("BIRCH_FLOOR"))
 	w.set_tile(middle + Vector2i(0, 1), TileDefs.id_of("CHARRED_DOOR"))
 	_check(w.building.is_enclosed(middle), "mixed walls and any door make a room")
-	_check(w._chunks._decor.get_cell_atlas_coords(middle).y / 4 == 1, "with a birch floor")
+	_check(w._chunks._open.decor.get_cell_atlas_coords(middle).y / 4 == 1, "with a birch floor")
 	_check(not w.bodies.creature_can_go(_someone(middle), w.ground.map_to_local(middle + Vector2i(0, 1))), "that slimes can't enter")
 
 	SaveSystem.delete()

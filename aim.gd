@@ -52,7 +52,7 @@ func _centre(cell: Vector2i) -> Vector2:
 
 
 func in_reach(cell: Vector2i) -> bool:
-	var away := cell - _here()
+	var away := Levels.flat(cell) - Levels.flat(_here())
 	return maxi(absi(away.x), absi(away.y)) <= REACH
 
 
@@ -62,8 +62,27 @@ func way() -> Vector2:
 	return to.normalized() if to.length() > 1.0 else Vector2(_world.player.facing)
 
 
+## What your hands reach on a cell: beside a hill that is the tunnel in it, or with a pickaxe
+## in hand the rock itself.
+func touch(cell: Vector2i) -> Vector2i:
+	cell = _world.heights.real(cell)
+	if not _world.heights.hilly or _world.level != 0 or Levels.of(cell) != 0:
+		return cell
+	var ground: int = _world.bodies.floor_of(0, _world.player.position)
+	var found: Vector2i = _world.bodies.cell_for(cell, 0, ground)
+	if found != cell or ground == Bodies.NONE or _world.heights.at(cell) <= ground \
+			or ItemDefs.tool_kind(_world.inventory.held()) != "mine" or TileDefs.harvest(_world.get_tile(cell)).get("sound", "") == "mine":
+		return found
+	var rock := Levels.on(cell, ground + 1)
+	return rock if _world.inside.is_open_beside(rock) else cell
+
+
 ## The tile you point at, or the one in front of you if it is out of reach.
 func plain_cell() -> Vector2i:
+	return touch(_plain_cell())
+
+
+func _plain_cell() -> Vector2i:
 	var here := _here()
 	if pointer == null:
 		return here + _world.player.facing
@@ -85,6 +104,9 @@ func is_usable(cell: Vector2i) -> bool:
 
 ## What a swing with the held item would do to a cell.
 func judge(cell: Vector2i) -> Target:
+	cell = touch(cell)
+	if Levels.is_inside(cell) and TileDefs.get_def(_world.get_tile(cell)).get("rock", false) and not _world.inside.is_open_beside(cell):
+		return Target.new(cell)
 	if _world.building.piece_at(cell) != "":
 		return Target.new(cell, "ok")
 	var kind := ItemDefs.tool_kind(_world.inventory.held())
@@ -122,13 +144,13 @@ func _aimed(plain: Vector2i) -> Array[Vector2i]:
 
 ## What a swing hits.
 func hit() -> Target:
-	var plain := plain_cell()
+	var plain := _plain_cell()
 	var cells := _aimed(plain)
 	for cell in cells:
-		if is_usable(cell):
+		if is_usable(touch(cell)):
 			return judge(cell)  # a ladder or chest never loses to a rock beside it
 	if (pointer == null or help() == 2) and ItemDefs.tool_kind(_world.inventory.held()) == "mine":
-		if TileDefs.harvest(_world.get_tile(plain)).is_empty():
+		if TileDefs.harvest(_world.get_tile(touch(plain))).is_empty():
 			var rock: Variant = _nudge(plain)  # you rather mean a rock than the ground beside it
 			if rock != null:
 				return Target.new(rock, "ok")
@@ -137,9 +159,9 @@ func hit() -> Target:
 		if found.state != "":
 			return found
 	if judge(plain).state == "ok":
-		return Target.new(plain, "ok")
+		return Target.new(touch(plain), "ok")
 	var near: Variant = _nudge(plain)
-	return Target.new(near, "ok") if near != null else Target.new(plain)
+	return Target.new(near, "ok") if near != null else Target.new(touch(plain))
 
 
 ## What right click and the use key act on. Things you use come before things you hit.
@@ -148,8 +170,8 @@ func use() -> Target:
 	if _world.player.boating:
 		return Target.new(plain)
 	for cell in _aimed(plain):
-		if is_usable(cell):
-			return Target.new(cell, "ok")
+		if is_usable(touch(cell)):
+			return Target.new(touch(cell), "ok")
 	var held: String = _world.inventory.held()
 	if takes_tile(held):
 		return Target.new(plain)
@@ -188,7 +210,7 @@ func _nudge(plain: Vector2i) -> Variant:
 				continue
 			var d := _centre(cell).distance_to(from)
 			if d < best_d:
-				best = cell
+				best = touch(cell)
 				best_d = d
 	return best
 
@@ -198,7 +220,7 @@ func creature(reach: float) -> Node2D:
 	var best: Node2D = null
 	var best_d := INF
 	for one: Creature in _world.creatures():
-		if one.position.distance_to(_world.player.position) - one.hit_radius > reach:
+		if one.position.distance_to(_world.player.position) - one.hit_radius > reach or _world.apart(one.level, one.position):
 			continue
 		var d := one.position.distance_to(_world.player.position)
 		if pointer != null:
@@ -224,8 +246,8 @@ func pointed() -> Array[Vector2i]:
 	for x in range(-PICTURE_REACH.x, PICTURE_REACH.x + 1):
 		for y in range(-1, PICTURE_REACH.y + 1):
 			var cell := at + Vector2i(x, y)
-			var picture: Sprite2D = _world._chunks.objects.get(cell)
-			if picture != null and covers(picture, pointer):
+			var picture: Sprite2D = _world._chunks.objects.get(_world.heights.real(cell))
+			if picture != null and picture.visible and covers(picture, pointer):
 				under.append([picture.position.y, cell])
 	for place: Array in _world.landmarks.pictures:
 		if place[0].visible and covers(place[0], pointer):

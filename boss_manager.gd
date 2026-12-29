@@ -37,7 +37,7 @@ func summon(id: String) -> bool:
 	if alive():
 		_world.hud.toast("One boss at a time")
 		return false
-	if _world.player.boating or _world.survival.near_fire() or _world.survival.is_indoors():
+	if _world.player.boating or _world.level > 0 or _world.survival.near_fire() or _world.survival.is_indoors():
 		_world.hud.toast("Summon it out in the open, away from fires", 2.0)
 		return false
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
@@ -57,6 +57,7 @@ func _spawn(id: String, pos: Vector2) -> void:
 	boss.setup(_world, _defs[id])
 	boss.damage *= Difficulty.damage_scale(_world.difficulty_level())
 	boss.position = pos
+	boss.level = _world.level
 	boss.touched_player.connect(_world._on_boss_touched)
 	boss.half_health.connect(_call_minions.bind(boss))
 	boss.died.connect(_on_died.bind(boss))
@@ -66,7 +67,7 @@ func _spawn(id: String, pos: Vector2) -> void:
 
 func _call_minions(who: Boss) -> void:
 	var left := int(who.def.get("minions", 0))
-	var here: Vector2i = _world.world_to_cell(who.position)
+	var here: Vector2i = _world.cell_of(who)
 	for x in range(-2, 3):
 		for y in range(-2, 3):
 			if left > 0 and Vector2i(x, y) != Vector2i.ZERO and _world.spawner.spawn_at(here + Vector2i(x, y)) != null:

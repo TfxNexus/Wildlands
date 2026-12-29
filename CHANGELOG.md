@@ -8,6 +8,10 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Cliffs** are two tiles high, taller than you. They stop you, creatures, arrows from below and bites.
 - **Hills with a real shape:** broad and round, without small dents, with rock on every side: tall towards you, a band to the east and west, a thin one at the back. Sunlight comes from the north-west, so one side is bright and the other dark, and the hill throws a shadow on the ground.
 - **Slopes that really climb:** ridges of ground that run down from the hill, on all four sides. On a slope to the side you also move up or down the screen by the height of the cliff. Uphill is slower, downhill quicker, and the light changes with every step. Creatures use them the same way.
+- **Dig into hills:** stand at the foot of a cliff with a pickaxe and mine into it, from any side. You just walk in, and the hill opens up around the tunnel while you are inside; it closes again behind you. From outside you see a dark mouth.
+- **Inside a hill** there is stone and ore to find, and it gets darker the further in you are, so bring a torch. Creatures can follow you in, but none appear there. Put a door in the mouth and it is a room. The map shows your tunnels.
+- Rock that carries a slope, stairs, a ladder, a hole or a ruin can't be dug away; a message says why.
+- Creative, Go: "Into a hill" digs a tunnel with a small room into the nearest hillside. The brush and undo work in there too.
 - **Hopping off a side** lands you as far down as the cliff is high.
 - **More hills**, and the land in between is no longer flat to look at: soft light and shade make it roll. You always start on low ground.
 - **Biomes blend:** where two kinds of ground meet, their colours run into each other over a few tiles, on hills and on flat land, and so do the kinds of rock. This also works in older worlds.

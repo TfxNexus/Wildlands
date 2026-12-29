@@ -76,9 +76,9 @@ func _physics_process(delta: float) -> void:
 
 func _move(step: Vector2) -> void:
 	for axis in [Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
-		var target: Vector2 = _world.bodies.carry(global_position, axis)
+		var target: Vector2 = _world.bodies.carry(global_position, axis, null, level)
 		if _world.bodies.creature_can_go(self, target) and not (def["behaviour"] == "chase" and _world.in_safe_zone(target)):
-			global_position = target
+			step_to(target)
 
 
 ## Health bar: always on hunters and elites, on harmless animals once hurt.

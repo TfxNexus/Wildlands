@@ -140,6 +140,8 @@ func can_place(id: String, cell: Vector2i) -> bool:
 	if not def["walkable"] or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
 			or (not _world.heights.can_climb(cell, id == "stairs") if is_climb(id) else _world.heights.is_slope(cell)):
 		return false
+	if is_climb(id) and _world.inside.is_dug(Levels.on(cell, _world.heights.at(cell))):
+		return false
 	if is_climb(id) and not _world.heights.climb_room(cell, id == "stairs").all(func(low: Vector2i) -> bool: return _world.is_open(low)):
 		return false
 	if is_cover(id):  # it goes under your feet
@@ -147,7 +149,7 @@ func can_place(id: String, cell: Vector2i) -> bool:
 	if _world.world_to_cell(_world.player.position) == cell:
 		return false
 	for creature: Node2D in _world.creatures():
-		if _world.world_to_cell(creature.position) == cell:
+		if _world.cell_of(creature) == cell:
 			return false
 	return true
 
@@ -290,4 +292,5 @@ func _flood_room(start: Vector2i) -> bool:
 
 
 func _is_boundary(cell: Vector2i) -> bool:
-	return TileDefs.get_def(_world.get_tile(cell)).get("connects", false)
+	var def := TileDefs.get_def(_world.get_tile(cell))
+	return def.get("connects", false) or (Levels.is_inside(cell) and def.get("rock", false))  # a room in a hill has walls of rock

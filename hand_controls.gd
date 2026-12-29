@@ -67,7 +67,7 @@ func attack() -> void:
 		to = _world.cell_to_world(cell) - _world.player.position
 	var way := Aim.eight(to)
 	if near != null and not _in_swing(cell, way):
-		cell = here + way  # what stands behind the creature, but never your own walls
+		cell = _world.heights.real(here + way)  # what stands behind the creature, but never your own walls
 		if _world.building.piece_at(cell) != "":
 			cell = here
 	_world.player.facing = toward(Vector2.ZERO, to)

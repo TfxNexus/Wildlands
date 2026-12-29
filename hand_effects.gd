@@ -160,7 +160,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	for cell: Vector2i in damage:
-		if Levels.of(cell) != _world.level:
+		if Levels.is_cave(cell) != (_world.level < 0):
 			continue
 		var done: float = damage[cell]["hits"] / float(damage[cell]["need"])
 		var at: Vector2 = _world.cell_to_world(cell)

@@ -97,10 +97,21 @@ func _init(map: EndlessGenerator, world_seed: int, world_gen: int) -> void:
 	_hills.fractal_type = FastNoiseLite.FRACTAL_NONE
 
 
-## The level of a cell. A face counts as the high ground it belongs to.
+## The one name of a place: a cell inside a hill that has no hill above it is the surface.
+func real(cell: Vector2i) -> Vector2i:
+	if not Levels.is_inside(cell):
+		return cell
+	var top := Levels.flat(cell)
+	return cell if at(top) >= Levels.of(cell) else top
+
+
+## The level of a cell. A face counts as the high ground it belongs to, and the inside of a
+## hill as the ground you walk on there.
 func at(cell: Vector2i) -> int:
 	if not hilly or Levels.is_cave(cell):
 		return 0
+	if Levels.is_inside(cell):
+		return mini(at(Levels.flat(cell)), Levels.of(cell) - 1)
 	var chunk := Vector2i(cell.x >> 4, cell.y >> 4)
 	var found: Variant = _done.get(chunk)
 	if found == null:
@@ -130,7 +141,8 @@ func ramp_way(cell: Vector2i) -> Vector2i:
 
 ## The slope whose picture covers this cell, or null. It may hold only a part of the cell.
 func slope_on(cell: Vector2i) -> Slope:
-	if not hilly:
+	cell = real(cell)
+	if not hilly or Levels.is_inside(cell):
 		return null
 	var one: Slope = _built.get(cell)
 	if one != null or not ridges or Levels.is_cave(cell):
@@ -215,6 +227,7 @@ func ramp_part(cell: Vector2i) -> Array:
 
 ## The way down over a ramp, ladder or stairs, or ZERO.
 func way(cell: Vector2i) -> Vector2i:
+	cell = real(cell)
 	var slope := slope_on(cell)
 	if slope != null:
 		return slope.way if slope.holds(Vector2(cell * Slope.TILE) + Vector2(8, 8)) else Vector2i.ZERO
@@ -226,6 +239,7 @@ func way(cell: Vector2i) -> Vector2i:
 
 ## Where the ladder or stairs that cover this cell stand, or the cell itself.
 func climb_at(cell: Vector2i) -> Vector2i:
+	cell = real(cell)
 	if _built.has(cell):
 		return _built[cell].climb
 	return foot(cell) if not climbs.is_empty() and climbs.has(foot(cell)) else cell
@@ -233,12 +247,13 @@ func climb_at(cell: Vector2i) -> Vector2i:
 
 ## False on a ladder: creatures can't climb one. Over a rock face it covers all rows.
 func creatures_fit(cell: Vector2i) -> bool:
+	cell = real(cell)
 	return climbs.is_empty() or (_built[cell].creatures if _built.has(cell) else climbs.get(foot(cell), true))
 
 
 ## Which way the ground drops at the edge of high ground: where a ladder here would lead.
 func edge_way(cell: Vector2i) -> Vector2i:
-	if not hilly:
+	if not hilly or Levels.is_inside(real(cell)):
 		return Vector2i.ZERO
 	if is_face(cell):
 		return Vector2i.DOWN
@@ -250,6 +265,7 @@ func edge_way(cell: Vector2i) -> Vector2i:
 
 ## A ladder over a rock face stands on its lowest tile.
 func can_climb(cell: Vector2i, stairs: bool = false) -> bool:
+	cell = real(cell)
 	if cell != foot(cell) or climbs.has(cell) or is_ramp(cell):
 		return false
 	var down := edge_way(cell)
@@ -270,7 +286,8 @@ func is_ramp_start(cell: Vector2i) -> bool:
 
 ## True beside or on an edge, where the rock is drawn.
 func is_edge(cell: Vector2i) -> bool:
-	if not hilly:
+	cell = real(cell)
+	if not hilly or Levels.is_inside(cell):
 		return false
 	var level := surface(cell)
 	for step in AROUND:
@@ -301,8 +318,12 @@ func surface(cell: Vector2i) -> int:
 
 ## Can someone whose feet are on `from` have a foot on `to`, a cell beside it?
 func joined(from: Vector2i, to: Vector2i) -> bool:
+	from = real(from)
+	to = real(to)
 	if not hilly or from == to:
 		return true
+	if Levels.is_inside(from) or Levels.is_inside(to):  # walls and rock are solid by themselves
+		return at(from) == at(to) and not is_face(to) and slope_on(from) == null and slope_on(to) == null
 	if is_cliff(to):
 		return false
 	var one := slope_on(from)
@@ -385,7 +406,7 @@ func _ends_ramp(cell: Vector2i) -> bool:
 ## Does one small part of the work for a chunk, so walking never stutters. True when there
 ## is nothing left to do.
 func prepare(chunk: Vector2i) -> bool:
-	if not hilly or Levels.is_cave(chunk * CHUNK):
+	if not hilly or Levels.of(chunk * CHUNK) != 0:
 		return true
 	for i in 25 if ridges else 9:  # a ridge depends on the edges two chunks around
 		var near := chunk + (Vector2i(i % 5 - 2, i / 5 - 2) if ridges else AROUND[i])

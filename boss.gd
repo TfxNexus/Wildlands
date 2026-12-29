@@ -87,9 +87,9 @@ func _enter(phase: String) -> void:
 
 func _move(step: Vector2) -> void:
 	for axis in [Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
-		var target: Vector2 = _world.bodies.carry(global_position, axis)
+		var target: Vector2 = _world.bodies.carry(global_position, axis, null, level)
 		if axis != Vector2.ZERO and _world.bodies.creature_can_go(self, target):
-			global_position = target
+			step_to(target)
 
 
 ## The boss has its bar at the top of the screen instead.

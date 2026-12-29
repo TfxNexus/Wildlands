@@ -14,7 +14,7 @@ var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
 var time := DayNight.START_TIME
 var player_position := Vector2.ZERO
-var player_level := 0    # 0 or -1, see levels.gd; the slimes in `enemies` are on it too
+var player_level := 0    # see levels.gd
 var facing := Vector2i(0, 1)
 var enemies: Array = []  # [x, y, hp] per slime
 var drops: Array = []    # loot on the ground, rows as in drops.gd
@@ -213,7 +213,7 @@ func load_game() -> String:
 	for key in data["totals"]:
 		totals[String(key)] = float(data["totals"][key])
 	player_position = Vector2(data["player"][0], data["player"][1])
-	player_level = clampi(int(data["player"][2]), -1, 0)
+	player_level = clampi(int(data["player"][2]), -1, Levels.HIGHEST)
 	facing = Vector2i(int(data["facing"][0]), int(data["facing"][1]))
 	for id in data["inventory"]:
 		inventory.add(String(id), int(data["inventory"][id]))

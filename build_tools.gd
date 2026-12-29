@@ -103,6 +103,7 @@ func _allowed(cell: Vector2i, type: int, clearing: bool = false) -> bool:
 
 ## Puts the slots of `place` that aren't NOTHING on a cell, from the bottom up.
 func put(cell: Vector2i, place: Array) -> void:
+	cell = _world.heights.real(cell)
 	var top := WorldData.top(place)
 	if top == WorldData.NOTHING or not _allowed(cell, top):
 		return
@@ -160,7 +161,8 @@ func reset(cells: Array[Vector2i]) -> void:
 
 
 func _reset_all(cells: Array[Vector2i]) -> void:
-	for cell in cells:
+	for seen in cells:
+		var cell: Vector2i = _world.heights.real(seen)
 		var wild: int = _world.original_tile(cell)
 		if not _world.in_bounds(cell) or not _allowed(cell, wild, true):
 			continue

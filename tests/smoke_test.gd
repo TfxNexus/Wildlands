@@ -331,9 +331,9 @@ func _initialize() -> void:
 	for x in range(-1, 2):
 		for y in range(-1, 2):
 			w.set_tile(edge_at + Vector2i(x, y), T.SAND)
-	var grass_layer: TileMapLayer = chunks._terrain[TileArt.ORDER.find(5)]
+	var grass_layer: TileMapLayer = chunks._open.terrain[TileArt.ORDER.find(5)]
 	_check("plain sand has only its own layer", grass_layer.get_cell_source_id(edge_at) == -1
-		and chunks._terrain[0].get_cell_atlas_coords(edge_at).x >= 16)
+		and chunks._open.terrain[0].get_cell_atlas_coords(edge_at).x >= 16)
 	w.set_tile(edge_at + Vector2i(0, -1), T.GRASS)
 	_check("grass rounds off into the sand", grass_layer.get_cell_atlas_coords(edge_at) in [Vector2i(2, 4), Vector2i(26, 4), Vector2i(42, 4)]
 		and grass_layer.get_cell_atlas_coords(edge_at + Vector2i(1, 0)) in [Vector2i(1, 4), Vector2i(25, 4), Vector2i(41, 4)])
@@ -342,7 +342,7 @@ func _initialize() -> void:
 	w.set_tile(edge_at, T.WATER)
 	_check("ground.png and foam.png have every edge and step", load("res://assets/art/ground.png").get_size() == Vector2((8 + 16 * TileArt.EDGE_SETS) * 16, TileArt.TERRAINS * 16) \
 		and load("res://assets/art/foam.png").get_size() == Vector2(256, TileArt.WATER_FRAMES * 16))
-	_check("a coast gets foam and a sand rim", w.shore.get_cell_source_id(edge_at) == 0 and chunks._terrain[0].get_cell_source_id(edge_at) == 0)
+	_check("a coast gets foam and a sand rim", w.shore.get_cell_source_id(edge_at) == 0 and chunks._open.terrain[0].get_cell_source_id(edge_at) == 0)
 	w.set_tile(edge_at, T.SAND)
 
 	print("Spacing")
@@ -954,10 +954,10 @@ func _test_building() -> void:
 	# floor, bed and chest
 	var spot := mid + Vector2i(-1, -1)
 	_give_and_place(w, "floor", spot, mid + Vector2i(0, -1))
-	_check("a floor is laid", w.get_tile(spot) == T.FLOOR and w.cover_at(spot) == T.FLOOR and w._chunks._decor.get_cell_source_id(spot) == 2)
+	_check("a floor is laid", w.get_tile(spot) == T.FLOOR and w.cover_at(spot) == T.FLOOR and w._chunks._open.decor.get_cell_source_id(spot) == 2)
 	_give_and_place(w, "bed", spot, mid + Vector2i(0, -1))
 	_check("a bed goes on the floor and sets your wake point", w.get_tile(spot) == T.BED and w.cover_at(spot) == T.FLOOR
-		and gs.bed == spot and w._chunks._decor.get_cell_source_id(spot) == 2)
+		and gs.bed == spot and w._chunks._open.decor.get_cell_source_id(spot) == 2)
 	_check("you wake inside the room", w.building.wake_position() != Vector2.ZERO
 		and w.building.is_enclosed(w.world_to_cell(w.building.wake_position())))
 	var box := mid + Vector2i(1, -1)

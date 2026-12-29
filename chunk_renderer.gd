@@ -32,13 +32,40 @@ var _lit := {}       # Vector2i -> {ore cell: ore number}, the rock an ore light
 var _glow: Texture2D = load("res://assets/art/pack/ore_glow.png")
 var _animated := {}  # Vector2i -> [first column, frame count]
 var _time := 0.0
-var _deep: TileMapLayer               # rounded patches of deeper water
-var _terrain: Array[TileMapLayer] = []  # one layer per land terrain, in TileArt.ORDER
-var _decor := TileMapLayer.new()
+var _open: Sheets                     # the ground under the open sky and in the caves
 var blend := GroundBlend.new()   # softens the lines between biomes
 var cliffs: Cliffs                    # null in a world without hills
 var _faded: Array[Sprite2D] = []
 static var _wind := _make_wind()  # shared by every tree and bush
+
+
+## The layers that the ground is drawn on: these here, and another set for the inside of a hill.
+class Sheets:
+	var water: TileMapLayer
+	var shore: TileMapLayer
+	var deep: TileMapLayer               # rounded patches of deeper water
+	var terrain: Array[TileMapLayer] = []  # one layer per land terrain, in TileArt.ORDER
+	var decor := TileMapLayer.new()
+
+	## The layers go into `holder` from the bottom up, except the last three.
+	func _init(holder: Node2D, water_: TileMapLayer, shore_: TileMapLayer) -> void:
+		water = water_
+		shore = shore_
+		deep = ChunkRenderer._corner_layer(holder, water.tile_set)
+		var ground_set := TileArt.ground_tileset()
+		for i in TileArt.TERRAINS:
+			terrain.append(ChunkRenderer._corner_layer(holder, ground_set))
+		decor.tile_set = TileArt.decor_tileset()
+
+	func erase(cell: Vector2i) -> void:
+		water.erase_cell(cell)
+		decor.erase_cell(cell)
+
+	func erase_corner(at: Vector2i) -> void:
+		shore.erase_cell(at)
+		deep.erase_cell(at)
+		for layer in terrain:
+			layer.erase_cell(at)
 
 
 static func _make_wind() -> ShaderMaterial:
@@ -67,17 +94,14 @@ func _init(world: Node2D) -> void:
 	var holder := Node2D.new()  # keeps these layers in this order despite y-sorting
 	holder.z_index = -2
 	_world.add_child(holder)
-	_deep = _corner_layer(holder, _world.ground.tile_set)
-	var ground_set := TileArt.ground_tileset()
+	_open = Sheets.new(holder, _world.ground, _world.shore)
 	for i in TileArt.TERRAINS:
-		_terrain.append(_corner_layer(holder, ground_set))
-		_terrain[i].material = blend.material_for(TileArt.ORDER[i])
+		_open.terrain[i].material = blend.material_for(TileArt.ORDER[i])
 	if _world.heights.hilly:
 		cliffs = Cliffs.new(_world)
 		holder.add_child(cliffs)
-	_decor.tile_set = TileArt.decor_tileset()
-	_decor.z_index = -1
-	_world.add_child(_decor)
+	_open.decor.z_index = -1
+	_world.add_child(_open.decor)
 
 
 static func _corner_layer(holder: Node2D, tiles: TileSet) -> TileMapLayer:
@@ -233,8 +257,8 @@ func _fade_covering(pos: Vector2) -> void:
 		for y in range(0, 5):
 			if x == 0 and y == 0 and not TileDefs.is_walkable(_world.get_tile(here)):
 				continue  # a campfire doesn't hide itself
-			var s: Sprite2D = objects.get(here + Vector2i(x, y))
-			if s == null or s.z_index < 0 or s.region_rect.size.y <= TILE or s.position.y <= pos.y:
+			var s: Sprite2D = objects.get(_world.heights.real(here + Vector2i(x, y)))
+			if s == null or not s.visible or s.z_index < 0 or s.region_rect.size.y <= TILE or s.position.y <= pos.y:
 				continue
 			if _world.controls != null and _world.controls.aim.hides(s, pos):
 				s.modulate.a = FADE_ALPHA
@@ -253,11 +277,8 @@ func animate(delta: float) -> void:
 
 
 ## Draws the ground where four cells meet. Higher terrains are painted over lower ones.
-func _render_corner(at: Vector2i) -> void:
-	_deep.erase_cell(Levels.flat(at))
-	_world.shore.erase_cell(Levels.flat(at))
-	for layer in _terrain:
-		layer.erase_cell(Levels.flat(at))
+func _render_corner(at: Vector2i, onto: Sheets = _open) -> void:
+	onto.erase_corner(Levels.flat(at))
 	var levels: Array[int] = []
 	var land := 0
 	var deep := 0
@@ -270,11 +291,11 @@ func _render_corner(at: Vector2i) -> void:
 		elif _world.water_depth(cell) > 2:
 			deep |= 1 << i
 	if land != 15 and deep > 0:
-		_deep.set_cell(Levels.flat(at), 0, Vector2i(0, 1 + deep))
+		onto.deep.set_cell(Levels.flat(at), 0, Vector2i(0, 1 + deep))
 	if land == 0:
 		return
 	if land != 15:
-		_world.shore.set_cell(Levels.flat(at), 0, Vector2i(land, 0))
+		onto.shore.set_cell(Levels.flat(at), 0, Vector2i(land, 0))
 	for level in range(1, TileArt.TERRAINS + 1):
 		# the lowest land always reaches the water, so coasts keep a sandy rim
 		if not (levels.has(level) or (level == 1 and land != 15)):
@@ -286,7 +307,7 @@ func _render_corner(at: Vector2i) -> void:
 		var edges := _rand(at, 11) % TileArt.EDGE_SETS
 		var terrain := TileArt.ORDER[level - 1]
 		var column := mask + (8 + 16 * edges if edges > 0 else 0) if mask != 15 else 16 + _variant(at, terrain)
-		_terrain[level - 1].set_cell(Levels.flat(at), 0, Vector2i(column, terrain - 1))
+		onto.terrain[level - 1].set_cell(Levels.flat(at), 0, Vector2i(column, terrain - 1))
 
 
 ## Which plain picture to use: grass (terrain 5) sometimes has flowers, in columns 5-7.
@@ -304,19 +325,17 @@ func _load(chunk: Vector2i) -> void:
 	for cell in _cells(chunk):
 		_render_cell(cell)
 		_render_corner(cell)
+	_world.inside.draw_chunk(chunk)
 
 
 func _unload(chunk: Vector2i) -> void:
 	_loaded.erase(chunk)
+	_world.inside.erase_chunk(chunk)
 	if cliffs != null:
 		cliffs.erase_chunk(chunk)
 	for cell in _cells(chunk):
-		_world.ground.erase_cell(Levels.flat(cell))
-		_world.shore.erase_cell(Levels.flat(cell))
-		_decor.erase_cell(Levels.flat(cell))
-		_deep.erase_cell(Levels.flat(cell))
-		for layer in _terrain:
-			layer.erase_cell(Levels.flat(cell))
+		_open.erase(Levels.flat(cell))
+		_open.erase_corner(Levels.flat(cell))
 		_remove_object(cell)
 	for ore: Vector2i in _cells(chunk):
 		if TileDefs.get_def(_world.get_tile(ore)).has("vein"):
@@ -337,35 +356,61 @@ func _render_cell(cell: Vector2i) -> void:
 	var def := TileDefs.get_def(_world.get_tile(cell))
 	if _lit.get(cell, {}).get(cell, -1) != int(def.get("vein", -1)):
 		_end_light(cell)   # just mined, or another ore now
-	_world.ground.set_cell(Levels.flat(cell), 0, Vector2i.ZERO)
 	blend.note(Levels.flat(cell), int(TileDefs.get_def(_world.ground_type(cell))["terrain"]))
 	_set_object(cell, def)
-	_decor.erase_cell(Levels.flat(cell))
+	_lay_ground(cell, def, _open)
+
+
+## Draws a cell inside a hill, on layers of its own.
+func draw_inside(cell: Vector2i, onto: Sheets) -> void:
+	var def := TileDefs.get_def(_world.get_tile(cell))
+	if _lit.get(cell, {}).get(cell, -1) != int(def.get("vein", -1)):
+		_end_light(cell)
+	_set_object(cell, def)
+	_lay_ground(cell, def, onto)
+	for offset in QUAD:
+		_render_corner(cell - offset, onto)
+
+
+func erase_inside(cell: Vector2i, onto: Sheets) -> void:
+	_remove_object(cell)
+	if _lit.get(cell, {}).has(cell):
+		_end_light(cell)
+	onto.erase(Levels.flat(cell))
+	for offset in QUAD:
+		onto.erase_corner(Levels.flat(cell - offset))
+
+
+## The water under a cell, and what lies flat on its ground.
+func _lay_ground(cell: Vector2i, def: Dictionary, onto: Sheets) -> void:
+	var decor := onto.decor
+	onto.water.set_cell(Levels.flat(cell), 0, Vector2i.ZERO)
+	decor.erase_cell(Levels.flat(cell))
 	if _world.cover_at(cell) != WorldData.NOTHING:
-		_draw_cover(cell)
+		_draw_cover(cell, onto)
 	elif def.get("built", false) or _world.landmarks.under_picture.has(cell) \
 			or _world.heights.is_edge(cell):
 		pass  # no grass tufts poking through furniture, ruins or cliffs
 	elif def.has("dig"):
 		var soil := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
-		_decor.set_cell(Levels.flat(cell), 3, Vector2i(int(def["dig"]), clampi(soil, 1, TileArt.DUG_SOILS) - 1))
+		decor.set_cell(Levels.flat(cell), 3, Vector2i(int(def["dig"]), clampi(soil, 1, TileArt.DUG_SOILS) - 1))
 	elif def.has("overlay"):
-		_decor.set_cell(Levels.flat(cell), 1, TileArt.hazard_picture(int(def["overlay"]), _rand(cell, 7)))
+		decor.set_cell(Levels.flat(cell), 1, TileArt.hazard_picture(int(def["overlay"]), _rand(cell, 7)))
 	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):
-		_decor.set_cell(Levels.flat(cell), 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
+		decor.set_cell(Levels.flat(cell), 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
 
 
 ## A floor or path. Paths have an edge on the sides where nothing is laid.
-func _draw_cover(cell: Vector2i) -> void:
+func _draw_cover(cell: Vector2i, onto: Sheets = _open) -> void:
 	var def := TileDefs.get_def(_world.cover_at(cell))
 	if not def.has("cover"):
-		_decor.set_cell(Levels.flat(cell), 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT))
+		onto.decor.set_cell(Levels.flat(cell), 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT))
 		return
 	var mask := 0
 	for i in 4:
 		if _world.cover_at(cell + _world.DIRS4[i]) != WorldData.NOTHING:
 			mask |= 1 << i
-	_decor.set_cell(Levels.flat(cell), 4, Vector2i(mask, int(def["cover"]) * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2)))
+	onto.decor.set_cell(Levels.flat(cell), 4, Vector2i(mask, int(def["cover"]) * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2)))
 
 
 ## A number that picks the picture of a tree or rock. Its wood goes by it too.
@@ -432,6 +477,10 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.add_child(vein)
 	_world.add_child(s)
 	objects[cell] = s
+	if Levels.is_inside(cell):
+		_world.inside.dress(cell, s)
+	elif _world.inside.hides(cell):
+		s.hide()
 	if cliffs != null:
 		cliffs.tint(cell, s)
 	if def.has("vein"):
@@ -457,6 +506,8 @@ func _light_rock(s: Sprite2D, cell: Vector2i, ore: Vector2i, kind: int) -> void:
 	var glow := Sprite2D.new()
 	glow.texture = _glow
 	glow.region_enabled = true
+	if Levels.is_inside(cell):
+		_world.inside.dress_ore(glow)
 	var part := (cell - ore + Vector2i(GLOW_TILES, GLOW_TILES)) * TILE
 	glow.region_rect = Rect2(kind * GLOW_SIZE + part.x, part.y, TILE, TILE)
 	glow.position = Vector2(0, s.offset.y + s.region_rect.size.y / 2.0 - 8.0)   # the middle of the tile

@@ -82,7 +82,7 @@ func on_died() -> void:
 	_world.audio.play_music("")
 	GameState.count("deaths")
 	if not GameState.hardcore:
-		Waypoints.mark_death(_world.world_to_cell(_world.player.position))
+		Waypoints.mark_death(_world.open_air(_world.player.position))
 	Totals.save()
 	var hint := "%s to start over\nEsc for title" % Keybinds.name_of("restart")
 	if GameState.hardcore:

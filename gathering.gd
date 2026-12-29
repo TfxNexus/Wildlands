@@ -22,7 +22,7 @@ func interact() -> void:
 	if type == _world.T.WATER:
 		if not _world.survival.use_water(cell):
 			if ItemDefs.has_tool("fish", _world.inventory) \
-					or (not Levels.is_cave(cell) and _world._actions.reaches_open_sea(cell)):
+					or (Levels.of(cell) == 0 and _world._actions.reaches_open_sea(cell)):
 				_fish(cell)
 			else:
 				_world.hud.toast("You're not thirsty yet")
@@ -42,6 +42,10 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 		if not quiet:
 			_world.hud.toast("Hold your tool (1-9)" if ItemDefs.owns_tool(rule["tool"], _world.inventory) \
 				else String(rule["missing_tool"]).replace("(C ", "(%s " % Keybinds.name_of("craft")))
+		return
+	if Levels.is_inside(cell) and _world.inside.why_not(cell) != "":
+		if not quiet:
+			_world.hud.toast(_world.inside.why_not(cell))
 		return
 	var kind := kind_at(cell, rule)
 	var tier := tier_needed(rule, kind)

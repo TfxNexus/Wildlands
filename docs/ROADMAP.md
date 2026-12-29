@@ -168,7 +168,7 @@ The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
 - [x] A place is x, y and level: caves move from the far south to level -1, with a save upgrade (D-057, D-075, D-089)
 - [x] Hills and mountains with up to three levels above the ground, with cliff faces, ramps and ledges you can drop from
 - [x] New worlds only: old worlds stay flat but can be dug and built up
-- [ ] Cliffs can be mined into anywhere; hill interiors open up as you enter
+- [x] Cliffs can be mined into anywhere; hill interiors open up as you enter (D-097)
 - [x] Ladders and stairs on any edge of a hill, and natural ramps on every side (D-087)
 - [ ] Rope and bridges; walk under and over a bridge
 - [ ] New ways down: hillside caves, sinkholes with daylight falling in, wells, crevasses, hollow trees, mine heads, dug shafts (replaces the lone boulder entrance)

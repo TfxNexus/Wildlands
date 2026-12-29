@@ -49,7 +49,7 @@ func is_hittable() -> bool:
 
 ## True if this creature may swim at a point: water of its depth or more.
 func can_swim(pos: Vector2) -> bool:
-	var cell: Vector2i = _world.world_to_cell(pos)
+	var cell: Vector2i = _world.open_air(pos)
 	return _world.get_tile(cell) == _world.T.WATER and _world.water_depth(cell) >= int(def.get("min_depth", 1))
 
 

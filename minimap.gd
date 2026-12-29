@@ -9,6 +9,7 @@ const CHUNK := 16
 const RECENTRE := 32             # endless map: the picture moves in steps this big
 const CELLS := SIZE * SIZE
 const REVEAL_RADIUS := 13        # tiles: a bit more than half the screen height
+const REVEAL_INSIDE := 5         # in a hill
 const REVEAL_HIGHER := 4        # more for every level you stand higher
 const RAMP := Color("d8b070")
 const SMALL := 56                # size of the corner map in pixels
@@ -32,6 +33,7 @@ var _marks := Control.new()      # waypoint markers on the corner map
 var _coords := Label.new()
 var _corner := Vector2i.ZERO     # the picture's pixel at the corner map's top left
 var _cell := Vector2i(-999, -999)
+var _level := 0
 var _dirty := false
 var _origin := Vector2i.ZERO     # the cell at the top left of the picture
 var _pictures := {}              # chunk -> Image of its explored cells
@@ -51,7 +53,7 @@ func _ready() -> void:
 			if GameState.explored[i] == 1:
 				_paint(Vector2i(i % SIZE, i / SIZE))
 	else:
-		_recentre(_world.world_to_cell(_world.player.position))
+		_recentre(player_cell())
 	_texture = ImageTexture.create_from_image(_image)
 	_view.atlas = _texture
 	_small.texture = _view
@@ -171,7 +173,7 @@ func spawn_cell() -> Vector2i:
 
 
 func player_cell() -> Vector2i:
-	return _world.world_to_cell(_world.player.position)
+	return _world.open_air(_world.player.position)
 
 
 func set_full(open: bool) -> void:
@@ -213,8 +215,10 @@ func _process(_delta: float) -> void:
 	_coords.visible = GameSettings.coordinates and not full_open
 	if _coords.visible:
 		var at := Waypoints.coords(_cell, spawn_cell())
-		_coords.text = "%d, %d%s" % [at.x, at.y, " cave" if Levels.is_cave(_cell) \
-			else ", level %d" % _world.heights.at(_cell) if _world.heights.at(_cell) > 0 else ""]
+		var height: int = _world.heights.at(Levels.on(_cell, _world.level))
+		_coords.text = "%d, %d%s" % [at.x, at.y, " cave" if Levels.is_cave(_cell) else ", level %d" % height if height > 0 else ""]
+		if _world.level > 0:
+			_coords.text += ", inside"
 
 
 ## A new run (or a damaged save) leaves the memory empty: make it the right size.
@@ -250,8 +254,9 @@ func is_explored(cell: Vector2i) -> bool:
 
 ## Reveals around the player and redraws what changed.
 func update() -> void:
-	var cell: Vector2i = _world.world_to_cell(_world.player.position)
-	if cell != _cell:
+	var cell := player_cell()
+	if cell != _cell or _world.level != _level:
+		_level = _world.level
 		_cell = cell
 		_reveal(cell)
 		if _world.map != null and _origin != _origin_for(cell):
@@ -263,7 +268,7 @@ func update() -> void:
 
 
 func _reveal(center: Vector2i) -> void:
-	var reach: int = REVEAL_RADIUS + REVEAL_HIGHER * _world.heights.at(center)
+	var reach: int = REVEAL_INSIDE if _world.level > 0 else REVEAL_RADIUS + REVEAL_HIGHER * _world.heights.at(center)
 	for x in range(-reach, reach + 1):
 		for y in range(-reach, reach + 1):
 			var cell := center + Vector2i(x, y)
@@ -277,6 +282,13 @@ func _reveal(center: Vector2i) -> void:
 			_dirty = true
 
 
+## A tunnel below this cell changed.
+func repaint(cell: Vector2i) -> void:
+	if is_explored(cell):
+		_paint(cell)
+		_dirty = true
+
+
 func _paint(cell: Vector2i) -> void:
 	var color := _color_of(cell)
 	var chunk := WorldMap.chunk_of(cell)
@@ -287,7 +299,13 @@ func _paint(cell: Vector2i) -> void:
 
 
 func _color_of(cell: Vector2i) -> Color:
-	var color := Color(String(TileDefs.get_def(_world.get_tile(cell)).get("map", "000000")))
+	var shown := cell
+	for level in range(1, _world.heights.at(cell) + 1):  # a tunnel shows through the hill
+		if _world.inside.is_dug(Levels.on(cell, level)):
+			shown = Levels.on(cell, level)
+	var color := Color(String(TileDefs.get_def(_world.get_tile(shown)).get("map", "000000")))
+	if shown != cell:
+		return color
 	var mark: String = _world.landmarks.mark_at(cell)
 	if mark != "":
 		return MARKS[mark]

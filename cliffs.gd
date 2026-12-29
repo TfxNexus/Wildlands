@@ -86,6 +86,14 @@ func _rock(cell: Vector2i) -> int:
 	return best
 
 
+## The kind of rock at a cell, as a row of the pictures.
+func rock_of(cell: Vector2i) -> int:
+	var spot := Vector2i(floori(cell.x / float(AREA)), floori(cell.y / float(AREA)))
+	if not _rocks.has(spot):
+		_rocks[spot] = _rock(spot * AREA + Vector2i.ONE * (AREA / 2))
+	return _rocks[spot]
+
+
 func draw_chunk(chunk: Vector2i) -> void:
 	if Levels.is_cave(chunk * CHUNK) or _drawn.has(chunk):
 		return
@@ -183,10 +191,7 @@ func _cells_of(chunk: Vector2i) -> Image:
 			elif level > levels[from + wide * _heights.face]:
 				data[i + 1] = level - 1
 			var land := _land(cell)
-			var spot := Vector2i(floori(cell.x / float(AREA)), floori(cell.y / float(AREA)))
-			if not _rocks.has(spot):
-				_rocks[spot] = _rock(spot * AREA + Vector2i.ONE * (AREA / 2))
-			data[i + 3] = 16 * (DESERT if land < 0 else land) + _rocks[spot]
+			data[i + 3] = 16 * (DESERT if land < 0 else land) + rock_of(cell)
 	return Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, data)
 
 

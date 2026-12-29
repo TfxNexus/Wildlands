@@ -71,9 +71,9 @@ func _run() -> void:
 	var middle := here + Vector2i(0, -3)
 	for cell: Vector2i in [middle, middle + Vector2i.RIGHT, middle + Vector2i.DOWN]:
 		w.set_tile(cell, TileDefs.id_of("COBBLES"))
-	_check(w._chunks._decor.get_cell_atlas_coords(middle).x == 6, "a path joins its neighbours")
+	_check(w._chunks._open.decor.get_cell_atlas_coords(middle).x == 6, "a path joins its neighbours")
 	w.set_tile(middle + Vector2i.RIGHT, w.T.GRASS)
-	_check(w._chunks._decor.get_cell_atlas_coords(middle).x == 4, "and closes when one is lifted")
+	_check(w._chunks._open.decor.get_cell_atlas_coords(middle).x == 4, "and closes when one is lifted")
 
 	print("Saving")
 	w.set_tile(spot, w.T.SAND)

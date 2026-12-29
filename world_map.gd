@@ -42,7 +42,8 @@ func update(cell: Vector2i) -> void:
 	if center != _center:
 		_center = center
 		for chunk: Vector2i in _loaded.keys():
-			if absi(chunk.x - center.x) > KEEP or absi(chunk.y - center.y) > KEEP:
+			var away := (Levels.flat(chunk * CHUNK) / CHUNK if Levels.is_inside(chunk * CHUNK) else chunk) - center
+			if absi(away.x) > KEEP or absi(away.y) > KEEP:
 				_unload(chunk)
 	var reach := ViewZoom.load_radius() + PREFETCH
 	for x in range(-reach.x, reach.x + 1):

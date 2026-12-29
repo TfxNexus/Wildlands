@@ -85,11 +85,11 @@ func _move(step: Vector2) -> void:
 	for axis in [Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
 		if axis == Vector2.ZERO:
 			continue
-		var target: Vector2 = _world.bodies.carry(global_position, axis)
+		var target: Vector2 = _world.bodies.carry(global_position, axis, null, level)
 		if not _world.bodies.creature_can_go(self, target):
 			_wall_hit = true
 		elif not _world.in_safe_zone(target):
-			global_position = target
+			step_to(target)
 
 
 func _check_stuck(delta: float, wanted_to_move: bool) -> void:

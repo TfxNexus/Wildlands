@@ -6,7 +6,7 @@ Before 2.5 the world was flat: one surface, and one cave layer hidden far to the
 
 ## 1. The idea in one paragraph
 
-The world has seven levels, from -3 to 3. A hill is solid ground up to its top. Dig into its side and you are inside it. Dig down from there and you reach the caves. Put a floor on a wall and you have a second storey, and if a hill stands beside your house, a bridge can join the two, because both are level 1. One rule covers hills, caves, cellars, towers and bridges.
+The world has seven levels, from -3 to 3. A hill is solid ground up to its top. Dig into its side and you are inside it (built, D-097). Dig down from there and you reach the caves. Put a floor on a wall and you have a second storey, and if a hill stands beside your house, a bridge can join the two, because both are level 1. One rule covers hills, caves, cellars, towers and bridges.
 
 ```
  level

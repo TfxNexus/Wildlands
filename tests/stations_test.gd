@@ -49,7 +49,7 @@ func _run() -> void:
 	_check("a campfire doesn't fade because of itself", world._chunks.objects[fire].modulate.a == 1.0)
 	world.set_tile(here + Vector2i(1, 2), world.T.FLOOR)
 	world.set_tile(here + Vector2i(2, 2), world.T.FLOOR)
-	var decor: TileMapLayer = world._chunks._decor
+	var decor: TileMapLayer = world._chunks._open.decor
 	var left := decor.get_cell_atlas_coords(here + Vector2i(1, 2))
 	var right := decor.get_cell_atlas_coords(here + Vector2i(2, 2))
 	_check("planks go on into the next tile", right.x == (left.x + 1) % 4 and right.y == left.y)

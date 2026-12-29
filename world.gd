@@ -52,6 +52,7 @@ var spawner: EnemySpawner
 var bosses: BossManager
 var lights: CampfireLights
 var landmarks: Landmarks
+var inside: Interior        # tunnels in the hills
 var hazards: Hazards
 var minimap: Minimap
 var survival: Survival
@@ -83,8 +84,9 @@ var sailing := false  # leaving for the next island
 var level := 0:       # the level you and all that moves is on (levels.gd)
 	set(value):
 		if value != level:
+			var was := level
 			level = value
-			_on_level_changed()
+			_on_level_changed(was)
 
 
 func _ready() -> void:
@@ -136,7 +138,9 @@ func _ready() -> void:
 			WorldData.apply_changes(_grid, GameState.places)
 		_depth = WorldGenerator.water_depths(_grid)
 	for cell: Vector2i in GameState.places:
-		_note_climb(cell, WorldData.top(GameState.places[cell]))
+		if Levels.of(cell) == 0:
+			_note_climb(cell, WorldData.top(GameState.places[cell]))
+	inside = Interior.new(self)
 	marker = AimMarker.new(self)
 	add_child(marker)
 	landmarks.draw()
@@ -153,6 +157,7 @@ func _ready() -> void:
 	add_child(player)
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
 	_chunks = ChunkRenderer.new(self)
+	inside.start()
 	refresh_view()
 	player.interacted.connect(_gathering.interact)
 	player.ate.connect(_actions.eat)
@@ -291,10 +296,13 @@ func _process(delta: float) -> void:
 	hud.set_time(clock.day, clock.clock_text(), clock.is_night(), GameState.island)
 	if Building.PIECES.has(inventory.held()):
 		GameState.build_choice = inventory.held()
+	if level > 0 and not Levels.is_inside(heights.real(world_to_cell(player.position))):
+		level = 0  # you flew or were moved out of the hill
 	refresh_view()
 	caves.update()
+	inside.update(delta)
 	if map != null:
-		map.update(world_to_cell(player.position + creative.away))
+		map.update(open_air(player.position + creative.away))
 	_chunks.fade_around(player.position, _points_of_interest())
 	_chunks.animate(delta)
 	player.climb_scale = 1.0 if heights.creatures_fit(world_to_cell(player.position)) else Balance.num("climb", "ladder_speed")
@@ -330,19 +338,56 @@ func cell_on(world_pos: Vector2, on_level: int) -> Vector2i:
 	return Levels.on(ground.local_to_map(ground.to_local(world_pos)), on_level)
 
 
+## The same with the surface for the inside of a hill: what lies under the open sky here.
+func open_air(world_pos: Vector2) -> Vector2i:
+	return cell_on(world_pos, mini(level, 0))
+
+
+## The place that you would step on here: the ground on your height, also in a tunnel that
+## opens beside you.
+func cell_here(world_pos: Vector2) -> Vector2i:
+	return bodies.cell_for(open_air(world_pos), level, bodies.floor_of(level, player.position))
+
+
+## The place that a creature is on.
+func cell_of(one: Creature) -> Vector2i:
+	return heights.real(cell_on(one.position, one.level))
+
+
+## Is something at this spot on another floor than you, with rock in between? `on_level`: its own.
+func apart(on_level: int, at: Vector2) -> bool:
+	if on_level == level:
+		return false
+	return level < 0 or on_level < 0 or bodies.floor_of(on_level, at) != bodies.floor_of(level, player.position)
+
+
+## Can you see what is on this cell? Not on another level, nor what the open hill took away.
+func sees(cell: Vector2i) -> bool:
+	if level < 0 or Levels.is_cave(cell):
+		return Levels.of(cell) == level
+	return inside.shows(cell) if Levels.is_inside(cell) else not inside.hides(cell)
+
+
 ## The middle of a cell. It is the same on every level.
 func cell_to_world(cell: Vector2i) -> Vector2:
 	return ground.map_to_local(Levels.flat(cell))
 
 
-## Everything with a position belongs to one level: what you left behind goes out of sight,
-## and creatures and shots don't follow you.
-func _on_level_changed() -> void:
-	landmarks.show_level(level)
+## What is on another level goes out of sight.
+func show_things() -> void:
+	landmarks.show_level(mini(level, 0))
 	if lights != null:
-		lights.show_level(level)
+		lights.show_level()
 	if drops != null:
-		drops.show_level(level)
+		drops.show_level()
+
+
+## Everything with a position belongs to one level. Creatures and shots don't follow you
+## underground; into a hill and out of it they can just walk.
+func _on_level_changed(was: int) -> void:
+	show_things()
+	if was >= 0 and level >= 0:
+		return
 	if spawner == null or water_life == null or bosses == null:
 		return  # still starting up
 	fishing.cancel()
@@ -361,6 +406,7 @@ func target_cell() -> Vector2i:
 
 ## The ground a cell stands on: under anything you built, otherwise the tile itself.
 func ground_type(cell: Vector2i) -> int:
+	cell = heights.real(cell)
 	var top := get_tile(cell)  # loads the map there
 	var type := data.ground(cell) if data.places.has(cell) else top
 	return original_tile(cell) if TileDefs.get_def(type).has("dig") else type  # dug earth keeps its ground
@@ -369,13 +415,13 @@ func ground_type(cell: Vector2i) -> int:
 ## The climate of a cell. Ground you laid yourself doesn't change it, so a patch of desert
 ## sand is no stove in the snow.
 func biome_at(cell: Vector2i) -> String:
-	var type := original_tile(cell) if GameState.laid.has(cell) or Levels.is_cave(cell) else ground_type(cell)
+	var type := original_tile(cell) if GameState.laid.has(cell) or Levels.of(cell) != 0 else ground_type(cell)
 	return TileDefs.get_def(type).get("biome", "")
 
 
 ## The floor or path laid here, showing or under a piece of furniture, or -1.
 func cover_at(cell: Vector2i) -> int:
-	return data.cover(cell)
+	return data.cover(heights.real(cell))
 
 
 ## Grows with days survived and islands reached.
@@ -387,6 +433,7 @@ func difficulty_level() -> int:
 
 ## The tile that was generated here, before any changes.
 func original_tile(cell: Vector2i) -> int:
+	cell = heights.real(cell)
 	if map != null:
 		map.ensure(cell)
 	return int(_base.get(cell, T.WATER))
@@ -394,7 +441,7 @@ func original_tile(cell: Vector2i) -> int:
 
 ## Draws the chunks around the player.
 func refresh_view() -> void:
-	_chunks.update_around(world_to_cell(player.position + (creative.away if creative != null else Vector2.ZERO)))
+	_chunks.update_around(open_air(player.position + (creative.away if creative != null else Vector2.ZERO)))
 
 
 ## Distance from a water cell to land (1 to 3), or 99 for open sea.
@@ -422,6 +469,8 @@ func in_bounds(cell: Vector2i) -> bool:
 
 ## Tile type at a cell. Cells outside a fixed island count as WATER.
 func get_tile(cell: Vector2i) -> int:
+	if Levels.is_inside(cell):
+		cell = heights.real(cell)
 	if map != null and not _grid.has(cell):
 		map.ensure(cell)
 	return int(_grid.get(cell, T.WATER))
@@ -429,6 +478,7 @@ func get_tile(cell: Vector2i) -> int:
 
 ## Changes a tile (data and visuals) and announces it. Ignores cells outside the map.
 func set_tile(cell: Vector2i, type: int) -> void:
+	cell = heights.real(cell)
 	if map != null:
 		map.ensure(cell)
 	if not _grid.has(cell):
@@ -441,6 +491,7 @@ func set_tile(cell: Vector2i, type: int) -> void:
 ## Changes all that is on a cell at once: [ground, cover, object], where NOTHING leaves the
 ## ground as it is.
 func set_place(cell: Vector2i, place: Array) -> void:
+	cell = heights.real(cell)
 	if map != null:
 		map.ensure(cell)
 	if not _grid.has(cell):
@@ -467,6 +518,10 @@ func change_together(changes: Callable) -> void:
 
 func _show_change(cell: Vector2i, old: int) -> void:
 	var type := get_tile(cell)
+	if Levels.is_inside(cell):
+		inside.changed(cell)
+		tile_changed.emit(cell, old, type)
+		return
 	_note_climb(cell, type)
 	if map != null and (old == T.WATER) != (type == T.WATER):  # how deep the water around it is
 		for x in range(-3, 4):
@@ -505,6 +560,7 @@ func is_open(cell: Vector2i) -> bool:
 
 
 func _is_open(cell: Vector2i, at: Vector2) -> bool:
+	cell = heights.real(cell)
 	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell) and not landmarks.is_solid_at(cell, at) \
 		and not heights.is_cliff(cell)
 
@@ -527,8 +583,8 @@ func is_open_to_creatures(world_pos: Vector2) -> bool:
 
 ## Open ground outdoors, away from campfires.
 func can_spawn_at(cell: Vector2i) -> bool:
-	var pos := cell_to_world(cell)
-	return is_open_to_creatures(pos) and not in_safe_zone(pos) and not building.is_enclosed(cell)
+	return is_open(cell) and heights.creatures_fit(cell) and not TileDefs.is_door(get_tile(cell)) \
+		and not in_safe_zone(cell_to_world(cell)) and not building.is_enclosed(cell)
 
 
 ## Contents of a loot chest.
@@ -539,11 +595,11 @@ func give_loot(loot: Array, at: Vector2) -> void:
 ## Things near the player that trees should not hide.
 func _points_of_interest() -> Array[Vector2]:
 	var points: Array[Vector2] = []
-	for cell: Vector2i in lights.cells.keys().filter(func(c: Vector2i) -> bool: return Levels.of(c) == level):
+	for cell: Vector2i in lights.cells.keys().filter(sees):
 		points.append(cell_to_world(cell))
 	for enemy in spawner.enemies():
 		points.append(enemy.position)
-	if level == 0:
+	if level >= 0:
 		points.append_array(landmarks.chest_points())
 	for cell: Vector2i in _chunks.objects:
 		if get_tile(cell) == T.LEANTO:

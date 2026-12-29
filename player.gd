@@ -151,8 +151,11 @@ void fragment() {
 
 ## One step to a spot that is free (bodies.gd): notes whether you are behind a slope there.
 func step_to(to: Vector2) -> void:
-	behind = get_parent().bodies.behind_at(to)
+	var world := get_parent()
+	behind = world.bodies.behind_at(to)
+	var level: int = world.bodies.level_after(world.level, position, to)
 	position = to
+	world.level = level
 
 
 func _setup_input() -> void:

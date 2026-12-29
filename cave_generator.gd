@@ -67,6 +67,11 @@ func tile_at(cell: Vector2i) -> int:
 				and absf(_tunnels.get_noise_2d(cell.x, cell.y)) >= 0.09:
 			return TileDefs.id_of("WATER")
 		return TileDefs.id_of("CAVE_FLOOR")
+	return rock_at(cell)
+
+
+## Solid rock, with ore and gems in it. Also what hills are made of.
+func rock_at(cell: Vector2i) -> int:
 	for tile: String in _veins:
 		if (_veins[tile][0] as FastNoiseLite).get_noise_2d(cell.x, cell.y) > float(_veins[tile][1]):
 			return TileDefs.id_of(tile)

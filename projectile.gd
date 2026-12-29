@@ -67,7 +67,7 @@ static func blocked(world: Node2D, pos: Vector2, from_level: int = Heights.TOP) 
 func _hit() -> bool:
 	if from_player:
 		for creature: Creature in _world.creatures():
-			if not creature.is_dying() and creature.position.distance_to(position) <= HIT_RADIUS + creature.hit_radius:
+			if not creature.is_dying() and not _world.apart(creature.level, creature.position) and creature.position.distance_to(position) <= HIT_RADIUS + creature.hit_radius:
 				creature.hurt(damage, velocity)
 				_end(Balance.num("bow", "recover_hit"))
 				return true

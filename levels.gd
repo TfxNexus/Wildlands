@@ -1,24 +1,28 @@
 class_name Levels
 extends RefCounted
 ## The level of a place (2.5, D-089): 0 is the surface, -1 the caves right below it. Hills
-## are part of the surface (heights.gd).
-## A cell carries its level inside it: cave cells are stored DEPTH rows further on, so a
-## dictionary of cells never mixes two levels up. Positions on screen are the real ones and
+## are part of the surface (heights.gd). 1 to 3 are the insides of hills (D-097): on level 1
+## you walk on ground of height 0, on level 2 of height 1, and so on. There only the cells
+## under a higher top are places of their own; any other is the surface: Heights.real().
+## A cell carries its level inside it: cave cells are stored DEPTH rows further on and those
+## inside hills DEPTH rows back, so a dictionary of cells never mixes two levels up. Positions on screen are the real ones and
 ## the same on every level: `world.level` says which level the player and all that moves is
 ## on, and world.world_to_cell() and world.cell_to_world() convert between the two.
 ## Save files hold the real [x, y, level].
 
 const DEPTH := 32768
-const EDGE := 16384    # every row from here on is a cave
+const EDGE := 16384    # every row from here on is a cave, and before -EDGE inside a hill
+const HIGHEST := 3     # Heights.TOP
 
 
 static func of(cell: Vector2i) -> int:
-	return -1 if cell.y >= EDGE else 0
+	var level := -((cell.y + EDGE) >> 15)
+	return level if level <= HIGHEST else 0   # far beyond any level: GameState.NO_BED
 
 
 ## The place itself, without its level.
 static func flat(cell: Vector2i) -> Vector2i:
-	return cell - Vector2i(0, DEPTH) if cell.y >= EDGE else cell
+	return cell + Vector2i(0, DEPTH * of(cell))
 
 
 ## The cell on another level, straight above or below.
@@ -32,8 +36,13 @@ static func to_row(cell: Vector2i) -> Array:
 
 
 static func from_row(row: Array) -> Vector2i:
-	return on(Vector2i(int(row[0]), int(row[1])), clampi(int(row[2]), -1, 0))
+	return on(Vector2i(int(row[0]), int(row[1])), clampi(int(row[2]), -1, HIGHEST))
 
 
 static func is_cave(cell: Vector2i) -> bool:
-	return of(cell) < 0
+	return cell.y >= EDGE
+
+
+## Inside a hill, or the surface as seen from there.
+static func is_inside(cell: Vector2i) -> bool:
+	return cell.y < -EDGE and cell.y >= -EDGE - DEPTH * HIGHEST

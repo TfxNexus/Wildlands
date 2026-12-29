@@ -26,6 +26,7 @@ var damage := 0.0
 var night := false         # silver hurts it more
 var elite := false
 var mood := ""            # creative mode: "still" or "follow" instead of its own mind
+var level := 0             # which one it is on (levels.gd): its own, as it can be in a tunnel while you aren't
 var body := Vector2(10, 6)  # the box at its feet that walls and trees stop (bodies.gd)
 var hit_radius := 0.0      # extra reach for hitting big creatures
 var knockback := KNOCKBACK
@@ -83,6 +84,12 @@ static func top_of(id: String) -> float:
 	return _tops[id]
 
 
+## One step to a spot that is free, perhaps into a hill or out of it.
+func step_to(to: Vector2) -> void:
+	level = _world.bodies.level_after(level, global_position, to)
+	global_position = to
+
+
 ## Turns the way it goes or looks.
 func _face(way: Vector2) -> void:
 	if way == Vector2.ZERO:
@@ -138,7 +145,7 @@ func _attack_lands(delta: float, distance: float, reach: float) -> bool:
 	var hit := false
 	if _attack_time >= windup and not _landed:
 		_landed = true
-		hit = distance <= reach + Balance.num("attack", "lunge")
+		hit = distance <= reach + Balance.num("attack", "lunge") and not _world.apart(level, global_position)
 	if _attack_time >= windup + Balance.num("attack", "strike") + Balance.num("attack", "recover"):
 		_attack_time = -1.0
 	return hit
@@ -183,7 +190,7 @@ func hurt(amount: int, push: Vector2 = Vector2.ZERO) -> void:
 	queue_redraw()
 	var shove := push.normalized() * knockback
 	if shove != Vector2.ZERO and _world.bodies.creature_can_go(self, global_position + shove):
-		global_position += shove
+		step_to(global_position + shove)
 	_sprite.modulate = Color(2, 2, 2)
 	create_tween().tween_property(_sprite, "modulate", _tint, 0.15)
 	_on_hurt()
@@ -207,7 +214,7 @@ func _die() -> void:
 static func hit_all(list: Array, origin: Vector2, center: Vector2, radius: float, amount: int) -> int:
 	var hits := 0
 	for creature: Creature in list:
-		if not creature.is_dying() and creature.global_position.distance_to(center) <= radius + creature.hit_radius:
+		if not creature.is_dying() and not creature._world.apart(creature.level, creature.global_position) and creature.global_position.distance_to(center) <= radius + creature.hit_radius:
 			var silver := int(ItemDefs.value(creature._world.inventory.held(), "night_damage")) if creature.night else 0
 			creature.hurt(amount + silver, creature.global_position - origin)
 			hits += 1

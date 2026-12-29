@@ -88,7 +88,7 @@ func _run() -> void:
 		_check(clear, "you are clearly in front of or behind %s" % tile)
 
 	print("Dangerous ground")
-	var source: TileSetAtlasSource = chunks._decor.tile_set.get_source(1)
+	var source: TileSetAtlasSource = chunks._open.decor.tile_set.get_source(1)
 	for overlay in 6:
 		var ok := true
 		for roll in 7:

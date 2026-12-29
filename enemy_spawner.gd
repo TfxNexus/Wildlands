@@ -62,7 +62,7 @@ func _try_spawn() -> void:
 	var centre := ViewZoom.centre_of(_world)
 	for i in SPAWN_TRIES:
 		var pos := ViewZoom.outside(centre)
-		var cell: Vector2i = _world.world_to_cell(pos)
+		var cell: Vector2i = _world.open_air(pos)
 		if _world.lights.torch_lit(pos):
 			continue  # slimes don't appear in torchlight
 		var spits := randf() < Balance.num("spitter", "share")
@@ -75,20 +75,21 @@ func spawn_at(cell: Vector2i, elite: bool = false, spits: bool = false) -> Enemy
 	var pos: Vector2 = _world.cell_to_world(cell)
 	if not _world.can_spawn_at(cell):
 		return null
-	return _add(pos, elite, spits)
+	return _add(pos, elite, spits, Levels.of(_world.heights.real(cell)))
 
 
 ## Puts a saved slime back exactly where it was.
-func restore(pos: Vector2, hp: int, elite: bool = false, spits: bool = false) -> void:
-	var e := _add(pos, elite, spits)
+func restore(pos: Vector2, hp: int, elite: bool = false, spits: bool = false, level: int = _world.level) -> void:
+	var e := _add(pos, elite, spits, level)
 	e.max_hp = e.hp
 	e.hp = clampi(hp, 1, e.hp)
 
 
-func _add(pos: Vector2, elite: bool, spits: bool = false) -> Enemy:
+func _add(pos: Vector2, elite: bool, spits: bool = false, on_level: int = 0) -> Enemy:
 	var e: Enemy = Spitter.new() if spits else Enemy.new()
 	e.setup(_world)
 	e.position = pos
+	e.level = on_level
 	var level: int = _world.difficulty_level()
 	e.hp = Difficulty.slime_hp(level)
 	e.damage = Enemy.DAMAGE * Difficulty.damage_scale(level)

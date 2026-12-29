@@ -21,6 +21,7 @@ var day := 1
 var running := true
 var pace := 1.0           # creative mode: days pass this many times as fast
 var underground := false
+var deep := 0.0           # how far you are inside a hill: 0 in daylight, 1 in the dark
 
 var _gradient := Gradient.new()
 
@@ -59,8 +60,16 @@ func set_underground(value: bool) -> void:
 		_tint()
 
 
+func set_deep(value: float) -> void:
+	if value != deep:
+		deep = value
+		_tint()
+
+
 func _tint() -> void:
 	color = CAVE_COLOR if underground else _gradient.sample(time)
+	if deep > 0.0 and not underground and color.get_luminance() > CAVE_COLOR.get_luminance():
+		color = color.lerp(CAVE_COLOR, deep)
 
 
 func is_night() -> bool:

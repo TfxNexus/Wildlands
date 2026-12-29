@@ -96,7 +96,7 @@ func lay(id: String, cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
 	var pile: Array = GameState.laid.get(cell, [])
-	if not Levels.is_cave(cell):  # there a block just lies on the rock
+	if Levels.of(cell) == 0:  # in there a block just lies on the rock
 		GameState.laid[cell] = pile
 	_world.effects.clear(cell)
 	_world.regrow_timers.erase(cell)
@@ -132,7 +132,7 @@ func creep(delta: float) -> void:
 	for cell: Vector2i in _world.data.places:
 		# "tiles" is only the loaded part: get_tile() would load the map around every old place
 		if int(_world.data.tiles.get(cell, 0)) != _world.T.DIRT \
-				or Levels.is_cave(cell) or randf() >= chance:
+				or Levels.of(cell) != 0 or randf() >= chance:
 			continue
 		var around: Array = _world.DIRS4.map(func(step: Vector2i) -> int: return _world.ground_type(cell + step)) \
 			.filter(func(type: int) -> bool: return TileDefs.get_def(type).get("creeps", false))
@@ -200,4 +200,4 @@ func _is_fed(cell: Vector2i) -> bool:
 func _is_occupied(cell: Vector2i) -> bool:
 	if _world.world_to_cell(_world.player.position) == cell:
 		return true
-	return _world.creatures().any(func(c: Node2D) -> bool: return _world.world_to_cell(c.position) == cell)
+	return _world.creatures().any(func(c: Node2D) -> bool: return _world.cell_of(c) == cell)

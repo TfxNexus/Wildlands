@@ -21,8 +21,8 @@ func save() -> bool:
 	var slimes: Array = []
 	for e in _world.spawner.enemies():
 		if not e.is_dying():
-			# the fourth number is flags: 1 elite, 2 spitter (older builds read a plain slime)
-			slimes.append([e.position.x, e.position.y, e.hp, int(e.elite) + 2 * int(e is Spitter)])
+			# the fourth number is flags: 1 elite, 2 spitter, and 4 for each level inside a hill
+			slimes.append([e.position.x, e.position.y, e.hp, int(e.elite) + 2 * int(e is Spitter) + 4 * maxi(0, e.level)])
 	GameState.enemies = slimes
 	GameState.drops = _world.drops.to_rows()
 	return GameState.save_game()
@@ -36,4 +36,4 @@ func restore_campfires_and_slimes() -> void:
 			_world.lights.add_torch(cell)
 	for row in GameState.enemies:
 		_world.spawner.restore(Vector2(row[0], row[1]), int(row[2]), row.size() > 3 and int(row[3]) & 1 == 1,
-			row.size() > 3 and int(row[3]) & 2 == 2)
+			row.size() > 3 and int(row[3]) & 2 == 2, int(row[3]) >> 2 if row.size() > 3 and int(row[3]) >= 4 else mini(_world.level, 0))

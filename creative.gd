@@ -11,6 +11,7 @@ const NIGHT := 0.80
 const SEARCH_STEP := 6         # tiles between samples when looking for a biome
 const SEARCH_REACH := 2400     # tiles
 const AWAY_SPEED := 420.0      # px a second, the free camera
+const TUNNEL_REACH := 60   # tiles
 const DOUBLE_TAP := 0.3        # seconds
 const KEEP_CLOSE := 26.0       # px: how near a follower comes
 const FOLLOW_SPEED := 60.0
@@ -138,7 +139,7 @@ func _spawn_one(kind: String) -> Creature:
 	if _world.water_life.has_kind(kind):
 		return _world.water_life.spawn_near(kind)
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
-	var taken := life().map(func(one: Creature) -> Vector2i: return _world.world_to_cell(one.position))
+	var taken := life().map(func(one: Creature) -> Vector2i: return _world.cell_of(one))
 	for reach in range(3, 12):
 		for x in range(-reach, reach + 1):
 			for y: int in [-reach, reach]:
@@ -239,7 +240,7 @@ func _move_near(cell: Vector2i) -> void:
 			for y in range(-reach, reach + 1):
 				if maxi(absi(x), absi(y)) != reach:
 					continue
-				var at := cell + Vector2i(x, y)
+				var at: Vector2i = _world.heights.real(cell + Vector2i(x, y))
 				if _world.in_bounds(at) and _world.is_open(at):
 					_world.level = Levels.of(at)
 					_world.player.position = _world.cell_to_world(at)
@@ -307,6 +308,43 @@ func change_level(down: bool) -> void:
 		_world.caves.toggle()
 	else:
 		_world.hud.toast("This is the %s level" % ("lowest" if down else "highest"))
+
+
+## Digs a tunnel with a small room into the nearest hillside and takes you there. A southern
+## side is taken first, as you see its mouth best.
+func dig_tunnel() -> bool:
+	var here := _above()
+	for ways: Array in [[Vector2i.UP], [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]]:
+		for reach in TUNNEL_REACH:
+			for x in range(-reach, reach + 1):
+				for y: int in (range(-reach, reach + 1) if absi(x) == reach else [-reach, reach]):
+					for way: Vector2i in ways:
+						if _dig_from(here + Vector2i(x, y), way):
+							return true
+	_world.hud.toast("No hillside nearby")
+	return false
+
+
+func _dig_from(low: Vector2i, way: Vector2i) -> bool:
+	var ground: int = _world.heights.at(low)
+	if _world.heights.at(low + way) <= ground or not _world.is_open(low) or _world.heights.slope_on(low) != null:
+		return false
+	var side := Vector2i(way.y, way.x).abs()
+	var cells: Array[Vector2i] = []
+	for along in range(1, 9):
+		for across: int in (range(-2, 3) if along > 4 else [0]):
+			var cell := Levels.on(low + way * along + side * across, ground + 1)
+			if along == 1 and (_world.heights.slope_on(low + way + side) != null or _world.heights.slope_on(low + way - side) != null):
+				return false
+			if _world.heights.real(cell) != cell or _world.inside.why_not(cell) != "" or _world.inside.is_dug(cell) \
+					or _world.inside.daylight(cell) != ([-way] if along == 1 else []):  # no other way out
+				return false
+			cells.append(cell)
+	for cell in cells:
+		_world.set_tile(cell, _world.T.CAVE_FLOOR)
+	_world.set_tile(cells[4], _world.T.TORCH)
+	teleport(low)
+	return true
 
 
 ## The nearest mine or grotto. They are only in the caves.
@@ -383,13 +421,14 @@ func find_site(type: String) -> bool:
 
 
 func reveal_map(radius: int = 90) -> void:
-	_world.minimap.reveal_area(_world.world_to_cell(_world.player.position), radius)
+	_world.minimap.reveal_area(_world.minimap.player_cell(), radius)
 
 
 # --- Painting tiles -----------------------------------------------------------
 
 ## Puts the brush tile on a cell.
 func paint(cell: Vector2i) -> void:
+	cell = _world.heights.real(cell)
 	if brush == "" or not _world.in_bounds(cell):
 		return
 	var type := TileDefs.id_of(brush)
@@ -404,6 +443,7 @@ func paint(cell: Vector2i) -> void:
 
 ## Puts back whatever the world had there to begin with.
 func restore(cell: Vector2i) -> void:
+	cell = _world.heights.real(cell)
 	if not _world.in_bounds(cell):
 		return
 	var type: int = _world.original_tile(cell)

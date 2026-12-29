@@ -17,6 +17,7 @@ var _heat: FastNoiseLite
 var _jitter: FastNoiseLite
 var _wet: FastNoiseLite
 var _water := TileDefs.id_of("WATER")
+var _rock := TileDefs.id_of("CAVE_WALL")
 var _raw := {}     # cell -> tile id, before smoothing
 var _smooth := {}  # cell -> tile id, after smoothing
 var _kept := {}    # cell -> true if its object stays
@@ -41,7 +42,11 @@ func _init(world_seed: int, world_gen: int = 5) -> void:
 
 ## The finished tile at any cell, however far away.
 func tile_at(cell: Vector2i) -> int:
-	return _caves.tile_at(cell) if Levels.is_cave(cell) else heights.cleared(cell, _wild(cell))
+	if Levels.is_cave(cell):
+		return _caves.tile_at(cell)
+	if Levels.is_inside(cell):  # solid until you dig; the outermost rock is plain
+		return _caves.rock_at(cell) if heights.real(cell) == cell and not heights.is_edge(Levels.flat(cell)) else _rock
+	return heights.cleared(cell, _wild(cell))
 
 
 ## The tile before cliffs and ramps are cleared.
@@ -63,7 +68,7 @@ func generate_chunk(chunk: Vector2i) -> Dictionary:
 		_smooth.clear()
 		_kept.clear()
 	var cells := {}
-	var plain := not Levels.is_cave(chunk * CHUNK) and heights.is_flat(chunk)
+	var plain := Levels.of(chunk * CHUNK) == 0 and heights.is_flat(chunk)
 	for x in range(chunk.x * CHUNK, (chunk.x + 1) * CHUNK):
 		for y in range(chunk.y * CHUNK, (chunk.y + 1) * CHUNK):
 			cells[Vector2i(x, y)] = _wild(Vector2i(x, y)) if plain else tile_at(Vector2i(x, y))

@@ -84,7 +84,7 @@ func _init(world: Node2D) -> void:
 
 ## The piles on your level.
 func list() -> Array:
-	return all().filter(func(d: Drop) -> bool: return d.level == _world.level)
+	return all().filter(func(d: Drop) -> bool: return not _world.apart(d.level, d.position))
 
 
 ## The piles on every level.
@@ -92,9 +92,9 @@ func all() -> Array:
 	return get_children().filter(func(d: Node) -> bool: return not d.is_queued_for_deletion())
 
 
-func show_level(level: int) -> void:
+func show_level() -> void:
 	for drop: Drop in all():
-		drop.visible = drop.level == level
+		drop.visible = _world.sees(_world.cell_on(drop.position, drop.level))
 
 
 ## The most one pile can hold.
@@ -116,7 +116,7 @@ func spawn(id: String, amount: int, quality: int, at: Vector2, pulled: bool = fa
 		drop.amount = mini(amount, limit(id))
 		amount -= drop.amount
 		drop.quality = quality
-		drop.level = _world.level
+		drop.level = Levels.of(_world.cell_here(pos))
 		drop.pulled = pulled
 		drop.wait = wait
 		drop.position = pos
@@ -222,12 +222,12 @@ func _physics_process(delta: float) -> void:
 	var target: Vector2 = _world.player.position
 	for drop: Drop in all():
 		drop.age += delta
-		if drop.level == _world.level:
+		if drop.visible:
 			drop.animate(delta)
 		if ItemDefs.max_stack(drop.id) <= 0 and drop.age >= _num("despawn_seconds"):
 			drop.queue_free()  # gear never despawns
 			continue
-		if drop.level != _world.level:
+		if _world.apart(drop.level, drop.position):
 			continue
 		if drop.wait > 0.0:
 			drop.wait -= delta
@@ -308,15 +308,15 @@ func _make_card() -> void:
 
 ## Never in walls or water: the nearest open tile, else where the player is.
 func _open_spot(at: Vector2) -> Vector2:
-	if _world.is_walkable(at):
+	if _world.is_walkable(at) or _world.is_open(_world.cell_here(at)):
 		return at
-	var cell: Vector2i = _world.world_to_cell(at)
+	var cell: Vector2i = _world.open_air(at)
 	for reach in range(1, 4):
 		var best := Vector2.INF
 		for x in range(-reach, reach + 1):
 			for y in range(-reach, reach + 1):
 				var pos: Vector2 = _world.cell_to_world(cell + Vector2i(x, y))
-				if _world.is_walkable(pos) and pos.distance_to(_world.player.position) < best.distance_to(_world.player.position):
+				if _world.is_open(_world.cell_here(pos)) and pos.distance_to(_world.player.position) < best.distance_to(_world.player.position):
 					best = pos
 		if best != Vector2.INF:
 			return best
@@ -350,7 +350,7 @@ func restore(rows: Array) -> void:
 			var at := Vector2(row[0], row[1])
 			var drop := spawn(String(row[3]), int(row[4]), int(row[5]), at)
 			drop.age = float(row[6])
-			if int(row[2]) != _world.level:  # it lies where it lay: the open spot was looked for here
+			if int(row[2]) != drop.level:  # it lies where it lay: the open spot was looked for here
 				drop.level = int(row[2])
 				drop.position = at
-				drop.hide()
+				drop.visible = _world.sees(_world.cell_on(at, drop.level))

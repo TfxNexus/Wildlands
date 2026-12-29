@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 	var under: bool = Levels.is_cave(_world.world_to_cell(_world.player.global_position))
 	var cell := Vector2i.ZERO
 	for attempt in (8 if under else 1):  # much of a cave is rock, so look harder
-		cell = _world.world_to_cell(ViewZoom.outside(ViewZoom.centre_of(_world)))
+		cell = _world.open_air(ViewZoom.outside(ViewZoom.centre_of(_world)))
 		if not under or (_world.can_spawn_at(cell) and not _world.lights.torch_lit(_world.cell_to_world(cell))):
 			break
 		cell = _world.world_to_cell(_world.player.global_position)  # a cell nothing can spawn on
@@ -70,11 +70,13 @@ func animals() -> Array[Animal]:
 ## Spawns a creature on a walkable cell outside any safe zone. Returns it, or null.
 func spawn_at(cell: Vector2i, kind: String = "rabbit", elite: bool = false) -> Animal:
 	var pos: Vector2 = _world.cell_to_world(cell)
+	cell = _world.heights.real(cell)
 	if not _world.can_spawn_at(cell) or cell == _world.world_to_cell(_world.player.position):
 		return null
 	var a := Animal.new()
 	a.setup(_world, _defs[kind])
 	a.position = pos
+	a.level = Levels.of(cell)
 	a.killed.connect(func() -> void: animal_killed.emit(a.def, a.elite, a.position))
 	a.touched_player.connect(func(amount: float, from: Vector2) -> void:
 		animal_touched_player.emit(amount * Difficulty.damage_scale(_world.difficulty_level()), from)

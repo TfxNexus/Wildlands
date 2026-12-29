@@ -13,6 +13,7 @@ const TILE := Vector2(16, 16)
 const CLEAR := 6.0          # px you are kept from the sides of a slope
 const MIDDLE := Vector2(0, 1)  # of the player's box, from the player's origin
 const ROCK_RIM := 4.0       # px; no more than OVERHANG
+const NONE := -1            # no floor of its own: a slope or ladder
 
 var _world: Node2D
 
@@ -26,20 +27,48 @@ func _init(world: Node2D) -> void:
 func player_can_go(to: Vector2) -> bool:
 	if _world.player.boating:
 		return _world.can_stand(to)
-	return _fits(to, PLAYER, PLAYER_FOOT, false, behind_at(to)) \
-		or (_world.can_stand(to) and not _fits(_world.player.position, PLAYER, PLAYER_FOOT, false, _world.player.behind))
+	var from: Vector2 = _world.player.position
+	return _fits(to, PLAYER, PLAYER_FOOT, false, behind_at(to), _world.level, floor_of(_world.level, from)) \
+		or (_world.can_stand(to) and not _fits(from, PLAYER, PLAYER_FOOT, false, _world.player.behind, _world.level, floor_of(_world.level, from)))
 
 
 ## Is there room for the player at this very spot?
 func has_room(at: Vector2) -> bool:
-	return _fits(at, PLAYER, PLAYER_FOOT, false)
+	return _fits(at, PLAYER, PLAYER_FOOT, false, null, _world.level)
+
+
+# --- Hills from the inside (D-097) -------------------------------------------------
+
+## The height of the ground that someone on this level walks on, or NONE on a slope or ladder.
+func floor_of(level: int, at: Vector2) -> int:
+	if level != 0:
+		return maxi(level - 1, 0)
+	var cell: Vector2i = _world.cell_on(at, 0)
+	return NONE if _world.heights.is_face(cell) or _world.heights.slope_at(cell, at) != null else _world.heights.at(cell)
+
+
+## What a cell of the surface is to someone on this level and floor: inside a hill the rock or
+## tunnel in it, and beside a hill the tunnel that opens there.
+func cell_for(cell: Vector2i, level: int, ground: int) -> Vector2i:
+	if level != 0:
+		return _world.heights.real(Levels.on(cell, level))
+	if ground != NONE and _world.heights.at(cell) > ground and _world.inside.is_dug(Levels.on(cell, ground + 1)):
+		return Levels.on(cell, ground + 1)
+	return cell
+
+
+## The level after a step from one spot to another.
+func level_after(level: int, from: Vector2, to: Vector2) -> int:
+	if level < 0 or not _world.heights.hilly:
+		return level
+	return Levels.of(cell_for(_world.cell_on(to, 0), level, floor_of(level, from)))
 
 
 ## The slope the player would be hidden behind after a step to this spot, or null. Behind the
 ## high half of a slope to the side there is low ground that its back hides; over the low
 ## half you step onto it.
 func behind_at(to: Vector2) -> Slope:
-	if not _world.heights.hilly:
+	if not _world.heights.hilly or _world.level != 0:
 		return null
 	var at := to + MIDDLE
 	var from: Vector2 = _world.player.position + MIDDLE
@@ -67,24 +96,25 @@ func player_height() -> float:
 
 ## The same for slimes and animals, who can't use doors.
 func creature_can_go(one: Creature, to: Vector2) -> bool:
-	return _fits(to, one.body, CREATURE_FOOT, true) or (_open_tile(to) \
-		and not _fits(one.global_position, one.body, CREATURE_FOOT, true))
+	var ground := floor_of(one.level, one.global_position)
+	return _fits(to, one.body, CREATURE_FOOT, true, null, one.level, ground) or (_open_tile(cell_for(_world.cell_on(to, 0), one.level, ground)) \
+		and not _fits(one.global_position, one.body, CREATURE_FOOT, true, null, one.level, ground))
 
 
-func _open_tile(at: Vector2) -> bool:
-	var type: int = _world.get_tile(_world.world_to_cell(at))
-	return not _world.heights.is_cliff(_world.world_to_cell(at)) and TileDefs.is_walkable(type) and not TileDefs.is_door(type)
+func _open_tile(cell: Vector2i) -> bool:
+	var type: int = _world.get_tile(cell)
+	return not _world.heights.is_cliff(cell) and TileDefs.is_walkable(type) and not TileDefs.is_door(type)
 
 
-func _fits(at: Vector2, size: Vector2, foot: float, creature: bool, behind: Slope = null) -> bool:
+func _fits(at: Vector2, size: Vector2, foot: float, creature: bool, behind: Slope = null, level: int = 0, ground: int = NONE) -> bool:
 	var box := Rect2(at.x - size.x / 2.0, at.y + foot - size.y, size.x, size.y)
-	var from: Vector2i = _world.world_to_cell(box.position - Vector2(OVERHANG, OVERHANG))
-	var to: Vector2i = _world.world_to_cell(box.end + Vector2(OVERHANG, OVERHANG))
-	if _world.heights.hilly and not _on_one_level(box, creature, behind):
+	var from: Vector2i = _world.cell_on(box.position - Vector2(OVERHANG, OVERHANG), 0)
+	var to: Vector2i = _world.cell_on(box.end + Vector2(OVERHANG, OVERHANG), 0)
+	if _world.heights.hilly and level >= 0 and not _on_one_level(box, creature, behind, level, ground):
 		return false
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):
-			var cell := Vector2i(x, y)
+			var cell := cell_for(Vector2i(x, y), level, ground)
 			if solid_box(cell, creature).intersects(box):
 				return false
 			for solid: Rect2 in _world.landmarks.solids.get(cell, []):
@@ -95,11 +125,18 @@ func _fits(at: Vector2, size: Vector2, foot: float, creature: bool, behind: Slop
 
 ## False if the box reaches over an edge, onto a cliff or over the high side of a slope.
 ## Creatures can't use ladders. `behind`: the slope that hides you.
-func _on_one_level(box: Rect2, creature: bool, behind: Slope = null) -> bool:
-	var here: Vector2i = _world.world_to_cell(box.get_center())
-	var from: Vector2i = _world.world_to_cell(box.position)
-	var to: Vector2i = _world.world_to_cell(box.end - Vector2(0.01, 0.01))
+func _on_one_level(box: Rect2, creature: bool, behind: Slope = null, level: int = 0, ground: int = NONE) -> bool:
+	var here: Vector2i = _world.cell_on(box.get_center(), 0)
+	var from: Vector2i = _world.cell_on(box.position, 0)
+	var to: Vector2i = _world.cell_on(box.end - Vector2(0.01, 0.01), 0)
 	var heights: Heights = _world.heights
+	if Levels.is_inside(cell_for(here, level, ground)):  # what is solid in there stops you by itself
+		for x in range(from.x, to.x + 1):
+			for y in range(from.y, to.y + 1):
+				var out := cell_for(Vector2i(x, y), level, ground)
+				if not Levels.is_inside(out) and (heights.at(out) != ground or heights.is_face(out) or heights.slope_on(out) != null):
+					return false
+		return true
 	var middle := box.get_center()
 	var under := heights.slope_on(here)
 	if behind != null:   # as far as the foot of its back
@@ -113,7 +150,7 @@ func _on_one_level(box: Rect2, creature: bool, behind: Slope = null) -> bool:
 	if under == null and heights.is_cliff(here):
 		return false
 	for corner: Vector2 in [box.position, Vector2(box.end.x, box.position.y), Vector2(box.position.x, box.end.y), box.end]:
-		var slope := heights.slope_on(_world.world_to_cell(corner))
+		var slope := heights.slope_on(_world.cell_on(corner, 0))
 		if slope == null or slope == behind:
 			continue
 		var ahead := slope.along(middle)
@@ -126,8 +163,8 @@ func _on_one_level(box: Rect2, creature: bool, behind: Slope = null) -> bool:
 			return false
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):
-			var cell := Vector2i(x, y)
-			if heights.slope_on(cell) != null:
+			var cell := cell_for(Vector2i(x, y), level, ground)
+			if Levels.is_inside(cell) or heights.slope_on(cell) != null:
 				continue
 			if under != null:  # the low ground behind a ridge
 				if heights.at(cell) != heights.at(here) or heights.is_face(cell):
@@ -145,12 +182,12 @@ func _margin(slope: Slope, at: Vector2, half: float) -> float:
 
 ## Where a step takes you: on a slope to the side you also go down or up the screen, by the
 ## height of the cliff from one end to the other (D-091). Going up you are kept off its sides.
-func carry(from: Vector2, step: Vector2, behind: Slope = null) -> Vector2:
+func carry(from: Vector2, step: Vector2, behind: Slope = null, level: int = _world.level) -> Vector2:
 	var to := from + step
-	if step == Vector2.ZERO or behind != null or not _world.heights.hilly:
+	if step == Vector2.ZERO or behind != null or level > 0 or not _world.heights.hilly:
 		return to
 	for spot: Vector2 in [from, to]:
-		var slope: Slope = _world.heights.slope_on(_world.world_to_cell(spot))
+		var slope: Slope = _world.heights.slope_on(_world.cell_on(spot, level))
 		if slope == null:
 			continue
 		var sunk := to

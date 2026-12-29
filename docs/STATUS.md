@@ -3,10 +3,10 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-29
-- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built and the caves have a level of their own; going into hills is next. The plan is in `docs/ROADMAP.md`.
+- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built and the caves have a level of their own; you can dig into hillsides; rope and bridges are next. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.4.0` on 2026-12-28 (earlier: `v2.2.0`, `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.4.0`.
 - **Godot:** 4.8 stable. **World gen:** 9 (slopes that climb, more hills; 8 has broad hills with cliffs two tiles high; 7 and 6 have low cliffs, 5 and before are flat). **Save version:** 8.
-- **Tests:** 41 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
+- **Tests:** 42 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
@@ -14,7 +14,7 @@
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
 5. **2.3 Ground and materials** (D-074 to D-084) and **2.4 Creative workshop** (D-085) are built.
-6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-095; the look was redone and waits for the owner's approval before anything else starts), and caves are on level -1 (D-089). Next: digging into a hillside, with the inside opening up as you enter. Read `docs/WORLD_LAYERS.md` first.
+6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-096), caves are on level -1 (D-089), and you can dig into hillsides (D-097, waits for the owner's check). Next, on the owner's word: rope and bridges, then new ways down, then waterfalls and rivers. Read `docs/WORLD_LAYERS.md` first.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -25,18 +25,24 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.5** (start a **new** world: old ones stay flat)
+- [ ] Creative (B), Go, "Into a hill": walk in and out. Does the hill open and close nicely? Does the mouth look built into the rock?
+- [ ] With a pickaxe, dig into a hill yourself, from the front, a side and the back
+- [ ] Inside: is it dark enough to want a torch, and light enough near the mouth?
+- [ ] Put a door in the mouth and a bed and chest inside; save, close and load while you are in there
+- [ ] Walk over the top of your own tunnel: nothing should change up there
+- [ ] Let a slime follow you in
 - [ ] Open an old save: go into a cave you know, look at what you built there, come up again, save and load
 - [ ] Put a campfire and some loot beside a cave mouth, go down and up: they stay above
-- [ ] Slopes (new world): does walking up and down feel like going up and down, on every side?
-- [ ] Biomes: do the borders blend naturally, on flat land and on hills?
-- [ ] Shadows under trees, bushes, cacti, stumps and ruins: do they fit every ground?
-- [ ] Stairs and ladder: do they look built into the hill, from the front, the back and both sides?
-- [ ] Walk behind a slope, step onto its low end from the side, and hop off a ledge right beside its top: does anything still stop you?
-- [ ] Trees near edges: does any still seem to stand on two floors?
-- [ ] Iron ore, doors (each wood, open and shut), bed, chests, anvil, raft: enough depth now?
-- [ ] Esc, Settings: every page, a slider, typing a number, the blur behind it, a colourblind mode; close the game and look if it was remembered
-- [ ] Art style in `docs/ART_GUIDE.md` and its reference picture: is this the look you want?
-- [ ] Hills (new world): do the cliffs, slopes, ladders and stairs look right, and do you always see which side is higher, from every side?
+- [x] Slopes (new world): does walking up and down feel like going up and down, on every side?
+- [x] Biomes: do the borders blend naturally, on flat land and on hills?
+- [x] Shadows under trees, bushes, cacti, stumps and ruins: do they fit every ground?
+- [x] Stairs and ladder: do they look built into the hill, from the front, the back and both sides?
+- [x] Walk behind a slope, step onto its low end from the side, and hop off a ledge right beside its top: does anything still stop you?
+- [x] Trees near edges: does any still seem to stand on two floors?
+- [x] Iron ore, doors (each wood, open and shut), bed, chests, anvil, raft: enough depth now?
+- [x] Esc, Settings: every page, a slider, typing a number, the blur behind it, a colourblind mode; close the game and look if it was remembered
+- [x] Art style in `docs/ART_GUIDE.md` and its reference picture: is this the look you want?
+- [x] Hills (new world): do the cliffs, slopes, ladders and stairs look right, and do you always see which side is higher, from every side?
 - [x] Ramps on every side of a hill: is there a way up close by now?
 - [x] Craft a ladder and stairs (Crafting, Build), put them on a southern edge and on a side, climb them and take them down
 - [x] Creative, Go: nearest hill. Walk up the ramp and down again

@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 		var at := ViewZoom.outside(ViewZoom.centre_of(_world))
 		if rises:
 			at = _world.player.global_position + Vector2.from_angle(randf() * TAU) * randf_range(SURFACE_MIN_DIST, SURFACE_MAX_DIST)
-		var cell: Vector2i = _world.world_to_cell(at)
+		var cell: Vector2i = _world.open_air(at)
 		if _world.get_tile(cell) != _world.T.WATER or Levels.is_cave(cell):
 			continue
 		# one look at the size of this water per spawn, as the search can be long

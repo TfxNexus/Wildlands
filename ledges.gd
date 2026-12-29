@@ -26,7 +26,7 @@ func _init(world: Node2D) -> void:
 
 ## Called while the player walks. `stuck` is true when the way is closed.
 func push(way: Vector2i, stuck: bool, delta: float) -> void:
-	if not _world.heights.hilly or hopping:
+	if not _world.heights.hilly or hopping or _world.level != 0:
 		return
 	if not stuck or way == Vector2i.ZERO or way != _way:
 		_way = way

@@ -177,7 +177,7 @@ func plan_region(chunk: Vector2i) -> void:
 	if _planned.has(region):
 		return
 	_planned[region] = true
-	if Levels.is_cave(region * REGION * EndlessGenerator.CHUNK):
+	if Levels.of(region * REGION * EndlessGenerator.CHUNK) != 0:
 		return  # no ruins underground
 	if Showrooms.LAND.intersects(Rect2i(region * REGION * EndlessGenerator.CHUNK, Vector2i.ONE * REGION * EndlessGenerator.CHUNK)):
 		return  # kept free for the test rooms of creative mode

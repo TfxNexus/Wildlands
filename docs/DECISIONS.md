@@ -630,3 +630,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Volume went in steps of ten, some options were buttons and others sliders, and there was nothing for colour blindness.
 - **Decision:** `GameSettings.SAVED` lists every setting with its limits; the menu is built from `SettingsPanel.PAGES`. Sliders go in steps of 1 and take typed numbers. `ScreenFilter` lies over everything and shifts colours that a colourblind eye can't tell apart (Machado 2009, for red, green and blue weakness), next to brightness, contrast and colour strength; it is off, and costs nothing, while all are at their default. Keys are shown by their sign.
 - **Consequences:** Old settings files (0 to 10) are converted once. The colourblind modes follow a published model but have not been tried by someone who needs them.
+
+## D-097: The inside of a hill is a level of its own, and opens as an overlay
+- **Status:** Accepted and built in 2.5, awaiting the owner's approval
+- **Context:** One cell can hold both the ground on top of a hill and a tunnel below it, on up to three heights.
+- **Decision:** `Levels` 1 to 3 are the insides: on level k you walk at the height of ground k-1. `Heights.real(cell)` gives the one true cell, so where there is no hill above, an inside cell is the surface cell and you walk in and out without a doorway or a black screen. Rock that is not dug is worked out from the seed; only what you change is saved, like any tile. While you are inside, `Interior` draws the tunnel and one ring of rock over the hill, cut out by `opened.gdshader`, and hides what stands on top there.
+- **Consequences:** Every creature has its own `level`; things on different levels can't see or hit each other (`world.apart()`). Rock under slopes, stairs, ladders, holes and landmarks stays closed (`Interior.why_not()`). Nothing spawns in tunnels. Hills only exist in worlds from `WORLD_GEN` 6 on; the save version stays 8.
