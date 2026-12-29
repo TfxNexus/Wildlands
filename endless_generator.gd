@@ -62,6 +62,11 @@ func shaft_in(region: Vector2i) -> Variant:
 	return _caves.deeps.shaft_in(region)
 
 
+## The region of the Deeps at a cell of theirs: a place in CaveRegions.DEEP_NAMES.
+func deep_region(cell: Vector2i) -> int:
+	return _caves.deeps.region_at(cell)
+
+
 func is_water(cell: Vector2i) -> bool:
 	return _smoothed(cell) == _water
 

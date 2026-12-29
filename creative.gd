@@ -8,6 +8,7 @@ const FAST := 4.0              # times walking speed
 const DAWN := 0.30
 const NOON := 0.50
 const NIGHT := 0.80
+const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 const SEARCH_STEP := 6         # tiles between samples when looking for a biome
 const SEARCH_REACH := 2400     # tiles
 const AWAY_SPEED := 420.0      # px a second, the free camera
@@ -313,7 +314,7 @@ static func biomes() -> Array[String]:
 static func sites() -> Array[String]:
 	var found: Array[String] = []
 	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft"])
-	for region in CaveRegions.NAMES:
+	for region in CaveRegions.NAMES + CaveRegions.DEEP_NAMES:
 		found.append(region.to_lower())
 	return found
 
@@ -397,17 +398,18 @@ func _find_below(kind: String) -> bool:
 	return true
 
 
-## The nearest cave of a kind, a place in CaveRegions.NAMES.
-func _find_region(kind: int) -> bool:
+## The nearest cave or part of the Deeps of a kind, a place in the names of its level.
+func _find_region(kind: int, regions: CaveRegions, level: int) -> bool:
 	var here := _above()
-	for ring in range(2, SEARCH_REACH / 12 if _world.regions != null else 0):
+	for ring in range(2, SEARCH_REACH / 12 if regions != null else 0):
 		var points := ring * 6
 		for i in points:
 			var cell := here + Vector2i((Vector2.from_angle(TAU * i / points) * ring * 12).round())
-			if _world.regions.at(cell) == kind and _world.map.generator.tile_at(Levels.on(cell, Levels.CAVES)) == _world.T.CAVE_FLOOR:
-				teleport(Levels.on(cell, Levels.CAVES))
+			var inside := DIRS.all(func(way: Vector2i) -> bool: return regions.at(cell + way * 9) == kind)   # not at its edge
+			if inside and regions.at(cell) == kind and _world.map.generator.tile_at(Levels.on(cell, level)) == _world.T.CAVE_FLOOR:
+				teleport(Levels.on(cell, level))
 				return true
-	_world.hud.toast("No %s found" % CaveRegions.NAMES[kind].to_lower())
+	_world.hud.toast("No such place found. Older islands have no caves")
 	return false
 
 
@@ -451,7 +453,9 @@ func find_site(type: String) -> bool:
 	if CaveGenerator.PLACES.has(type):
 		return _find_below(type)
 	if CaveRegions.kind_named(type) >= 0:
-		return _find_region(CaveRegions.kind_named(type))
+		return _find_region(CaveRegions.kind_named(type), _world.regions, Levels.CAVES)
+	if CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES) >= 0:
+		return _find_region(CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES), _world.deep_regions, Levels.DEEPS)
 	if type == "deep shaft":
 		return _find_shaft()
 	if type == "hill" or type == "peak":

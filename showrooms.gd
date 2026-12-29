@@ -183,7 +183,7 @@ func _build_houses(middle: Vector2i) -> void:
 
 
 func _build_nature(middle: Vector2i) -> void:
-	var spots := _spots(middle, Vector2i(5, 4))
+	var spots := _spots(middle, Vector2i(4, 4))
 	var next := 0
 	for tile in TileDefs.names():
 		var type := TileDefs.id_of(tile)

@@ -43,7 +43,8 @@ func _run() -> void:
 	await _start()
 	await _shaft()
 	_look()
-	_plants()
+	await _regions()
+	await _plants()
 	_ground_rules()
 	await _own_shaft()
 	_map()
@@ -155,8 +156,61 @@ func _look() -> void:
 	_check(stones.has("basalt_chunk") and not stones.has("stone"), "stone: %s" % [stones.keys()])
 
 
+func _regions() -> void:
+	print("Regions")
+	var map := EndlessGenerator.new(12345, SaveSystem.WORLD_GEN)
+	var shares := [0, 0, 0, 0]
+	var found := [{}, {}, {}, {}]
+	for x in 180:
+		for y in 180:
+			var cell := Levels.on(Vector2i(x * 4 - 360, y * 4 - 360), -2)
+			shares[map.deep_region(cell)] += 1
+	for x in 200:
+		for y in 200:
+			var cell := Levels.on(Vector2i(x - 100, y - 100), -2)
+			var place := CaveGenerator.place_at(12345, cell)
+			if place.is_empty():
+				var name: String = TileDefs.get_def(map.tile_at(cell))["name"]
+				var kinds: Dictionary = found[map.deep_region(cell)]
+				kinds[name] = int(kinds.get(name, 0)) + 1
+	_check(shares.min() > 32400 * 0.08, "all four take their share: %s" % [shares])
+	_check(found[0].has("GREAT_GLOWCAP") and found[0].has("GLOWCAP") and not found[0].has("CRYSTAL"), "glowcap forest")
+	_check(found[1].has("CRYSTAL_SPIRE") and found[1].has("CRYSTAL") and not found[1].has("GLOWCAP"), "crystal fields")
+	_check(found[2].get("WATER", 0) > found[2].get("CAVE_FLOOR", 0) * 0.4, "sunless sea")
+	_check(found[3].has("CITY_LAMP") and found[3].has("OLD_PILLAR") and not found[3].has("WATER"), "buried city")
+	for name: String in CaveRegions.DEEP_NAMES:
+		_check(w.creative.find_site(name.to_lower()) and w.level == -2 and w.deep_regions.names()[w.deep_regions.at(_here())] == name, "creative goes to the " + name.to_lower())
+	for i in 40:
+		await process_frame
+	var wall := _here() + Vector2i.RIGHT
+	w.set_tile(wall, w.T.CAVE_WALL)
+	_check(w._chunks.objects[wall].material == w.deep_regions.rock_paint and w.deep_regions.rock_paint != w.regions.rock_paint, "the rock is painted by region")
+	w.set_tile(wall, w.T.CAVE_FLOOR)
+	for tool in ["steel_axe", "steel_pickaxe"]:
+		w.inventory.add(tool, 1)
+	for thing: String in ["GREAT_GLOWCAP", "CRYSTAL_SPIRE", "CRYSTAL", "OLD_PILLAR", "CITY_LAMP"]:
+		var id := TileDefs.id_of(thing)
+		var item: String = TileDefs.get_def(id)["harvest"]["drops"][0]["item"]
+		if item == "stone":   # the kind that is found here
+			item = Materials.stone_at(w, wall)
+		w.set_tile(wall, id)
+		var shines: bool = w._chunks.objects[wall].get_children().any(func(n: Node) -> bool: return n is PointLight2D)
+		_check(shines == TileDefs.get_def(id).has("glow") and not w.is_open(wall), "%s stands there%s" % [thing, ", lit" if shines else ""])
+		for slot in 9:
+			if w.inventory.held() != ("steel_axe" if thing == "GREAT_GLOWCAP" else "steel_pickaxe"):
+				w.inventory.select(slot)
+		var had: int = w.inventory.count(item)
+		for i in 40:
+			if w.get_tile(wall) == id:
+				_hit(wall)
+		_check(w.get_tile(wall) == w.T.CAVE_FLOOR and w.inventory.count(item) > had, "and gives %s" % item)
+
+
 func _plants() -> void:
 	print("Glowcaps")
+	_check(w.creative.find_site("glowcap forest"), "a forest of them")
+	for i in 40:
+		await process_frame
 	var at := Levels.on(Vector2i(1 << 20, 0), 0)
 	for cell: Vector2i in w._chunks.objects:
 		if w.get_tile(cell) == TileDefs.id_of("GLOWCAP") and (at.x == 1 << 20 or (cell - _here()).length() < (at - _here()).length()):

@@ -10,6 +10,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Four regions in the Deeps (2.7)**
+- **Glowcap forest** with mushrooms as big as trees, **crystal fields** with tall glowing spires and more gems, a **sunless sea**, and a **buried city** with streets, houses, pillars and lamps that still burn.
+- Each has its own rock, floor, small things and colours on the map.
+- **New crystals**: clean, soft blue and lilac ones instead of the harsh blue clusters, in the caves too, with a matching icon.
+- Creative: travel to each region under Go, and "ice caves" and the like now take you well inside.
+- The Deeps in worlds made with the last development version have changed.
+
 **Six kinds of cave (2.7)**
 - Caves now follow the land above: **root caves** under forest, **ice caves** under snow, **sandstone halls** under desert, **fungus bogs** under swamp, **sea caves** under coasts, and **granite caves** elsewhere.
 - Each has its own rock, floor and things lying about, also in worlds you already have. The map shows them in their own colours, and the game tells you which kind you are in.

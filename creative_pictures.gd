@@ -57,6 +57,11 @@ static func site(kind: String) -> Texture2D:
 	var region := CaveRegions.kind_named(kind)
 	if region >= 0:   # a pillar of its rock
 		return _part("res://assets/art/pack/%s_rock.png" % ("cave" if region == 0 else "region"), Rect2(0, maxi(0, region - 1) * 768, 24, 24))
+	match CaveRegions.kind_named(kind, CaveRegions.DEEP_NAMES):
+		0: return tile(TileDefs.id_of("GREAT_GLOWCAP"))
+		1: return tile(TileDefs.id_of("CRYSTAL_SPIRE"))
+		2: return _part("res://assets/art/pack/deep_region_rock.png", Rect2(0, 768, 24, 24))
+		3: return tile(TileDefs.id_of("CITY_LAMP"))
 	match kind:
 		"ruin": return _cut(load(Landmarks.RUIN_SHEET), Vector2i.ZERO, 112)
 		"waterfall": return _part("res://assets/art/waterfall.png", Rect2(0, 8, 48, 64))

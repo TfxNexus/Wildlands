@@ -16,7 +16,7 @@ var under := false  # the player is underground
 var _place := ""    # the underground place you are in
 var _told_water := false  # the drinking hint has been shown
 var _told_deep := false
-var _region := 0          # the kind of cave you are in
+var _region := ""         # the kind of cave you are in
 var _region_for := 0.0    # seconds
 var _named := {}
 var _shafts := {}         # ladder -> [the ray, its light]
@@ -67,17 +67,18 @@ func update() -> void:
 
 ## Names the kind of cave when you have been in it for a moment, once for each until you go up.
 func _tell_region(here: Vector2i) -> void:
-	if _world.level != Levels.CAVES or _world.regions == null:
+	var regions: CaveRegions = _world.regions_of(here)
+	if regions == null:
 		_region_for = 0.0
 		if _world.level >= 0:
 			_named.clear()
 		return
-	var region: int = _world.regions.at(here)
+	var region := regions.names()[regions.at(here)]
 	_region_for = _region_for + _world.get_process_delta_time() if region == _region else 0.0
 	_region = region
 	if _region_for > REGION_SECONDS and not _named.has(region):
 		_named[region] = true
-		_world.hud.toast(CaveRegions.NAMES[region], 2.5)
+		_world.hud.toast(region, 2.5)
 
 
 ## Climbs down below a cell of the surface or the caves. The first visit digs out a landing with a ladder.

@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
 const STEPS_BACK := 14    # px from the foot of a staircase to its far end
@@ -39,7 +39,6 @@ var _animated := {}  # Vector2i -> [first column, frame count]
 var _time := 0.0
 var _open: Sheets                     # the ground under the open sky and in the caves
 var blend := GroundBlend.new()   # softens the lines between biomes
-var regions: CaveRegions              # null in a world without caves
 var cliffs: Cliffs                    # null in a world without hills
 var _faded: Array[Sprite2D] = []
 var _low := {}                        # walls between you and the room you are in: drawn knee high
@@ -105,9 +104,9 @@ func _init(world: Node2D) -> void:
 	_open = Sheets.new(holder, _world.ground, _world.shore)
 	for i in TileArt.TERRAINS:
 		_open.terrain[i].material = blend.material_for(TileArt.ORDER[i])
-	regions = _world.regions
-	if regions != null:
-		_open.terrain[TileArt.ORDER.find(TileArt.CAVE)].material = regions.floor_paint
+	if _world.regions != null:
+		_open.terrain[TileArt.ORDER.find(TileArt.CAVE)].material = _world.regions.floor_paint
+		_open.terrain[TileArt.ORDER.find(TileArt.DEEP)].material = _world.deep_regions.floor_paint
 	if _world.heights.hilly:
 		cliffs = Cliffs.new(_world)
 		holder.add_child(cliffs)
@@ -323,8 +322,9 @@ func _fade_covering(pos: Vector2) -> void:
 ## Steps the frames of animated objects (campfires).
 func animate(delta: float) -> void:
 	blend.update()
-	if regions != null:
-		regions.update()
+	if _world.regions != null:
+		_world.regions.update()
+		_world.deep_regions.update()
 	_time += delta
 	for cell: Vector2i in _animated:
 		var s: Sprite2D = objects[cell]
@@ -424,7 +424,8 @@ func _render_cell(cell: Vector2i) -> void:
 	if _lit.get(cell, {}).get(cell, -1) != int(def.get("vein", -1)):
 		_end_light(cell)   # just mined, or another ore now
 	blend.note(Levels.flat(cell), _terrain(cell))
-	if regions != null and Levels.of(cell) == Levels.CAVES:
+	var regions: CaveRegions = _world.regions_of(cell)
+	if regions != null:
 		regions.note(cell)
 	_set_object(cell, def)
 	_lay_ground(cell, def, _open)
@@ -471,9 +472,10 @@ func _lay_ground(cell: Vector2i, def: Dictionary, onto: Sheets) -> void:
 	elif def.has("overlay"):
 		decor.set_cell(Levels.flat(cell), 1, TileArt.hazard_picture(int(def["overlay"]), _rand(cell, 7)))
 	elif def.has("decor") and _rand(cell, 4) % 100 < int(def.get("decor_percent", DECOR_PERCENT)):
-		var region := regions.at(cell) if regions != null and Levels.of(cell) == Levels.CAVES and int(def["terrain"]) == TileArt.CAVE else 0
-		if region > 0:
-			decor.set_cell(Levels.flat(cell), 5, Vector2i(_rand(cell, 5) % 8, region - 1))
+		var regions: CaveRegions = _world.regions_of(cell)
+		var lying := regions.decor_row(cell) if regions != null and int(def["terrain"]) == TileArt.CAVE else -1
+		if lying >= 0:
+			decor.set_cell(Levels.flat(cell), 5, Vector2i(_rand(cell, 5) % 8, lying))
 			return
 		decor.set_cell(Levels.flat(cell), 0, Vector2i(_rand(cell, 5) % 8, int(def["decor"])))
 
@@ -537,8 +539,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		row = rock / 16 + 16 * posmod(cell.y, 2)
 		if Levels.is_deep(cell):
 			look = "deep_rock"
-		elif regions != null and Levels.of(cell) == Levels.CAVES:
-			paint = regions.rock_paint
+		if _world.regions_of(cell) != null:
+			paint = _world.regions_of(cell).rock_paint
 	elif sheet_name == "climbs":  # a picture for each side of a hill
 		col = 1 + Heights.SIDES.find(_world.heights.edge_way(cell))
 		if col == 0 and _world.heights.face == 2:
@@ -578,8 +580,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.z_index = -1  # low enough to step over: always under your feet
 	if art.has("shadow"):
 		s.add_child(ContactShadow.new(int(art["shadow"]), 0.0))
-	if def.has("glow") and _world.lights != null:   # px and colour
-		var glow: PointLight2D = _world.lights.make_light(float(def["glow"][0]), GLOW_ENERGY, Color(String(def["glow"][1])))
+	if def.has("glow") and _world.lights != null:   # px, colour and how strong
+		var glow: PointLight2D = _world.lights.make_light(float(def["glow"][0]), GLOW_ENERGY * (float(def["glow"][2]) if def["glow"].size() > 2 else 1.0), Color(String(def["glow"][1])))
 		glow.position = Vector2(0, -12)
 		s.add_child(glow)
 	if sheet_name == "cave_rock" and not rock & 4:   # a wall throws a shadow on the floor below it

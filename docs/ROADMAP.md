@@ -206,7 +206,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Two full levels down: **Caves** (-1) and **Deeps** (-2) (D-116). The third, the Core, comes in 3.5
 - [x] New rock: a different look per region (D-117; dark inside, lit face and rounded edges came in 2.2)
 - [x] Caves follow the land above (their look, D-117; plants, ore, creatures and places per region are the task further down): root caves under forest, ice caves under snow, sandstone halls under desert, fungus bogs under swamp, sea caves under coasts
-- [ ] Deeps regions: glowcap forest, crystal fields, sunless sea, buried city
+- [x] Deeps regions: glowcap forest, crystal fields, sunless sea, buried city (D-118)
 - [ ] Shapes worth exploring: halls, winding passages, chasms, underground rivers, bridges
 - [ ] Every region has its own plants, ore, three creatures, two places and light colour
 - [ ] Ten new underground places built from blueprints, among them camp, collapsed mine, shrine, nest, library and forge

@@ -16,7 +16,7 @@
 5. **2.3 Ground and materials** (D-074 to D-084) and **2.4 Creative workshop** (D-085) are built.
 6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-096), caves are on level -1 (D-089), you can dig into hillsides (D-097) and there are ropes and bridges (D-098); there are new ways down (D-099), and rivers with waterfalls (D-100); all wait for the owner's check. The owner asked on 2026-12-29 to go on without checking in between. All tasks of 2.5 are built; after the check comes its release, then 2.6 (Homes and halls).
 7. **2.6 Homes and halls** has begun: the matching sets are built (D-101). So are the preview, dragging, swapping in place and undo (D-102), and roofs (D-104). The hammer builds straight from materials, a whole house at once if you like, and walls are taller (D-105). Upper floors with stairs and balconies are built (D-106). So are cellars (D-107). Rooms are recognised by what is in them and give small bonuses (D-108). Furniture is built: ten pieces in six woods (D-109). Torches, banners, shelves and trophies hang on walls (D-110). Slimes gnaw through wood from day 6, stone holds (D-111). Twelve plans and copies of your own go down with one click (D-112). Half walls in all 15 materials (D-113). The hammer also builds from chests, cupboards and barrels nearby (D-114). Thatch, timber frame, cobble and iron are full sets too (D-115), so 2.6 is built; it waits for the owner's tests.
-8. **2.7 Underground reborn** has begun: the Deeps, a second level below the caves (D-116), and six kinds of cave that follow the land above (D-117). Next: the regions of the Deeps. The owner plans one big playtest of everything unticked below.
+8. **2.7 Underground reborn** has begun: the Deeps, a second level below the caves (D-116), and six kinds of cave that follow the land above (D-117), and the four regions of the Deeps (D-118). Next: shapes worth exploring (chasms, underground rivers, bridges). The owner plans one big playtest of everything unticked below.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -27,6 +27,10 @@
 Built and passing the tests, but not confirmed by hand. The owner has seen everything since the slopes (2.5) only in pictures, not in the game (2026-12-29).
 
 **2.7**
+- [ ] **New crystals:** creative, B, Go: "grotto". Do they fit the other art now?
+- [ ] **Regions of the Deeps:** B, Go: "glowcap forest", "crystal fields", "sunless sea", "buried city". Do they feel like four different places?
+- [ ] Can you find your way through the buried city, and walk or raft round the sunless sea?
+- [ ] Cut a giant glowcap (axe), a crystal spire (iron pickaxe) and an old pillar (pickaxe)
 - [ ] **Six kinds of cave:** creative, B, Go: "ice caves", "root caves" and so on. Does each look right? Can you tell floor from rock in all of them?
 - [ ] Walk from one kind into the next. Does the border look natural?
 - [ ] The name shows after a few seconds in a cave. Nice, or in the way?

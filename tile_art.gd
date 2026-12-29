@@ -82,6 +82,7 @@ static func object_sheet(sheet: String) -> Dictionary:
 		"cave_rock": return {"texture": load("res://assets/art/pack/cave_rock.png"), "cell": 24}
 		"deep_rock": return {"texture": load("res://assets/art/pack/deep_rock.png"), "cell": 24}
 		"deeps", "glowcaps": return {"texture": load("res://assets/art/deeps.png"), "cell": 48}
+		"deep_things": return {"texture": load("res://assets/art/deep_things.png"), "cell": 48, "high": 64}
 		"veins": return {"texture": load("res://assets/art/pack/veins.png"), "cell": 24}
 		"cave_stairs": return {"texture": load("res://assets/art/cave_stairs.png"), "cell": 32}
 		"camp": return {"texture": load("res://assets/art/camp.png"), "cell": 48}
@@ -149,7 +150,7 @@ static func decor_tileset() -> TileSet:
 	lying.texture = load("res://assets/art/region_decor.png")
 	lying.texture_region_size = Vector2i(TILE, TILE)
 	for x in 8:
-		for y in CaveRegions.NAMES.size() - 1:
+		for y in CaveRegions.NAMES.size() - 1 + CaveRegions.DEEP_NAMES.size():
 			lying.create_tile(Vector2i(x, y))
 	tiles.add_source(lying, 5)
 	return tiles

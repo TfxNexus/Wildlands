@@ -54,6 +54,9 @@ KINDS = [
     ((110, 62, 30), (248, 220, 160), [(RIPPLE, 1, 2), (SLAB, 0, 1), (PEBBLE, 0, 1)]),             # sandstone halls
     ((16, 22, 12), (150, 168, 92), [(MOSS, 1, 2), (PUDDLE, 0, 1)]),                              # fungus bogs
     ((26, 44, 54), (196, 220, 210), [(PUDDLE, 0, 1), (PEBBLE, 1, 3), (RIPPLE, 0, 1)]),            # sea caves
+    ((36, 30, 78), (206, 206, 246), [(SHINE, 1, 2), (CRACK, 0, 1)]),                             # crystal fields
+    ((28, 38, 50), (166, 186, 194), [(RIPPLE, 1, 2), (PEBBLE, 0, 2), (PUDDLE, 0, 1)]),           # sunless sea
+    ((36, 30, 40), (170, 158, 158), [(CRACK, 0, 2), (PIT, 0, 1)]),                               # buried city
 ]
 
 

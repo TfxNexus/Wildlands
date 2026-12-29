@@ -1,11 +1,13 @@
-"""Draws the regions of the caves (level -1). All original.
+"""Draws the regions of the caves (level -1) and of the Deeps (level -2). All original.
 
 Usage (from the project folder):   python tools/draw_regions.py      Requires Pillow.
 Run it after draw_rock.py. Each sheet has one part per region, in the order of REGIONS; granite, the
 first region of cave_regions.gd, keeps cave_rock.png, row 9 of ground.png and row 9 of decor.png:
   assets/art/pack/region_rock.png   the layout of cave_rock.png, below each other
   assets/art/region_floor.png       the layout of a row of ground.png
-  assets/art/region_decor.png       16 px, 8 things that lie on the floor of each
+  assets/art/region_decor.png       16 px, 8 things that lie on the floor of each; below them the four regions
+                                    of the Deeps, the glowcap forest first
+  assets/art/pack/deep_region_rock.png, assets/art/deep_region_floor.png   the same for DEEPS
 
 The outline of the rock is the same in all of them, so a wall can change from one to the next.
 """
@@ -21,6 +23,7 @@ from draw_rock import EXTRA, HIGH, WIDE, nearest, points, soft
 from generate_art import OUT, T, terrain_rows
 
 REGIONS = ["root", "ice", "sand", "fungus", "sea"]
+DEEPS = ["crystal", "sunless", "city"]   # the glowcap forest keeps deep_rock.png and row 17 of ground.png
 FIRST = 17           # rows in the lists of generate_art.py and ground_detail.py before ours
 ROCK = {
     "root": hexed("17100d", "2a1e18", "423026", "5d4635", "7c6047", "9a7d5c", "bda37e"),
@@ -28,6 +31,9 @@ ROCK = {
     "sand": hexed("2c1912", "50301e", "7a4c2e", "a46c3e", "c79354", "e2ba78", "f8e2ac"),
     "fungus": hexed("10140f", "20271c", "343f2c", "4c5a3a", "697a4a", "8b9b60", "b4c086"),
     "sea": hexed("111d28", "203542", "35515e", "50727c", "72979b", "9abdb8", "d2e8da"),
+    "crystal": hexed("1a1532", "2b2552", "454078", "665fa0", "8f8ac6", "bdbce6", "eaf0ff"),
+    "sunless": hexed("0b1119", "141f2a", "20303d", "324654", "4b6370", "718d96", "a9c6c8"),
+    "city": hexed("1b1720", "332c35", "524951", "74696c", "968a85", "baab9a", "dfd0b6"),
 }
 # things that grow on or show in the rock
 MORE = {
@@ -36,6 +42,10 @@ MORE = {
     "sand": hexed("3d2316", "f8e2ac", "8a4a34"),                                                      # carved lines
     "fungus": hexed("3a2030", "a04a52", "dc8258", "f6c88e", "fff0cc", "6fae3a", "b6e05a"),              # shelves, slime
     "sea": hexed("1b3a34", "2f6a52", "57a070", "f0e6d2", "b8a48e", "e07a6c", "f8b49c"),                 # weed, barnacles, coral
+    "forest": hexed("14606c", "1f9a98", "4fd6bc", "a6f7d8", "6f7596", "dfe8ea"),                      # small glowcaps
+    "crystal": hexed("4a4a86", "7a86cc", "a9c0f0", "e8f4ff", "7c5a96", "b48ac0", "e8c4e6"),            # shards, rose quartz
+    "sunless": hexed("20303d", "4b6370", "8fb4b8", "d6ece4", "2f7f86", "66d0c4"),                      # shine, bones, glow
+    "city": hexed("1b1720", "524951", "968a85", "dfd0b6", "2c4a38", "4a7552", "7ca56c", "b08a48"),      # rubble, ivy, bronze
 }
 
 
@@ -190,7 +200,102 @@ def sea_face(wx, down):
     return tone - max(0, 2 - down)
 
 
-LOOK = {"root": (root_top, root_face), "ice": (ice_top, ice_face), "sand": (sand_top, sand_face),
+CRYSTAL_TOP, PRISMS = points(5, 3, 811), points(10, 1, 821, high=14)
+
+
+def crystal_top(wx, wy, d):
+    """Big cut faces, each with one tone, and a bright line where two meet."""
+    gap, dx, dy, r = nearest(wx, wy, CRYSTAL_TOP, 1.0, 0.8, HIGH)
+    side = 0.8 if dx * 0.7 + dy < -1 else -0.5 if dx - dy > 1 else 0.1
+    tone = 3.2 - 1.8 * min(1, max(0, d - 2) / 11) + side * 0.9 + (r - 0.5) * 0.6
+    if gap < 0.8:
+        tone += 1.0 if dx + dy < 0 else -0.8
+    if r > 0.8 and d < 10 and math.hypot(dx, dy) < 2.4:        # rose quartz in it
+        return EXTRA + (6 if dx + dy < -1 else 5 if dx < 1 else 4)
+    return tone
+
+
+def crystal_face(wx, down):
+    """Upright prisms: a light side, a dark side and a cut top."""
+    gap, dx, dy, r = nearest(wx, 0, PRISMS, 1.0, 99, 0)
+    top = 1 + 4 * r + abs(dx) * 0.8
+    if down < top:
+        return 1.2 + 0.2 * down
+    tone = 4.6 - 0.12 * down + (1.0 if dx < -0.5 else -1.1 if dx > 1 else 0) + (r - 0.5) * 0.6
+    if gap < 0.8:
+        tone = 1.0
+    elif down < top + 1.1:
+        tone += 1.2
+    return tone
+
+
+BASALT, COLUMNS = points(10, 6, 911), points(12, 1, 921, high=14)
+
+
+def sunless_top(wx, wy, d):
+    gap, dx, dy, r = nearest(wx, wy, BASALT, 1.0, 0.85, HIGH)
+    tone = 3.4 - 1.9 * min(1, max(0, d - 2) / 11) + (r - 0.5) * 1.5
+    if gap < 0.9:
+        tone -= 1.4
+    elif gap < 1.9 and dx + dy < 0:
+        tone += 0.7
+    return tone
+
+
+def sunless_face(wx, down):
+    """Columns of black rock, wet at the foot."""
+    gap, dx, dy, r = nearest(wx, 0, COLUMNS, 1.0, 99, 0)
+    if down < 2.2 * r:
+        return 1.4
+    tone = 4.2 - 0.17 * down + (r - 0.5) * 1.4 - 0.45 * dx
+    if gap < 0.8:
+        tone = 0.8
+    elif (down + int(r * 9)) % 6 == 0:                         # they break across
+        tone -= 1.0
+    if down >= 10 and (wx * 3 + down * 5) % 11 < 2:
+        return EXTRA + (5 if down == 10 else 4)
+    return tone
+
+
+def city_top(wx, wy, d):
+    """The top of a wall: slabs of cut stone."""
+    row = int(wy // 8)
+    x, y = (wx + (row % 2) * 8) % 16, wy % 8
+    r = rnd(int(((wx + (row % 2) * 8) % WIDE) // 16), row % (HIGH // 8), 1011)
+    tone = 3.5 - 1.7 * min(1, max(0, d - 2) / 11) + (r - 0.5) * 0.9 + (soft(wx, wy, 1021, 4) - 0.5) * 0.8
+    if x < 1 or y < 1:
+        return tone - 1.5
+    if x < 2 or y < 2:
+        return tone + 0.7
+    return tone
+
+
+IVY = [(9, 8), (12, 5), (30, 10), (33, 6), (51, 7)]
+
+
+def city_face(wx, down):
+    """Two courses of blocks under a cornice."""
+    for x0, long in IVY:
+        at = ring(wx - x0 - round(0.7 * math.sin(down + x0)))
+        if down <= long and -1 <= at <= 1 and (at == 0 or (down + int(at)) % 3):
+            return EXTRA + (4 if at == 1 else 6 if at == -1 and down % 2 else 5)
+    if down < 3:
+        return (5.6, 4.6, 1.6)[int(down)]
+    y = down - 3
+    row = int(y // 5)
+    x = (wx + row * 5) % 11 if wx < 55 else (wx + row * 5) % 9
+    tone = 4.2 - 0.13 * down + (rnd(int((wx + row * 5) // 11), row, 1031) - 0.5) * 1.1 + (rnd(wx % WIDE, down, 8) - 0.5) * 0.5
+    if x == 0 or y % 5 == 4:
+        return 1.3
+    if x == 1 or y % 5 == 0:
+        tone += 0.8
+    if rnd(int(wx // 2), down, 1041) > 0.95:                   # chips
+        tone -= 1.4
+    return tone
+
+
+LOOK = {"crystal": (crystal_top, crystal_face), "sunless": (sunless_top, sunless_face), "city": (city_top, city_face),
+        "root": (root_top, root_face), "ice": (ice_top, ice_face), "sand": (sand_top, sand_face),
         "fungus": (fungus_top, fungus_face), "sea": (sea_top, sea_face)}
 
 
@@ -204,6 +309,8 @@ def edge(name):
             return more[int(max(4, min(7, tone + 1.2 + (rnd(wx % WIDE, wy % HIGH, 3) - 0.5))))]
         if name == "ice":
             tone += 0.8
+        if name == "city" and spot > 0.72:
+            return more[6 if tone > 5 else 5]
         if name == "fungus" and spot > 0.66:
             return more[6 if tone > 5 else 5]
         return pick(colours, max(0.4, min(6.4, tone)))
@@ -223,13 +330,11 @@ def rock_of(name):
     return sheet
 
 
-def rock():
-    with Pool(3) as pool:                                     # each takes a while
-        parts = pool.map(rock_of, REGIONS)
+def rock(parts, file):
     sheet = Image.new("RGBA", (parts[0].width, parts[0].height * len(parts)))
     for i, part in enumerate(parts):
         sheet.paste(part, (0, i * part.height))
-    sheet.save(os.path.join(OUT, "pack", "region_rock.png"))
+    sheet.save(os.path.join(OUT, "pack", file))
 
 
 # --- Floor -------------------------------------------------------------------------------------
@@ -240,6 +345,9 @@ FLOOR = {
     "sand": hexed("7d5230", "99693c", "b4834c", "c99c62", "dfba82"),
     "fungus": hexed("232a1c", "303a26", "404c30", "536040", "6b7850"),
     "sea": hexed("33484e", "455f64", "5a777a", "729090", "93aea8"),
+    "crystal": hexed("38336c", "443f7f", "514c90", "635ea4", "8a88c6"),
+    "sunless": hexed("34404c", "44525f", "566673", "6b7d88", "8b9ea5"),
+    "city": hexed("3b343f", "4e464f", "635a60", "797072", "968b86"),
 }
 
 
@@ -256,6 +364,19 @@ def floor_tile(name, v):
                 tone = 2.1 + 0.6 * math.sin((y + 1.3 * math.sin(x * math.pi / 8 + v)) * math.pi / 4) + grain * 0.8
             elif name == "ice":
                 tone = 2.2 + (r - 0.5) * 0.7 + (1.3 if gap < 0.8 else 0) + (0.6 if (x + y) % 16 in (2, 3) else 0)
+            elif name == "crystal":
+                tone = 1.9 + (r - 0.5) * 0.9 + (0.9 if gap < 0.8 and dx + dy < 0 else -0.6 if gap < 0.8 else 0) + (0.3 if dx * 0.7 + dy < 0 else -0.2)
+            elif name == "sunless":
+                tone = 1.9 + 0.7 * math.sin((y + 1.2 * math.sin((x + 3) * math.pi / 8 + v)) * math.pi / 4) * math.sin(x * math.pi / 16 + v) + grain * 0.8
+            elif name == "city":                               # slabs, half a tile each, some worn
+                slab = rnd(x // 8, y // 8, v + 60)
+                tone = 2.1 + (slab - 0.5) * 0.9 + grain * 0.4
+                if x % 8 == 0 or y % 8 == 0:
+                    tone = 0.5
+                elif x % 8 == 1 or y % 8 == 1:
+                    tone += 0.8
+                if slab > 0.8 and abs((x % 8) - (y % 8) * 0.7 - 1) < 0.8:
+                    tone -= 1.3
             elif name == "root":
                 tone = 1.9 + grain * 1.5 + (0.7 - 0.12 * (dx + dy) if r > 0.7 and near[0][0] < 2.4 else 0)
             elif name == "fungus":
@@ -266,8 +387,8 @@ def floor_tile(name, v):
     return img
 
 
-def floors():
-    terrain_rows([[floor_tile(name, v) for v in range(8)] for name in REGIONS], FIRST).save(os.path.join(OUT, "region_floor.png"))
+def floors(names, first, file):
+    terrain_rows([[floor_tile(name, v) for v in range(8)] for name in names], first).save(os.path.join(OUT, file))
 
 
 # --- What lies on it ---------------------------------------------------------------------------
@@ -300,12 +421,29 @@ THINGS = {
             ["2...2..", ".2..1.2", ".1.21.1", ".12.121", "..1111.", "..000.."],
             ["...6...", "...5...", "6665666", ".55555.", "..555..", ".65.56.", "55...55"],
             [".333..", "34443.", "343343", "344443", ".0000."]],
+    "forest": [["..22....", ".2322...", "111111..", "..5..22.", "..4.2321", "..4..5.."],
+               [".22..", "2322.", "11111", "..5..", "..4.."],
+               ["....2...", ".2.23.2.", "23211122", ".5..5.5.", ".4..4.4."],
+               [".3...2.", "2.2.3.2", "...2...", ".2...3."]],
+    "crystal": [["...3....", "..32....", "..321.3.", "3.321.32", "321213.1", "01010100"],
+                ["..66...", ".6655..", "665554.", ".55444.", "..000.."],
+                ["3...2..", ".2.....", "...32.1", ".1.10.."],
+                ["..3...", ".321..", ".3210.", ".3210.", "..10.."]],
+    "sunless": [["333......", "3.3333333", "33.1.1.1.", ".1.1.1.1."],
+                [".222..", "23221.", "222111", ".1000."],
+                ["..5..5.", ".5.45..", "..44.5.", ".4..4.."],
+                ["..222...", ".23221..", ".22211.2", "..111.21"]],
+    "city": [["..33....", ".3322...", "3222213.", "22211322", ".1100110"],
+             ["..6..6..", ".65.655.", "6556554.", ".45544.."],
+             [".777.", "7...7", "7...7", ".777."],
+             ["33333", "32221", "32121", "32221", "31111", "00000"]],
 }
 
 
 def decor():
-    sheet = Image.new("RGBA", (16 * 8, 16 * len(REGIONS)))
-    for row, name in enumerate(REGIONS):
+    names = REGIONS + ["forest"] + DEEPS
+    sheet = Image.new("RGBA", (16 * 8, 16 * len(names)))
+    for row, name in enumerate(names):
         for v in range(8):
             cell = Image.new("RGBA", (16, 16))
             rows = THINGS[name][v % 4]
@@ -321,7 +459,11 @@ def decor():
 
 
 if __name__ == "__main__":
-    rock()
-    floors()
+    with Pool(4) as pool:                                     # each takes a while
+        sheets = pool.map(rock_of, REGIONS + DEEPS, 1)
+    rock(sheets[:len(REGIONS)], "region_rock.png")
+    rock(sheets[len(REGIONS):], "deep_region_rock.png")
+    floors(REGIONS, FIRST, "region_floor.png")
+    floors(DEEPS, FIRST + len(REGIONS), "deep_region_floor.png")
     decor()
-    print("%d cave regions" % len(REGIONS))
+    print("%d cave regions" % len(REGIONS + DEEPS))

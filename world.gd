@@ -57,6 +57,7 @@ var bridges: Bridges
 var hazards: Hazards
 var minimap: Minimap
 var regions: CaveRegions      # what the caves look like; null on old islands
+var deep_regions: CaveRegions
 var survival: Survival
 var stats_screen: StatsScreen
 var building: Building
@@ -95,6 +96,14 @@ var level := 0:       # the level you and all that moves is on (levels.gd)
 			var was := level
 			level = value
 			_on_level_changed(was)
+
+
+## The regions of the level a cell is on, or null where there are none.
+func regions_of(cell: Vector2i) -> CaveRegions:
+	match Levels.of(cell):
+		Levels.CAVES: return regions
+		Levels.DEEPS: return deep_regions
+	return null
 
 
 func _ready() -> void:
@@ -143,6 +152,7 @@ func _ready() -> void:
 		map = WorldMap.new(self)
 		heights = map.generator.heights
 		regions = CaveRegions.new(self)
+		deep_regions = CaveRegions.new(self, Levels.DEEPS)
 		map.spawn = map.find_spawn()
 	else:
 		heights = Heights.new(null, world_seed, GameState.world_gen)

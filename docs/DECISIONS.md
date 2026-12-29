@@ -784,3 +784,13 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Drawing:** A shader picks the picture per pixel from a small map with one pixel per tile, so borders are ragged instead of square, and every rock keeps its outline.
 - **Old worlds:** Only the look changes and nothing is saved, so the caves of every endless world get it, also where you have dug.
 - **Consequences:** Cave floor laid on the surface stays plain. New rock needs the outline of `cave_rock.png`.
+
+## D-118: Four regions in the Deeps, and new crystals
+- **Status:** Accepted and built in 2.7, awaiting the owner's approval
+- **Context:** The Deeps looked the same everywhere. The owner also found the big blue crystals ugly and out of place: they came from an art pack, with harsh colours and loose bits.
+- **Decision:** A map of patches about 70 tiles across gives each place a region. They don't follow the land above, as the caves do: this far down it should be a world of its own.
+- **Regions differ in shape, not only in looks:** the forest and crystal fields keep the halls, the sea is mostly water with the winding passages as banks, and the city has streets, houses with doors and squares.
+- **City walls** are plain rock tiles with another picture, so they mine like rock, but hold no ore.
+- **Light:** each region has at most about one light in every 6 by 6 tiles, because Godot draws only a limited number of lights on one piece of floor.
+- **Crystals:** drawn by our own script, for the caves too.
+- **Changed land:** the Deeps of worlds made since D-116 look different now. That version was never released, so there is no new `world_gen`.

@@ -21,8 +21,10 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `stones.png` | 192×384 | 32 px cells, six pictures each. Rows 1-6: rocks in granite, limestone, sandstone, slate, basalt, marble; rows 7-12: peaks in the same order (`draw_houses.py`) |
 | `deep_rock.png` | 1536×768 | Same layout as `cave_rock.png`, in the violet of the Deeps (`draw_deeps.py`) |
 | `region_rock.png` | 1536×3840 | Five times the layout of `cave_rock.png`: root, ice, sandstone, fungus, sea (`draw_regions.py`). All must keep the same outline |
+| `deep_region_rock.png`, `../deep_region_floor.png` | 1536×2304, 896×48 | The same for the Deeps: crystal, sunless, city (`draw_regions.py`). The glowcap forest uses `deep_rock.png` |
+| `../deep_things.png` | 480×64 | 48×64 px cells, the tile at the bottom in the middle: crystals ×3, crystal spires ×2, giant glowcaps ×2, old pillars ×2, city lamp (`draw_deep_things.py`). Crystals are clean prisms with three faces and one bright ridge, soft blue and lilac, standing in rock; nothing floats |
 | `../region_floor.png` | 896×80 | Rows like those of `ground.png`, same order |
-| `../region_decor.png` | 128×80 | 16 px, eight things that lie on the floor of each, same order |
+| `../region_decor.png` | 128×144 | 16 px, eight things that lie on the floor of each, same order, then forest, crystal, sunless, city |
 | `../deeps.png` | 240×48 | 48 px cells, the tile at the bottom in the middle: natural shaft, mine shaft, three groups of glowcaps (`draw_deeps.py`, which also adds row 17 of `ground.png`: the floor of the Deeps) |
 | `walls.png` | 384×646 | One row per material: oak, birch, pine, palm, mangrove, charred, granite, limestone, sandstone, slate, basalt, marble, red, white and blue brick (`draw_houses.py`), then thatch, timber frame, cobble and iron (`draw_pieces.py`; their colours and patterns are in `draw_sets.py`). Cells of 24×34 px, one per neighbour mask (1 north, 2 east, 4 south, 8 west). As high as the door; `draw_walls.py` |
 | `../roofs.png` | 160×608 | One row of 32 px per material, in the order of `walls.png`: the slope to the south, north, west and east (they repeat), then the colours of ridge, edge and outline (`draw_roofs.py`). `roofs.gd` bends them over a house |
@@ -94,7 +96,7 @@ Since 1.7 the game loads these from `pack/`, not the script-drawn versions above
 | `cave_rock.png` | 768×384, 24 px cells: cave rock for every set of rock neighbours. The set is a number (1 N, 2 E, 4 S, 8 W, 16 NE, 32 SE, 64 SW, 128 NW; a corner only counts when both sides beside it do). Column = number % 16, row = number / 16; the right half is the same for odd columns of the map. 47 are used |
 | `veins.png` | 24 px cells drawn over the rock. Rows: copper, coal, iron, gold. Columns: in a rock face, in solid rock |
 | `ore_glow.png` | 80 px cells, one per ore: the rock around it, faintly lit. Laid over the 25 tiles around the ore, only on solid rock |
-| `cave.png` | 24 px cells: columns 0-6 no longer used, then ladder, furnace ×2, torch ×2, anvil, cave chest closed and open, mine support, crystal |
+| `cave.png` | 24 px cells: columns 0-6 no longer used, then ladder, furnace ×2, torch ×2, anvil, cave chest closed and open, mine support, crystal (no longer used, see `deep_things.png`) |
 
 `trees.png` (64 px cells), `rocks.png` (32 px), `plants.png` (48 px), `landmarks.png` (112 px, six ruins), `decor.png` (16 px, row 8 is the cave floor), `icons.png` (same columns as above, some replaced by pack icons), `title_bg.png` (480×270). The game loads these versions of the icons, decoration and title picture.
 

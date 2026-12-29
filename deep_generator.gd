@@ -16,6 +16,17 @@ const PASSAGE := 0.075      # winding ways between the halls: half their width i
 ## Rarest first, like the caves.
 const VEINS := [["GOLD_ORE", 0.52, 43], ["SILVER_ORE", 0.48, 44], ["IRON_ORE", 0.5, 45], ["COAL", 0.52, 46]]
 const GEM_RARITY := 0.5
+## The regions (D-118), in the order of CaveRegions.DEEP_NAMES, each about 70 tiles across.
+enum { FOREST, CRYSTALS, SEA, CITY }
+const REGION_SIZE := 72.0
+const CRYSTAL_GEMS := 0.32  # GEM_RARITY in the crystal fields
+const SEA_GLOWCAPS := 45    # percent
+const GREAT_PERCENT := 55   # so many glowcaps of the forest are as big as trees
+## The city is laid out in blocks: a street along two sides, then a house or a square.
+const BLOCK := Vector2i(17, 14)
+const STREET := 4
+const SQUARE_PERCENT := 16
+const FALLEN_PERCENT := 14  # so much of the walls is gone
 
 var _seed: int
 var _caves: CaveGenerator
@@ -24,6 +35,9 @@ var _ways: FastNoiseLite
 var _pillars: FastNoiseLite
 var _lakes: FastNoiseLite
 var _gems: FastNoiseLite
+var _regions := FastNoiseLite.new()
+var _known := {}   # cell -> region
+var _open := {}    # cell -> is_open()
 var _veins := {}   # tile name -> [noise, threshold]
 var _shafts := {}  # region -> cell in the caves, or null
 
@@ -36,6 +50,15 @@ func _init(world_seed: int, caves: CaveGenerator) -> void:
 	_pillars = WorldGenerator._noise(world_seed + 42, 0.17)
 	_lakes = WorldGenerator._noise(world_seed + 47, 0.04)
 	_gems = WorldGenerator._noise(world_seed + 48, 0.13)
+	_regions.seed = world_seed + 49
+	_regions.noise_type = FastNoiseLite.TYPE_CELLULAR
+	_regions.fractal_type = FastNoiseLite.FRACTAL_NONE
+	_regions.domain_warp_fractal_type = FastNoiseLite.DOMAIN_WARP_FRACTAL_NONE
+	_regions.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+	_regions.frequency = 1.0 / REGION_SIZE
+	_regions.domain_warp_enabled = true      # winding borders
+	_regions.domain_warp_amplitude = 14.0
+	_regions.domain_warp_frequency = 0.03
 	for rule: Array in VEINS:
 		_veins[rule[0]] = [WorldGenerator._noise(world_seed + int(rule[2]), 0.13), rule[1]]
 
@@ -50,41 +73,128 @@ func tile_at(cell: Vector2i) -> int:
 	if is_open(cell):
 		if _is_lake(cell):
 			return TileDefs.id_of("WATER")
-		return TileDefs.id_of("GLOWCAP" if _is_glowcap(cell) else "CAVE_FLOOR")
+		return TileDefs.id_of(_thing_at(cell))
 	return _rock_at(cell)
 
 
 ## Hall or passage, whatever lies in it.
 func is_open(cell: Vector2i) -> bool:
+	if not _open.has(cell):   # asked again for every neighbour
+		if _open.size() > 40000:
+			_open.clear()
+		_open[cell] = _find_open(cell)
+	return _open[cell]
+
+
+func _find_open(cell: Vector2i) -> bool:
 	if absf(_ways.get_noise_2d(cell.x, cell.y)) < PASSAGE:
 		return true
-	return _halls.get_noise_2d(cell.x, cell.y) > 0.02 and _pillars.get_noise_2d(cell.x, cell.y) < 0.5
+	var hall := _halls.get_noise_2d(cell.x, cell.y)
+	match region_at(cell):
+		SEA: return hall > -0.16 and _pillars.get_noise_2d(cell.x, cell.y) < 0.55
+		CITY: return hall > -0.3 and not _is_wall(cell)
+	return hall > 0.02 and _pillars.get_noise_2d(cell.x, cell.y) < 0.5
+
+
+func region_at(cell: Vector2i) -> int:
+	if not _known.has(cell):
+		if _known.size() > 40000:
+			_known.clear()
+		_known[cell] = hash(int(_regions.get_noise_2d(cell.x, cell.y) * 1000000.0)) % 4   # each patch has a number of its own
+	return _known[cell]
 
 
 ## Lakes keep to the middle of halls, so every passage can be walked.
 func _is_lake(cell: Vector2i) -> bool:
+	var region := region_at(cell)
+	if region == CITY:
+		return false
+	if region == SEA:   # water nearly everywhere; the passages are banks to walk on
+		return _halls.get_noise_2d(cell.x, cell.y) > -0.06 and _lakes.get_noise_2d(cell.x, cell.y) > -0.28 \
+			and absf(_ways.get_noise_2d(cell.x, cell.y)) > PASSAGE + 0.04
 	return _halls.get_noise_2d(cell.x, cell.y) > 0.16 and _lakes.get_noise_2d(cell.x, cell.y) > 0.22 \
 		and absf(_ways.get_noise_2d(cell.x, cell.y)) > PASSAGE + 0.05
 
 
-func _is_glowcap(cell: Vector2i) -> bool:
+## What stands on an open cell, or its floor.
+func _thing_at(cell: Vector2i) -> String:
+	var region := region_at(cell)
+	if region == CITY:
+		return _in_city(cell)
+	if _is_lit(cell):
+		var roll := WorldGenerator.cell_rand(_seed, cell, 54) % 100
+		match region:
+			FOREST: return "GREAT_GLOWCAP" if roll < GREAT_PERCENT else "GLOWCAP"
+			CRYSTALS: return "CRYSTAL_SPIRE"
+		if roll < SEA_GLOWCAPS:
+			return "GLOWCAP"
+	elif region == CRYSTALS and WorldGenerator.cell_rand(_seed, cell, 55) % 100 < 24 and _pillars.get_noise_2d(cell.x, cell.y) > 0.12 \
+			and _has_floor(cell, 1) and not _near_shaft(cell):
+		return "CRYSTAL"
+	return "CAVE_FLOOR"
+
+
+## One place in each GLOW_REGION for something that gives light.
+func _is_lit(cell: Vector2i) -> bool:
 	var region := Vector2i((Vector2(cell) / GLOW_REGION).floor())
-	if WorldGenerator.cell_rand(_seed, region, 51) % 100 >= GLOW_PERCENT:
-		return false
-	var spot := region * GLOW_REGION + Vector2i(1 + WorldGenerator.cell_rand(_seed, region, 52) % (GLOW_REGION - 2),
-		1 + WorldGenerator.cell_rand(_seed, region, 53) % (GLOW_REGION - 2))
-	if cell != spot:
-		return false
-	var top := Levels.on(cell, Levels.CAVES)   # not in the landing of a shaft
+	var at := cell - region * GLOW_REGION
+	return at.x == 1 + WorldGenerator.cell_rand(_seed, region, 52) % (GLOW_REGION - 2) \
+		and at.y == 1 + WorldGenerator.cell_rand(_seed, region, 53) % (GLOW_REGION - 2) \
+		and WorldGenerator.cell_rand(_seed, region, 51) % 100 < GLOW_PERCENT and _has_floor(cell, 1) and not _near_shaft(cell)
+
+
+## In the landing of a shaft?
+func _near_shaft(cell: Vector2i) -> bool:
+	var top := Levels.on(cell, Levels.CAVES)
 	var shaft: Variant = shaft_in(region_of(top))
-	return (shaft == null or maxi(absi(shaft.x - top.x), absi(shaft.y - top.y)) > 2) and _has_floor(cell, 1)
+	return shaft != null and maxi(absi(shaft.x - top.x), absi(shaft.y - top.y)) <= 2
+
+
+# --- The buried city -----------------------------------------------------------------------
+
+func _block_of(cell: Vector2i) -> Vector2i:
+	return Vector2i((Vector2(cell) / Vector2(BLOCK)).floor())
+
+
+func _is_square(block: Vector2i) -> bool:
+	return hash(Vector3i(block.x, block.y, _seed)) % 100 < SQUARE_PERCENT
+
+
+## The wall of a house: all round, with two doors, and one across the middle. Some of it fell.
+func _is_wall(cell: Vector2i) -> bool:
+	var block := _block_of(cell)
+	var at := cell - block * BLOCK - Vector2i.ONE * STREET   # from the corner of the house
+	var far := BLOCK - Vector2i.ONE * (STREET + 1)
+	if at.x < 0 or at.y < 0 or _is_square(block) or WorldGenerator.cell_rand(_seed, cell, 57) % 100 < FALLEN_PERCENT:
+		return false
+	var door := 2 + WorldGenerator.cell_rand(_seed, block, 58) % (far.x - 4)
+	var middle := 5 + WorldGenerator.cell_rand(_seed, block, 59) % 3
+	if at.y == 0 or at.y == far.y:
+		return at.x < door or at.x > door + 1
+	return at.x == 0 or at.x == far.x or at.x == middle and at.y < far.y - 2
+
+
+## Lamps at the corners of the streets, and pillars round the squares.
+func _in_city(cell: Vector2i) -> String:
+	var block := _block_of(cell)
+	var at := cell - block * BLOCK
+	var inner := at - Vector2i.ONE * STREET
+	if at == Vector2i.ONE * (STREET - 1) or at == (BLOCK + Vector2i.ONE * STREET) / 2 and _is_square(block):
+		return "CITY_LAMP" if not _near_shaft(cell) else "CAVE_FLOOR"
+	if inner.x >= 0 and inner.y >= 0 and inner.x % 4 == 0 and inner.y % 4 == 1 and (inner.x in [0, 12] or inner.y in [1, 9]) \
+			and _is_square(block) and not _near_shaft(cell):
+		return "OLD_PILLAR"
+	return "CAVE_FLOOR"
 
 
 func _rock_at(cell: Vector2i) -> int:
+	var region := region_at(cell)
+	if region == CITY and _halls.get_noise_2d(cell.x, cell.y) > -0.3:
+		return TileDefs.id_of("CAVE_WALL")   # built, so there is no ore in it
 	for tile: String in _veins:
 		if (_veins[tile][0] as FastNoiseLite).get_noise_2d(cell.x, cell.y) > float(_veins[tile][1]):
 			return TileDefs.id_of(tile)
-	if _gems.get_noise_2d(cell.x, cell.y) > GEM_RARITY:
+	if _gems.get_noise_2d(cell.x, cell.y) > (CRYSTAL_GEMS if region == CRYSTALS else GEM_RARITY):
 		return TileDefs.id_of(_caves.gem_of(cell))
 	return TileDefs.id_of("CAVE_WALL")
 

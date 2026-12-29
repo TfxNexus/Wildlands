@@ -73,9 +73,9 @@ func _run() -> void:
 
 	print("Its name")
 	w.caves._region_for = 10.0
-	w.caves._region = regions.at(here)
+	w.caves._region = regions.names()[regions.at(here)]
 	w.caves._tell_region(here)
-	_check(w.caves._named.has(regions.at(here)), "you are told where you are")
+	_check(w.caves._named.has(regions.names()[regions.at(here)]), "you are told where you are")
 
 	print("Elsewhere")
 	w.creative.teleport(Vector2i(-70, 19))

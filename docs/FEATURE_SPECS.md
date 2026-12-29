@@ -253,7 +253,7 @@ Furnace, oven and kiln take fuel and a queue, and work while you are elsewhere. 
 ## 2.7 Underground reborn
 Regions and look: `docs/WORLD_LAYERS.md`, section 5.
 
-**The Deeps** *(built, D-116)*: a natural shaft in most 40 by 40 tiles of cave, or a mine shaft you build (8 wood, 2 iron ingots, 2 rope). Halls with pillars and lakes; more silver, gold and gems, no copper or tin; slate, basalt and marble instead of the stone from above. Creatures are 3 danger levels stronger. Glowcaps give light, can be eaten, and burn in a torch as well as coal.
+**The Deeps** *(built, D-116)*: a natural shaft in most 40 by 40 tiles of cave, or a mine shaft you build (8 wood, 2 iron ingots, 2 rope). Halls with pillars and lakes, in four regions *(built, D-118)*: **glowcap forest** (glowcaps as big as trees, cut with an axe), **crystal fields** (crystal spires, more gems), **sunless sea** (water with banks; a raft helps) and **buried city** (streets with lamps, houses, squares with pillars, no ore in its walls). More silver, gold and gems, no copper or tin; slate, basalt and marble instead of the stone from above. Creatures are 3 danger levels stronger. Glowcaps give light, can be eaten, and burn in a torch as well as coal.
 
 Life and finds:
 
