@@ -36,13 +36,15 @@ func creature_can_go(one: Creature, to: Vector2) -> bool:
 
 func _open_tile(at: Vector2) -> bool:
 	var type: int = _world.get_tile(_world.world_to_cell(at))
-	return TileDefs.is_walkable(type) and not TileDefs.is_door(type)
+	return not _world.heights.is_cliff(_world.world_to_cell(at)) and TileDefs.is_walkable(type) and not TileDefs.is_door(type)
 
 
 func _fits(at: Vector2, size: Vector2, foot: float, creature: bool) -> bool:
 	var box := Rect2(at.x - size.x / 2.0, at.y + foot - size.y, size.x, size.y)
 	var from: Vector2i = _world.world_to_cell(box.position - Vector2(OVERHANG, OVERHANG))
 	var to: Vector2i = _world.world_to_cell(box.end + Vector2(OVERHANG, OVERHANG))
+	if _world.heights.hilly and not _on_one_level(box):
+		return false
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):
 			var cell := Vector2i(x, y)
@@ -51,6 +53,20 @@ func _fits(at: Vector2, size: Vector2, foot: float, creature: bool) -> bool:
 			for solid: Rect2 in _world.landmarks.solids.get(cell, []):
 				if solid.intersects(box):
 					return false
+	return true
+
+
+## False if the box reaches over an edge, onto a cliff or over the side of a ramp.
+func _on_one_level(box: Rect2) -> bool:
+	var here: Vector2i = _world.world_to_cell(box.get_center())
+	var from: Vector2i = _world.world_to_cell(box.position)
+	var to: Vector2i = _world.world_to_cell(box.end - Vector2(0.01, 0.01))
+	if _world.heights.is_cliff(here):
+		return false
+	for x in range(from.x, to.x + 1):
+		for y in range(from.y, to.y + 1):
+			if not _world.heights.joined(here, Vector2i(x, y)):
+				return false
 	return true
 
 

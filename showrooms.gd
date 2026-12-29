@@ -5,7 +5,7 @@ extends RefCounted
 ## they are taken away again when you leave.
 
 const ROOMS: Array[String] = ["Everything you carry", "Everything you build", "Ground and nature", "Creatures", "Art reference"]
-const LAND := Rect2i(-64, -4096, 1024, 128)   # landmarks.gd puts nothing here
+const LAND := Heights.FLAT   # landmarks.gd puts nothing here
 const APART := 128                            # tiles between two rooms
 const SIZE := Vector2i(56, 36)
 

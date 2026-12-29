@@ -50,15 +50,24 @@ static func biome(named: String) -> Texture2D:
 	return null
 
 
-## A place you can travel to: "ruin", "wreck", "cave", "chest", "mine" or "grotto".
+## A place you can travel to: "ruin", "wreck", "cave", "chest", "mine", "grotto", "hill" or "peak".
 static func site(kind: String) -> Texture2D:
 	match kind:
 		"ruin": return _cut(load(Landmarks.RUIN_SHEET), Vector2i.ZERO, 112)
 		"cave": return _cut(load(Landmarks.BUILT_SHEET), Vector2i.ZERO, 96)
 		"wreck": return _cut(load(Landmarks.BUILT_SHEET), Vector2i(1, 0), 96)
 		"chest": return tile(TileDefs.id_of("CAVE_CHEST"))
+		"hill": return _part("res://assets/art/cliffs.png", Rect2(256, 0, 32, 16))
+		"peak": return _part("res://assets/art/cliffs.png", Rect2(0, 80, 32, 16))
 		"mine": return tile(TileDefs.id_of("SUPPORT"))
 	return tile(TileDefs.id_of("CRYSTAL"))
+
+
+static func _part(path: String, area: Rect2) -> AtlasTexture:
+	var picture := AtlasTexture.new()
+	picture.atlas = load(path)
+	picture.region = area
+	return picture
 
 
 static func _cut(sheet: Texture2D, at: Vector2i, cell: int) -> AtlasTexture:

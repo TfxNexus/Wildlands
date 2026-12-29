@@ -52,7 +52,8 @@ func ambient() -> float:
 	if rules["biomes"].has(biome):
 		_biome = biome
 	var here: Dictionary = rules["biomes"][_biome]
-	var temp := float(here["day"]) - float(here["night_drop"]) * CampfireLights.darkness(_world.clock.color)
+	var temp: float = float(here["day"]) - float(here["night_drop"]) * CampfireLights.darkness(_world.clock.color) \
+		- float(rules["height_drop"]) * _world.heights.at(_world.world_to_cell(_world.player.position))
 	for id: String in GameState.equipment.values():
 		temp += ItemDefs.value(id, "insulation")
 	if is_indoors():

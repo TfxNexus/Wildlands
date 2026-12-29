@@ -14,6 +14,7 @@ const AWAY_SPEED := 420.0      # px a second, the free camera
 const DOUBLE_TAP := 0.3        # seconds
 const KEEP_CLOSE := 26.0       # px: how near a follower comes
 const FOLLOW_SPEED := 60.0
+const HIGH_RINGS := 22      # chunks looked at for a hill or a peak
 const SITE_RINGS := 8          # areas searched around you for a landmark
 
 var god := true
@@ -287,7 +288,7 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys())
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + ["hill", "peak"])
 	return found
 
 
@@ -331,10 +332,31 @@ func _find_below(kind: String) -> bool:
 	return true
 
 
-## The nearest ruin, wreck, cave, chest, mine or grotto.
+## The foot of the nearest ramp, or the nearest place on the highest level.
+func _find_high(kind: String) -> bool:
+	var center := WorldMap.chunk_of(_above())
+	for ring in range(1, HIGH_RINGS if _world.heights.hilly else 0):
+		for x in range(-ring, ring + 1):
+			for y in range(-ring, ring + 1):
+				if maxi(absi(x), absi(y)) != ring:
+					continue
+				for cell in BuildTools.filled(Rect2i((center + Vector2i(x, y)) * WorldMap.CHUNK, Vector2i.ONE * WorldMap.CHUNK)):
+					if kind == "hill" and _world.heights.is_ramp_start(cell) and _world.heights.at(cell) == 1:
+						teleport(cell + Vector2i.DOWN)
+						return true
+					if kind == "peak" and _world.heights.at(cell) == Heights.TOP and not _world.heights.is_slope(cell):
+						teleport(cell)
+						return true
+	_world.hud.toast("No %s found" % kind if _world.heights.hilly else "This world is flat. New worlds have hills")
+	return false
+
+
+## The nearest ruin, wreck, cave, chest, mine or grotto, hill or peak.
 func find_site(type: String) -> bool:
 	if CaveGenerator.PLACES.has(type):
 		return _find_below(type)
+	if type == "hill" or type == "peak":
+		return _find_high(type)
 	var here := _above()
 	for ring in range(0, SITE_RINGS + 1):
 		if _world.map != null:  # decide the areas of this ring so their sites exist

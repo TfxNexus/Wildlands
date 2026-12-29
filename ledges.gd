@@ -1,0 +1,70 @@
+class_name Ledges
+extends RefCounted
+## Hopping down (2.5): walk against an edge for a moment and you jump to the ground below.
+## Nobody can climb back up a cliff: that takes a ramp.
+
+const PUSH_SECONDS := 0.28   # so nobody falls off by accident
+const HOP_SECONDS := 0.26
+const HOP_HEIGHT := 7.0
+const REACH := 3             # cells looked at: a southern edge has its face in between
+
+var hopping := false
+
+var _world: Node2D
+var _pushed := 0.0
+var _way := Vector2i.ZERO
+
+
+func _init(world: Node2D) -> void:
+	_world = world
+
+
+## Called while the player walks. `stuck` is true when the way is closed.
+func push(way: Vector2i, stuck: bool, delta: float) -> void:
+	if not _world.heights.hilly or hopping:
+		return
+	if not stuck or way == Vector2i.ZERO or way != _way:
+		_way = way
+		_pushed = 0.0
+		return
+	_pushed += delta
+	if _pushed >= PUSH_SECONDS:
+		_pushed = 0.0
+		hop(way)
+
+
+## Where a hop this way would land, or Vector2.INF if there is no way down.
+func landing(way: Vector2i) -> Vector2:
+	var from: Vector2 = _world.player.position
+	var here: Vector2i = _world.world_to_cell(from)
+	if _world.heights.is_face(here) or _world.player.boating:
+		return Vector2.INF
+	var middle: Vector2 = _world.ground.map_to_local(here)
+	for i in range(1, REACH):
+		var cell := here + way * i
+		if _world.heights.is_cliff(cell):
+			continue
+		if _world.heights.is_ramp(cell) or _world.heights.at(cell) >= _world.heights.at(here):
+			return Vector2.INF
+		var spot := middle + Vector2(way * i) * 16.0
+		var beside := Vector2(from.x if way.x == 0 else spot.x, from.y if way.y == 0 else spot.y)
+		for place: Vector2 in [beside, spot]:
+			if _world.is_walkable(place) and _world.can_move_to(place):
+				return place
+		return Vector2.INF
+	return Vector2.INF
+
+
+func hop(way: Vector2i) -> bool:
+	var to := landing(way)
+	if hopping or to == Vector2.INF:
+		return false
+	hopping = true
+	_world.player.hop(to, HOP_HEIGHT, HOP_SECONDS)
+	_world.audio.play("chop")
+	return true
+
+
+func landed() -> void:
+	hopping = false
+	_world.effects.puff(_world.world_to_cell(_world.player.position))

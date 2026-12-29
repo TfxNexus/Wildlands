@@ -58,6 +58,8 @@ func release(way: Vector2) -> Projectile:
 	arrow.velocity = way.normalized() * lerpf(Balance.num("bow", "speed_min"), Balance.num("bow", "speed_max"), strength)
 	arrow.damage = roundi(lerpf(Balance.num("bow", "damage_min"), Balance.num("bow", "damage_max"), strength))
 	arrow.lifetime = Balance.num("bow", "range") * lerpf(0.6, 1.0, strength) / arrow.velocity.length()
+	arrow.level = _world.heights.at(_world.world_to_cell(_world.player.position))
+	arrow.lifetime *= 1.0 + Balance.num("bow", "height_range") * arrow.level  # further from a hill
 	arrow.item = "" if Crafting.costless else "arrow"
 	_world.add_child(arrow)
 	_world.audio.play("chop")

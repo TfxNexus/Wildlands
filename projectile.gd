@@ -13,6 +13,7 @@ var damage := 1
 var from_player := true
 var lifetime := 1.0
 var item := ""             # what can be picked up again, or ""
+var level := Heights.TOP    # how high it was shot from: higher ground stops it
 var look := "arrow"        # "arrow" or "glob"
 
 var _world: Node2D
@@ -38,7 +39,7 @@ func advance(delta: float) -> void:
 	var steps := maxi(1, ceili(way.length() / STEP))
 	for i in steps:
 		var next := position + way / steps
-		if blocked(_world, next):
+		if blocked(_world, next, level):
 			_end(Balance.num("bow", "recover_miss"))
 			return
 		position = next
@@ -49,9 +50,12 @@ func advance(delta: float) -> void:
 	queue_redraw()
 
 
-## Water and low plants can be shot over; walls, doors, rocks and trees can't.
-static func blocked(world: Node2D, pos: Vector2) -> bool:
+## Water and low plants can be shot over; walls, doors, rocks and trees can't, nor can
+## ground higher than `from_level`.
+static func blocked(world: Node2D, pos: Vector2, from_level: int = Heights.TOP) -> bool:
 	var type: int = world.get_tile(world.world_to_cell(pos))
+	if world.heights.at(world.world_to_cell(pos)) > from_level:
+		return true
 	if TileDefs.is_door(type):
 		return true
 	if TileDefs.is_walkable(type) or type == world.T.CAMPFIRE or type == TileDefs.id_of("TORCH"):

@@ -118,7 +118,8 @@ func place() -> void:
 func can_place(id: String, cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
-	if not def["walkable"] or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell):
+	if not def["walkable"] or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) \
+			or _world.heights.is_slope(cell):
 		return false
 	if is_cover(id):  # it goes under your feet
 		return type != TileDefs.id_of(PIECES[id]) and not def.has("dig")

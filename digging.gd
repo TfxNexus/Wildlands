@@ -136,6 +136,8 @@ func _why_not(cell: Vector2i) -> String:
 		return "" if _world.get_tile(cell) != _world.original_tile(cell) else "Solid rock. You can't dig any deeper"
 	if _world.map == null:
 		return "The ground is too hard here. New worlds can be dug"
+	if _world.heights.is_slope(cell):
+		return "You can't dig into a slope yet"
 	if _world.landmarks.blocks(cell):
 		return "Something is in the way"
 	var below := cell + Vector2i(0, CaveGenerator.DEPTH)

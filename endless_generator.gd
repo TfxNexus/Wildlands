@@ -6,6 +6,7 @@ extends RefCounted
 const CHUNK := 16
 const CACHE_LIMIT := 200000  # cells; caches only save time, so they can be dropped any time
 
+var heights: Heights
 var _caves: CaveGenerator
 var _seed: int
 var _rules: Dictionary
@@ -21,8 +22,9 @@ var _smooth := {}  # cell -> tile id, after smoothing
 var _kept := {}    # cell -> true if its object stays
 
 
-func _init(world_seed: int) -> void:
+func _init(world_seed: int, world_gen: int = 5) -> void:
 	_seed = world_seed
+	heights = Heights.new(self, world_seed, world_gen)
 	_caves = CaveGenerator.new(world_seed)
 	_rules = JSON.parse_string(FileAccess.get_file_as_string(WorldGenerator.CLIMATE))
 	_height = WorldGenerator._noise(world_seed, 0.03)
@@ -39,12 +41,19 @@ func _init(world_seed: int) -> void:
 
 ## The finished tile at any cell, however far away.
 func tile_at(cell: Vector2i) -> int:
-	if CaveGenerator.is_under(cell):
-		return _caves.tile_at(cell)
+	return _caves.tile_at(cell) if CaveGenerator.is_under(cell) else heights.cleared(cell, _wild(cell))
+
+
+## The tile before cliffs and ramps are cleared.
+func _wild(cell: Vector2i) -> int:
 	var tile := _smoothed(cell)
 	if _spacing.has(tile) and not _is_kept(cell):
-		return _spacing[tile][1]
+		tile = _spacing[tile][1]
 	return tile
+
+
+func is_water(cell: Vector2i) -> bool:
+	return _smoothed(cell) == _water
 
 
 ## {cell: tile id} for one 16x16 chunk.
@@ -54,9 +63,10 @@ func generate_chunk(chunk: Vector2i) -> Dictionary:
 		_smooth.clear()
 		_kept.clear()
 	var cells := {}
+	var plain := not CaveGenerator.is_under(chunk * CHUNK) and heights.is_flat(chunk)
 	for x in range(chunk.x * CHUNK, (chunk.x + 1) * CHUNK):
 		for y in range(chunk.y * CHUNK, (chunk.y + 1) * CHUNK):
-			cells[Vector2i(x, y)] = tile_at(Vector2i(x, y))
+			cells[Vector2i(x, y)] = _wild(Vector2i(x, y)) if plain else tile_at(Vector2i(x, y))
 	return cells
 
 

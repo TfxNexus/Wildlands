@@ -3,6 +3,15 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+**Heights (2.5, first part). New worlds only: older worlds stay flat.**
+- **Hills and mountains** with up to three levels, about a quarter of the land, in six kinds of rock.
+- **Cliffs** stop you, creatures, arrows from below and bites. **Ramps** are the way up.
+- **Hop down:** keep walking against an edge for a moment. There is no hop up.
+- **High ground matters:** you uncover more of the map, arrows fly further, and it is a little colder.
+- Levels above you look lighter and levels below you darker. The map shows heights, cliffs and ramps, and the level stands beside the coordinates.
+- Creative, Go: the nearest hill and the nearest peak.
+- You can't build on, dig into or lay ground on a cliff or ramp yet. Going into hills comes next.
+- Fixed: a test still expected version 2.2.0, so it failed in v2.4.0. The game itself was not affected.
 
 ## [2.4.0] - 2026-12-28 (Ground, materials and the workshop)
 Milestones 2.3 and 2.4.

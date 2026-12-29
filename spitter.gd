@@ -26,8 +26,9 @@ func _heading(to_player: Vector2) -> Vector2:
 func _clear_shot() -> bool:
 	var target: Vector2 = _world.player.global_position
 	var steps := ceili(global_position.distance_to(target) / Projectile.STEP)
+	var level: int = _world.heights.at(_world.world_to_cell(global_position))
 	for i in range(1, steps):
-		if Projectile.blocked(_world, global_position.lerp(target, float(i) / steps)):
+		if Projectile.blocked(_world, global_position.lerp(target, float(i) / steps), level):
 			return false
 	return true
 
@@ -67,6 +68,7 @@ func _pose(delta: float, moving: bool) -> void:
 func _spit() -> void:
 	_cooldown = Balance.num("spitter", "cooldown")
 	var shot := Projectile.new(_world)
+	shot.level = _world.heights.at(_world.world_to_cell(global_position))
 	shot.look = "glob"
 	shot.from_player = false
 	shot.damage = maxi(1, roundi(damage * Balance.num("spitter", "shot_damage")))

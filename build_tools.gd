@@ -96,7 +96,7 @@ func _put_state(cell: Vector2i, state: Array) -> void:
 
 ## Nothing goes where a ruin stands, and nothing solid on top of you.
 func _allowed(cell: Vector2i, type: int) -> bool:
-	return _world.in_bounds(cell) and not _world.landmarks.blocks(cell) \
+	return _world.in_bounds(cell) and not _world.landmarks.blocks(cell) and not _world.heights.is_slope(cell) \
 		and (TileDefs.is_walkable(type) or _world.player.noclip or cell != _world.world_to_cell(_world.player.position))
 
 

@@ -73,6 +73,8 @@ var blocks := GroundBlocks.new(self)
 var sleeping: Sleeping
 var effects: HandEffects
 var bodies := Bodies.new(self)
+var ledges := Ledges.new(self)
+var heights: Heights     # hills and cliffs; all flat in older worlds
 var impacts: Impacts
 var bag: BagMenu
 var creative_menu: CreativeMenu
@@ -117,8 +119,10 @@ func _ready() -> void:
 	CaveGenerator.rules = GameState.world_gen
 	if GameState.world_gen >= 4:
 		map = WorldMap.new(self)
+		heights = map.generator.heights
 		map.spawn = map.find_spawn()
 	else:
+		heights = Heights.new(null, world_seed, GameState.world_gen)
 		data.tiles = WorldGenerator.generate(world_seed, MAP_W, MAP_H, GameState.world_gen)
 		if GameState.world_gen >= 3:
 			landmarks.plan(_grid, world_seed, world_to_cell(_find_spawn()))
@@ -281,6 +285,8 @@ func _process(delta: float) -> void:
 		map.update(world_to_cell(player.position + creative.away))
 	_chunks.fade_around(player.position, _points_of_interest())
 	_chunks.animate(delta)
+	if _chunks.cliffs != null:
+		_chunks.cliffs.look_from(heights.at(world_to_cell(player.position)))
 	_chunks.open_doors(player.position)
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
@@ -439,7 +445,8 @@ func _show_change(cell: Vector2i, old: int) -> void:
 ## Only open ground can be walked on. Water, trees, cacti, rocks, bushes and landmarks block.
 func is_walkable(world_pos: Vector2) -> bool:
 	var cell := world_to_cell(world_pos)
-	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell) and not landmarks.is_solid_at(world_pos)
+	return TileDefs.is_walkable(get_tile(cell)) and not landmarks.blocks(cell) and not landmarks.is_solid_at(world_pos) \
+		and not heights.is_cliff(cell)
 
 
 ## Where the player may go. The body's width counts (bodies.gd).
@@ -449,8 +456,8 @@ func can_move_to(world_pos: Vector2) -> bool:
 
 ## The right kind of tile for the player: water on the raft, open ground on foot.
 func can_stand(world_pos: Vector2) -> bool:
-	var type := get_tile(world_to_cell(world_pos))
-	return type == T.WATER if player.boating else TileDefs.is_walkable(type)
+	var cell := world_to_cell(world_pos)
+	return get_tile(cell) == T.WATER if player.boating else TileDefs.is_walkable(get_tile(cell)) and not heights.is_cliff(cell)
 
 
 ## Slimes and animals can't use doors.
@@ -551,6 +558,8 @@ func _on_poisoned(seconds: float) -> void:
 
 ## Fire keeps slimes and animals away, but whatever does reach you hurts (A-18).
 func _on_enemy_touched(amount: float, from: Vector2) -> void:
+	if not heights.joined(world_to_cell(from), world_to_cell(player.position)):
+		return  # a cliff is between you
 	_take_hit(amount, from)
 
 

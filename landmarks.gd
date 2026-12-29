@@ -120,6 +120,10 @@ func _fits(grid: Dictionary, cell: Vector2i, type: String, biome: String) -> boo
 	var size: Vector2i = FOOTPRINT[type]
 	if _world.map == null and not _reachable.has(cell + Vector2i.DOWN):
 		return false
+	if _world.map != null:  # nor on a slope: a big picture is wider and taller than its footprint
+		var around := Rect2i(cell - Vector2i(1, 1), Vector2i(3, 3)) if type == "chest" else Rect2i(cell - Vector2i(3, 6), Vector2i(7, 8))
+		if not _world.map.generator.heights.is_level(around):
+			return false
 	var water := TileDefs.id_of("WATER")
 	var total := 0
 	var matching := 0

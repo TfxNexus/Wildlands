@@ -18,7 +18,7 @@ var _center := Vector2i(2147483647, 0)
 
 func _init(world: Node2D) -> void:
 	_world = world
-	generator = EndlessGenerator.new(world.world_seed)
+	generator = EndlessGenerator.new(world.world_seed, GameState.world_gen)
 
 
 static func chunk_of(cell: Vector2i) -> Vector2i:
@@ -35,7 +35,8 @@ func is_loaded(chunk: Vector2i) -> bool:
 	return _loaded.has(chunk)
 
 
-## Call every frame with the player's cell: prepares one chunk ahead and drops far ones.
+## Call every frame with the player's cell: prepares a chunk ahead (or a part
+## of one) and drops far ones.
 func update(cell: Vector2i) -> void:
 	var center := chunk_of(cell)
 	if center != _center:
@@ -47,7 +48,8 @@ func update(cell: Vector2i) -> void:
 	for x in range(-reach.x, reach.x + 1):
 		for y in range(-reach.y, reach.y + 1):
 			if not _loaded.has(center + Vector2i(x, y)):
-				_load(center + Vector2i(x, y))
+				if generator.heights.prepare(center + Vector2i(x, y)):
+					_load(center + Vector2i(x, y))
 				return
 
 
@@ -79,7 +81,8 @@ func find_spawn() -> Vector2i:
 		var reach := ring * 6
 		for i in maxi(1, ring * 8):
 			var cell := Vector2i((Vector2.from_angle(TAU * i / maxi(1, ring * 8)) * reach).round())
-			if not tried.has(cell) and generator.tile_at(cell) == grass and _has_room(cell, tried):
+			if not tried.has(cell) and generator.tile_at(cell) == grass \
+					and generator.heights.is_level(Rect2i(cell - Vector2i.ONE * 2, Vector2i.ONE * 5)) and _has_room(cell, tried):
 				return cell
 	return Vector2i.ZERO
 
@@ -94,6 +97,8 @@ func _has_room(from: Vector2i, tried: Dictionary) -> bool:
 		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := cell + step
 			if seen.has(next):
+				continue
+			if not generator.heights.joined(cell, next):
 				continue
 			var def := TileDefs.get_def(generator.tile_at(next))
 			if def["walkable"] or def.has("harvest"):

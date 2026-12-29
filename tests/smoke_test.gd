@@ -325,7 +325,8 @@ func _initialize() -> void:
 	_check("every material has five shades and an icon for each shape %s" % [lacking], lacking.is_empty())
 	_check("no two icons are the same, but for oak and granite, the items \"wood\" and \"stone\"", seen_icons.size() == icon_names.size() - 2 \
 		and not ItemDefs.has_item("oak_log"))
-	_check("project version is 2.2.0", ProjectSettings.get_setting("application/config/version") == "2.2.0")
+	var newest := RegEx.create_from_string("(?m)^## \\[(\\d[\\d.]*)\\]").search(FileAccess.get_file_as_string("res://CHANGELOG.md"))
+	_check("the project has the version of the newest entry in the changelog", newest != null and ProjectSettings.get_setting("application/config/version") == newest.get_string(1))
 	var edge_at := Vector2i(150, 150)
 	for x in range(-1, 2):
 		for y in range(-1, 2):

@@ -9,6 +9,8 @@ const CHUNK := 16
 const RECENTRE := 32             # endless map: the picture moves in steps this big
 const CELLS := SIZE * SIZE
 const REVEAL_RADIUS := 13        # tiles: a bit more than half the screen height
+const REVEAL_HIGHER := 4        # more for every level you stand higher
+const RAMP := Color("d8b070")
 const SMALL := 56                # size of the corner map in pixels
 const SMALL_ZOOMS: Array[int] = [112, 56, 28]  # tiles it can show
 const UNSEEN := Color(0.08, 0.06, 0.12, 0.85)
@@ -207,7 +209,8 @@ func _process(_delta: float) -> void:
 	_coords.visible = GameSettings.coordinates and not full_open
 	if _coords.visible:
 		var at := Waypoints.coords(_cell, spawn_cell())
-		_coords.text = "%d, %d%s" % [at.x, at.y, " cave" if CaveGenerator.is_under(_cell) else ""]
+		_coords.text = "%d, %d%s" % [at.x, at.y, " cave" if CaveGenerator.is_under(_cell) \
+			else ", level %d" % _world.heights.at(_cell) if _world.heights.at(_cell) > 0 else ""]
 
 
 ## A new run (or a damaged save) leaves the memory empty: make it the right size.
@@ -256,10 +259,11 @@ func update() -> void:
 
 
 func _reveal(center: Vector2i) -> void:
-	for x in range(-REVEAL_RADIUS, REVEAL_RADIUS + 1):
-		for y in range(-REVEAL_RADIUS, REVEAL_RADIUS + 1):
+	var reach: int = REVEAL_RADIUS + REVEAL_HIGHER * _world.heights.at(center)
+	for x in range(-reach, reach + 1):
+		for y in range(-reach, reach + 1):
 			var cell := center + Vector2i(x, y)
-			if x * x + y * y > REVEAL_RADIUS * REVEAL_RADIUS or (_world.map == null and not _inside(cell)) or is_explored(cell):
+			if x * x + y * y > reach * reach or (_world.map == null and not _inside(cell)) or is_explored(cell):
 				continue
 			if _world.map == null:
 				GameState.explored[cell.y * SIZE + cell.x] = 1
@@ -281,7 +285,11 @@ func _paint(cell: Vector2i) -> void:
 func _color_of(cell: Vector2i) -> Color:
 	var color := Color(String(TileDefs.get_def(_world.get_tile(cell)).get("map", "000000")))
 	var mark: String = _world.landmarks.mark_at(cell)
-	return MARKS[mark] if mark != "" else color
+	if mark != "":
+		return MARKS[mark]
+	if _world.heights.is_ramp(cell):
+		return RAMP
+	return color.darkened(0.4) if _world.heights.is_slope(cell) else color.lightened(0.13 * _world.heights.at(cell))
 
 
 func _remember(cell: Vector2i) -> void:

@@ -163,15 +163,17 @@ Save version 7, with an automatic upgrade for old saves. D-057, D-075.
 ## 2.5: Heights and ways down
 The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
 
+> Order changed (D-086): hills came first, because nothing needs places on a level of their own until you can go inside a hill.
+
 - [ ] A place is x, y and level: caves move from the far south to level -1, with a save upgrade (D-057, D-075)
-- [ ] Hills and mountains with up to three levels above the ground, with cliff faces, ramps and ledges you can drop from
-- [ ] New worlds only: old worlds stay flat but can be dug and built up
+- [x] Hills and mountains with up to three levels above the ground, with cliff faces, ramps and ledges you can drop from
+- [x] New worlds only: old worlds stay flat but can be dug and built up
 - [ ] Cliffs can be mined into anywhere; hill interiors open up as you enter
 - [ ] Stairs, ladders, rope and bridges; walk under and over a bridge
 - [ ] New ways down: hillside caves, sinkholes with daylight falling in, wells, crevasses, hollow trees, mine heads, dug shafts (replaces the lone boulder entrance)
 - [ ] Waterfalls and rivers that follow the slope; rivers that run into caves
-- [ ] High ground matters: see further, shoot further, colder peaks
-- [ ] Map shows height with shading; the level you are on is shown beside the coordinates
+- [x] High ground matters: see further, shoot further, colder peaks
+- [x] Map shows height with shading; the level you are on is shown beside the coordinates
 
 **Done when:** you can climb a mountain, enter a cave in its side, come out through a sinkhole, and always know which level you are on without reading any text.
 

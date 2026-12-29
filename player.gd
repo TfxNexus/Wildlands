@@ -61,6 +61,11 @@ var noclip := false:       # flying: over and through everything
 		if not boating:
 			_sprite.position = _rest()
 var cheat_speed := 1.0
+var _hop_from := Vector2.ZERO   # jumping down a ledge (ledges.gd)
+var _hop_to := Vector2.ZERO
+var _hop_height := 0.0
+var _hop_time := 0.0
+var _hop_left := 0.0
 var rooted := false        # the keys move the free camera instead
 ## Set by the mouse (hand_controls.gd): overrides the walking direction. Zero = not aiming.
 var aim := Vector2i.ZERO
@@ -410,6 +415,9 @@ func _physics_process(delta: float) -> void:
 		_swipe_time -= delta
 		if _swipe_time <= 0.0:
 			_swipe.visible = false
+	if _hop_left > 0.0:
+		_fly_on(delta)
+		return
 	if locked:
 		if boating:
 			_ride(Vector2.ZERO, false, delta)  # keeps bobbing behind open menus
@@ -436,6 +444,11 @@ func _physics_process(delta: float) -> void:
 		position.y += step.y
 	if position == before and step != Vector2.ZERO and not boating:
 		_slip_round(step, world)
+	if step != Vector2.ZERO and (step.x == 0.0 or step.y == 0.0):
+		var way := Vector2i(step.sign())
+		world.ledges.push(way, Vector2(way).dot(position - before) <= 0.0, delta)
+	else:
+		world.ledges.push(Vector2i.ZERO, false, delta)
 	if boating:
 		_ride(dir, position != before, delta)
 	elif position != before:
@@ -452,6 +465,25 @@ func _slip_round(step: Vector2, world: Node) -> void:
 		if world.can_move_to(global_position + way.normalized() * SLIP + step) and world.can_move_to(global_position + way):
 			position += way
 			return
+
+
+## Jumps to a spot in a small arc. Nothing stops you on the way.
+func hop(to: Vector2, height: float, seconds: float) -> void:
+	_hop_from = position
+	_hop_to = to
+	_hop_height = height
+	_hop_time = seconds
+	_hop_left = seconds
+
+
+func _fly_on(delta: float) -> void:
+	_hop_left = maxf(0.0, _hop_left - delta)
+	var done := 1.0 - _hop_left / _hop_time
+	position = _hop_from.lerp(_hop_to, done)
+	_sprite.position = _rest() - Vector2(0, sin(done * PI) * _hop_height)
+	if _hop_left == 0.0:
+		_sprite.position = _rest()
+		get_parent().ledges.landed()
 
 
 ## Moves the raft's picture on one frame and keeps the character riding on it.

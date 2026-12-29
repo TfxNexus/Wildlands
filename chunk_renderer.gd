@@ -34,6 +34,7 @@ var _time := 0.0
 var _deep: TileMapLayer               # rounded patches of deeper water
 var _terrain: Array[TileMapLayer] = []  # one layer per land terrain, in TileArt.ORDER
 var _decor := TileMapLayer.new()
+var cliffs: Cliffs                    # null in a world without hills
 var _faded: Array[Sprite2D] = []
 var _wind := _make_wind()  # shared by every tree and bush
 
@@ -63,6 +64,9 @@ func _init(world: Node2D) -> void:
 	var ground_set := TileArt.ground_tileset()
 	for i in TileArt.TERRAINS:
 		_terrain.append(_corner_layer(holder, ground_set))
+	if _world.heights.hilly:
+		cliffs = Cliffs.new(_world)
+		holder.add_child(cliffs)
 	_decor.tile_set = TileArt.decor_tileset()
 	_decor.z_index = -1
 	_world.add_child(_decor)
@@ -289,6 +293,9 @@ func _load(chunk: Vector2i) -> void:
 	for cell in _cells(chunk):
 		_render_cell(cell)
 		_render_corner(cell)
+		if cliffs != null:
+			cliffs.render(cell)
+			cliffs.render_corner(cell)
 
 
 func _unload(chunk: Vector2i) -> void:
@@ -298,6 +305,8 @@ func _unload(chunk: Vector2i) -> void:
 		_world.shore.erase_cell(cell)
 		_decor.erase_cell(cell)
 		_deep.erase_cell(cell)
+		if cliffs != null:
+			cliffs.erase(cell)
 		for layer in _terrain:
 			layer.erase_cell(cell)
 		_remove_object(cell)
@@ -325,8 +334,9 @@ func _render_cell(cell: Vector2i) -> void:
 	_decor.erase_cell(cell)
 	if _world.cover_at(cell) != WorldData.NOTHING:
 		_draw_cover(cell)
-	elif def.get("built", false) or _world.landmarks.under_picture.has(cell):
-		pass  # no grass tufts poking through furniture or ruins
+	elif def.get("built", false) or _world.landmarks.under_picture.has(cell) \
+			or _world.heights.is_slope(cell):
+		pass  # no grass tufts poking through furniture, ruins or cliffs
 	elif def.has("dig"):
 		var soil := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
 		_decor.set_cell(cell, 3, Vector2i(int(def["dig"]), clampi(soil, 1, TileArt.DUG_SOILS) - 1))
