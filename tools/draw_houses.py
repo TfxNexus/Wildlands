@@ -59,35 +59,50 @@ def in_wood(picture, colours):
     return out
 
 
+# rough stones of a wall: their middles in a tile that repeats across, and how light each is
+STONES_IN_WALL = [(1.5, 1.4, 0), (6.8, 1.8, 1), (12.2, 1.2, 0), (4.0, 6.6, 1), (9.6, 6.0, 0), (14.8, 6.8, -1), (0.6, 11.4, 1), (6.0, 11.8, -1),
+                  (11.6, 11.0, 1)]
+
+
 def masonry(x, y):
-    """Cut stones in courses of four px, light from the top left."""
-    row, part = divmod(y - walls.FACE - 1, 4)
+    """Rough stones fitted together, each one rounded: lit at the upper left, dark at the lower right."""
     if y in (walls.FACE, walls.FOOT):
         return 0
-    along = (x - 4 + row % 2 * 4) % 16
-    if part == 3 or along % 8 == 7:
-        return 1
-    stone = (along // 8 + (x - 4 + row % 2 * 4) // 16 + row * 3) % 4
-    level = (5, 4, 4, 3)[stone]
-    if part == 0:
-        level += 1
-    elif part == 2:
+    tile, down = (x - 4) % 16, y - walls.FACE - 1
+    around = lambda d: (d + 8) % 16 - 8
+    near = sorted((max(abs(around(tile - a)) / 3.0, abs(down - b) / 2.6) * 0.65 + (abs(around(tile - a)) / 3.0 + abs(down - b) / 2.6) * 0.35,
+                   around(tile - a), down - b, tone) for a, b, tone in STONES_IN_WALL)[:2]
+    gap = near[1][0] - near[0][0]
+    if gap < 0.3:
+        return 1 if near[0][1] + near[0][2] < 1 or down > 11 else 0
+    _, dx, dy, tone = near[0]
+    level = 5 + tone * 0.6 - 0.45 * dx - 0.75 * dy
+    if walls.chance(tile, down, 4) < 0.1:
         level -= 1
-    if along % 8 == 0:
-        level = min(6, level + 1)
-    return level
+    if down < 2:
+        level -= 2 - down
+    return max(2, min(7, round(level)))
 
 
 def brickwork(x, y):
-    """Small bricks in courses of three px, every one a little different."""
-    row, part = divmod(y - walls.FACE - 1, 3)
+    """Bricks in courses of three px, every one a little different, with a lit upper edge."""
     if y in (walls.FACE, walls.FOOT):
         return 0
-    along = (x - 4 + row % 2 * 2) % 16
-    if part == 2 or along % 4 == 3:
+    row, part = divmod(y - walls.FACE - 1, 3)
+    along = (x - 4 + row % 2 * 4) % 16
+    at, brick = along % 8, along // 8
+    if part == 2:
         return 1
-    level = (4, 5, 3, 4, 5, 4, 3)[(along // 4 + row * 3) % 7]
-    return level + 1 if part == 0 and along % 4 == 0 else level
+    if at == 7:
+        return 1
+    level = 4 + (walls.chance(brick, row, 6) - 0.35) * 2.6
+    level += 1.3 if part == 0 else -0.5
+    level += 0.8 if at == 0 else -1 if at == 6 else 0
+    if walls.chance(along, y, 2) < 0.1:
+        level -= 1
+    if row == 0:
+        level -= 1
+    return max(2, min(7, round(level)))
 
 
 def tall(name, width, height, row):
@@ -174,6 +189,7 @@ if __name__ == "__main__":
         colours = ramp("wood", name) if wood else ramp("fired", BRICKS[name]) if name in BRICKS else ramp("stone", name)
         walls.WOOD[:] = colours
         walls.face = OAK_FACE if wood else brickwork if name in BRICKS else masonry
+        walls.KIND = "wood" if wood else "brick" if name in BRICKS else "stone"
         for mask in masks:
             sheet.paste(walls.wall(mask), (mask * size, row * size))
         walls.wall(walls.E | walls.W).crop((4, 5, 20, 21)).save(os.path.join(icons, name + "_wall.png"))

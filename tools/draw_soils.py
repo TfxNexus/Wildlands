@@ -181,6 +181,8 @@ def like_ground(img, terrain, sheet):
 if __name__ == "__main__":
     path = os.path.join(OUT, "ground.png")
     old = Image.open(path).convert("RGBA").crop((0, 0, 56 * T, FIRST * T))
+    plain = Image.open(os.path.join(MASTERS, "cave_floor.png")).convert("RGBA")   # free Pixel Crawler pack
+    old.paste(terrain_rows([[plain.crop((v * T, 0, v * T + T, T)) for v in range(8)]], FIRST - 1), (0, (FIRST - 1) * T))
     ours = terrain_rows([[make(v) for v in range(8)] for make in (dirt, clay, mud, gravel, ice, white_clay, blue_clay)], FIRST)
     done = Image.new("RGBA", (old.width, old.height + ours.height))
     done.paste(old, (0, 0))

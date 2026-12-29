@@ -57,13 +57,16 @@ def stones(spots, size, joint, tones, seed):
                 continue
             c = kinds[i][0]
             if not side(0, -1) or not side(-1, 0):
-                c = mix(c, rgb("ffffff"), 0.22)
+                c = mix(c, rgb("ffffff"), 0.3)
             elif not side(0, 1):
-                c = mix(c, rgb(STONE[0]), 0.6)
+                c = mix(c, rgb(STONE[0]), 0.72)
             elif not side(1, 0):
-                c = mix(c, rgb(STONE[0]), 0.35)
-            elif rng.random() < 0.07:
-                c = mix(c, rgb(STONE[0]), 0.18)
+                c = mix(c, rgb(STONE[0]), 0.5)
+            else:                              # worn round: light falls from the upper left
+                lean = around(x - spots[i][0]) + around(y - spots[i][1]) * 1.2
+                c = mix(c, rgb("ffffff"), min(0.2, -lean * 0.05)) if lean < 0 else mix(c, rgb(STONE[0]), min(0.3, lean * 0.065))
+                if rng.random() < 0.09:
+                    c = mix(c, rgb(STONE[0]), 0.22)
             img.putpixel((x, y), c)
     return img
 
@@ -91,7 +94,7 @@ def boardwalk():
         for x in range(P):
             c = tone[((x - cut) % P) // 16]
             for y in range(4):
-                p = (mix(c, rgb(WOOD[4]), 0.5), c, mix(c, rgb(WOOD[1]), 0.35), rgb(WOOD[0]))[y]
+                p = (mix(c, rgb(WOOD[4]), 0.75), c, mix(c, rgb(WOOD[1]), 0.55), mix(rgb(WOOD[0]), rgb("000000"), 0.2))[y]
                 if y < 3 and (x - cut) % 16 == 0:
                     p = rgb(WOOD[0])
                 elif y == 1 and (x - cut) % 16 in (2, 14):
@@ -114,7 +117,7 @@ def bricks(CLAY):
             c = mix(rgb(CLAY[2]), rgb(rng.choice((CLAY[1], CLAY[3], CLAY[3], CLAY[2]))), rng.uniform(0.2, 0.8))
             for x in range(8):
                 for y in range(4):
-                    p = joint if x == 7 or y == 3 else mix(c, rgb(CLAY[4]), 0.4) if y == 0 else mix(c, rgb(CLAY[0]), 0.25) if y == 2 else c
+                    p = mix(joint, rgb("000000"), 0.15) if x == 7 or y == 3 else mix(c, rgb(CLAY[4]), 0.6) if y == 0 or x == 0 else mix(c, rgb(CLAY[0]), 0.45) if y == 2 or x == 6 else c
                     if p == c and rng.random() < 0.12:
                         p = mix(c, rgb(CLAY[0]), 0.25)
                     img.putpixel(((col * 8 + x + row % 2 * 4) % P, row * 4 + y), p)

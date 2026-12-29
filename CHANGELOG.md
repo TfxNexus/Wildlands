@@ -3,6 +3,14 @@
 All notable changes to Wildlands are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/). Versions follow `docs/WORKFLOW.md` section 5.
 
 ## [Unreleased]
+**One look, with depth (2.6)**
+- **Shipwreck redrawn**, bigger: round beams, ribs in the torn hull, a cabin with a door, a ragged sail, anchor, cargo half buried in the sand. The **ruins** have clear edges and single stones.
+- **Building pieces redrawn** in all 15 materials: walls of round logs, fitted stones or single bricks, floors with grain, nails and cracks, fences tied with rope, and clearer edges on paths, windows and pillars.
+- **Bed, chests, furnace, anvil and campfire redrawn** with single boards, stones and iron bands. Their icons match.
+- **Hill walls** are now real blocks of stone with lit edges and deep cracks, and all 16 grounds have tufts, ripples, slabs, clods or cracks in them.
+- **Caves:** rock has a top, an edge, a face and a shadow on the floor, so you see at once what is wall and what is ground. Inside a hill the land outside goes dim, instead of staying as bright as the cave.
+- **Ore** is a few big lumps in cracks of the rock instead of many small dots; gems are crystals.
+
 **Homes and halls (2.6, first part)**
 - **See it before you build:** the piece in your hand shows see-through where it will go, joined to its neighbours, and red where it can't.
 - **Drag to build:** hold the right button with a wall or fence for a line, drag across for a whole room, or fill a floor. It tells you how many pieces you need; left click cancels.

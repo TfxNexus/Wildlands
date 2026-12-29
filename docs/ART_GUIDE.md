@@ -25,7 +25,9 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `pillars.png` (in `assets/art/`) | 24×360 | Rows as in `walls.png` (`draw_pieces.py`) |
 | `furniture.png` | 144×360 | One row per material, as in `walls.png` (`floor.png` has the woods and stones, 64 px each; those of stone and brick come from `draw_pieces.py`). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
-| `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
+| `structures.png` | 192×96 | No longer used by the game |
+| `wreck.png` | 112×112 | The shipwreck (`draw_wreck.py`) |
+| `rock_foot.png` | 20×8 | The shadow a cave wall throws on the floor (`draw_rock.py`) |
 | `climbs.png` | 48×48, 5 across | Ladder, and the wooden edges of the stairs (the stone is drawn by `hills.gdshader`), down to the south over one row of rock, east, west, north, and south over two rows (`draw_climbs.py`) |
 | `climbs_tall.png` | 80×80, 2 across | The same down the side of a tall cliff, east and west: the ladder one tile long, the stairs two (`draw_climbs.py`) |
 | `cliffs.png` | 64×64 per land | Rock that repeats every way, in grey steps that stand for the colours in `cliff_colours.png`. `hills.gdshader` shapes and lights it (`draw_cliffs.py`) |
@@ -69,9 +71,9 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 - **New hair, face or helmet:** type three small pictures in `HEADS`, run the script, add its name to a look or to `worn` in `data/characters.json`. It follows the head in all 40 poses by itself.
 - **New colour:** one line in `data/characters.json`. **New armour:** colours and a chest style under `worn` there.
 
-**Most icons that need more than an outline, and the wreck,** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`) and `tools/draw_wreck.py` (column 1 of `structures.png`).
+**Most icons that need more than an outline** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`).
 
-Script order: `generate_art.py`, `import_assets.py`, `draw_fibres.py` (cotton plant in `plants.png`, and the icons of cotton, wool and silk), `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_paths.py`, `draw_item_icons.py`, `draw_houses.py` (after `draw_walls.py`; also turns one tree in `trees.png` into a birch), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_shelter.py`, `clear_ground.py` (takes the painted ground from under trees, plants, ruins and the cave mouth), `draw_depth.py` (doors, iron ore, bed, chests, anvil, raft, mushrooms, crystal), then `build_icons.py` and last `draw_held.py`.
+Script order: `generate_art.py`, `import_assets.py`, `draw_fibres.py` (cotton plant in `plants.png`, and the icons of cotton, wool and silk), `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_paths.py`, `draw_item_icons.py`, `draw_houses.py` (after `draw_walls.py`; also turns one tree in `trees.png` into a birch), `draw_character.py path/to/the/pack.zip`, `draw_shelter.py`, `clear_ground.py` (takes the painted ground from under trees, plants, ruins and the cave mouth), `draw_depth.py` (doors, iron ore, bed, chests, anvil, raft, mushrooms, crystal), `draw_ruins.py`, `draw_rock.py`, `draw_furniture.py`, `draw_pieces.py`, then `build_icons.py` and last `draw_held.py`.
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 
@@ -175,7 +177,17 @@ An object that looks flat misses one of these (examples in `tools/draw_depth.py`
 3. Parts that overlap: a door is set back behind its posts, under a beam that stands out.
 4. Small things that catch light: nails, a band of iron, a ring.
 5. A shadow to the lower right, or a wet dark side and foam in water.
-6. **Ore** is a normal boulder with 15 to 20 pieces of metal in five sizes, all over it, duller on its dark side.
+6. **Ore** is a few big lumps with flat faces that sit in cracks of the rock, never many small dots (they looked like pimples).
+
+### Edges and ridges: how every part is built (D-103)
+The mine head and the well set this look; the wreck, ruins, houses, furniture, cliffs and caves follow it. `Layer` in `tools/draw_shafts.py` does most of it.
+1. **Build from parts, back to front.** Every beam, stone and board is laid down on its own, with a dark line around it and a shadow on what lies behind (`Layer.onto`).
+2. **Wood is round:** light along the upper left, dark below, with grain, a knot now and then, and rings on sawn ends. Boards have a lit upper edge and a dark seam.
+3. **Stones are single stones:** a lit edge, two or three flat faces, a dark lower right, a deep crack between them. No two the same.
+4. **Walls** show their top (a round log or slabs), a shadow below it, then the face.
+5. **Cave rock** has a dark top, a light lip, a face and a shadow on the floor. While you are inside a hill the land outside goes dim (`veil.gdshader`), so you look at the cave.
+6. **Ground** gets small things pressed into it (`tools/ground_detail.py`): tufts, ripples, slabs, clods, cracks. Keep them quieter than anything that stands on the ground, and never across the border of a tile: that makes a grid you can see.
+7. What takes one tile stays within its own 16 px, outline included.
 
 ### Making new art, step by step
 **Drawn by a script:** copy the shape of `tools/draw_climbs.py`. Pick colours from the table, draw the big parts as boxes, add the light edge and dark gap, then a little texture, and let `finish()` add the outline and the shadow.

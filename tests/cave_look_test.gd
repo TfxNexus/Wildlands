@@ -36,7 +36,9 @@ func _run() -> void:
 	w.set_tile(at + Vector2i(0, 1), w.T.CAVE_FLOOR)
 	_check(chunks.rock_mask(at) == 255 - 32 - 4 - 64, "with a side open, its corners no longer matter")
 	var texture: Texture2D = chunks.objects[at].texture
-	_check(texture.get_size() == Vector2(32 * 24, 16 * 24), "the sheet has room for every neighbour set, twice")
+	_check(texture.get_size() == Vector2(64 * 24, 32 * 24), "the sheet has room for every neighbour set, in eight versions")
+	var under := func(cell: Vector2i) -> bool: return chunks.objects[cell].get_children().any(func(c: Node) -> bool: return c.texture == chunks._foot)
+	_check(under.call(at) and not under.call(at + Vector2i(-1, 0)), "a rock face throws its shadow on the floor, buried rock doesn't")
 	var sheet := texture.get_image()
 	var empty := 0
 	var seen := {}
@@ -48,8 +50,8 @@ func _run() -> void:
 		if real != mask:
 			continue
 		seen[mask] = true
-		for odd in 2:
-			if sheet.get_region(Rect2i(Rect2(_place(mask, Vector2i(odd, 0)), Vector2(24, 24)))).is_invisible():
+		for part in 8:
+			if sheet.get_region(Rect2i(Rect2(_place(mask, Vector2i(part % 4, part / 4)), Vector2(24, 24)))).is_invisible():
 				empty += 1
 	_check(seen.size() == 47 and empty == 0, "all 47 shapes have a picture")
 
@@ -58,10 +60,10 @@ func _run() -> void:
 		var name: String = ["COPPER_ORE", "COAL", "IRON_ORE", "GOLD_ORE", "TIN_ORE", "SILVER_ORE",
 			"QUARTZ_VEIN", "AMBER_VEIN", "RUBY_VEIN", "SAPPHIRE_VEIN", "EMERALD_VEIN"][i]
 		w.set_tile(at, TileDefs.id_of(name))
-		var vein: Sprite2D = chunks.objects[at].get_child(0)
+		var vein := _vein(chunks, at)
 		_check(vein.region_rect == Rect2(0, i * 24, 24, 24), "%s shows in the rock face" % name)
 	w.set_tile(at + Vector2i(0, 1), rock)
-	_check(chunks.objects[at].get_child(-1).region_rect.position.x == 24.0, "and differently once it is walled in")
+	_check(_vein(chunks, at).region_rect.position.x == 24.0, "and differently once it is walled in")
 	var lit := func(by: Vector2i) -> bool: return chunks.objects[at + by].get_children().any(func(c: Node) -> bool: return c.texture == chunks._glow)
 	_check(lit.call(Vector2i.ZERO) and lit.call(Vector2i(0, -2)), "buried ore lights the rock around it")
 	_check(not lit.call(Vector2i(0, -3)), "but not far")
@@ -104,7 +106,13 @@ func _run() -> void:
 
 ## Where the picture for a neighbour set is on the sheet.
 func _place(mask: int, cell: Vector2i) -> Vector2:
-	return Vector2((mask % 16 + 16 * posmod(cell.x, 2)) * 24, mask / 16 * 24)
+	return Vector2(mask % 16 + 16 * posmod(cell.x, 4), mask / 16 + 16 * posmod(cell.y, 2)) * 24.0
+
+
+## The ore in the rock at `cell`.
+func _vein(chunks: RefCounted, cell: Vector2i) -> Sprite2D:
+	var veins: Texture2D = chunks._sheet("veins")["texture"]
+	return chunks.objects[cell].get_children().filter(func(c: Node) -> bool: return c.texture == veins).back()
 
 
 func _check(ok: bool, what: String) -> void:

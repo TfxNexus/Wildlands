@@ -59,7 +59,7 @@ static func site(kind: String) -> Texture2D:
 		"waterfall": return _part("res://assets/art/waterfall.png", Rect2(0, 8, 48, 64))
 		"river cave": return _part("res://assets/art/mouths.png", Rect2(32, 0, 96, 32))
 		"hillside": return _part("res://assets/art/mouths.png", Rect2(0, 0, 32, 32))
-		"wreck": return _cut(load(Landmarks.BUILT_SHEET), Vector2i(1, 0), 96)
+		"wreck": return _cut(load(Landmarks.WRECK_SHEET), Vector2i.ZERO, 112)
 		"chest": return tile(TileDefs.id_of("CAVE_CHEST"))
 		"hill": return _part("res://assets/art/hill_sites.png", Rect2(0, 0, 32, 32))
 		"peak": return _part("res://assets/art/hill_sites.png", Rect2(32, 0, 32, 32))

@@ -17,6 +17,8 @@ import random
 
 from PIL import Image
 
+from ground_detail import detailed
+
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "art")
 os.makedirs(OUT, exist_ok=True)
 T = 16  # tile size
@@ -1316,6 +1318,7 @@ def terrain_rows(variants, first=0):
     """One row per terrain: 15 masks, 8 plain pictures, then the masks with other edges."""
     img = sheet(24 + 16 * (EDGE_SETS - 1), len(variants))
     for level, pictures in enumerate(variants, first):
+        pictures = [detailed(level, v, p) for v, p in enumerate(pictures)]
         for version in range(EDGE_SETS):
             noise = edge_noise(level, version)
             rng = random.Random(2300 + level * 10 + version)
@@ -1326,7 +1329,7 @@ def terrain_rows(variants, first=0):
                 for x in range(T):
                     for y in range(T):
                         d = far[y][x]
-                        c = pictures[0].getpixel((x, y))
+                        c = pictures[version].getpixel((x, y))
                         if d > 0:
                             if level > 0 and 1.5 < d < 3.2 and rng.randrange(100) < EDGES[level][2]:
                                 tile.putpixel((x, y), shade(c, 0.92))   # a loose bit

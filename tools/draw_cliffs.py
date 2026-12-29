@@ -62,22 +62,23 @@ def rock(land, row):
             near.sort()
             gap = near[1][0] - near[0][0]
             _, dx, dy, light = near[0]
-            if gap < 0.05:
+            facing = -(dx * 0.75 + dy) / max(0.12, math.hypot(dx, dy))      # towards the light, -1 to 1
+            if gap < 0.06:
                 tone = 0
             elif gap < 0.12:
-                tone = 1 if dx + dy > 0 else 4      # the shaded and the lit edge of a stone
-            else:
-                tone = 3 if dx < 0.12 else 2
-                if dy < -0.3 and dx < 0.2:
-                    tone = 4
-                if light and gap > 0.2:
+                tone = 1 if facing < 0.15 else 3         # the stone bends away into the crack
+            elif gap < 0.24:
+                tone = 5 if facing > 0.75 else 4 if facing > 0.1 else 1 if facing < -0.75 else 2
+            else:                                        # flat faces: top, left and right
+                tone = 4 if dy < -0.26 - dx * 0.3 else 3 if dx < 0.08 + 0.12 * math.sin(y * 0.7) else 2
+                if light:
                     tone = max(2, min(4, tone + light))
             out[x, y] = tone
-    for _ in range(26):                              # chips and short cracks
+    for _ in range(38):                              # chips and short cracks
         x, y, long = rng.randrange(SIZE), rng.randrange(SIZE), rng.randint(2, 5)
         for i in range(long):
             if name == "desert":
-                at = ((x + i * 2) % SIZE, y)
+                at = ((x + i) % SIZE, y)
             else:
                 at = ((x + (i // 3)) % SIZE, (y + i) % SIZE)
             if out[at] > 1:

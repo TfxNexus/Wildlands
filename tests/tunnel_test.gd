@@ -148,6 +148,7 @@ func _dig_in(way: Vector2i) -> void:
 	await process_frame
 	_check(w.inside.hides(low + way * 3) and w.inside._open.size() >= 4, "the hill opens above you")
 	_check(not w.inside.hides(low + way * 3 + Vector2i(way.y, way.x) * 4), "but only around the tunnel")
+	_check(w.inside._veil.visible, "and the land outside goes dim")
 	_check(_walk(way, 40) < 28.0, "the rock at the end stops you")
 	var side := Vector2i(way.y, way.x).abs()
 	_check(_walk(side, 20) < 14.0 and w.level == level, "and at the sides")

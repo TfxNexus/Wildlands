@@ -27,6 +27,11 @@
 Built and passing the tests, but not confirmed by hand. The owner has seen everything since the slopes (2.5) only in pictures, not in the game (2026-12-29).
 
 **2.6**
+- [ ] New look (D-103): shipwreck, ruins, houses, furniture. Which ones still look flat?
+- [ ] Walk over every kind of ground: enough detail, or too busy anywhere?
+- [ ] Hill walls from the front, the sides and the back
+- [ ] Walk through a cave and into a hill: is it clear what is wall and what is floor, and does the view feel right now?
+- [ ] Ore in caves and in boulders above ground: does it look like ore?
 - [ ] Hold a wall, fence or floor: do you see where it will go, and red where it can't?
 - [ ] Hold the right button and drag: a line of wall, a room, a floor, a fence. Left click cancels. Does it feel natural, and is a single click still easy?
 - [ ] Click a window or door onto a wall, and drag stone walls over wooden ones: you get the old pieces back

@@ -28,42 +28,76 @@ LEFT, RIGHT = 8, 15          # a wall running north-south
 TOP, FACE, FOOT = 2, 7, 23   # first row of the top, of the face, and the last row
 
 
+KIND = "wood"                # or "stone" or "brick": what `top` and `post` are made of
+END = ((1, 5, 4, 1), (5, 7, 6, 3), (6, 3, 5, 2), (4, 5, 3, 1), (0, 1, 1, 0))   # the sawn end of a log
+
+
+def chance(*key):
+    n = 1469598103
+    for k in key:
+        n = ((n ^ (int(k) & 0xffffffff)) * 16777619) & 0xffffffff
+        n ^= n >> 13
+    return ((n * 2654435761) & 0xffffffff) / 0xffffffff
+
+
 def face(x, y):
-    """Boards lying on each other, 4 px high, with joints, grain and a knot."""
-    row, part = divmod(y - FACE - 1, 4)
-    if y == FACE:
-        return 0  # shadow of the top
-    if y == FOOT:
-        return 0
-    if part == 3:
-        return 1
+    """Three round logs on top of each other, with bark cracks, grain and knots."""
+    if y in (FACE, FOOT):
+        return 0                                   # the shadow of the top, and of the ground
+    row, part = divmod(y - FACE - 1, 5)
     tile = (x - 4) % 16
-    if tile == (5, None, 12, None)[row % 4]:  # few joints: long boards, not bricks
-        return 1
-    level = (5, 4, 3)[part]
-    if part == 1 and (tile + row * 6) % 16 in (1, 2, 3, 4, 9, 10):
-        level = 3  # long grain
-    if row == 1 and (tile - 8) % 16 in (0, 1, 2) and part in (0, 1):
-        level = 2 if tile != 9 else 1  # knot
-    return level
+    level = (6, 6, 5, 3, 1)[part]
+    if row == 0:
+        level -= (3, 1, 0, 0, 0)[part]             # in the shade of the top
+    grain = chance(tile // 3 + row * 7, part + row * 5)
+    if part in (1, 2, 3) and grain < 0.24:
+        level -= 1
+    elif part == 0 and grain > 0.72 and row:
+        level += 1
+    if row == 1 and part in (1, 2) and 3 <= tile <= 6:       # one knot, drawn out along the grain
+        level = 2 if tile in (4, 5) and part == 2 else 3 if part == 2 or tile in (4, 5) else level
+    if tile == (6, 14, 2)[row] and part in (2, 3):
+        level -= 2                                 # a crack
+    return max(1, min(7, level))
 
 
 def post(x, y, x0):
-    """An upright beam, 4 px wide, at the end of a wall."""
-    if y == FOOT:
+    """The end of a wall, 4 px wide: sawn log ends, or big corner blocks."""
+    i = x - x0
+    if y >= FOOT:
         return 0
-    return (1, 5, 4, 2)[x - x0] if y > FACE else (0, 2, 1, 0)[x - x0]
+    if KIND == "wood":
+        if y <= FACE:
+            return (0, 1, 1, 0)[i]
+        return END[(y - FACE - 1) % 5][i] - (1 if y == FACE + 1 and END[0][i] > 1 else 0)
+    if y <= FACE:
+        return (1, 2, 1, 0)[i]
+    part = (y - FACE - 1) % 5
+    if part == 4:
+        return (1, 1, 0, 0)[i]
+    return ((7, 7, 6, 4), (7, 5, 5, 3), (6, 5, 4, 2), (4, 3, 3, 1))[part][i]
 
 
 def top(across, along, width):
-    """The flat top, seen from above."""
-    if across == 0:
-        return 7
-    if across == width - 1:
-        return 4
-    if along % 16 == 9:
-        return 4
-    return 5 if (along * 3 + across * 5) % 11 < 2 else 6
+    """The top, seen from above: half a round log, or slabs with a worn edge."""
+    if KIND == "wood":
+        t = across / (width - 1)
+        level = 7 if t < 0.2 else 6 if t < 0.62 else 5 if t < 0.9 else 3
+        if chance(along % 16 // 4, across, 3) < 0.2:
+            level -= 1
+        if along % 16 == 9:
+            level -= 2                             # where two logs meet
+        elif along % 16 == 10:
+            level += 1
+        return max(1, min(7, level))
+    size = 8 if KIND == "stone" else 4
+    at = along % size
+    if at == size - 1:
+        return 3 if across else 5
+    level = 7 if across == 0 or at == 0 else 4 if across == width - 1 else 6
+    if chance(along % 16, across, 5) < 0.16:
+        level -= 1
+    return level if chance(along % 16 // size, 9) > 0.4 else max(3, level - 1)
 
 
 def wall(mask):

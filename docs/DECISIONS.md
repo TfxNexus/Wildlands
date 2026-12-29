@@ -668,3 +668,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** A house was one click per tile, and a mistake meant breaking the wall. D-062 (a hammer) is still open.
 - **Decision:** Hold the right button with a wall, fence or floor and drag, up to 16 tiles each way: a line, the outline of a room when both sides are 3 or more, a filled box for floors. The pieces show see-through first, red where they can't go or where you run out. A wall, window or door may take the place of another, a fence or gate of another, and the old piece returns to the bag; dragging walls leaves doors and windows alone. Ctrl+Z takes back the last 20 placements, within 24 tiles.
 - **Consequences:** Only `build_drag.gd` knows about shapes and undo, and `Building.put()` places one piece, so a hammer can use both. Undo skips a tile that changed since, a chest with things in it, and a wall that would come back on top of someone. It is not saved.
+
+## D-103: Everything is built from parts with edges, like the mine head and the well
+- **Status:** Accepted (asked for by the owner on 2026-12-29), the result awaits the owner's approval
+- **Context:** The owner liked the new mine head and well, and found the wreck, building pieces, ground, hill walls and caves flat beside them. Ore looked "like pimples", and the view inside a cave felt off.
+- **Decision:** One way of drawing for all of them, written down in `docs/ART_GUIDE.md` (Edges and ridges). Tiles, sizes and saves stay the same; only pictures changed. Cave rock repeats every four by two tiles instead of two, and a wall throws a shadow on the floor. Inside a hill the land outside is dimmed, except the ground in front of the mouth.
+- **Consequences:** The scripts run in the order in `AGENTS.md`. The ruins are free pack art worked over by `draw_ruins.py`, which starts from `tools/masters/ruins.png`.

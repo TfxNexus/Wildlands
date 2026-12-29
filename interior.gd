@@ -12,6 +12,8 @@ const MOST := 4000           # cells of a tunnel that open at once
 const DARK_AFTER := 7.0      # steps from daylight to full darkness
 const DIM_SPEED := 0.9       # how fast your eyes follow, per second
 const DRAWN_A_FRAME := 60    # cells of a tunnel; more would make the game stutter
+const VEIL_ROOM := 9         # tiles around the opening until the land is as dim as it gets
+const DAYLIGHT := 5.0        # tiles that the open ground before a mouth stays bright
 const MOUTH_SIZE := 32       # px, a cell of mouths.png
 const WAYS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 const FIRST_COLUMN: Array[int] = [0, 4, 5, 6]   # in mouths.png; a southern mouth can be wide
@@ -39,6 +41,7 @@ var _sheets: ChunkRenderer.Sheets
 var _ground_look := ShaderMaterial.new()
 var _rock_look := ShaderMaterial.new()
 var _ore_look := ShaderMaterial.new()
+var _veil := Polygon2D.new()  # the land outside sinks back into the dark while you are inside
 var _looks: Array[ShaderMaterial] = [_ground_look, _rock_look, _ore_look]
 
 
@@ -65,6 +68,12 @@ func start() -> void:
 	_sheets = ChunkRenderer.Sheets.new(_holder, water, shore)
 	_holder.add_child(shore)
 	_holder.add_child(_sheets.decor)
+	_veil.z_index = 7       # over trees and birds, under markers
+	_veil.visible = false
+	_veil.polygon = PackedVector2Array([Vector2(-2048, -2048), Vector2(2048, -2048), Vector2(2048, 2048), Vector2(-2048, 2048)])
+	_veil.material = ShaderMaterial.new()
+	(_veil.material as ShaderMaterial).shader = load("res://veil.gdshader")
+	_world.add_child(_veil)
 	for look in _looks:
 		look.shader = load("res://opened.gdshader")
 	_ground_look.set_shader_parameter("clipped", true)
@@ -178,6 +187,10 @@ func update(delta: float) -> void:
 	_shown = move_toward(_shown, 1.0 if in_hill else 0.0, delta / OPEN_SECONDS)
 	for look in _looks:
 		look.set_shader_parameter("shown", _shown)
+	_veil.visible = _shown > 0.0
+	if _veil.visible:
+		(_veil.material as ShaderMaterial).set_shader_parameter("shown", _shown)
+		_veil.position = _world.player.position.floor()
 	_dim = move_toward(_dim, dark, delta * DIM_SPEED)
 	_world.clock.set_deep(_dim)
 	for one: Creature in _world.creatures():
@@ -336,6 +349,42 @@ func _cut_out() -> void:
 	for look in _looks:
 		look.set_shader_parameter("shape", picture)
 		look.set_shader_parameter("corner", Vector2(area.position * TileArt.TILE))
+	_draw_veil(area.grow(VEIL_ROOM - 2))
+
+
+## One texel per tile for veil.gdshader: nothing over the tunnel and its rock, a little on the
+## open ground before a mouth, more the further away from it.
+func _draw_veil(area: Rect2i) -> void:
+	var steps_of := {}
+	var queue: Array[Vector2i] = []
+	for top: Vector2i in _cover:
+		for way in WAYS:
+			var near := top + way
+			if not _cover.has(near) and not steps_of.has(near) and _world.heights.at(near) < _world.level and _is_doorstep(near):
+				steps_of[near] = 0.0
+				queue.append(near)
+	var next := 0
+	while next < queue.size():
+		var here := queue[next]
+		next += 1
+		for x in range(-1, 2):
+			for y in range(-1, 2):
+				var near := here + Vector2i(x, y)
+				var far: float = steps_of[here] + (1.0 if x == 0 or y == 0 else 1.4)
+				if far < DAYLIGHT and not _cover.has(near) and far < steps_of.get(near, INF) and _world.heights.at(near) < _world.level:
+					steps_of[near] = far
+					queue.append(near)
+	var picture := Image.create_empty(area.size.x, area.size.y, false, Image.FORMAT_R8)
+	picture.fill(Color.WHITE)
+	for top: Vector2i in steps_of:
+		if area.has_point(top):
+			picture.set_pixelv(top - area.position, Color(0.15 + 0.4 * steps_of[top] / DAYLIGHT, 0, 0))
+	for top: Vector2i in _cover:
+		picture.set_pixelv(top - area.position, Color.BLACK)
+	var look := _veil.material as ShaderMaterial
+	look.set_shader_parameter("dim", ImageTexture.create_from_image(picture))
+	look.set_shader_parameter("corner", Vector2(area.position * TileArt.TILE))
+	look.set_shader_parameter("tiles", Vector2(area.size))
 
 
 ## Open ground right in front of a mouth.

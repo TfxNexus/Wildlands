@@ -30,6 +30,7 @@ var _center := Vector2i(-9999, -9999)
 var _radius := Vector2i.ZERO  # chunks each way, from the size of the view
 var _sheets := {}    # sheet name -> {"texture", "cell"}
 var _lit := {}       # Vector2i -> {ore cell: ore number}, the rock an ore lights
+var _foot: Texture2D = load("res://assets/art/rock_foot.png")
 var _glow: Texture2D = load("res://assets/art/pack/ore_glow.png")
 var _animated := {}  # Vector2i -> [first column, frame count]
 var _time := 0.0
@@ -441,8 +442,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		row += Materials.ROCKS.find(Materials.stone_at(_world, cell))
 	elif sheet_name == "cave_rock":
 		rock = rock_mask(cell)
-		col = rock % 16 + 16 * posmod(cell.x, 2)  # the pattern repeats every two tiles
-		row = rock / 16
+		col = rock % 16 + 16 * posmod(cell.x, 4)  # the pattern repeats every four tiles, two down
+		row = rock / 16 + 16 * posmod(cell.y, 2)
 	elif sheet_name == "climbs":  # a picture for each side of a hill
 		col = 1 + Heights.SIDES.find(_world.heights.edge_way(cell))
 		if col == 0 and _world.heights.face == 2:
@@ -473,6 +474,12 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.z_index = -1  # low enough to step over: always under your feet
 	if art.has("shadow"):
 		s.add_child(ContactShadow.new(int(art["shadow"]), 0.0))
+	if sheet_name == "cave_rock" and not rock & 4:   # a wall throws a shadow on the floor below it
+		var foot := Sprite2D.new()
+		foot.texture = _foot
+		foot.z_index = -1
+		foot.position = Vector2(1, 2 + _foot.get_height() / 2.0)
+		s.add_child(foot)
 	if sheet_name == "cave_rock" and rock & 4:  # not on the face of a wall
 		for ore: Vector2i in _lit.get(cell, {}):
 			_light_rock(s, cell, ore, _lit[cell][ore])

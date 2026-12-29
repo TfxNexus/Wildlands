@@ -120,7 +120,7 @@ func _run() -> void:
 
 	print("Places")
 	for place: String in ["grassland", "forest", "desert", "snow", "swamp", "mountains", "cave", "hollow_tree", "well", "wreck"]:
-		var size := 96 if place == "wreck" else 112
+		var size := 112
 		var fine := true
 		for part: Dictionary in w.landmarks.parts_of(place):
 			for box: Array in part["rects"] + part["solid"]:

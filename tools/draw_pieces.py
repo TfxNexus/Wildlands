@@ -29,6 +29,7 @@ GLASS = [walls.rgb(c) for c in ("1d3350", "2f5a86", "4c86b4", "7cb8d8", "b4e2f0"
 IRON = [walls.rgb(c) for c in ("23242e", "4a5060", "8a92a4", "c4ccd8")]
 BRASS = [walls.rgb(c) for c in ("8a5a1c", "f2c23a", "ffe9a0")]
 SOFT = (18, 16, 30, 70)
+LASH = [walls.rgb(c) for c in ("6b4c2a", "b08c50", "e0c688")]
 
 
 def colours_of(name):
@@ -48,6 +49,7 @@ def is_wood(name):
 def use(name):
     walls.WOOD[:] = colours_of(name)
     walls.face = houses.OAK_FACE if is_wood(name) else houses.brickwork if name in houses.BRICKS else houses.masonry
+    walls.KIND = "wood" if is_wood(name) else "brick" if name in houses.BRICKS else "stone"
     return list(walls.WOOD)
 
 
@@ -156,10 +158,10 @@ def stake(out, x, y0, y1, c, wide=4):
 
 
 def rail(out, x0, x1, y, c):
-    out.box(x0, y, x1, y, c[7]); out.box(x0, y + 1, x1, y + 1, c[3])
+    """A round pole, 3 px thick."""
     for x in range(x0, x1 + 1):
-        if (x * 5 + y) % 9 == 0:
-            out.dot(x, y, c[5])
+        worn = walls.chance(x % 16 // 2, y) < 0.25
+        out.dot(x, y, c[6 if worn else 7]); out.dot(x, y + 1, c[4 if worn else 5]); out.dot(x, y + 2, c[2])
 
 
 def fence(mask, c, wood):
@@ -168,13 +170,14 @@ def fence(mask, c, wood):
         if mask & N:
             out.box(10, 8, 12, 14, c[4]); out.box(10, 8, 10, 14, c[7]); out.box(12, 8, 12, 14, c[2])
         if mask & W:
-            rail(out, 4, 10, 12, c); rail(out, 4, 10, 18, c)
+            rail(out, 4, 10, 11, c); rail(out, 4, 10, 17, c)
         if mask & E:
-            rail(out, 13, 19, 12, c); rail(out, 13, 19, 18, c)
+            rail(out, 13, 19, 11, c); rail(out, 13, 19, 17, c)
         stake(out, 10, 9, 22, c)
-        for y in (13, 19):
-            if mask & (E | W):
-                out.dot(11, y, IRON[1])
+        for y in (11, 17):
+            if mask & (E | W):        # lashed with rope
+                for x in range(10, 14):
+                    out.dot(x, y + (x % 2), LASH[1 if x < 12 else 0]); out.dot(x, y + 2 - (x % 2), LASH[2 if x < 11 else 1 if x < 13 else 0])
         if mask & S:                  # towards you, over its front
             out.box(10, 14, 12, 23, c[4]); out.box(10, 14, 10, 23, c[7]); out.box(12, 14, 12, 23, c[2])
             out.box(10, 13, 12, 13, c[1]); out.dot(11, 17, c[3]); out.dot(11, 21, c[3])
@@ -252,7 +255,7 @@ def gate(column, c, wood):
 
 def pillar(c, wood, brick):
     out = Cell()
-    round_ = (3, 5, 6, 7, 5, 4, 3, 1)
+    round_ = (4, 6, 7, 6, 5, 4, 2, 1)
     for x in range(8, 16):
         for y in range(5, 20):
             tone = round_[x - 8]
@@ -301,32 +304,72 @@ def stone_door(column, c, oak_cell):
     return out.img
 
 
-def slabs(c, seed):
-    """64 px of cut slabs that repeat every way: worn edges, chips and a few cracks."""
+def boards(c, seed):
+    """64 px of floor boards that repeat every way: worn round at the edges, with grain, knots and nails."""
     out = Image.new("RGBA", (64, 64))
+    r = walls.chance
+    for row in range(8):
+        cuts = sorted(((row * 23 + 5) % 64, (row * 23 + 5 + 26 + row * 5 % 13) % 64))
+        for x in range(64):
+            board = 0 if cuts[0] <= x < cuts[1] else 1
+            start = cuts[0] if board == 0 else cuts[1]
+            end = (cuts[1] if board == 0 else cuts[0]) - 1
+            left, right = (x - start) % 64, (end - x) % 64
+            base = 4.2 + (r(row, board, seed) - 0.5) * 1.5
+            knot = (12 + int(r(row, board, 5) * 8), 3)
+            for part in range(8):
+                tone = base + (1.3, 0.4, 0, 0, 0, -0.2, -0.9, -3.4)[part]
+                if left == 0:
+                    tone = min(tone, base - 2.8)
+                elif left == 1:
+                    tone += 0.6
+                elif right == 0:
+                    tone -= 0.6
+                if part not in (0, 7) and left > 1:
+                    line = r(row, board, part, 11)
+                    if line < 0.5 and r((x + int(line * 90)) % 64 // 6, row, part) < 0.42:
+                        tone -= 0.8                          # grain
+                    far = abs(left - knot[0]) / 1.6 + abs(part - knot[1])
+                    if r(row, board, 8) < 0.45 and far <= 1.7:
+                        tone = base - (2.2 if far < 0.8 else 1.1)
+                if part in (2, 5) and (left == 3 or right == 2):
+                    tone = 0.6                               # nails
+                elif part in (1, 4) and (left == 3 or right == 2):
+                    tone += 0.8
+                out.putpixel((x, row * 8 + part), houses.between(c, max(0.3, min(6.8, tone))))
+    return out
+
+
+def slabs(c, seed):
+    """64 px of cut slabs that repeat every way: rounded, with chips and a few cracks."""
+    out = Image.new("RGBA", (64, 64))
+    r = walls.chance
     rows = ((0, 16, (0, 24, 40)), (16, 12, (10, 30, 54)), (28, 20, (0, 20, 44)), (48, 16, (12, 28, 50)))
     for y0, tall, starts in rows:
         for i, start in enumerate(starts):
             end = starts[(i + 1) % len(starts)] + (64 if i == len(starts) - 1 else 0)
-            base = 3.7 + ((start * 7 + y0 * 3 + seed * 5) % 5 - 2) * 0.32
+            base = 4.0 + (r(start, y0, seed) - 0.5) * 1.5
+            wide = end - start
             for x in range(start, end):
                 for y in range(y0, y0 + tall):
                     left, up, right, down = x - start, y - y0, end - 1 - x, y0 + tall - 1 - y
-                    h = ((x % 64) * 374761393 + y * 668265263 + seed * 97) & 0xffffffff
-                    h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff
-                    r = ((h ^ (h >> 16)) & 1023) / 1023
-                    tone = base + (0.5 if r > 0.93 else -0.6 if r < 0.06 else 0)
-                    if right == 0 or down == 0:
-                        tone = 1
+                    tone = base - 0.5 * ((left / wide - 0.5) + (up / tall - 0.5)) * 2
+                    speck = r(x % 64, y, seed)
+                    tone += 0.7 if speck > 0.94 else -0.8 if speck < 0.06 else 0
+                    corner = sorted((min(left, right), min(up, down)))
+                    if right == 0 or down == 0 or sum(corner) <= 1:
+                        tone = 0.7
                     elif left == 0 or up == 0:
-                        tone = base + 1.2
+                        tone = base + 1.9
+                    elif left == 1 or up == 1:
+                        tone += 0.6
                     elif right == 1 or down == 1:
-                        tone = base - 0.7
-                    if (left, up) in ((0, 0),) or (right, down) == (1, 1) and r > 0.4:
-                        tone = 1.4
-                    if (start + y0 + seed) % 3 == 0 and abs(left - 5 - up * 0.6 - ((up // 3) % 2)) < 0.6 and up < tall - 5:
-                        tone = base - 1.6                    # a crack
-                    out.putpixel((x % 64, y), houses.between(c, tone))
+                        tone = base - 1.5
+                    if r(start, y0, seed, 3) < 0.4 and up < tall - 4 and left == 6 + (up * 2 // 3) + int(r(up // 2, start) * 2):
+                        tone = base - 2.0                    # a crack, with a lit edge
+                    elif r(start, y0, seed, 3) < 0.4 and up < tall - 4 and left == 7 + (up * 2 // 3) + int(r(up // 2, start) * 2):
+                        tone = base + 0.8
+                    out.putpixel((x % 64, y), houses.between(c, max(0.3, min(6.9, tone))))
     return out
 
 
@@ -390,6 +433,10 @@ def main():
             icon = Image.new("RGBA", (16, 16))
             icon.paste(doors.crop((4, row * CELL, 20, row * CELL + 14)), (0, 0)); icon.paste(doors.crop((4, row * CELL + 20, 20, row * CELL + 22)), (0, 14))
             icon.save(os.path.join(ICONS, name + "_door.png"))
+        if wood:
+            floor = boards(c, row)
+            floors.paste(floor, (0, row * 64))
+            floor.crop((0, 0, 16, 16)).save(os.path.join(ICONS, first + "floor.png"))
         if name in houses.STONES:
             i = houses.STONES.index(name)
             floor = slabs(c, i)

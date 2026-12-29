@@ -7,7 +7,7 @@ extends RefCounted
 ## boxes, so you can walk between and behind the stones (A-09).
 
 const RUIN_SHEET := "res://assets/art/pack/landmarks.png"  # 112 px cells
-const BUILT_SHEET := "res://assets/art/pack/structures.png"# 96 px cells: the wreck in column 1
+const WRECK_SHEET := "res://assets/art/wreck.png"   # one picture of 112 px
 const WAYS_SHEET := "res://assets/art/ways.png"          # 112 px cells
 const WAYS_SIZE := 112
 const PARTS_PATH := "res://data/places.json"
@@ -514,9 +514,9 @@ func _add_sprite(site: Dictionary) -> void:
 			size = 112
 			column = RUIN_COLUMNS.find(site["biome"])
 		"wreck":
-			s.texture = load(BUILT_SHEET)
-			size = 96
-			column = 1
+			s.texture = load(WRECK_SHEET)
+			size = 112
+			column = 0
 		"chest":
 			s.texture = load(CHEST_SHEET)
 			column = 3 if GameState.opened_chests.has(site["cell"]) else 2
