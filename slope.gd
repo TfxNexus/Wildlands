@@ -34,10 +34,10 @@ static func ridge(start: Vector2i, down: Vector2i, foot_level: int) -> Slope:
 	return made
 
 
-## Stairs or a ladder on the eastern or western edge tile `edge`.
+## Stairs (two tiles long) or a ladder (one) on the eastern or western edge tile `edge`.
 static func built(edge: Vector2i, down: Vector2i, foot_level: int, for_creatures: bool) -> Slope:
 	var made := Slope.new()
-	made._shape(edge, down, 1, 1)
+	made._shape(edge, down, 1, 2 if for_creatures else 1)
 	made.level = foot_level
 	made.creatures = for_creatures
 	made.climb = edge

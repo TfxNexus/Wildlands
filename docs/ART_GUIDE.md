@@ -24,7 +24,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |
 | `structures.png` | 192×96 | 96 px cells: cave entrance, shipwreck |
 | `climbs.png` | 48×48, 5 across | Ladder and stairs, down to the south over one row of rock, east, west, north, and south over two rows (`draw_climbs.py`) |
-| `climbs_tall.png` | 80×80, 2 across | The same down the side of a tall cliff, east and west (`draw_climbs.py`) |
+| `climbs_tall.png` | 80×80, 2 across | The same down the side of a tall cliff, east and west: the ladder one tile long, the stairs two (`draw_climbs.py`) |
 | `cliffs.png` | 64×64 per land | Rock that repeats every way, in grey steps that stand for the colours in `cliff_colours.png`. `hills.gdshader` shapes and lights it (`draw_cliffs.py`) |
 | `cliff_colours.png` | 12×1 per land | Colours of the rock, the edge on top, the light and the plants at the foot |
 | `hill_sites.png` | 32×32 | Hill and peak for the creative menu |
@@ -63,7 +63,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8); anything above it ov
 
 **Most icons that need more than an outline, and the wreck,** are typed or drawn by `tools/draw_item_icons.py` (writes `tools/icons/`) and `tools/draw_wreck.py` (column 1 of `structures.png`).
 
-Script order: `generate_art.py`, `import_assets.py`, `draw_fibres.py` (cotton plant in `plants.png`, and the icons of cotton, wool and silk), `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_paths.py`, `draw_item_icons.py`, `draw_houses.py` (after `draw_walls.py`; also turns one tree in `trees.png` into a birch), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_shelter.py`, then `build_icons.py` and last `draw_held.py`.
+Script order: `generate_art.py`, `import_assets.py`, `draw_fibres.py` (cotton plant in `plants.png`, and the icons of cotton, wool and silk), `generate_underground.py`, `import_art_17.py`, then `draw_gear.py` (campfire, torch, furnace, ladder, chests, armour, wood, fiber and tool icons, partly through `draw_items.py`; it also repaints row 3 of `objects.png`), `draw_forge.py`, `draw_caves.py`, `draw_fish.py`, `draw_walls.py`, `import_pixel_crawler.py path/to/the/pack.zip` (the underground, and the cave floor as row 9 of `ground.png`: without it the game cannot build the ground), `draw_soils.py` (dirt, clay, mud, gravel and ice as rows 10 to 14, and the icons of the natural ground blocks; needed too), `draw_paths.py`, `draw_item_icons.py`, `draw_houses.py` (after `draw_walls.py`; also turns one tree in `trees.png` into a birch), `draw_character.py path/to/the/pack.zip`, `draw_wreck.py`, `draw_shelter.py`, `clear_ground.py` (takes the painted ground from under trees, plants, ruins and the cave mouth), then `build_icons.py` and last `draw_held.py`.
 
 Since 1.7 the game loads these from `pack/`, not the script-drawn versions above (some of which are still the source for shapes, or for cells that did not change):
 
@@ -93,6 +93,81 @@ The reference is the CraftPix scenery in `assets/art/pack/`: trees, rocks, bushe
 | Shadow | A soft oval on the ground under everything that stands or walks |
 | Pixels | One art pixel is one game pixel. **No enlarging, shrinking or free turning in the game.** Need another size or angle? Draw it |
 | Palette | `tools/palette.gpl`: 248 colours from the CraftPix scenery, our creatures, the camp set, the cave rock, our ground and our water. Opens in Pixelorama and LibreSprite |
+
+![Examples and colours](media/art_style.png)
+
+*Our style in one picture: put new art beside it (`python tools/draw_style_sheet.py` draws it again).*
+
+### The style in words (D-093)
+Say this to an artist, an AI or a search box: **"16x16 top-down three-quarter pixel art for a survival game, warm and natural, medium detail, light from the top left, one-pixel dark outline in the object's own colour, 4 to 7 shades with cool shadows and warm lights, soft see-through ground shadow."**
+
+What makes it ours:
+1. **Big shape first.** One to five large, clear parts per thing. At 1x you know what it is by its outline alone.
+2. **Top light, front darker, right side darkest.** The top of a thing takes the two lightest shades, the side that faces you the middle ones, the right side and everything under an overhang the darkest.
+3. **Light edge, dark gap.** Where a top meets a front there is a 1 px line in the lightest shade, and right below it 1 px of deep shade. That pair is what gives depth.
+4. **Outline around the whole, not around every part.** Parts inside are separated by the second darkest shade.
+5. **Texture is quiet.** A few short marks of one shade up or down. If the texture is the first thing you see, remove half of it.
+6. **Natural things are uneven, built things are straight.** Leaves, rock and ground have no straight lines or repeats; planks and bricks do.
+7. **No ground in the picture.** Grass, sand, snow and mud come from the tile below. A thing only brings a see-through shadow.
+
+### Colours per material
+Dark to light. The first is the outline. Take these first, then the rest of `tools/palette.gpl`.
+
+| Material | Colours |
+|---|---|
+| Leaves | `193926` `2d603d` `357137` `4d843b` `68963d` `87ab3e` `97ba3a` |
+| Leaves, swamp | `142515` `244321` `315421` `426625` `567829` `718e37` `a1af42` |
+| Leaves, palm and cactus | `0d2924` `1b473e` `226043` `2c7c44` `348b40` `4ab734` |
+| Bark | `3d1d1a` `4b2925` `5c3434` `6d423a` `97593e` `b2854c` |
+| Wood that is built with (oak) | `2e1a18` `452c20` `5d3731` `82503f` `94614a` `c8966c` `deb588` |
+| Other woods | same roles, from `data/materials.json` |
+| Granite | `2c252b` `61535c` `7c6c74` `a8979a` `cabcb9` `dccfca` |
+| Sandstone | `492c15` `956131` `b57c41` `d9a866` `edca90` `f6dca8` |
+| Slate | `121921` `3c4e65` `5e738c` `8298ad` `98aec0` |
+| Iron | `1b1c27` `2a2c39` `4d5362` `7b8591` `a9b3bb` |
+| Snow lying on things | `748b97` `8ba1ab` `acc2c8` `d3e7e8` `f2ffff` |
+| Rope | `a08250` `d8c08a` |
+| Ground shadow | `0d0a1f`, see-through: 33% in the middle, 16% at the rim |
+
+Ground, dark to light: grass `567c30` `74963c` `8aab48` `a6c456`; desert `c4924c` `dcae62` `eec880`; sand `bfa264` `d6bd7e` `e9d59c`; snow `c4d4e6` `e6eef6` `ffffff`; swamp `4a5234` `5a6440` `6e7a4c`; rock `766e66` `8c8478` `a39b8e`. Ground has less contrast than things that stand on it, so they stay easy to see.
+
+### How to draw each material
+| Material | How |
+|---|---|
+| Leaves | Round clumps. Yellow-green light at the upper middle, blue-green shade at the foot. Short strokes that follow the clump, ragged outline |
+| Built wood | Boards 3 to 5 px wide. Lying tops: light with a few short grain marks. Fronts: middle shades, one dark line between boards, few joints |
+| Rock | Big flat planes with corners. Light plane on top, middle one in front, dark one to the right, a few cracks. Never round pebbles all over |
+| Metal | Sharp jumps from dark to light, one bright line at the top left |
+| Cloth | Soft folds, 4 shades, no texture |
+| Snow | White on top of a thing, blue-grey under it. No outline of its own inside |
+| Ground | Almost flat, small marks, no outline, repeats without a seam |
+
+### Shadows on the ground
+- Trees, plants, creatures: an oval as wide as the foot, a little to the lower right.
+- Built things: their own outline, 2 to 3 px to the lower right.
+- Always see-through, so one picture fits grass, sand, snow, rock and night. In code: `contact_shadow.gd`; in a sheet: `SHADOW` in `draw_climbs.py`.
+
+### Good and bad: the stairs
+The first two versions of our stairs were turned down, the third is the example. What changed:
+
+| Wrong | Right |
+|---|---|
+| Thin sticks with gaps, reads as a fence | Closed boards: big light tops, dark front |
+| Every part had its own dark outline | One outline around the whole |
+| All browns nearly the same, gone at night | Tops two shades lighter than the side, a light edge on each step |
+| Colours of its own | The oak of the walls and the door |
+| Squeezed into one tile | Two tiles long, so every step is 8 px wide |
+
+### Making new art, step by step
+**Drawn by a script:** copy the shape of `tools/draw_climbs.py`. Pick colours from the table, draw the big parts as boxes, add the light edge and dark gap, then a little texture, and let `finish()` add the outline and the shadow.
+
+**Taken from the internet:**
+1. Check the licence (`docs/ASSET_PLAN.md`): while the repository is public its terms must allow sharing the files. Record it in `CREDITS.md`.
+2. It must be made for 16x16 tiles, seen from the same angle, with a thin outline. Never resize a pack to make it fit.
+3. In an import script: move each colour to the nearest one in the table, flip it if the light comes from the right, replace a black outline by the dark shade of its material.
+4. Take out painted ground and shadows. `tools/clear_ground.py` does it: add the colours of the patch to `GROUNDS`.
+
+**Both:** look at it at 1x beside the reference picture, on grass, desert and snow, by day and at night. Then run the checks below.
 
 ### Sizes
 | Thing | Height in pixels |
@@ -129,7 +204,8 @@ Wall, door, window, floor, roof, stairs, fence and gate of one material are draw
 3. **Depth:** it shows a top and a front, and has its shadow.
 4. **Pixels:** no half-size or double-size pixels, no blur.
 5. **Tool:** `python tools/check_art.py new.png --cell 16` passes (palette, outline, pixel size, blur, shadow, sheet size). It only warns: a glowing or see-through thing may break a rule on purpose.
-6. **[owner]** approves it. Then tick `docs/ART_REPLACEMENTS.md`.
+6. **Ground:** it stands on grass, desert and snow without bringing its own ground, and its shadow is see-through.
+7. **[owner]** approves it. Then tick `docs/ART_REPLACEMENTS.md`.
 
 ### What each source is for
 Script-drawn art is good at ground, water, icons, interface, particles and simple objects. It is weak at people: use a pack or a hand drawing for those (`docs/ASSET_PLAN.md`). Creatures work when they are sculpted from 3D shapes and printed as pixels (`tools/draw_creatures.py`, D-072).

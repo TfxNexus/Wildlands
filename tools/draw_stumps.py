@@ -17,9 +17,9 @@ with open("data/materials.json", encoding="utf-8") as f:
     WOODS = json.load(f)["families"][0]["materials"]
 KINDS = [["oak", "birch", "oak", "oak"], ["pine"] * 4, ["palm"] * 4, ["mangrove", "charred"] * 2, None]  # as in tiles.json
 ROWS = [  # bark, cut face, patch of ground under it (None: only a shadow), how far the roots spread
-    (BARK, WOOD, None, 4), (BARK, WOOD, [(166, 180, 188), (206, 222, 226)], 4),
-    (BARK, WOOD, [(172, 134, 90), (196, 160, 106)], 2), (MUD_BARK, WOOD, [(86, 66, 66), (102, 82, 80)], 5),
-    (SKIN, FLESH, [(172, 134, 90), (196, 160, 106)], 0)]
+    (BARK, WOOD, None, 4), (BARK, WOOD, None, 4),
+    (BARK, WOOD, None, 2), (MUD_BARK, WOOD, None, 5),
+    (SKIN, FLESH, None, 0)]
 HALF = [5, 7, 6, 6]  # half the width of the trunk, per variant
 
 

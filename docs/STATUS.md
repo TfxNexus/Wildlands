@@ -14,7 +14,7 @@
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
 5. **2.3 Ground and materials** (D-074 to D-084) and **2.4 Creative workshop** (D-085) are built.
-6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-092; the look was redone and waits for the owner's approval before anything else starts), and caves are on level -1 (D-089). Next: digging into a hillside, with the inside opening up as you enter. Read `docs/WORLD_LAYERS.md` first.
+6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-093; the look was redone and waits for the owner's approval before anything else starts), and caves are on level -1 (D-089). Next: digging into a hillside, with the inside opening up as you enter. Read `docs/WORLD_LAYERS.md` first.
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -29,6 +29,9 @@ Built and passing the tests, but not confirmed by hand.
 - [ ] Put a campfire and some loot beside a cave mouth, go down and up: they stay above
 - [ ] Slopes (new world): does walking up and down feel like going up and down, on every side?
 - [ ] Biomes: do the borders blend naturally, on flat land and on hills?
+- [ ] Shadows under trees, bushes, cacti, stumps and ruins: do they fit every ground?
+- [ ] Stairs and ladder: do they match the walls and doors, from every side, by day and at night?
+- [ ] Art style in `docs/ART_GUIDE.md` and its reference picture: is this the look you want?
 - [ ] Hills (new world): do the cliffs, slopes, ladders and stairs look right, and do you always see which side is higher, from every side?
 - [x] Ramps on every side of a hill: is there a way up close by now?
 - [x] Craft a ladder and stairs (Crafting, Build), put them on a southern edge and on a side, climb them and take them down

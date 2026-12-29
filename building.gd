@@ -70,7 +70,7 @@ static func is_cover(id: String) -> bool:
 ## Where this piece goes when you point at `cell`. A ladder finds the edge right beside it,
 ## from above or below.
 func spot_for(id: String, cell: Vector2i) -> Vector2i:
-	if is_climb(id) and not _world.heights.can_climb(cell):
+	if is_climb(id) and not _world.heights.can_climb(cell, id == "stairs"):
 		if can_place(id, _world.heights.foot(cell)):
 			return _world.heights.foot(cell)
 		for step: Vector2i in _world.DIRS4:
@@ -138,9 +138,9 @@ func can_place(id: String, cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
 	if not def["walkable"] or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
-			or (not _world.heights.can_climb(cell) if is_climb(id) else _world.heights.is_slope(cell)):
+			or (not _world.heights.can_climb(cell, id == "stairs") if is_climb(id) else _world.heights.is_slope(cell)):
 		return false
-	if is_climb(id) and not _world.heights.climb_room(cell).all(func(low: Vector2i) -> bool: return _world.is_open(low)):
+	if is_climb(id) and not _world.heights.climb_room(cell, id == "stairs").all(func(low: Vector2i) -> bool: return _world.is_open(low)):
 		return false
 	if is_cover(id):  # it goes under your feet
 		return type != TileDefs.id_of(PIECES[id]) and not def.has("dig")

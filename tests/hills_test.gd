@@ -304,13 +304,15 @@ func _climbs() -> void:
 		w.set_tile(edge, w.T.LADDER)
 		_check(not w.building.can_place("wall", edge) and not w.building.can_place("ladder", edge), "nothing else fits there")
 		w.set_tile(edge, w.T.STAIRS)
-		_check(_walk(low, -down, 2.0 if down == Vector2i.UP else 3.0) == high and w.bodies._on_one_level(Rect2(_half_way(edge, low, down) - Vector2(5, 3), Vector2(10, 6)), true), "stairs work for all")
+		low += Vector2i(down.x, 0)  # stairs to a side are two tiles long
+		_check(_walk(low, -down, 2.0 if down == Vector2i.UP else 3.0 + absi(down.x)) == high and w.bodies._on_one_level(Rect2(_half_way(edge, low, down) - Vector2(5, 3), Vector2(10, 6)), true), "stairs work for all")
 		var sprite: Sprite2D = w._chunks.objects.get(edge)
 		_check(sprite == null or int(sprite.region_rect.position.x) == (80 * Heights.SIDES.find(down) if down.x != 0 else 48 * (4 if down == Vector2i.DOWN else 3)), "with the picture for this side")
 		w.player.position = _at(low + down)
 		w.building.strike(edge)
 		w.building.strike(edge)
 		w.building.strike(edge)
+		low -= Vector2i(down.x, 0)
 		_check(w.get_tile(edge) != w.T.STAIRS and h.at(_walk(low, -down, 3.0)) == 0, "taken down, the edge is closed again")
 		w.creative.tools.put(edge, [-1, -1, w.T.LADDER])
 		_check(w.get_tile(edge) == w.T.LADDER, "the building tools place one")
@@ -331,7 +333,7 @@ func _climbs() -> void:
 
 
 func _half_way(edge: Vector2i, low: Vector2i, down: Vector2i) -> Vector2:
-	return _at(edge + down + Vector2i.DOWN) if down.x != 0 else _at(low) - Vector2(down) * 6.0
+	return Vector2(_at(edge + down)) + Vector2(absi(low.x - edge.x) - 2, 2) * 8.0 * Vector2(down.x, 1) if down.x != 0 else _at(low) - Vector2(down) * 6.0
 
 
 func _rules() -> void:

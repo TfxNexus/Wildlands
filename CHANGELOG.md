@@ -14,6 +14,9 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Clearer height:** a lit edge on top, darker rock towards the foot, and the ground gets lighter with every level. Trees and rocks above you are lighter and those below you darker, like their ground.
 - **For the new hills and slopes, start a new world.** Worlds that already have hills keep their land and slopes.
 - **Ladder and stairs** (Crafting, Build) go on any edge of a hill: point at the edge, or right beside it, and right click. A ladder is cheap but slow, and creatures can't climb it. Stairs are quick, and creatures can use them too. Both are drawn from every side and lead down the whole height of the cliff.
+- **Trees, bushes, cacti, stumps, ruins and cave mouths fit the ground they stand on:** the painted patch of grass or sand under them is gone, and a soft shadow lies there instead.
+- **Stairs and ladder redrawn** in the wood of the walls and doors, with wide light steps that you can also read at night. Stairs on the east or west side are two tiles long and need that room.
+- **The art style is written down** in `docs/ART_GUIDE.md`, with a reference picture and colours per material.
 - **Hop down:** keep walking against an edge for a moment. There is no hop up.
 - **High ground matters:** you uncover more of the map, arrows fly further, and it is a little colder.
 - Levels above you look lighter and levels below you darker. The map shows heights, cliffs and ramps, and the level stands beside the coordinates.

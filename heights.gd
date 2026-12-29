@@ -160,7 +160,7 @@ func set_climb(cell: Vector2i, for_creatures: bool) -> void:
 	drop_climb(cell)
 	climbs[cell] = for_creatures
 	var down := edge_way(cell)
-	if down.x == 0 or face != 2 or not _sinks(cell, down):
+	if down.x == 0 or face != 2 or not _sinks(cell, down, for_creatures):
 		return
 	var slope := Slope.built(cell, down, at(cell) - 1, for_creatures)
 	for x in slope.cells.size.x:
@@ -175,17 +175,24 @@ func drop_climb(cell: Vector2i) -> void:
 			_built.erase(near)
 
 
-## Where stairs on this edge would stand, besides the edge itself: that must be free.
-func climb_room(cell: Vector2i) -> Array[Vector2i]:
+## Where stairs or a ladder on this edge would stand and end, besides the edge itself: that
+## must be free.
+func climb_room(cell: Vector2i, stairs: bool) -> Array[Vector2i]:
 	var down := edge_way(cell)
+	var out: Array[Vector2i] = []
 	if down.x == 0 or face != 2:
-		return []
-	return [cell + down, cell + down + Vector2i.DOWN, cell + down + Vector2i.DOWN * 2, cell + down * 2 + Vector2i.DOWN * 2]
+		return out
+	var long := 2 if stairs else 1
+	for i in range(1, long + 1):
+		for y in 3:
+			out.append(cell + down * i + Vector2i(0, y))
+	out.append(cell + down * (long + 1) + Vector2i.DOWN * 2)
+	return out
 
 
 ## Is there level ground of the height below for them?
-func _sinks(cell: Vector2i, down: Vector2i) -> bool:
-	for low: Vector2i in climb_room(cell):
+func _sinks(cell: Vector2i, down: Vector2i, stairs: bool) -> bool:
+	for low: Vector2i in climb_room(cell, stairs):
 		if at(low) != at(cell) - 1 or is_face(low) or slope_on(low) != null:
 			return false
 	return down.x != 0
@@ -238,11 +245,11 @@ func edge_way(cell: Vector2i) -> Vector2i:
 
 
 ## A ladder over a rock face stands on its lowest tile.
-func can_climb(cell: Vector2i) -> bool:
+func can_climb(cell: Vector2i, stairs: bool = false) -> bool:
 	if cell != foot(cell) or climbs.has(cell) or is_ramp(cell):
 		return false
 	var down := edge_way(cell)
-	return down != Vector2i.ZERO and slope_on(cell + down) == null and (down.x == 0 or face != 2 or _sinks(cell, down))
+	return down != Vector2i.ZERO and slope_on(cell + down) == null and (down.x == 0 or face != 2 or _sinks(cell, down, stairs))
 
 
 func is_ramp(cell: Vector2i) -> bool:

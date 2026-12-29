@@ -606,3 +606,9 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** Borders between biomes were a ragged but hard line.
 - **Decision:** `ground_blend.gd` keeps one average colour per tile and shifts each pixel of the ground towards the average of the land within three tiles. Texture stays, the line goes. Only the eight wild grounds blend: soils you lay, clay and ice keep their edge, and so do coasts.
 - **Consequences:** No extra art for pairs of biomes, and new wild grounds blend by themselves. Works in every world. The graphics card needs 2 to 3 ms for a whole frame at 1920 × 1080 on the owner's computer (GTX 1660 SUPER), 1 to 2 of them for the hills; a weaker one has not been measured. Tests run without a screen and can't see a broken shader, so look at the game after changing one.
+
+## D-093: Things bring a shadow, not their own ground, and the style is written down
+- **Status:** Accepted and built in 2.5 (owner's feedback)
+- **Context:** Trees, bushes, cacti, stumps, ruins and the cave mouth had a patch of grass, sand or snow painted under them. Since biomes blend (D-092) it seldom matched. The stairs and ladder had been drawn without looking at the rest of the wood in the game.
+- **Decision:** `tools/clear_ground.py` replaces the patches by a see-through shadow. Stairs and ladder use the oak of the walls and the door; stairs to a side are two tiles long so the steps are wide enough to read. `docs/ART_GUIDE.md` defines the style: rules, colours per material, how to draw each material, and steps for drawn and for imported art, with a reference picture (`docs/media/art_style.png`).
+- **Consequences:** One picture works on every ground, day and night. New art is judged against the guide, not against memory. Built side stairs need one more free tile than a ladder.
