@@ -29,7 +29,7 @@ Craft a raft, point at water with the raft in hand and right click to board. Ste
 - **Building:** walls, doors, floors and paths in many materials, a bed to sleep and wake in, a storage chest, campfires and leaf shelters
 - **Survival:** health, hunger, thirst, stamina and body temperature, with poison and well-fed effects
 - **Crafting and cooking:** tools, camp gear, clothing, building pieces and meals, all from data files
-- **Day and night:** slimes come out after dark; fight them, stay by a fire or close your door
+- **Day and night:** slimes come out after dark; fight them, stay by a fire or close your door. Later they gnaw through wood, so build with stone
 - **Food from the wild:** berry bushes, mushrooms, coconuts, hunting and fishing
 - **Water life:** fish shoals, turtles and jellyfish, and sharks that hunt your raft in deep sea
 - **Saves:** three slots, seed entry, optional hardcore mode, a run summary when you die, and a stats screen with all-time totals

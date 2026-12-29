@@ -123,12 +123,20 @@ func strike(cell: Vector2i, need: int) -> bool:
 	var sprite: Sprite2D = _world._chunks.objects.get(cell)
 	if sprite != null:
 		sprite.self_modulate = Color.WHITE.darkened(0.45 * block["hits"] / need)
-		var art: Dictionary = TileDefs.get_def(_world.get_tile(cell)).get("object", {})
-		var home: float = _world._chunks.foot_of(cell, art.get("sheet", "")).x  # its own nudged place (A-10)
-		var shake := sprite.create_tween()
-		shake.tween_property(sprite, "position:x", home + 2.0 * signf(_swing_dir.x + 0.1), 0.05)
-		shake.tween_property(sprite, "position:x", home, 0.08)
+		shake(cell, signf(_swing_dir.x + 0.1))
 	return false
+
+
+## What stands on a cell jolts to the right (1) or left (-1).
+func shake(cell: Vector2i, way: float) -> void:
+	var sprite: Sprite2D = _world._chunks.objects.get(cell)
+	if sprite == null:
+		return
+	var art: Dictionary = TileDefs.get_def(_world.get_tile(cell)).get("object", {})
+	var home: float = _world._chunks.foot_of(cell, art.get("sheet", "")).x  # its own nudged place (A-10)
+	var jolt := sprite.create_tween()
+	jolt.tween_property(sprite, "position:x", home + 2.0 * way, 0.05)
+	jolt.tween_property(sprite, "position:x", home, 0.08)
 
 
 func clear(cell: Vector2i) -> void:
@@ -160,7 +168,15 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _draw_bar(cell: Vector2i, block: Dictionary) -> void:
+	var bar := Rect2(_world.cell_to_world(cell) + Vector2(-9, -20), Vector2(18, 4))
+	draw_rect(bar, Color(0.07, 0.04, 0.12, 0.9))
+	draw_rect(Rect2(bar.position + Vector2.ONE, Vector2(16.0 * (1.0 - block["hits"] / float(block["need"])), 2)), Color("ffd23c"))
+
+
 func _draw() -> void:
+	for cell: Vector2i in _world.siege.bitten():
+		_draw_bar(cell, _world.siege.worn[cell])
 	for cell: Vector2i in damage:
 		if Levels.is_cave(cell) != (_world.level < 0):
 			continue
@@ -174,9 +190,7 @@ func _draw() -> void:
 			var to := at + Vector2(c[2], c[3])
 			draw_line(from, to, Color(0.08, 0.05, 0.08, 0.95), 2.5)
 			draw_line(from, to, Color(1.0, 0.95, 0.8, 0.95), 1.0)
-		var bar := Rect2(at + Vector2(-9, -20), Vector2(18, 4))
-		draw_rect(bar, Color(0.07, 0.04, 0.12, 0.9))
-		draw_rect(Rect2(bar.position + Vector2.ONE, Vector2(16.0 * (1.0 - done), 2)), Color("ffd23c"))
+		_draw_bar(cell, damage[cell])
 	for dust in _puffs:
 		var done: float = dust["age"] / PUFF
 		for i in 8:

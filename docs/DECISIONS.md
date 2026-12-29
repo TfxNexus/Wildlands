@@ -726,3 +726,11 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Rules:** Only on the front of a wall, the side that you see, when it goes on to both sides: no corners, doors, windows or side walls. You stand in front of it. One on each tile. One swing takes it down, then the wall is next. If the wall goes or its front is covered, it falls into your bag. Other walls of the same shape keep it.
 - **Rooms:** Torches on the walls count as lights, and a hall now also needs two banners, as in the specification.
 - **Consequences:** Save version stays 8; "hung" is optional. Blueprints and the undo of the creative tools don't copy hangings yet. The faces of caves can't hold a torch.
+
+## D-111: Slimes gnaw through wood, stone always holds
+- **Status:** Accepted and built in 2.6, awaiting the owner's approval
+- **Context:** A closed wooden hut made every night harmless, and stone walls were only a look.
+- **Decision:** From difficulty level 5, a night slime that wood stops on its way to you gnaws at it, instead of wandering off. One needs about 30 seconds for a wall, several share the work, golden ones count double. The hole grows in the wall's picture, a bar shows what is left, and a message warns once a night. The morning it begins you are told.
+- **What stops it:** Stone and brick, for ever. The light of a campfire. Replacing the piece with stone while they gnaw. Settings, Play, "Slimes break wood".
+- **Kept gentle:** Only slimes, not animals or bosses. Only while you are near, never while you are away. Furniture, chests, floors and roofs are not touched, nor a wall that alone carries the floor above. What holds is mended at dawn, and half the material of what breaks is left there.
+- **Consequences:** Damage is not saved, so loading a game mends it. A wooden door in a stone wall is the weak spot; stone doors exist. Raids on towns come later and are separate. Numbers: "siege" in `data/balance.json`.

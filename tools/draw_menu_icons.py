@@ -43,6 +43,7 @@ ICONS = {
     "aim_help": "....r.... ....r.... ..sssss.. ..s...s.. rrs.r.srr ..s...s.. ..sssss.. ....r.... ....r....",
     "run_toggle": "..nnnn... ..nnnN... ..nnnN... ..nnnN... ..nnnNn.. ..nnnnnnn ..NnnnnnN .kkkkkkkk .........",
     "pause_away": "..sssss.. .sBBBBBs. sBwBwBBBs sBwBwBBBs sBwBwBBBs sBwBwBBBs sBwBwBBBs .sBBBBBs. ..sssss..",
+    "break_walls": "nnnnnnnnn NNNNNNNNN nnn.k.nnn NN.lll.NN nn.kLk.nn NNlllllNN nnlllllnn NNNNNNNNN .........",
     "lean": "......... ..kkk.... sssssssss sttbbbttg stbwbbbts stbbbbbts stbbbbbts sttbbbtts sssssssss",
     "shake": "......... s.gggg.s. .sgooog.s s.gooog.. .sgooog.s s.gooog.. .sgooog.s s.gggg.s. .........",
     "sway": ".......l. ...lllll. ..llllLl. .lllLLll. .llLlll.. .lLlll... .Llll.... L........ .........",

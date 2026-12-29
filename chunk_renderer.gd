@@ -580,6 +580,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.add_child(stub)
 	if not _low.has(cell) and _world.hangings.at(cell) != "":
 		s.add_child(_world.hangings.picture(cell))
+	if _world.siege.worn.has(cell):
+		s.add_child(_world.siege.picture(cell, s))
 	_world.add_child(s)
 	objects[cell] = s
 	if def.get("well", false) and not _world.storeys.has(cell):

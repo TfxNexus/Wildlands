@@ -58,6 +58,11 @@ static func has_save() -> bool:
 	return FileAccess.file_exists(path)
 
 
+## Another program, such as a virus scanner, can hold a file for a moment: try again.
+const TRIES := 10
+const TRY_MSEC := 20
+
+
 ## Returns true on success. Writes a temporary file first, so a crash can't leave half a save.
 static func write(data: Dictionary) -> bool:
 	# keep a copy of a file we can't read instead of destroying it
@@ -67,6 +72,11 @@ static func write(data: Dictionary) -> bool:
 		DirAccess.copy_absolute(path, path + ".old")  # as it was before the upgrade
 	var tmp := path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
+	for i in TRIES:
+		if file != null:
+			break
+		OS.delay_msec(TRY_MSEC)
+		file = FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
 		return false
 	file.store_string(JSON.stringify(data, "\t", true, true))
@@ -74,7 +84,11 @@ static func write(data: Dictionary) -> bool:
 	file.close()
 	if failed:
 		return false
-	return DirAccess.rename_absolute(tmp, path) == OK
+	for i in TRIES:
+		if DirAccess.rename_absolute(tmp, path) == OK:
+			return true
+		OS.delay_msec(TRY_MSEC)
+	return false
 
 
 ## Returns {"error": String, "data": Dictionary}. "error" is "" when the data is usable.

@@ -107,6 +107,23 @@ func creature_can_go(one: Creature, to: Vector2) -> bool:
 		and not _fits(one.global_position, one.body, CREATURE_FOOT, true, null, one.level, ground))
 
 
+## The cells with something solid that a creature would touch, going this much further.
+func in_the_way(one: Creature, step: Vector2) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	var ground := floor_of(one.level, one.global_position)
+	for axis: Vector2 in [Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
+		var at := one.global_position + axis
+		var box := Rect2(at.x - one.body.x / 2.0, at.y + CREATURE_FOOT - one.body.y, one.body.x, one.body.y)
+		var from: Vector2i = _world.cell_on(box.position, 0)
+		var to: Vector2i = _world.cell_on(box.end, 0)
+		for x in range(from.x, to.x + 1):
+			for y in range(from.y, to.y + 1):
+				var cell := cell_for(Vector2i(x, y), one.level, ground)
+				if solid_box(cell, true).intersects(box):
+					found.append(cell)
+	return found
+
+
 func _open_tile(cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
 	return not _world.heights.is_cliff(cell) and TileDefs.is_walkable(type) and not TileDefs.is_door(type)

@@ -329,6 +329,18 @@ func _take_back(cell: Vector2i, id: String) -> void:
 		_choose_other_bed()
 
 
+## A creature broke it (siege.gd): half of what it was made of lies there.
+func wreck(cell: Vector2i, id: String) -> void:
+	_world.set_tile(cell, _world.data.below_top(cell))
+	_world.effects.puff(cell)
+	_world.audio.play("mine")
+	var things := Hammer.worth(id)
+	for raw: String in things:
+		things[raw] = int(things[raw]) / 2
+	if things.values().any(func(many: int) -> bool: return many > 0):
+		_give(things, cell)
+
+
 func _give(things: Dictionary, cell: Vector2i) -> void:
 	_world._gathering.give(things.keys().map(func(id: String) -> Dictionary:
 		return {"item": id, "min": things[id], "max": things[id]}), _world.cell_to_world(cell))

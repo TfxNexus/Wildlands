@@ -193,7 +193,7 @@ Replaces today's single wall, door and floor. D-062 (accepted), D-101 (the sets)
 - [x] Rooms are recognised by what is in them (bedroom, kitchen, workshop, hall) and give small bonuses. No 64-tile limit (A-14, D-108)
 - [x] Furniture: 60 pieces to start, ten in each of the six woods (D-109)
 - [x] Hang things on walls: torches, banners, shelves, trophies (D-110)
-- [ ] Creatures can damage weak walls at higher difficulty, so stone matters (can be switched off)
+- [x] Creatures can damage weak walls at higher difficulty, so stone matters (can be switched off). Night slimes, from day 6 (D-111)
 - [ ] Twelve starter blueprints, and your own
 
 **Done when:** you can build a two-storey stone house with a cellar and a matching door in a few minutes, and want to show it to someone.

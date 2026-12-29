@@ -10,6 +10,15 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Weak walls (2.6)**
+- **Slimes gnaw through wood** from day 6 (earlier on later islands): walls, windows, doors, fences and gates that stand between them and you. You see the hole grow and get a warning.
+- **Stone and brick always hold,** and so does wood in the light of a campfire.
+- What still stands in the morning is mended. Half the material of what broke is left.
+- Settings, Play, **"Slimes break wood"** switches it off.
+
+**Fixed**
+- Saving can fail when another program, such as a virus scanner, holds the file for a moment. The game now tries again for a fifth of a second.
+
 **On the walls (2.6)**
 - **Hang things on your walls,** inside and outside: point at the front of a wall and right click. One swing takes it down again.
   - **Torches** burn in a bracket and light the room without standing in the way.

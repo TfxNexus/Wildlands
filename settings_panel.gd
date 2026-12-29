@@ -18,7 +18,8 @@ const PAGES := {
 		["colour_mode", "Colourblind mode", GameSettings.COLOUR_MODES], ["colour_help", "Colourblind help"],
 		["flashes", "Fewer flashes"]],
 	"Play": [["aim_help", "Aim help", Aim.HELP_NAMES], ["run_toggle", "Press once to run"], ["pause_away", "Pause when away"],
-		["lean", "Camera leans"], ["shake", "Screen shake"], ["sway", "Plants sway"]],
+		["lean", "Camera leans"], ["shake", "Screen shake"], ["sway", "Plants sway"],
+		["break_walls", "Slimes break wood"]],
 	"HUD": [["minimap", "Corner map"], ["coordinates", "Coordinates"], ["hint", "Controls hint"],
 		["vignette", "Dark screen edge"]],
 }

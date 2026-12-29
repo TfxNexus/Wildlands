@@ -62,6 +62,7 @@ var building: Building
 var roofs: Roofs
 var furniture: Furniture
 var hangings: Hangings
+var siege: Siege
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
 var caves: Caves
@@ -121,6 +122,7 @@ func _ready() -> void:
 	building = Building.new(self)
 	furniture = Furniture.new(self)
 	hangings = Hangings.new(self)
+	siege = Siege.new(self)
 	roofs = Roofs.new(self)
 	add_child(roofs)
 	storeys = Storeys.new(self)
@@ -733,7 +735,12 @@ func _on_dawn_started() -> void:
 	if not caves.under:
 		spawner.despawn_all()
 		audio.play_music("day")
+	siege.at_dawn()
 	var level := difficulty_level()
+	if level == Siege.from_level() and siege.is_on():
+		hud.toast("Day %d begins. From now on slimes gnaw through wood. Stone holds" % clock.day, 4.0)
+		flow.autosave()
+		return
 	var worse := Difficulty.max_slimes(level) > Difficulty.max_slimes(maxi(0, level - 1)) \
 		and level % 4 == 0 or Difficulty.slime_hp(level) > Difficulty.slime_hp(maxi(0, level - 1))
 	hud.toast("Day %d begins%s" % [clock.day, ". The nights grow worse" if worse else ""], 2.0 if worse else 0.9)
