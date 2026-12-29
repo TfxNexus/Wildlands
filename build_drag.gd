@@ -175,6 +175,8 @@ func _finish_house() -> int:
 ## The same piece, or a door, gate or window in the way of a wall or fence: those are meant to be there.
 func _stays(cell: Vector2i) -> bool:
 	var there: String = _world.building.piece_at(cell)
+	if _world.storeys.is_gap(cell):
+		return false
 	if there == id or (Building.is_cover(id) and _world.cover_at(cell) == TileDefs.id_of(Building.PIECES[id])):
 		return true
 	return _world.building.replaces(id, cell) and not can_drag(there) and not Building.is_cover(id)
@@ -227,21 +229,24 @@ func undo() -> bool:
 				if _take_back(step[i]):
 					done[0] += 1)
 		if done[0] > 0:
-			_world.audio.play(_world.building.best_tool(step[0]["id"]))
+			_world.audio.play(_world.building.best_tool(step[0]["id"]) if step[0]["id"] != Hammer.STOREY else "chop")
 			var one: bool = step.all(func(made: Dictionary) -> bool: return made["id"] == step[0]["id"])
-			_world.hud.toast("Took back %s%s" % [ItemDefs.display_name(step[0]["id"]) if one else "the house", " x%d" % done[0] if one and done[0] > 1 else ""], 1.5)
+			_world.hud.toast("Took back %s%s" % ["the floor above" if step[0]["id"] == Hammer.STOREY else ItemDefs.display_name(step[0]["id"]) if one else "the house", " x%d" % done[0] if one and done[0] > 1 else ""], 1.5)
 			return true
 	_world.hud.toast("Nothing to take back")
 	return false
 
 
 func _take_back(made: Dictionary) -> bool:
+	if made.has("storey"):
+		return _world.storeys.undo(made)
 	if made.has("back"):
 		return _world.roofs.undo(made)
 	var cell: Vector2i = made["cell"]
 	var old: String = made["old"]
 	var gave: Dictionary = made["gave"]
-	if _world.data.at(cell) != made["after"] or Levels.of(cell) != Levels.of(_world.world_to_cell(_world.player.position)):
+	if _world.data.at(cell) != made["after"] or Levels.of(cell) != Levels.of(_world.world_to_cell(_world.player.position)) \
+			or (made["before"].is_empty() and _world.world_to_cell(_world.player.position) == cell):
 		return false     # something else happened there since, or you are on another level
 	if _world.cell_to_world(cell).distance_to(_world.player.position) > FAR * TileArt.TILE:
 		return false

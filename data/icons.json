@@ -408,5 +408,21 @@
 	"slate_roof",
 	"white_clay_roof",
 	"build_house",
-	"hammer"
+	"hammer",
+	"basalt_staircase",
+	"birch_staircase",
+	"blue_clay_staircase",
+	"brick_staircase",
+	"build_storey",
+	"charred_staircase",
+	"granite_staircase",
+	"limestone_staircase",
+	"mangrove_staircase",
+	"marble_staircase",
+	"palm_staircase",
+	"pine_staircase",
+	"sandstone_staircase",
+	"slate_staircase",
+	"staircase",
+	"white_clay_staircase"
 ]

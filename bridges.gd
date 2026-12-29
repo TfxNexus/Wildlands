@@ -51,7 +51,7 @@ func over(cell: Vector2i) -> Vector2i:
 	if _world.heights.decks.is_empty() or Levels.is_cave(cell):
 		return NONE
 	for level in range(maxi(1, Levels.of(cell)), Levels.HIGHEST + 1):
-		if _world.heights.decks.has(Levels.on(cell, level)):
+		if is_deck(_world.heights.decks.get(Levels.on(cell, level), 0)):
 			return Levels.on(cell, level)
 	return NONE
 
@@ -223,7 +223,7 @@ func lift(level: int, at: Vector2) -> int:
 	var here: Vector2i = _world.cell_on(at, ground + 1)
 	for x in range(-1, 2):
 		for y in range(-1, 2):
-			if _world.heights.decks.has(here + Vector2i(x, y)):
+			if is_deck(_world.heights.decks.get(here + Vector2i(x, y), 0)):
 				return ON_DECK
 	return 0
 
@@ -257,7 +257,7 @@ func _draw_all() -> void:
 	_faded = NONE
 	var seen := {}
 	for cell: Vector2i in _world.heights.decks:
-		if seen.has(cell):
+		if seen.has(cell) or not is_deck(_world.heights.decks[cell]):
 			continue
 		var cells := whole(cell)
 		_parts[cells[0]] = []

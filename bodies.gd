@@ -66,7 +66,8 @@ func cell_for(cell: Vector2i, level: int, ground: int) -> Vector2i:
 func level_after(level: int, from: Vector2, to: Vector2) -> int:
 	if level < 0 or not _world.heights.has_levels():
 		return level
-	return Levels.of(cell_for(_world.cell_on(to, 0), level, floor_of(level, from)))
+	var stairs: int = _world.storeys.level_after(level, to)
+	return stairs if stairs != level else Levels.of(cell_for(_world.cell_on(to, 0), level, floor_of(level, from)))
 
 
 ## The slope the player would be hidden behind after a step to this spot, or null. Behind the
@@ -120,7 +121,7 @@ func _fits(at: Vector2, size: Vector2, foot: float, creature: bool, behind: Slop
 	for x in range(from.x, to.x + 1):
 		for y in range(from.y, to.y + 1):
 			var cell := cell_for(Vector2i(x, y), level, ground)
-			if solid_box(cell, creature).intersects(box):
+			if solid_box(cell, creature).intersects(box) or _world.storeys.blocks(cell, box, creature):
 				return false
 			for solid: Rect2 in _world.landmarks.solids.get(cell, []):
 				if solid.intersects(box):

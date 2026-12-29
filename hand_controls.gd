@@ -126,6 +126,9 @@ func secondary() -> bool:
 			or _world.caves.interact(cell)):
 		return true
 	var id := held_piece()
+	if id == Hammer.STOREY and not _world.player.boating:
+		_world.storeys.build(cell, _world.building.hammer.kind())
+		return true
 	if Roofs.is_roof(id) and not _world.player.boating:
 		_world.roofs.put_on(id, cell)
 		return true

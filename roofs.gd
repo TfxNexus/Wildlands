@@ -34,6 +34,7 @@ class Group:
 	var cells := {}         # Vector2i -> true
 	var box := Rect2i()     # in tiles
 	var solid := 1.0        # how much you see of it
+	var lift := 0.0         # px it is drawn higher: on an upper floor
 	var parts: Array[Sprite2D] = []
 	var lines: Array[Sprite2D] = []
 
@@ -107,7 +108,7 @@ func plan(id: String, cell: Vector2i) -> Plan:
 
 func _look(id: String, cell: Vector2i, pointed: Group) -> Plan:
 	var out := Plan.new()
-	if _world.level != 0 or Levels.of(cell) != 0:
+	if _world.level < 0 or (Levels.of(cell) != 0 and not _world.storeys.has(cell)):
 		out.why = "Roofs go on houses under the open sky"
 		return out
 	if pointed != null and pointed.id == id:
@@ -120,6 +121,9 @@ func _look(id: String, cell: Vector2i, pointed: Group) -> Plan:
 		room.assign(pointed.cells.keys().filter(func(c: Vector2i) -> bool: return GameState.roofs[c][2]))
 	if room.is_empty():
 		out.why = "Close the room first: walls all round and a door"
+		return out
+	if room.any(_world.storeys.is_covered):
+		out.why = "There is a floor above. Go up and put the roof there"
 		return out
 	for at in room:
 		if not covers(at) or GameState.roofs[at][0] != id:
@@ -359,6 +363,7 @@ func update(delta: float) -> void:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	var looking: Vector2i = _world.open_air(_world.player.position + _world.creative.away)
 	for group in groups:
+		var first: Vector2i = group.cells.keys()[0]
 		var shown: bool = _world.level >= 0 and group.box.grow(NEAR).has_point(looking) \
 			and not (_world.in_hill() and group.cells.keys().any(_world.inside.hides))
 		if shown and group.parts.is_empty():
@@ -368,11 +373,26 @@ func update(delta: float) -> void:
 			_undress(group)
 			continue
 		group.solid = move_toward(group.solid, _wanted(group, here), FADE * delta)
+		var seen := 1.0
+		if _world.storeys.has(first):
+			var look: Vector2 = _world.storeys.look(first)   # it goes with the floor it lies on
+			seen = look.x
+			group.solid = minf(group.solid, look.x)
+			_lift(group, look.y)
 		for part in group.parts:
 			part.modulate.a = group.solid
 			part.visible = group.solid > 0.0
 		for line in group.lines:
-			line.modulate.a = (1.0 - group.solid) * LINE
+			line.modulate.a = (1.0 - group.solid) * LINE if seen >= 1.0 else 0.0
+
+
+## A roof on an upper floor is drawn that much higher.
+func _lift(group: Group, px: float) -> void:
+	if group.lift == px:
+		return
+	for part: Sprite2D in group.parts + group.lines:
+		part.offset.y += group.lift - px
+	group.lift = px
 
 
 func _wanted(group: Group, here: Vector2i) -> float:
@@ -381,7 +401,7 @@ func _wanted(group: Group, here: Vector2i) -> float:
 	if _hides(group, _world.player.position):
 		return BEHIND
 	for one: Creature in _world.creatures():
-		if not group.cells.has(_world.cell_on(one.position, 0)) and _hides(group, one.position):
+		if not group.cells.keys().any(func(cell: Vector2i) -> bool: return Levels.flat(cell) == _world.cell_on(one.position, 0)) and _hides(group, one.position):
 			return BEHIND
 	return 1.0
 
@@ -415,7 +435,7 @@ func _regroup() -> void:
 		for cell in _joined(start, group.id):
 			seen[cell] = true
 			group.cells[cell] = true
-		group.box = box_of(group.cells)
+		group.box = box_of(_spots(group.cells))
 		var key := _key(group)
 		if old.has(key):
 			group = old[key]
@@ -432,8 +452,16 @@ static func box_of(cells: Dictionary) -> Rect2i:
 	return box
 
 
+## The cells without their level.
+static func _spots(cells: Dictionary) -> Dictionary:
+	var out := {}
+	for cell: Vector2i in cells:
+		out[Levels.flat(cell)] = true
+	return out
+
+
 func _dress(group: Group) -> void:
-	for piece: Array in pictures(group.id, group.shape, group.cells):
+	for piece: Array in pictures(group.id, group.shape, _spots(group.cells)):
 		for i in 2:
 			var part := Sprite2D.new()
 			part.texture = piece[i]
@@ -448,6 +476,7 @@ func _dress(group: Group) -> void:
 func _undress(group: Group) -> void:
 	for part: Sprite2D in group.parts + group.lines:
 		part.queue_free()
+	group.lift = 0.0
 	group.parts.clear()
 	group.lines.clear()
 
@@ -459,7 +488,7 @@ func ghost(id: String, what: Plan) -> Array:
 		_ghosts.clear()
 		var cells := {}
 		for cell in what.cells:
-			cells[cell] = true
+			cells[Levels.flat(cell)] = true
 		_ghosts[key] = pictures(id, what.shape, cells).map(func(piece: Array) -> Array:
 			var region: Rect2 = piece[2]
 			return [piece[0], Rect2(piece[3] + piece[4] - region.size / 2.0, region.size), region])

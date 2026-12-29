@@ -1,4 +1,5 @@
-"""The hammer and the house on its bar (2.6): tools/icons/hammer.png and build_house.png.
+"""The hammer, and the house and the upper floor on its bar (2.6): hammer.png, build_house.png and
+build_storey.png in tools/icons.
 All original. Run it before build_icons.py:   python tools/draw_hammer.py      Requires Pillow."""
 import os
 
@@ -42,7 +43,24 @@ PICTURES = {
         ".#edddjcbddddb#.",
         ".#dcccdcbccccb#.",
         ".#bbbbbbbbbbbb#.",
-        "..############.."]}
+        "..############.."],
+    "build_storey": [
+        "..........##....",
+        "..#######.#j#...",
+        ".#edddddc#jjj#..",
+        ".#dW#dW#djjjjj#.",
+        ".#dw#dw#d##j##..",
+        ".#ddddddcb#j#...",
+        ".#bbbbbbbb#j#...",
+        "#AAAAAAAAAA#A#..",
+        "#ttttttttttttt#.",
+        ".#############..",
+        ".#e#W#dbb#W#c#..",
+        ".#d#w#dcb#w#c#..",
+        ".#edddjcbdddb#..",
+        ".#dcccdcbcccb#..",
+        ".#bbbbbbbbbbb#..",
+        "..###########..."]}
 
 for name, rows in PICTURES.items():
     icon = Image.new("RGBA", (16, 16))
@@ -52,4 +70,4 @@ for name, rows in PICTURES.items():
             if c != ".":
                 icon.putpixel((x, y), tuple(int(COLOURS[c][i:i + 2], 16) for i in (0, 2, 4)) + (255,))
     icon.save(os.path.join(ICONS, name + ".png"))
-print("hammer and house")
+print("hammer, house and storey")

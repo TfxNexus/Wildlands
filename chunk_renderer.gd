@@ -12,8 +12,9 @@ const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
 const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
-	"windows", "fences", "gates", "pillars", "low_walls"]  # sit exactly on the grid
+	"windows", "fences", "gates", "pillars", "low_walls", "steps"]  # sit exactly on the grid
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
+const STEPS_BACK := 14    # px from the foot of a staircase to its far end
 const LOW_DOOR := 4       # column of low_walls.png
 const FLOOR_REPEAT := 4   # tiles: the planks in floor.png go on over 4 x 4 tiles
 # the tiles around a rock, in the bit order of cave_rock.png: N, E, S, W, NE, SE, SW, NW
@@ -225,6 +226,8 @@ func wall_mask(cell: Vector2i, type: int = -1, also: Dictionary = {}) -> int:
 	var mask := 0
 	var fence: bool = TileDefs.get_def(_world.get_tile(cell) if type < 0 else type).get("fence", false)
 	for i in 4:
+		if _world.storeys.is_gap(cell + _world.DIRS4[i]) and not also.has(cell + _world.DIRS4[i]):
+			continue
 		var next := TileDefs.get_def(_world.get_tile(cell + _world.DIRS4[i]))
 		if next.get("connects", false) or (fence and next.get("fence", false)) or also.has(cell + _world.DIRS4[i]):
 			mask |= 1 << i
@@ -401,6 +404,11 @@ func _render_cell(cell: Vector2i) -> void:
 	_lay_ground(cell, def, _open)
 
 
+## Draws what stands on a cell of an upper floor (storeys.gd).
+func draw_upstairs(cell: Vector2i, def: Dictionary) -> void:
+	_set_object(cell, def)
+
+
 ## Draws a cell inside a hill, on layers of its own.
 func draw_inside(cell: Vector2i, onto: Sheets) -> void:
 	var def := TileDefs.get_def(_world.get_tile(cell))
@@ -442,15 +450,25 @@ func _lay_ground(cell: Vector2i, def: Dictionary, onto: Sheets) -> void:
 
 ## A floor or path. Paths have an edge on the sides where nothing is laid.
 func _draw_cover(cell: Vector2i, onto: Sheets = _open) -> void:
+	onto.decor.set_cell(Levels.flat(cell), 4 if TileDefs.get_def(_world.cover_at(cell)).has("cover") else 2, _cover_at(cell))
+
+
+## Where the picture of a floor or path is on its sheet.
+func _cover_at(cell: Vector2i) -> Vector2i:
 	var def := TileDefs.get_def(_world.cover_at(cell))
 	if not def.has("cover"):
-		onto.decor.set_cell(Levels.flat(cell), 2, Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT))
-		return
+		return Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT)
 	var mask := 0
 	for i in 4:
-		if _world.cover_at(cell + _world.DIRS4[i]) != WorldData.NOTHING:
+		if not _world.storeys.is_gap(cell + _world.DIRS4[i]) and _world.cover_at(cell + _world.DIRS4[i]) != WorldData.NOTHING:
 			mask |= 1 << i
-	onto.decor.set_cell(Levels.flat(cell), 4, Vector2i(mask, int(def["cover"]) * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2)))
+	return Vector2i(mask, int(def["cover"]) * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2))
+
+
+## The same as a picture of its own: {"texture", "region"}.
+func cover_picture(cell: Vector2i) -> Dictionary:
+	var path: bool = TileDefs.get_def(_world.cover_at(cell)).has("cover")
+	return {"texture": load("res://assets/art/paths.png" if path else TileArt.FLOOR_PATH), "region": Rect2(_cover_at(cell) * TILE, Vector2(TILE, TILE))}
 
 
 ## A number that picks the picture of a tree or rock. Its wood goes by it too.
@@ -506,6 +524,9 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.offset.y += CLIMB_FOOT
 	elif sheet_name == "climbs_tall":
 		s.offset = Vector2(16 if col == 0 else -16, 10)  # its tile is not in the middle
+	if def.get("steps", false):   # you walk up in front of it
+		s.position.y -= STEPS_BACK
+		s.offset.y += STEPS_BACK
 	if _is_nudged(sheet_name):
 		s.flip_h = _rand(cell, 8) % 2 == 0
 	if art.get("sway", false):
@@ -544,9 +565,11 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.add_child(stub)
 	_world.add_child(s)
 	objects[cell] = s
-	if Levels.is_inside(cell):
+	if _world.storeys.has(cell):
+		_world.storeys.dress(cell, s)
+	elif Levels.is_inside(cell):
 		_world.inside.dress(cell, s)
-	elif _world.inside.hides(cell):
+	elif _world.inside.hides(cell) or _world.storeys.hides(cell):
 		s.hide()
 	if cliffs != null:
 		cliffs.tint(cell, s)
@@ -579,7 +602,7 @@ func preview(cell: Vector2i, type: int, also: Dictionary = {}) -> Dictionary:
 
 ## A floor goes on to the wall beside it: walls that run up the screen are thinner than their tile.
 func _floor_edges(s: Sprite2D, cell: Vector2i) -> void:
-	if _world.cover_at(cell) != WorldData.NOTHING:
+	if _world.cover_at(cell) != WorldData.NOTHING and not _world.storeys.has(cell):
 		return
 	if TileDefs.is_door(_world.get_tile(cell)):   # you see the floor through a doorway
 		var under := TileDefs.get_def(_world.cover_at(cell + Vector2i.UP))
@@ -592,6 +615,8 @@ func _floor_edges(s: Sprite2D, cell: Vector2i) -> void:
 			whole.z_index = -1
 			s.add_child(whole)
 	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
+		if _world.storeys.is_gap(cell + side):
+			continue
 		var def := TileDefs.get_def(_world.cover_at(cell + side))
 		if def.get("slot", "") != "cover" or def.has("cover"):   # nothing, or a path
 			continue

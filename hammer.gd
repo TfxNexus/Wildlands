@@ -5,17 +5,20 @@ extends RefCounted
 
 const ITEM := "hammer"
 const HOUSE := "house"
+const STOREY := "storey"   # one more floor on a house (storeys.gd)
+const WHOLE: Array[String] = [HOUSE, STOREY]
 ## What there is to build, in the order you need it for a house, and what one costs.
-const COST := {"house": 0, "floor": 1, "wall": 1, "door": 3, "window": 2, "roof": 1, "pillar": 2, "fence": 1, "gate": 2}
-const NAMES := {"house": "House"}
+const COST := {"house": 0, "storey": 0, "floor": 1, "wall": 1, "door": 3, "window": 2, "roof": 1, "staircase": 4, "pillar": 2, "fence": 1, "gate": 2}
 ## What each shape is for, in a few words.
 const HINTS := {
 	"house": "Right click: a small house. Hold and drag: your own size",
+	"storey": "Right click in your house: one more floor, with stairs",
 	"floor": "Hold right click and drag to fill a room",
 	"wall": "Hold right click and drag: a line, or a whole room",
 	"door": "Right click a wall to put a door in it",
 	"window": "Right click a wall to put a window in it",
 	"roof": "Right click in a closed room. Again: another shape",
+	"staircase": "Right click: leads to the floor above, away from you",
 	"pillar": "Right click: holds up a porch or an upper floor",
 	"fence": "Hold right click and drag: a line, or round a field",
 	"gate": "Right click a fence to put a gate in it"}
@@ -44,15 +47,15 @@ func _init(world: Node2D) -> void:
 static func parts(id: String) -> Array[String]:
 	var last := id.get_slice("_", id.get_slice_count("_") - 1)
 	var first := id.trim_suffix(last).trim_suffix("_")
-	if last == HOUSE or not COST.has(last) or not RAW.has(first):
+	if last in WHOLE or not COST.has(last) or not RAW.has(first):
 		return []
 	return [last, first]
 
 
 ## The piece of a shape in a material. Bricks are laid as they are.
 static func piece_of(what: String, of: String) -> String:
-	if what == HOUSE:
-		return HOUSE
+	if what in WHOLE:
+		return what
 	if what == "floor" and RAW[of].ends_with("bricks"):
 		return RAW[of]
 	return what if of == "" else "%s_%s" % [of, what]
@@ -71,7 +74,7 @@ func is_held() -> bool:
 	return _world.inventory.held() == ITEM
 
 
-## What the hammer places now: "birch_wall", or "house".
+## What the hammer places now: "birch_wall", "house" or "storey".
 func piece() -> String:
 	return piece_of(shape, kind())
 

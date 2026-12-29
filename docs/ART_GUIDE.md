@@ -24,6 +24,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `windows.png` (24×34 cells), `fences.png` (24×24), both in `assets/art/` | 384×510, 384×360 | Rows and neighbour masks as in `walls.png` (`draw_pieces.py`). Stone windows have an oak frame in cut stone |
 | `gates.png` (in `assets/art/`) | 96×360 | Rows as in `walls.png`: east-west shut and open, north-south shut and open (`draw_pieces.py`) |
 | `low_walls.png` (in `assets/art/`) | 144×360 | Rows as in `walls.png`: walls between you and the room you are in, knee high (joined to nothing, east, west, both), then the door shut and open (`draw_pieces.py`) |
+| `steps.png` (in `assets/art/`) | 72×510 | 24×34 cells. Rows as in `walls.png`: stairs from below, the railing upstairs, the opening in the floor (`draw_steps.py`) |
 | `pillars.png` (in `assets/art/`) | 24×510 | 24×34 cells. Rows as in `walls.png` (`draw_pieces.py`) |
 | `doors.png` (in `assets/art/`; `furniture.png` is only a step on the way) | 96×510 | 24×34 cells. One row per material, as in `walls.png` (`floor.png` has the woods and stones, 64 px each; those of stone and brick come from `draw_pieces.py`). 24 px cells: door east-west shut and open, door north-south shut and open. The bed and chest in it are no longer used |
 | `props.png` | 64×16 | Mushrooms ×2. The chests in it are no longer used |

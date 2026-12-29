@@ -9,8 +9,8 @@ const LAND := Heights.FLAT   # landmarks.gd puts nothing here
 ## The set of every wood, stone and brick: what their tile names start and end with.
 const SETS: Array[String] = ["", "BIRCH_", "PINE_", "PALM_", "MANGROVE_", "CHARRED_", "GRANITE_", "LIMESTONE_", "SANDSTONE_",
 	"SLATE_", "BASALT_", "MARBLE_", "BRICK_", "WHITE_BRICK_", "BLUE_BRICK_"]
-const SET_PIECES := {"#": "WALL", "o": "WINDOW", "D": "DOOR", ".": "FLOOR", "I": "PILLAR", "+": "FENCE", "=": "GATE"}
-const HOUSE: Array[String] = ["##o##", "o...o", "#...#", "#oDo#", "+   +", "+I I+", "++=++"]
+const SET_PIECES := {"#": "WALL", "o": "WINDOW", "D": "DOOR", ".": "FLOOR", "I": "PILLAR", "+": "FENCE", "=": "GATE", "S": "STAIRCASE"}
+const HOUSE: Array[String] = ["##o##", "o..So", "#...#", "#oDo#", "+   +", "+I I+", "++=++"]
 const APART := 128                            # tiles between two rooms
 const SIZE := Vector2i(56, 36)
 
@@ -110,7 +110,7 @@ func _take_down() -> void:
 ## The places of a room, row by row, `step` tiles apart.
 func _spots(middle: Vector2i, step: Vector2i) -> Array[Vector2i]:
 	var spots: Array[Vector2i] = []
-	for y in range(-SIZE.y / 2 + 4, SIZE.y / 2 - 6, step.y):
+	for y in range(-SIZE.y / 2 + 4, SIZE.y / 2 - 5, step.y):
 		for x in range(-SIZE.x / 2 + 5, SIZE.x / 2 - 4, step.x):
 			spots.append(middle + Vector2i(x, y))
 	return spots

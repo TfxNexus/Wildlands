@@ -65,6 +65,8 @@ func way() -> Vector2:
 ## What your hands reach on a cell: beside a hill that is the tunnel in it, or with a pickaxe
 ## in hand the rock itself.
 func touch(cell: Vector2i) -> Vector2i:
+	if _world.storeys.is_gap(cell) and _world.storeys.player_is_up():
+		return cell   # the air beside an upper floor, not the ground below it
 	cell = _world.heights.real(cell)
 	if not _world.heights.has_levels() or _world.level != 0 or Levels.of(cell) != 0 or _world.player.boating:
 		return cell
@@ -105,6 +107,8 @@ func is_usable(cell: Vector2i) -> bool:
 ## What a swing with the held item would do to a cell.
 func judge(cell: Vector2i) -> Target:
 	cell = touch(cell)
+	if _world.storeys.is_gap(cell):
+		return Target.new(cell)
 	if Levels.is_inside(cell) and TileDefs.get_def(_world.get_tile(cell)).get("rock", false) and not _world.inside.is_open_beside(cell):
 		return Target.new(cell)
 	if _world.building.piece_at(cell) != "":

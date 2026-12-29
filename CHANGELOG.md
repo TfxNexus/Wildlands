@@ -10,6 +10,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Upper floors (2.6)**
+- **One floor more with a click.** Stand in your house, choose "Upper floor" on the hammer's bar and right click: floor, walls, windows and stairs in your material, and the roof moves up. Up to four storeys in all.
+- **Walk up the stairs** from the front. Upstairs you see that floor, with the land outside darker below you. From outside the house is really taller, and it turns see-through when you are behind it.
+- **Balconies and stairs of your own:** a floor reaches 4 tiles from the nearest wall or pillar below. The last wall that holds up a floor can't be taken down.
+- Beds, chests and torches work upstairs, and Ctrl+Z takes a whole floor back. Worlds from before endless maps have no upper floors.
+
 **One look, with depth (2.6)**
 - **Shipwreck redrawn**, bigger: round beams, ribs in the torn hull, a cabin with a door, a ragged sail, anchor, cargo half buried in the sand. The **ruins** have clear edges and single stones.
 - **Building pieces redrawn** in all 15 materials: walls of round logs, fitted stones or single bricks, floors with grain, nails and cracks, fences tied with rope, and clearer edges on paths, windows and pillars.

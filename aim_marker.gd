@@ -49,6 +49,9 @@ func shown() -> Dictionary:
 	if held == Hammer.HOUSE:
 		var whole: Dictionary = _world.building.drag.house_plan()
 		return _square(plain, _world.building.drag.house_problem() == "").merged({"plan": whole, "piece": held})
+	if held == Hammer.STOREY:
+		var next: Storeys.Plan = _world.storeys.plan(plain, _world.building.hammer.kind())
+		return _square(plain, next.why == "").merged({"storey": next})
 	if Roofs.is_roof(held):
 		var what: Roofs.Plan = _world.roofs.plan(held, plain)
 		return _square(plain, what.why == "").merged({"roof": what, "piece": held})
@@ -89,6 +92,9 @@ func _draw() -> void:
 	if mark.has("roof") and mark["roof"].again == null and not mark["roof"].cells.is_empty():
 		for piece: Array in _world.roofs.ghost(mark["piece"], mark["roof"]):
 			draw_texture_rect_region(piece[0], piece[1], piece[2], GHOST if mark["good"] else GHOST_BAD)
+	if mark.has("storey"):
+		_draw_storey(mark["storey"], color)
+		return
 	if mark.has("around"):   # a whole roof
 		var box: Rect2i = mark["around"]
 		var edge := Rect2(box.position * 16 - Vector2i(2, Roofs.WALL + 2), box.size * 16 + Vector2i(4, 2))
@@ -121,6 +127,22 @@ func _draw() -> void:
 		draw_rect(Rect2(spot - Vector2(1, 1), Vector2(18, 18)), color, false, 1.0)
 		draw_texture_rect_region(_icons, Rect2(spot, Vector2(ICON, ICON)),
 			Icons.region(mark["tool"]))
+
+
+## Where the next floor begins, and the stairs that will lead there.
+func _draw_storey(what: Storeys.Plan, color: Color) -> void:
+	if what.cells.is_empty():
+		return
+	var spots := {}
+	for cell: Vector2i in what.cells:
+		spots[Levels.flat(cell)] = true
+	var box := Roofs.box_of(spots)
+	var edge := Rect2(box.position * 16 - Vector2i(1, Storeys.HIGH), box.size * 16 + Vector2i(2, 0))
+	draw_rect(edge, DARK, false, 3.0)
+	draw_rect(edge, color, false, 1.0)
+	if what.stairs != Vector2i.MAX:
+		var look: Dictionary = _world._chunks.preview(what.stairs, TileDefs.id_of(Building.PIECES[what.stair_id]))
+		draw_texture_rect_region(look["texture"], look["area"], look["region"], GHOST if what.why == "" else GHOST_BAD)
 
 
 ## The pieces themselves, see-through: red where they don't fit or where you run out.

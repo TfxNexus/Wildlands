@@ -57,7 +57,8 @@ func ambient() -> float:
 	for id: String in GameState.equipment.values():
 		temp += ItemDefs.value(id, "insulation")
 	if is_indoors():
-		var roofed: bool = _world.roofs.covers(_world.world_to_cell(_world.player.position))
+		var spot: Vector2i = _world.world_to_cell(_world.player.position)
+		var roofed: bool = _world.roofs.covers(spot) or _world.storeys.is_covered(spot)
 		temp = lerpf(temp, float(rules["comfort"]), float(rules["roof_share" if roofed else "room_share"]))
 	elif is_sheltered():
 		temp = lerpf(temp, float(rules["comfort"]), float(rules["shelter_share"]))

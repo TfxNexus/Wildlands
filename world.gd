@@ -60,6 +60,7 @@ var survival: Survival
 var stats_screen: StatsScreen
 var building: Building
 var roofs: Roofs
+var storeys: Storeys     # upper floors
 var caves: Caves
 var storage_menu: StorageMenu
 var flow: RunFlow
@@ -117,6 +118,8 @@ func _ready() -> void:
 	building = Building.new(self)
 	roofs = Roofs.new(self)
 	add_child(roofs)
+	storeys = Storeys.new(self)
+	add_child(storeys)
 	flow = RunFlow.new(self)
 	caves = Caves.new(self)
 	ground.tile_set = TileArt.water_tileset()
@@ -144,8 +147,8 @@ func _ready() -> void:
 	for cell: Vector2i in GameState.places:
 		if Levels.of(cell) == 0:
 			_note_climb(cell, WorldData.top(GameState.places[cell]))
-		elif Bridges.is_deck(WorldData.top(GameState.places[cell])):
-			heights.decks[cell] = WorldData.top(GameState.places[cell])
+		else:
+			_note_deck(cell, WorldData.top(GameState.places[cell]))
 	inside = Interior.new(self)
 	marker = AimMarker.new(self)
 	add_child(marker)
@@ -164,6 +167,7 @@ func _ready() -> void:
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
 	_chunks = ChunkRenderer.new(self)
 	inside.start()
+	storeys.start()
 	landmarks.rivers.start()
 	bridges = Bridges.new(self)
 	refresh_view()
@@ -321,6 +325,7 @@ func _process(delta: float) -> void:
 		_chunks.cliffs.look_from(bodies.player_height(), delta)
 	_chunks.lower_walls(world_to_cell(player.position), building.changes)
 	_chunks.open_doors(player.position)
+	storeys.update(delta)
 	roofs.update(delta)
 	landmarks.fade_around(player.position)
 	lights.update(delta, clock.color)
@@ -383,7 +388,9 @@ func apart(on_level: int, at: Vector2) -> bool:
 func sees(cell: Vector2i) -> bool:
 	if level < 0 or Levels.is_cave(cell):
 		return Levels.of(cell) == level
-	return inside.shows(cell) if Levels.is_inside(cell) else not inside.hides(cell)
+	if storeys.has(cell):
+		return storeys.shows(cell)
+	return inside.shows(cell) if Levels.is_inside(cell) else not inside.hides(cell) and not storeys.hides(cell)
 
 
 ## The middle of a cell. It is the same on every level.
@@ -496,8 +503,12 @@ func get_tile(cell: Vector2i) -> int:
 	return int(_grid.get(cell, T.WATER))
 
 
-## A bridge only exists above the ground. False if this is no place for one.
+## A bridge only exists above the ground. False if this is no place for one. What is built in
+## the air is an upper floor.
 func _note_deck(cell: Vector2i, type: int) -> bool:
+	if storeys.is_place_for(cell, type):
+		heights.decks[cell] = type
+		return true
 	if not Bridges.is_deck(type):
 		return true
 	if Levels.is_inside(cell):
@@ -551,6 +562,14 @@ func change_together(changes: Callable) -> void:
 
 func _show_change(cell: Vector2i, old: int) -> void:
 	var type := get_tile(cell)
+	if storeys.has(cell):
+		if not storeys.is_place_for(cell, type):
+			if data.places.has(cell):   # only air is left
+				data.put(cell, original_tile(cell))
+			heights.decks.erase(cell)
+		storeys.changed(cell)
+		tile_changed.emit(cell, old, type)
+		return
 	if heights.decks.has(cell):
 		if not Bridges.is_deck(type):
 			heights.decks.erase(cell)

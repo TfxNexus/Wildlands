@@ -37,7 +37,7 @@ func _ready() -> void:
 	var row := _tray(_shape_key)
 	for shape: String in Hammer.COST:
 		var slot := Hud.make_slot()
-		slot.tooltip_text = "%s\n%s" % [shape.capitalize(), Hammer.HINTS[shape]]
+		slot.tooltip_text = "%s\n%s" % ["Upper floor" if shape == Hammer.STOREY else shape.capitalize(), Hammer.HINTS[shape]]
 		slot.pressed.connect(func() -> void: _hammer.pick_shape(shape))
 		row.add_child(slot)
 		_shapes[shape] = slot
@@ -80,7 +80,8 @@ func refresh() -> void:
 	var drag: BuildDrag = _world.building.drag
 	var box: Rect2i = drag.house_box() if _hammer.shape == Hammer.HOUSE else Rect2i()
 	var counts := all.map(func(each: String) -> int: return _world.inventory.count(Hammer.RAW[each]))
-	var now := [_hammer.shape, kind, all, counts, box.size, drag.is_active(), Crafting.costless, Keybinds.name_of("build_shape"), Keybinds.name_of("build_kind")]
+	var up: Storeys.Plan = _storey()
+	var now := [up.price if up != null else {}, up.why if up != null else "", _hammer.shape, kind, all, counts, box.size, drag.is_active(), Crafting.costless, Keybinds.name_of("build_shape"), Keybinds.name_of("build_kind")]
 	if now == _shown:
 		return
 	_shown = now
@@ -93,16 +94,23 @@ func refresh() -> void:
 		Hud.mark_slot(_kinds[each], each == kind)
 	_title.text = title(box)
 	_title.add_theme_color_override("font_color", Color("ffe9a8") if _enough(box) else SHORT)
-	_hint.text = Hammer.HINTS[_hammer.shape]
+	_hint.text = up.why if up != null and up.why != "" else Hammer.HINTS[_hammer.shape]
 	_shape_key.text = Keybinds.name_of("build_shape")
 	_kind_key.text = Keybinds.name_of("build_kind")
 
 
 static func _picture(shape: String, kind: String) -> String:
-	return "build_house" if shape == Hammer.HOUSE else Hammer.piece_of(shape, kind)
+	return "build_" + shape if shape in Hammer.WHOLE else Hammer.piece_of(shape, kind)
+
+
+## What one more floor would be here, while you chose that.
+func _storey() -> Storeys.Plan:
+	return _world.storeys.plan(_world.controls.target_cell(), _hammer.kind()) if _hammer.shape == Hammer.STOREY else null
 
 
 func _price(box: Rect2i) -> Dictionary:
+	if _hammer.shape == Hammer.STOREY:
+		return _storey().price
 	return Hammer.house_price(box, _hammer.kind()) if _hammer.shape == Hammer.HOUSE else Hammer.worth(_hammer.piece())
 
 
@@ -115,8 +123,11 @@ func _enough(box: Rect2i) -> bool:
 func title(box: Rect2i) -> String:
 	var raw: String = Hammer.RAW[_hammer.kind()]
 	var name := ItemDefs.display_name(raw).to_lower()
-	var what := "House %d x %d" % [box.size.x, box.size.y] if _hammer.shape == Hammer.HOUSE else ItemDefs.display_name(_hammer.piece())
+	var what := "House %d x %d" % [box.size.x, box.size.y] if _hammer.shape == Hammer.HOUSE else "Upper floor" if _hammer.shape == Hammer.STOREY else ItemDefs.display_name(_hammer.piece())
 	if Crafting.costless:
 		return "%s: free" % what
-	var price := int(_price(box).values()[0])
+	var parts := _price(box)
+	if parts.is_empty():
+		return what
+	var price := int(parts.values()[0])
 	return "%s: %d %s, you have %d" % [what, price, name, _world.inventory.count(raw)]

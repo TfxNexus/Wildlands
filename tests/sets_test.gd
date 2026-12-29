@@ -121,7 +121,7 @@ func _recipes() -> void:
 		for of: String in kind.RAW:
 			var id: String = kind.piece_of(shape, of)
 			made[id] = true
-			if shape != "house" and not (ItemDefs.has_item(id) and ItemDefs.has_item(kind.RAW[of])):
+			if not shape in kind.WHOLE and not (ItemDefs.has_item(id) and ItemDefs.has_item(kind.RAW[of])):
 				_check(false, "the hammer makes %s, which does not exist" % id)
 	var missing: Array[String] = []
 	for set_name: String in WOODS + STONES + BRICKS:

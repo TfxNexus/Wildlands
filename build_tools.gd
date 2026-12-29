@@ -108,7 +108,7 @@ func put(cell: Vector2i, place: Array) -> void:
 	if top != WorldData.NOTHING and Bridges.is_deck(top):
 		_put_bridge(Levels.flat(cell), top)
 		return
-	if _world.heights.decks.has(cell):
+	if _world.heights.decks.has(cell) and not _world.storeys.has(cell):
 		return   # nothing stands on a bridge
 	if top == WorldData.NOTHING or not _allowed(cell, top):
 		return

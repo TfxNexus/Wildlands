@@ -13,7 +13,7 @@ static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4,
-	"window": 3, "fence": 2, "gate": 3, "pillar": 4}
+	"window": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3}
 const HAMMER_HITS := 2     # for anything it can build
 const FIRST_STONE := 6     # row of walls.png where the stone walls start
 const STONE_EXTRA := 3     # hits more than the same piece of wood takes
@@ -147,7 +147,9 @@ func place() -> void:
 
 ## Puts a piece down and takes its price out of your bag. Returns what is needed to take it back.
 func put(id: String, cell: Vector2i) -> Dictionary:
-	var before: Array = _world.data.at(cell)
+	if Storeys.is_stairs(id):
+		return _world.storeys.put_stairs(id, cell)
+	var before: Array = _world.data.at(cell) if not _world.storeys.is_gap(cell) else []
 	var old := ""
 	if replaces(id, cell) or (is_cover(id) and _world.cover_at(cell) != WorldData.NOTHING):
 		old = piece_at(cell)  # the old wall, floor or path makes room
@@ -162,7 +164,10 @@ func put(id: String, cell: Vector2i) -> Dictionary:
 ## A cell as it was before, when a piece is taken back.
 func restore(cell: Vector2i, place: Array) -> void:
 	GameState.storage.erase(cell)
-	_world.set_place(cell, place)
+	if place.is_empty():   # there was only air
+		_world.set_tile(cell, _world.original_tile(cell))
+	else:
+		_world.set_place(cell, place)
 	if GameState.bed == cell:
 		_choose_other_bed()
 
@@ -180,6 +185,8 @@ func keep(things: Dictionary, cell: Vector2i) -> void:
 ## True if this wall, window or door can take the place of the one that stands there, or this
 ## fence or gate of another. You get the old one back.
 func replaces(id: String, cell: Vector2i) -> bool:
+	if _world.storeys.is_gap(cell):
+		return false
 	var type: int = _world.get_tile(cell)
 	var there := TileDefs.get_def(type)
 	var mine := TileDefs.get_def(TileDefs.id_of(PIECES[id]))
@@ -195,8 +202,12 @@ func can_place(id: String, cell: Vector2i) -> bool:
 
 ## "" if it can go there, otherwise what is in the way, in words you can act on.
 func why_not(id: String, cell: Vector2i) -> String:
+	if _world.storeys.is_gap(cell):
+		if not is_cover(id):
+			return "There is no floor here. Lay one first"
+		return _world.storeys.floor_problem(cell) if not id in ["stepping_stones", "boardwalk", "cobbles"] else "Paths belong on the ground"
 	if _fits(id, cell):
-		return ""
+		return _world.storeys.stairs_problem(cell, id) if Storeys.is_stairs(id) else ""
 	if is_climb(id):
 		return "Point at the edge of a hill"
 	if id == "bridge":
@@ -225,7 +236,7 @@ func _fits(id: String, cell: Vector2i) -> bool:
 		return is_free(cell)
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
-	if not def["walkable"] or def.has("bridge") or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
+	if not def["walkable"] or def.has("bridge") or def.has("steps") or def.has("well") or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
 			or (not _world.heights.can_climb(cell, id == "stairs") if is_climb(id) else _world.heights.is_slope(cell)):
 		return false
 	if is_climb(id) and _world.inside.is_dug(Levels.on(cell, _world.heights.at(cell))):
@@ -263,6 +274,8 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 		why = "Someone is on it"
 	elif _world.world_to_cell(_world.player.position) == cell and not is_cover(id):
 		why = "Step out of it first"
+	else:
+		why = _world.storeys.keeps(cell, id)
 	if why != "":
 		if not quiet:
 			_world.hud.toast(why)
@@ -293,6 +306,8 @@ func best_tool(id: String) -> String:
 func _take_back(cell: Vector2i, id: String) -> void:
 	GameState.storage.erase(cell)
 	_world.set_tile(cell, _world.data.below_top(cell))
+	if Storeys.is_stairs(id):
+		_world.storeys.close_well(cell)
 	_world.effects.puff(cell)
 	_world.audio.play(best_tool(id))
 	_world.digging.pause()
@@ -308,6 +323,8 @@ func _give(things: Dictionary, cell: Vector2i) -> void:
 
 ## The item id of the placed piece on a cell, or "".
 func piece_at(cell: Vector2i) -> String:
+	if _world.storeys.is_gap(cell):
+		return ""
 	var type: int = _world.get_tile(_world.heights.climb_at(cell))
 	if Bridges.is_deck(type):
 		return "bridge"
@@ -362,7 +379,7 @@ func wake_position() -> Vector2:
 		for step: Vector2i in _world.DIRS4:
 			var next := cell + step
 			var wall := is_wall(next)
-			if not seen.has(next) and not wall and Vector2(next - GameState.bed).length() <= WAKE_REACH:
+			if not seen.has(next) and not wall and not _world.storeys.is_gap(next) and Vector2(next - GameState.bed).length() <= WAKE_REACH:
 				seen[next] = true
 				queue.append(next)
 	return Vector2.ZERO
@@ -389,6 +406,8 @@ func room(start: Vector2i) -> Array[Vector2i]:
 			var next: Vector2i = queue[i] + step
 			if seen.has(next) or is_wall(next):
 				continue
+			if _world.storeys.is_gap(next):   # an upper floor with a side open
+				return []
 			if queue.size() >= ROOM_LIMIT:
 				return []
 			seen[next] = true
