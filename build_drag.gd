@@ -20,6 +20,7 @@ var _plan := {}           # cell -> OK, SAME, SHORT or BAD
 var _looked := 0
 var _house := {}          # cell -> piece, while a whole house is planned (hammer.gd)
 var _house_for := []
+var _floors := {}         # cell -> the floor under it, while a plan is shown
 var _why := ""             # what stops the house
 var _steps: Array[Array] = []   # of what Building.put() returned
 
@@ -41,7 +42,7 @@ func is_active() -> bool:
 
 
 func start(piece: String, cell: Vector2i) -> bool:
-	if piece != Hammer.HOUSE:
+	if not piece in [Hammer.HOUSE, Hammer.PLAN, Hammer.COPY]:
 		if not can_drag(piece) and not (_world.building.hammer.is_held() and Building.is_cover(piece)):
 			return false
 		if not _world.building.can_place(piece, cell):
@@ -64,7 +65,7 @@ func move(cell: Vector2i) -> void:
 		return
 	_to = cell
 	_look()
-	if id == Hammer.HOUSE:
+	if id in Hammer.WHOLE:
 		return           # the bar tells its size and price
 	var fits := _plan.values().count(OK)
 	var short := _plan.values().count(SHORT)
@@ -101,6 +102,9 @@ func _look() -> void:
 	_looked = Time.get_ticks_msec()
 	if id == Hammer.HOUSE:
 		_plan = house_plan()
+		return
+	if id in Hammer.WHOLE:
+		_plan = {}
 		return
 	_plan = {}
 	var left: int = _world.building.hammer.stock(id)
@@ -142,6 +146,79 @@ func house_plan() -> Dictionary:
 			state = BAD
 		_plan_of_house[cell] = state
 	return _plan_of_house
+
+
+# --- A plan (plans.gd) ---------------------------------------------------------------------
+
+## The top left corner of the building you point at.
+func plan_corner() -> Vector2i:
+	return _world.building.hammer.plans.corner(_to if is_active() else _world.controls.target_cell(), _world.building.hammer.plans.now())
+
+
+## What would happen on every cell of it.
+func whole_plan() -> Dictionary:
+	var plans: Plans = _world.building.hammer.plans
+	var what := plans.now()
+	var at := plan_corner()
+	var wanted := [what, at, Time.get_ticks_msec() / LOOK_AGAIN]
+	if wanted == _house_for:
+		return _plan_of_house
+	_house_for = wanted
+	_house = {}
+	_floors = {}
+	_why = plans.problem(what, at)
+	_plan_of_house = {}
+	var down := plans.pieces(what)
+	for spot: Vector2i in down:
+		var ids: Array = down[spot]
+		var cell := at + spot
+		_house[cell] = ids[-1]
+		if ids.size() > 1:
+			_floors[cell] = ids[0]
+		var state := OK if _why == "" else SHORT
+		if ids.all(func(one: String) -> bool: return plans.is_there(one, cell)):
+			state = SAME
+		elif not ids.all(func(one: String) -> bool: return plans.is_there(one, cell) or _world.building.can_place(one, cell)):
+			state = BAD
+		_plan_of_house[cell] = state
+	return _plan_of_house
+
+
+func plan_problem() -> String:
+	whole_plan()
+	return _why
+
+
+## The floor under the piece on a cell, or "".
+func floor_on(cell: Vector2i) -> String:
+	return _floors.get(cell, "")
+
+
+func _finish_plan() -> int:
+	_house_for = []
+	var why := plan_problem()
+	var plans: Plans = _world.building.hammer.plans
+	var what := plans.now()
+	var at := plan_corner()
+	cancel()
+	if why != "":
+		_world.hud.toast(why, 2.5)
+		return 0
+	var steps := plans.build(what, at)
+	if steps.is_empty():
+		_world.hud.toast("That is there already")
+		return 0
+	note(steps)
+	for corner in [Vector2i.ZERO, Vector2i(what.size.x - 1, 0), Vector2i(0, what.size.y - 1), what.size - Vector2i.ONE]:
+		_world.effects.puff(at + corner)
+	_world.audio.play(_world.building.best_tool(what.things.values()[0]))
+	_world.hud.toast("%s is ready. Ctrl+Z takes it back" % what.title, 3.0)
+	return steps.size()
+
+
+## The box you drag to copy what stands in it.
+func copy_box() -> Rect2i:
+	return Rect2i(from.min(_to), (from - _to).abs() + Vector2i.ONE)
 
 
 ## The piece that goes on a cell.
@@ -188,6 +265,13 @@ func finish() -> int:
 		return 0
 	if id == Hammer.HOUSE:
 		return _finish_house()
+	if id == Hammer.PLAN:
+		return _finish_plan()
+	if id == Hammer.COPY:
+		var box := copy_box()
+		cancel()
+		_world.building.hammer.plans.copy(box)
+		return 0
 	_look()
 	var piece := id
 	var cells := _plan.keys().filter(func(cell: Vector2i) -> bool: return _plan[cell] == OK)
@@ -231,7 +315,7 @@ func undo() -> bool:
 		if done[0] > 0:
 			_world.audio.play(_world.building.best_tool(step[0]["id"]) if not step[0]["id"] in Hammer.WHOLE else "chop")
 			var one: bool = step.all(func(made: Dictionary) -> bool: return made["id"] == step[0]["id"])
-			_world.hud.toast("Took back %s%s" % ["the floor above" if step[0]["id"] == Hammer.STOREY else "the cellar" if step[0]["id"] == Hammer.CELLAR else ItemDefs.display_name(step[0]["id"]) if one else "the house", " x%d" % done[0] if one and done[0] > 1 else ""], 1.5)
+			_world.hud.toast("Took back %s%s" % ["the floor above" if step[0]["id"] == Hammer.STOREY else "the cellar" if step[0]["id"] == Hammer.CELLAR else ItemDefs.display_name(step[0]["id"]) if one else "the building", " x%d" % done[0] if one and done[0] > 1 else ""], 1.5)
 			return true
 	_world.hud.toast("Nothing to take back")
 	return false

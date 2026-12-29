@@ -734,3 +734,12 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **What stops it:** Stone and brick, for ever. The light of a campfire. Replacing the piece with stone while they gnaw. Settings, Play, "Slimes break wood".
 - **Kept gentle:** Only slimes, not animals or bosses. Only while you are near, never while you are away. Furniture, chests, floors and roofs are not touched, nor a wall that alone carries the floor above. What holds is mended at dawn, and half the material of what breaks is left there.
 - **Consequences:** Damage is not saved, so loading a game mends it. A wooden door in a stone wall is the weak spot; stone doors exist. Raids on towns come later and are separate. Numbers: "siege" in `data/balance.json`.
+
+## D-112: Plans are drawn with letters and built from what you carry
+- **Status:** Accepted and built in 2.6, awaiting the owner's approval
+- **Context:** The hammer could make an empty house. Furnishing one takes many clicks, and ready-made buildings existed only in creative mode.
+- **Decision:** Twelve plans in `data/plans.json`, a letter for each tile, without a material: hut, cottage, kitchen, storehouse, workshop, library, longhouse, inn, great hall, market stall, pen and garden. Walls, doors and floors take the material you picked, furniture a wood. They are the third page of the hammer's bar.
+- **Paying:** You need all the wood and stone at once, as for a house, so nothing is ever left half built. Things you craft (bed, chest, furnace, torch, banner) are placed if you carry them, otherwise their spot stays free, and the bar says which.
+- **Where:** The building lies on the far side of the tile you point at, whichever way you look, so you are not in its way. R turns it by a quarter.
+- **Your own:** A copy tool keeps what stands in a box as a blueprint file (`user://blueprints/`), trimmed to the pieces, with its roof, turned pieces and hangings, but not what is in chests. Six are shown; right click twice throws one away. Files of others are read with care: only what a hammer builds is used, and it is paid for like anything else.
+- **Consequences:** Plans have one floor; "Upper floor" and "Cellar" add to them afterwards. The creative list of blueprints stays as it was and shows your copies too, but pasting there leaves out roofs and hangings.

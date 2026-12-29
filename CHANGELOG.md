@@ -10,6 +10,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Plans (2.6)**
+- **Twelve ready-made buildings** on the third page of the hammer's bar (V): hut, cottage, kitchen, storehouse, workshop, library, longhouse, inn, great hall, market stall, pen and garden. In any material, furnished, with a roof.
+- **R turns a plan.** You see all of it before you build, and Ctrl+Z takes all of it back.
+- Beds, chests, torches and the like are placed too if you carry them.
+- **Copy your own building** with the last picture on the page, and put it down again.
+
 **Weak walls (2.6)**
 - **Slimes gnaw through wood** from day 6 (earlier on later islands): walls, windows, doors, fences and gates that stand between them and you. You see the hole grow and get a warning.
 - **Stone and brick always hold,** and so does wood in the light of a campfire.

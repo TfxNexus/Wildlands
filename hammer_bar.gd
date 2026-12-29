@@ -10,10 +10,16 @@ var _world: Node2D
 var _hammer: Hammer
 var _shapes := {}      # shape -> Button
 var _kinds := {}       # material -> Button
-var _tabs: Array[Button] = []   # house, furniture
+var _tabs: Array[Button] = []   # one for each page
+var _plan_slots := {}  # name in Plans -> Button
+var _shape_row: HBoxContainer
+var _plan_row: HBoxContainer
+var _plan_key := Label.new()
+var _sure := ""        # the one of your own that a second click throws away
 var _page_key := Label.new()
 var _title := Label.new()
 var _hint := Label.new()
+var _lacks := Label.new()       # what a plan has room for but you don't carry
 var _shape_key := Label.new()   # the key beside each row
 var _kind_key := Label.new()
 var _shown := []
@@ -29,23 +35,23 @@ func _init(world: Node2D) -> void:
 
 
 func _ready() -> void:
-	for label: Label in [_title, _hint]:
+	for label: Label in [_title, _hint, _lacks]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		label.add_theme_stylebox_override("normal", UiStyle.box("chip", 4, 1))
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
 	_hint.add_theme_color_override("font_color", PLAIN)
+	_lacks.add_theme_color_override("font_color", Color("9fd4ff"))
 	var tabs := HBoxContainer.new()
 	tabs.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tabs.add_theme_constant_override("separation", 2)
-	for i in 2:
+	for i in Hammer.PAGES.size():
 		var tab := Button.new()
-		tab.text = ["House", "Furniture"][i]
+		tab.text = Hammer.PAGES[i]
 		tab.focus_mode = Control.FOCUS_NONE
 		tab.pressed.connect(func() -> void:
-			if (_hammer.page() == Hammer.FURNITURE) != (i == 1):
-				_hammer.turn_page())
+			_hammer.turn_page(i))
 		tabs.add_child(tab)
 		_tabs.append(tab)
 	_page_key.add_theme_color_override("font_color", Color("ffd870"))
@@ -58,6 +64,8 @@ func _ready() -> void:
 		slot.pressed.connect(func() -> void: _hammer.pick_shape(shape))
 		row.add_child(slot)
 		_shapes[shape] = slot
+	_shape_row = row
+	_plan_row = _tray(_plan_key)
 	row = _tray(_kind_key)
 	for kind: String in Hammer.RAW:
 		var slot := Hud.make_slot()
@@ -95,10 +103,12 @@ func refresh() -> void:
 	var kind := _hammer.kind()
 	var all := _hammer.kinds()
 	var drag: BuildDrag = _world.building.drag
+	var plan: Plans.Plan = _hammer.plans.now() if _hammer.shape == Hammer.PLAN else null
+	var why := drag.plan_problem() if plan != null else ""
 	var box: Rect2i = drag.house_box() if _hammer.shape == Hammer.HOUSE else Rect2i()
 	var counts := all.map(func(each: String) -> int: return _world.inventory.count(Hammer.RAW[each]))
 	var up: Storeys.Plan = _storey()
-	var now := [up.price if up != null else {}, up.why if up != null else "", _hammer.shape, kind, all, counts, box.size, drag.is_active(), Crafting.costless, Keybinds.name_of("build_shape"), Keybinds.name_of("build_kind"), Keybinds.name_of("build_page"), Keybinds.name_of("restart")]
+	var now := [_hammer.plans.chosen, _hammer.plans.names(), plan, why, _sure, _hammer.plans.missing(plan) if plan != null else "", up.price if up != null else {}, up.why if up != null else "", _hammer.shape, kind, all, counts, box.size, drag.is_active(), Crafting.costless, Keybinds.name_of("build_shape"), Keybinds.name_of("build_kind"), Keybinds.name_of("build_page"), Keybinds.name_of("restart")]
 	if now == _shown:
 		return
 	_shown = now
@@ -108,18 +118,71 @@ func refresh() -> void:
 			continue
 		Hud.fill_slot(_shapes[shape], [_picture(shape, kind), 1])
 		Hud.mark_slot(_shapes[shape], shape == _hammer.shape)
+	_shape_row.get_parent().visible = _hammer.shape != Hammer.PLAN
+	_plan_row.get_parent().visible = _hammer.shape == Hammer.PLAN
+	(_kind_key.get_parent().get_parent() as Control).visible = _hammer.shape != Hammer.PLAN or Plans.ready_made().has(_hammer.plans.chosen)
+	if _hammer.shape == Hammer.PLAN:
+		_fill_plans()
 	for each: String in _kinds:
 		_kinds[each].visible = each in all
 		Hud.fill_slot(_kinds[each], [Hammer.RAW[each], _world.inventory.count(Hammer.RAW[each])])
 		Hud.mark_slot(_kinds[each], each == kind)
 	_title.text = title(box)
 	_title.add_theme_color_override("font_color", Color("ffe9a8") if _enough(box) else SHORT)
-	_hint.text = up.why if up != null and up.why != "" else hint_of(_hammer.shape)
-	for i in 2:
-		_tabs[i].modulate = Color.WHITE if (i == 1) == Hammer.FURNITURE.has(_hammer.shape) else Color(0.6, 0.6, 0.7)
+	_hint.text = up.why if up != null and up.why != "" else _plan_hint(plan, why) if _hammer.shape == Hammer.PLAN else hint_of(_hammer.shape)
+	var lacks: String = _hammer.plans.missing(plan) if plan != null else ""
+	_lacks.visible = lacks != ""
+	_lacks.text = "Placed too if you bring it: %s" % lacks
+	for i in _tabs.size():
+		_tabs[i].modulate = Color.WHITE if i == _hammer.page_of(_hammer.shape) else Color(0.6, 0.6, 0.7)
 	_page_key.text = Keybinds.name_of("build_page")
+	_plan_key.text = Keybinds.name_of("build_shape")
 	_shape_key.text = Keybinds.name_of("build_shape")
 	_kind_key.text = Keybinds.name_of("build_kind")
+
+
+## A small blueprint for each, made again when there are others.
+func _fill_plans() -> void:
+	var plans := _hammer.plans
+	if _plan_slots.keys() != plans.names():
+		for slot: Button in _plan_slots.values():
+			slot.free()
+		_plan_slots.clear()
+		for named: String in plans.names():
+			var slot := Hud.make_slot()
+			var icon: TextureRect = slot.get_node("Icon")
+			icon.texture = plans.make(named, "", "").picture() if Plans.is_own(named) else Icons.texture("plan_" + named)
+			slot.tooltip_text = plans.title_of(named) + ("\nRight click: throw it away" if Plans.is_own(named) else "" if named == Plans.COPY else "\n" + String(Plans.ready_made()[named]["info"]))
+			slot.pressed.connect(plans.pick.bind(named))
+			if Plans.is_own(named):
+				slot.gui_input.connect(_on_own_input.bind(named))
+			_plan_row.add_child(slot)
+			_plan_slots[named] = slot
+	for named: String in _plan_slots:
+		Hud.mark_slot(_plan_slots[named], named == plans.chosen)
+
+
+## The first right click asks.
+func _on_own_input(event: InputEvent, named: String) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	accept_event()
+	if _sure == named:
+		_sure = ""
+		_hammer.plans.forget.call_deferred(named)
+		_world.hud.toast("Threw away %s" % named.trim_prefix(Plans.OWN))
+	else:
+		_sure = named
+		_world.hud.toast("Right click again to throw away %s" % named.trim_prefix(Plans.OWN), 2.5)
+
+
+func _plan_hint(plan: Plans.Plan, why: String) -> String:
+	if plan == null:
+		return "Hold right click and drag over a building to keep it as a plan"
+	if why != "" and not why.begins_with("Needs"):
+		return why
+	return "%s. %s turns it" % [plan.info, Keybinds.name_of("restart")]
 
 
 static func hint_of(shape: String) -> String:
@@ -138,6 +201,8 @@ func _storey() -> Storeys.Plan:
 func _price(box: Rect2i) -> Dictionary:
 	if _storey() != null:
 		return _storey().price
+	if _hammer.shape == Hammer.PLAN:
+		return _hammer.plans.price(_hammer.plans.now()) if _hammer.plans.now() != null else {}
 	return Hammer.house_price(box, _hammer.kind()) if _hammer.shape == Hammer.HOUSE else Hammer.worth(_hammer.piece())
 
 
@@ -146,8 +211,25 @@ func _enough(box: Rect2i) -> bool:
 	return Crafting.costless or price.keys().all(func(raw: String) -> bool: return _world.inventory.count(raw) >= int(price[raw]))
 
 
+## "Cottage 7 x 6: 62 wood (you have 99)".
+func _plan_title() -> String:
+	var plan := _hammer.plans.now()
+	if plan == null:
+		return "Copy a building"
+	var what := "%s, %d x %d" % [plan.title, plan.size.x, plan.size.y]
+	if Crafting.costless:
+		return what + ": free"
+	var price := _price(Rect2i())
+	var parts: Array[String] = []
+	for raw: String in price:
+		parts.append("%d %s (%d)" % [price[raw], ItemDefs.display_name(raw).to_lower(), _world.inventory.count(raw)])
+	return "%s: %s" % [what, ", ".join(parts)]
+
+
 ## "Birch wall: 1 birch log each, you have 34".
 func title(box: Rect2i) -> String:
+	if _hammer.shape == Hammer.PLAN:
+		return _plan_title()
 	var raw: String = Hammer.RAW[_hammer.kind()]
 	var name := ItemDefs.display_name(raw).to_lower()
 	var what := "House %d x %d" % [box.size.x, box.size.y] if _hammer.shape == Hammer.HOUSE else "Upper floor" if _hammer.shape == Hammer.STOREY else "Cellar" if _hammer.shape == Hammer.CELLAR else ItemDefs.display_name(_hammer.piece())

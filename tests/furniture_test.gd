@@ -220,6 +220,7 @@ func _bar() -> void:
 		_key("build_shape")
 	_check(hammer.shape == "table", "round and round")
 	_key("build_page")
+	_key("build_page")
 	_check(hammer.piece() == "granite_wall", "and back to the walls")
 	_key("build_page")
 	_check(hammer.stock("pine_table") == 0 and hammer.stock("pine_chair") == 1, "it counts your logs")

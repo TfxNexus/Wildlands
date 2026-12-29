@@ -499,5 +499,18 @@
 	"shark_trophy",
 	"shelf",
 	"slime_king_trophy",
-	"wolf_trophy"
+	"wolf_trophy",
+	"plan_copy",
+	"plan_cottage",
+	"plan_garden",
+	"plan_hall",
+	"plan_hut",
+	"plan_inn",
+	"plan_kitchen",
+	"plan_library",
+	"plan_longhouse",
+	"plan_pen",
+	"plan_stall",
+	"plan_storehouse",
+	"plan_workshop"
 ]

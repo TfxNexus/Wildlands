@@ -77,6 +77,9 @@ static func turns(type: int) -> bool:
 
 ## R: turns the piece you point at, or the one you are about to place. False if there is none.
 func turn(cell: Vector2i) -> bool:
+	if _world.controls.held_piece() == Hammer.PLAN:
+		_world.building.hammer.plans.turn()
+		return true
 	var wall: Vector2i = _world.hangings.aimed()
 	if wall != Hangings.NONE and _world.hangings.turn(wall):
 		return true

@@ -125,6 +125,12 @@ func place() -> void:
 	if id == "":
 		_world.hud.toast("Nothing to place")
 		return
+	if id in Hammer.WHOLE:
+		if id in [Hammer.STOREY, Hammer.CELLAR]:
+			_world.controls.secondary()
+		elif drag.start(id, _world.target_cell()):
+			drag.finish()
+		return
 	if id == "bridge":
 		_world.bridges.build(_world.target_cell())
 		return

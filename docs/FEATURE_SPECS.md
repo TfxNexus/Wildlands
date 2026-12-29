@@ -212,6 +212,9 @@ All in `docs/WORLD_LAYERS.md`.
 - An upper floor needs a wall or pillar within 4 tiles below. Stairs join the levels. *(Built, D-106, storeys.gd: "Upper floor" on the hammer's bar adds a whole one.)*
 - Cellars: a room below the house with stairs. *(Built, D-107, cellars.gd: "Cellar" on the hammer's bar makes all of it.)*
 
+### Plans
+- The third page of the hammer's bar: twelve buildings in any material, and up to six copies of your own. One click builds it with roof, furniture and hangings, R turns it, Ctrl+Z takes it back. Beds, chests and other crafted things are placed if you carry them. *(Built, D-112, plans.gd.)*
+
 ### Weak walls
 - From difficulty level 5 (day 6 on the first island), night slimes that a wall, window, door, fence or gate of wood stops gnaw through it. Stone and brick always hold. *(Built, D-111, siege.gd. Off in Settings, Play.)*
 

@@ -15,6 +15,11 @@ static var folder := "user://blueprints"  # a variable so the tests can use thei
 var title := ""
 var size := Vector2i.ONE
 var cells := {}       # Vector2i from the top left -> [ground, cover, object] ids, or NOTHING
+## Only in those you copy with the hammer (plans.gd). Pasting in creative mode leaves them out.
+var ways := {}        # Vector2i -> which way a piece was turned
+var hung := {}        # Vector2i of a wall -> [item id, look]
+var roof := ""
+var roof_shape := 0
 
 
 ## Copies part of the world.
@@ -57,7 +62,34 @@ func to_dict() -> Dictionary:
 				var type := int(cells.get(Vector2i(x, y), [-1, -1, -1])[slot])
 				names.append("" if type == WorldData.NOTHING else String(TileDefs.get_def(type)["name"]))
 		level[SLOTS[slot]] = names
-	return {"version": VERSION, "name": title, "size": [size.x, size.y], "levels": [level]}
+	var out := {"version": VERSION, "name": title, "size": [size.x, size.y], "levels": [level]}
+	if roof != "":
+		out["roof"] = [roof, roof_shape]
+	if not ways.is_empty():
+		out["ways"] = ways.keys().map(func(at: Vector2i) -> Array: return [at.x, at.y, ways[at]])
+	if not hung.is_empty():
+		out["hung"] = hung.keys().map(func(at: Vector2i) -> Array: return [at.x, at.y] + hung[at])
+	return out
+
+
+## Roof, turned pieces and hangings. Rows of another kind are left out; plans.gd looks at what
+## the names mean.
+func _read_more(data: Dictionary) -> void:
+	var is_number := func(value: Variant) -> bool: return typeof(value) in [TYPE_FLOAT, TYPE_INT]
+	var rows := func(named: String, length: int) -> Array:
+		var all: Variant = data.get(named, [])
+		return [] if typeof(all) != TYPE_ARRAY else all.filter(func(row: Variant) -> bool:
+			return typeof(row) == TYPE_ARRAY and row.size() == length and is_number.call(row[0]) and is_number.call(row[1]) \
+				and is_number.call(row[-1]) and cells.has(Vector2i(int(row[0]), int(row[1]))))
+	for row: Array in rows.call("ways", 3):
+		ways[Vector2i(int(row[0]), int(row[1]))] = int(row[2])
+	for row: Array in rows.call("hung", 4):
+		if typeof(row[2]) == TYPE_STRING:
+			hung[Vector2i(int(row[0]), int(row[1]))] = [row[2], int(row[3])]
+	var top: Variant = data.get("roof")
+	if typeof(top) == TYPE_ARRAY and top.size() == 2 and typeof(top[0]) == TYPE_STRING and is_number.call(top[1]):
+		roof = top[0]
+		roof_shape = int(top[1])
 
 
 ## Returns null for anything that isn't a blueprint. Tiles this version doesn't know are
@@ -86,6 +118,7 @@ static func from_dict(data: Variant) -> Blueprint:
 				if WorldData.slot_of(type) == slot:
 					place[slot] = type
 			made.cells[Vector2i(x, y)] = place
+	made._read_more(data)
 	return made
 
 
