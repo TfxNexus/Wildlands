@@ -62,6 +62,7 @@ func _load(chunk: Vector2i) -> void:
 	_world._base.merge(cells, true)
 	WorldData.apply_changes(cells, GameState.places)
 	_world._grid.merge(cells, true)
+	_world.landmarks.rivers.loaded(chunk)
 
 
 func _unload(chunk: Vector2i) -> void:

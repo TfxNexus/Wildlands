@@ -18,6 +18,7 @@ const FIRST_COLUMN: Array[int] = [0, 4, 5, 6]   # in mouths.png; a southern mout
 
 ## What hangs over a hillside cave: columns of hanging.png.
 const HANGING := {"grassland": 0, "forest": 0, "swamp": 0, "snow": 1}
+const RIVER_IN := 2           # water that runs into the dark
 
 var _world: Node2D
 var _open := {}       # cells of the tunnel you are in -> steps to daylight
@@ -384,17 +385,28 @@ func _draw_mouth(cell: Vector2i) -> void:
 		_mouth_holder.add_child(part)
 		parts.append(part)
 		var hangs: int = HANGING.get(_world.biome_at(Levels.flat(cell)), -1)
-		if way == Vector2i.DOWN and hangs >= 0 and _world.landmarks.hollow.has(cell):
-			var over := Sprite2D.new()
-			over.texture = load("res://assets/art/hanging.png")
-			over.region_enabled = true
-			over.region_rect = Rect2(hangs * MOUTH_SIZE, 0, MOUTH_SIZE, MOUTH_SIZE)
-			part.add_child(over)
+		if way == Vector2i.DOWN and hangs >= 0 and _world.landmarks.hollow.has(cell) and not _by_river(cell):
+			_hang(part, hangs)
+		if way == Vector2i.DOWN and _world.get_tile(cell) == _world.T.WATER:
+			_hang(part, RIVER_IN)
 	if parts.is_empty():
 		return
 	_mouths[cell] = parts
 	if not _open.has(cell):
 		_world._chunks._set_object(cell, TileDefs.get_def(_world.get_tile(cell)))
+
+
+## Beside water that runs in, in the same mouth?
+func _by_river(cell: Vector2i) -> bool:
+	return range(-2, 3).any(func(x: int) -> bool: return _world.get_tile(cell + Vector2i(x, 0)) == _world.T.WATER)
+
+
+func _hang(mouth: Sprite2D, column: int) -> void:
+	var over := Sprite2D.new()
+	over.texture = load("res://assets/art/hanging.png")
+	over.region_enabled = true
+	over.region_rect = Rect2(column * MOUTH_SIZE, 0, MOUTH_SIZE, MOUTH_SIZE)
+	mouth.add_child(over)
 
 
 func _opens_south(cell: Vector2i) -> bool:

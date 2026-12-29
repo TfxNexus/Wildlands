@@ -161,6 +161,7 @@ func _ready() -> void:
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
 	_chunks = ChunkRenderer.new(self)
 	inside.start()
+	landmarks.rivers.start()
 	bridges = Bridges.new(self)
 	refresh_view()
 	player.interacted.connect(_gathering.interact)
@@ -557,6 +558,7 @@ func _show_change(cell: Vector2i, old: int) -> void:
 		return
 	_note_climb(cell, type)
 	if map != null and (old == T.WATER) != (type == T.WATER):  # how deep the water around it is
+		landmarks.rivers.changed(cell)
 		for x in range(-3, 4):
 			for y in range(-3, 4):
 				_depth.erase(cell + Vector2i(x, y))
@@ -606,7 +608,7 @@ func can_move_to(world_pos: Vector2) -> bool:
 ## The right kind of tile for the player: water on the raft, open ground on foot.
 func can_stand(world_pos: Vector2) -> bool:
 	var cell := world_to_cell(world_pos)
-	return get_tile(cell) == T.WATER if player.boating else TileDefs.is_walkable(get_tile(cell)) and not heights.is_cliff(cell)
+	return get_tile(cell) == T.WATER and not heights.is_cliff(cell) if player.boating else TileDefs.is_walkable(get_tile(cell)) and not heights.is_cliff(cell)
 
 
 ## Slimes and animals can't use doors.

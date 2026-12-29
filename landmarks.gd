@@ -61,7 +61,9 @@ var _chests := {}   # Vector2i -> Sprite2D
 var _reachable := {}  # cells you can walk to from the start (clearing trees and rocks)
 var _big: Array = []  # [middle of the picture, Array of the Sprite2D parts that stand up]
 var hollow := {}         # cells inside hills that never had rock in them: the hillside caves
+var rivers: Rivers
 var _planned := {}  # endless map: regions already decided
+var _begun := {}    # those where only the river is still to come
 var _cleared := {}  # endless map: cell -> floor tile under a site
 var _drawn := false
 
@@ -70,6 +72,7 @@ static var _places := {}
 
 func _init(world: Node2D) -> void:
 	_world = world
+	rivers = Rivers.new(world, self)
 
 
 ## Chooses the sites and clears the ground under them. Changes `grid`, so call it
@@ -205,7 +208,7 @@ func prepare(chunk: Vector2i) -> bool:
 		for y in REGION:
 			if not _world.map.generator.heights.prepare(region * REGION + Vector2i(x, y)):
 				return false
-	return true
+	return GameState.world_gen < Rivers.GEN or (rivers.prepare(region) and _plan_step(region))
 
 
 ## Endless map: decides the site (if any) of the area this chunk is in. Everything it
@@ -214,18 +217,32 @@ func plan_region(chunk: Vector2i) -> void:
 	var region := Vector2i(floori(chunk.x / float(REGION)), floori(chunk.y / float(REGION)))
 	if _planned.has(region):
 		return
-	_planned[region] = true
 	if Levels.of(region * REGION * EndlessGenerator.CHUNK) != 0:  # the ways down reach below and into hills
+		_planned[region] = true
 		if GameState.world_gen >= WAYS_GEN:
 			plan_region(Levels.flat(chunk * EndlessGenerator.CHUNK) / EndlessGenerator.CHUNK)
 		return
+	while not _plan_step(region):
+		pass
+
+
+## First the places, then the river a little at a time. True when the area is decided.
+func _plan_step(region: Vector2i) -> bool:
+	if _begun.has(region):
+		if rivers.step(region):   # last: it goes round everything else
+			_begun.erase(region)
+			_planned[region] = true
+		return _planned.has(region)
 	if Showrooms.LAND.intersects(Rect2i(region * REGION * EndlessGenerator.CHUNK, Vector2i.ONE * REGION * EndlessGenerator.CHUNK)):
-		return  # kept free for the test rooms of creative mode
+		_planned[region] = true
+		return true  # kept free for the test rooms of creative mode
 	if WorldGenerator.cell_rand(_world.world_seed, region, 23) % 100 < SITE_PERCENT:
 		_plan_site(region)
 	if GameState.world_gen >= WAYS_GEN:
 		_plan_way(region)
 		_plan_hillside(region)
+	_begun[region] = true
+	return false
 
 
 func _plan_site(region: Vector2i) -> void:
@@ -282,7 +299,7 @@ func _plan_way(region: Vector2i) -> void:
 
 func _is_free(cell: Vector2i) -> bool:
 	return Vector2(cell - _world.map.spawn).length() > SPAWN_CLEAR \
-		and not sites.any(func(s: Dictionary) -> bool: return Vector2(s["cell"] - cell).length() < WAY_APART)
+		and not sites.any(func(s: Dictionary) -> bool: return s["type"] != "waterfall" and Vector2(s["cell"] - cell).length() < WAY_APART)
 
 
 ## A cave that opens in the southern face of a hill: you just walk in. Steps at its end lead on
@@ -299,44 +316,68 @@ func _plan_hillside(region: Vector2i) -> void:
 			var x := corner.x + 10 + (from + i * 7) % 44
 			for y in range(corner.y + 14, corner.y + 56):
 				var low := Vector2i(x, y)
-				if heights.at(low + Vector2i.UP) > heights.at(low) and _is_free(low) and _open_hillside(low, room):
+				if heights.at(low + Vector2i.UP) > heights.at(low) and _is_free(low) and has_hillside_room(low, room, 2):
+					open_hillside(low, room)
 					return
 
 
-## `low`: the ground right in front of the left half of the mouth.
-func _open_hillside(low: Vector2i, room: Vector2i) -> bool:
+## `low`: the ground right in front of the left end of a mouth `wide` tiles wide.
+func has_hillside_room(low: Vector2i, room: Vector2i, wide: int) -> bool:
 	var generator: EndlessGenerator = _world.map.generator
 	var heights := generator.heights
 	var level := heights.at(low) + 1
-	for x in range(-room.x - 1, room.x + 3):   # solid hill all round, and level ground in front
+	for x in range(-room.x - 1, room.x + wide + 1):   # solid hill all round, and level ground in front
 		for y in range(-room.y - 1, 2):
 			var top := low + Vector2i(x, y)
 			if heights.slope_on(top) != null or _blocked.has(top) or under_picture.has(top) and y < 0:
 				return false
-			if (y < 0 and heights.at(top) < level) or (y >= 0 and x in [-1, 0, 1, 2] and (heights.at(top) != level - 1 or heights.is_face(top) or generator.is_water(top))):
+			if (y < 0 and heights.at(top) < level) or (y >= 0 and x >= -1 and x <= wide and (heights.at(top) != level - 1 or heights.is_face(top) or generator.is_water(top))):
 				return false
+	return true
+
+
+## `wet`: a river runs in along the left side of a mouth three tiles wide.
+func open_hillside(low: Vector2i, room: Vector2i, wet: bool = false) -> void:
+	var generator: EndlessGenerator = _world.map.generator
+	var level := generator.heights.at(low) + 1
+	var wide := 3 if wet else 2
 	var floor_id := TileDefs.id_of("CAVE_FLOOR")
 	for along in range(1, room.y + 1):
-		for across in (range(0, 2) if along < 4 else range(-room.x, room.x + 2)):
-			if along in [4, room.y] and across in [-room.x, room.x + 1]:
+		for across in (range(0, wide) if along < 4 else range(-room.x, room.x + wide)):
+			if along in [4, room.y] and across in [-room.x, room.x + wide - 1]:
 				continue  # rounded
 			var cell := Levels.on(low + Vector2i(across, -along), level)
 			hollow[cell] = true
-			_cleared[cell] = floor_id
-	var steps := Levels.on(low + Vector2i(0, 1 - room.y), level)
+			_cleared[cell] = TileDefs.id_of("WATER") if wet and across < 2 + int(along == room.y - 1) and along < room.y else floor_id
+	var steps := Levels.on(low + Vector2i(3 if wet else 0, 1 - room.y), level)
 	_cleared[steps] = TileDefs.id_of("CAVE_STAIRS")
-	_cleared[Levels.on(low + Vector2i(room.x + 1, 1 - room.y), level)] = TileDefs.id_of("CRYSTAL")
-	for x in range(-1, 3):       # nothing grows in the doorway
+	_cleared[Levels.on(low + Vector2i(-room.x if wet else room.x + 1, 1 - room.y), level)] = TileDefs.id_of("CRYSTAL")
+	for x in range(-1, wide + 1):  # nothing grows in the doorway
 		for y in 2:
 			var type: int = generator.tile_at(low + Vector2i(x, y))
 			if not TileDefs.is_walkable(type) or TileDefs.get_def(type).has("hazard"):
 				var biome: String = TileDefs.get_def(type).get("biome", "")
 				_cleared[low + Vector2i(x, y)] = TileDefs.id_of(FLOOR.get(biome, "GRASS"))
-	sites.append({"type": "hillside", "cell": low, "biome": TileDefs.get_def(generator.tile_at(low)).get("biome", "")})
+	sites.append({"type": "river cave" if wet else "hillside", "cell": low + Vector2i(2 if wet else 0, 0), "biome": TileDefs.get_def(generator.tile_at(low)).get("biome", "")})
 	_dig_below(Levels.flat(steps))
 	if _world.inside != null:
 		_world.inside.note_hollow()
-	return true
+
+
+func put_water(cell: Vector2i) -> void:
+	_cleared[cell] = TileDefs.id_of("WATER")
+
+
+## Cells in an area on the surface that something of ours needs: sites, their pictures and
+## what was cleared for them, also the tops over hillside caves.
+func taken_in(area: Rect2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for x in range(area.position.x, area.end.x):
+		for y in range(area.position.y, area.end.y):
+			var cell := Vector2i(x, y)
+			if _cleared.has(cell) or under_picture.has(cell) or _blocked.has(cell) or hollow.has(Levels.on(cell, 1)):
+				out.append(cell)
+	return out
 
 
 ## The room under a way down, with its ladder, and a passage to the nearest cave, so that you
@@ -436,8 +477,8 @@ func draw() -> void:
 
 
 func _add_sprite(site: Dictionary) -> void:
-	if site["type"] == "hillside":
-		return  # interior.gd draws its mouth
+	if site["type"] in ["hillside", "river cave", "waterfall"]:
+		return  # drawn by interior.gd and rivers.gd
 	var s := Sprite2D.new()
 	var size := CHEST_SIZE
 	var column := 2
@@ -563,6 +604,7 @@ func picture_at(cell: Vector2i) -> Sprite2D:
 
 ## These places are all on the surface.
 func show_level(level: int) -> void:
+	rivers.show_level(level)
 	for place: Array in pictures:
 		(place[0] as Sprite2D).visible = level == 0
 	for place: Array in _big:

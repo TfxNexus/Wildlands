@@ -13,6 +13,9 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Rock that carries a slope, stairs, a ladder, a hole or a ruin can't be dug away; a message says why.
 - Creative, Go: "Into a hill" digs a tunnel with a small room into the nearest hillside. The brush and undo work in there too.
 - **New ways down into the caves**, in new worlds: sinkholes in grassland and desert, hollow trees in forest and swamp, blue crevasses in the snow, dry wells beside ruins, and **hillside caves** that you simply walk into, with roots or icicles over the mouth and steps down at the end. The lone boulder in the mountains is now a **mine head**, in older worlds too.
+- **Rivers and waterfalls**, in new worlds: a river starts at a spring on a hill, winds along the top, falls over the cliff once for every level and ends in a lake, the sea or a pond. Some run into the side of a hill, where you can walk in along the bank to steps further down.
+- Rivers are real water: drink, fish, sail and bridge them. A raft can't go over a fall. Fill in the river above a fall and it stops; dig it out and it falls again.
+- Creative, Go: "Waterfall" and "River cave".
 - They are joined to the caves: you can walk from one to the next below ground and come out somewhere else.
 - **Daylight falls in** under sinkholes, crevasses, wells and holes you dug. It follows the hour, so a bright ray shows you the way out by day.
 - Going down no longer goes through a black screen: the surface grows and fades past you.

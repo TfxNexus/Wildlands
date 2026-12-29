@@ -440,8 +440,14 @@ def daylight():
 
 
 def hanging():
-    """Two 32 px cells, laid over mouths.png: roots, icicles."""
-    img = Image.new("RGBA", (64, 32))
+    """32 px cells, laid over mouths.png: roots, icicles, a river that runs in."""
+    img = Image.new("RGBA", (96, 32))
+    for x in range(8, 24):
+        for y in range(17, 32):
+            t = (y - 17) / 14
+            sparkle = (x * 5 + y * 3) % 17 == 0 and y > 22
+            tone = rgb("62a8e6") if sparkle else rgb("3d86d0") if (x + y * 3) % 13 == 0 else rgb("2a64a8")
+            img.putpixel((64 + x, y), tone[:3] + (int(255 * min(1, round(t * 6 + 0.4) / 6)),))
     for x, long in ((8, 9), (10, 5), (13, 7), (17, 4), (20, 8), (22, 12)):
         for i in range(long):
             bend = round(math.sin(i * 0.6 + x))

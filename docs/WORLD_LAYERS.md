@@ -73,7 +73,7 @@ Built in 2.5 (D-099): hillside cave, sinkhole, hollow tree, crevasse, well, mine
 | **Sinkhole** | Grassland, desert | A wide pit; you see the cave floor below, and from below a shaft of daylight |
 | **Hollow tree** | Forest, swamp | A giant trunk with a ladder of roots inside |
 | **Crevasse** | Snow | A blue crack; drop in, climb out by rope |
-| **River cave** | Rivers | Take the boat in |
+| **River cave** (built, D-100) | Rivers | Walk in along the bank; the boat stays outside for now |
 | **Sea cave** | Rocky coasts | Entrance at the waterline |
 | **Well, cellar, ruin stairs** | Villages, ruins | Man-made, leads to a built place |
 | **Mine head** | Mountains | Wooden frame with a lift, rails coming out |

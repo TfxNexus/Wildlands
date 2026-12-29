@@ -172,7 +172,7 @@ The new shape of the overworld. Design: `docs/WORLD_LAYERS.md`.
 - [x] Ladders and stairs on any edge of a hill, and natural ramps on every side (D-087)
 - [x] Rope and bridges; walk under and over a bridge (D-098)
 - [x] New ways down: hillside caves, sinkholes with daylight falling in, wells, crevasses, hollow trees, mine heads, dug shafts (replaces the lone boulder entrance; D-099)
-- [ ] Waterfalls and rivers that follow the slope; rivers that run into caves
+- [x] Waterfalls and rivers that follow the slope; rivers that run into caves (D-100)
 - [x] High ground matters: see further, shoot further, colder peaks
 - [x] Map shows height with shading; the level you are on is shown beside the coordinates
 

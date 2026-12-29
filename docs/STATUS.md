@@ -3,10 +3,10 @@
 > **Update this file at the end of every work session.** Older session notes are in git history and `CHANGELOG.md`.
 
 - **Last updated:** 2026-12-29
-- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built and the caves have a level of their own; you can dig into hillsides, rope bridges join them, and there are many ways down into the caves; waterfalls and rivers are next. The plan is in `docs/ROADMAP.md`.
+- **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built and the caves have a level of their own; you can dig into hillsides, rope bridges join them, there are many ways down into the caves, and rivers with waterfalls. All its tasks are built; the owner's check is next. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.4.0` on 2026-12-28 (earlier: `v2.2.0`, `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.4.0`.
-- **Godot:** 4.8 stable. **World gen:** 9 (slopes that climb, more hills; 8 has broad hills with cliffs two tiles high; 7 and 6 have low cliffs, 5 and before are flat). **Save version:** 8.
-- **Tests:** 44 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
+- **Godot:** 4.8 stable. **World gen:** 11 (rivers; 10 has more ways down; 9 has slopes that climb, more hills; 8 has broad hills with cliffs two tiles high; 7 and 6 have low cliffs, 5 and before are flat). **Save version:** 8.
+- **Tests:** 45 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-29).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
@@ -14,7 +14,7 @@
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
 5. **2.3 Ground and materials** (D-074 to D-084) and **2.4 Creative workshop** (D-085) are built.
-6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-096), caves are on level -1 (D-089), you can dig into hillsides (D-097) and there are ropes and bridges (D-098); and there are new ways down (D-099); all wait for the owner's check. The owner asked on 2026-12-29 to go on without checking in between. Next: waterfalls and rivers. Read `docs/WORLD_LAYERS.md` first.
+6. **2.5 Heights and ways down:** hills, ramps, ladders, stairs and hopping down are built (D-086 to D-096), caves are on level -1 (D-089), you can dig into hillsides (D-097) and there are ropes and bridges (D-098); there are new ways down (D-099), and rivers with waterfalls (D-100); all wait for the owner's check. The owner asked on 2026-12-29 to go on without checking in between. All tasks of 2.5 are built; after the check comes its release, then 2.6 (Homes and halls).
 
 ## Decisions needed from the owner
 | Question | Why now | Suggested |
@@ -25,6 +25,10 @@
 Built and passing the tests, but not confirmed by hand.
 
 **2.5** (start a **new** world: old ones stay flat)
+- [ ] **Rivers (new world):** creative (B), Go: "Waterfall" and "River cave". Does the water look like it really falls? Follow a river from its spring to its end
+- [ ] Walk into a river cave along the bank and take the steps down
+- [ ] Raft, fishing rod, waterskin and a rope bridge on a river
+- [ ] Fill in the river right above a fall with sand, then dig it out again
 - [ ] **New world:** creative (B), Go: visit a sinkhole, hollow tree, crevasse, well, mine head and hillside cave. Do they fit the land around them?
 - [ ] Go down a sinkhole by day and by night, look at the ray of light, walk through the caves and find another way out
 - [ ] Walk into a hillside cave, take the steps down and come back up: you should be in the hill again
