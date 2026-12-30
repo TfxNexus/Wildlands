@@ -31,7 +31,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Mine cart:** place it on rails, right click it, hold a direction. Is the speed fun, and does it go where you steer at a crossing? Right click gets you out.
 - [ ] **Chest cart:** walk against it to push it. Does it roll far enough? Push it with your own cart too.
 - [ ] **Lift:** build one on the surface, ride down, build another on the station below: now it goes to the Deeps. Is up and down clear in the middle?
-- [ ] Creative, B, Go, "mine": the old mine has a track with a cart round it (new worlds, or mines you have not seen).
+- [ ] Creative, B, Go, "mine": the old mine has a track with a cart round it (any world made since the chasms came).
 - [ ] **Ten houses underground:** new world, creative, B, Go: miners' hall, hunters' lodge, snowed-in outpost, sunken temple, mushroom farm, old boathouse, alchemist's house, crystal observatory, house on the water, old prison. Which one do you like least?
 - [ ] Walk in by the door. Do doors, lamps and chests work, and can you take a chair, a lamp or a wall with you? Is it still gone when you come back?
 - [ ] Do the creatures inside make it exciting, or are the rooms too small to fight in?

@@ -61,7 +61,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `waterfall.png` | 192×72 | Four frames of 48×72 side by side: a fall two tiles wide and two high, edge at y 14, foam at y 47 (`draw_waterfall.py`) |
 | `river_in.png` | 128×160 | River in a cave mouth, 32×40 cells laid over `mouths.png`: 4 frames across; rows: no bank, left, right, both. Cut from `water.png` and `foam.png`, so run `draw_waterfall.py` again when those change |
 | `digging.png` | 64×144 | Columns: three dig stages and the hole. One row per natural terrain (1 to 9), so the soil fits the ground |
-| `paths.png` | 256×384 | Six paths (stepping stones, boardwalk, cobbles, bricks, white and blue bricks), 4 rows each: the quarters of a pattern of 2 × 2 tiles. Columns: the sides where the path goes on (1 north, 2 east, 4 south, 8 west). `draw_paths.py`, which also makes the icons |
+| `paths.png` | 256×448 | Seven paths (stepping stones, boardwalk, cobbles, bricks, white and blue bricks, rails), 4 rows each: the quarters of a pattern of 2 × 2 tiles. Columns: the sides where the path goes on (1 north, 2 east, 4 south, 8 west). `draw_paths.py`, which also makes the icons |
 | `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
 | `bobber.png` | 8×8 | Fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
