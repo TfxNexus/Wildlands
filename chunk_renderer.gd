@@ -659,7 +659,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		var vein := Sprite2D.new()
 		vein.texture = _sheet("veins")["texture"]
 		vein.region_enabled = true
-		vein.region_rect = Rect2((1 if rock & 4 else 0) * size, int(def["vein"]) * size, size, size)
+		vein.region_rect = Rect2((2 + _rand(cell, 11) % 4 if rock & 4 else _rand(cell, 11) % 2) * size, int(def["vein"]) * size, size, size)
 		vein.offset = s.offset
 		s.add_child(vein)
 	if def.get("connects", false) or def.get("half", false):

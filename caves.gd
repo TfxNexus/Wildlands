@@ -12,6 +12,9 @@ const SINK_ZOOM := 1.35      # how much what you leave grows as you go down past
 const SHAFT_RADIUS := 62.0   # px that the daylight reaches
 
 var _world: Node2D
+const LIGHT_SPEED := 0.08   # how fast the light takes the colour of the next region, per second
+
+var _lit_level := 0
 var under := false  # the player is underground
 var _place := ""    # the underground place you are in
 var _told_water := false  # the drinking hint has been shown
@@ -46,7 +49,12 @@ func update() -> void:
 	if _world.level == Levels.DEEPS and not _told_deep:
 		_told_deep = true
 		_world.hud.toast("The Deeps. Better ore, and stronger creatures", 4.0)
-	_world.clock.set_underground(now, _world.level <= Levels.DEEPS)
+	if now != _world.clock.underground or now:
+		var at: Vector2i = _world.world_to_cell(_world.player.position)
+		var regions: CaveRegions = _world.regions_of(at)
+		var jump: bool = _world.level != _lit_level   # through a shaft: at once
+		_lit_level = _world.level
+		_world.clock.set_underground(now, regions.light(at) if regions != null else DayNight.CAVE_COLOR, 1.0 if jump else LIGHT_SPEED * _world.get_process_delta_time())
 	if now != under:
 		under = now
 		_world.audio.play_music("night" if under or _world.clock.is_night() else "day")

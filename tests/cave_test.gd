@@ -35,7 +35,7 @@ func _initialize() -> void:
 	var ladder := Levels.on(mouth, -1)
 	_check(w.caves.under and w.get_tile(ladder) == T.CAVE_EXIT, "you are underground by a ladder")
 	_check(w.world_to_cell(w.player.position) == ladder + Vector2i.DOWN, "standing below the ladder")
-	_check(w.clock.color == DayNight.CAVE_COLOR and w.spawner.underground, "it is dark and slimes may come")
+	_check(w.clock.color == w.regions.light(w.world_to_cell(w.player.position)) and w.spawner.underground, "it is dark and slimes may come")
 
 	var found := {}
 	for x in range(-80, 81):

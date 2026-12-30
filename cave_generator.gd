@@ -21,10 +21,19 @@ const KEY := {".": "CAVE_FLOOR", "#": "SUPPORT", "i": "IRON_ORE", "c": "COAL", "
 static var rules := 5
 
 const ROCK := -1
+## What each kind of cave has of its own (D-120), in the order of CaveRegions.NAMES. Every ore is
+## everywhere, so nobody gets stuck, but this one lies in far bigger veins. "" is any gem.
+const PLANTS: Array[String] = ["PALE_CAP", "SWEET_ROOT", "FROST_BELL", "STONE_PEAR", "PUFFBALL", "SEA_GRAPES"]
+const RICH: Array[String] = ["IRON_ORE", "COPPER_ORE", "SILVER_ORE", "GOLD_ORE", "COAL", "TIN_ORE"]
+const RICH_GEMS: Array[String] = ["", "AMBER_VEIN", "QUARTZ_VEIN", "RUBY_VEIN", "EMERALD_VEIN", "SAPPHIRE_VEIN"]
+const RICHER := 0.1        # off the threshold of that ore
+const PLANT_REGION := 6    # tiles: at most one plant in each
+const PLANT_PERCENT := 90
 const HALL := 0.36   # noise above this is a great hall, from Chasms.GEN on
 
 var deeps: DeepGenerator   # the level below
 var chasms: Chasms
+var kinds: CaveKinds       # set by the endless map; without it all caves are alike
 var _seed: int
 var _tunnels: FastNoiseLite
 var _rooms: FastNoiseLite
@@ -81,7 +90,32 @@ func tile_at(cell: Vector2i) -> int:
 	if bridge != "":
 		return TileDefs.id_of(bridge)
 	var dug := _dug_at(cell)
+	if dug == TileDefs.id_of("CAVE_FLOOR") and has_own(cell) and _has_plant(cell):
+		return TileDefs.id_of(PLANTS[kinds.at(cell)])
 	return dug if dug != ROCK else rock_at(cell)
+
+
+## Does the kind of cave decide what is here? Not in older worlds, nor inside hills.
+func has_own(cell: Vector2i) -> bool:
+	return rules >= Chasms.GEN and kinds != null and Levels.is_cave(cell)
+
+
+## One spot in most areas: in the open, or against a wall to the north. You can always walk past.
+func _has_plant(cell: Vector2i) -> bool:
+	if not is_plant_spot(_seed, cell) or chasms.at(cell) != Chasms.NOTHING:
+		return false
+	for step: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i(-1, 1), Vector2i.DOWN, Vector2i(1, 1)]:
+		if not is_plain(cell + step):
+			return false
+	return _dug_at(cell + Vector2i.UP) == ROCK or [Vector2i(-1, -1), Vector2i.UP, Vector2i(1, -1)].all(func(step: Vector2i) -> bool: return is_plain(cell + step))
+
+
+static func is_plant_spot(world_seed: int, cell: Vector2i) -> bool:
+	var region := Vector2i((Vector2(cell) / PLANT_REGION).floor())
+	var at := cell - region * PLANT_REGION
+	return at.x == 1 + WorldGenerator.cell_rand(world_seed, region, 71) % (PLANT_REGION - 2) \
+		and at.y == 1 + WorldGenerator.cell_rand(world_seed, region, 72) % (PLANT_REGION - 2) \
+		and WorldGenerator.cell_rand(world_seed, region, 73) % 100 < PLANT_PERCENT
 
 
 ## The floor or water of tunnels and rooms, or ROCK.
@@ -102,8 +136,9 @@ func _dug_at(cell: Vector2i) -> int:
 
 ## Solid rock, with ore and gems in it. Also what hills are made of.
 func rock_at(cell: Vector2i) -> int:
+	var rich := RICH[kinds.at(cell)] if has_own(cell) else ""
 	for tile: String in _veins:
-		if (_veins[tile][0] as FastNoiseLite).get_noise_2d(cell.x, cell.y) > float(_veins[tile][1]):
+		if (_veins[tile][0] as FastNoiseLite).get_noise_2d(cell.x, cell.y) > float(_veins[tile][1]) - (RICHER if tile == rich else 0.0):
 			return TileDefs.id_of(tile)
 	if _gems.get_noise_2d(cell.x, cell.y) > GEM_RARITY:
 		return TileDefs.id_of(gem_of(cell))
@@ -112,6 +147,8 @@ func rock_at(cell: Vector2i) -> int:
 
 ## The kind of gem that this stretch of rock holds.
 func gem_of(cell: Vector2i) -> String:
+	if has_own(cell) and not Levels.is_deep(cell) and RICH_GEMS[kinds.at(cell)] != "":
+		return RICH_GEMS[kinds.at(cell)]
 	var patch := Vector2i(floori(cell.x / float(GEM_PATCH)), floori(cell.y / float(GEM_PATCH)))
 	return GEMS[WorldGenerator.cell_rand(_seed, patch, 37) % GEMS.size()]
 

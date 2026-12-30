@@ -27,6 +27,7 @@ func _init(world_seed: int, world_gen: int = 5) -> void:
 	_seed = world_seed
 	heights = Heights.new(self, world_seed, world_gen)
 	_caves = CaveGenerator.new(world_seed)
+	_caves.kinds = CaveKinds.new(world_seed, _wild)
 	_rules = JSON.parse_string(FileAccess.get_file_as_string(WorldGenerator.CLIMATE))
 	_height = WorldGenerator._noise(world_seed, 0.03)
 	_height.fractal_octaves = 4
@@ -65,6 +66,11 @@ func shaft_in(region: Vector2i) -> Variant:
 ## The chasms and rivers of the level a cell is on.
 func chasms_of(cell: Vector2i) -> Chasms:
 	return _caves.deeps.chasms if Levels.is_deep(cell) else _caves.chasms
+
+
+## The kind of cave below a cell: a place in CaveRegions.NAMES.
+func cave_kind(cell: Vector2i) -> int:
+	return _caves.kinds.at(cell)
 
 
 ## The region of the Deeps at a cell of theirs: a place in CaveRegions.DEEP_NAMES.

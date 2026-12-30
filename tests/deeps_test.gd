@@ -136,7 +136,7 @@ func _shaft() -> void:
 	await process_frame
 	_check(_here() == Levels.on(shaft, -2) + Vector2i.DOWN, "you stand by the ladder")
 	_check(w.difficulty_level() == before + 3, "more dangerous down here")
-	_check(w.clock.underground and w.clock.below and w.clock.color == DayNight.DEEP_COLOR, "darker than the caves")
+	_check(w.clock.underground and w.clock.color == w.deep_regions.light(w.world_to_cell(w.player.position)) and w.clock.color.get_luminance() < DayNight.CAVE_COLOR.get_luminance(), "darker than the caves")
 	_check(w.spawner.underground and w.caves._shafts.is_empty(), "creatures at any hour, no daylight")
 	var made: Node2D = w.spawner.spawn_at(_here() + Vector2i(0, 1))
 	_check(made != null and made.level == -2, "a slime down here is on your level")

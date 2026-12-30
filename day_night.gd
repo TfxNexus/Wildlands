@@ -15,14 +15,13 @@ const DAWN_COLOR := Color(0.95, 0.72, 0.62)
 const DAY_COLOR := Color(1, 1, 1)
 const DUSK_COLOR := Color(1.0, 0.7, 0.52)
 const CAVE_COLOR := Color(0.52, 0.5, 0.64)  # dark at any hour
-const DEEP_COLOR := Color(0.45, 0.46, 0.64)   # darker still, but plants shine there
 
 var time := START_TIME
 var day := 1
 var running := true
 var pace := 1.0           # creative mode: days pass this many times as fast
 var underground := false
-var below := false        # in the Deeps
+var glow := CAVE_COLOR    # the light of the caves where you are (cave_regions.gd)
 var deep := 0.0           # how far you are inside a hill: 0 in daylight, 1 in the dark
 
 var _gradient := Gradient.new()
@@ -56,11 +55,15 @@ func advance(seconds: float) -> void:
 	_tint()
 
 
-func set_underground(value: bool, deeper: bool = false) -> void:
-	if value != underground or deeper != below:
-		underground = value
-		below = deeper
-		_tint()
+## `light` is the colour of the region; it changes slowly while you walk from one to the next.
+func set_underground(value: bool, light: Color = CAVE_COLOR, step: float = 1.0) -> void:
+	if not value and not underground:
+		return
+	if value and not underground:
+		step = 1.0
+	underground = value
+	glow = Color(move_toward(glow.r, light.r, step), move_toward(glow.g, light.g, step), move_toward(glow.b, light.b, step))
+	_tint()
 
 
 func set_deep(value: float) -> void:
@@ -70,7 +73,7 @@ func set_deep(value: float) -> void:
 
 
 func _tint() -> void:
-	color = DEEP_COLOR if below else CAVE_COLOR if underground else _gradient.sample(time)
+	color = glow if underground else _gradient.sample(time)
 	if deep > 0.0 and not underground and color.get_luminance() > CAVE_COLOR.get_luminance():
 		color = color.lerp(CAVE_COLOR, deep)
 

@@ -1,21 +1,20 @@
 class_name CaveRegions
 extends RefCounted
 ## The kinds of cave (2.7, D-117), and the regions of the Deeps (D-118), which follow their own
-## map (deep_generator.gd). For the caves, what lies above decides: ice caves under snow, root caves
-## under forest and so on. Only the look depends on it, so nothing is saved.
+## map (deep_generator.gd). For the caves, what lies above decides (cave_kinds.gd). This is their
+## look, light and colours on the map; what grows and lies there is up to the generators.
 ## Rock and floor of every region have the same outline. A shader picks the region for each
 ## pixel from a small map with one pixel per tile, and lets the line between two run ragged.
 
 const NAMES: Array[String] = ["Granite caves", "Root caves", "Ice caves", "Sandstone halls", "Fungus bogs", "Sea caves"]
 const DEEP_NAMES: Array[String] = ["Glowcap forest", "Crystal fields", "Sunless sea", "Buried city"]
-const UNDER := {"mountains": 0, "grassland": 0, "forest": 1, "snow": 2, "desert": 3, "swamp": 4, "beach": 5, "water": 5}
 const WEIGHT: Array[int] = [6, 11, 6, 6, 14, 4]   # forest and swamp lie in small pieces between sea and rock
 ## On the map: floor and rock.
 const MAP := [["2c2438", "5a4f6a"], ["3a281c", "6e5238"], ["3c6890", "9cc8e4"], ["7a5430", "c8965a"], ["28341e", "5c7040"], ["2c4a50", "6c9494"]]
 const DEEP_MAP := [["2e2446", "7a68a0"], ["464183", "a3a4da"], ["3e4c5a", "7e9aa2"], ["4e464f", "b0a496"]]
-const AREA := 8        # tiles that share one kind
-const REACH := 3       # areas each way that have a say: the land changes too often for a cave to copy it
-const JITTER := 5.0    # tiles that the border between two kinds strays
+## The light that is there without any lamp, all about as strong.
+const LIGHT: Array[String] = ["858099", "998274", "7690b4", "a88a72", "7c9474", "6e92a0"]
+const DEEP_LIGHT: Array[String] = ["628a9c", "7872b4", "5c7c9e", "8c7a7e"]
 const SIZE := 256      # tiles across before the map starts again: more than is ever drawn
 
 const PICK := """shader_type canvas_item;
@@ -56,18 +55,11 @@ var _picture: ImageTexture
 var _changed := false
 var _on := true
 var _level: int
-var _areas := {}   # area -> region
-var _lands := {}   # area -> the kind its own middle asks for, -1 for none
-var _known := {}   # cell without its level -> region
-var _stray_x: FastNoiseLite
-var _stray_y: FastNoiseLite
 
 
 func _init(world: Node2D, level: int = Levels.CAVES) -> void:
 	_world = world
 	_level = level
-	_stray_x = WorldGenerator._noise(world.world_seed + 61, 0.09)
-	_stray_y = WorldGenerator._noise(world.world_seed + 62, 0.09)
 	_picture = ImageTexture.create_from_image(_image)
 	var deep := level == Levels.DEEPS
 	_dress(rock_paint, load("res://assets/art/pack/deep_region_rock.png" if deep else "res://assets/art/pack/region_rock.png"), "")
@@ -103,41 +95,15 @@ static func kind_named(name: String, among: Array[String] = NAMES) -> int:
 	return among.find(name.left(1).to_upper() + name.substr(1))
 
 
-## The kind of cave below (or at) a cell: a place in NAMES.
+## The region of a cell of this level: a place in names().
 func at(cell: Vector2i) -> int:
-	cell = Levels.flat(cell)
-	if not _known.has(cell):
-		if _known.size() > 40000:
-			_known.clear()
-		if _level == Levels.DEEPS:
-			_known[cell] = _world.map.generator.deep_region(Levels.on(cell, _level))
-			return _known[cell]
-		var spot := Vector2(cell) + Vector2(_stray_x.get_noise_2d(cell.x, cell.y), _stray_y.get_noise_2d(cell.x, cell.y)) * JITTER * 2.0
-		_known[cell] = _area(Vector2i((spot / AREA).floor()))
-	return _known[cell]
+	var generator: EndlessGenerator = _world.map.generator
+	return generator.deep_region(Levels.on(cell, _level)) if _level == Levels.DEEPS else generator.cave_kind(cell)
 
 
-## What most of the land above an area is.
-func _area(area: Vector2i) -> int:
-	if not _areas.has(area):
-		var votes: Array[int] = []
-		votes.resize(NAMES.size())
-		votes.fill(0)
-		for x in range(-REACH, REACH + 1):
-			for y in range(-REACH, REACH + 1):
-				var land := _land(area + Vector2i(x, y))
-				if land >= 0:
-					votes[land] += WEIGHT[land]
-		_areas[area] = votes.find(votes.max())
-	return _areas[area]
-
-
-func _land(area: Vector2i) -> int:
-	if not _lands.has(area):
-		# asks the generator, not the world: that would load the chunks around
-		var tile: int = _world.map.generator._wild(area * AREA + Vector2i.ONE * (AREA / 2))
-		_lands[area] = UNDER.get(TileDefs.get_def(tile).get("biome", ""), -1)
-	return _lands[area]
+## The light down here (D-120).
+func light(cell: Vector2i) -> Color:
+	return Color(String((DEEP_LIGHT if _level == Levels.DEEPS else LIGHT)[at(cell)]))
 
 
 ## A cell of the caves is drawn: puts its region on the map of the shader.

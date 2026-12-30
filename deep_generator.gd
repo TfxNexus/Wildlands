@@ -18,6 +18,11 @@ const VEINS := [["GOLD_ORE", 0.52, 43], ["SILVER_ORE", 0.48, 44], ["IRON_ORE", 0
 const GEM_RARITY := 0.5
 ## The regions (D-118), in the order of CaveRegions.DEEP_NAMES, each about 70 tiles across.
 enum { FOREST, CRYSTALS, SEA, CITY }
+## What each has of its own (D-120), as in cave_generator.gd. The forest has its glowcaps.
+const PLANTS: Array[String] = ["", "GLASS_LILY", "MOON_REED", "GHOST_ORCHID"]
+const RICH: Array[String] = ["COAL", "SILVER_ORE", "IRON_ORE", "GOLD_ORE"]
+const RICH_GEMS: Array[String] = ["EMERALD_VEIN", "", "SAPPHIRE_VEIN", "RUBY_VEIN"]
+const RICHER := 0.1
 const REGION_SIZE := 72.0
 const CRYSTAL_GEMS := 0.32  # GEM_RARITY in the crystal fields
 const SEA_GLOWCAPS := 45    # percent
@@ -81,7 +86,12 @@ func tile_at(cell: Vector2i) -> int:
 	if is_open(cell):
 		if _is_lake(cell):
 			return TileDefs.id_of("WATER")
-		return TileDefs.id_of(_thing_at(cell))
+		var thing := _thing_at(cell)
+		var plant := PLANTS[region_at(cell)]
+		if thing == "CAVE_FLOOR" and plant != "" and CaveGenerator.rules >= Chasms.GEN and CaveGenerator.is_plant_spot(_seed, cell) \
+				and chasms.at(cell) == Chasms.NOTHING and _has_floor(cell, 1) and not _near_shaft(cell):
+			return TileDefs.id_of(plant)
+		return TileDefs.id_of(thing)
 	return _rock_at(cell)
 
 
@@ -203,11 +213,12 @@ func _rock_at(cell: Vector2i) -> int:
 	var region := region_at(cell)
 	if region == CITY and _halls.get_noise_2d(cell.x, cell.y) > -0.3:
 		return TileDefs.id_of("CAVE_WALL")   # built, so there is no ore in it
+	var own := CaveGenerator.rules >= Chasms.GEN
 	for tile: String in _veins:
-		if (_veins[tile][0] as FastNoiseLite).get_noise_2d(cell.x, cell.y) > float(_veins[tile][1]):
+		if (_veins[tile][0] as FastNoiseLite).get_noise_2d(cell.x, cell.y) > float(_veins[tile][1]) - (RICHER if own and tile == RICH[region] else 0.0):
 			return TileDefs.id_of(tile)
 	if _gems.get_noise_2d(cell.x, cell.y) > (CRYSTAL_GEMS if region == CRYSTALS else GEM_RARITY):
-		return TileDefs.id_of(_caves.gem_of(cell))
+		return TileDefs.id_of(RICH_GEMS[region] if own and RICH_GEMS[region] != "" else _caves.gem_of(cell))
 	return TileDefs.id_of("CAVE_WALL")
 
 

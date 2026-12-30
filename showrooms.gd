@@ -12,7 +12,7 @@ const SETS: Array[String] = ["", "BIRCH_", "PINE_", "PALM_", "MANGROVE_", "CHARR
 const SET_PIECES := {"#": "WALL", "o": "WINDOW", "D": "DOOR", ".": "FLOOR", "I": "PILLAR", "+": "FENCE", "=": "GATE", "S": "STAIRCASE", "h": "HALFWALL"}
 const HOUSE: Array[String] = ["##o##", "o..So", "#...#", "#oDo#", "+   +", "+I I+", "hh=++"]
 const APART := 128                            # tiles between two rooms
-const SIZE := Vector2i(56, 36)
+const SIZE := Vector2i(60, 36)
 
 # The reference scene (2.2). ground, tree, stump, animal
 const STRIPS := [["GRASS", "FOREST", "STUMP", "boar"], ["DESERT", "CACTUS", "CACTUS_STUMP", "scorpion"], ["SNOW", "SNOW_FOREST", "SNOW_STUMP", "wolf"]]

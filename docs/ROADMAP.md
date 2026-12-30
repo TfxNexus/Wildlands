@@ -208,7 +208,9 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Caves follow the land above (their look, D-117; plants, ore, creatures and places per region are the task further down): root caves under forest, ice caves under snow, sandstone halls under desert, fungus bogs under swamp, sea caves under coasts
 - [x] Deeps regions: glowcap forest, crystal fields, sunless sea, buried city (D-118)
 - [x] Shapes worth exploring: halls, winding passages, chasms, underground rivers, bridges (D-119)
-- [ ] Every region has its own plants, ore, three creatures, two places and light colour
+- [x] Every region has its own plant, ore and light colour (D-120)
+- [ ] Every region has its own three creatures
+- [ ] Every region has its own two places
 - [ ] Ten new underground places built from blueprints, among them camp, collapsed mine, shrine, nest, library and forge
 - [ ] Mine carts and rails; lifts between levels
 - [ ] Cave-ins only where the rock looks cracked, never at random

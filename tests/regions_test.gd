@@ -32,8 +32,8 @@ func _run() -> void:
 		var kind: int = regions.at(cell)
 		seen[kind] = true
 		var biome: String = TileDefs.get_def(w.map.generator._wild(cell)).get("biome", "")
-		if regions.UNDER.has(biome):
-			var count: Dictionary = below.get_or_add(regions.UNDER[biome], {})
+		if CaveKinds.UNDER.has(biome):
+			var count: Dictionary = below.get_or_add(CaveKinds.UNDER[biome], {})
 			count[kind] = int(count.get(kind, 0)) + 1
 	_check(seen.size() == kinds, "all %d kinds are found (%d)" % [kinds, seen.size()])
 	for land: int in below:

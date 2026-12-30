@@ -10,6 +10,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Plants, ore and light of every region (2.7)**
+- **Nine new plants underground.** Pale caps in granite caves, sweet roots under forest, frost bells under snow, stone pears under desert, puffballs under swamp, sea grapes under coasts; in the Deeps glass lilies, moon reeds and ghost orchids, next to the glowcaps. They feed you, quench thirst, heal, cure poison or give fibre, and grow back. Pale caps and sweet roots also go in a stew.
+- **Every region is rich in one ore and one gem**: iron in granite, copper under forest, silver under snow, gold under desert, coal under swamp, tin under coasts. All ores are still found everywhere.
+- **Every region has its own light**, from warm brown to icy blue. It changes slowly as you walk.
+- **New gems in the rock**: sapphires, rubies, emeralds, amber and quartz are now clean cut stones set into the rock, with six pictures each, in softer colours.
+- Plants and ore for worlds made from now on (and with the last development version); the light and the gems for all.
+
 **Chasms, underground rivers and old bridges (2.7)**
 - **Chasms** split the caves and the Deeps. In the caves, keep walking against the edge and you fall into the Deeps right below: it hurts, but it is the fastest way down. The ones in the Deeps have no bottom you can reach.
 - **Rivers** wind through the dark with banks on both sides, and join into lakes.

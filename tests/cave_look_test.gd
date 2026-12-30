@@ -61,9 +61,9 @@ func _run() -> void:
 			"QUARTZ_VEIN", "AMBER_VEIN", "RUBY_VEIN", "SAPPHIRE_VEIN", "EMERALD_VEIN"][i]
 		w.set_tile(at, TileDefs.id_of(name))
 		var vein := _vein(chunks, at)
-		_check(vein.region_rect == Rect2(0, i * 24, 24, 24), "%s shows in the rock face" % name)
+		_check(vein.region_rect.position.x <= 24.0 and vein.region_rect.position.y == i * 24.0, "%s shows in the rock face" % name)
 	w.set_tile(at + Vector2i(0, 1), rock)
-	_check(_vein(chunks, at).region_rect.position.x == 24.0, "and differently once it is walled in")
+	_check(_vein(chunks, at).region_rect.position.x >= 48.0, "and differently once it is walled in")
 	var lit := func(by: Vector2i) -> bool: return chunks.objects[at + by].get_children().any(func(c: Node) -> bool: return c.texture == chunks._glow)
 	_check(lit.call(Vector2i.ZERO) and lit.call(Vector2i(0, -2)), "buried ore lights the rock around it")
 	_check(not lit.call(Vector2i(0, -3)), "but not far")

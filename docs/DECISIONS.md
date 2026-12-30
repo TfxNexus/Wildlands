@@ -805,3 +805,13 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Not filled:** no block fills a chasm. A bridge is the way across.
 - **Which worlds:** `world_gen` 13. Caves of older worlds must not change under what was built there. This also leaves the Deeps of worlds made before today without them.
 - **Not in the sunless sea** (water enough), and no rivers in the buried city.
+
+## D-120: A plant, an ore and a light for every region
+- **Status:** Accepted and built in 2.7, awaiting the owner's approval
+- **Context:** The ten regions looked different but played the same. The roadmap asks for plants, ore, three creatures, two places and a light colour for each. That is too much for one step, so it is split: these three first, then creatures, then places.
+- **Plants:** one for each region, at most one in every 6 by 6 tiles, always with room to pass. Each is useful in the place it grows: puffballs cure poison in the bogs, stone pears hold water under the desert. The moon reed gives plain fibre rather than an item of its own.
+- **Ore:** every ore stays everywhere, so nobody gets stuck, but each region has one that lies in veins about two to four times as common, and one kind of gem. Granite caves and crystal fields keep all gems.
+- **Light:** only a colour, about equally strong everywhere, and it drifts from one to the next while you walk.
+- **Which worlds:** those with `world_gen` 13. That version was never released, so there is no new one; plants may appear on bare floor of worlds made with it.
+- **Where the kinds of cave are** moved to `cave_kinds.gd`, because the generator needs it now, not only the look.
+- **Gems in the rock:** the owner found them poorly drawn. Every tile had the same picture, in harsh colours with a black line. Now they are lit like the crystals of the Deeps, lie in a dark hollow in the rock, and there are two pictures for the face of a wall and four for its top.

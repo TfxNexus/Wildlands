@@ -213,40 +213,90 @@ def seams(put, tones, y0, ore, col):
             put(x + 1, y, tones[3])
 
 
-def crystals(put, tones, spots):
-    """Cut stones that grow out of one place: (x, y of the foot, lean, height, half width)."""
-    for x0, y0, lean, tall, half in spots:
-        shape = {}
-        for i in range(tall):
-            y = y0 - i
-            mid = x0 + lean * i / tall
-            w = half if i < tall - half * 1.6 else (tall - i) / 1.6
-            for x in range(math.ceil(mid - w), math.floor(mid + w) + 1):
-                side = (x - mid) / max(half, 1)
-                shape[x, y] = 3.6 if side < -0.25 else 2.5 if side < 0.3 else 1.3
-                if i > tall - half * 1.6 and side < 0.2:
-                    shape[x, y] = 4
-        for x, y in shape:
-            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                if (x + a, y + b) not in shape:
-                    put(x + a, y + b, tones[0])
-        for (x, y), tone in shape.items():
-            put(x, y, pick(tones, tone))
+# soft, clean colours, dark to light; the first is the line round a stone
+GEMS = [hexed("3b3450", "665c84", "9288b4", "beb6d8", "e2ddf0", "fbf9ff"),      # quartz
+        hexed("4a2620", "8c4a24", "c67c30", "eaac4c", "f8d68a", "fff6d8"),      # amber
+        hexed("46182e", "82284a", "bc4664", "e07484", "f4aeb0", "ffeceb"),      # ruby
+        hexed("232a56", "3c508e", "5c7cc0", "86a8e0", "bcd4f6", "f2f9ff"),      # sapphire
+        hexed("16383a", "24685a", "3e9c78", "70c896", "b4e8bc", "f0ffee")]      # emerald
+# (x, y of the foot, which way it points in degrees from up, length, half its width), the back ones
+# first. Two for the face of a wall, then four for the top of the rock.
+GEM_SPOTS = [
+    [(8, 20, -28, 6, 1.6), (15, 20, 24, 7, 1.8), (11.5, 21, -4, 8, 2.5)],
+    [(14, 20, 14, 8, 2.4), (9, 21, -18, 6, 2.0), (17, 21, 44, 4, 1.3)],
+    [(9, 18, -34, 7, 1.9), (15, 17, 30, 8, 2.1), (12, 19, -3, 11, 2.9), (16.5, 20, 58, 5, 1.5)],
+    [(10, 14, 62, 9, 2.4), (14, 19, -48, 10, 2.8), (8.5, 19, -80, 4, 1.4)],
+    [(9.5, 19, -14, 9, 2.7), (15, 20, 22, 6, 2.0), (6.5, 20, -50, 4, 1.4)],
+    [(13, 15, 18, 8, 2.3), (9, 20, -60, 5, 1.7), (12, 20, 76, 7, 2.1)]]
+
+
+def gem(tones, x0, y0, turn, tall, half):
+    """One cut stone lying or standing at any angle: three long faces, a cut tip, light from the
+    north west. {(x, y): colour}, with a line round it."""
+    way = (math.sin(math.radians(turn)), -math.cos(math.radians(turn)))
+    side = (-way[1], way[0])
+    lit = -(side[0] * 0.75 + side[1] * 0.65)                  # how much its right face looks at the light
+    tip = half * 1.5
+    shape = {}
+    for x in range(CELL):
+        for y in range(CELL):
+            dx, dy = x + 0.5 - x0, y + 0.5 - y0
+            up, off = dx * way[0] + dy * way[1], dx * side[0] + dy * side[1]
+            wide = half * (0.88 + 0.12 * min(1, max(0, up) / (tall * 0.5))) if up < tall - tip else half * (tall - up) / tip
+            if not -0.4 <= up <= tall or abs(off) > wide:
+                continue
+            at = off / max(half, 0.1)
+            tone = 2.9 + (0.95 * lit if at > 0.34 else -0.95 * lit if at < -0.3 else 0.25) + 0.7 * (up / tall - 0.5)
+            if up > tall - tip:
+                tone += 0.75 if at * lit > -0.2 else 0.2       # the cut tip catches the light
+            shape[x, y] = pick(tones, max(1, min(4.6, tone)))
+    ridge = [(math.floor(x0 + way[0] * u - side[0] * half * 0.3 * (1 if lit < 0 else -1)), math.floor(y0 + way[1] * u - side[1] * half * 0.3 * (1 if lit < 0 else -1)))
+             for u in (tall * 0.62, tall * 0.74)]
+    if half >= 1.9:
+        for p in ridge:
+            if p in shape:
+                shape[p] = tones[5]
+    line = {(x + a, y + b): tones[0] for x, y in shape for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + a, y + b) not in shape}
+    return {**line, **shape}
+
+
+def pocket(cell, spots, seed):
+    """The hollow in the rock that they sit in: only shade, so it takes the colour of any rock."""
+    def inside(x, y):
+        best = 9.0
+        for x0, y0, turn, tall, half in spots:
+            for u in (0, 0.3, 0.6):
+                cx, cy = x0 + math.sin(math.radians(turn)) * tall * u, y0 - math.cos(math.radians(turn)) * tall * u
+                best = min(best, math.hypot((x + 0.5 - cx) * 0.9, y + 0.5 - cy) - half - 1.5 + u)
+        return best + 1.6 * (rnd(x // 2, y // 2, seed) - 0.5)
+    for x in range(4, 20):
+        for y in range(3, 23):
+            d = inside(x, y)
+            if d < 0:
+                cell.putpixel((x, y), (12, 9, 24, 150 if d < -1 else 105))
+
+
+def gems(cell, tones, spots, seed):
+    spots = [(x, y - 1.5, turn, tall, half) for x, y, turn, tall, half in spots]
+    pocket(cell, spots, seed)
+    for spot in spots:
+        for (x, y), c in gem(tones, *spot).items():
+            if 4 <= x < 20 and 2 <= y < 23:
+                cell.putpixel((x, y), tuple(c[:3]) + (255,))
 
 
 def veins():
-    sheet = Image.new("RGBA", (CELL * 2, CELL * len(ORES)))
+    """Six pictures of each: two for the face of a wall, four for the top of the rock."""
+    sheet = Image.new("RGBA", (CELL * 6, CELL * len(ORES)))
     for ore, colours in enumerate(ORES):
         tones = [rgb(c) for c in colours]
-        for col in (0, 1):
+        for col in range(6):
             cell = Image.new("RGBA", (CELL, CELL))
             put = lambda x, y, c: cell.putpixel((x, y), tuple(c[:3]) + (255,)) if 4 <= x < 20 and 2 <= y < 24 else None
-            y0 = 12 if col == 0 else 9                       # in the face, or on the top
             if ore >= GEMS_FROM:
-                y = 21 if col == 0 else 20
-                crystals(put, tones, [(8, y - 1, -2, 7, 1.5), (15, y - 1, 3, 8, 1.5), (11, y, 0, 11, 2.2), (14, y + 1, 1, 5, 1.2), (7, y + 1, -1, 4, 1.0)])
+                gems(cell, GEMS[ore - GEMS_FROM], GEM_SPOTS[col], col)
             else:
-                seams(put, tones, 16 if col == 0 else 15, ore, col)
+                seams(put, tones, 16 if col < 2 else 15, ore, col)
             sheet.paste(cell, (col * CELL, ore * CELL))
     sheet.save(os.path.join(PACK, "veins.png"))
 
@@ -255,7 +305,7 @@ def glow():
     """Only light: the stones of the rock show through."""
     sheet = Image.new("RGBA", (GLOW * len(ORES), GLOW))
     for ore, colours in enumerate(ORES):
-        tint = rgb(colours[3])
+        tint = GEMS[ore - GEMS_FROM][3] if ore >= GEMS_FROM else rgb(colours[3])
         for x in range(GLOW):
             for y in range(GLOW):
                 light = 1 - math.hypot(x - 39.5, y - 39.5) / 34

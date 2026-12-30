@@ -23,6 +23,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `region_rock.png` | 1536×3840 | Five times the layout of `cave_rock.png`: root, ice, sandstone, fungus, sea (`draw_regions.py`). All must keep the same outline |
 | `deep_region_rock.png`, `../deep_region_floor.png` | 1536×2304, 896×48 | The same for the Deeps: crystal, sunless, city (`draw_regions.py`). The glowcap forest uses `deep_rock.png` |
 | `../chasm.png` | 1024×1536 | 16 px cells, laid out as `cave_rock.png` (which neighbours are chasm too, pattern of 4×2 tiles), three times: first tile below the northern rim, second, further down (`draw_chasms.py`). Grey; the game tints it like the rock around |
+| `../cave_plants.png` | 96×288 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
 | `../deep_things.png` | 480×64 | 48×64 px cells, the tile at the bottom in the middle: crystals ×3, crystal spires ×2, giant glowcaps ×2, old pillars ×2, city lamp (`draw_deep_things.py`). Crystals are clean prisms with three faces and one bright ridge, soft blue and lilac, standing in rock; nothing floats |
 | `../region_floor.png` | 896×80 | Rows like those of `ground.png`, same order |
 | `../region_decor.png` | 128×144 | 16 px, eight things that lie on the floor of each, same order, then forest, crystal, sunless, city |
@@ -95,7 +96,7 @@ Since 1.7 the game loads these from `pack/`, not the script-drawn versions above
 |---|---|
 | `walls.png`, `furniture.png`, `floor.png`, `props.png`, `structures.png` | Same layout as the script-drawn sheet of the same name |
 | `cave_rock.png` | 768×384, 24 px cells: cave rock for every set of rock neighbours. The set is a number (1 N, 2 E, 4 S, 8 W, 16 NE, 32 SE, 64 SW, 128 NW; a corner only counts when both sides beside it do). Column = number % 16, row = number / 16; the right half is the same for odd columns of the map. 47 are used |
-| `veins.png` | 24 px cells drawn over the rock. Rows: copper, coal, iron, gold. Columns: in a rock face, in solid rock |
+| `veins.png` | 24 px cells drawn over the rock. Rows: copper, coal, iron, gold, tin, silver, quartz, amber, ruby, sapphire, emerald. Columns: two for the face of a wall, four for the top of the rock (`draw_rock.py`) |
 | `ore_glow.png` | 80 px cells, one per ore: the rock around it, faintly lit. Laid over the 25 tiles around the ore, only on solid rock |
 | `cave.png` | 24 px cells: columns 0-6 no longer used, then ladder, furnace ×2, torch ×2, anvil, cave chest closed and open, mine support, crystal (no longer used, see `deep_things.png`) |
 

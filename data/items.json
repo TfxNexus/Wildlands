@@ -445,6 +445,14 @@
 		{"id": "iron_halfwall", "name": "Iron half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony", "material": "iron"},
 		{"id": "iron_roof", "name": "Iron roof", "hide_empty": true, "info": "Covers a closed room, one piece per tile inside", "material": "iron"},
 		{"id": "mine_shaft", "name": "Mine shaft", "hide_empty": true, "info": "Place it in the caves: a way down to the Deeps"},
-		{"id": "glowcap", "name": "Glowcap", "food": 8, "hide_empty": true, "info": "A mushroom that shines. Burns in a torch as well as coal"}
+		{"id": "glowcap", "name": "Glowcap", "food": 8, "hide_empty": true, "info": "A mushroom that shines. Burns in a torch as well as coal"},
+		{"id": "pale_cap", "name": "Pale cap", "food": 11, "hide_empty": true, "info": "Grows in granite caves. Safe to eat, also in a stew"},
+		{"id": "sweet_root", "name": "Sweet root", "food": 16, "hide_empty": true, "info": "Grows in root caves. Good in a stew"},
+		{"id": "frost_bell", "name": "Frost bell", "drink": 24, "heal": 6, "hide_empty": true, "info": "Grows in ice caves. Full of clear water"},
+		{"id": "stone_pear", "name": "Stone pear", "food": 10, "drink": 20, "hide_empty": true, "info": "Grows in sandstone halls"},
+		{"id": "puffball", "name": "Puffball", "food": 5, "cures": true, "hide_empty": true, "info": "Grows in fungus bogs. Cures poison"},
+		{"id": "sea_grapes", "name": "Sea grapes", "food": 8, "drink": 8, "hide_empty": true, "info": "Grow in sea caves"},
+		{"id": "glass_lily", "name": "Glass lily", "heal": 22, "hide_empty": true, "info": "Grows in the crystal fields of the Deeps"},
+		{"id": "ghost_orchid", "name": "Ghost orchid", "heal": 10, "well_fed": 120, "hide_empty": true, "info": "Grows in the buried city. You feel rested for a while"}
 ]
 }
