@@ -262,6 +262,14 @@
 			{"item": "hide_cap", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"},
 			{"item": "boar_trophy", "min": 1, "max": 1, "chance": 0.1, "rarity": "rare"}
 		],
+		"stag": [
+			{"item": "venison", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "hide", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"}
+		],
+		"deer": [
+			{"item": "venison", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
 		"wolf": [
 			{"item": "wolf_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
 			{"item": "hide", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"},

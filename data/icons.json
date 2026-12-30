@@ -590,5 +590,7 @@
 	"plan_keep",
 	"plan_lodge",
 	"plan_temple",
-	"plan_tower"
+	"plan_tower",
+	"cooked_venison",
+	"venison"
 ]

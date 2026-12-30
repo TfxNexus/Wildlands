@@ -10,6 +10,15 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Life between places (2.8)**
+- **Deer herds:** a stag with two to four does in meadows and forests. When one takes fright, all of them run. They give **venison**, raw and cooked, and hide.
+- **Birds** (robin, bluebird, sparrow, bunting, crow, gull) fly in, hop and peck, and take off together when you come close. Now and then a flock passes high over the land.
+- **Butterflies** in four colours by day, and **frogs** on the banks, which jump into the water with a splash.
+- **Travellers** on the roads by day: a trader with a pack mule, an explorer, or a guard on patrol. They stop to talk and trade.
+- **Fishing boats** on lakes and the sea. The fisher rows from spot to spot, goes home in the evening, and makes way for your raft.
+- Creative mode: all of them are in the tab "Life".
+- Fixed: people who had left could stay on an internal list and cause errors.
+
 **Places on the surface (2.8)** (needs a new world)
 - **24 new places** between the villages: windmill, abandoned farm, shrine, travelling merchant, the old king, standing stones, watchtower, old workshop, mushroom ring, great oak, fishing dock, logging camp, witch's hut, bandit camp, graveyard, totem poles, obelisk, giant skeleton, lost caravan, fallen star, igloo, hot spring, quarry and lighthouse. Each belongs to certain lands.
 - **Each is good for something:** loot that comes back after 20 days, a blessing or a brew once a day, a wide view for your map, signs that lead to another place, a forge, or warmth.

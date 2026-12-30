@@ -1,6 +1,8 @@
 [
 	{"id": "rabbit", "biome": "grassland", "hp": 4, "wander": 18, "speed": 58, "behaviour": "flee", "range": 48, "damage": 0},
 	{"id": "boar", "reach": 20, "body": [14, 6], "shadow": 22, "biome": "forest", "hp": 8, "wander": 14, "speed": 42, "behaviour": "chase", "range": 56, "damage": 12},
+	{"id": "stag", "body": [14, 6], "shadow": 24, "biome": "forest", "also": ["grassland"], "herd": {"kind": "deer", "size": [2, 4]}, "hp": 9, "wander": 15, "speed": 76, "behaviour": "flee", "range": 88, "damage": 0},
+	{"id": "deer", "body": [12, 6], "shadow": 20, "biome": "herd", "hp": 6, "wander": 17, "speed": 78, "behaviour": "flee", "range": 88, "damage": 0},
 	{"id": "wolf", "reach": 22, "body": [14, 6], "shadow": 22, "biome": "snow", "hp": 6, "wander": 20, "speed": 52, "behaviour": "chase", "range": 96, "damage": 10},
 	{"id": "scorpion", "shadow": 20, "reach": 18, "biome": "desert", "hp": 4, "wander": 12, "speed": 34, "behaviour": "chase", "range": 48, "damage": 10, "poison": 6},
 	{"id": "snake", "shadow": 16, "reach": 18, "biome": "swamp", "hp": 4, "wander": 14, "speed": 36, "behaviour": "chase", "range": 48, "damage": 9, "poison": 10},

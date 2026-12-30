@@ -227,7 +227,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Villages that fit their biome, with roads between them (D-128)
 - [x] Every existing landmark gets a use (A-15, D-129)
 - [x] At least 20 new surface places: travelling merchant, shrine, watchtower, abandoned farm, fishing dock, standing stones, windmill, bandit camp, giant skeleton, hot spring, old workshop, graveyard and more (D-130)
-- [ ] Life between places: birds, butterflies, frogs, deer herds, travelling traders, fishing boats
+- [x] Life between places: birds, butterflies, frogs, deer herds, travelling traders, fishing boats (D-131)
 - [ ] Found places go on the map by themselves, and in a journal
 
 **Done when:** walking in any direction brings you to something new within a couple of minutes, and one village feels lived in.

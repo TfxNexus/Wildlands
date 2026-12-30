@@ -23,6 +23,8 @@ var home := {}                # from homes.gd; {} for someone made in creative m
 var part := ""                # of their day: "work", "noon", "sleep" and so on
 var asleep := false
 var notes := {}               # what a guest remembers of you (favors.gd); those with a home keep it in the save
+var first_words := ""        # instead of those of their kind (data/talk.json)
+var known_as := ""           # in creative mode, if it isn't their kind
 var following := false        # you, on the way somewhere
 var away := false             # got there; goes home when nobody looks
 

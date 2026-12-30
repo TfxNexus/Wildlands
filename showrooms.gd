@@ -218,7 +218,7 @@ func _build_creatures(middle: Vector2i) -> void:
 		_keep(_world.water_life.spawn_at(lake.position + Vector2i(6 + x * 10, 5), def["id"]), def["id"])
 		x += 1
 	var spots: Array[Vector2i] = []
-	for y in [0, 3, 6, 10]:
+	for y in [0, 3, 6, 10, 13, 16]:
 		for i in 13:
 			spots.append(middle + Vector2i(-24 + i * 4, y))
 	var next := 0
@@ -230,6 +230,17 @@ func _build_creatures(middle: Vector2i) -> void:
 		next += 1
 	for one: Dictionary in Homes.people()["people"]:
 		_keep(_world.people.spawn_at(spots[next], one["id"]), one["id"])
+		next += 1
+	for kind: String in Wayfarers.KINDS:
+		var spot: Vector2i = lake.position + Vector2i(11, 2) if kind == "fishing boat" else spots[next]
+		_keep(_world.wayfarers.show_at(kind, spot), kind)
+		next += int(kind != "fishing boat")
+	for def: Dictionary in SmallLife.kinds():
+		var small := Critter.new(_world, def)
+		small.position = _world.cell_to_world(spots[next])
+		_show(small)
+		small.live(0.0)
+		shown[def["id"]] = true
 		next += 1
 	next += 1
 	for def: Dictionary in ItemDefs.load_json(BossManager.PATH):

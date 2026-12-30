@@ -47,6 +47,8 @@ var audio: GameAudio
 var animals: AnimalSpawner
 var water_life: WaterLife
 var people: People
+var small_life: SmallLife
+var wayfarers: Wayfarers
 var favors: Favors
 var talk_menu: TalkMenu
 var fishing: Fishing
@@ -289,6 +291,10 @@ func _ready() -> void:
 	talk_menu.toggled.connect(_on_storage_toggled)
 	people = People.new(self)
 	add_child(people)
+	small_life = SmallLife.new(self)
+	add_child(small_life)
+	wayfarers = Wayfarers.new(self)
+	add_child(wayfarers)
 	hazards = Hazards.new(self)
 	add_child(hazards)
 	cave_ins = CaveIns.new(self)

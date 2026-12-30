@@ -453,6 +453,10 @@ static func creatures(world: Node2D) -> Array:
 		all.append([def["id"], String(def["id"]).capitalize(), ("Deeps" if def.get("region", "") in CaveRegions.DEEP_NAMES else "Caves") if def["biome"] == "cave" else "Land"])
 	for def: Dictionary in WaterLife.defs():
 		all.append([def["id"], String(def["id"]).capitalize(), "Water"])
+	for def: Dictionary in SmallLife.kinds():
+		all.append([def["id"], String(def["id"]).capitalize(), "Land"])
+	for id: String in Wayfarers.KINDS:
+		all.append([id, id.capitalize(), "People"])
 	for one: Dictionary in Homes.people()["people"]:
 		all.append([one["id"], String(one["id"]).capitalize(), "People"])
 	for id: String in world.bosses.ids():

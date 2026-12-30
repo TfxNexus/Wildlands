@@ -1,0 +1,17 @@
+{
+	"about": "Small life that you can only look at (small_life.gd, D-131). 'row' is its row in assets/art/small_life.png (tools/draw_small_life.py), 'does' how it lives: bird, butterfly or frog. 'biomes' says where, 'group' how many come together, 'when' day or night (without it: always), 'flock' that it also passes high over the land.",
+	"kinds": [
+		{"id": "robin", "row": 0, "does": "bird", "biomes": ["forest", "grassland"], "group": [1, 2], "when": "day"},
+		{"id": "bluebird", "row": 1, "does": "bird", "biomes": ["forest", "grassland"], "group": [1, 3], "when": "day"},
+		{"id": "sparrow", "row": 2, "does": "bird", "biomes": ["grassland", "desert"], "group": [3, 5], "when": "day", "flock": true},
+		{"id": "bunting", "row": 3, "does": "bird", "biomes": ["snow"], "group": [2, 4], "when": "day", "flock": true},
+		{"id": "crow", "row": 4, "does": "bird", "biomes": ["mountains", "swamp", "forest"], "group": [1, 3], "when": "day", "flock": true},
+		{"id": "gull", "row": 5, "does": "bird", "biomes": ["beach"], "group": [2, 4], "when": "day", "flock": true},
+		{"id": "yellow butterfly", "row": 6, "does": "butterfly", "biomes": ["grassland", "forest"], "group": [1, 3], "when": "day"},
+		{"id": "blue butterfly", "row": 7, "does": "butterfly", "biomes": ["forest", "swamp"], "group": [1, 2], "when": "day"},
+		{"id": "white butterfly", "row": 8, "does": "butterfly", "biomes": ["grassland"], "group": [2, 3], "when": "day"},
+		{"id": "orange butterfly", "row": 9, "does": "butterfly", "biomes": ["grassland", "swamp"], "group": [1, 2], "when": "day"},
+		{"id": "green frog", "row": 10, "does": "frog", "biomes": ["grassland", "forest", "swamp"], "group": [1, 2]},
+		{"id": "brown frog", "row": 11, "does": "frog", "biomes": ["swamp", "forest"], "group": [1, 2]}
+	]
+}

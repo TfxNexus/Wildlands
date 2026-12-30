@@ -12,7 +12,7 @@ const JUMP := 0.02            # of a day: more than this in one go is a night sl
 var enabled := true
 var _world: Node2D
 var _here := {}               # area -> Person
-var _made: Array[Person] = [] # in creative mode
+var _made: Array[Person] = [] # those without a home
 var _sheets := {}             # area -> [by day, at night]
 var _tasks := {}              # area -> [id of the task, what it fills]
 var _wait := 0.0
@@ -37,7 +37,7 @@ static func dress(def: Dictionary, look: Dictionary) -> Array:
 	return [CharacterArt.build(look, def.get("wears", {})), CharacterArt.build(night, {})]
 
 
-## Only those made in creative mode.
+## Those without a home: made in creative mode, or on their way (wayfarers.gd).
 func guests() -> Array[Person]:
 	return all().filter(func(one: Person) -> bool: return one.home.is_empty())
 
@@ -80,10 +80,9 @@ func look_around(at_once: bool = false) -> void:
 		elif under or not enabled or (_here[area] as Person).home.get("gone", false) or _far((_here[area] as Person).home, here) > GO and not (_here[area] as Person).away:
 			(_here[area] as Person).queue_free()
 			_here.erase(area)
-	for one: Person in _made.duplicate():
-		if not is_instance_valid(one) or one.is_queued_for_deletion():
-			_made.erase(one)
-		elif under or one.position.distance_to(_world.player.position) > GO * 16:
+	_made.assign(_made.filter(func(one: Variant) -> bool: return is_instance_valid(one) and not (one as Person).is_queued_for_deletion()))
+	for one in _made:
+		if under or one.position.distance_to(_world.player.position) > GO * 16:
 			one.queue_free()
 	if under or not enabled:
 		return
@@ -151,9 +150,14 @@ func spawn_at(cell: Vector2i, id: String) -> Person:
 	var who := Homes.someone(def, func(salt: int) -> int: return WorldGenerator.cell_rand(from, cell, salt))
 	var one := Person.new()
 	one.setup(_world, def, who["name"], {}, dress(def, who["look"]), cell)
+	welcome(one)
+	return one
+
+
+## Someone without a home comes into the world.
+func welcome(one: Person) -> void:
 	_world.add_child(one)
 	_made.append(one)
-	return one
 
 
 static var _pictures := {}

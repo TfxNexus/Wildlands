@@ -32,8 +32,23 @@ func setup(world) -> void:
 func kind_for(biome: String, region: String = "") -> String:
 	var kinds: Array = _defs.keys().filter(func(id: String) -> bool:
 		var def: Dictionary = _defs[id]
-		return def["biome"] == biome and (not def.has("region") or (def["region"] == region if region != "" else def.has("old_caves"))))
+		return (def["biome"] == biome or biome in def.get("also", [])) and (not def.has("region") or (def["region"] == region if region != "" else def.has("old_caves"))))
 	return "" if kinds.is_empty() else String(kinds.pick_random())
+
+
+## Some never come alone: "herd" says how many follow, and which kind leads them.
+func _bring_herd(first: Animal, cell: Vector2i) -> void:
+	var of: Dictionary = first.def.get("herd", {})
+	if of.is_empty():
+		return
+	first.herd = [first]
+	for i in randi_range(of["size"][0], of["size"][1]):
+		for attempt in 5:
+			var one := spawn_at(cell + Vector2i(randi_range(-3, 3), randi_range(-2, 2)), of["kind"])
+			if one != null:
+				first.herd.append(one)
+				one.herd = first.herd
+				break
 
 
 ## The name of the region of the caves or the Deeps a cell is in, or "".
@@ -49,7 +64,7 @@ func _process(delta: float) -> void:
 		if a.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
 			a.queue_free()
 	_timer += delta
-	if not enabled or _timer < SPAWN_INTERVAL or _animals.size() >= ViewZoom.crowd(MAX_ANIMALS):
+	if not enabled or _timer < SPAWN_INTERVAL or _crowd() >= ViewZoom.crowd(MAX_ANIMALS):
 		return
 	_timer = 0.0
 	var under: bool = Levels.is_cave(_world.world_to_cell(_world.player.global_position))
@@ -65,7 +80,14 @@ func _process(delta: float) -> void:
 	if kind != "":
 		# only hunters come as elites
 		var elite: bool = _defs[kind]["behaviour"] != "flee" and Creature.roll_elite(_world.difficulty_level())
-		spawn_at(cell, kind, elite)
+		var made := spawn_at(cell, kind, elite)
+		if made != null:
+			_bring_herd(made, cell)
+
+
+## How many there are for the limit. A herd counts as two, or it would leave no room for others.
+func _crowd() -> int:
+	return _animals.filter(func(one: Animal) -> bool: return one.herd.find(one) < 2).size()
 
 
 ## The living animals (freed ones are dropped from the list).

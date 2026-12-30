@@ -35,6 +35,10 @@ static func tile(type: int) -> Texture2D:
 static func creature(id: String) -> Texture2D:
 	if not Homes.person(id).is_empty():
 		return People.picture(id)
+	if not SmallLife.kind(id).is_empty():
+		return SmallLife.picture(id)
+	if Wayfarers.KINDS.has(id):
+		return Wayfarers.picture(id)
 	if not _creatures.has(id):
 		var picture := Creature.picture(id)
 		var drawn := picture.atlas.get_image().get_region(Rect2i(picture.region)).get_used_rect()

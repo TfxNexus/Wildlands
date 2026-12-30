@@ -84,6 +84,8 @@
 		{"id": "cooked_boar_meat", "name": "Cooked boar", "food": 46, "well_fed": 75, "hide_empty": true},
 		{"id": "goat_meat", "name": "Raw goat", "food": 16, "risk": 0.3, "poison": 8, "group": "meat", "cooked": "cooked_goat_meat", "hide_empty": true},
 		{"id": "cooked_goat_meat", "name": "Cooked goat", "food": 42, "well_fed": 60, "hide_empty": true},
+		{"id": "venison", "name": "Raw venison", "food": 16, "risk": 0.3, "poison": 8, "group": "meat", "cooked": "cooked_venison", "hide_empty": true},
+		{"id": "cooked_venison", "name": "Cooked venison", "food": 44, "well_fed": 60, "hide_empty": true},
 		{"id": "wolf_meat", "name": "Raw wolf", "food": 14, "risk": 0.4, "poison": 8, "group": "meat", "cooked": "cooked_wolf_meat", "hide_empty": true},
 		{"id": "cooked_wolf_meat", "name": "Cooked wolf", "food": 36, "well_fed": 60, "hide_empty": true},
 		{"id": "snake_meat", "name": "Raw snake", "food": 12, "risk": 0.4, "poison": 8, "group": "meat", "cooked": "cooked_snake_meat", "hide_empty": true},

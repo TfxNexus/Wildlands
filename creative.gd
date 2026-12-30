@@ -153,6 +153,11 @@ func furnish() -> void:
 ## and as tame as chosen. False if not even one fitted.
 func spawn(kind: String) -> bool:
 	var made := 0
+	if not SmallLife.kind(kind).is_empty():
+		if _world.small_life.spawn_near(kind):
+			return true
+		_world.hud.toast("No bank of a pond or river nearby" if SmallLife.kind(kind)["does"] == "frog" else "No open ground here")
+		return false
 	for i in amount:
 		var one := _spawn_one(kind)
 		if one == null:
@@ -160,13 +165,15 @@ func spawn(kind: String) -> bool:
 		set_mood(one, mood)
 		made += 1
 	if made == 0:
-		_world.hud.toast("No water deep enough nearby" if _world.water_life.has_kind(kind) else "No open ground here")
+		_world.hud.toast("No water deep enough nearby" if _world.water_life.has_kind(kind) or kind == "fishing boat" else "No open ground here")
 	return made > 0
 
 
 func _spawn_one(kind: String) -> Creature:
 	if _world.water_life.has_kind(kind):
 		return _world.water_life.spawn_near(kind)
+	if _world.wayfarers.has_kind(kind):
+		return _world.wayfarers.spawn_near(kind)
 	var person := not Homes.person(kind).is_empty()
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	var taken := life().map(func(one: Creature) -> Vector2i: return _world.cell_of(one))
@@ -193,6 +200,8 @@ func life() -> Array:
 
 ## The id of its picture and data: "slime", "wolf", "slime_king".
 static func kind_of(one: Creature) -> String:
+	if one is Person and (one as Person).known_as != "":
+		return (one as Person).known_as
 	return one.look() if one is Enemy else String(one.def["id"])
 
 
@@ -208,6 +217,11 @@ func set_all_moods(to: String) -> void:
 
 
 func clear_kind(kind: String) -> int:
+	if not SmallLife.kind(kind).is_empty():
+		var small: Array = _world.small_life.all().filter(func(one: Critter) -> bool: return one.def["id"] == kind)
+		for one: Critter in small:
+			one.queue_free()
+		return small.size()
 	var gone := life().filter(func(one: Creature) -> bool: return kind_of(one) == kind)
 	for one: Creature in gone:
 		if one is Boss:

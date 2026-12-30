@@ -116,7 +116,7 @@ func say(one: Person) -> String:
 	if not known["met"]:
 		known["met"] = true
 		_daily(one, "talk", POINTS["talk"])
-		return String(kind["first"]).format({"name": one.called})
+		return (one.first_words if one.first_words != "" else String(kind["first"])).format({"name": one.called})
 	_daily(one, "talk", POINTS["talk"])
 	if one.following:
 		return "Lead the way. I'm right behind you."

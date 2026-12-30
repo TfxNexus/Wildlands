@@ -13,9 +13,12 @@ const HIT_COOLDOWN := 1.2
 const GLOW := 0.35            # more bleaches the creature itself
 const WAKE_SECONDS := 0.5
 const HEAVY_KNOCKBACK := 2.0
+const STRAY := 46.0           # px from its leader before one of a herd goes back
+const HEARS := 130.0
 
 var def: Dictionary
 var asleep := false
+var herd: Array = []       # all of them, the leader first; shared by the whole herd
 var _waking := 0.0         # seconds until it is up
 var _dir := Vector2.ZERO
 var _think := 0.0
@@ -67,7 +70,7 @@ func _physics_process(delta: float) -> void:
 	_think -= delta
 	var speed := float(def["wander"])
 	if def["behaviour"] == "flee" and near:
-		_scared = SCARED_SECONDS
+		_startle()
 	if _scared > 0.0 and def["behaviour"] == "flee":
 		_scared -= delta
 		speed = float(def["speed"])
@@ -97,6 +100,9 @@ func _physics_process(delta: float) -> void:
 	elif _think <= 0.0:
 		_think = randf_range(0.8, 2.0)
 		_dir = Vector2.ZERO if randf() < 0.5 else Vector2.from_angle(randf() * TAU)
+		var leader: Variant = herd[0] if not herd.is_empty() else null
+		if is_instance_valid(leader) and leader != self and position.distance_to(leader.position) > STRAY:
+			_dir = position.direction_to(leader.position)
 	var spits: bool = def["behaviour"] == "spit"
 	if _attack_lands(delta, to_player.length(), INF if spits else reach) and hunting:
 		if spits:
@@ -149,8 +155,16 @@ func _shows_bar() -> bool:
 func _on_hurt() -> void:
 	if asleep:
 		_wake()
-	_scared = SCARED_SECONDS
+	_startle()
 	_think = 0.0
+
+
+## When one runs, all run.
+func _startle() -> void:
+	_scared = SCARED_SECONDS
+	for one: Variant in herd:
+		if is_instance_valid(one) and position.distance_to(one.position) < HEARS:
+			one._scared = SCARED_SECONDS
 
 
 func _die() -> void:

@@ -939,3 +939,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Fires** at places warm you and keep slimes away, except where someone guards the place.
 - **Not included:** places on the map by themselves and a journal are a later task of 2.8.
 - **Rejected:** a place in every area (nothing would feel found); flattening land for them.
+
+## D-131: Life between places
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.8. Works in older worlds too, but travellers need roads (`WORLD_GEN` 15)
+- **Context:** Between places the land was still. Milestone 2.8 asks for birds, butterflies, frogs, deer herds, travelling traders and fishing boats.
+- **Three kinds of life, three ways:**
+  - **Deer** are ordinary animals (`creatures.json`) with a `herd`: the leader brings the others, they stay near it, and fright spreads. A herd counts as two for the limit of animals.
+  - **Birds, butterflies, frogs** (`critter.gd`, `small_life.gd`, `data/small_life.json`) are only there to look at: no health, no loot, no bodies.
+  - **Travellers and boats** (`traveller.gd`, `boatman.gd`, `wayfarers.gd`) are people without a home, so talk and trade work as with anyone.
+- **Nothing appears out of nothing:** birds fly in from outside the view, frogs climb out of the water, people and boats start out of sight.
+- **Travellers** walk the longest stretch of road that they can reach, and turn back at its end. At most four a day, so their fresh goods can't be farmed; they never ask for favours, as they would be gone before you are back.
+- **Nothing is saved.** After loading, new ones come along.
+- **Venison** follows the rule that every animal has its own meat, and that cooked looks like raw.
+- **Rejected:** hunting birds and frogs (they would become loot instead of life); sounds for them (a later task); travellers who can be hurt.

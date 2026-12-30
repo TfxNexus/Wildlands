@@ -33,6 +33,9 @@ RAMPS = {
     "wolfdark": "191b2a 272c40 394159 4c5671 626d89 7b87a1",
     "hare": "2b1a1b 52332c 76503f 957057 b18f70 cfb290", "cream": "4a3730 957a66 baa088 d6c2a6 eadcc4 f8f0e0",
     "earpink": "4a2428 8e4a4c b0686a c88886 dba6a0 ecc6be",
+    "deer": "2e1a16 6a3c26 8a5030 a8683c c48650 e0ac74", "deerdark": "24161a 4a2c24 643c2c 7c4c34 966244 b07c58", "deerspot": "8a5a3a c49a6c dcb888 eed4aa f8e8c8 fff8e4",
+    "mule": "241e26 4c4248 665a5e 807276 9c8e8c bcb0a8", "mulelight": "4a4244 8c8080 a89c96 c4b8ae dcd2c6 f0eadf",
+    "sack": "3a2a20 7c6040 9c7c54 bc9a6a d4b888 ecd8ae", "blanket": "3a1420 7a2434 9c3440 bc4c4c d8745c f0a47c", "blanketblue": "1a2440 2c4470 3c5c90 5078ac 7098c4 a0c0dc",
     "goat": "38313a 80757a a89d98 cbc2b6 e4ddd0 f7f3ea", "horn": "2a2019 54402c 7a6040 9c8158 bca578 d8c79e",
     "slime": "26154a 45278c 5f3ab4 7e54d2 a07cea cbb2fa", "slimebelly": "26154a 6440b4 8560d2 a684e8 c4a8f6 e0d0ff",
     "spitter": "431c18 8a3e24 b45a2e d67c40 eca25c fac98c", "spitterbelly": "431c18 b05c34 d0783e e89a56 f6ba7a fddcac",
@@ -333,6 +336,65 @@ def goat(f, state, t):
         f.tube([(x - 1.0, s * 2.4, h + 0.9), (x - 1.8, s * 5.0, h + 0.1)], 1.1, 0.6, "goat", "ear" + str(s), tone=-0.2)
         f.eye((x + 2.0, s * 2.3, h + 0.7), shut=dead)
     f.tube([(-8.8, 0, 13.4), (-10.6, 0, 14.8)], 1.3, 0.8, "goat", "tail")
+
+
+def deer(f, state, t, stag=False):
+    """Slim, with long legs and a long neck; a stag is larger and has antlers."""
+    d = {"coat": "deer", "sock": "deerdark", "leg": 10.0, "wide": 2.2, "stride": 4.2, "thigh": 1.8, "shin": 0.95, "paw": 1.1, "bob": 1.4,
+         "chest": (4.6, 13.0, (4.0, 3.1, 4.1)), "rump": (-5.0, 13.0, (4.1, 3.2, 4.0)), "neck": (2.7, 1.9), "head": (9.6, 21.4),
+         "aim": ((-1.0, -2.0), (2.0, -5.0)), "lean": -0.08, "dive": 0.04, "grain": 0.05, "belly": "deerspot"}
+    if stag:
+        d.update({"leg": 11.0, "wide": 2.6, "thigh": 2.1, "shin": 1.1, "paw": 1.25, "chest": (5.0, 14.6, (4.9, 3.9, 5.0)), "rump": (-5.6, 14.3, (4.6, 3.7, 4.5)),
+                  "neck": (3.7, 2.4), "ruff": "deerdark", "head": (10.8, 24.0)})
+    grazing = state == "idle" and t > 0
+    x, h, dead = four_legs(f, state, t, d)
+    if not stag:                                  # pale spots along the back
+        for i, (a, b, c) in enumerate(((3.4, 1.8, 16.2), (0.4, 2.0, 15.8), (-2.6, 2.0, 16.0), (-5.4, 2.0, 16.0), (1.9, 2.9, 14.2), (-1.1, 2.9, 13.9), (-4.2, 3.0, 14.4))):
+            for s in (1, -1):
+                f.egg((a, s * b, c), 0.8, "deerspot")
+    f.tube([(-8.6, 0, 15.4), (-10.6, 0, 14.0)], 1.5, 0.9, "deerdark", "tail")
+    f.egg((-9.6, 0, 13.2), (1.4, 1.5, 2.0), "deerspot", "tail")
+    big = 1.15 if stag else 1.0
+    f.egg((x, 0, h), (2.9 * big, 2.5 * big, 2.6 * big), "deer", "head", tone=0.08)
+    f.tube([(x + 1.6, 0, h - 0.6), (x + 5.0 * big, 0, h - 1.7)], 1.9 * big, 1.25 * big, "deer", "snout", tone=0.05)
+    f.egg((x + 3.4 * big, 0, h - 2.4), (1.9, 1.1, 0.8), "deerspot", "snout")
+    f.egg((x + 5.9 * big, 0, h - 1.5), (0.8, 1.0, 0.8), "hoof", "nose")
+    back = 1.6 if state in ("hurt", "die") else 0.0
+    for s in (1, -1):
+        twitch = 0.9 if grazing and s == 1 else 0.0
+        f.tube([(x - 1.0, s * 2.0, h + 1.6), (x - 2.2 - back, s * (5.0 + twitch), h + 3.2 - twitch)], 1.3, 0.7, "deer", "ear" + str(s))
+        f.egg((x - 1.0, s * 3.8, h + 2.4), (0.5, 1.2, 0.7), "earpink", "ear" + str(s))
+        f.eye((x + 1.9, s * 2.0 * big, h + 0.5), shut=dead)
+        if stag:
+            beam = [(x - 0.6, s * 1.4, h + 2.6), (x - 2.6, s * 4.4, h + 6.6), (x - 1.6, s * 6.4, h + 10.6), (x + 1.0, s * 6.2, h + 13.6)]
+            f.tube(beam, 1.05, 0.6, "horn", "horn" + str(s))
+            for a, b in ((beam[1], (x + 1.6, s * 4.8, h + 9.0)), (beam[2], (x - 4.2, s * 7.8, h + 13.0)), (beam[0], (x + 2.6, s * 2.6, h + 5.4))):
+                f.tube([a, b], 0.8, 0.5, "horn", "horn" + str(s))
+
+
+def mule(f, state, t):
+    """Carries the wares of travelling traders."""
+    d = {"coat": "mule", "sock": "mule", "leg": 7.6, "wide": 2.8, "stride": 2.8, "thigh": 2.2, "shin": 1.4, "paw": 1.5, "bob": 0.6,
+         "chest": (5.0, 11.8, (4.8, 4.2, 4.8)), "rump": (-5.4, 11.8, (4.8, 4.2, 4.7)), "neck": (3.5, 2.7), "head": (11.0, 18.0),
+         "aim": ((0, 0), (0, 0)), "grain": 0.08, "belly": "mulelight"}
+    x, h, dead = four_legs(f, state, t, d)
+    f.tube([(x + 1.0, 0, h - 0.4), (x + 5.0, 0, h - 2.4)], 2.4, 2.0, "mule", "snout")
+    f.egg((x + 5.8, 0, h - 2.6), (1.8, 2.0, 1.7), "mulelight", "snout")
+    f.egg((x, 0, h), (3.0, 2.7, 3.0), "mule", "head")
+    for k in range(5):                                                            # a short mane
+        f.egg((x - 1.6 - k * 1.3, 0, h + 3.0 - k * 1.5), (1.2, 0.8, 1.5), "hoof", "mane")
+    for s in (1, -1):
+        f.tube([(x - 0.8, s * 1.5, h + 2.2), (x - 1.6, s * 2.6, h + 7.4)], 1.35, 0.7, "mule", "ear" + str(s))
+        f.egg((x - 0.4, s * 2.2, h + 4.8), (0.5, 0.6, 1.8), "earpink", "ear" + str(s))
+        f.eye((x + 1.9, s * 2.2, h + 0.6), shut=dead)
+    swish = wave(t) if state == "walk" else (0.8 if state == "idle" and t else 0.0)
+    f.tube([(-10.0, 0, 13.0), (-11.8, swish, 10.0), (-12.0, swish * 1.6, 6.4)], 0.8, 1.2, "hoof", "tail")
+    f.egg((-0.6, 0, 14.0), (5.2, 4.5, 3.2), "blanket", "blanket")                 # what it carries
+    for s in (1, -1):
+        f.egg((-0.8, s * 5.0, 11.8), (3.9, 2.0, 3.5), "sack", "sack" + str(s), grain=0.12)
+        f.tube([(-0.8, s * 5.6, 15.0), (-0.8, s * 6.9, 11.8), (-0.8, s * 6.2, 9.0)], 0.6, 0.6, "hoof", "strap" + str(s))
+    f.tube([(-0.6, -4.2, 18.4), (-0.6, 4.2, 18.4)], 2.2, 2.2, "blanketblue", "roll")
+    f.egg((-0.6, 0, 18.5), (2.45, 0.8, 2.45), "sack", "band")
 
 
 def rabbit(f, state, t):
@@ -689,6 +751,7 @@ CREATURES = {       # id: (figure, cell, in the water)
     "slime": (lambda f, s, t: slime(f, s, t), 32, False),
     "spitter": (lambda f, s, t: slime(f, s, t, "spitter"), 32, False),
     "rabbit": (rabbit, 48, False), "boar": (boar, 56, False), "wolf": (wolf, 64, False), "goat": (goat, 72, False),
+    "deer": (deer, 88, False), "stag": (lambda f, s, t: deer(f, s, t, True), 120, False), "mule": (mule, 72, False),
     "scorpion": (scorpion, 48, False), "snake": (snake, 48, False), "crab": (crab, 40, False),
     "bat": (bat, 40, False), "spider": (spider, 40, False),
     "slime_king": (lambda f, s, t: slime(f, s, t, "king", 2.9, True), 96, False),
