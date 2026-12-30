@@ -38,6 +38,14 @@ func on_tile_changed(cell: Vector2i, old_type: int, new_type: int) -> void:
 		cells.erase(cell)
 
 
+## Something that was there before you came: does it shine?
+func on_placed(cell: Vector2i, type: int) -> void:
+	if type == _world.T.CAMPFIRE:
+		add(cell)
+	elif type != WorldData.NOTHING and TileDefs.get_def(type).has("lamp"):
+		add_torch(cell)
+
+
 func add(cell: Vector2i) -> void:
 	if cells.has(cell):
 		return

@@ -5,11 +5,12 @@ extends RefCounted
 
 const VERSION := 8      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
-const WORLD_GEN := 13   # bump if a seed would produce a different map (1: packed, 2: no moisture,
+const WORLD_GEN := 14   # bump if a seed would produce a different map (1: packed, 2: no moisture,
                         # 3: fixed island with climate, 4: endless, 6: hills, 7: ramps on every side,
                         # 8: broad hills with tall cliffs, 9: slopes that climb, more hills,
                         # 10: more ways down into the caves, 11: rivers,
-                        # 12: shafts down to the Deeps, 13: chasms and rivers in the caves)
+                        # 12: shafts down to the Deeps, 13: chasms and rivers in the caves,
+                        # 14: people and their homes)
 
 const SLOTS := 3
 
@@ -288,6 +289,9 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	var turned: Variant = data.get("turned", [])  # optional (2.6)
 	if typeof(turned) != TYPE_ARRAY or not turned.all(func(row: Variant) -> bool: return _is_row(row, 4)):
+		return DAMAGED
+	var homes: Variant = data.get("homes", [])  # optional (2.8)
+	if typeof(homes) != TYPE_ARRAY or not homes.all(func(row: Variant) -> bool: return _is_row(row, 2)):
 		return DAMAGED
 	var hung: Variant = data.get("hung", [])  # optional (2.6)
 	if typeof(hung) != TYPE_ARRAY:

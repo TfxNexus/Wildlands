@@ -320,6 +320,9 @@ func _make_plan(cell: Vector2i, of: String) -> Plan:
 	if out.room.is_empty():
 		out.why = "Stand in a house first: walls all round and a door"
 		return out
+	if out.room.any(_world.landmarks.homes.is_theirs):
+		out.why = Homes.THEIRS
+		return out
 	if _world.level < 0 or (Levels.is_inside(out.room[0]) and not has(out.room[0])):
 		out.why = "Not under the ground"
 		return out

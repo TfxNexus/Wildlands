@@ -128,7 +128,7 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 | Audio | `audio.gd`; WAVs from `tools/generate_audio.py` |
 | Save | `game_state.gd` (autoload `GameState`), `save_system.gd`, three slots: `user://save.json`, `save_2.json`, `save_3.json` |
 | Scripts | All in the project root; the full map is in `docs/ARCHITECTURE.md` section 1. Data is in `data/*.json` |
-| Map | Endless, loaded in 16-tile chunks (`world_gen` 13, with hills, ways down, rivers, shafts to the Deeps, and chasms and rivers in the caves; 5 is flat). Caves are level -1, right below the surface, the Deeps are -2; insides of hills, bridge decks and upper floors are levels 1 to 4 (`levels.gd`). Older saves keep their 192 × 192 island. 16 px per tile |
+| Map | Endless, loaded in 16-tile chunks (`world_gen` 14, with people and their homes, hills, ways down, rivers, shafts to the Deeps, and chasms and rivers in the caves; 5 is flat). Caves are level -1, right below the surface, the Deeps are -2; insides of hills, bridge decks and upper floors are levels 1 to 4 (`levels.gd`). Older saves keep their 192 × 192 island. 16 px per tile |
 | Internal resolution | Drawn at screen resolution. The view is 640 × 360 by default, 480 × 270 or 960 × 540 with + and - (D-055); the window starts at 1440 × 810 |
 | Controls | WASD move, Shift sprint, left click hit / break, right click use, E inventory / close, F use, C craft, Space attack, M map, X map zoom, Z aim help, + / - view zoom, Tab stats, Esc pause, R after death (D-039) |
 | Tile types | WATER, SAND, GRASS, FOREST, ROCK, BUSH, BUSH_PICKED, STONE_FLOOR, CAMPFIRE, SNOW, SNOW_FOREST, DESERT, CACTUS, FOREST_FLOOR, and more: the full list is in `data/tiles.json` |

@@ -112,7 +112,7 @@ func _look(id: String, cell: Vector2i, pointed: Group) -> Plan:
 	if _world.level < 0 or (Levels.of(cell) != 0 and not _world.storeys.has(cell)):
 		out.why = "Roofs go on houses under the open sky"
 		return out
-	if pointed != null and pointed.id == id:
+	if pointed != null and pointed.id == id and not pointed.cells.keys().any(_world.landmarks.homes.is_theirs):
 		return _another_shape(out, pointed)
 	var room: Array[Vector2i] = _world.building.room(cell)
 	for step in AROUND:   # you may point at a wall from outside
@@ -122,6 +122,9 @@ func _look(id: String, cell: Vector2i, pointed: Group) -> Plan:
 		room.assign(pointed.cells.keys().filter(func(c: Vector2i) -> bool: return GameState.roofs[c][2]))
 	if room.is_empty():
 		out.why = "Close the room first: walls all round and a door"
+		return out
+	if room.any(_world.landmarks.homes.is_theirs):
+		out.why = Homes.THEIRS
 		return out
 	if room.any(_world.storeys.is_covered):
 		out.why = "There is a floor above. Go up and put the roof there"
@@ -293,6 +296,8 @@ func hits_needed(id: String) -> int:
 
 ## A swing at a roof. The last one takes all of it off, and you get the pieces back.
 func strike(group: Group) -> void:
+	if group.cells.keys().any(_world.landmarks.homes.forbids):
+		return
 	var now := Time.get_ticks_msec()
 	if _hit_id != _key(group) or now - _hit_at > 4000:
 		_hits = 0

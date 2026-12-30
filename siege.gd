@@ -53,6 +53,8 @@ func is_on() -> bool:
 ## A wall, window, door, fence or gate of wood. Not one that carries the floor above.
 func is_weak(cell: Vector2i) -> bool:
 	var id: String = _world.building.piece_at(cell)
+	if not _world.landmarks.homes.owner_of(cell).is_empty():
+		return false
 	return id.get_slice("_", id.get_slice_count("_") - 1) in KINDS and not Building._is_masonry(id) \
 		and _world.storeys.keeps(cell, id) == ""
 

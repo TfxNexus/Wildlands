@@ -8,11 +8,22 @@
 	"colors": {
 		"skin": {"light": ["cf8f70", "f6cba4", "ffe3c6"], "tan": ["b97a52", "eab586", "fcd2a6"], "brown": ["7c4a30", "a86c46", "c68a5e"], "dark": ["4a2c20", "6f4430", "8f5d42"]},
 		"eyes": {"green": ["24543a", "4fa35c"], "blue": ["27406e", "4f8fd0"], "brown": ["3a2214", "7c4a28"]},
-		"hair_color": {"brown": ["4a2b1a", "744628", "a06a3c"], "auburn": ["6b2a1c", "a5472a", "d67a44"], "black": ["1c1a2a", "322f48", "565478"], "blond": ["a8702c", "dca548", "f8da82"]},
-		"accent": {"gold": ["f4c542"], "red": ["c4503c"], "green": ["6cb04c"]},
-		"shirt_color": {"teal": ["23696f", "35988f", "62c6b6"], "rose": ["8a3048", "c04c5c", "ea8480"], "green": ["2f5a34", "4c8544", "82b45c"], "sand": ["8c6a44", "c49c68", "ecd09c"]},
-		"legs_color": {"navy": ["2b2c50", "42467c", "6066a4"], "umber": ["3c2a30", "5f4242", "845f54"], "grey": ["33363f", "545966", "7c8290"]},
+		"hair_color": {"brown": ["4a2b1a", "744628", "a06a3c"], "auburn": ["6b2a1c", "a5472a", "d67a44"], "black": ["1c1a2a", "322f48", "565478"], "blond": ["a8702c", "dca548", "f8da82"],
+			"red": ["8a3418", "cc5c28", "f09450"], "grey": ["5c5a66", "8e8c98", "bcbac4"], "white": ["9a98a4", "d0ced4", "f4f2f0"]},
+		"accent": {"gold": ["f4c542"], "red": ["c4503c"], "green": ["6cb04c"], "cream": ["e8dcc0"], "leather": ["7a5030"], "blue": ["4f7fb8"]},
+		"shirt_color": {"teal": ["23696f", "35988f", "62c6b6"], "rose": ["8a3048", "c04c5c", "ea8480"], "green": ["2f5a34", "4c8544", "82b45c"], "sand": ["8c6a44", "c49c68", "ecd09c"],
+			"moss": ["39452c", "5f6e42", "8e9a5e"], "grey": ["3e4450", "666e7c", "949cac"], "ochre": ["8a5418", "c4842c", "ecb858"], "wine": ["4c2034", "7c3450", "ac5874"], "white": ["98948c", "d4d0c4", "f6f2e8"], "blue": ["28406c", "42669c", "7296c8"]},
+		"legs_color": {"navy": ["2b2c50", "42467c", "6066a4"], "umber": ["3c2a30", "5f4242", "845f54"], "grey": ["33363f", "545966", "7c8290"], "brown": ["40281a", "6a4630", "946c4a"], "moss": ["2e3626", "4c583a", "727e54"]},
 		"boots_color": {"brown": ["3a2114", "643e24", "926038"], "black": ["1c1a24", "35323f", "565262"]}
+	},
+	"hats": {
+		"straw_hat": {"head": "hat", "colors": ["a8782c", "dcb04c", "f6da86"], "accent": "b8443c"},
+		"leather_hat": {"head": "hat", "colors": ["4c2e1c", "7c5030", "a87848"], "accent": "d8b060"},
+		"wool_cap": {"head": "cap", "colors": ["28406c", "42669c", "7296c8"], "accent": "e8dcc0"},
+		"green_hood": {"head": "hood", "colors": ["2f5a34", "4c8544", "82b45c"], "accent": "f4c542"},
+		"brown_hood": {"head": "hood", "colors": ["40302a", "65503f", "8f7658"], "accent": "f4c542"},
+		"red_scarf": {"head": "scarf", "colors": ["7c2a2c", "b8443c", "e07a5c"], "accent": "f0d8a0"},
+		"blue_scarf": {"head": "scarf", "colors": ["28406c", "42669c", "7296c8"], "accent": "f0e8d0"}
 	},
 	"worn": {
 		"coat": {"shirt": ["603c20", "8a5c34", "b07c48"], "chest": "coat", "accent": "eadcc0"},

@@ -228,6 +228,9 @@ func _build_creatures(middle: Vector2i) -> void:
 	for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
 		_keep(_world.animals.spawn_at(spots[next], def["id"]), def["id"])
 		next += 1
+	for one: Dictionary in Homes.people()["people"]:
+		_keep(_world.people.spawn_at(spots[next], one["id"]), one["id"])
+		next += 1
 	next += 1
 	for def: Dictionary in ItemDefs.load_json(BossManager.PATH):
 		var boss := Boss.new()  # only to look at: the real one comes one at a time

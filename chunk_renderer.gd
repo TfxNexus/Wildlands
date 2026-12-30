@@ -308,12 +308,13 @@ func join_mask(cell: Vector2i, type: int, also: Dictionary = {}) -> int:
 
 
 ## Doors stand open while someone is in the doorway.
-func open_doors(walker: Vector2) -> void:
+func open_doors(walker: Vector2, others: Array = []) -> void:
 	for cell: Vector2i in objects:
 		if not TileDefs.is_door(_world.get_tile(cell)):
 			continue
 		var s: Sprite2D = objects[cell]
-		var near: bool = walker.distance_to(_world.cell_to_world(cell)) < TILE * 0.9
+		var middle: Vector2 = _world.cell_to_world(cell)
+		var near: bool = walker.distance_to(middle) < TILE * 0.9 or others.any(func(one: Node2D) -> bool: return one.position.distance_to(middle) < TILE * 0.9)
 		s.region_rect.position.x = ((LOW_DOOR if _low.has(cell) else _door_column(cell)) + (1 if near else 0)) * s.region_rect.size.x
 
 

@@ -92,6 +92,11 @@ func below_top(cell: Vector2i) -> int:
 
 ## Puts the player's changes over freshly generated tiles (before anything is drawn).
 static func apply_changes(cells: Dictionary, changes: Dictionary) -> void:
+	if changes.size() > cells.size():
+		for cell: Vector2i in cells:
+			if changes.has(cell):
+				cells[cell] = top(changes[cell])
+		return
 	for cell: Vector2i in changes:
 		if cells.has(cell):
 			cells[cell] = top(changes[cell])

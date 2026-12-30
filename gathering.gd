@@ -19,6 +19,8 @@ func interact() -> void:
 		_world.carts.get_out()
 		return
 	var cell: Vector2i = _world.target_cell()
+	if _world.people.greet(cell):
+		return
 	if _world.building.interact(cell) or _world.landmarks.interact(cell) or _world.caves.interact(cell) or _world.lifts.interact(cell):
 		return
 	var type: int = _world.get_tile(cell)

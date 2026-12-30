@@ -30,6 +30,7 @@ func _run() -> void:
 	Totals.path = "user://roof_test_totals.json"
 	Drops.instant = true
 	state = root.get_node("GameState")
+	load("res://homes.gd").enabled = false   # these count every roof there is
 	w = load("res://main.tscn").instantiate()
 	w.world_seed = 12345
 	root.add_child(w)

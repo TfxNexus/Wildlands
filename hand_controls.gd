@@ -123,6 +123,8 @@ func secondary() -> bool:
 		_world.carts.get_out()
 		return true
 	var cell := target_cell()
+	if _world.people.greet(cell):
+		return true
 	if _lay(cell):
 		return true
 	if not _world.player.boating and (_world.building.interact(cell) or _world.landmarks.interact(cell) \

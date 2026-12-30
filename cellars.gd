@@ -36,6 +36,9 @@ func _make_plan(cell: Vector2i, of: String) -> Storeys.Plan:
 	if out.room.is_empty():
 		out.why = NO_ROOM
 		return out
+	if out.room.any(_world.landmarks.homes.is_theirs):
+		out.why = Homes.THEIRS
+		return out
 	if Levels.of(out.room[0]) != 0:
 		out.why = "Go down to the ground floor first"
 		return out

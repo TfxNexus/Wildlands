@@ -67,6 +67,10 @@ static func repaired(look: Dictionary) -> Dictionary:
 				known = _info()["colors"][part].has(value)
 		if known:
 			out[part] = value
+	if _info()["hats"].has(look.get("hat")):   # only people have these (people.gd)
+		out["hat"] = look["hat"]
+	if look.get("beard") is bool and look["beard"]:
+		out["beard"] = true
 	return out
 
 
@@ -90,6 +94,19 @@ static func shield_row(item: String) -> int:
 ## True if wearing this item changes how you look.
 static func shows(item: String) -> bool:
 	return _info()["worn"].has(item)
+
+
+## Reads every picture, so that build() can run beside the game.
+static func load_all() -> void:
+	_read_body()
+	poses()
+	for name: String in ["heads", "chests", "shields"]:
+		_sheet(name)
+
+
+## The names of the colours for a part: "skin", "eyes" and so on.
+static func colors(part: String) -> Array:
+	return _info()["colors"][part].keys()
 
 
 static func size() -> Vector2i:
@@ -116,6 +133,13 @@ static func build(look: Dictionary, equipment: Dictionary) -> Image:
 		"skin": ramps["skin"][1], "shade": ramps["skin"][0],
 		"blush": (ramps["skin"][1] as Color).lerp(BLUSH, 0.4), "mouth": (ramps["skin"][0] as Color).lerp(LIPS, 0.55)}
 	var heads: Array = [[look["face"], hair, paint], [look["hair"], hair, paint]]
+	if look.has("beard"):
+		heads.append(["beard", hair, paint])
+	if look.has("hat"):
+		var hat: Dictionary = info["hats"][look["hat"]]
+		var ribbon := paint.duplicate()
+		ribbon["accent"] = Color(String(hat["accent"]))
+		heads.append([hat["head"], _colors(hat["colors"]), ribbon])
 	var shield := -1                       # row of shields.png
 	for slot: String in equipment:
 		var worn: Dictionary = info["worn"].get(equipment[slot], {})

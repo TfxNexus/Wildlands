@@ -872,3 +872,16 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Your choice:** a pillar holds it up, creatures below get hurt, and rubble gives more stone than the wall did.
 - **Saving during the second of warning** keeps the rock up, still cracked.
 - **Older worlds** (`world_gen` below 13) have none.
+
+## D-126: People, their homes and their day
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.8
+- **Context:** The first people of the game. They need a name, a look, a home and a routine (D-046), and they come before talk, trade, requests and villages.
+- **Decision:** An area of 64 × 64 tiles has at most one home (60 % of them, always near the start). The seed decides who lives there from the land, their name and look (`data/people.json`) and the house (`data/homes.json`). `homes.gd` places it on level ground once the other places of the area are decided; the river goes round it.
+- **Built from ordinary pieces:** the house is written into `GameState.places` and `roofs` once, as if someone had placed it. Doors, light, roofs and saving work by themselves, and changes last. `GameState.homes` remembers which are built.
+- **Theirs:** pieces that are still as the owner left them can't be broken, replaced, roofed or slept in, and night attacks leave them alone. Creative mode may do all of it.
+- **Not simulated far away:** `people.gd` brings someone in within 40 tiles, at the place where the clock says they are, and puts everybody in place again after a jump in time.
+- **They can't be hurt** and don't block your way.
+- **Older worlds** (`world_gen` below 14) have no people.
+- **Later:** what they like is in the data but does nothing yet; hearts, talk, trade and requests are the next tasks.

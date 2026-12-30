@@ -75,6 +75,8 @@ In the 24 px cells, the tile is the 16 px square at (4, 8), in those of 24×34 p
 
 ## Pack sheets (`assets/art/pack/`)
 
+**People** (2.8) are stacked from the same parts as the player. Hats, scarves, beards and the apron are typed in `tools/character_parts.py`; `tools/draw_character.py` without the pack redraws only `heads.png` and `chests.png`. Which parts go together is in `data/people.json`. A hat needs hair that ends below it (`short_under`, `long_under`).
+
 **The character** (`assets/art/character/`) comes from `tools/draw_character.py path/to/the/pack.zip`, with the hand-drawn parts typed in `tools/character_parts.py`:
 
 | File | Layout |

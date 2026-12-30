@@ -33,10 +33,7 @@ func restore_campfires_and_slimes() -> void:
 	if _world.map != null:
 		_world.map.light_all()
 	for cell: Vector2i in GameState.places:
-		if _world.get_tile(cell) == _world.T.CAMPFIRE:
-			_world.lights.add(cell)
-		elif TileDefs.get_def(_world.get_tile(cell)).has("lamp"):
-			_world.lights.add_torch(cell)
+		_world.lights.on_placed(cell, WorldData.top(GameState.places[cell]))
 	for wall: Vector2i in GameState.hung:
 		if _world.hangings.at(wall) == Hangings.TORCH:
 			_world.lights.add_torch(wall)

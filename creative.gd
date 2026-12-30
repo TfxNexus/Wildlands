@@ -19,6 +19,8 @@ const KEEP_CLOSE := 26.0       # px: how near a follower comes
 const FOLLOW_SPEED := 60.0
 const HIGH_RINGS := 22      # chunks looked at for a hill or a peak
 const PLACE_RINGS := 40       # areas of cave_places.gd
+const HOME_RINGS := 12       # areas of the map
+const HOME_MSEC := 4000      # and no longer than this in one go
 const SITE_RINGS := 8          # areas searched around you for a landmark
 
 var god := true
@@ -163,6 +165,7 @@ func spawn(kind: String) -> bool:
 func _spawn_one(kind: String) -> Creature:
 	if _world.water_life.has_kind(kind):
 		return _world.water_life.spawn_near(kind)
+	var person := not Homes.person(kind).is_empty()
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	var taken := life().map(func(one: Creature) -> Vector2i: return _world.cell_of(one))
 	for reach in range(3, 12):
@@ -171,7 +174,7 @@ func _spawn_one(kind: String) -> Creature:
 				var cell := here + Vector2i(x, y)
 				if cell in taken:
 					continue
-				var made: Creature = _world.spawner.spawn_at(cell, elite, kind == "spitter") if kind in ["slime", "spitter"] \
+				var made: Creature = _world.people.spawn_at(cell, kind) if person else _world.spawner.spawn_at(cell, elite, kind == "spitter") if kind in ["slime", "spitter"] \
 					else _world.animals.spawn_at(cell, kind, elite)
 				if made != null:
 					return made
@@ -180,7 +183,7 @@ func _spawn_one(kind: String) -> Creature:
 
 ## Everything alive around you, fish included.
 func life() -> Array:
-	var all: Array = _world.spawner.enemies() + _world.animals.animals() + _world.water_life.all()
+	var all: Array = _world.spawner.enemies() + _world.animals.animals() + _world.water_life.all() + _world.people.guests()
 	if _world.bosses.alive():
 		all.append(_world.bosses.boss)
 	return all
@@ -318,6 +321,8 @@ static func biomes() -> Array[String]:
 static func sites() -> Array[String]:
 	var found: Array[String] = []
 	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock"])
+	for one: Dictionary in Homes.people()["people"]:
+		found.append(String(one["id"]) + "'s home")
 	found.append_array(CUTS.keys())
 	for region in CaveRegions.NAMES + CaveRegions.DEEP_NAMES:
 		found.append(region.to_lower())
@@ -520,6 +525,8 @@ func find_site(type: String) -> bool:
 		return _find_cracks()
 	if type == "hill" or type == "peak":
 		return _find_high(type)
+	if type.ends_with(" home"):
+		return _find_home(type)
 	var here := _above()
 	for ring in range(0, SITE_RINGS + 1):
 		if _world.map != null:  # decide the areas of this ring so their sites exist
@@ -541,6 +548,32 @@ func find_site(type: String) -> bool:
 			teleport(best + Vector2i(0, 2))
 			return true
 	_world.hud.toast("No %s found" % Landmarks.CALLED.get(type, type))
+	return false
+
+
+## The nearest home of someone, or one a bit further if you are there.
+func _find_home(type: String) -> bool:
+	var here := _above()
+	var size := Landmarks.REGION * WorldMap.CHUNK
+	var center := Vector2i((Vector2(here) / size).floor())
+	var until := Time.get_ticks_msec() + HOME_MSEC
+	for ring in range(0, HOME_RINGS if _world.map != null and GameState.world_gen >= Homes.GEN else 0):
+		var best := Vector2i.MAX
+		for x in range(-ring, ring + 1):
+			for y in range(-ring, ring + 1):
+				var area := center + Vector2i(x, y)
+				if maxi(absi(x), absi(y)) != ring or not _world.landmarks.homes.may_live_in(area) or Time.get_ticks_msec() > until:
+					continue
+				_world.landmarks.plan_home(area)
+				var made: Dictionary = _world.landmarks.homes.all.get(area, {})
+				if made.is_empty() or made["person"] + "'s home" != type or Vector2(made["door"] - here).length() <= 6.0:
+					continue
+				if best == Vector2i.MAX or Vector2(made["door"] - here).length() < Vector2(best - here).length():
+					best = made["door"]
+		if best != Vector2i.MAX:
+			teleport(best + Vector2i(0, 2))
+			return true
+	_world.hud.toast("None found yet, try again to look further" if Time.get_ticks_msec() > until else "None near here. New worlds have people", 2.0)
 	return false
 
 

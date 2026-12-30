@@ -124,3 +124,74 @@ CHESTS = {   # 8 x 9, from the neck down; the belt is row 6
     "tusks": (chest("d......d", "rr....rr", ".rr..rr", "..r..r", "...rr", "", "dddddddd"),
               chest("d......d", "....rrr", "...rr", "...r", "", "", "dddddddd"), chest("d......d", "", "..dddd", "", "..dddd", "", "dddddddd")),
 }
+
+# --- People (2.8): hats sit on "under" hair, which is only what shows below them ---------------
+
+def only(art, first):
+    """The rows of a picture from `first` on."""
+    return ["." * 21 if y < first else line for y, line in enumerate(art)]
+
+
+BRIM = {8: ".#bblllllbbbbbbbbd#", 9: "#bblllbbbbbbbbbbbdd#", 10: ".##dddddddddddddd##"}
+HAT_DOWN = pic({2: "......########", 3: ".....#bbllbbbb#", 4: "....#bblllbbbbd#", 5: "....#bbllbbbbbd#", 6: "....#rrrrrrrrrr#",
+                7: "..###rrrrrrrrrr###", **BRIM})
+HAT_SIDE = pic({2: ".....########", 3: "....#bbllbbbb#", 4: "...#bblllbbbbd#", 5: "...#bbllbbbbbd#", 6: "...#rrrrrrrrrr#",
+                7: ".###rrrrrrrrrr###", 8: "#bblllllbbbbbbbbd#", 9: "#bblllbbbbbbbbbbdd#", 10: ".##ddddddddddddd##"})
+
+HOOD_DOWN = pic({2: ".......######", 3: ".....##bbllbb##", 4: "....#bbbllbbbbb#", 5: "...#bbllbbbbbbbd#", 6: "...#bblbbbbbbbbd#",
+                 7: "..#bblbddddddbbbd#", 8: "..#bbbd......dbbd#", 9: "..#bbd........dbd#", 10: "..#bbd........dbd#",
+                 11: "..#bbd........dbd#", 12: "..#bbd........dbd#", 13: "..#bbd........dbd#", 14: "..#bbd........dbd#",
+                 15: "..#bbbd......dbbd#", 16: "..#dbbbd....dbbbd#", 17: "...#dbbbddddbbbd#", 18: "....#ddbbbbbbdd#", 19: ".....##########"})
+HOOD_SIDE = pic({2: "......#####", 3: "....##bbllb##", 4: "...#bblllbbbb#", 5: "..#bbllbbbbbbb#", 6: "..#bblbbbbbbbbd#",
+                 7: ".#bblbbbbbbbbbd#", 8: ".#bblbbbbbbd", 9: ".#bbbbbbbbd", 10: ".#bbbbbbbbd", 11: ".#bbbbbbbd", 12: ".#bbbbbbbd",
+                 13: ".#bbbbbbbd", 14: ".#dbbbbbbd", 15: ".#dbbbbbbbd", 16: "..#dbbbbbbbd#", 17: "..#ddbbbbbbdd#", 18: "...#dddddddd#",
+                 19: "....########"})
+HOOD_UP = pic({2: ".......######", 3: ".....##bbllbb##", 4: "....#bbblllbbbb#", 5: "...#bbbllbbbbbbd#", 6: "...#bblbbbbbbbbd#",
+               **{y: "..#bblbbbbbbbbbdd#" if y < 11 else "..#bbbbbbbbbbbbdd#" for y in range(7, 16)}, 16: "..#dbbbbbbbbbbddd#",
+               17: "...#dbbbbbbbbddd#", 18: "....#dddddddddd#", 19: ".....##########"})
+
+BUN_DOWN = pic({0: "........####", 1: ".......#bllb#", 2: ".......#dbbd##", 3: ".....##ddddbb##", 4: "....#bllbbbblbb#", 5: "...#bllbbdbbblbb#",
+                6: "...#blbbbdbbbbbb#", 7: "...#bbbbddbbbbbd#", 8: "...#bbbbd.dbbbbd#", 9: "...#bbdd...ddbbd#", 10: "...#bd.......dbd#",
+                11: "...#d..........d#", 12: "...#d..........d#", 13: "....#..........#"})
+BUN_SIDE = pic({0: "..####", 1: ".#bllb#", 2: ".#bbbd#####", 3: "..#ddbbllbb###", 4: "...#bbllllbbbbb#", 5: "..#bbllbbbbbbbbb#",
+                6: "..#blbbbbbbbbbbd#", 7: "..#bbbbbbbbbbbbd#", 8: "..#bbbbbbbbbbd.d#", 9: "..#dbbbbbbbbd", 10: "...#dbbbbbdd",
+                11: "...#ddbbdd", 12: "....#dddd", 13: ".....##d"})
+BUN_UP = pic({0: "........####", 1: ".......#bllb#", 2: "......##dbbd##", 3: ".....#bbddddbb#", 4: "....#bbllbblllb#", 5: "...#bbllbbbbbllb#",
+              6: "...#bblbbbbbbblb#", 7: "...#bbbbbbbbbbbd#", 8: "...#bbbbbbbbbbbd#", 9: "...#bbbbbbbbbbbd#", 10: "...#dbbbbbbbbbdd#",
+              11: "...#ddbbbbbbbddd#", 12: "....#ddbbbbbddd#", 13: ".....#ddbbbddd#", 14: "......#ddddd#", 15: ".......#####"})
+
+CURLY_DOWN = pic({1: "......##.##.##", 2: "....##bb#bb#bb##", 3: "...#bllbdbllbdbb#", 4: "..#bllbbbbllbbbbd#", 5: "..#blbdbbblbdbbbd#",
+                  6: "..#bbbbbdbbbbbdbd#", 7: "..#bdbbbbbbdbbbbd#", 8: "..#bbbdbbdbbbdbdd#", 9: "..#bbdd.dd.dd.dbd#", 10: "..#dbd........dbd#",
+                  11: "..#dbd........dd#", 12: "...#dd........d#", 13: "....#..........#"})
+CURLY_SIDE = pic({1: ".....##.##.##", 2: "...##bb#bb#bb##", 3: "..#bllbdbllbdbb#", 4: ".#bllbbbbllbbbbd#", 5: ".#blbdbbblbdbbbd#",
+                  6: ".#bbbbbdbbbbbdbd#", 7: ".#bdbbbbbbdbbbbd#", 8: ".#bbbdbbdbbd.dbd#", 9: ".#bbbbbbbdd...d#", 10: ".#bdbbdbbd", 11: ".#dbbbbbd",
+                  12: "..#dbbdbd", 13: "..#dddbd", 14: "...##dd", 15: ".....#"})
+CURLY_UP = pic({1: "......##.##.##", 2: "....##bb#bb#bb##", 3: "...#bllbdbllbdbb#", 4: "..#bllbbbbllbbbbd#", 5: "..#blbdbbblbdbbbd#",
+                6: "..#bbbbbdbbbbbdbd#", 7: "..#bdbbbbbbdbbbbd#", 8: "..#bbbdbbdbbbdbbd#", 9: "..#bbbbbbbbdbbbbd#", 10: "..#dbbdbbbbbbdbdd#",
+                11: "..#dbbbbbdbbbbbdd#", 12: "...#dbdbbbbdbbdd#", 13: "...#ddbbbdbbbddd#", 14: "....#dddbbbddd##", 15: ".....##dd##dd#", 16: ".......##..##"})
+
+BEARD_DOWN = pic({13: "....#d........d#", 14: "....#bd......db#", 15: "....#bbbdmmdbbd#", 16: "....#bblbbbbbbd#", 17: ".....#bllbbbbd#",
+                  18: "......#dbbbdd#", 19: ".......######"})
+BEARD_SIDE = pic({13: ".......dd", 14: ".......#bbd", 15: ".......#dbbbdd#", 16: "........#bblbbb#", 17: "........#dblbbd#", 18: ".........#dbdd#",
+                  19: "..........####"})
+
+SCARF_DOWN = pic({2: "......########", 3: "....##bbllbbbb##", 4: "...#bbllllbbbbbd#", 5: "...#blbrbblrbbrd#", 6: "...#bbbbbbbbbbdd#",
+                  7: "...#ddbbbbbbdddd#", 8: "....############"})
+SCARF_SIDE = pic({2: ".....#######", 3: "...##bbllbbb##", 4: "..#bbllllbbbbb#", 5: "..#blbrbblrbbrd#", 6: ".##bbbbbbbbbbdd#", 7: "#bddbbbbbbddddd#",
+                  8: "#bbd############", 9: ".#bd#", 10: "..#d#", 11: "...#"})
+SCARF_UP = pic({2: "......########", 3: "....##bbllbbbb##", 4: "...#bbllllbbbbbd#", 5: "...#blbrbblrbbrd#", 6: "...#bbbbbbbbbbdd#",
+                7: "...#ddddbbbddddd#", 8: "....####dbbd####", 9: ".......#bddb#", 10: "......#bd##db#", 11: "......#d#..#d#", 12: ".......#....#"})
+
+HEADS.update({
+    "short_under": ((only(SHORT_DOWN, 9), only(SHORT_SIDE, 9), only(SHORT_UP, 9)), (NONE, NONE, NONE)),
+    "long_under": ((only(LONG_DOWN, 9), only(LONG_SIDE, 9), only(LONG_UP, 9)), (LONG_DOWN_BACK, NONE, NONE)),
+    "hat": ((HAT_DOWN, HAT_SIDE, HAT_DOWN), (NONE, NONE, NONE)),
+    "hood": ((HOOD_DOWN, HOOD_SIDE, HOOD_UP), (NONE, NONE, NONE)),
+    "bun": ((BUN_DOWN, BUN_SIDE, BUN_UP), (NONE, NONE, NONE)),
+    "curly": ((CURLY_DOWN, CURLY_SIDE, CURLY_UP), (NONE, NONE, NONE)),
+    "beard": ((BEARD_DOWN, BEARD_SIDE, NONE), (NONE, NONE, NONE)),
+    "scarf": ((SCARF_DOWN, SCARF_SIDE, SCARF_UP), (NONE, NONE, NONE)),
+})
+CHESTS["apron"] = (chest(".r....r", ".rrrrrr", ".rrrrrr", ".rrrrrr", ".rrrrrr", ".rrrrrr", "dddddddd", ".rrrrrr", ".rrrrrr"),
+                   chest(".....r", "....rrrr", "....rrrr", "....rrrr", "....rrrr", "....rrrr", "dddddddd", "....rrrr", "....rrrr"),
+                   chest(".r....r", "..r..r", "...rr", "..r..r", ".r....r", "", "dddrrddd"))

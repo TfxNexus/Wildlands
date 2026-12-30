@@ -222,7 +222,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 # Act III: A living world
 
 ## 2.8: People and places
-- [ ] Characters with names, looks, a home and a daily routine: farmer, fisher, smith, healer, trader, explorer, hermit, guard (D-046)
+- [x] Characters with names, looks, a home and a daily routine: farmer, fisher, smith, healer, trader, explorer, hermit, guard (D-046, D-126)
 - [ ] Talk, trade and simple requests; they remember what you did for them. No dialogue trees
 - [ ] Villages that fit their biome, with roads between them
 - [ ] Every existing landmark gets a use (A-15)

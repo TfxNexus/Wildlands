@@ -2,6 +2,7 @@
 with our own faces, hair, helmets and clothes on top.
 
     python tools/draw_character.py path/to/the/pack.zip      (or the unpacked folder)
+    python tools/draw_character.py                           only heads and chests (character_parts.py)
 
 Writes in assets/art/character/ (cells are POSES wide, rows are down, side, up):
   body.png    48 px cells. Not a picture: each pixel says WHICH PART of the character it is.
@@ -488,6 +489,11 @@ def main(source):
     body.save(os.path.join(OUT, "body.png"))
     shovel.save(os.path.join(OUT, "shovel.png"))
     tools.save(os.path.join(OUT, "tools.png"))
+    save_parts(places)
+
+
+def save_parts(places):
+    """The hand-drawn heads and chests, and their names."""
     grey = {"#": (0, 0, 0, 255), "d": (64, 64, 64, 255), "b": (128, 128, 128, 255), "l": (192, 192, 192, 255),
             "r": (255, 0, 0, 255), "e": (0, 0, 255, 255), "E": (0, 0, 128, 255), "w": (255, 255, 255, 255),
             "t": (0, 255, 0, 255), "T": (0, 128, 0, 255), "p": (255, 0, 255, 255), "m": (128, 0, 0, 255)}
@@ -502,4 +508,8 @@ def main(source):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if len(sys.argv) > 1:
+        main(sys.argv[1])
+    else:                                      # only the parts typed in character_parts.py; needs no pack
+        with open(os.path.join(ROOT, "data", "character_poses.json")) as poses:
+            save_parts(json.load(poses))

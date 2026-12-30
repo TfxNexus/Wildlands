@@ -238,6 +238,8 @@ func can_place(id: String, cell: Vector2i) -> bool:
 
 ## "" if it can go there, otherwise what is in the way, in words you can act on.
 func why_not(id: String, cell: Vector2i) -> String:
+	if _theirs(id, cell):
+		return Homes.THEIRS
 	if id == "mine_shaft" and _world.caves.shaft_problem(cell) != "":
 		return _world.caves.shaft_problem(cell)
 	if id == "lift":
@@ -276,6 +278,11 @@ func why_not(id: String, cell: Vector2i) -> String:
 	return "Something is in the way" if def.get("built", false) else "Can't place that here"
 
 
+## Would it take the place of something in the home of someone else?
+func _theirs(id: String, cell: Vector2i) -> bool:
+	return (is_cover(id) or replaces(id, cell)) and _world.landmarks.homes.is_theirs(cell)
+
+
 func _fits(id: String, cell: Vector2i) -> bool:
 	if id == "bridge":
 		return _world.bridges.plan(cell).why == ""
@@ -311,6 +318,8 @@ func is_free(cell: Vector2i) -> bool:
 ## `quiet` leaves out the messages about why it did not work.
 func strike(cell: Vector2i, quiet: bool = false) -> void:
 	cell = _world.heights.climb_at(cell)
+	if _world.landmarks.homes.forbids(cell):
+		return
 	if not quiet and _world.hangings.strike(cell):
 		return
 	var id := piece_at(cell)
@@ -399,7 +408,7 @@ func _choose_other_bed() -> void:
 	GameState.bed = GameState.NO_BED
 	var bed := TileDefs.id_of("BED")
 	for cell: Vector2i in GameState.places:
-		if GameState.places[cell][WorldData.OBJECT] == bed:
+		if GameState.places[cell][WorldData.OBJECT] == bed and _world.landmarks.homes.owner_of(cell).is_empty():
 			GameState.bed = cell
 
 
@@ -414,6 +423,8 @@ func interact(cell: Vector2i) -> bool:
 		return true
 	if def.has("cart") and not def.has("holds"):
 		_world.carts.board(cell)
+		return true
+	if (def.has("holds") or type == _world.T.BED) and _world.landmarks.homes.forbids(cell):
 		return true
 	if def.has("holds"):
 		_world.effects.pop(_world._chunks.objects.get(cell))

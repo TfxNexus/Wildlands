@@ -46,6 +46,7 @@ var pause_menu: PauseMenu
 var audio: GameAudio
 var animals: AnimalSpawner
 var water_life: WaterLife
+var people: People
 var fishing: Fishing
 var clock: DayNight
 var spawner: EnemySpawner
@@ -281,6 +282,8 @@ func _ready() -> void:
 	water_life.killed.connect(_gathering.on_animal_killed)
 	water_life.touched_player.connect(_on_enemy_touched)
 	water_life.poisoned.connect(_on_poisoned)
+	people = People.new(self)
+	add_child(people)
 	hazards = Hazards.new(self)
 	add_child(hazards)
 	cave_ins = CaveIns.new(self)
@@ -309,6 +312,7 @@ func _ready() -> void:
 	pause_menu.show_creative(GameState.creative, not GameState.hardcore)
 	if not restoring:
 		GameState.count("runs")
+	landmarks.homes.light_all()
 	if restoring:
 		_saver.restore_campfires_and_slimes()
 		carts.restore()
@@ -353,7 +357,7 @@ func _process(delta: float) -> void:
 	if _chunks.cliffs != null:
 		_chunks.cliffs.look_from(bodies.player_height(), delta)
 	_chunks.lower_walls(world_to_cell(player.position), building.changes)
-	_chunks.open_doors(player.position)
+	_chunks.open_doors(player.position, people.all())
 	storeys.update(delta)
 	roofs.update(delta)
 	hangings.update()
@@ -706,7 +710,7 @@ func _points_of_interest() -> Array[Vector2]:
 		if get_tile(cell) == T.LEANTO:
 			points.append(cell_to_world(cell))
 	for child in get_children():
-		if child is Animal or child is Boss:
+		if child is Animal or child is Boss or child is Person:
 			points.append((child as Node2D).position)
 	return points.filter(func(p: Vector2) -> bool: return p.distance_to(player.position) < ViewZoom.half_view().length())
 

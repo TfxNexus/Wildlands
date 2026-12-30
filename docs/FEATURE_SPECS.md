@@ -311,8 +311,8 @@ Life and finds:
 ---
 
 ## 2.8 People and places
-- A person has: name, look, home, work, daily routine, likes, and what they think of you (0 to 5 hearts). All in `data/people.json`.
-- Routines are simple: home at night, work by day, a meeting place at noon. When you are far away they are placed where they should be, not simulated.
+- A person has: name, look, home, work, daily routine, likes, and what they think of you (0 to 5 hearts). All in `data/people.json`. *Built (D-126): all but the hearts; likes are only data so far.*
+- Routines are simple: home at night, work by day, a meeting place at noon. When you are far away they are placed where they should be, not simulated. *Built (D-126).*
 - Talk is short lines chosen by weather, place, time and hearts. No dialogue trees, no story campaign.
 - Trade is swapping at first, with coins from 3.0. Stock changes every few days and depends on the biome.
 - Requests: bring, find, build, escort, defeat. One at a time per person, none that expire while you are away.

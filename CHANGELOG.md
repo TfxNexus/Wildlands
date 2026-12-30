@@ -10,6 +10,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**People (2.8)**
+- **Eight kinds of people live in new worlds:** farmer, fisher, smith, healer, trader, explorer, hermit and guard. Each has a name, a face, clothes and a house that suits them and the land around it. Someone always lives near the start.
+- **They have a day of their own:** work, noon at the fire, a stroll, the evening inside and a night in bed. The guard keeps watch while the others sleep.
+- **Say hello** with a right click. You see their name when you come near.
+- What is theirs stays theirs: you can't break, rebuild or sleep in their house. You may use their fire, furnace and anvil.
+- Creative mode: people in the Life tab, their homes in the Go tab.
+
 **Cave-ins (2.7)**
 - **Cracked rock** shows up in walls of the caves and the Deeps. Hit it, or the rock right beside it, and after a second of dust and growing shadows it comes down. It hurts whoever stands below, creatures too.
 - Rock never falls by itself, and only where you see the cracks.

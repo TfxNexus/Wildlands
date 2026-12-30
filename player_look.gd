@@ -40,8 +40,9 @@ var _torch: Texture2D = load(TileArt.TORCH_PATH)
 var _icons: Texture2D = load(Icons.PATH)
 
 
-func _init() -> void:
-	picture = CharacterArt.build(CharacterArt.repaired({}), {})
+## `ready_made`: the pixels of somebody else, already stacked.
+func _init(ready_made: Image = null) -> void:
+	picture = ready_made if ready_made != null else CharacterArt.build(CharacterArt.repaired({}), {})
 	sheet = ImageTexture.create_from_image(picture)
 	region_enabled = true
 	visible = false

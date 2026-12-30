@@ -134,6 +134,10 @@ func _run() -> void:
 
 ## All that a save must bring back.
 func _facts() -> Dictionary:
+	var fires: Array = w.lights.cells.keys()
+	var torches: Array = w.lights.torches.keys()
+	fires.sort()
+	torches.sort()
 	var drops: Array = w.drops.to_rows().map(func(r: Array) -> Array: return r.slice(0, 6))
 	drops.sort()
 	var seen: Array = state.explored_chunks.keys()
@@ -141,7 +145,7 @@ func _facts() -> Dictionary:
 	return {"level": w.level, "place": w.player.position, "changed tiles": state.places, "chests": state.storage,
 		"bed": state.bed, "loot on the ground": drops, "explored map": seen,
 		"waypoints": state.waypoints.map(func(p: Dictionary) -> Array: return [p["cell"], p["name"]]),
-		"slimes": w.spawner.enemies().map(func(e: Node2D) -> Vector2: return e.position), "lights": [w.lights.cells.keys(), w.lights.torches.keys()]}
+		"slimes": w.spawner.enemies().map(func(e: Node2D) -> Vector2: return e.position), "lights": [fires, torches]}
 
 
 ## Slimes wander a little between the two looks.

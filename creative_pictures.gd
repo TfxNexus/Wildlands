@@ -33,6 +33,8 @@ static func tile(type: int) -> Texture2D:
 ## A creature by its id: "slime", "wolf", "shark", "slime_king". Cut close, so small ones
 ## fill their card too.
 static func creature(id: String) -> Texture2D:
+	if not Homes.person(id).is_empty():
+		return People.picture(id)
 	if not _creatures.has(id):
 		var picture := Creature.picture(id)
 		var drawn := picture.atlas.get_image().get_region(Rect2i(picture.region)).get_used_rect()
@@ -52,6 +54,8 @@ static func biome(named: String) -> Texture2D:
 
 ## A place you can travel to: "ruin", "wreck", "cave", "chest", "mine", "grotto", "hill" or "peak".
 static func site(kind: String) -> Texture2D:
+	if kind.ends_with("'s home"):
+		return People.picture(kind.trim_suffix("'s home"))
 	if Landmarks.WAYS.has(kind):
 		return _cut(load(Landmarks.WAYS_SHEET), Vector2i(Landmarks.WAYS[kind][0], 0), Landmarks.WAYS_SIZE)
 	if CavePlaces.def_of(kind).has("blueprint"):

@@ -136,7 +136,7 @@ func creep(delta: float) -> void:
 	for cell: Vector2i in _world.data.places:
 		# "tiles" is only the loaded part: get_tile() would load the map around every old place
 		if int(_world.data.tiles.get(cell, 0)) != _world.T.DIRT \
-				or Levels.of(cell) != 0 or randf() >= chance:
+				or Levels.of(cell) != 0 or randf() >= chance or not _world.landmarks.homes.owner_of(cell).is_empty():   # fields stay
 			continue
 		var around: Array = _world.DIRS4.map(func(step: Vector2i) -> int: return _world.ground_type(cell + step)) \
 			.filter(func(type: int) -> bool: return TileDefs.get_def(type).get("creeps", false))

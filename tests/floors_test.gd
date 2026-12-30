@@ -54,6 +54,7 @@ func _run() -> void:
 
 
 func _start() -> void:
+	load("res://homes.gd").enabled = false   # these count every roof there is
 	w = load("res://main.tscn").instantiate()
 	w.world_seed = 12345
 	root.add_child(w)

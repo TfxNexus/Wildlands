@@ -64,8 +64,9 @@ var _reachable := {}  # cells you can walk to from the start (clearing trees and
 var _big: Array = []  # [middle of the picture, Array of the Sprite2D parts that stand up]
 var hollow := {}         # cells inside hills that never had rock in them: the hillside caves
 var rivers: Rivers
+var homes: Homes
 var _planned := {}  # endless map: regions already decided
-var _begun := {}    # those where only the river is still to come
+var _begun := {}    # those where a home (false) or only the river (true) is still to come
 var _cleared := {}  # endless map: cell -> floor tile under a site
 var _drawn := false
 
@@ -75,6 +76,7 @@ static var _places := {}
 func _init(world: Node2D) -> void:
 	_world = world
 	rivers = Rivers.new(world, self)
+	homes = Homes.new(world, self)
 
 
 ## Chooses the sites and clears the ground under them. Changes `grid`, so call it
@@ -251,8 +253,17 @@ func plan_region(chunk: Vector2i) -> void:
 
 
 ## First the places, then the river a little at a time. True when the area is decided.
+## Only as far as who lives there: rivers take much longer and can follow later.
+func plan_home(region: Vector2i) -> void:
+	while not _planned.has(region) and not _begun.get(region, false):
+		_plan_step(region)
+
+
 func _plan_step(region: Vector2i) -> bool:
 	if _begun.has(region):
+		if not _begun[region]:   # someone may live here
+			_begun[region] = homes.plan(region)
+			return false
 		if rivers.step(region):   # last: it goes round everything else
 			_begun.erase(region)
 			_planned[region] = true
@@ -265,7 +276,7 @@ func _plan_step(region: Vector2i) -> bool:
 	if GameState.world_gen >= WAYS_GEN:
 		_plan_way(region)
 		_plan_hillside(region)
-	_begun[region] = true
+	_begun[region] = false
 	return false
 
 
@@ -503,8 +514,8 @@ func draw() -> void:
 
 
 func _add_sprite(site: Dictionary) -> void:
-	if site["type"] in ["hillside", "river cave", "waterfall"]:
-		return  # drawn by interior.gd and rivers.gd
+	if site["type"] in ["hillside", "river cave", "waterfall"] or String(site["type"]).ends_with(" home"):
+		return  # drawn by interior.gd and rivers.gd, or made of tiles
 	var s := Sprite2D.new()
 	var size := CHEST_SIZE
 	var column := 2

@@ -24,6 +24,7 @@ var drops: Array = []    # loot on the ground, rows as in drops.gd
 var explored := PackedByteArray()  # minimap, fixed islands: one byte per cell, 1 = seen
 var explored_chunks := {}  # minimap, endless map: chunk -> PackedByteArray, one byte per cell
 var opened_chests := {}  # Vector2i -> true
+var homes := {}          # areas of the map whose home has been built, see homes.gd
 var waypoints: Array = []  # places marked on the map, see waypoints.gd
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
@@ -78,6 +79,7 @@ func new_run() -> void:
 	explored = PackedByteArray()
 	explored_chunks = {}
 	opened_chests = {}
+	homes = {}
 	waypoints = []
 	play_seconds = 0.0
 	slimes_slain = 0
@@ -121,6 +123,7 @@ func next_island(from_day: int) -> void:
 	explored = PackedByteArray()
 	explored_chunks = {}
 	opened_chests = {}
+	homes = {}
 	day = from_day + 1  # the crossing takes the night
 	time = DayNight.START_TIME
 	player_position = Vector2.ZERO  # in the sea, so the world picks its start point
@@ -170,6 +173,7 @@ func save_game() -> bool:
 		"storage": boxes,
 		"explored": Marshalls.raw_to_base64(explored.compress()) if not explored.is_empty() else "",
 		"chests": chests,
+		"homes": homes.keys().map(func(area: Vector2i) -> Array: return [area.x, area.y]),
 		"waypoints": Waypoints.to_rows(),
 		"version": SaveSystem.VERSION,
 		"world_gen": world_gen,
@@ -255,6 +259,8 @@ func load_game() -> String:
 		bytes.resize(Minimap.CHUNK * Minimap.CHUNK)
 		var corner := Vector2i(int(row[0]), int(row[1])) * Minimap.CHUNK
 		explored_chunks[Levels.from_row([corner.x, corner.y, row[2]]) / Minimap.CHUNK] = bytes
+	for row in data.get("homes", []):  # optional (2.8)
+		homes[Vector2i(int(row[0]), int(row[1]))] = true
 	for row in data.get("chests", []):
 		opened_chests[Levels.from_row(row)] = true
 	waypoints = Waypoints.from_rows(data.get("waypoints", []))  # optional
