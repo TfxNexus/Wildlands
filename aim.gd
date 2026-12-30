@@ -117,6 +117,8 @@ func judge(cell: Vector2i) -> Target:
 	if _world.building.piece_at(cell) != "":
 		return Target.new(cell, "ok")
 	var kind := ItemDefs.tool_kind(_world.inventory.held())
+	if _world.farm.judge(cell, kind) != "":
+		return Target.new(cell, "ok")
 	if kind == "dig" or kind == "mine":
 		var ground: String = _world.digging.judge(cell, kind)
 		if ground != "":
@@ -187,7 +189,7 @@ func use() -> Target:
 
 ## Items that go on the exact tile you point at.
 static func takes_tile(id: String) -> bool:
-	return Building.PIECES.has(id) or Roofs.is_roof(id) or Hangings.can_hang(id) or GroundBlocks.is_block(id) or ItemDefs.tool_kind(id) == "fish" or id in [Hammer.ITEM, "raft", "water", "waterskin", "jug"]
+	return Building.PIECES.has(id) or Roofs.is_roof(id) or Hangings.can_hang(id) or GroundBlocks.is_block(id) or ItemDefs.tool_kind(id) == "fish" or Farm.is_for_fields(id) or id in [Hammer.ITEM, "raft", "water", "waterskin", "jug"]
 
 
 ## The closest thing the held tool is for, with help on. An empty hand takes whatever

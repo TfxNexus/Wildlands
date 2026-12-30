@@ -128,7 +128,7 @@ func secondary() -> bool:
 	if _lay(cell):
 		return true
 	if not _world.player.boating and (_world.building.interact(cell) or _world.landmarks.interact(cell) \
-			or _world.caves.interact(cell) or _world.lifts.interact(cell)):
+			or _world.caves.interact(cell) or _world.lifts.interact(cell) or _world.farm.use(cell)):
 		return true
 	var id := held_piece()
 	if id == Hammer.STOREY and not _world.player.boating:
@@ -275,7 +275,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		mouse_aim = true
 		if begin_drag(_world.world_to_cell(_world.get_global_mouse_position())):
 			return
-		_laying = GroundBlocks.is_block(held()) or Building.is_cover(held_piece())
+		_laying = GroundBlocks.is_block(held()) or Building.is_cover(held_piece()) or Farm.is_for_fields(held()) or _world.farm.is_ripe(target_cell())
 		_wait = LAY_REPEAT * 1.5
 		_guarding = not secondary()
 		_world.shield.held = _guarding
@@ -306,7 +306,9 @@ func _process(delta: float) -> void:
 		_laying = false
 	elif _laying and _wait <= 0.0:  # draw a path with the button held
 		_wait = LAY_REPEAT
-		if Building.is_cover(held_piece()) and _world.building.can_place(held_piece(), target_cell()):
+		if _world.farm.fits(target_cell()) and not _world.player.boating:   # work along the rows
+			_world.farm.use(target_cell())
+		elif Building.is_cover(held_piece()) and _world.building.can_place(held_piece(), target_cell()):
 			secondary()
 		else:
 			_lay(target_cell())

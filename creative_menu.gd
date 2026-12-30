@@ -302,6 +302,8 @@ func _build_tests() -> void:
 	_button(more, "Show speed: %s" % ("On" if _creative.speed_check else "Off"), _flip.bind("speed_check")).custom_minimum_size = Vector2(170, 0)
 	_button(more, "Furnish this room", _travel.bind(_creative.furnish)).tooltip_text = "Bed, fire, furnace, anvil, chest and lights"
 	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(170, 0)
+	_button(more, "Ripen crops near you", func() -> void:
+		_world.hud.toast("%d crops are ripe" % _world.farm.ripen(_world.world_to_cell(_world.player.position), 12))).tooltip_text = "12 tiles each way"
 	_button(more, "Solve the ruin near you", _travel.bind(_solve_ruin)).custom_minimum_size = Vector2(170, 0)
 	_button(more, "Reset the ground around you", _reset_around).tooltip_text = "10 tiles each way, as the world was made. Undo works"
 

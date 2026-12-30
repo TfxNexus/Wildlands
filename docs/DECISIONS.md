@@ -967,3 +967,19 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Saved** as an optional list, so the save version stays 8. A new island starts with an empty journal.
 - **New kinds of places** need words in `data/journal.json` (or data as surface and cave places have) and an icon in `tools/draw_map_icons.py`. `tests/journal_test.gd` checks both.
 - **Rejected:** a waypoint for every place (fills your list); a list of requests in the journal (they are on the screen already).
+
+## D-133: Fields and crops
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.9. Works in older saves and worlds too
+- **Context:** Farming has to feed you without becoming a chore, and must fit ground you can already dig, lay and build on.
+- **Tilled soil is a cover** (like a path) on the ground, tile 362. The grass or dirt below stays, so a shovel or time brings it back. Later, soil quality can look at what lies below.
+- **What grows is not a tile.** `GameState.farm` keeps crop, seconds grown, seconds of water left and seconds empty for each field. So a new crop needs one entry in `data/crops.json`, one row in `crops.png` and its items, but no tile ids.
+- **Growth counts seconds of play, only while the soil is wet.** It runs for every field, loaded or not, and also through a night asleep. No catching up is needed when you come back. The "keeps growing while you are away" task of 2.9 is done with this.
+- **Dry soil waits, nothing dies.** One watering lasts 300 seconds, a day has 240. Carrots need 360 wet seconds, wheat 480, potatoes 600, pumpkins 840. The numbers are in `crops.json` and `balance.json` ("farm").
+- **Water has its own can** and doesn't use up your drinking water. All cans share one amount (`GameState.can`).
+- **A harvest always gives at least one seed back**, so you can't get stuck.
+- **Only under the open sky for now.** Greenhouses and glowcaps underground come later.
+- **Fields of villagers** can't be tilled or taken.
+- **Saved** as an optional list, so the save version stays 8.
+- **Rejected:** crops as tiles with a stage each (60 ids for twelve crops); wilting (punishes exploring); trampling.

@@ -4,14 +4,14 @@ extends Node2D
 
 ## Seconds each motion takes. All stay under HandControls.REPEAT, so holding the button
 ## never cuts one off.
-const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "dig": 0.3, "fill": 0.6, "punch": 0.24,
+const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "dig": 0.3, "fill": 0.6, "pour": 0.4, "punch": 0.24,
 	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5, "craft": 0.6,
 	"pick": 0.3, "toss": 0.22, "reel": 0.45, "sleep": 1.6}
 const PUFF := 0.3       # seconds of dust where something is put down or broken
 const WEAR_HEIGHT := {"head": -23.0, "body": -8.0, "feet": 1.0}   # from the player node
 const WIND_UP := 0.3    # share of a chop or mine spent raising the tool (hits count at once)
 ## What the character does meanwhile (Player.act). Resting and the rest keep still.
-const POSES := {"swing": "punch", "chop": "chop", "mine": "mine", "dig": "dig", "fill": "fill", "punch": "punch", "eat": "eat",
+const POSES := {"swing": "punch", "chop": "chop", "mine": "mine", "dig": "dig", "fill": "fill", "pour": "fill", "punch": "punch", "eat": "eat",
 	"drink": "drink", "heal": "heal", "wear": "cheer", "craft": "cheer", "pick": "pick", "toss": "punch", "reel": "fish"}
 const FORGET := 6.0     # a half-broken block heals after this long
 
@@ -25,6 +25,7 @@ var _swing_time := 0.22
 var _motion := "swing"
 var _swing_dir := Vector2.DOWN
 var _tool := ""
+var _wetted := Vector2i.ZERO   # the field that was watered last
 var _icons: Texture2D = load(Icons.PATH)
 var _held: Texture2D = load(PlayerLook.HELD_PATH)
 
@@ -47,6 +48,12 @@ func use(motion: String, id: String, way: Vector2 = Vector2.ZERO) -> void:
 	_swing_dir = way.normalized() if way != Vector2.ZERO else Vector2(_world.player.facing)
 	_motion = motion
 	_start()
+
+
+## The watering can over a field.
+func pour(id: String, cell: Vector2i) -> void:
+	_wetted = cell
+	use("pour", id, _world.cell_to_world(cell) - _world.player.position)
 
 
 func _start() -> void:
@@ -86,6 +93,8 @@ static func motion_for(id: String) -> String:
 	var kind := ItemDefs.tool_kind(id)
 	if kind == "build":
 		return "chop"
+	if kind == "till":
+		return "mine"
 	return kind if kind in ["chop", "mine", "dig"] else "swing"
 
 
@@ -222,6 +231,8 @@ func _draw() -> void:
 			_draw_craft(t)
 		"fill":
 			_draw_fill(t)
+		"pour":
+			_draw_pour(t)
 		"pick", "toss", "dig":
 			pass   # the character's own pose shows it
 		"reel":
@@ -277,6 +288,22 @@ func _draw_fill(t: float) -> void:
 		var fall := fmod(t * 2.0 + i / 4.0, 1.0)
 		var bit := hand + (Vector2((i - 1.5) * 4.0, 5.0 - 6.0 * sin(fall * PI)) if t < 0.66 else Vector2((i - 1.5) * 2.0, 5.0 + 8.0 * fall))
 		draw_rect(Rect2(bit.round(), Vector2(1, 2)), Color(Color("7ccaff"), 1.0 - fall))
+
+
+## The can tips and a shower falls on the soil.
+func _draw_pour(t: float) -> void:
+	var hand: Vector2 = _world.player.position + _world.player.hand_point()
+	if _world.player.facing.y >= 0:
+		_draw_in_hand(hand, 1.0, false)
+	var on: Vector2 = _world.cell_to_world(_wetted)
+	for i in 14:
+		var fall := t * 1.7 - (i % 7) * 0.1
+		if fall <= 0.0 or fall >= 1.0:
+			continue
+		var ends := on + Vector2((i * 5) % 14 - 6.5, (i * 3) % 11 - 4.5)
+		var starts := hand.lerp(on, 0.55) + Vector2((i * 5) % 14 - 6.5, 0) * 0.35 + Vector2(0, -7)
+		var bit := starts.lerp(ends, fall) + Vector2(0, -5.0 * sin(fall * PI))
+		draw_rect(Rect2(bit.round(), Vector2(1, 2)), Color("a4dcff" if i % 3 == 0 else "52a0ea"))
 
 
 ## The remedy held to the chest, then green crosses rising.

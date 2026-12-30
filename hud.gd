@@ -445,7 +445,9 @@ static func fill_slot(slot: Button, stack: Variant) -> void:
 	if stack == null:
 		return
 	icon.texture = Icons.texture(stack[0])
-	if int(stack[1]) > 1:
+	if ItemDefs.tool_kind(stack[0]) == "pour":   # the water left in the can
+		count.text = str(GameState.can)
+	elif int(stack[1]) > 1:
 		count.text = str(stack[1])
 
 

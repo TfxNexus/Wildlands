@@ -233,9 +233,9 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 **Done when:** walking in any direction brings you to something new within a couple of minutes, and one village feels lived in.
 
 ## 2.9: Farming and food
-- [ ] Hoe, tilled soil, watering, seeds, growth stages, harvest
+- [x] Hoe, tilled soil, watering, seeds, growth stages, harvest (D-133)
 - [ ] Twelve crops, six fruit trees, flowers; best soil and biome for each
-- [ ] Crops keep growing while you are away; unwatered crops pause, they don't die
+- [x] Crops keep growing while you are away; unwatered crops pause, they don't die (D-133)
 - [ ] Animals to keep: hens, goats, bees; feed, shelter, produce
 - [ ] Kitchen: cooking pot, oven, 30 meals, preserving
 - [ ] Scarecrows, sprinklers (hand-filled until 3.2), greenhouse

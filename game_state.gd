@@ -13,6 +13,8 @@ var places := {}         # Vector2i -> [ground, cover, object], only where it di
 var roofs := {}          # Vector2i -> [item id, shape, paid], see roofs.gd
 var turned := {}         # Vector2i -> which way furniture faces that you turned yourself (furniture.gd)
 var hung := {}           # Vector2i of a wall -> [item id, look], see hangings.gd
+var farm := {}           # Vector2i -> what grows on tilled soil, see farm.gd
+var can := 0             # how many tiles the watering can still wets
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
 var time := DayNight.START_TIME
@@ -71,6 +73,7 @@ func new_run() -> void:
 	roofs = {}
 	turned = {}
 	hung = {}
+	farm = {}
 	regrow = {}
 	day = 1
 	time = DayNight.START_TIME
@@ -102,6 +105,7 @@ func new_run() -> void:
 	storage = {}
 	build_choice = ""
 	arrived = false
+	can = 0
 	pending_load = false
 
 
@@ -120,6 +124,7 @@ func next_island(from_day: int) -> void:
 	roofs = {}
 	turned = {}
 	hung = {}
+	farm = {}
 	regrow = {}
 	laid = {}
 	storage = {}
@@ -210,6 +215,8 @@ func save_game() -> bool:
 		"roofs": Roofs.to_rows(roofs),
 		"turned": Furniture.to_rows(turned),
 		"hung": Hangings.to_rows(hung),
+		"farm": Farm.to_rows(farm),
+		"can": can,
 		"regrow": timers,
 		"enemies": enemies,
 		"drops": drops,
@@ -258,6 +265,8 @@ func load_game() -> String:
 	roofs = Roofs.from_rows(data.get("roofs", []))  # optional (2.6)
 	turned = Furniture.from_rows(data.get("turned", []))
 	hung = Hangings.from_rows(data.get("hung", []))
+	farm = Farm.from_rows(data.get("farm", []), places)  # optional (2.9)
+	can = clampi(int(data.get("can", 0)), 0, int(Balance.num("farm", "can")))
 	for row in data["regrow"]:
 		regrow[Levels.from_row(row)] = float(row[3])
 	enemies = data["enemies"]

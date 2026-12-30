@@ -1,0 +1,9 @@
+{
+	"about": "What you can plant (farm.gd). seconds: how long it grows while its soil is wet; a day has 240. wild: how often its seeds turn up when you till grass, compared with the others. row: in assets/art/crops.png (tools/draw_crops.py). A new crop also needs its items in items.json.",
+	"crops": [
+		{"id": "wheat", "row": 0, "seed": "wheat_seeds", "seconds": 480, "wild": 5, "gives": [{"item": "wheat", "min": 2, "max": 3}, {"item": "wheat_seeds", "min": 1, "max": 2}]},
+		{"id": "carrot", "row": 1, "seed": "carrot_seeds", "seconds": 360, "wild": 3, "gives": [{"item": "carrot", "min": 2, "max": 3}, {"item": "carrot_seeds", "min": 1, "max": 2}]},
+		{"id": "potato", "row": 2, "seed": "potato_seeds", "seconds": 600, "wild": 2, "gives": [{"item": "potato", "min": 3, "max": 5}, {"item": "potato_seeds", "min": 1, "max": 2}]},
+		{"id": "pumpkin", "row": 3, "seed": "pumpkin_seeds", "seconds": 840, "wild": 1, "gives": [{"item": "pumpkin", "min": 1, "max": 2}, {"item": "pumpkin_seeds", "min": 1, "max": 2}]}
+	]
+}

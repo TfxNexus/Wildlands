@@ -24,7 +24,7 @@ const DEEP := 17      # the cave floor of level -2 (chunk_renderer.gd)
 ## white and blue clay) fit in between.
 const ORDER: Array[int] = [1, 2, 3, 13, 11, 15, 16, 12, 10, 4, 5, 6, 7, 8, 14, 9, 17]
 const DUG_SOILS := 9  # rows of digging.png: only natural ground has soil of its own
-const PATHS := 7       # kinds in paths.png ("cover" in tiles.json)
+const PATHS := 9       # kinds in paths.png ("cover" in tiles.json)
 const FLOOR_PATH := "res://assets/art/pack/floor.png"
 const FLOORS := 16     # woods, stones and the last four sets in floor.png, 4 rows each ("floor" in tiles.json)
 const WATER_FRAMES := 4

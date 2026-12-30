@@ -21,7 +21,7 @@ func interact() -> void:
 	var cell: Vector2i = _world.target_cell()
 	if _world.people.greet(cell):
 		return
-	if _world.building.interact(cell) or _world.landmarks.interact(cell) or _world.caves.interact(cell) or _world.lifts.interact(cell):
+	if _world.building.interact(cell) or _world.landmarks.interact(cell) or _world.caves.interact(cell) or _world.lifts.interact(cell) or _world.farm.use(cell):
 		return
 	var type: int = _world.get_tile(cell)
 	if type == _world.T.WATER:
@@ -38,6 +38,8 @@ func interact() -> void:
 ## One hit on whatever can be harvested on a cell. Does nothing to anything else.
 ## `quiet` leaves out the messages about why it did not work.
 func strike(cell: Vector2i, quiet: bool = false) -> void:
+	if _world.farm.strike(cell, quiet):
+		return
 	if ItemDefs.tool_kind(_world.inventory.held()) in ["dig", "mine"] and _world.digging.dig(cell, quiet):
 		return
 	var rule := TileDefs.harvest(_world.get_tile(cell))

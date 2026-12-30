@@ -253,6 +253,8 @@ func why_not(id: String, cell: Vector2i) -> String:
 		if not is_cover(id):
 			return "There is no floor here. Lay one first"
 		return _world.storeys.floor_problem(cell) if not id in ["stepping_stones", "boardwalk", "cobbles"] else "Paths belong on the ground"
+	if _world.farm.crop_at(cell) != "":
+		return "Something grows here"
 	if _fits(id, cell):
 		return _world.storeys.stairs_problem(cell, id) if Storeys.is_stairs(id) else ""
 	if is_climb(id):

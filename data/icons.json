@@ -592,5 +592,18 @@
 	"plan_temple",
 	"plan_tower",
 	"cooked_venison",
-	"venison"
+	"venison",
+	"baked_potato",
+	"bread",
+	"carrot",
+	"carrot_seeds",
+	"hoe",
+	"potato",
+	"potato_seeds",
+	"pumpkin",
+	"pumpkin_seeds",
+	"pumpkin_soup",
+	"watering_can",
+	"wheat",
+	"wheat_seeds"
 ]

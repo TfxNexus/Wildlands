@@ -59,6 +59,7 @@ func pass_night() -> void:
 	var left := fposmod(DayNight.NIGHT_END - _world.clock.time, 1.0) * DayNight.DAY_SECONDS + 0.1
 	_world.stats.sleep(left, _world.rooms.is_in("bedroom", GameState.bed))
 	_world._gathering.update_regrow(left)
+	_world.farm.advance(left)
 	_world.blocks.creep(left)
 	_world.clock.advance(left)  # last: dawn sends the slimes away and saves the game
 

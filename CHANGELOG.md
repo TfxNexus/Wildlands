@@ -10,6 +10,16 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Farming (2.9)**
+- **Hoe:** turns grass and dirt into tilled soil. Fields join up into rows, on grass, forest floor, swamp or dirt you laid yourself. Seeds sometimes turn up in the grass; farmers sell them and an old farm has some.
+- **Four first crops:** wheat, carrots, potatoes and pumpkins, each with five stages of growth. Plant with a right click, harvest with any click; you always get seeds back.
+- **Watering can:** holds water for 12 tiles, filled at fresh water. Wet soil is darker. Crops only grow while it is wet; dry soil makes them wait, it never kills them.
+- Fields grow on while you sleep or are far away.
+- Hold the button to till, plant, water or harvest along a row.
+- **Food:** bread, baked potatoes and pumpkin soup. Carrots and potatoes also go into a stew.
+- A shovel levels a field and gives the seed back. Empty, dry fields turn back into grass after two days.
+- Creative mode: "Ripen crops near you" on the World tab.
+
 **Found places and the journal (2.8)**
 - **Places go on the map by themselves**, each with its own small icon, as soon as you see them: villages, homes, ruins, wrecks, waterfalls, ways down, all 24 surface places, and the special places underground. A note below the corner map tells you.
 - **Journal (J, or the button on the map):** everything you found, with a picture, what it is good for, who lives there, and whether there is something to get again. With pages, a search, newest or nearest first, and how many kinds you know.

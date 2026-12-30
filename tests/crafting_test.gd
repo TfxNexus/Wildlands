@@ -165,7 +165,7 @@ func _run() -> void:
 	_check(menu._chosen["id"] == "shovel", "S goes down")
 	_key(KEY_D)
 	await _frames()
-	_check(menu._chosen["id"] == "rod", "D goes right")
+	_check(menu._chosen["id"] == "hoe", "D goes right")
 	await _click(menu._root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool:
 		return b.has_meta("about") and (b.get_meta("about") as Callable).call() == "Close")[0])
 	_check(not menu.is_open and not w.player.locked and w.hud._held.visible == (inv.held() != ""), "the cross closes it")

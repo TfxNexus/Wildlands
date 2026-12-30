@@ -310,6 +310,13 @@ static func _check(data: Variant) -> String:
 		if typeof(row) != TYPE_ARRAY or row.size() != 5 or not _is_row(row.slice(0, 3), 3) \
 				or typeof(row[3]) != TYPE_STRING or not _is_number(row[4]):
 			return DAMAGED
+	var farm: Variant = data.get("farm", [])  # optional (2.9)
+	if typeof(farm) != TYPE_ARRAY or not _is_number(data.get("can", 0)):
+		return DAMAGED
+	for row in farm:
+		if typeof(row) != TYPE_ARRAY or row.size() != 7 or not _is_row(row.slice(0, 3), 3) or typeof(row[3]) != TYPE_STRING \
+				or not _is_row(row.slice(4), 3):
+			return DAMAGED
 	for key in ["tiles", "regrow", "enemies"]:
 		var rows: Variant = data.get(key)
 		if typeof(rows) != TYPE_ARRAY:

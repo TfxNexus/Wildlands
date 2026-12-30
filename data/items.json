@@ -77,6 +77,8 @@
 		{"id": "bow", "name": "Bow", "max": 1, "hide_empty": true, "damage": 2, "info": "Hold left click to draw, release to shoot"},
 		{"id": "arrow", "name": "Arrow", "hide_empty": true, "info": "Ammunition for the bow"},
 		{"id": "shovel", "name": "Shovel", "max": 1, "hide_empty": true, "tool": "dig", "damage": 2, "info": "Dig down, fill holes, dig out stumps"},
+		{"id": "hoe", "name": "Hoe", "max": 1, "hide_empty": true, "tool": "till", "damage": 2, "info": "Turns grass and dirt into soil for seeds"},
+		{"id": "watering_can", "name": "Watering can", "max": 1, "hide_empty": true, "tool": "pour", "info": "Fill it at a pond or river. Crops only grow in wet soil"},
 		{"id": "hammer", "name": "Hammer", "max": 1, "hide_empty": true, "tool": "build", "damage": 3, "info": "Hold it to build houses from wood, stone or bricks"},
 		{"id": "rabbit_meat", "name": "Raw rabbit", "food": 12, "risk": 0.25, "poison": 8, "group": "meat", "cooked": "cooked_rabbit_meat", "hide_empty": true},
 		{"id": "cooked_rabbit_meat", "name": "Cooked rabbit", "food": 34, "well_fed": 60, "hide_empty": true},
@@ -462,6 +464,17 @@
 		{"id": "puffball", "name": "Puffball", "food": 5, "cures": true, "hide_empty": true, "info": "Grows in fungus bogs. Cures poison"},
 		{"id": "sea_grapes", "name": "Sea grapes", "food": 8, "drink": 8, "hide_empty": true, "info": "Grow in sea caves"},
 		{"id": "glass_lily", "name": "Glass lily", "heal": 22, "hide_empty": true, "info": "Grows in the crystal fields of the Deeps"},
-		{"id": "ghost_orchid", "name": "Ghost orchid", "heal": 10, "well_fed": 120, "hide_empty": true, "info": "Grows in the buried city. You feel rested for a while"}
+		{"id": "ghost_orchid", "name": "Ghost orchid", "heal": 10, "well_fed": 120, "hide_empty": true, "info": "Grows in the buried city. You feel rested for a while"},
+		{"id": "wheat_seeds", "name": "Wheat seeds", "hide_empty": true, "info": "Plant in tilled soil"},
+		{"id": "carrot_seeds", "name": "Carrot seeds", "hide_empty": true, "info": "Plant in tilled soil"},
+		{"id": "potato_seeds", "name": "Seed potatoes", "hide_empty": true, "info": "Plant in tilled soil"},
+		{"id": "pumpkin_seeds", "name": "Pumpkin seeds", "hide_empty": true, "info": "Plant in tilled soil"},
+		{"id": "wheat", "name": "Wheat", "hide_empty": true, "info": "Three make a bread"},
+		{"id": "carrot", "name": "Carrot", "food": 10, "drink": 3, "hide_empty": true},
+		{"id": "potato", "name": "Potato", "food": 4, "hide_empty": true, "info": "Much better from the fire"},
+		{"id": "pumpkin", "name": "Pumpkin", "hide_empty": true, "info": "Makes a warm soup"},
+		{"id": "bread", "name": "Bread", "food": 34, "well_fed": 60, "hide_empty": true},
+		{"id": "baked_potato", "name": "Baked potato", "food": 22, "warm": 12, "hide_empty": true},
+		{"id": "pumpkin_soup", "name": "Pumpkin soup", "food": 46, "drink": 25, "well_fed": 120, "warm": 25, "hide_empty": true}
 ]
 }

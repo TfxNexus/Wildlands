@@ -8,7 +8,8 @@
 		"stew": 7, "tea": 5, "salve": 6, "plant_cloth": 5, "cotton_cloth": 7, "wool_cloth": 12, "silk_cloth": 18,
 		"copper_ingot": 8, "tin_ingot": 8, "bronze_ingot": 11, "iron_ingot": 11, "silver_ingot": 20, "steel_ingot": 20, "gold_ingot": 24, "crystal": 10,
 		"quartz_gem": 16, "amber_gem": 20, "ruby_gem": 30, "sapphire_gem": 30, "emerald_gem": 36,
-		"glowcap": 3, "pale_cap": 3, "sweet_root": 3, "frost_bell": 5, "stone_pear": 4, "puffball": 3, "sea_grapes": 4, "glass_lily": 7, "ghost_orchid": 9
+		"glowcap": 3, "pale_cap": 3, "sweet_root": 3, "frost_bell": 5, "stone_pear": 4, "puffball": 3, "sea_grapes": 4, "glass_lily": 7, "ghost_orchid": 9,
+		"wheat_seeds": 1, "carrot_seeds": 1, "potato_seeds": 2, "pumpkin_seeds": 3, "wheat": 2, "carrot": 2, "potato": 2, "pumpkin": 5, "bread": 7, "baked_potato": 4, "pumpkin_soup": 10
 	},
 	"local": {
 		"beach": [["coconut", 3], ["cooked_crab_meat", 2]], "grassland": [["cotton", 6], ["berries", 8]], "forest": [["mushroom", 8], ["resin", 5]],
@@ -36,10 +37,10 @@
 	"people": {
 		"farmer": {
 			"first": "Oh, a visitor! I'm {name}. I grow what grows here.",
-			"lines": ["Cotton wants sun, water and to be left alone. Same as me.", "Boars dug up half a row last night.", "A good fence is half the harvest.", ["Up before the birds. Somebody has to be.", {"part": ["morning"]}]],
+			"lines": ["Cotton wants sun, water and to be left alone. Same as me.", "Boars dug up half a row last night.", "A good fence is half the harvest.", "Wet soil, that's all a seed asks for. It waits when it's dry.", "Turn over some grass with a hoe. You'd be surprised what seeds sleep in there.", ["Up before the birds. Somebody has to be.", {"part": ["morning"]}]],
 			"loves": ["cooked_rabbit_meat", "stew", "wool"],
 			"wants": ["wood", "stone", "hide", "copper_ingot", "coal", "fish"],
-			"sells": [["cotton", 8], ["berries", 12], ["fiber", 14], ["cotton_cloth", 2], ["rope", 4], ["stew", 1]],
+			"sells": [["wheat_seeds", 6], ["carrot_seeds", 6], ["potato_seeds", 4], ["pumpkin_seeds", 2], ["cotton", 8], ["berries", 12], ["fiber", 14], ["cotton_cloth", 2], ["rope", 4], ["stew", 1]],
 			"special": [["silk_cloth", 1], ["wool_cloth", 2]],
 			"requests": [
 				{"kind": "bring", "item": "wood", "amount": 12, "ask": "My fence won't last another boar. Could you bring me 12 oak logs?", "thanks": "Good straight logs. The boars can come.", "memory": "The fence still stands, thanks to your logs.", "reward": [["cotton_cloth", 3], ["berries", 6]]},

@@ -87,7 +87,7 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 |---|---|---|
 | Shovel | Grass, dirt, sand, clay, mud, gravel, snow | The block |
 | Pickaxe | Stone grounds, ice, bricks | The block |
-| Hoe (2.9) | Grass, dirt | Tilled soil |
+| Hoe (built, D-133) | Grass, forest floor, swamp, dirt | Tilled soil |
 | Axe or hand | Laid planks and paths | The piece back |
 | Bucket | Water, lava (3.5) | A full bucket |
 
@@ -324,6 +324,17 @@ Life and finds:
 ---
 
 ## 2.9 Farming and food
+**Built so far (D-133):** hoe, tilled soil, watering can, seeds and four crops. Not built yet: soil quality, more crops, trees, animals, kitchen.
+
+| Crop | Wet seconds | Harvest | Use |
+|---|---|---|---|
+| Carrot | 360 | 2 to 3 | Raw, stew |
+| Wheat | 480 | 2 to 3 | 3 make a bread |
+| Potato | 600 | 3 to 5 | Baked, stew |
+| Pumpkin | 840 | 1 to 2 | Soup, with 1 water |
+
+Each also gives 1 to 2 seeds.
+
 - Growth uses game time, so it goes on while the area is not loaded. Unwatered crops pause.
 - Soil quality from clay, compost and manure. Each crop has two good biomes and seasons later (3.4).
 - Animals need food, water and a shed; they breed slowly. Neglect stops produce, it doesn't kill.

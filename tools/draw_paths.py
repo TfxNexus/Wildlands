@@ -1,6 +1,6 @@
 """Draws the paths you can lay (original art): assets/art/paths.png and their icons.
-Seven kinds, four rows each: stepping stones, boardwalk, cobbles, bricks, white and blue bricks, and
-rails (draw_mine_things.py). A pattern repeats
+Nine kinds, four rows each: stepping stones, boardwalk, cobbles, bricks, white and blue bricks,
+rails (draw_mine_things.py), and tilled soil, dry and wet (draw_crops.py). A pattern repeats
 every two tiles, so the rows are its four quarters. The columns say on which sides the path
 goes on (1 north, 2 east, 4 south, 8 west); the other sides get an edge.
 Run it before build_icons.py:   python tools/draw_paths.py"""
@@ -11,6 +11,7 @@ import random
 
 from PIL import Image
 
+from draw_crops import field
 from draw_mine_things import rails
 
 T, P = 16, 32        # a tile, and the size of a pattern
@@ -176,7 +177,7 @@ if __name__ == "__main__":
     kinds = [("stepping_stones", stepping(), None, None, False), ("boardwalk", boardwalk(), rgb(WOOD[0]), None, False),
              ("cobbles", cobbles(), rgb(STONE[0]), None, True), *((name, bricks(FIRED[c]), rgb(FIRED[c][0]), rgb(FIRED[c][1]), False) for name, c in
                (("bricks", "fired_red"), ("white_clay_bricks", "fired_white"), ("blue_clay_bricks", "fired_blue")))]
-    sheet = Image.new("RGBA", (16 * T, (len(kinds) + 1) * 4 * T))
+    sheet = Image.new("RGBA", (16 * T, (len(kinds) + 3) * 4 * T))
     for k, (name, pattern, dark, border, rough) in enumerate(kinds):
         for part in range(4):
             x, y = part % 2 * T, part // 2 * T
@@ -186,5 +187,7 @@ if __name__ == "__main__":
         icon(pattern, dark or rgb(STONE[0])).save(os.path.join(ROOT, "tools", "icons", name + ".png"))
     for i in range(16 * 4):
         sheet.paste(rails(i % 16), (i % 16 * T, (len(kinds) * 4 + i // 16) * T))
+        for wet in (0, 1):
+            sheet.paste(field(i % 16, i // 16, wet), (i % 16 * T, ((len(kinds) + 1 + wet) * 4 + i // 16) * T))
     sheet.save(os.path.join(ROOT, "assets", "art", "paths.png"))
     print("%d paths" % len(kinds))

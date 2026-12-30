@@ -553,10 +553,38 @@ func _cover_at(cell: Vector2i) -> Vector2i:
 	var mask := 0
 	if def["cover"] == RAILS:
 		return Vector2i(_world.carts.mask(cell) if _world.carts != null else 0, RAILS * 4)
+	var field := def.has("field")   # fields join fields, paths join paths and floors
 	for i in 4:
-		if not _world.storeys.is_gap(cell + _world.DIRS4[i]) and _world.cover_at(cell + _world.DIRS4[i]) != WorldData.NOTHING:
+		var next: int = _world.cover_at(cell + _world.DIRS4[i])
+		if not _world.storeys.is_gap(cell + _world.DIRS4[i]) and next != WorldData.NOTHING and TileDefs.get_def(next).has("field") == field:
 			mask |= 1 << i
-	return Vector2i(mask, int(def["cover"]) * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2))
+	var kind := int(def["cover"]) + (1 if field and _world.farm.is_wet(cell) else 0)
+	return Vector2i(mask, kind * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2))
+
+
+## A field got wet or dry, or its crop grew.
+func refresh_field(cell: Vector2i) -> void:
+	if is_drawn(cell) and TileDefs.get_def(_world.cover_at(cell)).has("field"):
+		_draw_cover(cell)
+		_set_object(cell, TileDefs.get_def(_world.get_tile(cell)))
+
+
+## What grows on a field. Seeds lie flat, plants stand and sway.
+func _set_crop(cell: Vector2i) -> void:
+	var s: Sprite2D = _world.farm.picture(cell)
+	if s == null:
+		return
+	s.position = _world.cell_to_world(cell) + Vector2(0, 6)
+	if _world.farm.stage(cell) == 0:
+		s.z_index = -1
+	elif _world.farm.stage(cell) > 1:
+		s.material = _wind
+	_world.add_child(s)
+	objects[cell] = s
+	if _world.inside.hides(cell) or _world.storeys.hides(cell):
+		s.hide()
+	if cliffs != null:
+		cliffs.tint(cell, s)
 
 
 ## The same as a picture of its own: {"texture", "region"}.
@@ -578,6 +606,8 @@ func look_of(cell: Vector2i) -> int:
 
 func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	_remove_object(cell)
+	if def.has("field"):
+		_set_crop(cell)
 	if not def.has("object"):
 		return
 	var art: Dictionary = def["object"]
