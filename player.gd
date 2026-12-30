@@ -274,7 +274,7 @@ func _update_animation(moving: bool) -> void:
 		stance = "hold"
 	var anim := stance + ("" if stance != "" else "idle")
 	if moving:
-		anim = stance + ("run" if sprint_scale > 1.0 and not guarding else "walk")
+		anim = stance + ("run" if sprint_scale > 1.2 and not guarding else "walk")
 	anim += "_" + dir_name
 	if _sprite.animation != anim or not _sprite.is_playing():
 		_sprite.play(anim)

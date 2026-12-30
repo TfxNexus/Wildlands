@@ -8,6 +8,8 @@ extends RefCounted
 ##   "risk"  chance (0-1) that eating it raw poisons you for "poison" seconds
 ##   "group"  stands in for that item in recipes; "cooked" what it becomes over a fire
 ##   "cures" removes poison; "warm" warms you up
+##   "boon"  what a meal does for "boon_for" seconds, a key of SurvivalStats.BOONS
+##   "dries" what it becomes on a drying rack; "keeps" days until it goes bad; "lasts" says it never does
 ##   "max"   most you can carry (used to stop duplicate tools)
 ##   "tool"  "chop" or "mine": having it in the inventory counts as using it
 ##   "bonus" extra items gained per gather action while the tool is owned
@@ -194,6 +196,17 @@ static func tool_tier(kind: String, inventory: Inventory) -> int:
 		if tool_kind(id) == kind:
 			best = maxi(best, int(value(id, "tier")))
 	return best
+
+
+## What it becomes on a drying rack, or "".
+static func dries_to(id: String) -> String:
+	return field(id, "dries")
+
+
+## Any word from items.json, "" if the item has none.
+static func field(id: String, key: String) -> String:
+	_load()
+	return String(_items.get(id, {}).get(key, ""))
 
 
 ## Extra items per gather action from the tool in hand (0 if none).

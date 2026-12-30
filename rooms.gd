@@ -6,14 +6,14 @@ extends RefCounted
 
 const KINDS: Array[String] = ["bedroom", "kitchen", "workshop", "hall"]
 ## Which tiles count as what.
-static var GROUPS := {"bed": ["BED"], "fire": ["CAMPFIRE"], "furnace": ["FURNACE"], "anvil": ["ANVIL"], "light": Furniture.tiles_that("lamp") + ["CAMPFIRE"],
+static var GROUPS := {"bed": ["BED"], "fire": ["CAMPFIRE", "COOKING_POT", "OVEN"], "furnace": ["FURNACE"], "anvil": ["ANVIL"], "light": Furniture.tiles_that("lamp") + ["CAMPFIRE"],
 	"chest": Furniture.tiles_that("holds"), "table": Furniture.tables(), "seat": Furniture.tiles_that("seat"), "banner": []}
 const ON_WALLS := {"light": Hangings.TORCH, "banner": Hangings.BANNER}   # hangings that count too
 const PLAIN: Array[String] = ["light", "chest", "table", "seat", "banner"]   # they stand anywhere, and say nothing yet
 ## What it takes: [in words, a group, how many]. The first one gives you the idea.
 const NEEDS := {
 	"bedroom": [["a bed", "bed", 1], ["a light", "light", 1]],
-	"kitchen": [["a campfire", "fire", 1], ["a table or counter", "table", 1]],
+	"kitchen": [["a campfire, pot or oven", "fire", 1], ["a table or counter", "table", 1]],
 	"workshop": [["a furnace", "furnace", 1], ["an anvil", "anvil", 1], ["a chest", "chest", 1]],
 	"hall": [["a table", "table", 1], ["6 seats", "seat", 6], ["2 banners", "banner", 2]]}
 const HALL_TILES := 40

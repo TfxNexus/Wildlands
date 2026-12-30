@@ -23,8 +23,9 @@ const LOW := 18           # px, how high it is: all rows fit without scrolling
 const ACROSS := 11        # pictures in a row
 const HEADING := 52       # px, the name in front of a row
 const NAMED := 22         # this few recipes also show their names
-const PLACES: Array[String] = ["", "hand", "fire", "furnace", "anvil"]
-const PLACE_NAMES: Array[String] = ["any", "none", "campfire", "furnace", "anvil"]
+const PLACES: Array[String] = ["", "hand", "fire", "pot", "oven", "furnace", "anvil"]
+const PLACE_NAMES: Array[String] = ["any", "none", "campfire", "pot", "oven", "furnace", "anvil"]
+const MEALS := "Meals"     # they have a tab of their own, in rows by "shelf"
 
 var is_open := false
 ## Set to false (e.g. when the player is dead) to stop the menu from opening.
@@ -34,6 +35,8 @@ var near_fire := Callable()
 ## The same for a furnace.
 var near_furnace := Callable()
 var near_anvil := Callable()
+var near_pot := Callable()
+var near_oven := Callable()
 
 var _inventory: Inventory
 var _tabs: Array[String] = []
@@ -98,7 +101,7 @@ func _ready() -> void:
 
 	body.add_child(text(HINT_COLOR, "%s%s%s%s Choose   1-%d Tab   %s Other kind   %s Craft   %s Close" % [
 		Keybinds.name_of("move_up"), Keybinds.name_of("move_left"), Keybinds.name_of("move_down"), Keybinds.name_of("move_right"),
-		Crafting.tabs().size() + 1, Keybinds.name_of("drop"), Keybinds.name_of("interact"), Keybinds.name_of("craft")]))
+		(Crafting.tabs().size() + 1) % 10, Keybinds.name_of("drop"), Keybinds.name_of("interact"), Keybinds.name_of("craft")]))
 	_root.add_child(_tools.tip)
 	_root.resized.connect(_fit)
 	_fit()
@@ -184,6 +187,15 @@ func set_open(value: bool) -> void:
 	toggled.emit(value)
 
 
+## Right click on a pot or an oven: what you can cook there.
+func open_for(station: String) -> void:
+	set_open(true)
+	if is_open:
+		_place = 0
+		_step_place(PLACES.find(station))
+		show_tab(_tabs.find(MEALS))
+
+
 func show_tab(index: int) -> void:
 	if _tabs.is_empty():
 		return
@@ -222,7 +234,7 @@ func look_up(item: String) -> void:
 				_place = 0
 				_step_place(0)
 				_ready_only.button_pressed = false
-				show_tab(0)
+				show_tab(_tabs.find(MEALS) if recipe["tab"] == MEALS else 0)
 			choose(recipe)
 			return
 
@@ -239,6 +251,8 @@ func _wanted(recipe: Dictionary) -> bool:
 	var near: String = recipe.get("near", "")
 	if _tab > 0 and recipe["tab"] != _tabs[_tab]:
 		return false
+	if recipe["tab"] == MEALS and _shows_everything():
+		return false
 	if _place > 0 and PLACES[_place] != (near if near != "" else "hand"):
 		return false
 	if _ready_only.button_pressed and not _can_make(recipe):
@@ -252,6 +266,11 @@ func _wanted(recipe: Dictionary) -> bool:
 		if not everything.contains(word):
 			return false
 	return true
+
+
+## Nothing narrows the list down: then meals would only crowd it.
+func _shows_everything() -> bool:
+	return _tab == 0 and _place == 0 and not _ready_only.button_pressed and _search.text.strip_edges() == ""
 
 
 func _can_make(recipe: Dictionary) -> bool:
@@ -276,8 +295,14 @@ func _fill_list() -> void:
 		for recipe: Dictionary in found:
 			_add_card(grid, recipe, true)
 	else:
-		for tab in _tabs.slice(1):
-			var here := found.filter(func(r: Dictionary) -> bool: return r["tab"] == tab)
+		var rows := _tabs.slice(1)
+		if _tabs[_tab] == MEALS:
+			rows.clear()
+			for recipe: Dictionary in found:
+				if not recipe["shelf"] in rows:
+					rows.append(recipe["shelf"])
+		for tab: String in rows:
+			var here := found.filter(func(r: Dictionary) -> bool: return tab == r["shelf" if _tabs[_tab] == MEALS else "tab"])
 			if not here.is_empty():
 				var row := HBoxContainer.new()
 				row.add_theme_constant_override("separation", 0)
@@ -363,7 +388,7 @@ func _refresh() -> void:
 		card["icon"].modulate.a = 1.0 if close else LACKING_ALPHA
 		card["name"].modulate.a = 1.0 if close else 0.6
 		UiStyle.dress(card["button"], "button" if can else "slot", "button_lit", "button_down", 0, 0)
-	_count.text = "" if _cards.is_empty() else "%d of %d ready to make" % [able, _cards.size()]
+	_count.text = "" if _cards.is_empty() else "%d of %d ready to make%s" % [able, _cards.size(), ". Meals have their own tab" if _shows_everything() else ""]
 	_mark()
 	_details.refresh()
 
@@ -376,7 +401,7 @@ func _mark() -> void:
 # --- Stations ---------------------------------------------------------------------------
 
 func is_near(station: String) -> bool:
-	var check: Callable = {"fire": near_fire, "furnace": near_furnace, "anvil": near_anvil}.get(station, Callable())
+	var check: Callable = {"fire": near_fire, "furnace": near_furnace, "anvil": near_anvil, "pot": near_pot, "oven": near_oven}.get(station, Callable())
 	return station == "" or Crafting.costless or (check.is_valid() and check.call())
 
 
@@ -427,9 +452,10 @@ func _input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and not _search.has_focus() \
-			and key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
-		if key.physical_keycode - KEY_1 < _tabs.size():
-			show_tab(key.physical_keycode - KEY_1)
+			and key.physical_keycode >= KEY_0 and key.physical_keycode <= KEY_9:
+		var to := posmod(key.physical_keycode - KEY_1, 10)   # 0 is the tenth
+		if to < _tabs.size():
+			show_tab(to)
 		get_viewport().set_input_as_handled()
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and not _search.get_global_rect().has_point(_root.get_global_mouse_position()):

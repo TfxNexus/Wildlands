@@ -26,11 +26,11 @@ func advance(delta: float) -> void:
 		return
 	var stats: SurvivalStats = _world.stats
 	var sprinting: bool = stats.can_sprint() and _world.player.wants_sprint()
-	_world.player.sprint_scale = Balance.num("stamina", "sprint_speed") if sprinting else 1.0
+	_world.player.sprint_scale = (Balance.num("stamina", "sprint_speed") if sprinting else 1.0) * (Balance.num("boons", "swift") if stats.boon == "swift" else 1.0)
 	_check_worn()
-	stats.water_saved = worn_share("save_water")
-	stats.stamina_saved = worn_share("save_stamina")
-	stats.poison_resisted = worn_share("resist_poison")
+	stats.water_saved = minf(1.0, worn_share("save_water") + stats.boon_value("quenched"))
+	stats.stamina_saved = minf(1.0, worn_share("save_stamina") + stats.boon_value("tireless"))
+	stats.poison_resisted = minf(1.0, worn_share("resist_poison") + stats.boon_value("cleansing"))
 	stats.seated = _world.player.is_seated()
 	stats.regen_scale = Balance.num("rooms", "hall_regen") if _world.rooms.here("hall") or _world.landmarks.places.is_at("warm") else 1.0
 	stats.tick(delta, ambient(), sprinting)
@@ -69,9 +69,9 @@ func ambient() -> float:
 	if _world.landmarks.places.is_at("warm"):
 		temp = maxf(temp, float(rules["comfort"]))
 	if temp < float(rules["comfort"]):
-		temp = lerpf(temp, float(rules["comfort"]), worn_share("keep_warm"))
+		temp = lerpf(temp, float(rules["comfort"]), minf(1.0, worn_share("keep_warm") + _world.stats.boon_value("warm")))
 	else:
-		temp = lerpf(temp, float(rules["comfort"]), worn_share("keep_cool"))
+		temp = lerpf(temp, float(rules["comfort"]), minf(1.0, worn_share("keep_cool") + _world.stats.boon_value("cool")))
 	return temp
 
 
@@ -79,9 +79,23 @@ func near_fire() -> bool:
 	return _world.in_safe_zone(_world.player.position)
 
 
-## By a fire, or anywhere in your kitchen.
+## By anything with a fire, or anywhere in your kitchen.
 func can_cook() -> bool:
-	return near_fire() or _world.rooms.here("kitchen")
+	return near_fire() or near_pot() or near_oven() or _world.rooms.here("kitchen")
+
+
+func near_pot() -> bool:
+	return _in_kitchen(TileDefs.id_of("COOKING_POT"))
+
+
+func near_oven() -> bool:
+	return _in_kitchen(TileDefs.id_of("OVEN"))
+
+
+## Close by, or anywhere in the same kitchen.
+func _in_kitchen(tile: int) -> bool:
+	return _near(tile) or (_world.rooms.here("kitchen")
+		and _world.building.room(_world.world_to_cell(_world.player.position)).any(func(cell: Vector2i) -> bool: return _world.get_tile(cell) == tile))
 
 
 ## A furnace within a couple of tiles, or anywhere in your workshop.

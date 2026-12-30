@@ -31,20 +31,20 @@ func _run() -> void:
 	inv = w.inventory
 
 	print("Tabs")
-	_check(Crafting.tabs().size() == 8 and Crafting.listed().filter(func(r: Dictionary) -> bool: return r["id"] in ["salve", "gel_salve", "clay_salve"]).size() == 1,
-		"eight tabs, and what can be made in several ways is listed once")
+	_check(Crafting.tabs().size() == 9 and Crafting.listed().filter(func(r: Dictionary) -> bool: return r["id"] in ["salve", "gel_salve", "clay_salve"]).size() == 1,
+		"nine tabs, and what can be made in several ways is listed once")
 	for case: Array in [["waterskin", "Tools"], ["salve", "Food"], ["rope", "Materials"], ["iron_ingot", "Materials"], ["stepping_stones", "Build"], ["raft", "Special"]]:
 		_check(_recipe(case[0])["tab"] == case[1], "%s is under %s" % case)
 	_check(Crafting.recipes().all(func(r: Dictionary) -> bool: return r["inputs"].size() <= w.craft_menu._details.ROWS), "no recipe has more ingredients than fit")
 	_only({"wood": 30, "birch_log": 4, "stone": 9, "fiber": 9})
 	_key(KEY_C)
 	await _frames()
-	_check(menu.is_open and menu._cards.size() == Crafting.listed().size(), "C opens it on every recipe at once")
+	_check(menu.is_open and menu._cards.size() == Crafting.listed().filter(func(r: Dictionary) -> bool: return r["tab"] != "Meals").size(), "C opens it on every recipe at once, but the meals")
 	_check(menu._list.get_combined_minimum_size().y <= menu._scroll.custom_minimum_size.y, "all of them without scrolling (%s)" % menu._list.get_combined_minimum_size())
 	_check(not w.hud._held.visible, "the line about what you hold is out of the way")
 	for tab in menu._tabs.size():
 		await _click(menu._tab_row.get_child(tab))
-		var wanted := Crafting.listed().filter(func(r: Dictionary) -> bool: return tab == 0 or r["tab"] == menu._tabs[tab]).size()
+		var wanted := Crafting.listed().filter(func(r: Dictionary) -> bool: return r["tab"] == menu._tabs[tab] or (tab == 0 and r["tab"] != "Meals")).size()
 		_check(menu._cards.size() == wanted, "a click on %s shows its %d" % [menu._tabs[tab], wanted])
 	_key(KEY_1)
 	await _frames()
@@ -143,7 +143,7 @@ func _run() -> void:
 	await _click(menu._ready_only)
 	_check(menu._cards.size() > 0 and menu._cards.all(func(c: Dictionary) -> bool: return menu._can_make(c["recipe"])), "the filter leaves what you can make (%d)" % menu._cards.size())
 	await _click(menu._ready_only)
-	for i in 4:
+	for i in menu.PLACES.find("anvil"):
 		await _click(menu._place_button)
 	_check(menu._cards.all(func(c: Dictionary) -> bool: return c["recipe"]["near"] == "anvil"), "and by station")
 	menu.choose(_recipe("iron_sword"))

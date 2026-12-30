@@ -300,7 +300,7 @@ func _build_tests() -> void:
 	_note("")
 	var more := _grid(2)
 	_button(more, "Show speed: %s" % ("On" if _creative.speed_check else "Off"), _flip.bind("speed_check")).custom_minimum_size = Vector2(170, 0)
-	_button(more, "Furnish this room", _travel.bind(_creative.furnish)).tooltip_text = "Bed, fire, furnace, anvil, chest and lights"
+	_button(more, "Furnish this room", _travel.bind(_creative.furnish)).tooltip_text = "Bed, fire, pot, oven, furnace, anvil, chest and lights"
 	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(170, 0)
 	_button(more, "Ripen crops near you", func() -> void:
 		_world.hud.toast("%d crops are ripe" % _world.farm.ripen(_world.world_to_cell(_world.player.position), 12))).tooltip_text = "12 tiles each way"
@@ -310,6 +310,13 @@ func _build_tests() -> void:
 	_button(more, "A day for your animals", func() -> void:
 		_world.keeping.advance(DayNight.DAY_SECONDS)
 		_world.hud.toast("A day went by for %d animals" % GameState.kept.size())).tooltip_text = "Eggs, milk, honey and young come sooner"
+	_button(more, "A kitchen around you", func() -> void:
+		if not _world.kitchen.make_kitchen(_world.world_to_cell(_world.player.position)):
+			_world.hud.toast("No room here. Go to open ground and try again")).tooltip_text = "Cooking pot, oven, drying rack and table"
+	_button(more, "Dry what hangs on racks", func() -> void:
+		_world.hud.toast("Dry on %d racks" % _world.kitchen.dry_all())).custom_minimum_size = Vector2(170, 0)
+	_button(more, "Let your food go bad", func() -> void:
+		_world.hud.toast("%d food went bad" % _world.kitchen.spoil())).tooltip_text = "What one dawn does with \"Food goes bad\" on"
 	_button(more, "Solve the ruin near you", _travel.bind(_solve_ruin)).custom_minimum_size = Vector2(170, 0)
 	_button(more, "Reset the ground around you", _reset_around).tooltip_text = "10 tiles each way, as the world was made. Undo works"
 

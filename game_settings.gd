@@ -22,7 +22,7 @@ const SAVED := {
 	"saturation": ["colour", 100, 0, 200], "colour_mode": ["colour", 0, 0, 3],
 	"colour_help": ["colour", 100, 0, STEPS], "flashes": ["colour", false],
 	"aim_help": ["input", 1, 0, 2], "run_toggle": ["input", false], "pause_away": ["input", false],
-	"break_walls": ["game", true],
+	"break_walls": ["game", true], "food_spoils": ["game", false],
 }
 
 static var path := "user://settings.cfg"  # a variable so the tests can use their own
@@ -56,6 +56,7 @@ static var aim_help := 1        # step in Aim.HELP_NAMES
 static var run_toggle := false  # press to run instead of holding the key
 static var pause_away := false  # pause when another window comes to the front
 static var break_walls := true  # slimes gnaw through wood, see siege.gd
+static var food_spoils := false # fresh food goes bad, see kitchen.gd
 static var favourites := []     # what is starred in the creative panel: "item:wood", "tile:WALL"
 static var keys := {}  # action -> physical keycode, only the rebound ones (see keybinds.gd)
 static var _loaded := false

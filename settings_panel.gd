@@ -19,7 +19,7 @@ const PAGES := {
 		["flashes", "Fewer flashes"]],
 	"Play": [["aim_help", "Aim help", Aim.HELP_NAMES], ["run_toggle", "Press once to run"], ["pause_away", "Pause when away"],
 		["lean", "Camera leans"], ["shake", "Screen shake"], ["sway", "Plants sway"],
-		["break_walls", "Slimes break wood"]],
+		["break_walls", "Slimes break wood"], ["food_spoils", "Food goes bad"]],
 	"HUD": [["minimap", "Corner map"], ["places", "Found places on maps"], ["coordinates", "Coordinates"], ["hint", "Controls hint"],
 		["vignette", "Dark screen edge"]],
 }

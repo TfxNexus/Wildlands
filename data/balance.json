@@ -35,6 +35,8 @@
 	"ground": {"creep_seconds": 600},
 	"farm": {"wet_seconds": 300, "bare_seconds": 480, "can": 12, "seed_chance": 0.25, "hoe_cost": 4, "likes": 0.25, "flower": 0.15, "sapling_chance": 0.12, "swarm_chance": 0.05, "bees": 0.1, "rich": [0.0, 0.25, 0.5]},
 	"keeping": {"portion": 240, "trough": 24, "nest": 8, "heap": 6, "manure": 600, "comb": 4, "honey": 480, "tame": 0.12},
+	"kitchen": {"dry": 180, "chest": 0.5},
+	"boons": {"strong": 2, "tough": 0.25, "swift": 1.12, "tireless": 0.35, "warm": 0.4, "cool": 0.4, "quenched": 0.5, "filling": 0.5, "healing": 1.6, "cleansing": 0.6, "digger": 1},
 	"effects": {"poison_damage": 1.0, "well_fed_regen": 2.0, "well_fed_stamina": 1.5},
 	"drink": {"fresh_water": 40, "skin_water": 40, "skin_charges": 3, "jug_charges": 6},
 	"loot": {"pickup_radius": 16, "merge_distance": 20, "toss_seconds": 0.35, "toss_height": 16, "hover_seconds": 0.35, "max_drops": 200, "despawn_seconds": 600, "drop_delay": 1.0},

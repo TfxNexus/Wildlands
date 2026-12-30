@@ -14,9 +14,10 @@ const ROWS := 4           # the most ingredients a recipe has
 const TURN := 0.9         # seconds each kind is shown when any will do
 const GOOD := Color("9be08a")
 ## How a recipe's "near" is called, and the item you place to get one.
-const STATIONS := {"fire": ["Campfire", "campfire"], "furnace": ["Furnace", "furnace"], "anvil": ["Anvil", "anvil"]}
+const STATIONS := {"fire": ["Campfire", "campfire"], "furnace": ["Furnace", "furnace"], "anvil": ["Anvil", "anvil"],
+	"pot": ["Cooking pot", "cooking_pot"], "oven": ["Oven", "oven"]}
 
-## Returns true if a station ("fire", "furnace", "anvil") is close enough.
+## Returns true if a station (a key of STATIONS) is close enough.
 var is_near := Callable()
 
 var _inventory: Inventory

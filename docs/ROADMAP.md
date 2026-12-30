@@ -237,7 +237,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Twelve crops, six fruit trees, flowers; best soil and biome for each (D-134)
 - [x] Crops keep growing while you are away; unwatered crops pause, they don't die (D-133)
 - [x] Animals to keep: hens, goats, bees; feed, shelter, produce; manure and compost (D-135)
-- [ ] Kitchen: cooking pot, oven, 30 meals, preserving
+- [x] Kitchen: cooking pot, oven, 30 meals, preserving (D-136)
 - [ ] Scarecrows, sprinklers (hand-filled until 3.2), greenhouse
 
 **Done when:** a farm can feed you and still leaves something to sell.

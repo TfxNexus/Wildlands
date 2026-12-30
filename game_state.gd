@@ -16,6 +16,7 @@ var hung := {}           # Vector2i of a wall -> [item id, look], see hangings.g
 var farm := {}           # Vector2i -> what grows on tilled soil, see farm.gd
 var kept: Array = []      # animals you keep (keeping.gd)
 var stalls := {}          # cell -> what is in a house, trough or hive of theirs
+var racks := {}           # cell -> what hangs there to dry (kitchen.gd)
 var can := 0             # how many tiles the watering can still wets
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
@@ -78,6 +79,7 @@ func new_run() -> void:
 	farm = {}
 	kept = []
 	stalls = {}
+	racks = {}
 	regrow = {}
 	day = 1
 	time = DayNight.START_TIME
@@ -131,6 +133,7 @@ func next_island(from_day: int) -> void:
 	farm = {}
 	kept = []
 	stalls = {}
+	racks = {}
 	regrow = {}
 	laid = {}
 	storage = {}
@@ -225,6 +228,8 @@ func save_game() -> bool:
 		"can": can,
 		"kept": Keeping.to_rows(kept),
 		"stalls": Keeping.stall_rows(stalls),
+		"racks": Kitchen.to_rows(racks),
+		"boon": [stats.boon, stats.boon_left],
 		"regrow": timers,
 		"enemies": enemies,
 		"drops": drops,
@@ -253,6 +258,8 @@ func load_game() -> String:
 	stats.poison = float(data["poison"])
 	stats.well_fed = float(data["well_fed"])
 	stats.rested = float(data.get("rested", 0.0))
+	var boon: Array = data.get("boon", ["", 0.0])   # optional (2.9)
+	stats.give_boon(boon[0], float(boon[1]))
 	worn = String(data["worn"])
 	var gear: Dictionary = data.get("equipment", {})  # optional: head and feet
 	for slot in gear:
@@ -276,6 +283,7 @@ func load_game() -> String:
 	farm = Farm.from_rows(data.get("farm", []), places)  # optional (2.9)
 	stalls = Keeping.stalls_from(data.get("stalls", []), places)  # optional (2.9)
 	kept = Keeping.from_rows(data.get("kept", []), stalls)
+	racks = Kitchen.from_rows(data.get("racks", []), places)
 	can = clampi(int(data.get("can", 0)), 0, int(Balance.num("farm", "can")))
 	for row in data["regrow"]:
 		regrow[Levels.from_row(row)] = float(row[3])

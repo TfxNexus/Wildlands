@@ -76,6 +76,7 @@ var furniture: Furniture
 var hangings: Hangings
 var farm: Farm
 var keeping: Keeping
+var kitchen: Kitchen
 var siege: Siege
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
@@ -147,6 +148,7 @@ func _ready() -> void:
 	farm = Farm.new(self)
 	keeping = Keeping.new(self)
 	add_child(keeping)
+	kitchen = Kitchen.new(self)
 	siege = Siege.new(self)
 	roofs = Roofs.new(self)
 	add_child(roofs)
@@ -231,6 +233,8 @@ func _ready() -> void:
 	craft_menu.near_fire = survival.can_cook
 	craft_menu.near_furnace = survival.near_furnace
 	craft_menu.near_anvil = survival.near_anvil
+	craft_menu.near_pot = survival.near_pot
+	craft_menu.near_oven = survival.near_oven
 	craft_menu.setup(inventory)
 	craft_menu.toggled.connect(_on_craft_menu_toggled)
 	craft_menu.craft_requested.connect(_actions.craft)
@@ -392,6 +396,7 @@ func _process(delta: float) -> void:
 	_gathering.update_regrow(delta * creative.growth)
 	farm.advance(delta * creative.growth)
 	keeping.advance(delta * creative.growth)
+	kitchen.advance(delta * creative.growth)
 	blocks.update()
 	blocks.creep(delta * creative.growth)
 	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):
@@ -788,6 +793,7 @@ func _on_dawn_started() -> void:
 		spawner.despawn_all()
 		audio.play_music("day")
 	siege.at_dawn()
+	var bad := kitchen.spoil() if GameSettings.food_spoils else 0
 	var level := difficulty_level()
 	if level == Siege.from_level() and siege.is_on():
 		hud.toast("Day %d begins. From now on slimes gnaw through wood. Stone holds" % clock.day, 4.0)
@@ -795,7 +801,8 @@ func _on_dawn_started() -> void:
 		return
 	var worse := Difficulty.max_slimes(level) > Difficulty.max_slimes(maxi(0, level - 1)) \
 		and level % 4 == 0 or Difficulty.slime_hp(level) > Difficulty.slime_hp(maxi(0, level - 1))
-	hud.toast("Day %d begins%s" % [clock.day, ". The nights grow worse" if worse else ""], 2.0 if worse else 0.9)
+	hud.toast("Day %d begins%s%s" % [clock.day, ". The nights grow worse" if worse else "", ". %d food went bad" % bad if bad > 0 else ""],
+		2.0 if worse or bad > 0 else 0.9)
 	flow.autosave()
 
 
@@ -830,7 +837,7 @@ func _take_hit(amount: float, from: Vector2) -> void:
 		player.flash_hurt()
 		impacts.shake(Impacts.HURT_SHAKE)
 		audio.play("hurt")
-	stats.damage(amount * (1.0 - blocked) * (1.0 - survival.damage_blocked()), "attack")
+	stats.damage(amount * (1.0 - blocked) * (1.0 - survival.damage_blocked()) * (1.0 - stats.boon_value("tough")), "attack")
 
 
 ## Hits every creature on the side of the swing (`way`, one of eight directions). Returns how
@@ -863,7 +870,7 @@ func creatures() -> Array:
 ## What a swing does with the item in your hand.
 func attack_damage() -> int:
 	var held := inventory.held()
-	return ItemDefs.damage(held, inventory.quality(held)) + int(survival.worn_value("strength"))
+	return ItemDefs.damage(held, inventory.quality(held)) + int(survival.worn_value("strength")) + int(stats.boon_value("strong"))
 
 
 func _on_died() -> void:

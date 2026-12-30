@@ -317,6 +317,12 @@ static func _check(data: Variant) -> String:
 		if typeof(row) != TYPE_ARRAY or not row.size() in [7, 8, 9] or not _is_row(row.slice(0, 3), 3) or typeof(row[3]) != TYPE_STRING \
 				or not _is_row(row.slice(4), row.size() - 4):
 			return DAMAGED
+	var boon: Variant = data.get("boon", ["", 0.0])  # optional (2.9)
+	if typeof(boon) != TYPE_ARRAY or boon.size() != 2 or typeof(boon[0]) != TYPE_STRING or not _is_number(boon[1]):
+		return DAMAGED
+	var racks: Variant = data.get("racks", [])
+	if typeof(racks) != TYPE_ARRAY or not racks.all(func(row: Variant) -> bool: return _is_row(row, 6)):
+		return DAMAGED
 	for key: String in ["kept", "stalls"]:  # optional (2.9)
 		var rows: Variant = data.get(key, [])
 		if typeof(rows) != TYPE_ARRAY or not rows.all(func(row: Variant) -> bool: return _is_row(row, 9) if key == "stalls" else _is_animal(row)):

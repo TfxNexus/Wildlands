@@ -241,7 +241,7 @@ All have wall, half wall, window, door, floor, fence, gate, pillar, roof and sta
 | Hall | 40 tiles, table, six seats, two banners | Meeting place for settlers (3.0) |
 | Greenhouse | Glass roof, soil | Crops in winter |
 
-*(Built, D-108, rooms.gd: bedroom, kitchen, workshop and hall, the workshop saves material. The kitchen takes a campfire and a table or counter, the hall 40 tiles, a table, six seats and two banners on its walls, D-109 and D-110.)*
+*(Built, D-108, rooms.gd: bedroom, kitchen, workshop and hall, the workshop saves material. The kitchen takes a campfire, cooking pot or oven (D-136) and a table or counter, the hall 40 tiles, a table, six seats and two banners on its walls, D-109 and D-110.)*
 
 A room is closed by walls and doors, up to 400 tiles. Beauty is counted simply from matching sets and decorations.
 
@@ -324,7 +324,21 @@ Life and finds:
 ---
 
 ## 2.9 Farming and food
-**Built so far (D-133 to D-135):** hoe, tilled soil, watering can, twelve crops, six fruit trees, six flowers, four soils, hens, goats, bees, manure and compost. Not built yet: kitchen, scarecrow, sprinkler, greenhouse.
+**Built so far (D-133 to D-136):** hoe, tilled soil, watering can, twelve crops, six fruit trees, six flowers, four soils, hens, goats, bees, manure and compost, cooking pot, oven, drying rack, 30 meals, jam and pickles, and food that goes bad if you switch it on. Not built yet: scarecrow, sprinkler, greenhouse.
+
+| Effect | Meals |
+|---|---|
+| Strong: hit 2 harder | goulash, dumplings, roast dinner |
+| Tough: a quarter less damage | seafood stew, fish pie |
+| Swift: walk 12% faster | noodle soup, omelette, pizza, honey cake |
+| Tireless: work and running cost a third less stamina | mushroom risotto, porridge, fruit pie |
+| Warm inside | beetroot soup, coconut curry, pumpkin pie |
+| Cool head | tomato soup, stuffed tomatoes |
+| Quenched: thirst half as fast | stewed fruit, fruit salad |
+| Satisfied: hunger half as fast | vegetable soup, corn chowder, quiche |
+| Mending: heal faster | fish soup, chicken soup, berry tart |
+| Cleansed: cures poison, resists it | mushroom soup, green salad |
+| Hard worker: one hit less per tree or rock | potato gratin, meat pie, cornbread |
 
 | Plant | Soil | Lands | Wet seconds | Again after | Harvest |
 |---|---|---|---|---|---|

@@ -61,6 +61,7 @@ func pass_night() -> void:
 	_world._gathering.update_regrow(left)
 	_world.farm.advance(left)
 	_world.keeping.advance(left)
+	_world.kitchen.advance(left)
 	_world.blocks.creep(left)
 	_world.clock.advance(left)  # last: dawn sends the slimes away and saves the game
 

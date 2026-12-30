@@ -35,6 +35,8 @@ func best_food() -> String:
 		var score := food - missing if food >= missing else 1000.0 - food
 		if ItemDefs.value(id, "risk") > 0.0:
 			score += 10000.0
+		elif String(ItemDefs.field(id, "boon")) != "":
+			score += 3000.0   # you choose yourself when to eat a good meal
 		if score < best_score:
 			best_score = score
 			best = id
@@ -51,6 +53,8 @@ func consume(id: String) -> void:
 	stats.drink(ItemDefs.value(id, "drink"))
 	stats.feed_well(ItemDefs.value(id, "well_fed") * (Balance.num("rooms", "kitchen_well_fed") if kitchen else 1.0))
 	stats.warm_up(ItemDefs.value(id, "warm"))
+	var boon := ItemDefs.field(id, "boon")
+	stats.give_boon(boon, ItemDefs.value(id, "boon_for") * (Balance.num("rooms", "kitchen_well_fed") if kitchen else 1.0))
 	if ItemDefs.cures(id):
 		stats.cure()
 	GameState.count("meals" if ItemDefs.food_value(id) > 0.0 else "drinks")
@@ -60,7 +64,7 @@ func consume(id: String) -> void:
 		stats.add_poison(ItemDefs.value(id, "poison"))
 		_world.hud.toast("Ugh, that was bad! Cook it next time", 2.0)
 		return
-	_world.hud.toast("%s %s%s" % ["Ate" if ItemDefs.food_value(id) > 0.0 else "Drank", ItemDefs.display_name(id), " in your kitchen" if kitchen else ""])
+	_world.hud.toast("%s %s%s" % ["Ate" if ItemDefs.food_value(id) > 0.0 else "Drank", ItemDefs.display_name(id), " in your kitchen" if kitchen else ""] + (". %s: %s" % SurvivalStats.BOONS[boon] if boon != "" else ""), 2.5 if boon != "" else 0.9)
 
 
 ## H: uses the first healing item you carry. Salve also cures poison.
@@ -108,6 +112,10 @@ func craft(recipe: Dictionary, times: int = 1) -> void:
 	if recipe.get("near", "") == "fire" and not Crafting.costless and not _world.survival.can_cook():
 		_world.hud.toast("Stand by a campfire to cook")
 		return
+	for station: Array in [["pot", _world.survival.near_pot, "cooking pot"], ["oven", _world.survival.near_oven, "oven"]]:
+		if recipe.get("near", "") == station[0] and not Crafting.costless and not station[1].call():
+			_world.hud.toast("Stand by %s %s" % ["an" if station[0] == "oven" else "a", station[2]])
+			return
 	if recipe.get("near", "") == "furnace" and not Crafting.costless and not _world.survival.near_furnace():
 		_world.hud.toast("Stand by a furnace to smelt")
 		return
@@ -121,7 +129,7 @@ func craft(recipe: Dictionary, times: int = 1) -> void:
 	if Crafting.craft(recipe, _world.inventory, times):
 		var saved := _save_material(recipe, used, times)
 		_world.audio.play("craft")
-		GameState.count("cooked" if recipe.get("near", "") == "fire" else "crafted", times)
+		GameState.count("cooked" if recipe.get("near", "") in ["fire", "pot", "oven"] else "crafted", times)
 		_world.effects.use("craft", made)
 		if ItemDefs.slot(made) != "" and _world.survival.is_upgrade(made):
 			_world.survival.wear(made)

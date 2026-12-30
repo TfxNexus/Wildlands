@@ -15,6 +15,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Places on the surface | `surface_places.gd` (24 kinds: where they are, their pictures, what each is for, guards, the merchant; `landmarks.places`), `data/surface_places.json`, `data/place_things.json` |
 | Life between places | `small_life.gd` and `critter.gd` (birds, butterflies, frogs; `data/small_life.json`), `wayfarers.gd` (sends out `traveller.gd`, with a mule, and `boatman.gd`; they are `Person`s without a home in `people.gd`), herds in `animal_spawner.gd` and `animal.gd` |
 | Kept animals | `keeping.gd` (`world.keeping`: houses, troughs, hives, feeding, young, taming; `GameState.kept` and `GameState.stalls`), `data/keeping.json`, `pet.gd` (the picture of one near you), `bees.gd`; tiles with "keep" show what `keeping.column()` says |
+| Kitchen | `kitchen.gd` (`world.kitchen`: pot and oven open the crafting menu, drying racks in `GameState.racks`, `spoil()` at dawn if the setting `food_spoils` is on); meals are recipes on the tab "Meals" with a "shelf"; what they do is "boon" in `data/items.json`, kept in `SurvivalStats.boon` |
 | Fields | `farm.gd` (tilling, seeds, watering, growth, harvest; `GameState.farm`), `data/crops.json`, fruit trees on tile ORCHARD, soil from "till" in `data/tiles.json`; drawn by `chunk_renderer.gd` (`_set_crop`, and `_cover_at` for dry and wet soil) |
 | Found places | `discoveries.gd` (what is found, their icons; `GameState.found`, `data/journal.json`, `data/map_icons.json`), drawn by `minimap.gd` and `map_view.gd`, listed by `journal_menu.gd` (J) |
 | People | `villages.gd` (squares with homes around them), `roads.gd` (between villages, with bridges and signposts), `homes.gd` (who lives where, and their houses; planned by `landmarks.gd`), `people.gd` (brings them in while you are near), `person.gd` (one of them: day, walking, sleeping, coming with you), `favors.gd` (hearts, trade, gifts, requests, what they remember), `talk_menu.gd` (the window). Data: `data/people.json`, `data/homes.json`, `data/villages.json`, `data/talk.json` |
@@ -135,7 +136,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 | 2.6 | `building.gd` becomes shapes times materials; `rooms.gd`; `station.gd` (fuel, queue) |
 | 2.7 | `cave_generator.gd` replaced by regions in `data/regions.json`; places from blueprints |
 | 2.8 | `person.gd`, `data/people.json`, `surface_places.gd` |
-| 2.9 | Built: `farm.gd` with crops, trees, flowers and soils; `keeping.gd` with animals, bees and what they give. To come: kitchen |
+| 2.9 | Built: `farm.gd` with crops, trees, flowers and soils; `keeping.gd` with animals, bees and what they give; `kitchen.gd` with racks, spoiling and the meals' stations. To come: scarecrow, sprinkler, greenhouse |
 | 3.0 | `settlement.gd`, `jobs.gd`; `away_work.gd` (output over time), shared with 3.2 |
 | 3.1 to 3.5 | `boat.gd` with health; `power_network.gd`, `machine.gd`; items as objects in `inventory.gd`; `weather.gd` |
 | 3.6, 3.7 | `cloud_save.gd`; input separated from simulation |

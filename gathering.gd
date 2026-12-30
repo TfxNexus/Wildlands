@@ -19,7 +19,7 @@ func interact() -> void:
 		_world.carts.get_out()
 		return
 	var cell: Vector2i = _world.target_cell()
-	if _world.people.greet(cell) or _world.keeping.use(cell):
+	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell):
 		return
 	if _world.building.interact(cell) or _world.landmarks.interact(cell) or _world.caves.interact(cell) or _world.lifts.interact(cell) or _world.farm.use(cell):
 		return
@@ -111,7 +111,7 @@ func hits_needed(rule: Dictionary, made_of: String = "") -> int:
 	var kind: String = rule.get("sound", "")
 	if ItemDefs.classic_tools or (kind != "chop" and kind != "mine"):
 		return 1
-	return maxi(1, 5 + int(ItemDefs.value(made_of, "hard")) - mini(3, ItemDefs.tool_bonus(kind, _world.inventory)))
+	return maxi(1, 5 + int(ItemDefs.value(made_of, "hard")) - mini(3, ItemDefs.tool_bonus(kind, _world.inventory)) - int(_world.stats.boon_value("digger")))
 
 
 ## Chopping and mining tire you out; a good tool makes it easier. Picking is free.

@@ -45,6 +45,13 @@ static func lines(id: String, inventory: Inventory = null, found: int = 0) -> Pa
 		var amount := int(ItemDefs.value(id, stat[0]))
 		if amount > 0:
 			out.append(stat[1] % amount)
+	var boon := ItemDefs.field(id, "boon")
+	if boon != "":
+		out.append("%s %ds: %s" % [SurvivalStats.BOONS[boon][0], int(ItemDefs.value(id, "boon_for")), SurvivalStats.BOONS[boon][1]])
+	if ItemDefs.value(id, "lasts") > 0.0:
+		out.append("Never goes bad")
+	elif GameSettings.food_spoils and ItemDefs.value(id, "keeps") > 0.0:
+		out.append("Keeps about %d days" % int(ItemDefs.value(id, "keeps")))
 	if ItemDefs.value(id, "risk") > 0.0:
 		out.append("%d%% poison risk" % roundi(ItemDefs.value(id, "risk") * 100.0))
 	if ItemDefs.cures(id):

@@ -123,7 +123,7 @@ func secondary() -> bool:
 		_world.carts.get_out()
 		return true
 	var cell := target_cell()
-	if _world.people.greet(cell) or _world.keeping.use(cell):
+	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell):
 		return true
 	if _lay(cell):
 		return true
@@ -174,7 +174,7 @@ func secondary() -> bool:
 	elif ItemDefs.food_value(id) > 0.0 or ItemDefs.value(id, "drink") > 0.0:
 		var full: bool = _world.stats.hunger >= SurvivalStats.MAX_HUNGER \
 			and _world.stats.thirst >= SurvivalStats.MAX_THIRST
-		if full and not ItemDefs.cures(id):
+		if full and not ItemDefs.cures(id) and ItemDefs.field(id, "boon") == "":
 			_world.hud.toast("You're full")
 		else:
 			_world._actions.consume(id)

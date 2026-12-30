@@ -6,6 +6,13 @@ extends RefCounted
 signal changed
 signal died
 
+## What a meal does for a while besides filling you: [name, in words]. How much is "boons" in
+## data/balance.json. Only one at a time: the last meal counts.
+const BOONS := {"strong": ["Strong", "hits harder"], "tough": ["Tough", "less hurts you"], "swift": ["Swift", "walk faster"],
+	"tireless": ["Tireless", "tire slowly"], "warm": ["Warm inside", "cold bites less"], "cool": ["Cool head", "heat bites less"],
+	"quenched": ["Quenched", "thirst comes slowly"], "filling": ["Satisfied", "hunger comes slowly"], "healing": ["Mending", "heal faster"],
+	"cleansing": ["Cleansed", "poison fades fast"], "digger": ["Hard worker", "chop and mine faster"]}
+
 const MAX_HEALTH := 100.0
 const MAX_HUNGER := 100.0
 const MAX_THIRST := 100.0
@@ -20,6 +27,8 @@ var warmth := 50.0       # body temperature: 50 is comfortable
 var poison := 0.0        # seconds left
 var well_fed := 0.0      # seconds left
 var rested := 0.0        # seconds left, after a night in a bedroom
+var boon := ""            # of the last meal, in BOONS
+var boon_left := 0.0     # seconds
 var exhausted := false   # ran out of stamina: no sprinting until it recovers a bit
 var is_dead := false
 var pickup_radius := Balance.num("loot", "pickup_radius")  # px; a stat so it can be raised (D-043)
@@ -50,7 +59,7 @@ func tick(delta: float, ambient: float = 50.0, sprinting: bool = false) -> void:
 		return
 	_tick_warmth(delta, ambient)
 	hunger = maxf(0.0, hunger - Balance.num("hunger", "drain") * delta
-		* (Balance.num("hunger", "cold_multiplier") if is_cold() else 1.0))
+		* (Balance.num("hunger", "cold_multiplier") if is_cold() else 1.0) * (1.0 - boon_value("filling")))
 	var thirst_rate := Balance.num("thirst", "drain")
 	if is_hot():
 		thirst_rate *= Balance.num("thirst", "hot_multiplier")
@@ -60,6 +69,7 @@ func tick(delta: float, ambient: float = 50.0, sprinting: bool = false) -> void:
 	_tick_stamina(delta, sprinting)
 	well_fed = maxf(0.0, well_fed - delta)
 	rested = maxf(0.0, rested - delta)
+	_pass_boon(delta)
 
 	if hunger <= 0.0:
 		damage(Balance.num("hunger", "starve_damage") * delta, "starved")
@@ -73,7 +83,7 @@ func tick(delta: float, ambient: float = 50.0, sprinting: bool = false) -> void:
 		damage(Balance.num("effects", "poison_damage") * minf(delta, poison), "poison")
 		poison = maxf(0.0, poison - delta)
 	elif can_regenerate() and health < MAX_HEALTH:
-		var rate := Balance.num("health", "regen") * regen_scale
+		var rate := Balance.num("health", "regen") * regen_scale * (Balance.num("boons", "healing") if boon == "healing" else 1.0)
 		if well_fed > 0.0:
 			rate *= Balance.num("effects", "well_fed_regen")
 		health = minf(MAX_HEALTH, health + rate * delta)
@@ -121,6 +131,7 @@ func _use(amount: float) -> void:
 func spend_stamina(amount: float) -> bool:
 	if invincible:
 		return true
+	amount *= 1.0 - boon_value("tireless")
 	if stamina < amount:
 		return false
 	_use(amount)
@@ -175,6 +186,8 @@ func effects() -> Array[String]:
 		out.append("Well fed %ds" % ceili(well_fed))
 	if rested > 0.0:
 		out.append("Rested %ds" % ceili(rested))
+	if boon != "":
+		out.append("%s %ds" % [BOONS[boon][0], ceili(boon_left)])
 	return out
 
 
@@ -200,6 +213,8 @@ func revive(new_health: float, new_hunger: float, new_thirst: float) -> void:
 	poison = 0.0
 	well_fed = 0.0
 	rested = 0.0
+	boon = ""
+	boon_left = 0.0
 	exhausted = false
 	last_cause = ""
 	changed.emit()
@@ -215,6 +230,7 @@ func sleep(seconds: float, in_bedroom: bool = false) -> void:
 	health = maxf(minf(health, 1.0), health - Balance.num("effects", "poison_damage") * minf(poison, seconds))
 	poison = maxf(0.0, poison - seconds)
 	well_fed = maxf(0.0, well_fed - seconds)
+	_pass_boon(seconds)
 	var share := 1.0 - (Balance.num("rooms", "night_saves") if in_bedroom else 0.0)
 	hunger = maxf(0.0, hunger - Balance.num("hunger", "drain") * seconds * share)
 	thirst = maxf(0.0, thirst - Balance.num("thirst", "drain") * seconds * share)
@@ -260,6 +276,26 @@ func cure() -> void:
 func feed_well(seconds: float) -> void:
 	well_fed = maxf(well_fed, seconds)
 	changed.emit()
+
+
+## From a meal. The same one again lasts longer, another one takes its place.
+func give_boon(kind: String, seconds: float) -> void:
+	if is_dead or not BOONS.has(kind) or seconds <= 0.0:
+		return
+	boon_left = maxf(boon_left, seconds) if boon == kind else seconds
+	boon = kind
+	changed.emit()
+
+
+## How much a boon is worth right now: 0 if you don't have it.
+func boon_value(kind: String) -> float:
+	return Balance.num("boons", kind) if boon == kind else 0.0
+
+
+func _pass_boon(seconds: float) -> void:
+	boon_left = maxf(0.0, boon_left - seconds)
+	if boon_left <= 0.0:
+		boon = ""
 
 
 func warm_up(amount: float) -> void:

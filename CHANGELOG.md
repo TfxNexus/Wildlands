@@ -10,6 +10,16 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**The kitchen (2.9)**
+- **Cooking pot and oven.** Right click one to see everything you can make there.
+- **30 meals** on a tab of their own in the crafting menu: soups, dishes, pies, cakes and salads. Many take whatever vegetable, fruit, meat or fish you have.
+- **Meals do more than fill you.** For a few minutes you hit harder, walk faster, tire slowly, heal faster, bear cold or heat, and more: eleven effects. The last meal counts.
+- **Drying rack:** hang up raw meat, fish or fruit and take it down dry a little later. Jam and pickles come out of the pot.
+- **Setting "Food goes bad"** (tab Play, off unless you switch it on): a part of your fresh food spoils each morning, less of it in chests. Dried food, jars, cheese and honey keep. Spoiled food makes compost.
+- The eat key (F) leaves good meals for you to choose yourself.
+- A pot or an oven also counts as the fire of a kitchen.
+- Creative mode: "A kitchen around you", "Dry what hangs on racks" and "Let your food go bad" on the Tests tab.
+
 **Animals to keep (2.9)**
 - **Hens and goats:** buy them from a farmer, or tame a wild goat by feeding it. They have names, stroll around their house, come to feed in your hand and sleep inside at night. Nothing can hurt them.
 - **Hen house, goat shed and trough.** Fill the trough with grain, seeds, vegetables or fiber, and water. Hens then lay an egg a day, goats give milk and now and then wool. Two happy animals with room in the house have young.

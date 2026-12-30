@@ -1016,3 +1016,19 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Manure and compost** last until the next harvest (0.25 and 0.5 more speed). One more number in the save row of a field; older rows count as 0.
 - **Tiles 364 to 367:** HEN_HOUSE, GOAT_SHED, TROUGH, HIVE ("keep" in `data/tiles.json`). Save version stays 8: `kept` and `stalls` are optional.
 - **Rejected:** animals as wild creatures with an owner (they would vanish far away and could be hit); a feed item of its own (any harvest should do).
+
+---
+
+## D-136: Cooking, meals with an effect, and food that keeps
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 2.9. Works in older saves and worlds too
+- **Context:** A farm needs a reason to grow twelve crops and keep animals. Food alone is no reason: meat on a stick fills you as well.
+- **Each meal gives one effect for 2.5 to 6 minutes** ("boon" in `data/items.json`, `SurvivalStats.BOONS`, numbers in `data/balance.json`). Only the last meal counts, so you choose what to eat for what you are about to do, and effects can't be stacked.
+- **Base plus extras are recipes,** not a pot you throw anything into: the menu can then show what you get. Room to play is in the kinds: most meals take several vegetables, fruits, meats or fish for the same part. The result doesn't depend on the kind.
+- **Stations "pot" and "oven"** in the recipes, next to fire, furnace and anvil. A right click on one opens the crafting menu on what it makes, so there is no second menu to learn.
+- **Meals have a tab, in rows by "shelf", and are not on the All tab** unless you search or filter. All must fit without scrolling (owner's wish), and 32 more pictures would not.
+- **A rack is one tile with one list entry** (`GameState.racks`: what, how many, how dry). `Kitchen.advance()` moves them all on, near or far, awake or asleep.
+- **Food goes bad only if the player wants it** (setting, off). A stack has no age: each dawn about 1/"keeps" of every kind of fresh food you have spoils, half as much in chests. Nothing new to save, and stacks still merge.
+- **Tiles 368 to 370:** COOKING_POT, OVEN, DRYING_RACK. Save version stays 8: `racks` and `boon` are optional.
+- **Rejected:** an age on every stack (stacks would no longer merge, and old saves have none); a queue with fuel (a later idea in the specification, for furnace, oven and kiln together).
