@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
 const STEPS_BACK := 14    # px from the foot of a staircase to its far end
@@ -170,8 +170,11 @@ func refresh(cell: Vector2i) -> void:
 			_set_object(next, def)
 	for step in ROCK_AROUND:
 		var near := TileDefs.get_def(_world.get_tile(cell + step))
-		if near.get("rock", false) and is_drawn(cell + step):
+		if (near.get("rock", false) or near.has("chasm") or near.has("span")) and is_drawn(cell + step):
 			_set_object(cell + step, near)
+	var below := TileDefs.get_def(_world.get_tile(cell + Vector2i.DOWN * 2))   # a chasm is darker further down
+	if below.has("chasm") and is_drawn(cell + Vector2i.DOWN * 2):
+		_set_object(cell + Vector2i.DOWN * 2, below)
 
 
 ## Redraws many cells at once, each corner and neighbour only once. `coast` holds the cells
@@ -222,6 +225,60 @@ func rock_mask(cell: Vector2i) -> int:
 		if TileDefs.get_def(_world.get_tile(cell + ROCK_AROUND[i])).get("rock", false):
 			mask |= 1 << i
 	return mask
+
+
+## The same for a chasm, with the bridges over it.
+func _chasm_mask(cell: Vector2i) -> int:
+	var mask := 0
+	for i in 8:
+		if (i < 4 or mask & ROCK_BESIDE[i - 4] == ROCK_BESIDE[i - 4]) and _is_chasm(cell + ROCK_AROUND[i]):
+			mask |= 1 << i
+	return mask
+
+
+func _is_chasm(cell: Vector2i) -> bool:
+	return TileDefs.get_def(_world.get_tile(cell)).has("chasm")
+
+
+## Where the picture of a chasm is in chasm.png (tools/draw_chasms.py).
+func _chasm_region(cell: Vector2i) -> Rect2:
+	var mask := _chasm_mask(cell)
+	var depth := 0 if not mask & 1 else 1 if not _is_chasm(cell + Vector2i.UP * 2) else 2
+	return Rect2(Vector2(mask % 16 + 16 * posmod(cell.x, 4), mask / 16 + 16 * posmod(cell.y, 2) + 32 * depth) * TILE, Vector2(TILE, TILE))
+
+
+## Its walls have the colour of the rock around.
+func _chasm_colour(cell: Vector2i) -> Color:
+	var regions: CaveRegions = _world.regions_of(cell)
+	return Color(String(regions.map_colours(cell)[1])).lerp(Color.WHITE, 0.45) if regions != null else Color.WHITE
+
+
+## A bridge that lies low, over a chasm or water of the caves. The sprite of the cell is the rope
+## in front, which hides the legs of whoever walks there; the planks are flat on the ground.
+func _dress_span(s: Sprite2D, cell: Vector2i, def: Dictionary) -> void:
+	var middle: Vector2 = _world.cell_to_world(cell) - s.position
+	var across: bool = def["span"] == "east"
+	var column: int = _world.bridges.column_of(cell)
+	if def.has("chasm"):
+		_flat(s, load("res://assets/art/chasm.png"), _chasm_region(cell), middle).self_modulate = _chasm_colour(cell)
+	else:
+		_flat(s, load("res://assets/art/bridges.png"), Rect2(48 * (0 if across else 1), 144, 48, 48), middle + Vector2(3, 6))
+	_flat(s, load("res://assets/art/bridges.png"), Rect2(48 * column, 0 if across else 96, 48, 48), middle)
+	s.region_rect = Rect2(48 * column, 48, 48, 48)
+	s.offset = middle
+	if not across:
+		s.self_modulate.a = 0.0   # its ropes are at the sides
+
+
+func _flat(onto: Sprite2D, texture: Texture2D, region: Rect2, at: Vector2) -> Sprite2D:
+	var part := Sprite2D.new()
+	part.texture = texture
+	part.region_enabled = true
+	part.region_rect = region
+	part.z_index = -1
+	part.position = at
+	onto.add_child(part)
+	return part
 
 
 ## Which sides of a cell have a wall, window or door: 1 north, 2 east, 4 south, 8 west.
@@ -563,6 +620,11 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	s.region_rect = Rect2(col * size, row * high, size, high)
 	s.position = foot_of(cell, sheet_name)  # y-sort point near the base
 	s.offset = Vector2(0, 2 - high / 2.0)  # the bottom of the art sits at the bottom of the cell
+	if def.has("span"):
+		_dress_span(s, cell, def)
+	elif sheet_name == "chasm":
+		s.region_rect = _chasm_region(cell)
+		s.self_modulate = _chasm_colour(cell)
 	if sheet_name == "climbs":
 		s.offset.y += CLIMB_FOOT
 	elif sheet_name == "climbs_tall":

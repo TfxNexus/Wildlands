@@ -46,6 +46,51 @@ static func way_of(type: int) -> Vector2i:
 	return Vector2i.RIGHT if TileDefs.get_def(type)["bridge"] == "east" else Vector2i.DOWN
 
 
+## A bridge that lies low, over a chasm or water in the caves (D-119): a tile like any other.
+static func is_span(type: int) -> bool:
+	return TileDefs.get_def(type).has("span")
+
+
+## Its picture, a column of bridges.png.
+func column_of(cell: Vector2i) -> int:
+	var cells := whole(cell)
+	var i := cells.find(cell)
+	return 4 if cells.size() == 1 else 0 if i == 0 else 3 if i == cells.size() - 1 else 1 + i % 2
+
+
+func _whole_span(cell: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var span: String = TileDefs.get_def(_world.get_tile(cell))["span"]
+	var way := Vector2i.RIGHT if span == "east" else Vector2i.DOWN
+	var goes_on := func(at: Vector2i) -> bool: return TileDefs.get_def(_world.get_tile(at)).get("span", "") == span
+	while goes_on.call(cell - way):
+		cell -= way
+	while goes_on.call(cell):
+		out.append(cell)
+		cell += way
+	return out
+
+
+## In the caves: over chasms and water, as far as the next floor.
+func _plan_below(here: Vector2i, way: Vector2i) -> Plan:
+	var found := Plan.new()
+	for i in Aim.REACH + LONGEST:
+		here += way
+		if _world.get_tile(here) in [_world.T.WATER, TileDefs.id_of("CHASM")]:
+			found.cells.append(here)
+		elif not found.cells.is_empty() or i >= Aim.REACH or not _world.is_open(here):
+			break
+	found.tile = "BRIDGE" if way.x != 0 else "BRIDGE_NS"
+	if found.cells.is_empty():
+		found.why = "Point across a chasm or water from its edge"
+	elif found.cells.size() > LONGEST:
+		found.cells.resize(LONGEST)
+		found.why = "No ground within %d tiles" % LONGEST
+	elif not _world.is_open(here):
+		found.why = "There is no room to land on the other side"
+	return found
+
+
 ## The deck above this place, the lowest one, or the cell itself if it is one. NONE without any.
 func over(cell: Vector2i) -> Vector2i:
 	if _world.heights.decks.is_empty() or Levels.is_cave(cell):
@@ -58,6 +103,8 @@ func over(cell: Vector2i) -> Vector2i:
 
 ## Every tile of the bridge that this one belongs to, in order.
 func whole(cell: Vector2i) -> Array[Vector2i]:
+	if is_span(_world.get_tile(cell)):
+		return _whole_span(cell)
 	var out: Array[Vector2i] = []
 	var type: int = _world.heights.decks[cell]
 	var way := way_of(type)
@@ -81,7 +128,10 @@ func plan(toward: Vector2i) -> Plan:
 	if _world.map == null:
 		found.why = "The ground is too soft here. New worlds have bridges"
 	elif _world.level < 0:
-		found.why = "Not in the caves"
+		if way == Vector2i.ZERO or _world.player.boating:
+			found.why = "Stand at the edge"
+			return found
+		return _plan_below(_world.world_to_cell(_world.player.position), way)
 	elif height == Bodies.NONE or way == Vector2i.ZERO or _world.player.boating:
 		found.why = "Stand at the edge, on level ground"
 	if found.why != "":
@@ -171,7 +221,10 @@ func build(toward: Vector2i) -> void:
 
 func put(found: Plan) -> void:
 	for cell in found.cells:
-		_world.set_tile(cell, TileDefs.id_of(found.tile))
+		var tile := found.tile
+		if Levels.is_cave(cell):
+			tile = Chasms.tile_for("WATER" if _world.get_tile(cell) == _world.T.WATER else "CHASM", way_of(TileDefs.id_of(tile)))
+		_world.set_tile(cell, TileDefs.id_of(tile))
 
 
 ## Is anyone on it?
@@ -184,7 +237,8 @@ func is_used(cells: Array[Vector2i]) -> bool:
 func take_down(cell: Vector2i) -> void:
 	var cells := whole(cell)
 	for one in cells:
-		_world.set_tile(one, _world.original_tile(one))
+		var type: int = _world.get_tile(one)
+		_world.set_tile(one, TileDefs.id_of(TileDefs.get_def(type)["over"]) if is_span(type) else _world.original_tile(one))
 		_world.effects.puff(one)
 	_world.audio.play("chop")
 	_world._gathering.give([{"item": "bridge", "min": cells.size(), "max": cells.size()}], _world.player.position)

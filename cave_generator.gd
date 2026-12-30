@@ -21,19 +21,27 @@ const KEY := {".": "CAVE_FLOOR", "#": "SUPPORT", "i": "IRON_ORE", "c": "COAL", "
 static var rules := 5
 
 const ROCK := -1
+const HALL := 0.36   # noise above this is a great hall, from Chasms.GEN on
 
 var deeps: DeepGenerator   # the level below
+var chasms: Chasms
 var _seed: int
 var _tunnels: FastNoiseLite
 var _rooms: FastNoiseLite
 var _lakes: FastNoiseLite
 var _gems: FastNoiseLite
+var _halls: FastNoiseLite
+var _pillars: FastNoiseLite
 var _veins := {}  # tile name -> [noise, threshold]
 
 
 func _init(world_seed: int) -> void:
 	_seed = world_seed
 	deeps = DeepGenerator.new(world_seed, self)
+	chasms = Chasms.new(world_seed, func(cell: Vector2i) -> bool: return is_plain(cell),
+		func(_cell: Vector2i, _what: String) -> bool: return true)
+	_halls = WorldGenerator._noise(world_seed + 24, 0.02)
+	_pillars = WorldGenerator._noise(world_seed + 25, 0.17)
 	_tunnels = WorldGenerator._noise(world_seed + 11, 0.045)
 	_rooms = WorldGenerator._noise(world_seed + 12, 0.06)
 	_lakes = WorldGenerator._noise(world_seed + 20, 0.05)
@@ -69,12 +77,20 @@ func tile_at(cell: Vector2i) -> int:
 	var place := place_at(_seed, cell)
 	if not place.is_empty():
 		return TileDefs.id_of(KEY[place[1]])
+	var bridge := chasms.bridge_at(cell)
+	if bridge != "":
+		return TileDefs.id_of(bridge)
 	var dug := _dug_at(cell)
 	return dug if dug != ROCK else rock_at(cell)
 
 
 ## The floor or water of tunnels and rooms, or ROCK.
 func _dug_at(cell: Vector2i) -> int:
+	var cut := chasms.at(cell)
+	if cut != Chasms.NOTHING:
+		return TileDefs.id_of(cut)
+	if rules >= Chasms.GEN and _halls.get_noise_2d(cell.x, cell.y) > HALL and _pillars.get_noise_2d(cell.x, cell.y) < 0.45:
+		return TileDefs.id_of("CAVE_FLOOR")
 	if absf(_tunnels.get_noise_2d(cell.x, cell.y)) < 0.09 or _rooms.get_noise_2d(cell.x, cell.y) > 0.33:
 		# lakes only fill rooms, so tunnels always stay walkable
 		if rules >= 5 and _rooms.get_noise_2d(cell.x, cell.y) > 0.4 and _lakes.get_noise_2d(cell.x, cell.y) > 0.25 \

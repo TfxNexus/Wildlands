@@ -22,6 +22,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `deep_rock.png` | 1536×768 | Same layout as `cave_rock.png`, in the violet of the Deeps (`draw_deeps.py`) |
 | `region_rock.png` | 1536×3840 | Five times the layout of `cave_rock.png`: root, ice, sandstone, fungus, sea (`draw_regions.py`). All must keep the same outline |
 | `deep_region_rock.png`, `../deep_region_floor.png` | 1536×2304, 896×48 | The same for the Deeps: crystal, sunless, city (`draw_regions.py`). The glowcap forest uses `deep_rock.png` |
+| `../chasm.png` | 1024×1536 | 16 px cells, laid out as `cave_rock.png` (which neighbours are chasm too, pattern of 4×2 tiles), three times: first tile below the northern rim, second, further down (`draw_chasms.py`). Grey; the game tints it like the rock around |
 | `../deep_things.png` | 480×64 | 48×64 px cells, the tile at the bottom in the middle: crystals ×3, crystal spires ×2, giant glowcaps ×2, old pillars ×2, city lamp (`draw_deep_things.py`). Crystals are clean prisms with three faces and one bright ridge, soft blue and lilac, standing in rock; nothing floats |
 | `../region_floor.png` | 896×80 | Rows like those of `ground.png`, same order |
 | `../region_decor.png` | 128×144 | 16 px, eight things that lie on the floor of each, same order, then forest, crystal, sunless, city |

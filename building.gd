@@ -254,6 +254,8 @@ func why_not(id: String, cell: Vector2i) -> String:
 	var def := TileDefs.get_def(type)
 	if piece_at(cell) == id or (is_cover(id) and _world.cover_at(cell) == TileDefs.id_of(PIECES[id])):
 		return "That is there already"
+	if def.has("chasm") or def.has("span"):
+		return "Not on a bridge" if def.has("span") else "Nothing holds here. A bridge gets you across"
 	if type == _world.T.WATER or def.get("terrain", 1) == 0:
 		return "Not on water"
 	if _world.heights.is_slope(cell) or _world.heights.is_edge(cell):
@@ -272,7 +274,7 @@ func _fits(id: String, cell: Vector2i) -> bool:
 		return is_free(cell)
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
-	if not def["walkable"] or def.has("bridge") or def.has("steps") or def.has("well") or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
+	if not def["walkable"] or def.has("bridge") or def.has("span") or def.has("steps") or def.has("well") or def.has("hazard") or TileDefs.is_door(type) or _world.landmarks.blocks(cell) or def.has("climb") \
 			or (not _world.heights.can_climb(cell, id == "stairs") if is_climb(id) else _world.heights.is_slope(cell)):
 		return false
 	if is_climb(id) and _world.inside.is_dug(Levels.on(cell, _world.heights.at(cell))):
@@ -376,7 +378,7 @@ func piece_at(cell: Vector2i) -> String:
 	if _world.storeys.is_gap(cell):
 		return ""
 	var type: int = _world.get_tile(_world.heights.climb_at(cell))
-	if Bridges.is_deck(type):
+	if Bridges.is_deck(type) or Bridges.is_span(type):
 		return "bridge"
 	for id: String in PIECES:
 		if TileDefs.id_of(PIECES[id]) == type:

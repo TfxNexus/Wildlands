@@ -62,6 +62,11 @@ func shaft_in(region: Vector2i) -> Variant:
 	return _caves.deeps.shaft_in(region)
 
 
+## The chasms and rivers of the level a cell is on.
+func chasms_of(cell: Vector2i) -> Chasms:
+	return _caves.deeps.chasms if Levels.is_deep(cell) else _caves.chasms
+
+
 ## The region of the Deeps at a cell of theirs: a place in CaveRegions.DEEP_NAMES.
 func deep_region(cell: Vector2i) -> int:
 	return _caves.deeps.region_at(cell)

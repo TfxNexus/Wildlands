@@ -9,6 +9,7 @@ const DAWN := 0.30
 const NOON := 0.50
 const NIGHT := 0.80
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+const CUTS := {"chasm": "CHASM", "underground river": "WATER", "old bridge": "BRIDGE"}   # chasms.gd
 const SEARCH_STEP := 6         # tiles between samples when looking for a biome
 const SEARCH_REACH := 2400     # tiles
 const AWAY_SPEED := 420.0      # px a second, the free camera
@@ -314,6 +315,7 @@ static func biomes() -> Array[String]:
 static func sites() -> Array[String]:
 	var found: Array[String] = []
 	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft"])
+	found.append_array(CUTS.keys())
 	for region in CaveRegions.NAMES + CaveRegions.DEEP_NAMES:
 		found.append(region.to_lower())
 	return found
@@ -413,6 +415,21 @@ func _find_region(kind: int, regions: CaveRegions, level: int) -> bool:
 	return false
 
 
+## The nearest chasm, river or old bridge in the caves.
+func _find_cut(what: String) -> bool:
+	var here := Levels.on(_above(), Levels.CAVES)
+	for ring in range(3, 120 if _world.map != null else 0):
+		var points := ring * 6
+		for i in points:
+			var cell := here + Vector2i((Vector2.from_angle(TAU * i / points) * ring * 3).round())
+			var chasms: Chasms = _world.map.generator.chasms_of(cell)
+			if chasms.at(cell) == what or (what == "BRIDGE" and chasms.bridge_at(cell) != ""):
+				teleport(cell)
+				return true
+	_world.hud.toast("None here. New worlds have them")
+	return false
+
+
 ## Beside the nearest shaft from the caves to the Deeps.
 func _find_shaft() -> bool:
 	var here := Levels.on(_above(), Levels.CAVES)
@@ -456,6 +473,8 @@ func find_site(type: String) -> bool:
 		return _find_region(CaveRegions.kind_named(type), _world.regions, Levels.CAVES)
 	if CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES) >= 0:
 		return _find_region(CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES), _world.deep_regions, Levels.DEEPS)
+	if CUTS.has(type):
+		return _find_cut(CUTS[type])
 	if type == "deep shaft":
 		return _find_shaft()
 	if type == "hill" or type == "peak":

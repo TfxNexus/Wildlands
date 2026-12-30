@@ -255,6 +255,8 @@ Regions and look: `docs/WORLD_LAYERS.md`, section 5.
 
 **The Deeps** *(built, D-116)*: a natural shaft in most 40 by 40 tiles of cave, or a mine shaft you build (8 wood, 2 iron ingots, 2 rope). Halls with pillars and lakes, in four regions *(built, D-118)*: **glowcap forest** (glowcaps as big as trees, cut with an axe), **crystal fields** (crystal spires, more gems), **sunless sea** (water with banks; a raft helps) and **buried city** (streets with lamps, houses, squares with pillars, no ore in its walls). More silver, gold and gems, no copper or tin; slate, basalt and marble instead of the stone from above. Creatures are 3 danger levels stronger. Glowcaps give light, can be eaten, and burn in a torch as well as coal.
 
+**Shapes underground** *(built, D-119; worlds from `world_gen` 13)*: rivers with banks, chasms, old rope bridges over both, and great halls in the caves. Keep walking against a chasm in the caves for about a second (`chasm` in `data/balance.json`) and you fall into the Deeps right below, for 22 health; the game warns you first. Chasms in the Deeps only stop you. A rope bridge of your own crosses chasms and water underground, up to 16 tiles, one piece per tile.
+
 Life and finds:
 
 | Region | Plant | Ore or gem | Creatures | Places |

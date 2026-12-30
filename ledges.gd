@@ -26,6 +26,9 @@ func _init(world: Node2D) -> void:
 
 ## Called while the player walks. `stuck` is true when the way is closed.
 func push(way: Vector2i, stuck: bool, delta: float) -> void:
+	if _world.level < 0:
+		_push_into_chasm(way, stuck, delta)
+		return
 	if not _world.heights.hilly or hopping or _world.level != 0:
 		return
 	if not stuck or way == Vector2i.ZERO or way != _way:
@@ -37,6 +40,23 @@ func push(way: Vector2i, stuck: bool, delta: float) -> void:
 	if _pushed >= PUSH_SECONDS or up:
 		_pushed = 0.0
 		hop(way)
+
+
+## In the caves: keep walking against a chasm and you jump. You are warned first.
+func _push_into_chasm(way: Vector2i, stuck: bool, delta: float) -> void:
+	var here: Vector2i = _world.world_to_cell(_world.player.position)
+	if not stuck or way == Vector2i.ZERO or way != _way or _world.player.boating \
+			or _world.get_tile(here + way) != TileDefs.id_of("CHASM"):
+		_way = way
+		_pushed = 0.0
+		return
+	var before := _pushed
+	_pushed += delta
+	if before < PUSH_SECONDS and _pushed >= PUSH_SECONDS:
+		_world.hud.toast("A long way down. Keep walking to jump" if not Levels.is_deep(here) else "You can't see the bottom")
+	if _pushed >= Balance.num("chasm", "push_seconds") and not Levels.is_deep(here):
+		_pushed = 0.0
+		_world.caves.fall(here + way)
 
 
 ## Where a hop this way would land, or Vector2.INF if there is no way down. From the edge of a

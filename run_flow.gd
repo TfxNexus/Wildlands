@@ -4,7 +4,7 @@ extends RefCounted
 
 const CONFIRM_MSEC := 4000   # right click twice within this to sail
 const SAIL_SECONDS := 2.5
-const CAUSES := {"starved": "YOU STARVED", "thirst": "DIED OF THIRST", "froze": "YOU FROZE",
+const CAUSES := {"starved": "YOU STARVED", "thirst": "DIED OF THIRST", "froze": "YOU FROZE", "chasm": "YOU FELL TOO FAR",
 	"heat": "HEATSTROKE", "poison": "POISONED"}
 
 var _world: Node2D

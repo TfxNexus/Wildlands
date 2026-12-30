@@ -794,3 +794,14 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Light:** each region has at most about one light in every 6 by 6 tiles, because Godot draws only a limited number of lights on one piece of floor.
 - **Crystals:** drawn by our own script, for the caves too.
 - **Changed land:** the Deeps of worlds made since D-116 look different now. That version was never released, so there is no new `world_gen`.
+
+## D-119: Chasms, underground rivers and old bridges
+- **Status:** Accepted and built in 2.7, awaiting the owner's approval
+- **Context:** The caves were passages and small rooms everywhere, so one trip looked like the next.
+- **Decision:** `chasms.gd` cuts rivers, chasms and old bridges through both levels, from the seed alone. Rivers wind along where one slow noise is near zero; chasms do the same with another and narrow to nothing at their ends. Both have floor on each side, so they never end your way without showing you more of it. Great halls are a third noise, in the caves only.
+- **Falling:** a chasm in the caves is a way down into the Deeps for 22 health. You must keep walking against the edge for about a second, and are warned after a third of that, so nobody falls by accident. Chasms in the Deeps only stop you; the Core (3.5) may change that.
+- **Old bridges** stand at most one in every second area of 18 by 18 tiles and stay inside it, so two never touch. They are at most 9 tiles long and always have floor at both ends.
+- **Bridges underground are plain tiles** (`span`: 318 to 321), not decks on a level of their own as above ground (D-098). Nothing passes below them, so a raft can't either.
+- **Not filled:** no block fills a chasm. A bridge is the way across.
+- **Which worlds:** `world_gen` 13. Caves of older worlds must not change under what was built there. This also leaves the Deeps of worlds made before today without them.
+- **Not in the sunless sea** (water enough), and no rivers in the buried city.

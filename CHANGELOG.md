@@ -10,6 +10,14 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Chasms, underground rivers and old bridges (2.7)**
+- **Chasms** split the caves and the Deeps. In the caves, keep walking against the edge and you fall into the Deeps right below: it hurts, but it is the fastest way down. The ones in the Deeps have no bottom you can reach.
+- **Rivers** wind through the dark with banks on both sides, and join into lakes.
+- **Old rope bridges** cross both. Your own bridges now work underground too.
+- **Great halls** open up between the winding passages of the caves.
+- New worlds only, as far as the caves go: those of older worlds stay as they are. The Deeps get them in new worlds as well.
+- Creative: chasm, underground river and old bridge under Go.
+
 **Four regions in the Deeps (2.7)**
 - **Glowcap forest** with mushrooms as big as trees, **crystal fields** with tall glowing spires and more gems, a **sunless sea**, and a **buried city** with streets, houses, pillars and lamps that still burn.
 - Each has its own rock, floor, small things and colours on the map.

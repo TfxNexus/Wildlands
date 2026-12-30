@@ -35,6 +35,7 @@ var _ways: FastNoiseLite
 var _pillars: FastNoiseLite
 var _lakes: FastNoiseLite
 var _gems: FastNoiseLite
+var chasms: Chasms
 var _regions := FastNoiseLite.new()
 var _known := {}   # cell -> region
 var _open := {}    # cell -> is_open()
@@ -50,6 +51,8 @@ func _init(world_seed: int, caves: CaveGenerator) -> void:
 	_pillars = WorldGenerator._noise(world_seed + 42, 0.17)
 	_lakes = WorldGenerator._noise(world_seed + 47, 0.04)
 	_gems = WorldGenerator._noise(world_seed + 48, 0.13)
+	chasms = Chasms.new(world_seed + 500, func(cell: Vector2i) -> bool: return is_open(cell) and _is_clear(cell),
+		func(cell: Vector2i, what: String) -> bool: return region_at(cell) != SEA and (what == "CHASM" or region_at(cell) != CITY))
 	_regions.seed = world_seed + 49
 	_regions.noise_type = FastNoiseLite.TYPE_CELLULAR
 	_regions.fractal_type = FastNoiseLite.FRACTAL_NONE
@@ -70,6 +73,11 @@ func tile_at(cell: Vector2i) -> int:
 	var place := CaveGenerator.place_at(_seed, cell)
 	if not place.is_empty() and place[0] == "grotto":
 		return TileDefs.id_of(CaveGenerator.KEY[place[1]])
+	var bridge := chasms.bridge_at(cell)
+	if bridge != "":
+		return TileDefs.id_of(bridge)
+	if chasms.is_gap(cell):
+		return TileDefs.id_of(chasms.at(cell))
 	if is_open(cell):
 		if _is_lake(cell):
 			return TileDefs.id_of("WATER")
@@ -87,6 +95,8 @@ func is_open(cell: Vector2i) -> bool:
 
 
 func _find_open(cell: Vector2i) -> bool:
+	if chasms.at(cell) != Chasms.NOTHING:
+		return true
 	if absf(_ways.get_noise_2d(cell.x, cell.y)) < PASSAGE:
 		return true
 	var hall := _halls.get_noise_2d(cell.x, cell.y)
@@ -107,7 +117,7 @@ func region_at(cell: Vector2i) -> int:
 ## Lakes keep to the middle of halls, so every passage can be walked.
 func _is_lake(cell: Vector2i) -> bool:
 	var region := region_at(cell)
-	if region == CITY:
+	if region == CITY or chasms.at(cell) != Chasms.NOTHING:
 		return false
 	if region == SEA:   # water nearly everywhere; the passages are banks to walk on
 		return _halls.get_noise_2d(cell.x, cell.y) > -0.06 and _lakes.get_noise_2d(cell.x, cell.y) > -0.28 \
@@ -181,6 +191,8 @@ func _in_city(cell: Vector2i) -> String:
 	var inner := at - Vector2i.ONE * STREET
 	if at == Vector2i.ONE * (STREET - 1) or at == (BLOCK + Vector2i.ONE * STREET) / 2 and _is_square(block):
 		return "CITY_LAMP" if not _near_shaft(cell) else "CAVE_FLOOR"
+	if chasms.at(cell) != Chasms.NOTHING:   # the ends of a bridge stay free
+		return "CAVE_FLOOR"
 	if inner.x >= 0 and inner.y >= 0 and inner.x % 4 == 0 and inner.y % 4 == 1 and (inner.x in [0, 12] or inner.y in [1, 9]) \
 			and _is_square(block) and not _near_shaft(cell):
 		return "OLD_PILLAR"
@@ -237,10 +249,15 @@ func _has_room(cell: Vector2i) -> bool:
 	return _has_floor(Levels.on(cell, Levels.DEEPS), 2)
 
 
+## No water, chasm or place here.
+func _is_clear(cell: Vector2i) -> bool:
+	return not chasms.is_gap(cell) and not _is_lake(cell) and CaveGenerator.place_at(_seed, cell).is_empty()
+
+
 func _has_floor(middle: Vector2i, reach: int) -> bool:
 	for x in range(-reach, reach + 1):
 		for y in range(-reach, reach + 1):
 			var cell := middle + Vector2i(x, y)
-			if not is_open(cell) or _is_lake(cell) or not CaveGenerator.place_at(_seed, cell).is_empty():
+			if not is_open(cell) or not _is_clear(cell):
 				return false
 	return true

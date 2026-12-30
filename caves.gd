@@ -96,12 +96,21 @@ func enter(mouth: Vector2i, words: String = "") -> void:
 				var cell := ladder + Vector2i(x, y)
 				_world.map.ensure(cell)
 				var landing: bool = Vector2i(x, y) == Vector2i.DOWN and not TileDefs.get_def(_world.get_tile(cell)).get("built", false)
-				if landing or _world.get_tile(cell) in [_world.T.CAVE_WALL, _world.T.WATER]:
+				if landing or _world.get_tile(cell) in [_world.T.CAVE_WALL, _world.T.WATER, TileDefs.id_of("CHASM")]:
 					_world.set_tile(cell, _world.T.CAVE_FLOOR)
 		_world.set_tile(ladder, _world.T.CAVE_EXIT)
 	_arrive(ladder + Vector2i.DOWN)
 	GameState.count("caves")
 	_world.hud.toast(words + ". Right click the ladder to leave", 3.0)
+
+
+## Down a chasm of the caves: you land in the Deeps right below, and it hurts.
+func fall(cell: Vector2i) -> void:
+	_arrive(Levels.on(cell, Levels.DEEPS))
+	_world.effects.puff(_world.world_to_cell(_world.player.position))
+	_world.stats.damage(Balance.num("chasm", "damage"), "chasm")
+	if not _world.is_over():
+		_world.hud.toast("You fell into the Deeps. Look for a ladder up", 3.0)
 
 
 ## Climbs the ladder on this cell. Returns true if there was one.
