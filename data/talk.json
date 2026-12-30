@@ -9,7 +9,8 @@
 		"copper_ingot": 8, "tin_ingot": 8, "bronze_ingot": 11, "iron_ingot": 11, "silver_ingot": 20, "steel_ingot": 20, "gold_ingot": 24, "crystal": 10,
 		"quartz_gem": 16, "amber_gem": 20, "ruby_gem": 30, "sapphire_gem": 30, "emerald_gem": 36,
 		"glowcap": 3, "pale_cap": 3, "sweet_root": 3, "frost_bell": 5, "stone_pear": 4, "puffball": 3, "sea_grapes": 4, "glass_lily": 7, "ghost_orchid": 9,
-		"wheat_seeds": 1, "carrot_seeds": 1, "potato_seeds": 2, "pumpkin_seeds": 3, "wheat": 2, "carrot": 2, "potato": 2, "pumpkin": 5, "bread": 7, "baked_potato": 4, "pumpkin_soup": 10
+		"wheat_seeds": 1, "carrot_seeds": 1, "potato_seeds": 2, "pumpkin_seeds": 3, "wheat": 2, "carrot": 2, "potato": 2, "pumpkin": 5, "bread": 7, "baked_potato": 4, "pumpkin_soup": 10,
+		"corn_seeds": 1, "corn": 2, "tomato_seeds": 2, "tomato": 2, "cabbage_seeds": 1, "cabbage": 3, "onion_seeds": 1, "onion": 2, "beetroot_seeds": 1, "beetroot": 2, "strawberry_seeds": 2, "strawberry": 2, "melon_seeds": 1, "melon": 5, "rice_seeds": 1, "rice": 2, "sunflower_seeds": 2, "sunflower": 3, "tulip_seeds": 2, "tulip": 3, "rose_seeds": 2, "rose": 3, "lavender_seeds": 2, "lavender": 3, "poppy_seeds": 2, "poppy": 3, "iris_seeds": 2, "iris": 3, "apple_sapling": 8, "apple": 2, "pear_sapling": 8, "pear": 2, "cherry_sapling": 8, "cherry": 2, "orange_sapling": 8, "orange": 2, "plum_sapling": 8, "plum": 2, "fig_sapling": 8, "fig": 2, "roasted_corn": 4, "rice_bowl": 7
 	},
 	"local": {
 		"beach": [["coconut", 3], ["cooked_crab_meat", 2]], "grassland": [["cotton", 6], ["berries", 8]], "forest": [["mushroom", 8], ["resin", 5]],
@@ -38,10 +39,10 @@
 		"farmer": {
 			"first": "Oh, a visitor! I'm {name}. I grow what grows here.",
 			"lines": ["Cotton wants sun, water and to be left alone. Same as me.", "Boars dug up half a row last night.", "A good fence is half the harvest.", "Wet soil, that's all a seed asks for. It waits when it's dry.", "Turn over some grass with a hoe. You'd be surprised what seeds sleep in there.", ["Up before the birds. Somebody has to be.", {"part": ["morning"]}]],
-			"loves": ["cooked_rabbit_meat", "stew", "wool"],
+			"loves": ["sunflower", "cooked_rabbit_meat", "stew", "wool"],
 			"wants": ["wood", "stone", "hide", "copper_ingot", "coal", "fish"],
-			"sells": [["wheat_seeds", 6], ["carrot_seeds", 6], ["potato_seeds", 4], ["pumpkin_seeds", 2], ["cotton", 8], ["berries", 12], ["fiber", 14], ["cotton_cloth", 2], ["rope", 4], ["stew", 1]],
-			"special": [["silk_cloth", 1], ["wool_cloth", 2]],
+			"sells": [["corn_seeds", 4], ["tomato_seeds", 4], ["cabbage_seeds", 4], ["onion_seeds", 6], ["beetroot_seeds", 4], ["wheat_seeds", 6], ["carrot_seeds", 6], ["potato_seeds", 4], ["pumpkin_seeds", 2], ["cotton", 8], ["berries", 12], ["fiber", 14], ["cotton_cloth", 2], ["rope", 4], ["stew", 1]],
+			"special": [["apple_sapling", 1], ["pear_sapling", 1], ["cherry_sapling", 1], ["silk_cloth", 1], ["wool_cloth", 2]],
 			"requests": [
 				{"kind": "bring", "item": "wood", "amount": 12, "ask": "My fence won't last another boar. Could you bring me 12 oak logs?", "thanks": "Good straight logs. The boars can come.", "memory": "The fence still stands, thanks to your logs.", "reward": [["cotton_cloth", 3], ["berries", 6]]},
 				{"kind": "defeat", "what": "boar", "amount": 2, "ask": "Boars again! If you beat 2 of them, the rest may get the idea.", "thanks": "So quiet last night. I slept right through.", "memory": "No boar has come near since you were here.", "reward": [["wool_cloth", 1], ["rope", 4]]},
@@ -52,9 +53,9 @@
 		"fisher": {
 			"first": "Shh. They hear you. I'm {name}. Pull up a bit of sand.",
 			"lines": ["Search the wrecks. Two good sets of fittings make a sail, and a raft with a sail flies.", "The big ones are out where the water turns dark. You need a raft for those.", "Patience is just fishing without a rod.", "A trout and a tuna walk into a net. No, I don't know how it ends.", ["They bite best about now.", {"part": ["morning", "work"]}]],
-			"loves": ["cooked_tuna", "tea", "coconut"],
+			"loves": ["poppy", "cooked_tuna", "tea", "coconut"],
 			"wants": ["rope", "berries", "wood", "herb", "torch", "cotton"],
-			"sells": [["sardine", 5], ["fish", 4], ["trout", 3], ["catfish", 2], ["cooked_fish", 3], ["scale_hide", 1]],
+			"sells": [["rice_seeds", 6], ["poppy_seeds", 3], ["sardine", 5], ["fish", 4], ["trout", 3], ["catfish", 2], ["cooked_fish", 3], ["scale_hide", 1]],
 			"special": [["tuna", 2], ["cooked_tuna", 1]],
 			"requests": [
 				{"kind": "bring", "item": "rope", "amount": 5, "ask": "My lines are more knot than line. Could you bring me 5 rope?", "thanks": "That'll hold a tuna. Two, if they're friends.", "memory": "Your rope hasn't snapped once.", "reward": [["trout", 5], ["scale_hide", 1]]},
@@ -80,9 +81,9 @@
 		"healer": {
 			"first": "Welcome. I'm {name}. Nothing broken? Good.",
 			"lines": ["Herbs by the water are stronger. Pick the small leaves.", "Tea first, then questions.", "Most things heal by themselves. I just keep them company.", ["The night flowers open soon. I like to be there.", {"part": ["evening", "stroll"]}]],
-			"loves": ["ghost_orchid", "glass_lily", "tea", "frost_bell"],
+			"loves": ["lavender", "ghost_orchid", "glass_lily", "tea", "frost_bell"],
 			"wants": ["mushroom", "berries", "gel", "cotton", "resin", "cooked_fish"],
-			"sells": [["salve", 2], ["herb", 6], ["tea", 2], ["plant_cloth", 2], ["mushroom", 8], ["resin", 5]],
+			"sells": [["lavender_seeds", 3], ["rose_seeds", 3], ["sunflower_seeds", 3], ["salve", 2], ["herb", 6], ["tea", 2], ["plant_cloth", 2], ["mushroom", 8], ["resin", 5]],
 			"special": [["salve", 5], ["ghost_orchid", 1]],
 			"requests": [
 				{"kind": "bring", "item": "herb", "amount": 6, "ask": "I'm down to my last leaves. Could you bring me 6 herbs?", "thanks": "Fresh, and picked with care. Thank you.", "memory": "Your herbs helped someone last week. I thought you'd like to know.", "reward": [["salve", 4]]},
@@ -95,9 +96,9 @@
 		"trader": {
 			"first": "Welcome, welcome! {name}, at your service. Everything has a price, and mine are nice.",
 			"lines": ["Gold is pretty, but nobody ever ate a coin.", "I've been offered a cave for a bag of salt. I'm still thinking.", "Come back in a few days. I never have the same things twice.", ["Closing soon! Not really. But soon!", {"part": ["stroll"]}]],
-			"loves": ["emerald_gem", "gold_ingot", "silk_cloth", "sapphire_gem"],
+			"loves": ["rose", "emerald_gem", "gold_ingot", "silk_cloth", "sapphire_gem"],
 			"wants": ["hide", "wood", "stone", "coal", "cotton", "copper_ingot", "fish", "gel"],
-			"sells": [["rope", 5], ["coconut", 4], ["wool", 4], ["silk", 3], ["quartz_gem", 1], ["torch", 8], ["salve", 2], ["amber_gem", 1], ["copper_ingot", 2]],
+			"sells": [["melon_seeds", 3], ["tulip_seeds", 3], ["orange_sapling", 1], ["rope", 5], ["coconut", 4], ["wool", 4], ["silk", 3], ["quartz_gem", 1], ["torch", 8], ["salve", 2], ["amber_gem", 1], ["copper_ingot", 2]],
 			"special": [["ruby_gem", 1], ["sapphire_gem", 1], ["gold_ingot", 1]],
 			"requests": [
 				{"kind": "bring", "item": "hide", "amount": 6, "ask": "A customer wants a saddle. I have no hide. Bring me 6 hide?", "thanks": "Lovely. You could do this for a living.", "memory": "That saddle paid for my new roof. Good hides, those.", "reward": [["amber_gem", 1], ["silk", 2]]},
@@ -109,9 +110,9 @@
 		"explorer": {
 			"first": "Another one who can't sit still! I'm {name}.",
 			"lines": ["Every cave goes further down than you think.", "Those stones around old ruins? Touch them. They wake up.", "I found a waterfall once. Lost it again. Best week of my life.", "Mark your map. I learned that the long way round.", ["I'm off as soon as it's light.", {"part": ["evening"]}]],
-			"loves": ["cooked_goat_meat", "crystal", "cooked_tuna"],
+			"loves": ["tulip", "cooked_goat_meat", "crystal", "cooked_tuna"],
 			"wants": ["cooked_meat", "torch", "rope", "berries", "wood", "cooked_fish"],
-			"sells": [["thick_hide", 2], ["crystal", 1], ["silver_ore", 2], ["glowcap", 4], ["gold_ore", 1], ["quartz_gem", 1], ["arrow", 20]],
+			"sells": [["melon_seeds", 3], ["fig_sapling", 1], ["thick_hide", 2], ["crystal", 1], ["silver_ore", 2], ["glowcap", 4], ["gold_ore", 1], ["quartz_gem", 1], ["arrow", 20]],
 			"special": [["emerald_gem", 1], ["crystal", 4]],
 			"requests": [
 				{"kind": "bring", "item": "torch", "amount": 8, "ask": "I'm going down a hole and I'd like to see it. Bring me 8 torches?", "thanks": "With these I'll see the bottom. If there is one.", "memory": "Your torches lit three caves and a very surprised bat.", "reward": [["crystal", 2], ["glowcap", 3]]},
@@ -123,9 +124,9 @@
 		"hermit": {
 			"first": "Hm. People. I'm {name}. You may stay a little.",
 			"lines": ["I came here for the quiet. Then you.", "The mushrooms and I have an understanding.", "It said nothing for eleven days, that stump. Good company.", ["Listen. No, that was it. You talked over it.", {"part": ["stroll", "evening"]}]],
-			"loves": ["mushroom", "puffball", "stew", "tea"],
+			"loves": ["iris", "mushroom", "puffball", "stew", "tea"],
 			"wants": ["berries", "wood", "cooked_fish", "cotton", "torch", "stone"],
-			"sells": [["mushroom", 10], ["silk", 2], ["glowcap", 4], ["puffball", 4], ["resin", 6], ["herb", 5], ["pale_cap", 4]],
+			"sells": [["strawberry_seeds", 3], ["iris_seeds", 3], ["plum_sapling", 1], ["mushroom", 10], ["silk", 2], ["glowcap", 4], ["puffball", 4], ["resin", 6], ["herb", 5], ["pale_cap", 4]],
 			"special": [["ghost_orchid", 1], ["glass_lily", 2]],
 			"requests": [
 				{"kind": "bring", "item": "berries", "amount": 10, "ask": "I like berries. I don't like bushes. Bring me 10 berries.", "thanks": "Hm. Sweet. You can come again.", "memory": "I still think about those berries.", "reward": [["silk", 3], ["glowcap", 4]]},

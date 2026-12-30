@@ -15,6 +15,7 @@
 - 1.7 adds art cut, recoloured or recombined from more free CraftPix packs (`tools/import_art_17.py`), same licence: "Hunt animals sprites" (hare, boar and wolf; no longer used since 2.2), "Main character's home" (cave mouth, cave rock, furnace stone, doors, bed, floor boards, wood colours, grass details, pebbles, red mushroom), "Dungeon objects" (axes, swords, furnace flame), "Crystals" (ore veins and lumps), "Plants for farm" (brown mushroom), "Fantasy icons 16x16" (pickaxes, coconut, chestplate, gel, boar bait).
 - The campfire, torch, furnace, ladder, both chests, armour, wood, fiber, sword, axe and pickaxe icons, cave rock, ore veins and walls were later redrawn as original art (`tools/draw_gear.py`), replacing the pack or script art in those cells.
 - M13 takes food, drink, clothing and HUD status icons from the icon pack. The lean-to is original.
+- 2.9: the fruit trees (`assets/art/orchard.png`, `tools/draw_orchard.py`) are trees from the free CraftPix pack above, recoloured, with original blossom and fruit. No new pack was added.
 - M12 adds more from the same packs (ruins, palms, swamp trees, ore rocks, herbs, three icons). The new creatures, hazards, cave, shipwreck and chest are original. Full list: `docs/M12_ASSETS.md`.
 
 - M14 building pieces (walls, doors, floor, bed, chest) are original.

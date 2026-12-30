@@ -23,7 +23,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `region_rock.png` | 1536×3840 | Five times the layout of `cave_rock.png`: root, ice, sandstone, fungus, sea (`draw_regions.py`). All must keep the same outline |
 | `deep_region_rock.png`, `../deep_region_floor.png` | 1536×2304, 896×48 | The same for the Deeps: crystal, sunless, city (`draw_regions.py`). The glowcap forest uses `deep_rock.png` |
 | `../chasm.png` | 1024×1536 | 16 px cells, laid out as `cave_rock.png` (which neighbours are chasm too, pattern of 4×2 tiles), three times: first tile below the northern rim, second, further down (`draw_chasms.py`). Grey; the game tints it like the rock around |
-| `../crops.png` | 320×128 | 32 px cells, the tile at (8, 16). A row per crop as in `data/crops.json`; five stages (sown, sprout, young, grown, ripe) with two pictures each (`draw_crops.py`, which also draws the tilled soil in `paths.png`: ridges run east to west, wet is darker, and the icons) |
+| `../crops.png` | 320×576 | 32 px cells, the tile at (8, 16). A row per crop as in `data/crops.json`; five stages (sown, sprout, young, grown, ripe) with two pictures each (`draw_crops.py`, which also draws the tilled soil in `paths.png`: ridges run east to west, wet is darker, and the icons) |
+| `../orchard.png` | 640×384 | Fruit trees. 64 px cells, the tile at the bottom in the middle. A row per tree as in `data/crops.json`; five stages (sapling, small, young, blossom, fruit) with two pictures each (`draw_orchard.py`, which also makes the fruit and sapling icons). The trees are those of `pack/trees.png` in other greens; the fruit on them is the item icon, made smaller |
 | `../cave_plants.png` | 96×288 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
 | `../prison.png` | 32×32 | 16×32 px cells: a piece of prison bars that joins its neighbours, an open cell door (`draw_prison.py`) |
 | `../carts.png` | 128×64 | 32 px cells. Rows: mine cart, chest cart. Columns: across, up and down, then their near sides that go over the rider (`draw_mine_things.py`) |
@@ -70,7 +71,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `waterfall.png` | 192×72 | Four frames of 48×72 side by side: a fall two tiles wide and two high, edge at y 14, foam at y 47 (`draw_waterfall.py`) |
 | `river_in.png` | 128×160 | River in a cave mouth, 32×40 cells laid over `mouths.png`: 4 frames across; rows: no bank, left, right, both. Cut from `water.png` and `foam.png`, so run `draw_waterfall.py` again when those change |
 | `digging.png` | 64×144 | Columns: three dig stages and the hole. One row per natural terrain (1 to 9), so the soil fits the ground |
-| `paths.png` | 256×576 | Nine covers (stepping stones, boardwalk, cobbles, bricks, white and blue bricks, rails, tilled soil dry and wet), 4 rows each: the quarters of a pattern of 2 × 2 tiles. Columns: the sides where the path goes on (1 north, 2 east, 4 south, 8 west). `draw_paths.py`, which also makes the icons |
+| `paths.png` | 256×960 | Fifteen covers (stepping stones, boardwalk, cobbles, bricks, white and blue bricks, rails, tilled soil dry and wet for good soil, sand, mud and clay), 4 rows each: the quarters of a pattern of 2 × 2 tiles. Columns: the sides where the path goes on (1 north, 2 east, 4 south, 8 west). `draw_paths.py`, which also makes the icons |
 | `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
 | `bobber.png` | 8×8 | Fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
@@ -294,3 +295,14 @@ Draw only the raw picture, in `tools/draw_food.py`. `cook()` browns that same pi
 
 ## Changing a sheet
 Changing a sheet's layout means updating `tile_art.gd` (or the script that loads it) and the tables above together.
+
+### Plants that stand close together (owner, 2026-12-30)
+
+Small plants in a field turn into one green carpet when every leaf has its own dark line. So:
+
+- **Two or three plants to a tile, not four.** Tall ones stand in one line, so the furrow with bare soil stays open between the lines.
+- **One dark line round the whole plant**, none round each leaf. Where one leaf lies on another, the lower one is darkened a little along the edge.
+- **Every leaf has two sides:** the half that faces up is light, the other in shade, a pale rib between them on broad leaves. Leaves at the back are darker than those in front.
+- **A plant throws a shadow** on the soil and on the plant behind it.
+- The helpers for this are `blade`, `lay` and `stand` in `tools/draw_crops.py`.
+- **For big things look first for art the game already has.** The fruit trees were drawn from scratch and looked poor beside the others; made from the existing trees they fit at once.

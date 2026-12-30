@@ -83,6 +83,8 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	_world.set_tile(cell, TileDefs.id_of(rule["becomes"]))
 	if rule.has("sound"):
 		_world.audio.play(rule["sound"])
+	if rule.get("sound", "") == "chop":
+		_world.farm.look_for_sapling(cell)
 	if rule.get("sound", "") == "mine":
 		_world.digging.pause()  # the ground under the rock stays until you press again
 	if not _told_stump and TileDefs.get_def(_world.get_tile(cell)).has("stump"):

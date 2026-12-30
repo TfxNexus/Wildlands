@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "carts", "lift", "signpost", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const RAILS := 6         # "cover" of the rails, which only join each other (carts.gd)
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
@@ -558,13 +558,17 @@ func _cover_at(cell: Vector2i) -> Vector2i:
 		var next: int = _world.cover_at(cell + _world.DIRS4[i])
 		if not _world.storeys.is_gap(cell + _world.DIRS4[i]) and next != WorldData.NOTHING and TileDefs.get_def(next).has("field") == field:
 			mask |= 1 << i
-	var kind := int(def["cover"]) + (1 if field and _world.farm.is_wet(cell) else 0)
+	var kind := int(def["cover"])
+	if field:   # a dry and a wet picture for each soil
+		kind += 2 * _world.farm.SOILS.find(_world.farm.soil_at(cell)) + int(_world.farm.is_wet(cell))
 	return Vector2i(mask, kind * 4 + posmod(cell.x, 2) + 2 * posmod(cell.y, 2))
 
 
-## A field got wet or dry, or its crop grew.
+## A field got wet or dry, or its crop or tree grew.
 func refresh_field(cell: Vector2i) -> void:
-	if is_drawn(cell) and TileDefs.get_def(_world.cover_at(cell)).has("field"):
+	if is_drawn(cell) and TileDefs.get_def(_world.get_tile(cell)).has("orchard"):
+		_set_object(cell, TileDefs.get_def(_world.get_tile(cell)))
+	elif is_drawn(cell) and TileDefs.get_def(_world.cover_at(cell)).has("field"):
 		_draw_cover(cell)
 		_set_object(cell, TileDefs.get_def(_world.get_tile(cell)))
 
@@ -575,7 +579,7 @@ func _set_crop(cell: Vector2i) -> void:
 	if s == null:
 		return
 	s.position = _world.cell_to_world(cell) + Vector2(0, 6)
-	if _world.farm.stage(cell) == 0:
+	if _world.farm.stage(cell) == 0 and not _world.farm.is_tree(cell):
 		s.z_index = -1
 	elif _world.farm.stage(cell) > 1:
 		s.material = _wind
@@ -606,9 +610,9 @@ func look_of(cell: Vector2i) -> int:
 
 func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	_remove_object(cell)
-	if def.has("field"):
+	if def.has("field") or def.has("orchard"):
 		_set_crop(cell)
-	if not def.has("object"):
+	if not def.has("object") or def.has("orchard"):
 		return
 	var art: Dictionary = def["object"]
 	var col := int(art["col"]) + look_of(cell) % int(art["variants"])

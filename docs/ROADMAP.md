@@ -234,7 +234,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 
 ## 2.9: Farming and food
 - [x] Hoe, tilled soil, watering, seeds, growth stages, harvest (D-133)
-- [ ] Twelve crops, six fruit trees, flowers; best soil and biome for each
+- [x] Twelve crops, six fruit trees, flowers; best soil and biome for each (D-134)
 - [x] Crops keep growing while you are away; unwatered crops pause, they don't die (D-133)
 - [ ] Animals to keep: hens, goats, bees; feed, shelter, produce
 - [ ] Kitchen: cooking pot, oven, 30 meals, preserving

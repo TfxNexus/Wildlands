@@ -1,16 +1,25 @@
 class_name Farm
 extends RefCounted
 ## Fields (2.9, D-133). A hoe turns grass or dirt into tilled soil, a cover on the ground
-## ("field" in data/tiles.json). Seeds go on it, a watering can wets it, and while it is wet the
+## ("field" in data/tiles.json). Its soil comes from the ground below. Seeds go on it, a watering can wets it, and while it is wet the
 ## crop grows. Dry soil only makes it wait. What grows is in data/crops.json.
+## Each crop likes one soil and two lands and grows faster there. Fruit trees (D-134) stand on open
+## ground, on a tile of their own, and are kept in the same list.
 ## Everything is counted in seconds of play and kept in GameState.farm, so a field grows on
 ## while you are far away.
 
 const TILE := "TILLED"
+const ORCHARD := "ORCHARD"
+const SOILS: Array[String] = ["loam", "sand", "mud", "clay"]   # "till" in data/tiles.json; the order in paths.png
+const SOIL_NAMES := {"loam": "good soil", "sand": "sand", "mud": "mud", "clay": "clay"}
+const LAND_NAMES := {"snow": "snowland"}
 const RIPE := 4           # the last of the five pictures in crops.png
 const TICK := 0.5         # seconds between two looks at the fields
 const CELL := 32          # px, one picture in crops.png
 const SHEET := "res://assets/art/crops.png"
+const TREES := "res://assets/art/orchard.png"
+const TREE_CELL := 64
+const AROUND: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]
 const DATA := "res://data/crops.json"
 
 static var _crops := {}   # id -> its entry in crops.json
@@ -19,6 +28,7 @@ static var _seeds := {}   # item id of a seed -> crop id
 var _world: Node2D
 var _wait := 0.0
 var _told_water := false  # the hint about watering has been shown
+var _told := ""           # what planting said last, so a whole row says it once
 
 
 func _init(world: Node2D) -> void:
@@ -49,11 +59,35 @@ static func is_for_fields(id: String) -> bool:
 
 
 static func new_field() -> Dictionary:
-	return {"crop": "", "grown": 0.0, "wet": 0.0, "bare": 0.0}
+	return {"crop": "", "grown": 0.0, "wet": 0.0, "bare": 0.0, "likes": 0}
+
+
+static func rule(id: String) -> Dictionary:
+	return crops()[id]
 
 
 func is_field(cell: Vector2i) -> bool:
 	return _world.get_tile(cell) == TileDefs.id_of(TILE)
+
+
+func is_tree(cell: Vector2i) -> bool:
+	return crop_at(cell) != "" and rule(crop_at(cell)).get("tree", false)
+
+
+## The soil of a field: "loam", "sand", "mud" or "clay".
+func soil_at(cell: Vector2i) -> String:
+	return TileDefs.get_def(_world.ground_type(cell)).get("till", "loam")
+
+
+## How well a crop likes a place, 0 to 2: one for the soil, one for the land.
+func likes(id: String, cell: Vector2i) -> int:
+	return int(rule(id)["soil"] == soil_at(cell)) + int(_world.biome_at(cell) in rule(id)["lands"])
+
+
+## "Likes sand, desert and beach"
+static func liking(id: String) -> String:
+	var lands: Array = rule(id)["lands"].map(func(land: String) -> String: return LAND_NAMES.get(land, land))
+	return "Likes %s, %s" % [SOIL_NAMES[rule(id)["soil"]], " and ".join(PackedStringArray(lands))]
 
 
 ## The crop on a cell, or "".
@@ -67,7 +101,13 @@ func stage(cell: Vector2i) -> int:
 
 
 static func _stage(field: Dictionary) -> int:
-	return mini(RIPE, int(RIPE * float(field["grown"]) / float(crops()[field["crop"]]["seconds"])))
+	var crop := rule(field["crop"])
+	var whole := float(crop["seconds"])
+	if not crop.has("again"):
+		return mini(RIPE, int(RIPE * float(field["grown"]) / whole))
+	if field["grown"] >= whole:
+		return RIPE
+	return mini(3, int(3.0 * float(field["grown"]) / (whole - float(crop["again"]))))   # 3: it only has to bear again
 
 
 func is_ripe(cell: Vector2i) -> bool:
@@ -82,7 +122,7 @@ func is_wet(cell: Vector2i) -> bool:
 
 ## What a swing with this kind of tool does here: "ok" or "" (nothing). For aim.gd.
 func judge(cell: Vector2i, kind: String) -> String:
-	if is_ripe(cell) or (kind == "dig" and is_field(cell)):
+	if is_ripe(cell) or (kind == "dig" and is_field(cell)) or (kind in ["dig", "chop"] and is_tree(cell)):
 		return "ok"
 	return "ok" if kind == "till" and why_not(cell) == "" else ""
 
@@ -92,7 +132,9 @@ func why_not(cell: Vector2i) -> String:
 	var def := TileDefs.get_def(_world.get_tile(cell))
 	if def.has("field"):
 		return "This is tilled already"
-	if Levels.of(cell) != 0 or not def.get("till", false):
+	if def.has("orchard"):
+		return "A tree grows here"
+	if Levels.of(cell) != 0 or not def.has("till"):
 		if Levels.is_cave(cell):
 			return "Crops need the open sky"
 		return "Nothing grows here. Lay a dirt block first" if def.has("block") else "You can't till this"
@@ -108,6 +150,12 @@ func strike(cell: Vector2i, quiet: bool = false) -> bool:
 	var kind := ItemDefs.tool_kind(_world.inventory.held())
 	if is_ripe(cell):
 		harvest(cell)
+		return true
+	if is_tree(cell):
+		if kind == "chop" or (kind == "dig" and stage(cell) < 2):
+			fell(cell, kind)
+		elif not quiet:
+			_world.hud.toast(status(cell))
 		return true
 	if is_field(cell):
 		if kind == "dig":
@@ -150,10 +198,10 @@ func fits(cell: Vector2i) -> bool:
 	if is_ripe(cell):
 		return true
 	if is_seed(id):
-		return is_field(cell) and crop_at(cell) == ""
+		return (is_field(cell) and crop_at(cell) == "") if not rule(_seeds[id]).get("tree", false) else tree_problem(cell) == ""
 	match ItemDefs.tool_kind(id):
 		"pour":
-			return is_field(cell) and _thirsty(cell) and (GameState.can > 0 or Crafting.costless)
+			return GameState.farm.has(cell) and _thirsty(cell) and (GameState.can > 0 or Crafting.costless)
 		"till":
 			return why_not(cell) == ""
 	return false
@@ -163,33 +211,93 @@ func fits(cell: Vector2i) -> bool:
 func status(cell: Vector2i) -> String:
 	var field: Dictionary = GameState.farm[cell]
 	var done := int(100.0 * field["grown"] / float(crops()[field["crop"]]["seconds"]))
-	return "%s: %d%% grown%s" % [ItemDefs.display_name(field["crop"]), done, "" if field["wet"] > 0.0 else ". Needs water"]
+	var where: String = ["", ". Likes it here", ". Loves it here"][int(field["likes"])]
+	return "%s: %d%% grown%s%s" % [ItemDefs.display_name(field["crop"]), done, where, "" if field["wet"] > 0.0 or _drinks_itself(field) else ". Needs water"]
+
+
+## A fruit tree with blossom has roots deep enough.
+static func _drinks_itself(field: Dictionary) -> bool:
+	return rule(field["crop"]).get("tree", false) and _stage(field) >= 3
 
 
 func till(cell: Vector2i) -> void:
 	_world.regrow_timers.erase(cell)
-	var grassy: bool = TileDefs.get_def(_world.get_tile(cell)).get("creeps", false)
+	var land := String(TileDefs.get_def(_world.get_tile(cell))["biome"])   # "" for a block you laid
 	_world.set_tile(cell, TileDefs.id_of(TILE))
 	_world.effects.puff(cell)
 	_world.audio.play("mine")
-	if grassy and randf() < Balance.num("farm", "seed_chance"):
-		_world._gathering.give([{"item": wild_seed(), "min": 1, "max": 2}], _world.cell_to_world(cell))
+	if land != "" and randf() < Balance.num("farm", "seed_chance"):
+		_world._gathering.give([{"item": wild_seed(land), "min": 1, "max": 2}], _world.cell_to_world(cell))
 
 
-## What turns up in the grass: common crops more often.
-static func wild_seed() -> String:
-	var sum := 0.0
-	for crop: Dictionary in crops().values():
-		sum += float(crop["wild"])
-	var roll := randf() * sum
-	for crop: Dictionary in crops().values():
-		roll -= float(crop["wild"])
+## What turns up in the ground, or as a sapling under a felled tree: mostly what likes the land.
+static func wild_seed(land: String, tree: bool = false) -> String:
+	var kinds: Array = crops().values().filter(func(crop: Dictionary) -> bool: return crop.get("tree", false) == tree)
+	var chances: Array = kinds.map(func(crop: Dictionary) -> float: return float(crop["wild"]) * (6.0 if land in crop["lands"] else 1.0))
+	var roll: float = randf() * chances.reduce(func(sum: float, one: float) -> float: return sum + one, 0.0)
+	for i in kinds.size():
+		roll -= chances[i]
 		if roll < 0.0:
-			return crop["seed"]
-	return crops().values()[0]["seed"]
+			return kinds[i]["seed"]
+	return kinds[0]["seed"]
+
+
+## A tree was felled here (gathering.gd).
+func look_for_sapling(cell: Vector2i) -> void:
+	if Levels.of(cell) == 0 and randf() < Balance.num("farm", "sapling_chance"):
+		_world._gathering.give([{"item": wild_seed(_world.biome_at(cell), true), "min": 1, "max": 1}], _world.cell_to_world(cell))
+
+
+## "" if a fruit tree can be planted here, otherwise why not.
+func tree_problem(cell: Vector2i) -> String:
+	if crop_at(cell) != "":
+		return "Something grows here"
+	if not is_field(cell) and why_not(cell) != "":
+		return why_not(cell)
+	if _world.world_to_cell(_world.player.position) == cell:
+		return "You stand in the way"
+	if not _world.building.is_free(cell):
+		return "Someone is in the way"
+	if AROUND.any(func(step: Vector2i) -> bool: return is_tree(cell + step)):
+		return "Too close to another fruit tree"
+	return ""
+
+
+func _plant_tree(seed_id: String, cell: Vector2i) -> bool:
+	var why := tree_problem(cell)
+	if why != "":
+		_world.hud.toast(why)
+		return false
+	if not Crafting.costless and not _world.inventory.remove(seed_id, 1):
+		return false
+	var field := new_field()
+	field["crop"] = _seeds[seed_id]
+	field["likes"] = likes(field["crop"], cell)
+	_world.set_place(cell, [_world.ground_type(cell), WorldData.NOTHING, TileDefs.id_of(ORCHARD)])
+	GameState.farm[cell] = field
+	_show(cell)
+	_planted(cell)
+	return true
+
+
+## Seeds and saplings alike: the pose, the sound, and what the plant thinks of the place.
+func _planted(cell: Vector2i) -> void:
+	_world.effects.use("pick", "", _world.cell_to_world(cell) - _world.player.position)
+	_world.audio.play("chop")
+	var id := crop_at(cell)
+	var words: String = "%s: %s" % [ItemDefs.display_name(id), [liking(id), "grows well here", "loves it here"][int(GameState.farm[cell]["likes"])]]
+	if not _told_water and not is_wet(cell):
+		_told_water = true
+		words += ". Water it with a watering can, it only grows in wet soil"
+	elif words == _told:
+		return
+	_told = words.get_slice(". Water", 0)
+	_world.hud.toast(words, 3.0)
 
 
 func plant(seed_id: String, cell: Vector2i) -> bool:
+	if rule(_seeds[seed_id]).get("tree", false):
+		return _plant_tree(seed_id, cell)
 	if not is_field(cell):
 		_world.hud.toast("Seeds go on tilled soil. A hoe makes it")
 		return false
@@ -202,12 +310,9 @@ func plant(seed_id: String, cell: Vector2i) -> bool:
 	field["crop"] = _seeds[seed_id]
 	field["grown"] = 0.0
 	field["bare"] = 0.0
-	_world.effects.use("pick", "", _world.cell_to_world(cell) - _world.player.position)
-	_world.audio.play("chop")
+	field["likes"] = likes(field["crop"], cell)
 	_show(cell)
-	if not _told_water and field["wet"] <= 0.0:
-		_told_water = true
-		_world.hud.toast("Water it with a watering can. It only grows in wet soil", 3.0)
+	_planted(cell)
 	return true
 
 
@@ -226,14 +331,14 @@ func water(cell: Vector2i) -> bool:
 			_world.hud.toast("Filled the can")
 			return true
 		return false
-	if not is_field(cell):
+	if not GameState.farm.has(cell):
 		_world.hud.toast("Point at tilled soil. Water for %d tiles left" % GameState.can)
 		return false
 	if GameState.can <= 0 and not Crafting.costless:
 		_world.hud.toast("The can is empty. Fill it at a pond or a river")
 		return false
 	if not _thirsty(cell):
-		_world.hud.toast("The soil is wet")
+		_world.hud.toast("The soil is wet" if is_wet(cell) else "It finds its own water now")
 		return false
 	if not Crafting.costless:
 		GameState.can -= 1
@@ -246,14 +351,17 @@ func water(cell: Vector2i) -> bool:
 
 
 func _thirsty(cell: Vector2i) -> bool:
-	return GameState.farm[cell]["wet"] < Balance.num("farm", "wet_seconds") * 0.8
+	return not (is_tree(cell) and _drinks_itself(GameState.farm[cell])) and GameState.farm[cell]["wet"] < Balance.num("farm", "wet_seconds") * 0.8
 
 
-## The soil stays, ready for the next seeds.
+## The soil stays, ready for the next seeds. What bears "again" stays as well.
 func harvest(cell: Vector2i) -> void:
-	var crop: Dictionary = crops()[crop_at(cell)]
-	GameState.farm[cell]["crop"] = ""
-	GameState.farm[cell]["grown"] = 0.0
+	var crop := rule(crop_at(cell))
+	if crop.has("again"):
+		GameState.farm[cell]["grown"] = float(crop["seconds"]) - float(crop["again"])
+	else:
+		GameState.farm[cell]["crop"] = ""
+		GameState.farm[cell]["grown"] = 0.0
 	GameState.count("plants")
 	GameState.count("harvests")
 	_world.effects.use("pick", "", _world.cell_to_world(cell) - _world.player.position)
@@ -272,6 +380,19 @@ func clear(cell: Vector2i) -> void:
 		_world._gathering.give([{"item": crops()[crop]["seed"], "min": 1, "max": 1}], _world.cell_to_world(cell))
 
 
+## An axe fells a fruit tree. You get the sapling back, and wood from a big one. A shovel takes out a small one.
+func fell(cell: Vector2i, kind: String) -> void:
+	var crop := crop_at(cell)
+	var big := stage(cell) >= 2
+	_world.audio.play("chop")
+	if big and not _world.effects.strike(cell, maxi(1, 5 - mini(3, ItemDefs.tool_bonus(kind, _world.inventory)))):
+		return
+	_world.set_place(cell, [_world.ground_type(cell), WorldData.NOTHING, WorldData.NOTHING])
+	_world.effects.puff(cell)
+	if not Crafting.costless:
+		_world._gathering.give([{"item": rule(crop)["seed"], "min": 1, "max": 1}] + ([{"item": "wood", "min": 2, "max": 4}] if big else []), _world.cell_to_world(cell))
+
+
 # --- Time -----------------------------------------------------------------------------------
 
 ## `delta` seconds go by on every field, also far away. It can be a whole night.
@@ -288,7 +409,7 @@ func advance(delta: float) -> void:
 		var changed := false
 		if field["crop"] != "":
 			var before := _stage(field)
-			field["grown"] = minf(float(crops()[field["crop"]]["seconds"]), field["grown"] + minf(seconds, field["wet"]))
+			field["grown"] = minf(float(crops()[field["crop"]]["seconds"]), field["grown"] + (seconds if _drinks_itself(field) else minf(seconds, field["wet"])) * speed(cell))
 			changed = _stage(field) != before
 		elif not was_wet:
 			field["bare"] += seconds
@@ -300,6 +421,16 @@ func advance(delta: float) -> void:
 	for cell in gone:   # nobody uses it: it goes back to what it was, once you are near
 		if int(_world.data.tiles.get(cell, 0)) == TileDefs.id_of(TILE):
 			_world.set_tile(cell, _world.data.below_top(cell))
+
+
+## How fast the crop on a cell grows: more in its soil, in its lands, and with a flower beside it.
+func speed(cell: Vector2i) -> float:
+	var field: Dictionary = GameState.farm[cell]
+	var fast := 1.0 + Balance.num("farm", "likes") * int(field["likes"])
+	if not rule(field["crop"]).get("flower", false) and AROUND.any(func(step: Vector2i) -> bool:
+			return is_ripe(cell + step) and rule(crop_at(cell + step)).get("flower", false)):
+		fast += Balance.num("farm", "flower")
+	return fast
 
 
 ## Creative mode: everything planted near a cell is ripe at once. Returns how many.
@@ -325,15 +456,22 @@ func picture(cell: Vector2i) -> Sprite2D:
 	if crop_at(cell) == "":
 		return null
 	var s := Sprite2D.new()
-	s.texture = load(SHEET)
+	var size := TREE_CELL if is_tree(cell) else CELL
+	s.texture = load(TREES if is_tree(cell) else SHEET)
 	s.region_enabled = true
-	s.region_rect = Rect2(Vector2(stage(cell) * 2 + _world._chunks.look_of(cell) % 2, int(crops()[crop_at(cell)]["row"])) * CELL, Vector2(CELL, CELL))
-	s.offset = Vector2(0, 2 - CELL / 2.0)
+	s.region_rect = Rect2(Vector2(stage(cell) * 2 + _world._chunks.look_of(cell) % 2, int(crops()[crop_at(cell)]["row"])) * size, Vector2(size, size))
+	s.offset = Vector2(0, 2 - size / 2.0)
 	return s
 
 
-func _on_tile_changed(cell: Vector2i, _old: int, _new: int) -> void:
-	if TileDefs.get_def(_world.cover_at(cell)).has("field"):
+func _on_tile_changed(cell: Vector2i, _old: int, new: int) -> void:
+	if TileDefs.get_def(new).has("orchard"):
+		if not is_tree(cell):   # put there in creative mode: an apple tree, grown
+			GameState.farm[cell] = new_field()
+			GameState.farm[cell]["crop"] = "apple"
+			GameState.farm[cell]["grown"] = float(rule("apple")["seconds"])
+			_show(cell)
+	elif TileDefs.get_def(_world.cover_at(cell)).has("field"):
 		if not GameState.farm.has(cell):
 			GameState.farm[cell] = new_field()
 			_show(cell)
@@ -345,12 +483,12 @@ func _on_tile_changed(cell: Vector2i, _old: int, _new: int) -> void:
 
 # --- Saving -------------------------------------------------------------------------------------
 
-## [x, y, level, crop, seconds grown, seconds wet, seconds bare] each.
+## [x, y, level, crop, seconds grown, seconds wet, seconds bare, how well it likes the place] each.
 static func to_rows(farm: Dictionary) -> Array:
 	var rows := []
 	for cell: Vector2i in farm:
 		var field: Dictionary = farm[cell]
-		rows.append(Levels.to_row(cell) + [field["crop"], field["grown"], field["wet"], field["bare"]])
+		rows.append(Levels.to_row(cell) + [field["crop"], field["grown"], field["wet"], field["bare"], field["likes"]])
 	return rows
 
 
@@ -358,12 +496,18 @@ static func to_rows(farm: Dictionary) -> Array:
 static func from_rows(rows: Array, places: Dictionary) -> Dictionary:
 	var farm := {}
 	var tilled := TileDefs.id_of(TILE)
+	var orchard := TileDefs.id_of(ORCHARD)
 	for cell: Vector2i in places:
-		if int(places[cell][WorldData.COVER]) == tilled:
+		if int(places[cell][WorldData.OBJECT]) == orchard:
+			farm[cell] = new_field()
+			farm[cell]["crop"] = "apple"
+		elif int(places[cell][WorldData.COVER]) == tilled:
 			farm[cell] = new_field()
 	for row: Array in rows:
 		var cell := Levels.from_row(row)
-		if farm.has(cell):
-			farm[cell] = {"crop": String(row[3]) if crops().has(row[3]) else "", "grown": maxf(0.0, float(row[4])),
-				"wet": maxf(0.0, float(row[5])), "bare": maxf(0.0, float(row[6]))}
+		var id := String(row[3]) if crops().has(row[3]) else ""
+		# a tree stands on a tree tile, a crop on soil
+		if farm.has(cell) and (farm[cell]["crop"] != "") == (id != "" and rule(id).get("tree", false)):
+			farm[cell] = {"crop": id, "grown": maxf(0.0, float(row[4])),
+				"wet": maxf(0.0, float(row[5])), "bare": maxf(0.0, float(row[6])), "likes": clampi(int(row[7]), 0, 2) if row.size() > 7 else 0}
 	return farm

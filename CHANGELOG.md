@@ -10,6 +10,15 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**More to grow (2.9)**
+- **Redrawn crops:** carrots and potatoes now have clearer, separate plants with light and shade on their leaves, in the same style as the new crops.
+- **Eight more crops:** corn, tomatoes, cabbages, onions, beetroot, strawberries, melons and rice. Tomatoes and strawberries stay after a harvest and bear again.
+- **Six fruit trees:** apple, pear, cherry, orange, plum and fig, from sapling to blossom to fruit. They need water until they are grown, then bear on their own. You find saplings when you fell wild trees, or buy them.
+- **Six flowers:** sunflower, tulip, rose, lavender, poppy and iris. They bloom again, make good gifts and help the crops beside them.
+- **Four soils:** good soil, sand, mud and clay can all be tilled and look different. Every plant likes one soil and two kinds of land, and grows up to half as fast again there. Its seeds say which.
+- Seeds that turn up while tilling now suit the land you are on.
+- **Food:** roasted corn and a bowl of rice; more vegetables go into a stew.
+
 **Farming (2.9)**
 - **Hoe:** turns grass and dirt into tilled soil. Fields join up into rows, on grass, forest floor, swamp or dirt you laid yourself. Seeds sometimes turn up in the grass; farmers sell them and an old farm has some.
 - **Four first crops:** wheat, carrots, potatoes and pumpkins, each with five stages of growth. Plant with a right click, harvest with any click; you always get seeds back.

@@ -324,19 +324,41 @@ Life and finds:
 ---
 
 ## 2.9 Farming and food
-**Built so far (D-133):** hoe, tilled soil, watering can, seeds and four crops. Not built yet: soil quality, more crops, trees, animals, kitchen.
+**Built so far (D-133, D-134):** hoe, tilled soil, watering can, twelve crops, six fruit trees, six flowers, four soils. Not built yet: compost and manure, animals, kitchen.
 
-| Crop | Wet seconds | Harvest | Use |
-|---|---|---|---|
-| Carrot | 360 | 2 to 3 | Raw, stew |
-| Wheat | 480 | 2 to 3 | 3 make a bread |
-| Potato | 600 | 3 to 5 | Baked, stew |
-| Pumpkin | 840 | 1 to 2 | Soup, with 1 water |
+| Plant | Soil | Lands | Wet seconds | Again after | Harvest |
+|---|---|---|---|---|---|
+| Wheat | good soil | grassland, mountains | 480 | - | 2 to 3 |
+| Carrot | sand | grassland, beach | 360 | - | 2 to 3 |
+| Potato | good soil | mountains, snow | 600 | - | 3 to 5 |
+| Pumpkin | good soil | forest, grassland | 840 | - | 1 to 2 |
+| Corn | clay | grassland, desert | 660 | - | 2 to 4 |
+| Tomato | good soil | beach, grassland | 540 | 200 | 2 to 4 |
+| Cabbage | clay | snow, forest | 540 | - | 1 to 2 |
+| Onion | sand | desert, mountains | 420 | - | 2 to 4 |
+| Beetroot | clay | snow, swamp | 420 | - | 2 to 4 |
+| Strawberry | good soil | forest, mountains | 540 | 200 | 2 to 4 |
+| Melon | sand | desert, beach | 780 | - | 1 to 2 |
+| Rice | mud | swamp, beach | 540 | - | 3 to 5 |
+| Sunflower (flower) | sand | grassland, desert | 360 | 180 | 2 to 3 |
+| Tulip (flower) | good soil | grassland, snow | 360 | 180 | 2 to 3 |
+| Rose (flower) | clay | forest, mountains | 360 | 180 | 2 to 3 |
+| Lavender (flower) | sand | mountains, beach | 360 | 180 | 2 to 3 |
+| Poppy (flower) | good soil | desert, grassland | 360 | 180 | 2 to 3 |
+| Iris (flower) | mud | swamp, forest | 360 | 180 | 2 to 3 |
+| Apple (tree) | good soil | forest, grassland | 1440 | 480 | 3 to 5 |
+| Pear (tree) | clay | grassland, mountains | 1440 | 480 | 3 to 5 |
+| Cherry (tree) | good soil | snow, forest | 1440 | 480 | 5 to 8 |
+| Orange (tree) | good soil | beach, grassland | 1440 | 480 | 3 to 5 |
+| Plum (tree) | mud | swamp, mountains | 1440 | 480 | 3 to 6 |
+| Fig (tree) | sand | desert, beach | 1440 | 480 | 3 to 6 |
 
-Each also gives 1 to 2 seeds.
+- Speed: 1, and 0.25 more for the right soil, 0.25 more for the right land, 0.15 more beside a flower in bloom.
+- Crops that don't bear again give 1 to 2 seeds back. Trees and plants that bear again stay.
+- Good soil is grass, forest floor and dirt; sand is beach and desert; mud is swamp and mud blocks; clay is all clay blocks. You can lay the soil you want.
 
 - Growth uses game time, so it goes on while the area is not loaded. Unwatered crops pause.
-- Soil quality from clay, compost and manure. Each crop has two good biomes and seasons later (3.4).
+- Compost and manure come with the animals and make soil better still. Seasons later (3.4).
 - Animals need food, water and a shed; they breed slowly. Neglect stops produce, it doesn't kill.
 - Meals: base plus extras decide the effect, so players can experiment. Food spoils only if the player switches that on.
 

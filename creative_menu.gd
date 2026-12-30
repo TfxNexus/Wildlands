@@ -474,6 +474,8 @@ static func kind_of_tile(tile: String) -> String:
 		return "Floors"
 	if def.has("furniture"):
 		return "Home"
+	if def.has("orchard"):
+		return "Nature"
 	if def.get("built", false):
 		return "Walls" if TileDefs.joins_up(def) or tile.ends_with("PILLAR") else "Camp"
 	if def.has("hazard"):

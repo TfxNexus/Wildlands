@@ -983,3 +983,20 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Fields of villagers** can't be tilled or taken.
 - **Saved** as an optional list, so the save version stays 8.
 - **Rejected:** crops as tiles with a stage each (60 ids for twelve crops); wilting (punishes exploring); trampling.
+
+---
+
+## D-134: Soils, lands, fruit trees and flowers
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.9. Works in older saves and worlds too
+- **Context:** Twelve crops are only worth having if it matters where you plant them, but nobody should need a table to farm.
+- **A good place helps, a bad one never hurts.** Right soil and right land each add a quarter to the speed. Everything grows everywhere there is soil.
+- **The soil is the ground below the field** ("till" in `data/tiles.json`): good soil, sand, mud or clay. You can already dig and lay these, so you can make the soil you need. The land is where you are, and can't be moved.
+- **The game tells you.** The seed says what it likes, planting says how well it does, and seeds found while tilling mostly suit that land.
+- **Likes are kept with the plant** (0 to 2, a seventh value in the save row; older rows count as 0), so growth need not ask the map about fields far away.
+- **A fruit tree is one tile, 363 ORCHARD**, solid like other trees. Which tree and how old is in `GameState.farm`, like a crop. It needs one free tile to the next fruit tree, and no water once it has blossom: a tree is work once, then a gift.
+- **Flowers** are crops you don't eat: gifts, and help for the plants beside them. Bees will use them later.
+- **Compost and manure** wait for the animals.
+- **Art:** fruit trees are the trees the game already has, recoloured, with the fruit of the item icons on them; crops stand two or three to a tile so each can be made out (owner's wish, rules in `docs/ART_GUIDE.md`).
+- **Rejected:** crops that refuse the wrong land (blocks a first farm); a tile for each tree and stage (30 ids).
