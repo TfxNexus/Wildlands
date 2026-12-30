@@ -27,6 +27,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../prison.png` | 32×32 | 16×32 px cells: a piece of prison bars that joins its neighbours, an open cell door (`draw_prison.py`) |
 | `../carts.png` | 128×64 | 32 px cells. Rows: mine cart, chest cart. Columns: across, up and down, then their near sides that go over the rider (`draw_mine_things.py`) |
 | `../lift.png` | 48×72 | a station of the lift, its tile at the bottom in the middle (`draw_mine_things.py`) |
+| `../signpost.png` | 32×40 | one signpost, its foot at the bottom in the middle (`draw_signpost.py`) |
 | `../cracks.png` | 96×96 | 24 px cells over `cave_rock.png`: one see-through crack network, 4 across and 2 down; rows 0-1 solid rock, 2-3 a face (`draw_cracks.py`) |
 | `../rubble.png` | 128×320 | 32 px cells: 3 heaps and a falling stone, a row for each kind of cave, then each region of the Deeps (`draw_cracks.py`) |
 | `../cave_places.png` | 1920×96 | 96×96 px cells, the tile at the bottom in the middle: the big thing of each special place underground, in the order of `PLACES` in `draw_places.py`, which sculpts them with `sculpt_big.py` (boxes, tubes, balls, crystals; light from the top left, six colours per material) |

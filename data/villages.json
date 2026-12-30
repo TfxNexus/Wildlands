@@ -1,0 +1,31 @@
+{
+	"about": "Villages (villages.gd). 'square' is laid out like a home in homes.json: a comma is the cover of the square, m where people meet at noon, O the well, x the extra things of the land. 'people' in the order they get a house; a fisher only comes where there is water. 'walls' wood means the wood that grows there.",
+	"square": [
+		"  ,,,,,,,,,,,  ",
+		" ,L,,,,,,,,,L, ",
+		",,,,,,,,,,,,,,,",
+		",x,,,,,,,,,,,x,",
+		",,,,,,,O,,,,,,,",
+		",,,,,,,,,,,,,,,",
+		",x,,,,m,m,,,,x,",
+		",,,,n,,R,,n,,,,",
+		",x,,m,,,,,m,,x,",
+		" ,L,,,m,m,,,L, ",
+		"  ,,,,,,,,,,,  "],
+	"lands": {
+		"grassland": {"people": ["farmer", "trader", "smith", "farmer", "guard", "healer", "fisher"], "walls": "timber", "roof": "thatch_roof", "path": "STEPPING_STONES", "cover": "COBBLES", "extra": ["PLANTER"],
+			"names": ["Willowbrook", "Barley Green", "Larkfield", "Meadowend", "Haywick", "Thistledown", "Clover Hill", "Oxley", "Goosegreen"]},
+		"forest": {"people": ["healer", "explorer", "trader", "farmer", "guard", "hermit"], "walls": "wood", "roof": "wood", "path": "STEPPING_STONES", "cover": "COBBLES", "extra": ["PLANTER", "BARREL"],
+			"names": ["Birchhollow", "Fernley", "Mosswick", "Oakenshade", "Hazelmere", "Deepwood", "Acorn Rest", "Foxglove", "Bramblewood"]},
+		"desert": {"people": ["trader", "guard", "explorer", "smith", "trader", "fisher"], "walls": "sandstone", "roof": "sandstone_roof", "shape": 2, "path": "BRICKS", "cover": "BRICKS", "extra": ["BARREL", "PLANTER"],
+			"names": ["Sunwell", "Amber Gate", "Dunehaven", "Palmrest", "Red Mesa", "Saltmarket", "Mirage End", "Cinnabar", "Goldsand"]},
+		"beach": {"people": ["fisher", "trader", "fisher", "healer", "guard", "farmer"], "walls": "wood", "roof": "thatch_roof", "path": "BOARDWALK", "cover": "BOARDWALK", "extra": ["BARREL"],
+			"names": ["Gull Point", "Shellhaven", "Driftwood Bay", "Tidewell", "Saltspray", "Pearl Cove", "Anchor Rest", "Heron Strand", "Kelpwick"]},
+		"snow": {"people": ["smith", "explorer", "trader", "guard", "explorer", "healer"], "walls": "wood", "roof": "wood", "path": "COBBLES", "cover": "COBBLES", "extra": ["BARREL", "TORCH"],
+			"names": ["Frosthearth", "Whitepine", "Winterwatch", "Icefall", "Snowmoor", "Ember Lodge", "Sleighbell", "Northlight", "Hoarfell"]},
+		"mountains": {"people": ["smith", "guard", "trader", "smith", "explorer", "healer"], "walls": "granite", "roof": "slate_roof", "path": "COBBLES", "cover": "COBBLES", "extra": ["PILLAR", "BARREL"],
+			"names": ["Stonefield", "Highcrag", "Ironbrow", "Greyridge", "Anvil Pass", "Cairnhold", "Eagle's Rest", "Flintlock Rise", "Boulderby"]},
+		"swamp": {"people": ["healer", "hermit", "trader", "fisher", "guard", "healer"], "walls": "wood", "roof": "thatch_roof", "path": "BOARDWALK", "cover": "BOARDWALK", "extra": ["BARREL", "TORCH"],
+			"names": ["Reedwater", "Mirewick", "Frogmoor", "Lantern Fen", "Gloamstead", "Bogbean", "Sedgeholm", "Willow Sink", "Dampier"]}
+	}
+}

@@ -149,9 +149,7 @@ func _ready() -> void:
 	ground.z_index = -2
 	shore.tile_set = TileArt.foam_tileset()
 	shore.position = ChunkRenderer.CORNER_OFFSET
-	shore.z_index = -1
 	add_child(ground)
-	add_child(shore)
 	landmarks = Landmarks.new(self)
 	CaveGenerator.rules = GameState.world_gen
 	if GameState.world_gen >= 4:

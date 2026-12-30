@@ -18,6 +18,10 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Requests:** bring something, beat what bothers them, build something by their house, find what they lost, or walk somewhere with them. A star on the map shows where, a line below the map how far you are. None runs out, and you may say no.
 - **Gifts and hearts:** one gift a day, up to five hearts. Friends pay less and are offered something special.
 - **They remember** what you did for them, and talk about it.
+- **Villages** in new worlds: a square with a well, lamps and a fire, and three to six homes around it, built from what the land gives. At noon everyone meets at the square. Each has a name, which goes on your map when you walk in.
+- **Roads** join the villages, up and down slopes and over water on bridges.
+- **Signposts** tell the way to the nearest villages. Make your own from 4 wood.
+- Foam no longer washes over low bridges.
 - What is theirs stays theirs: you can't break, rebuild or sleep in their house. You may use their fire, furnace and anvil.
 - Creative mode: people in the Life tab, their homes in the Go tab.
 

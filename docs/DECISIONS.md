@@ -898,3 +898,17 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Who walks with you** catches up when they fall behind, can't be hurt, and goes home by themselves afterwards.
 - **Saved** in `GameState.people`, one entry per home. A damaged entry starts afresh instead of spoiling the save. People added in creative mode forget everything when they go.
 - **Not yet:** lines about the weather (there is none before 3.4), coins (3.0).
+
+## D-128: Villages and roads
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.8 (`WORLD_GEN` 15; older worlds have none)
+- **Context:** Single homes are far apart. Milestone 2.8 wants one village that feels lived in, and something new every couple of minutes.
+- **Decision:** The map is divided into blocks of 5 x 5 areas. Each has at most one village, in the area with the best dry, level land by a quick sample (`villages.gd`). It gets a square and three to six homes on the same level, each with a lane to the square; with room for fewer than three, the area gets an ordinary single home. About three blocks in four have one.
+- **Fits the land:** `data/villages.json` says who lives there, the walls, roofs, paths and names for each kind of land.
+- **Ordinary homes:** the houses are those of `homes.gd` in the style of the village, so talk, trade, requests and saving work by themselves. A home in a village has a key of its own (`Villages.key_of()`); use `Villages.area_of()` to get its area.
+- **Roads** (`roads.gd`) run from village to village along rows and columns of areas. Neighbouring areas work out the same meeting spot on their border, so a road never depends on what was explored first. A road is bare earth, two tiles wide, takes natural slopes, and crosses at most 12 tiles of water. It is laid after the river of its area.
+- **Not every road arrives:** where a lake or cliff leaves no way through, a part is missing. Checked borders were joined in 13 of 14 cases.
+- **On the map:** the name is said when you enter, and the first time a waypoint is added, which you may delete.
+- **Foam** (`shore`) is now drawn in the holder of the ground layers, so low bridges lie on top of it.
+- **Rejected:** flattening land for villages (cliffs would look cut off); simulating villages far away.

@@ -334,6 +334,7 @@ static func sites() -> Array[String]:
 	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock"])
 	for one: Dictionary in Homes.people()["people"]:
 		found.append(String(one["id"]) + "'s home")
+	found.append("village")
 	found.append_array(CUTS.keys())
 	for region in CaveRegions.NAMES + CaveRegions.DEEP_NAMES:
 		found.append(region.to_lower())
@@ -536,6 +537,8 @@ func find_site(type: String) -> bool:
 		return _find_cracks()
 	if type == "hill" or type == "peak":
 		return _find_high(type)
+	if type == "village":
+		return _find_village()
 	if type.ends_with(" home"):
 		return _find_home(type)
 	var here := _above()
@@ -576,15 +579,25 @@ func _find_home(type: String) -> bool:
 				if maxi(absi(x), absi(y)) != ring or not _world.landmarks.homes.may_live_in(area) or Time.get_ticks_msec() > until:
 					continue
 				_world.landmarks.plan_home(area)
-				var made: Dictionary = _world.landmarks.homes.all.get(area, {})
-				if made.is_empty() or made["person"] + "'s home" != type or Vector2(made["door"] - here).length() <= 6.0:
-					continue
-				if best == Vector2i.MAX or Vector2(made["door"] - here).length() < Vector2(best - here).length():
-					best = made["door"]
+				for made: Dictionary in _world.landmarks.homes.in_area(area):
+					if made["person"] + "'s home" != type or Vector2(made["door"] - here).length() <= 6.0:
+						continue
+					if best == Vector2i.MAX or Vector2(made["door"] - here).length() < Vector2(best - here).length():
+						best = made["door"]
 		if best != Vector2i.MAX:
 			teleport(best + Vector2i(0, 2))
 			return true
 	_world.hud.toast("None found yet, try again to look further" if Time.get_ticks_msec() > until else "None near here. New worlds have people", 2.0)
+	return false
+
+
+## The nearest village, or the next one if you are in it.
+func _find_village() -> bool:
+	for one: Dictionary in _world.landmarks.villages.near(_above(), 3, 2):
+		if Vector2(one["middle"] - _above()).length() > Villages.IN_IT:
+			teleport(one["middle"] + Vector2i(0, 4))
+			return true
+	_world.hud.toast("None near here. New worlds have villages", 2.0)
 	return false
 
 

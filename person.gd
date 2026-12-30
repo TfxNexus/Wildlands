@@ -43,6 +43,7 @@ var _grid: AStarGrid2D
 var _stuck := false
 var _lost_for := 0.0
 var _grid_age := 0.0
+var _grid_of := Vector2i.ZERO  # how the map was when it was made
 var _way := Vector2i.DOWN     # where they look
 var _tagged := false
 
@@ -189,9 +190,13 @@ func _is_open(cell: Vector2i) -> bool:
 
 
 func _find_path(to: Vector2i) -> Array[Vector2i]:
-	if _grid == null or _grid_age <= 0.0:
+	var seen := Vector2i(_world.building.changes, _world.map.loads)
+	if _grid == null or (_grid_age <= 0.0 and seen != _grid_of):   # it takes a while, so only if the map is another
+		_grid_of = seen
 		_grid = AStarGrid2D.new()
 		_grid.region = (home["box"] as Rect2i if not home.is_empty() else Rect2i(_middle, Vector2i.ONE)).grow(maxi(int(def.get("walks", 0)), LEAVES) + 5)
+		if home.has("square"):   # where a village meets
+			_grid.region = _grid.region.merge((home["square"] as Rect2i).grow(2))
 		_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 		_grid.update()
 		for x in range(_grid.region.position.x, _grid.region.end.x):

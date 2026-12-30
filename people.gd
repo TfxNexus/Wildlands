@@ -88,6 +88,7 @@ func look_around(at_once: bool = false) -> void:
 	if under or not enabled:
 		return
 	_world.favors.tend()
+	_world.landmarks.villages.look_around(here)
 	var homes: Dictionary = _world.landmarks.homes.all
 	for area: Vector2i in GameState.people:
 		if not _here.has(area) and _walks_with_you(area):

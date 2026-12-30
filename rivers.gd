@@ -90,6 +90,11 @@ func prepare(region: Vector2i) -> bool:
 	return land[2] >= SIZE
 
 
+## What prepare() found: [heights, flags, rows], or [] if there is nothing to know.
+func land(region: Vector2i) -> Array:
+	return _looked.get(region, [])
+
+
 # --- Planning -----------------------------------------------------------------------------
 
 ## Goes one step further with the river of an area, about 10 ms at most. True when it is decided.

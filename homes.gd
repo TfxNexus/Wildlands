@@ -25,6 +25,7 @@ static var _people := {}
 
 var all := {}                # area -> what _make() returns
 
+var _of := {}                # cell -> the home, square or signpost it belongs to
 var _tried := {}             # area -> how many spots of it were looked at so far
 var _world: Node2D
 var _marks: Landmarks
@@ -86,6 +87,10 @@ func plan(area: Vector2i) -> bool:
 	if not _tried.has(area):
 		if GameState.world_gen < GEN or not enabled:
 			return true
+		if not _marks.villages.plan(area):
+			return false
+		if _marks.villages.all.has(area):
+			return true
 		if not may_live_in(area):
 			return true
 		_tried[area] = 0
@@ -107,15 +112,33 @@ func plan(area: Vector2i) -> bool:
 		var made := _make(area, id, biome, box)
 		if id == "fisher" and made["w"].is_empty():
 			return false
-		all[area] = made
-		_clear(box)
-		_marks.sites.append({"type": id + "'s home", "cell": made["door"], "biome": biome})
-		if not GameState.homes.has(area):
-			GameState.homes[area] = true
-			_build(made)
+		settle(made)
 		break
 	_tried.erase(area)
 	return true
+
+
+## Someone lives here from now on.
+func settle(made: Dictionary) -> void:
+	all[made["area"]] = made
+	_clear(made["box"])
+	_marks.sites.append({"type": made["person"] + "'s home", "cell": made["door"], "biome": made["biome"]})
+	belong(made)
+
+
+## Builds something that isn't yours, the first time its area is decided.
+func belong(made: Dictionary) -> void:
+	for cell: Vector2i in made["places"]:
+		_of[cell] = made
+	if not GameState.homes.has(made["area"]):
+		GameState.homes[made["area"]] = true
+		_build(made)
+
+
+## Those of an area: one, or all of a village.
+func in_area(area: Vector2i) -> Array:
+	var keys: Array = _marks.villages.all[area]["homes"] if _marks.villages.all.has(area) else [area]
+	return keys.filter(func(key: Vector2i) -> bool: return all.has(key)).map(func(key: Vector2i) -> Dictionary: return all[key])
 
 
 func may_live_in(area: Vector2i) -> bool:
@@ -173,9 +196,10 @@ func _clear(box: Rect2i) -> void:
 
 ## {"area", "person", "name", "look", "biome", "box", "door", "bed", "places": cell -> [ground, cover, object],
 ## "house": cell -> is it in the room?, "roof", "shape", and the cells of "w", "m" and "i"}
-func _make(area: Vector2i, id: String, biome: String, box: Rect2i) -> Dictionary:
+## `style`: what a village has the same everywhere, of "walls", "roof", "path" and "shape".
+func _make(area: Vector2i, id: String, biome: String, box: Rect2i, style: Dictionary = {}) -> Dictionary:
 	var def := person(id)
-	var plan_def := home(def["home"])
+	var plan_def := home(def["home"]).merged(style, true)
 	var who := someone(def, func(salt: int) -> int: return _roll(area, 200 + salt))
 	var out := {"area": area, "person": id, "name": who["name"], "look": who["look"], "biome": biome, "box": box, "places": {}, "house": {},
 		"w": [], "m": [], "i": [], "shape": int(plan_def.get("shape", 0))}
@@ -276,8 +300,11 @@ func light(made: Dictionary) -> void:
 
 ## The homes that were built before there was light.
 func light_all() -> void:
-	for made: Dictionary in all.values():
-		light(made)
+	var done := {}
+	for made: Dictionary in _of.values():
+		if not done.has(made["area"]):
+			done[made["area"]] = true
+			light(made)
 
 
 ## True on the plot or in the house of someone else, as far as it is still as they left it: no
@@ -289,15 +316,14 @@ func is_theirs(cell: Vector2i) -> bool:
 ## The doorstep of a home, also when its area wasn't decided yet.
 func door_of(area: Vector2i) -> Vector2i:
 	if not all.has(area) and _world.map != null:
-		_marks.plan_home(area)
+		_marks.plan_home(Villages.area_of(area))
 	return all[area]["door"] if all.has(area) else Vector2i.ZERO
 
 
 ## The home that a piece belongs to, if it is still as it was built; {} for anything else.
 func owner_of(cell: Vector2i) -> Dictionary:
-	var area := Vector2i((Vector2(cell) / (Landmarks.REGION * EndlessGenerator.CHUNK)).floor())
-	var made: Dictionary = all.get(area, {})
-	if made.is_empty() or not made["places"].has(cell) or not GameState.places.has(cell):
+	var made: Dictionary = _of.get(cell, {})
+	if made.is_empty() or not GameState.places.has(cell):
 		return {}
 	return made if WorldData.top(GameState.places[cell]) == WorldData.top(made["places"][cell]) else {}
 
@@ -307,5 +333,5 @@ func forbids(cell: Vector2i) -> bool:
 	if not is_theirs(cell):
 		return false
 	var made := owner_of(cell)
-	_world.hud.toast("This belongs to %s, the %s" % [made["name"], made["person"]], 1.6)
+	_world.hud.toast("This belongs to %s" % made["name"] + (", the %s" % made["person"] if made["person"] != "" else ""), 1.6)
 	return true

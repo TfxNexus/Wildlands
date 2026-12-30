@@ -448,6 +448,12 @@ func prepare(chunk: Vector2i) -> bool:
 
 # --- Working it out ------------------------------------------------------------------
 
+## About how high the land is at a cell, from the noise alone: quick, without its water and edges.
+func roughly(cell: Vector2i) -> int:
+	var relief := _low.get_noise_2d(cell.x, cell.y) * 0.13 + _continent.get_noise_2d(cell.x, cell.y) * 0.45 + _hills.get_noise_2d(cell.x, cell.y) * 0.5
+	return clampi(floori((relief - RIDGE_FROM) / RIDGE_STEP) + 1, 0, TOP)
+
+
 func _raw_chunk(chunk: Vector2i) -> PackedInt32Array:
 	var found: Variant = _raw.get(chunk)
 	if found != null:

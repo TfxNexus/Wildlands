@@ -65,8 +65,11 @@ var _big: Array = []  # [middle of the picture, Array of the Sprite2D parts that
 var hollow := {}         # cells inside hills that never had rock in them: the hillside caves
 var rivers: Rivers
 var homes: Homes
+var villages: Villages
+var roads: Roads
 var _planned := {}  # endless map: regions already decided
-var _begun := {}    # those where a home (false) or only the river (true) is still to come
+var _begun := {}    # those where a home (false) or only the river and the road (true) are still to come
+var _rained := {}   # those whose river is there, and only the road is not
 var _cleared := {}  # endless map: cell -> floor tile under a site
 var _drawn := false
 
@@ -77,6 +80,8 @@ func _init(world: Node2D) -> void:
 	_world = world
 	rivers = Rivers.new(world, self)
 	homes = Homes.new(world, self)
+	villages = Villages.new(world, self)
+	roads = Roads.new(world, self)
 
 
 ## Chooses the sites and clears the ground under them. Changes `grid`, so call it
@@ -264,8 +269,13 @@ func _plan_step(region: Vector2i) -> bool:
 		if not _begun[region]:   # someone may live here
 			_begun[region] = homes.plan(region)
 			return false
-		if rivers.step(region):   # last: it goes round everything else
+		if not _rained.has(region):   # it goes round everything else
+			if roads.keep(region) and rivers.step(region):
+				_rained[region] = true
+			return false
+		if roads.step(region):   # and the road over it
 			_begun.erase(region)
+			_rained.erase(region)
 			_planned[region] = true
 		return _planned.has(region)
 	if Showrooms.LAND.intersects(Rect2i(region * REGION * EndlessGenerator.CHUNK, Vector2i.ONE * REGION * EndlessGenerator.CHUNK)):
@@ -514,7 +524,7 @@ func draw() -> void:
 
 
 func _add_sprite(site: Dictionary) -> void:
-	if site["type"] in ["hillside", "river cave", "waterfall"] or String(site["type"]).ends_with(" home"):
+	if site["type"] in ["hillside", "river cave", "waterfall", "village"] or String(site["type"]).ends_with(" home"):
 		return  # drawn by interior.gd and rivers.gd, or made of tiles
 	var s := Sprite2D.new()
 	var size := CHEST_SIZE
