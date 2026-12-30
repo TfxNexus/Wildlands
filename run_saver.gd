@@ -13,6 +13,7 @@ func _init(world: Node2D) -> void:
 func save() -> bool:
 	if _world.is_over():
 		return false
+	_world.carts.settle()
 	GameState.day = _world.clock.day
 	GameState.time = _world.clock.time
 	GameState.player_position = _world.player.standing_at()

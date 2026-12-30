@@ -41,6 +41,7 @@ var totals := {}         # this run's numbers, for the stats screen
 var island := 1
 var look := {}           # how you look: names from data/characters.json (character_art.gd)
 var boating := false     # on the raft (endless map)
+var riding := false      # in a mine cart (carts.gd)
 var creative := false    # creative mode (creative.gd)
 var setup_creative := false
 var hardcore := false    # dying deletes the save, and beds don't bring you back
@@ -85,6 +86,7 @@ func new_run() -> void:
 	totals = {}
 	island = 1
 	boating = false
+	riding = false
 	creative = false
 	hardcore = false
 	bed = NO_BED
@@ -158,6 +160,7 @@ func save_game() -> bool:
 		"island": island,
 		"look": look,
 		"boating": boating,
+		"riding": riding,
 		"slots": inventory.layout(),
 		"selected": inventory.selected,
 		"creative": creative,
@@ -261,6 +264,7 @@ func load_game() -> String:
 	island = int(data["island"])
 	look = CharacterArt.repaired(data.get("look", {}))  # optional (2.2)
 	boating = bool(data.get("boating", false))  # optional
+	riding = bool(data.get("riding", false))  # optional (2.7)
 	creative = bool(data.get("creative", false))
 	hardcore = bool(data["hardcore"])
 	bed = Levels.from_row(data["bed"])

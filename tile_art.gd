@@ -24,7 +24,7 @@ const DEEP := 17      # the cave floor of level -2 (chunk_renderer.gd)
 ## white and blue clay) fit in between.
 const ORDER: Array[int] = [1, 2, 3, 13, 11, 15, 16, 12, 10, 4, 5, 6, 7, 8, 14, 9, 17]
 const DUG_SOILS := 9  # rows of digging.png: only natural ground has soil of its own
-const PATHS := 6       # kinds in paths.png ("cover" in tiles.json)
+const PATHS := 7       # kinds in paths.png ("cover" in tiles.json)
 const FLOOR_PATH := "res://assets/art/pack/floor.png"
 const FLOORS := 16     # woods, stones and the last four sets in floor.png, 4 rows each ("floor" in tiles.json)
 const WATER_FRAMES := 4
@@ -82,6 +82,8 @@ static func object_sheet(sheet: String) -> Dictionary:
 		"cave_rock": return {"texture": load("res://assets/art/pack/cave_rock.png"), "cell": 24}
 		"deep_rock": return {"texture": load("res://assets/art/pack/deep_rock.png"), "cell": 24}
 		"deeps", "glowcaps": return {"texture": load("res://assets/art/deeps.png"), "cell": 48}
+		"carts": return {"texture": load("res://assets/art/carts.png"), "cell": 32}
+		"lift": return {"texture": load("res://assets/art/lift.png"), "cell": 48, "high": 72}
 		"chasm": return {"texture": load("res://assets/art/chasm.png"), "cell": TILE}
 		"bridges": return {"texture": load("res://assets/art/bridges.png"), "cell": 48}
 		"cave_plants": return {"texture": load("res://assets/art/cave_plants.png"), "cell": 32}

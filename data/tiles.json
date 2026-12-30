@@ -352,5 +352,10 @@
 	{"id": 350, "name": "OLD_THRONE", "walkable": false, "on_floor": true, "terrain": 9, "biome": "cave", "map": "d0aa5c", "glow": [96, "a0f8e0", 0.65], "object": {"sheet": "cave_places", "row": 0, "col": 18, "variants": 1, "solid": [24, 14, 1], "shadow": 64}},
 	{"id": 351, "name": "GOLD_HOARD", "walkable": false, "on_floor": true, "terrain": 9, "biome": "cave", "map": "f6d468", "glow": [80, "ffe08c", 0.6], "object": {"sheet": "cave_places", "row": 0, "col": 19, "variants": 1, "solid": [24, 14, 1], "shadow": 64}},
 	{"id": 352, "name": "PRISON_BARS", "walkable": false, "terrain": 9, "biome": "cave", "map": "8a92a4", "object": {"sheet": "prison", "row": 0, "col": 0, "variants": 1, "solid": [16, 5, 1]}},
-	{"id": 353, "name": "PRISON_DOOR", "walkable": true, "terrain": 9, "biome": "cave", "map": "5c6478", "object": {"sheet": "prison", "row": 0, "col": 1, "variants": 1}}
+	{"id": 353, "name": "PRISON_DOOR", "walkable": true, "terrain": 9, "biome": "cave", "map": "5c6478", "object": {"sheet": "prison", "row": 0, "col": 1, "variants": 1}},
+	{"id": 354, "name": "RAILS", "slot": "cover", "cover": 6, "walkable": true, "terrain": 5, "biome": "", "map": "8a7462", "built": true},
+	{"id": 355, "name": "MINE_CART", "cart": 0, "walkable": false, "terrain": 5, "biome": "", "map": "b87a4e", "built": true, "object": {"sheet": "carts", "row": 0, "col": 0, "variants": 1, "shadow": 18, "solid": [15, 10, 1]}},
+	{"id": 356, "name": "CHEST_CART", "cart": 1, "holds": true, "walkable": false, "terrain": 5, "biome": "", "map": "b87a4e", "built": true, "object": {"sheet": "carts", "row": 1, "col": 0, "variants": 1, "shadow": 18, "solid": [15, 10, 1]}},
+	{"id": 357, "name": "LIFT", "walkable": false, "terrain": 5, "biome": "", "map": "ffffff", "built": true, "glow": [40, "ffc878", 0.35], "object": {"sheet": "lift", "row": 0, "col": 0, "variants": 1, "shadow": 30, "solid": [24, 17, 1]}},
+	{"id": 358, "name": "LIFT_END", "hidden": true, "walkable": false, "terrain": 5, "biome": "", "map": "ffffff", "built": true, "glow": [40, "ffc878", 0.35], "object": {"sheet": "lift", "row": 0, "col": 0, "variants": 1, "shadow": 30, "solid": [24, 17, 1]}}
 ]

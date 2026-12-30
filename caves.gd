@@ -120,23 +120,28 @@ func enter(mouth: Vector2i, words: String = "") -> void:
 	if words == "":
 		words = "Down into the Deeps" if Levels.is_deep(ladder) else "Down into the dark"
 	if _world.get_tile(ladder) != _world.T.CAVE_EXIT:
-		for x in range(-2, 3):
-			for y in range(-1, 3):
-				# only clear rock, so nothing you built or could still mine is lost
-				var cell := ladder + Vector2i(x, y)
-				_world.map.ensure(cell)
-				var landing: bool = Vector2i(x, y) == Vector2i.DOWN and not TileDefs.get_def(_world.get_tile(cell)).get("built", false)
-				if landing or _world.get_tile(cell) in [_world.T.CAVE_WALL, _world.T.WATER, TileDefs.id_of("CHASM")]:
-					_world.set_tile(cell, _world.T.CAVE_FLOOR)
-		_world.set_tile(ladder, _world.T.CAVE_EXIT)
-	_arrive(ladder + Vector2i.DOWN)
+		dig_landing(ladder, _world.T.CAVE_EXIT)
+	arrive(ladder + Vector2i.DOWN)
 	GameState.count("caves")
 	_world.hud.toast(words + ". Right click the ladder to leave", 3.0)
 
 
+## Room around the foot of a ladder or lift, and the thing itself.
+func dig_landing(foot: Vector2i, type: int) -> void:
+	for x in range(-2, 3):
+		for y in range(-1, 3):
+			# only clear rock, so nothing you built or could still mine is lost
+			var cell := foot + Vector2i(x, y)
+			_world.map.ensure(cell)
+			var landing: bool = Vector2i(x, y) == Vector2i.DOWN and not TileDefs.get_def(_world.get_tile(cell)).get("built", false)
+			if landing or _world.get_tile(cell) in [_world.T.CAVE_WALL, _world.T.WATER, TileDefs.id_of("CHASM")]:
+				_world.set_tile(cell, _world.T.CAVE_FLOOR)
+	_world.set_tile(foot, type)
+
+
 ## Down a chasm of the caves: you land in the Deeps right below, and it hurts.
 func fall(cell: Vector2i) -> void:
-	_arrive(Levels.on(cell, Levels.DEEPS))
+	arrive(Levels.on(cell, Levels.DEEPS))
 	_world.effects.puff(_world.world_to_cell(_world.player.position))
 	_world.stats.damage(Balance.num("chasm", "damage"), "chasm")
 	if not _world.is_over():
@@ -155,7 +160,7 @@ func interact(cell: Vector2i) -> bool:
 		return true
 	if _world.get_tile(cell) != _world.T.CAVE_EXIT:
 		return false
-	_arrive(_above(cell) + Vector2i.DOWN)
+	arrive(_above(cell) + Vector2i.DOWN)
 	return true
 
 
@@ -261,7 +266,7 @@ func _view() -> Image:
 func toggle() -> void:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	if Levels.is_cave(here):
-		_arrive(Levels.on(here, Levels.of(here) + 1))
+		arrive(Levels.on(here, Levels.of(here) + 1))
 	else:
 		enter(here)
 
@@ -277,7 +282,8 @@ func walk(level: int) -> void:
 	update()
 
 
-func _arrive(cell: Vector2i) -> void:
+## You leave one level and come out on another, at the nearest open spot.
+func arrive(cell: Vector2i) -> void:
 	var before := _view()
 	var was: int = _world.level
 	_world.creative.teleport(cell)  # the nearest open spot

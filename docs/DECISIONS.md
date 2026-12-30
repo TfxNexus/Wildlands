@@ -848,3 +848,16 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **If a place doesn't fit**, the next one of that region is tried, because houses need more room.
 - **Rooms you find** give no "Bedroom" message, so "You found..." stays readable.
 - **Consequences:** places and saves of worlds made with `world_gen` 13 between D-122 and now may differ in where places are; that version was never released.
+
+## D-124: Rails, mine carts and lifts
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.7
+- **Context:** The roadmap asked for carts, rails and lifts. The wish was: rails are placed like floor, and a cart carries you or a chest.
+- **Decision:** rails are a path (`"cover": 6`) that joins only other rails. `Carts.mask()` decides both the picture and where a cart can go, so what you see is what it does.
+- **A cart that stands still is a tile** on the rails, so saving, breaking, opening and taking things from nearby chests work without new code. It is only a moving thing (`Carts.Roll`) while it rolls, and is put down again for every save.
+- **Rails lie on flat ground only**, not on slopes or upper floors. They do go in and out of tunnels in hills.
+- **`player.carried`** is what moves you instead of your legs: a cart, or a lift that waits for up or down. The raft keeps its own code.
+- **A lift is a tile for each station:** `LIFT` has a shaft below it, `LIFT_END` is the lowest. You build from above and take it down from above, so nobody gets stuck below by losing it.
+- **Old mines** got a track and a cart in worlds from `world_gen` 13. Their chest, ore and supports stay where they were.
+- **Not now:** power (3.x), carts that ride in a lift, a train of several carts behind you.

@@ -11,8 +11,9 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "carts", "lift", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
+const RAILS := 6         # "cover" of the rails, which only join each other (carts.gd)
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
 const STEPS_BACK := 14    # px from the foot of a staircase to its far end
 const LOW_DOOR := 4       # column of low_walls.png
@@ -548,6 +549,8 @@ func _cover_at(cell: Vector2i) -> Vector2i:
 	if not def.has("cover"):
 		return Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT)
 	var mask := 0
+	if def["cover"] == RAILS:
+		return Vector2i(_world.carts.mask(cell) if _world.carts != null else 0, RAILS * 4)
 	for i in 4:
 		if not _world.storeys.is_gap(cell + _world.DIRS4[i]) and _world.cover_at(cell + _world.DIRS4[i]) != WorldData.NOTHING:
 			mask |= 1 << i
@@ -611,6 +614,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		col += join_mask(cell, _world.get_tile(cell))
 	elif def.has("turns"):
 		col += _world.furniture.way_of(cell)
+	elif def.has("cart") and _world.carts != null:
+		col = _world.carts.resting(cell)[0]
 	var size: int = _sheet(sheet_name)["cell"]
 	var high: int = _sheets[sheet_name].get("high", size)
 	var s := Sprite2D.new()
@@ -625,6 +630,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	elif sheet_name == "chasm":
 		s.region_rect = _chasm_region(cell)
 		s.self_modulate = _chasm_colour(cell)
+	if def.has("cart") and _world.carts != null:   # in a bend
+		s.position += _world.carts.resting(cell)[1]
 	if sheet_name == "climbs":
 		s.offset.y += CLIMB_FOOT
 	elif sheet_name == "climbs_tall":

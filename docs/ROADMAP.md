@@ -212,7 +212,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Every region has its own three creatures (D-121)
 - [x] Every region has its own two places (D-122)
 - [x] Ten new underground places built from blueprints: houses with rooms, one for each region (D-123). The camp, collapsed mine, shrine, nest, library and forge came with D-122
-- [ ] Mine carts and rails; lifts between levels
+- [x] Mine carts and rails; lifts between levels (D-124)
 - [ ] Cave-ins only where the rock looks cracked, never at random
 
 **Done when:** two trips in different regions look and play differently, and there is always something to see within two screens.

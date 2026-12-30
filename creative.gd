@@ -256,6 +256,8 @@ func teleport(cell: Vector2i) -> void:
 	_world.fishing.cancel()
 	GameState.boating = false
 	_world.player.set_boating(false)
+	_world.carts.leave()
+	_world.player.carried = null
 	_move_near(cell)
 
 

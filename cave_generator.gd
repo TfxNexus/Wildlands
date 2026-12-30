@@ -12,10 +12,11 @@ const GEMS: Array[String] = ["QUARTZ_VEIN", "AMBER_VEIN", "RUBY_VEIN", "SAPPHIRE
 const GEM_PATCH := 40   # tiles
 const GEM_RARITY := 0.6
 const PLACES := {
-	"mine": [".........", ".#.....#.", "..i...c..", ".#..C..#.", "..c...i..", ".#.....#.", "........."],
+	"mine": ["rrrrmrrrr", "r#.....#r", "r.i...c.r", "r#..C..#r", "r.c...i.r", "r#.....#r", "rrrrrrrrr"],
 	"grotto": [".**...**.", "**.....**", "*..www..*", "...www.C.", "*..www..*", "**.....**", ".**...**."],
 }
-const KEY := {".": "CAVE_FLOOR", "#": "SUPPORT", "i": "IRON_ORE", "c": "COAL", "*": "CRYSTAL", "w": "WATER", "C": "CAVE_CHEST"}
+const KEY := {".": "CAVE_FLOOR", "#": "SUPPORT", "i": "IRON_ORE", "c": "COAL", "*": "CRYSTAL", "w": "WATER", "C": "CAVE_CHEST",
+	"r": "RAILS", "m": "MINE_CART"}   # a track round it, from Chasms.GEN on
 
 ## The world_gen of the run: lakes and places appear from 5, so older caves don't change.
 static var rules := 5
@@ -101,7 +102,7 @@ func tile_at(cell: Vector2i) -> int:
 		return TileDefs.id_of("CAVE_FLOOR")
 	var place := place_at(_seed, cell)
 	if not place.is_empty():
-		return TileDefs.id_of(KEY[place[1]])
+		return TileDefs.id_of(KEY[place[1]] if rules >= Chasms.GEN or not place[1] in ["r", "m"] else "CAVE_FLOOR")
 	place = places.at(cell)
 	if not place.is_empty():
 		return TileDefs.id_of(CavePlaces.tile_for(place[0], place[1], PLANTS[kinds.at(cell)], RICH[kinds.at(cell)]))

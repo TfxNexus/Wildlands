@@ -68,6 +68,9 @@ func _load(chunk: Vector2i) -> void:
 	_world._grid.merge(cells, true)
 	if Levels.is_cave(chunk * CHUNK):
 		_furnish(chunk)
+		for cell: Vector2i in cells:   # the track of an old mine, also under its cart
+			if int(_world._base[cell]) in [TileDefs.id_of("RAILS"), TileDefs.id_of("MINE_CART")]:
+				_world.data.floors[cell] = TileDefs.id_of("RAILS")
 	_world.landmarks.rivers.loaded(chunk)
 
 

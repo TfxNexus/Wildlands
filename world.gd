@@ -54,6 +54,8 @@ var lights: CampfireLights
 var landmarks: Landmarks
 var inside: Interior        # tunnels in the hills
 var bridges: Bridges
+var carts: Carts
+var lifts: Lifts
 var hazards: Hazards
 var minimap: Minimap
 var regions: CaveRegions      # what the caves look like; null on old islands
@@ -189,6 +191,8 @@ func _ready() -> void:
 	storeys.start()
 	landmarks.rivers.start()
 	bridges = Bridges.new(self)
+	carts = Carts.new(self)
+	lifts = Lifts.new(self)
 	refresh_view()
 	player.interacted.connect(_gathering.interact)
 	player.ate.connect(_actions.eat)
@@ -304,6 +308,7 @@ func _ready() -> void:
 		GameState.count("runs")
 	if restoring:
 		_saver.restore_campfires_and_slimes()
+		carts.restore()
 	if GameState.arrived:
 		GameState.arrived = false
 		hud.toast("Island %d. Your old base stayed behind" % GameState.island, 4.0)
@@ -335,6 +340,7 @@ func _process(delta: float) -> void:
 	caves.update()
 	inside.update(delta)
 	bridges.update()
+	carts.update(delta)
 	if map != null:
 		map.update(open_air(player.position + creative.away))
 	_chunks.fade_around(player.position, _points_of_interest())

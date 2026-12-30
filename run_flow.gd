@@ -78,6 +78,8 @@ func _sail(cell: Vector2i) -> void:
 
 func on_died() -> void:
 	_stop_the_world()
+	_world.carts.leave()
+	_world.player.carried = null
 	_world.player.set_dead()
 	_world.audio.play_music("")
 	GameState.count("deaths")

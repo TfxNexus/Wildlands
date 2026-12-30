@@ -10,6 +10,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Rails, mine carts and lifts (2.7)**
+- **Rails** join up by themselves into bends, crossings and dead ends. Hold right click and drag to lay a whole stretch, also through a tunnel in a hill.
+- **Ride a mine cart:** right click it, hold a direction, and steer at the crossings. Let go and it rolls out. A fast cart hurts creatures on the track.
+- **Chest carts** carry a chest of things. Walk against one, or run into it with your own cart, and it rolls on with all that is in it.
+- **Lifts** go up and down between the surface and the caves. Build a second one on the lower station to go on to the Deeps.
+- The old mines in the caves have a track with a cart round them.
+
 **Houses underground (2.7)**
 - **Ten places with rooms**, one in each region: a miners' hall, a hunters' lodge, a snowed-in outpost, a sunken temple, a mushroom farm, an old boathouse, an alchemist's house, a crystal observatory, a house on the water and the prison of the buried city.
 - They have doors, floors, windows, furniture and burning lamps, all real: use them, move in, or take them apart.

@@ -119,11 +119,14 @@ func primary() -> void:
 func secondary() -> bool:
 	if _world.is_over() or _world.player.locked:
 		return true
+	if _world.carts.is_riding():
+		_world.carts.get_out()
+		return true
 	var cell := target_cell()
 	if _lay(cell):
 		return true
 	if not _world.player.boating and (_world.building.interact(cell) or _world.landmarks.interact(cell) \
-			or _world.caves.interact(cell)):
+			or _world.caves.interact(cell) or _world.lifts.interact(cell)):
 		return true
 	var id := held_piece()
 	if id == Hammer.STOREY and not _world.player.boating:

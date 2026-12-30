@@ -306,7 +306,7 @@ Life and finds:
 
 - Danger follows light: creatures avoid lit places, so torches and lamps are how you claim ground.
 - Cracked rock looks cracked and drops when hit nearby, with a second of warning.
-- Rails are placed like floor; a cart carries you or a chest.
+- Rails are placed like floor; a cart carries you or a chest. *(built, D-124: `carts.gd`; lifts between levels in `lifts.gd`)*
 
 ---
 

@@ -29,12 +29,12 @@ func _init(world: Node2D) -> void:
 	_world = world
 
 
-## Walls, fences and floors. Paths are drawn freely instead, and the rest goes one at a time.
+## Walls, fences, floors and rails. Paths are drawn freely instead, and the rest goes one at a time.
 static func can_drag(piece: String) -> bool:
 	if not Building.PIECES.has(piece):
 		return false
 	var shape := piece.get_slice("_", piece.get_slice_count("_") - 1)
-	return shape in ["wall", "halfwall", "fence", "floor", "table", "counter", "bench"]
+	return shape in ["wall", "halfwall", "fence", "floor", "table", "counter", "bench", "rails"]
 
 
 func is_active() -> bool:
@@ -76,7 +76,13 @@ func move(cell: Vector2i) -> void:
 static func shape(piece: String, a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var box := Rect2i(a.min(b), (a - b).abs() + Vector2i.ONE)
 	var cells: Array[Vector2i]
-	if Building.is_cover(piece) or piece.ends_with("table"):
+	if piece == "rails":   # there and round one corner, the long way first
+		var corner := Vector2i(b.x, a.y) if box.size.x >= box.size.y else Vector2i(a.x, b.y)
+		cells = BuildTools.filled(Rect2i(a.min(corner), (a - corner).abs() + Vector2i.ONE))
+		for cell in BuildTools.filled(Rect2i(b.min(corner), (b - corner).abs() + Vector2i.ONE)):
+			if cell != corner:
+				cells.append(cell)
+	elif Building.is_cover(piece) or piece.ends_with("table"):
 		cells = BuildTools.filled(box)
 	elif box.size.x > 2 and box.size.y > 2:
 		cells = BuildTools.outline(box)

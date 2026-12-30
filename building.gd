@@ -7,18 +7,20 @@ extends RefCounted
 const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
 	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH",
 	"anvil": "ANVIL", "stepping_stones": "STEPPING_STONES", "boardwalk": "BOARDWALK", "cobbles": "COBBLES",
-	"bricks": "BRICKS", "ladder": "LADDER", "stairs": "STAIRS", "rope": "HANGING_ROPE", "bridge": "BRIDGE", "mine_shaft": "MINE_SHAFT"}
+	"bricks": "BRICKS", "ladder": "LADDER", "stairs": "STAIRS", "rope": "HANGING_ROPE", "bridge": "BRIDGE", "mine_shaft": "MINE_SHAFT",
+	"rails": "RAILS", "mine_cart": "MINE_CART", "chest_cart": "CHEST_CART", "lift": "LIFT"}
 ## With the walls, doors and floors of every wood and stone added.
 static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4, "mine_shaft": 5,
+	"rails": 2, "mine_cart": 3, "chest_cart": 3, "lift": 5,
 	"window": 3, "halfwall": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
 	"table": 3, "counter": 3, "bench": 3, "chair": 2, "stool": 2, "bookshelf": 3, "cupboard": 3, "barrel": 3, "planter": 2, "lamp": 2}
 const HAMMER_HITS := 2     # for anything it can build
 const STONE_ROWS := [6, 14]   # of walls.png: stone and brick
 const STONE_EXTRA := 3     # hits more than the same piece of wood takes
-const STONE_PIECES: Array[String] = ["furnace", "anvil", "stepping_stones", "cobbles", "bricks"]
+const STONE_PIECES: Array[String] = ["furnace", "anvil", "stepping_stones", "cobbles", "bricks", "rails", "mine_cart", "chest_cart", "lift"]
 const ROOM_LIMIT := 400    # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 
@@ -238,6 +240,13 @@ func can_place(id: String, cell: Vector2i) -> bool:
 func why_not(id: String, cell: Vector2i) -> String:
 	if id == "mine_shaft" and _world.caves.shaft_problem(cell) != "":
 		return _world.caves.shaft_problem(cell)
+	if id == "lift":
+		if _world.lifts.problem(cell) != "":
+			return _world.lifts.problem(cell)
+		if _world.lifts.goes_deeper(cell):
+			return ""
+	if id in ["rails", "mine_cart", "chest_cart"] and _world.carts.problem(id, cell) != "":
+		return _world.carts.problem(id, cell)
 	if _world.storeys.is_gap(cell):
 		if not is_cover(id):
 			return "There is no floor here. Lay one first"
@@ -402,6 +411,9 @@ func interact(cell: Vector2i) -> bool:
 	var def := TileDefs.get_def(type)
 	if def.has("seat"):
 		_world.furniture.sit(cell)
+		return true
+	if def.has("cart") and not def.has("holds"):
+		_world.carts.board(cell)
 		return true
 	if def.has("holds"):
 		_world.effects.pop(_world._chunks.objects.get(cell))

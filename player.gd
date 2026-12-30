@@ -83,6 +83,13 @@ var _hop_time := 0.0
 var _hop_left := 0.0
 var _seat := Vector2.INF       # where you sit (furniture.gd), INF when you don't
 var _rose_from := Vector2.ZERO # and where you stood before
+## What moves you instead of your legs: a mine cart (carts.gd) or a lift that waits (lifts.gd).
+var raised := 0.0          # px off the ground: the floor of the cart
+var carried: RefCounted = null:
+	set(value):
+		carried = value
+		_shadow.visible = value == null and not boating
+		_sprite.position = _rest()
 var rooted := false        # the keys move the free camera instead
 ## Set by the mouse (hand_controls.gd): overrides the walking direction. Zero = not aiming.
 var aim := Vector2i.ZERO
@@ -348,7 +355,7 @@ func set_boating(on: bool) -> void:
 
 ## Where the picture hangs from the feet: a little higher while you fly.
 func _rest() -> Vector2:
-	return SPRITE_OFFSET + (Vector2(0, -FLY_HEIGHT) if noclip else Vector2.ZERO)
+	return SPRITE_OFFSET + (Vector2(0, -FLY_HEIGHT) if noclip else Vector2(0, -raised))
 
 
 ## Called by the world when health reaches zero.
@@ -402,7 +409,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## True while Shift is held and the player is trying to move.
 func wants_sprint() -> bool:
-	return not dead and not locked and not boating and not guarding and not drawing \
+	return not dead and not locked and not boating and carried == null and not guarding and not drawing \
 		and (_running if GameSettings.run_toggle else Input.is_action_pressed("sprint")) \
 		and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
 
@@ -506,6 +513,8 @@ func _update_hit_recovery(delta: float) -> void:
 	_invulnerable = maxf(0.0, _invulnerable - delta)
 	var hidden := _invulnerable > 0.0 and fmod(_invulnerable, BLINK_SECONDS) > BLINK_SECONDS * 0.5
 	_sprite.self_modulate.a = 0.25 if hidden else 1.0
+	if carried != null:
+		_knock_time = 0.0   # a cart keeps to its rails
 	if _knock_time <= 0.0:
 		return
 	var step := _knock_velocity * minf(delta, _knock_time)
@@ -546,6 +555,15 @@ func _physics_process(delta: float) -> void:
 	if _hop_left > 0.0:
 		_fly_on(delta)
 		return
+	if carried != null:
+		var steer := Vector2.ZERO if locked or rooted else Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		if aim != Vector2i.ZERO and not locked:
+			facing = aim
+		elif steer != Vector2.ZERO:
+			facing = Vector2i(int(signf(steer.x)), 0) if absf(steer.x) > absf(steer.y) else Vector2i(0, int(signf(steer.y)))
+		_update_animation(false)
+		carried.carry(steer, delta)
+		return
 	if locked:
 		if boating:
 			_ride(Vector2.ZERO, false, delta)  # keeps bobbing behind open menus
@@ -580,7 +598,8 @@ func _physics_process(delta: float) -> void:
 		if world.can_move_to(to):
 			step_to(to)
 	if position == before and step != Vector2.ZERO and not boating:
-		_slip_round(step, world)
+		if (step.x != 0.0 and step.y != 0.0) or not world.carts.push(Vector2i(step.sign()), delta):
+			_slip_round(step, world)
 	if step != Vector2.ZERO and (step.x == 0.0 or step.y == 0.0):
 		var way := Vector2i(step.sign())
 		world.ledges.push(way, Vector2(way).dot(position - before) <= 0.0, delta)
