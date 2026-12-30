@@ -79,7 +79,7 @@ func _lists() -> void:
 		return (data["items"] if data is Dictionary else data).map(func(e: Dictionary) -> String: return prefix + String(e[key]))
 	var missing := func(wanted: Array, shown: Array) -> Array: return wanted.filter(func(k: String) -> bool: return not k in shown)
 	_check(missing.call(ids.call("res://data/items.json", "item:"), keys.call("Things")).is_empty(), "every item is listed")
-	_check(missing.call(ids.call("res://data/tiles.json", "tile:", "name"), keys.call("Build")).is_empty(), "every tile is listed")
+	_check(missing.call(ids.call("res://data/tiles.json", "tile:", "name").filter(func(k: String) -> bool: return not TileDefs.get_def(TileDefs.id_of(k.trim_prefix("tile:"))).get("hidden", false)), keys.call("Build")).is_empty(), "every tile is listed")
 	var alive: Array = keys.call("Life")
 	for file in ["creatures", "water_creatures", "bosses"]:
 		_check(missing.call(ids.call("res://data/%s.json" % file, "life:"), alive).is_empty(), "every one of %s is listed" % file)

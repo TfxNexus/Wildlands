@@ -129,6 +129,90 @@
 			{"item": "hide", "min": 1, "max": 1, "chance": 0.6, "rarity": "common"},
 			{"item": "silver_ore", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"}
 		],
+		"granite_caves_chest": [
+			{"item": "torch", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"},
+			{"item": "ore", "min": 3, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "coal", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "quartz_rough", "min": 1, "max": 2, "chance": 0.3, "rarity": "uncommon"}
+		],
+		"root_caves_chest": [
+			{"item": "torch", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"},
+			{"item": "copper_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "rope", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"},
+			{"item": "silk", "min": 2, "max": 4, "chance": 0.6, "rarity": "common"},
+			{"item": "amber_rough", "min": 1, "max": 2, "chance": 0.4, "rarity": "uncommon"}
+		],
+		"ice_caves_chest": [
+			{"item": "torch", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"},
+			{"item": "silver_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "frost_bell", "min": 1, "max": 3, "chance": 0.7, "rarity": "common"},
+			{"item": "quartz_rough", "min": 1, "max": 3, "chance": 0.4, "rarity": "uncommon"}
+		],
+		"sandstone_halls_chest": [
+			{"item": "torch", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "stone_pear", "min": 1, "max": 3, "chance": 0.7, "rarity": "common"},
+			{"item": "ruby_rough", "min": 1, "max": 2, "chance": 0.35, "rarity": "uncommon"}
+		],
+		"fungus_bogs_chest": [
+			{"item": "torch", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"},
+			{"item": "mushroom", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "puffball", "min": 2, "max": 3, "chance": 0.8, "rarity": "common"},
+			{"item": "herb", "min": 2, "max": 4, "chance": 0.8, "rarity": "common"},
+			{"item": "emerald_rough", "min": 1, "max": 2, "chance": 0.35, "rarity": "uncommon"}
+		],
+		"sea_caves_chest": [
+			{"item": "torch", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"},
+			{"item": "tin_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "sea_grapes", "min": 2, "max": 4, "chance": 0.7, "rarity": "common"},
+			{"item": "sapphire_rough", "min": 1, "max": 2, "chance": 0.35, "rarity": "uncommon"}
+		],
+		"glowcap_forest_chest": [
+			{"item": "steel_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"},
+			{"item": "glowcap", "min": 4, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "emerald_rough", "min": 1, "max": 3, "chance": 0.5, "rarity": "uncommon"}
+		],
+		"crystal_fields_chest": [
+			{"item": "steel_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"},
+			{"item": "crystal", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "glass_lily", "min": 1, "max": 3, "chance": 0.7, "rarity": "common"},
+			{"item": "sapphire_rough", "min": 1, "max": 2, "chance": 0.4, "rarity": "uncommon"},
+			{"item": "emerald_rough", "min": 1, "max": 2, "chance": 0.4, "rarity": "uncommon"}
+		],
+		"sunless_sea_chest": [
+			{"item": "steel_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"},
+			{"item": "silver_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "tuna", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
+			{"item": "sapphire_rough", "min": 1, "max": 3, "chance": 0.5, "rarity": "uncommon"}
+		],
+		"buried_city_chest": [
+			{"item": "steel_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"},
+			{"item": "gold_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "bronze_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "ghost_orchid", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
+			{"item": "ruby_rough", "min": 1, "max": 3, "chance": 0.5, "rarity": "uncommon"},
+			{"item": "steel_sword", "min": 1, "max": 1, "chance": 0.08, "rarity": "rare"}
+		],
 		"mine_chest": [
 			{"item": "iron_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
 			{"item": "coal", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},

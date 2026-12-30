@@ -18,6 +18,7 @@ const DOUBLE_TAP := 0.3        # seconds
 const KEEP_CLOSE := 26.0       # px: how near a follower comes
 const FOLLOW_SPEED := 60.0
 const HIGH_RINGS := 22      # chunks looked at for a hill or a peak
+const PLACE_RINGS := 40       # areas of cave_places.gd
 const SITE_RINGS := 8          # areas searched around you for a landmark
 
 var god := true
@@ -314,7 +315,7 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft"])
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft"])
 	found.append_array(CUTS.keys())
 	for region in CaveRegions.NAMES + CaveRegions.DEEP_NAMES:
 		found.append(region.to_lower())
@@ -400,6 +401,18 @@ func _find_below(kind: String) -> bool:
 	return true
 
 
+## In front of the nearest one of the places that belong to a region.
+func _find_place(id: String) -> bool:
+	var here := Levels.on(_above(), Levels.DEEPS if CavePlaces.def_of(id)["region"] in CaveRegions.DEEP_NAMES else Levels.CAVES)
+	var place: Dictionary = {} if _world.map == null else _world.map.generator.places_of(here).nearest(id, here, PLACE_RINGS)
+	if place.is_empty():
+		_world.hud.toast("None here. New worlds have them")
+		return false
+	var chest := CavePlaces.cells_of(place, CavePlaces.CHEST)[0]
+	teleport(chest + Vector2i.DOWN)
+	return true
+
+
 ## The nearest cave or part of the Deeps of a kind, a place in the names of its level.
 func _find_region(kind: int, regions: CaveRegions, level: int) -> bool:
 	var here := _above()
@@ -469,6 +482,8 @@ func _find_high(kind: String) -> bool:
 func find_site(type: String) -> bool:
 	if CaveGenerator.PLACES.has(type):
 		return _find_below(type)
+	if type in CavePlaces.ids():
+		return _find_place(type)
 	if CaveRegions.kind_named(type) >= 0:
 		return _find_region(CaveRegions.kind_named(type), _world.regions, Levels.CAVES)
 	if CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES) >= 0:

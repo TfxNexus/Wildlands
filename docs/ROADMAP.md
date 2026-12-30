@@ -210,7 +210,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Shapes worth exploring: halls, winding passages, chasms, underground rivers, bridges (D-119)
 - [x] Every region has its own plant, ore and light colour (D-120)
 - [x] Every region has its own three creatures (D-121)
-- [ ] Every region has its own two places
+- [x] Every region has its own two places (D-122)
 - [ ] Ten new underground places built from blueprints, among them camp, collapsed mine, shrine, nest, library and forge
 - [ ] Mine carts and rails; lifts between levels
 - [ ] Cave-ins only where the rock looks cracked, never at random

@@ -68,6 +68,11 @@ func chasms_of(cell: Vector2i) -> Chasms:
 	return _caves.deeps.chasms if Levels.is_deep(cell) else _caves.chasms
 
 
+## The special places of the level a cell is on.
+func places_of(cell: Vector2i) -> CavePlaces:
+	return _caves.deeps.places if Levels.is_deep(cell) else _caves.places
+
+
 ## The kind of cave below a cell: a place in CaveRegions.NAMES.
 func cave_kind(cell: Vector2i) -> int:
 	return _caves.kinds.at(cell)

@@ -824,3 +824,15 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Two new habits, not thirty:** `"sleeps": n` (looks like a part of the cave until you are within n pixels or hit it, then needs half a second to get up, no health bar before) and `"behaviour": "spit"` (keeps its distance and shoots like the spitter, which now shares that code in `creature.gd`). `"heavy"` is hardly pushed back, `"glow"` gives light.
 - **Loot is made of things that exist.** No new items: a new material needs a use first.
 - **Art:** new figures in `tools/draw_cave_creatures.py`, printed by `draw_creatures.py`. The last picture of dying is also the sleeping one, so sheets keep their layout. Colours follow the region, so many are not on the shared palette, which is older than the regions.
+
+## D-122: Two special places for every region
+- **Date:** 2026-12-30
+- **Status:** built, waiting for the owner's check
+- **Context:** Underground there were only mines and grottos, the same everywhere. The last of the three steps of D-120.
+- **Decision:** Twenty places as rows of letters in `data/cave_places.json`, put into the land by `cave_places.gd`. The caves are divided into areas of 32 x 32 tiles; those with a mine or grotto keep it, the others get one of the two places of their region if there is room. Nearly every area now has something.
+- **Always reachable:** a place needs a border with open floor beside the caves around it, no water or chasm inside, and its outer ring is floor. In the buried city it takes the room of a house, with the doorway to the street. The test walks out of them.
+- **One big picture for each:** 96 x 96 px on one tile (`cave_places.png`). The tiles beside it are `PLACE_PART`, which only block; that tile is `"hidden"`, so the creative panel leaves it out.
+- **Furniture that comes with the land** stands on cave floor (`WorldData._land`), so it can be taken once and leaves floor behind.
+- **Guards** (`place_guards.gd`) come while the place is still out of view and only until its chests are open. They are ordinary creatures of the region.
+- **Which worlds:** those with `world_gen` 13, which was never released, so there is no new version.
+- **Art is sculpted, not drawn:** `tools/sculpt_big.py` builds things from boxes, tubes and balls and lights them, for depth and edges that match without effort. Use it for the next big things too.

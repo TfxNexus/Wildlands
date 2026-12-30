@@ -455,7 +455,7 @@ func target_cell() -> Vector2i:
 func ground_type(cell: Vector2i) -> int:
 	cell = heights.real(cell)
 	var top := get_tile(cell)  # loads the map there
-	var type := data.ground(cell) if data.places.has(cell) else top
+	var type := data.ground(cell) if data.places.has(cell) or Levels.is_cave(cell) else top
 	return original_tile(cell) if TileDefs.get_def(type).has("dig") else type  # dug earth keeps its ground
 
 

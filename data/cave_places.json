@@ -1,0 +1,181 @@
+[
+	{"id": "collapsed mine", "name": "a collapsed mine", "region": "Granite caves", "thing": "FALLEN_MINE", "guard": "rock_golem", "chest": "granite_caves_chest", "rows": [
+		".........",
+		".#.....#.",
+		"...%%%...",
+		".o.%X%.C.",
+		".ob.g....",
+		".#.....#.",
+		"........."
+	]},
+	{"id": "old forge", "name": "an old forge, still warm", "region": "Granite caves", "thing": "GREAT_FORGE", "guard": "bat", "chest": "granite_caves_chest", "rows": [
+		".........",
+		".O.%%%.O.",
+		"...%X%...",
+		".f.....a.",
+		".b.g.g.C.",
+		"........."
+	]},
+	{"id": "lost camp", "name": "somebody's lost camp", "region": "Root caves", "thing": "OLD_TENT", "guard": "centipede", "chest": "root_caves_chest", "rows": [
+		"..........",
+		".b.%%%..e.",
+		"...%X%....",
+		".C.....ts.",
+		"....g.....",
+		".........."
+	]},
+	{"id": "giant nest", "name": "a giant nest", "region": "Root caves", "thing": "GIANT_NEST", "guard": "spider", "chest": "root_caves_chest", "rows": [
+		".........",
+		"...%%%...",
+		".o.%X%.o.",
+		".g.....g.",
+		"...C...p.",
+		"........."
+	]},
+	{"id": "frozen ship", "name": "a ship in the ice", "region": "Ice caves", "thing": "ICE_SHIP", "guard": "ice_hound", "chest": "ice_caves_chest", "rows": [
+		"...........",
+		"..%%%%%..p.",
+		"..%%X%%....",
+		".b......C..",
+		"....g..g.b.",
+		"..........."
+	]},
+	{"id": "ice shrine", "name": "an ice shrine", "region": "Ice caves", "thing": "ICE_ALTAR", "guard": "ice_golem", "chest": "ice_caves_chest", "rows": [
+		".........",
+		".*.%%%.*.",
+		"...%X%...",
+		".*.....*.",
+		"..p.C.p..",
+		"....g....",
+		"........."
+	]},
+	{"id": "forgotten tomb", "name": "a forgotten tomb", "region": "Sandstone halls", "thing": "OLD_TOMB", "guard": "sand_worm", "chest": "sandstone_halls_chest", "rows": [
+		".........",
+		".O.%%%.O.",
+		"...%X%...",
+		".O.....O.",
+		".g..C..g.",
+		"........."
+	]},
+	{"id": "buried market", "name": "a buried market", "region": "Sandstone halls", "thing": "MARKET_STALL", "guard": "sand_lizard", "chest": "sandstone_halls_chest", "rows": [
+		"...........",
+		".%%%...%%%.",
+		".%X%...%X%.",
+		".....C.....",
+		".b..g..g.b.",
+		".u......ts.",
+		"..........."
+	]},
+	{"id": "hermit's hut", "name": "a hermit's hut", "region": "Fungus bogs", "thing": "HERMIT_HUT", "guard": "toad", "chest": "fungus_bogs_chest", "rows": [
+		".........",
+		".%%%.p.p.",
+		".%X%.....",
+		".....p.p.",
+		".ts.g..C.",
+		".b...b...",
+		"........."
+	]},
+	{"id": "fungus ring", "name": "a fungus ring", "region": "Fungus bogs", "thing": "GREAT_TOADSTOOL", "guard": "capling", "chest": "fungus_bogs_chest", "rows": [
+		"...........",
+		"...T...T...",
+		"...........",
+		".T...g...T.",
+		".....C.....",
+		".T...g...T.",
+		"...........",
+		"...T...X...",
+		"..........."
+	]},
+	{"id": "smugglers' den", "name": "a smugglers' den", "region": "Sea caves", "thing": "SMUGGLER_CRATES", "guard": "blue_crab", "chest": "sea_caves_chest", "rows": [
+		"...........",
+		"..%%X%%....",
+		".........b.",
+		".e..ts..C..",
+		".b.g..g....",
+		"..........."
+	]},
+	{"id": "drowned wreck", "name": "a drowned wreck", "region": "Sea caves", "thing": "CAVE_WRECK", "guard": "salt_jelly", "chest": "sea_caves_chest", "rows": [
+		"...........",
+		"..%%%%%..p.",
+		"..%%X%%....",
+		".w......C..",
+		".www.g..g..",
+		"..........."
+	]},
+	{"id": "mushroom village", "name": "a village of mushroom houses", "region": "Glowcap forest", "thing": "SHROOM_HOUSE", "guard": "sporeling", "chest": "glowcap_forest_chest", "rows": [
+		".............",
+		".%%%.....%%%.",
+		".%X%..C..%X%.",
+		".............",
+		".g...%%%...g.",
+		".G...%X%...G.",
+		".............",
+		"......g......",
+		"............."
+	]},
+	{"id": "moon spring", "name": "a moon spring", "region": "Glowcap forest", "thing": "MOON_SPRING", "guard": "glow_beetle", "chest": "glowcap_forest_chest", "rows": [
+		".........",
+		".G.%%%.G.",
+		"...%X%...",
+		".........",
+		".G.gCg.G.",
+		"........."
+	]},
+	{"id": "crystal library", "name": "a crystal library", "region": "Crystal fields", "thing": "CRYSTAL_SHELVES", "guard": "shard_bat", "chest": "crystal_fields_chest", "rows": [
+		".............",
+		".%%X%%.%%X%%.",
+		".............",
+		"..ts..C..ts..",
+		"...g.....g...",
+		".*.........*.",
+		"............."
+	]},
+	{"id": "great geode", "name": "a great geode", "region": "Crystal fields", "thing": "GREAT_GEODE", "guard": "crystal_crab", "chest": "crystal_fields_chest", "rows": [
+		"...........",
+		".*.%%%%%.*.",
+		"...%%X%%...",
+		"...........",
+		".*.g.C.g.*.",
+		"..........."
+	]},
+	{"id": "lost lighthouse", "name": "a lighthouse that still burns", "region": "Sunless sea", "thing": "LOST_LIGHTHOUSE", "guard": "lantern_jelly", "chest": "sunless_sea_chest", "rows": [
+		".........",
+		"...%%%.b.",
+		"...%X%...",
+		".........",
+		".Cg...gp.",
+		"........."
+	]},
+	{"id": "giant bones", "name": "the bones of a giant", "region": "Sunless sea", "thing": "GIANT_BONES", "guard": "abyss_crab", "chest": "sunless_sea_chest", "rows": [
+		"...........",
+		"..%%%%%..p.",
+		"..%%X%%....",
+		"...........",
+		".p..g...C..",
+		"..........."
+	]},
+	{"id": "great hall", "name": "the great hall", "region": "Buried city", "thing": "OLD_THRONE", "guard": "stone_guard", "chest": "buried_city_chest", "house": true, "rows": [
+		"WWWWWWWWWWWWW",
+		"W....%%%....W",
+		"W.L..%X%..L.W",
+		"W........C..W",
+		"W.O.......O.W",
+		"W...........W",
+		"W.O.......O.W",
+		"W..g.....g..W",
+		"W...........W",
+		"WWWWW...WWWWW"
+	]},
+	{"id": "vault", "name": "the vault of the city", "region": "Buried city", "thing": "GOLD_HOARD", "guard": "stone_guard", "chest": "buried_city_chest", "house": true, "rows": [
+		"WWWWWWWWWWWWW",
+		"W....%%%....W",
+		"W.L..%X%..L.W",
+		"W..C.....C..W",
+		"W...........W",
+		"WWWWW...WWWWW",
+		"W..g.....g..W",
+		"W.O.......O.W",
+		"W...........W",
+		"WWWWW...WWWWW"
+	]}
+]

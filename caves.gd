@@ -15,6 +15,7 @@ var _world: Node2D
 const LIGHT_SPEED := 0.08   # how fast the light takes the colour of the next region, per second
 
 var _lit_level := 0
+var _guards: PlaceGuards
 var under := false  # the player is underground
 var _place := ""    # the underground place you are in
 var _told_water := false  # the drinking hint has been shown
@@ -27,6 +28,7 @@ var _shafts := {}         # ladder -> [the ray, its light]
 
 func _init(world: Node2D) -> void:
 	_world = world
+	_guards = PlaceGuards.new(world)
 	world.tile_changed.connect(func(cell: Vector2i, was: int, now: int) -> void:
 		if was == TileDefs.id_of(SHAFT) and now != was:
 			world.digging.close_below(cell))
@@ -65,12 +67,32 @@ func update() -> void:
 		_told_water = true
 		_world.hud.toast("Fresh water. Point at it and right click to drink", 4.0)
 	_tell_region(here)
-	var found := CaveGenerator.place_at(GameState.world_seed, _world.world_to_cell(_world.player.position))
+	if under:
+		_guards.update(_world.get_process_delta_time())
+	var found := place_at(_world.world_to_cell(_world.player.position))
 	var kind: String = "" if found.is_empty() else found[0]
 	if kind != _place:
 		_place = kind
 		if kind != "":
-			_world.hud.toast("You found %s" % CaveGenerator.PLACE_NAMES[kind], 3.0)
+			_world.hud.toast("You found %s" % CaveGenerator.PLACE_NAMES.get(kind, CavePlaces.def_of(kind).get("name", "")), 3.0)
+
+
+## The place underground that covers a cell, as [kind, letter], or [].
+func place_at(cell: Vector2i) -> Array:
+	var place := CaveGenerator.place_at(GameState.world_seed, cell)
+	if Levels.is_deep(cell) and not place.is_empty() and place[0] == "mine":
+		place = []   # there are no mines in the Deeps
+	if not place.is_empty() or _world.map == null or not Levels.is_cave(cell):
+		return place
+	return _world.map.generator.places_of(cell).at(cell)
+
+
+## The drop table of a chest underground.
+func _loot_of(cell: Vector2i) -> String:
+	var place := place_at(cell)
+	if place.is_empty():
+		return "mine_chest"
+	return CavePlaces.def_of(place[0]).get("chest", "grotto_chest" if place[0] == "grotto" else "mine_chest")
 
 
 ## Names the kind of cave when you have been in it for a moment, once for each until you go up.
@@ -127,11 +149,9 @@ func interact(cell: Vector2i) -> bool:
 		enter(cell)
 		return true
 	if _world.get_tile(cell) == _world.T.CAVE_CHEST:
-		var place := CaveGenerator.place_at(GameState.world_seed, cell)
 		_world.set_tile(cell, _world.T.CAVE_CHEST_OPEN)
 		_world.audio.play("craft")
-		_world._gathering.give(DropTables.roll("grotto_chest" if not place.is_empty() and place[0] == "grotto"
-			else "mine_chest"), _world.cell_to_world(cell + Vector2i.DOWN))
+		_world._gathering.give(DropTables.roll(_loot_of(cell)), _world.cell_to_world(cell + Vector2i.DOWN))
 		return true
 	if _world.get_tile(cell) != _world.T.CAVE_EXIT:
 		return false

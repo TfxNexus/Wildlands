@@ -287,6 +287,8 @@ Regions and look: `docs/WORLD_LAYERS.md`, section 5.
 
 **Shapes underground** *(built, D-119; worlds from `world_gen` 13)*: rivers with banks, chasms, old rope bridges over both, and great halls in the caves. Keep walking against a chasm in the caves for about a second (`chasm` in `data/balance.json`) and you fall into the Deeps right below, for 22 health; the game warns you first. Chasms in the Deeps only stop you. A rope bridge of your own crosses chasms and water underground, up to 16 tiles, one piece per tile.
 
+**Places** *(built, D-122)*: two for each region, in `data/cave_places.json`, each with one big thing, a chest with its own table (`<region>_chest`) and guards until the chest is open. The table below is the older wish list; its places are built.
+
 Life and finds:
 
 | Region | Plant | Ore or gem | Creatures | Places |

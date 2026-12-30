@@ -36,13 +36,20 @@ func at(cell: Vector2i) -> Array:
 	if places.has(cell):
 		var place: Array = places[cell].duplicate()
 		if place[GROUND] == NOTHING:
-			place[GROUND] = _bare(int(base.get(cell, 0)))
+			place[GROUND] = _bare(_land(cell, int(base.get(cell, 0)))[GROUND])
 		return place
-	return [int(tiles.get(cell, 0)), NOTHING, NOTHING]
+	return _land(cell, int(tiles.get(cell, 0)))
+
+
+## A tile as the map made it. Furniture in a place underground (cave_places.gd) stands on the floor.
+static func _land(cell: Vector2i, type: int) -> Array:
+	if Levels.is_cave(cell) and slot_of(type) == OBJECT:
+		return [TileDefs.id_of("CAVE_FLOOR"), NOTHING, type]
+	return [type, NOTHING, NOTHING]
 
 
 func ground(cell: Vector2i) -> int:
-	return at(cell)[GROUND] if places.has(cell) else int(tiles.get(cell, 0))
+	return at(cell)[GROUND] if places.has(cell) or Levels.is_cave(cell) else int(tiles.get(cell, 0))
 
 
 func cover(cell: Vector2i) -> int:
@@ -59,7 +66,7 @@ func put(cell: Vector2i, type: int) -> void:
 	for above in range(slot + 1, 3):
 		place[above] = NOTHING
 	tiles[cell] = type
-	if place == [int(base.get(cell, 0)), NOTHING, NOTHING]:
+	if place == _land(cell, int(base.get(cell, 0))):
 		places.erase(cell)
 	else:
 		places[cell] = place

@@ -151,6 +151,8 @@ func _build_build() -> void:
 	_button(_search_box(), "Blueprints", _show_plans.bind(true))
 	var grid := _card_grid(_height())
 	for tile in TileDefs.names():
+		if TileDefs.get_def(TileDefs.id_of(tile)).get("hidden", false):
+			continue   # only the room that a big thing takes up
 		_card(grid, CreativePictures.tile(TileDefs.id_of(tile)), tile.capitalize(), "tile:" + tile, _pick_brush.bind(tile), kind_of_tile(tile))
 	_note("Click a tile and build with the mouse. Right click: star it")
 

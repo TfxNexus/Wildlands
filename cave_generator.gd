@@ -34,6 +34,7 @@ const HALL := 0.36   # noise above this is a great hall, from Chasms.GEN on
 var deeps: DeepGenerator   # the level below
 var chasms: Chasms
 var kinds: CaveKinds       # set by the endless map; without it all caves are alike
+var places: CavePlaces     # those of each kind of cave (D-122); the mines and grottos are here
 var _seed: int
 var _tunnels: FastNoiseLite
 var _rooms: FastNoiseLite
@@ -49,6 +50,9 @@ func _init(world_seed: int) -> void:
 	deeps = DeepGenerator.new(world_seed, self)
 	chasms = Chasms.new(world_seed, func(cell: Vector2i) -> bool: return is_plain(cell),
 		func(_cell: Vector2i, _what: String) -> bool: return true)
+	places = CavePlaces.new(world_seed, CaveRegions.NAMES, func(cell: Vector2i) -> int: return kinds.at(cell),
+		func(cell: Vector2i) -> bool: return _dug_at(cell) == TileDefs.id_of("CAVE_FLOOR"),
+		func(cell: Vector2i) -> bool: return not chasms.is_gap(cell), func(area: Vector2i) -> bool: return kinds == null or kind_in(world_seed, area) != "")
 	_halls = WorldGenerator._noise(world_seed + 24, 0.02)
 	_pillars = WorldGenerator._noise(world_seed + 25, 0.17)
 	_tunnels = WorldGenerator._noise(world_seed + 11, 0.045)
@@ -67,15 +71,27 @@ static func place_at(world_seed: int, cell: Vector2i) -> Array:
 	if rules < 5:
 		return []
 	var region := Vector2i(floori(float(cell.x) / REGION), floori(float(cell.y) / REGION))
-	var roll := hash(Vector3i(region.x, region.y, world_seed))
-	if roll % 100 >= PLACE_PERCENT:
+	var kind := kind_in(world_seed, region)
+	if kind == "":
 		return []
-	var kind := "mine" if (roll >> 7) & 1 else "grotto"
+	var roll := hash(Vector3i(region.x, region.y, world_seed))
 	var at := cell - region * REGION - Vector2i(4 + (roll >> 8) % 18, 4 + (roll >> 16) % 18)
 	var layout: Array = PLACES[kind]
 	if at.x < 0 or at.y < 0 or at.y >= layout.size() or at.x >= String(layout[0]).length():
 		return []
 	return [kind, String(layout[at.y])[at.x]]
+
+
+## "mine" or "grotto" where a part of the map has one, or "".
+static func kind_in(world_seed: int, region: Vector2i) -> String:
+	var roll := hash(Vector3i(region.x, region.y, world_seed))
+	return "" if roll % 100 >= PLACE_PERCENT else "mine" if (roll >> 7) & 1 else "grotto"
+
+
+## The same, and those of cave_places.gd.
+func any_place_at(cell: Vector2i) -> Array:
+	var place := place_at(_seed, cell)
+	return place if not place.is_empty() else places.at(cell)
 
 
 func tile_at(cell: Vector2i) -> int:
@@ -86,6 +102,9 @@ func tile_at(cell: Vector2i) -> int:
 	var place := place_at(_seed, cell)
 	if not place.is_empty():
 		return TileDefs.id_of(KEY[place[1]])
+	place = places.at(cell)
+	if not place.is_empty():
+		return TileDefs.id_of(CavePlaces.tile_for(place[0], place[1], PLANTS[kinds.at(cell)], RICH[kinds.at(cell)]))
 	var bridge := chasms.bridge_at(cell)
 	if bridge != "":
 		return TileDefs.id_of(bridge)
@@ -155,4 +174,4 @@ func gem_of(cell: Vector2i) -> String:
 
 ## Bare floor, with no place on it.
 func is_plain(cell: Vector2i) -> bool:
-	return place_at(_seed, cell).is_empty() and _dug_at(cell) == TileDefs.id_of("CAVE_FLOOR")
+	return any_place_at(cell).is_empty() and _dug_at(cell) == TileDefs.id_of("CAVE_FLOOR")

@@ -10,6 +10,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Special places underground (2.7)**
+- **Twenty new places to find**, two in each kind of cave and each region of the Deeps: a collapsed mine and an old forge, a lost camp and a giant nest, a ship in the ice and an ice shrine, a tomb and a buried market, a hermit's hut and a ring of giant toadstools, a smugglers' den and a drowned wreck, a village of mushroom houses and a moon spring, a crystal library and a great geode, a lighthouse and the bones of a giant, and a great hall and a vault in the buried city.
+- **Each has a chest** with things that fit its region, and creatures that live there until the chest has been opened. The old mines and grottos are still there.
+- The furniture in them is real: use the furnace and anvil, or take them with you.
+- All of them have a Go button in the creative panel. New worlds only.
+
 **Creatures of every region (2.7)**
 - **28 new creatures.** Each kind of cave and each region of the Deeps now has three of its own, from stone beetles and root rats to stalkers, a huge abyss crab and the bronze guards of the buried city. Bats now live in granite caves and spiders in root caves.
 - **Some sleep.** Golems look like a heap of stones, sand worms like a mound, caplings and sporelings like a mushroom, guards like a broken statue. Come close or hit them and they get up.

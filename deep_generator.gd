@@ -41,6 +41,7 @@ var _pillars: FastNoiseLite
 var _lakes: FastNoiseLite
 var _gems: FastNoiseLite
 var chasms: Chasms
+var places: CavePlaces
 var _regions := FastNoiseLite.new()
 var _known := {}   # cell -> region
 var _open := {}    # cell -> is_open()
@@ -58,6 +59,10 @@ func _init(world_seed: int, caves: CaveGenerator) -> void:
 	_gems = WorldGenerator._noise(world_seed + 48, 0.13)
 	chasms = Chasms.new(world_seed + 500, func(cell: Vector2i) -> bool: return is_open(cell) and _is_clear(cell),
 		func(cell: Vector2i, what: String) -> bool: return region_at(cell) != SEA and (what == "CHASM" or region_at(cell) != CITY))
+	places = CavePlaces.new(world_seed + 500, CaveRegions.DEEP_NAMES, region_at,
+		func(cell: Vector2i) -> bool: return is_open(cell) and not _is_lake(cell),
+		_is_free, func(area: Vector2i) -> bool: return CaveGenerator.kind_in(_seed, area) == "grotto")
+	places.use_blocks(BLOCK, STREET)
 	_regions.seed = world_seed + 49
 	_regions.noise_type = FastNoiseLite.TYPE_CELLULAR
 	_regions.fractal_type = FastNoiseLite.FRACTAL_NONE
@@ -78,6 +83,9 @@ func tile_at(cell: Vector2i) -> int:
 	var place := CaveGenerator.place_at(_seed, cell)
 	if not place.is_empty() and place[0] == "grotto":
 		return TileDefs.id_of(CaveGenerator.KEY[place[1]])
+	place = places.at(cell)
+	if not place.is_empty():
+		return TileDefs.id_of(CavePlaces.tile_for(place[0], place[1], PLANTS[region_at(cell)], RICH[region_at(cell)]))
 	var bridge := chasms.bridge_at(cell)
 	if bridge != "":
 		return TileDefs.id_of(bridge)
@@ -255,14 +263,24 @@ func _has_room(cell: Vector2i) -> bool:
 	if not _caves.is_plain(cell) or not _caves.is_plain(cell + Vector2i(0, 2)):
 		return false
 	for step in LANDING:
-		if not CaveGenerator.place_at(_seed, cell + step).is_empty():
+		if not _caves.any_place_at(cell + step).is_empty():
 			return false
 	return _has_floor(Levels.on(cell, Levels.DEEPS), 2)
 
 
+func _has_grotto(cell: Vector2i) -> bool:
+	var place := CaveGenerator.place_at(_seed, cell)
+	return not place.is_empty() and place[0] == "grotto"
+
+
+## May a place be here? A house of the city must not be in solid rock.
+func _is_free(cell: Vector2i) -> bool:
+	return not chasms.is_gap(cell) and (region_at(cell) != CITY or _halls.get_noise_2d(cell.x, cell.y) > -0.3)
+
+
 ## No water, chasm or place here.
 func _is_clear(cell: Vector2i) -> bool:
-	return not chasms.is_gap(cell) and not _is_lake(cell) and CaveGenerator.place_at(_seed, cell).is_empty()
+	return not chasms.is_gap(cell) and not _is_lake(cell) and not _has_grotto(cell) and places.at(cell).is_empty()
 
 
 func _has_floor(middle: Vector2i, reach: int) -> bool:
