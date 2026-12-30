@@ -38,6 +38,13 @@ SHEETS = {
     "creatures/crab": (40, True), "creatures/bat": (40, True), "creatures/spider": (40, True), "creatures/slime_king": (96, True),
     "creatures/great_boar": (104, True), "creatures/shark": (80, False), "creatures/turtle": (48, False),
     "creatures/jellyfish": (64, False), "creatures/shoal": (40, False),
+    "creatures/stone_beetle": (48, True), "creatures/rock_golem": (56, True), "creatures/root_rat": (48, True), "creatures/centipede": (56, True),
+    "creatures/ice_hound": (64, True), "creatures/ice_golem": (56, True), "creatures/frost_moth": (48, True), "creatures/sand_lizard": (64, True),
+    "creatures/scarab": (40, True), "creatures/sand_worm": (56, True), "creatures/toad": (48, True), "creatures/capling": (48, True),
+    "creatures/bog_slug": (40, True), "creatures/blue_crab": (40, True), "creatures/cave_snail": (48, True), "creatures/salt_jelly": (48, True),
+    "creatures/glow_beetle": (40, True), "creatures/sporeling": (48, True), "creatures/stalker": (64, True), "creatures/crystal_crab": (48, True),
+    "creatures/shard_bat": (40, True), "creatures/crystal_slug": (48, True), "creatures/salamander": (64, True), "creatures/lantern_jelly": (48, True),
+    "creatures/abyss_crab": (64, True), "creatures/stone_guard": (64, True), "creatures/wisp": (48, True), "creatures/grave_hound": (64, True),
 }
 GLASS = ["water", "creatures/shark", "creatures/turtle", "creatures/jellyfish", "creatures/shoal"]  # see-through on purpose
 OWN_SHADOW = ["trees", "rocks", "stones", "plants", "walls", "stumps", "cave_rock", *(name.split("/")[1] for name in SHEETS if name.startswith("creatures/"))]  # drawn in the picture, or not needed

@@ -1,15 +1,22 @@
 class_name Animal
 extends Creature
-## A wild creature. Stats come from data/creatures.json: rabbits flee, the others
-## attack if you come close. The world (parent) provides bodies, in_safe_zone() and `player`.
+## A wild creature. Stats come from data/creatures.json. "behaviour": "flee" runs from you,
+## "chase" attacks if you come close, "spit" keeps its distance and shoots. One that "sleeps"
+## looks like a part of the cave until you are that near. The world (parent) provides bodies,
+## in_safe_zone() and `player`.
 
 signal killed
 signal touched_player(amount: float, from: Vector2)
 
 const SCARED_SECONDS := 2.0   # keeps running this long after being startled
 const HIT_COOLDOWN := 1.2
+const GLOW := 0.35            # more bleaches the creature itself
+const WAKE_SECONDS := 0.5
+const HEAVY_KNOCKBACK := 2.0
 
 var def: Dictionary
+var asleep := false
+var _waking := 0.0         # seconds until it is up
 var _dir := Vector2.ZERO
 var _think := 0.0
 var _scared := 0.0
@@ -23,6 +30,9 @@ func setup(world, creature: Dictionary) -> void:
 	max_hp = hp
 	damage = float(def["damage"])
 	night = def.get("night", false)
+	asleep = def.has("sleeps")
+	if def.get("heavy", false):
+		knockback = HEAVY_KNOCKBACK
 
 
 func _ready() -> void:
@@ -31,6 +41,15 @@ func _ready() -> void:
 	body = Vector2(size[0], size[1])
 	add_child(ContactShadow.new(int(def.get("shadow", 14)), 1.0))
 	add_child(_sprite)
+	if def.has("glow"):   # [radius, colour]
+		add_child(_world.lights.make_light(float(def["glow"][0]), GLOW, Color(def["glow"][1])))
+	if asleep:
+		_show("die", 1.0)
+
+
+## Whether it means harm.
+func hunts() -> bool:
+	return def["behaviour"] != "flee"
 
 
 func _physics_process(delta: float) -> void:
@@ -41,7 +60,9 @@ func _physics_process(delta: float) -> void:
 	# a long animal reaches further to its sides than up or down the screen
 	var reach := float(def.get("reach", CONTACT_RANGE)) * lerpf(0.7, 1.0, absf(to_player.normalized().x))
 	var near := to_player.length() < float(def["range"])
-	var hunts: bool = def["behaviour"] == "chase" and not player.dead and not _world.in_safe_zone(player.global_position)
+	var hunting: bool = hunts() and not player.dead and not _world.in_safe_zone(player.global_position)
+	if _rests(delta, hunting and to_player.length() < float(def.get("sleeps", 0.0)) and not _world.apart(level, global_position)):
+		return
 	_hit_cd = maxf(0.0, _hit_cd - delta)
 	_think -= delta
 	var speed := float(def["wander"])
@@ -55,7 +76,16 @@ func _physics_process(delta: float) -> void:
 			_dir = (-to_player).normalized().rotated(randf_range(-0.7, 0.7))
 	elif is_attacking():
 		_dir = Vector2.ZERO
-	elif hunts and (near or _scared > 0.0):
+	elif hunting and def["behaviour"] == "spit" and (near or _scared > 0.0):
+		_scared -= delta
+		speed = float(def["speed"])
+		_dir = _shooting_place(to_player)
+		if _hit_cd <= 0.0 and near and _clear_shot():
+			_hit_cd = Balance.num("spitter", "cooldown")
+			_face(to_player)
+			_dir = Vector2.ZERO
+			_start_attack()
+	elif hunting and (near or _scared > 0.0):
 		_scared -= delta
 		speed = float(def["speed"])
 		_dir = to_player.normalized() if to_player.length() > reach * 0.8 else Vector2.ZERO
@@ -67,26 +97,58 @@ func _physics_process(delta: float) -> void:
 	elif _think <= 0.0:
 		_think = randf_range(0.8, 2.0)
 		_dir = Vector2.ZERO if randf() < 0.5 else Vector2.from_angle(randf() * TAU)
-	if _attack_lands(delta, to_player.length(), reach) and hunts:
-		touched_player.emit(damage, global_position)
+	var spits: bool = def["behaviour"] == "spit"
+	if _attack_lands(delta, to_player.length(), INF if spits else reach) and hunting:
+		if spits:
+			_shoot(damage * Difficulty.damage_scale(_world.difficulty_level()), float(def["range"]), Color(def["shot"]))
+		else:
+			touched_player.emit(damage, global_position)
 	_move(_dir * speed * delta)
 	_face(_dir)
 	_pose(delta, _dir != Vector2.ZERO)
 
 
+## Sleeps until something wakes it, and then takes a moment to get up. True meanwhile.
+func _rests(delta: float, disturbed: bool) -> bool:
+	if asleep and disturbed:
+		_wake()
+	if asleep:
+		return true
+	if _waking <= 0.0:
+		return false
+	_waking -= delta
+	_show("die", clampf(_waking / WAKE_SECONDS, 0.0, 1.0))
+	return true
+
+
+func _wake() -> void:
+	asleep = false
+	_waking = WAKE_SECONDS
+	queue_redraw()
+
+
+## Which way one that shoots goes: back when crowded, closer without a clear shot.
+func _shooting_place(to_player: Vector2) -> Vector2:
+	if to_player.length() < Balance.num("spitter", "keep_away"):
+		return -to_player.normalized()
+	return Vector2.ZERO if _clear_shot() else to_player.normalized()
+
+
 func _move(step: Vector2) -> void:
 	for axis in [Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
 		var target: Vector2 = _world.bodies.carry(global_position, axis, null, level)
-		if _world.bodies.creature_can_go(self, target) and not (def["behaviour"] == "chase" and _world.in_safe_zone(target)):
+		if _world.bodies.creature_can_go(self, target) and not (hunts() and _world.in_safe_zone(target)):
 			step_to(target)
 
 
 ## Health bar: always on hunters and elites, on harmless animals once hurt.
 func _shows_bar() -> bool:
-	return elite or def["behaviour"] == "chase" or hp < max_hp
+	return not asleep and (elite or hunts() or hp < max_hp)
 
 
 func _on_hurt() -> void:
+	if asleep:
+		_wake()
 	_scared = SCARED_SECONDS
 	_think = 0.0
 

@@ -27,10 +27,21 @@ func setup(world) -> void:
 		_defs[entry["id"]] = entry
 
 
-## The creature that lives in a biome, or "" if none does.
-func kind_for(biome: String) -> String:
-	var kinds: Array = _defs.keys().filter(func(id: String) -> bool: return _defs[id]["biome"] == biome)
+## A creature that lives in a biome, or "" if none does. In the caves and the Deeps every region
+## has its own (D-121); caves without regions, as on old islands, have those marked "old_caves".
+func kind_for(biome: String, region: String = "") -> String:
+	var kinds: Array = _defs.keys().filter(func(id: String) -> bool:
+		var def: Dictionary = _defs[id]
+		return def["biome"] == biome and (not def.has("region") or (def["region"] == region if region != "" else def.has("old_caves"))))
 	return "" if kinds.is_empty() else String(kinds.pick_random())
+
+
+## The name of the region of the caves or the Deeps a cell is in, or "".
+func region_at(cell: Vector2i) -> String:
+	var regions: CaveRegions = _world.regions_of(cell)
+	if regions == null:
+		return ""
+	return (CaveRegions.DEEP_NAMES if Levels.is_deep(cell) else CaveRegions.NAMES)[regions.at(cell)]
 
 
 func _process(delta: float) -> void:
@@ -50,10 +61,10 @@ func _process(delta: float) -> void:
 		cell = _world.world_to_cell(_world.player.global_position)  # a cell nothing can spawn on
 	if under and _world.lights.torch_lit(_world.cell_to_world(cell)):
 		return
-	var kind := kind_for(_world.biome_at(cell))
+	var kind := kind_for(_world.biome_at(cell), region_at(cell))
 	if kind != "":
 		# only hunters come as elites
-		var elite: bool = _defs[kind]["behaviour"] == "chase" and Creature.roll_elite(_world.difficulty_level())
+		var elite: bool = _defs[kind]["behaviour"] != "flee" and Creature.roll_elite(_world.difficulty_level())
 		spawn_at(cell, kind, elite)
 
 

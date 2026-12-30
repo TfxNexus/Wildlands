@@ -151,6 +151,33 @@ func _attack_lands(delta: float, distance: float, reach: float) -> bool:
 	return hit
 
 
+## Nothing between it and the player that stops a glob.
+func _clear_shot() -> bool:
+	if _world.apart(level, global_position):
+		return false
+	var target: Vector2 = _world.player.global_position
+	var steps := ceili(global_position.distance_to(target) / Projectile.STEP)
+	var height: int = _world.heights.at(_world.cell_of(self))
+	for i in range(1, steps):
+		if Projectile.blocked(_world, global_position.lerp(target, float(i) / steps), height):
+			return false
+	return true
+
+
+## Sends a glob at the player.
+func _shoot(amount: float, distance: float, colour: Color = Projectile.GLOB) -> void:
+	var shot := Projectile.new(_world)
+	shot.level = _world.heights.at(_world.cell_of(self))
+	shot.look = "glob"
+	shot.colour = colour
+	shot.from_player = false
+	shot.damage = maxi(1, roundi(amount))
+	shot.position = global_position
+	shot.velocity = (_world.player.global_position - global_position).normalized() * Balance.num("spitter", "shot_speed")
+	shot.lifetime = distance * 1.4 / shot.velocity.length()
+	_world.add_child(shot)
+
+
 ## Falls over, lies there a moment and fades.
 func _collapse() -> void:
 	_dying = true

@@ -71,7 +71,7 @@ func enemy_near() -> bool:
 	var indoors: bool = _world.survival.is_indoors()
 	var hostile: Array = []
 	hostile.append_array(_world.spawner.enemies())
-	hostile.append_array(_world.animals.animals().filter(func(a: Animal) -> bool: return a.def["behaviour"] == "chase"))
+	hostile.append_array(_world.animals.animals().filter(func(a: Animal) -> bool: return a.hunts()))
 	return hostile.any(func(one: Creature) -> bool:
 		return not one.is_dying() and one.position.distance_to(at) < NEAR \
 			and (not indoors or _world.building.is_enclosed(_world.cell_of(one))))

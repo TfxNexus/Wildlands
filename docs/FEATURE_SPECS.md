@@ -270,6 +270,21 @@ Regions and look: `docs/WORLD_LAYERS.md`, section 5.
 | Sunless sea | moon reed: fibre | iron | sapphire |
 | Buried city | ghost orchid: health, well fed | gold | ruby |
 
+**Creatures of each region** *(built, D-121)*. They appear only there. Stats are in `data/creatures.json`, loot in `data/drops.json`:
+
+| Region | Harmless | Others |
+|---|---|---|
+| Granite caves | stone beetle | bat, rock golem (sleeps) |
+| Root caves | | spider (poison), root rat, centipede (poison) |
+| Ice caves | frost moth | ice hound, ice golem (sleeps) |
+| Sandstone halls | scarab | sand lizard, sand worm (sleeps) |
+| Fungus bogs | bog slug | toad (shoots), capling (sleeps) |
+| Sea caves | cave snail | blue crab, salt jelly (poison) |
+| Glowcap forest | glow beetle | sporeling (sleeps), stalker |
+| Crystal fields | crystal slug | crystal crab, shard bat |
+| Sunless sea | salamander | lantern jelly (poison), abyss crab |
+| Buried city | | stone guard (sleeps), wisp (shoots), grave hound |
+
 **Shapes underground** *(built, D-119; worlds from `world_gen` 13)*: rivers with banks, chasms, old rope bridges over both, and great halls in the caves. Keep walking against a chasm in the caves for about a second (`chasm` in `data/balance.json`) and you fall into the Deeps right below, for 22 health; the game warns you first. Chasms in the Deeps only stop you. A rope bridge of your own crosses chasms and water underground, up to 16 tiles, one piece per tile.
 
 Life and finds:

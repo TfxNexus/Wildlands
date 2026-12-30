@@ -10,6 +10,14 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Creatures of every region (2.7)**
+- **28 new creatures.** Each kind of cave and each region of the Deeps now has three of its own, from stone beetles and root rats to stalkers, a huge abyss crab and the bronze guards of the buried city. Bats now live in granite caves and spiders in root caves.
+- **Some sleep.** Golems look like a heap of stones, sand worms like a mound, caplings and sporelings like a mushroom, guards like a broken statue. Come close or hit them and they get up.
+- **Some shoot.** Toads spit and wisps throw cold fire. They keep their distance; rock, walls and a shield stop the shots.
+- **Some are harmless**: beetles, moths, slugs, snails and salamanders leave useful things and never attack.
+- Several creatures of the Deeps glow. Silver hurts wisps and grave hounds more.
+- All of them are in the creative panel (Life, "Caves" and "Deeps") and in the creature room.
+
 **Plants, ore and light of every region (2.7)**
 - **Nine new plants underground.** Pale caps in granite caves, sweet roots under forest, frost bells under snow, stone pears under desert, puffballs under swamp, sea grapes under coasts; in the Deeps glass lilies, moon reeds and ghost orchids, next to the glowcaps. They feed you, quench thirst, heal, cure poison or give fibre, and grow back. Pale caps and sweet roots also go in a stew.
 - **Every region is rich in one ore and one gem**: iron in granite, copper under forest, silver under snow, gold under desert, coal under swamp, tin under coasts. All ores are still found everywhere.

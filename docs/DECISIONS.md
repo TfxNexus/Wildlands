@@ -815,3 +815,12 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Which worlds:** those with `world_gen` 13. That version was never released, so there is no new one; plants may appear on bare floor of worlds made with it.
 - **Where the kinds of cave are** moved to `cave_kinds.gd`, because the generator needs it now, not only the look.
 - **Gems in the rock:** the owner found them poorly drawn. Every tile had the same picture, in harsh colours with a black line. Now they are lit like the crystals of the Deeps, lie in a dark hollow in the rock, and there are two pictures for the face of a wall and four for its top.
+
+## D-121: Three creatures for every region
+- **Date:** 2026-12-30
+- **Status:** built, waiting for the owner's check
+- **Context:** Only bats and spiders lived underground, the same everywhere. The second of the three steps of D-120.
+- **Decision:** A creature underground has a `"region"` in `data/creatures.json` and appears only there. Bats went to the granite caves and spiders to the root caves; both are marked `"old_caves"`, so islands from before the regions keep them. Most regions have one that is harmless; the others hunt in different ways.
+- **Two new habits, not thirty:** `"sleeps": n` (looks like a part of the cave until you are within n pixels or hit it, then needs half a second to get up, no health bar before) and `"behaviour": "spit"` (keeps its distance and shoots like the spitter, which now shares that code in `creature.gd`). `"heavy"` is hardly pushed back, `"glow"` gives light.
+- **Loot is made of things that exist.** No new items: a new material needs a use first.
+- **Art:** new figures in `tools/draw_cave_creatures.py`, printed by `draw_creatures.py`. The last picture of dying is also the sleeping one, so sheets keep their layout. Colours follow the region, so many are not on the shared palette, which is older than the regions.

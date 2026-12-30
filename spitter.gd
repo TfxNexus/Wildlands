@@ -23,18 +23,6 @@ func _heading(to_player: Vector2) -> Vector2:
 	return Vector2.ZERO
 
 
-func _clear_shot() -> bool:
-	if _world.apart(level, global_position):
-		return false
-	var target: Vector2 = _world.player.global_position
-	var steps := ceili(global_position.distance_to(target) / Projectile.STEP)
-	var height: int = _world.heights.at(_world.cell_of(self))
-	for i in range(1, steps):
-		if Projectile.blocked(_world, global_position.lerp(target, float(i) / steps), height):
-			return false
-	return true
-
-
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if not _dying:
@@ -69,12 +57,4 @@ func _pose(delta: float, moving: bool) -> void:
 
 func _spit() -> void:
 	_cooldown = Balance.num("spitter", "cooldown")
-	var shot := Projectile.new(_world)
-	shot.level = _world.heights.at(_world.cell_of(self))
-	shot.look = "glob"
-	shot.from_player = false
-	shot.damage = maxi(1, roundi(damage * Balance.num("spitter", "shot_damage")))
-	shot.position = global_position
-	shot.velocity = (_world.player.global_position - global_position).normalized() * Balance.num("spitter", "shot_speed")
-	shot.lifetime = Balance.num("spitter", "range") * 1.4 / shot.velocity.length()
-	_world.add_child(shot)
+	_shoot(damage * Balance.num("spitter", "shot_damage"), Balance.num("spitter", "range"))

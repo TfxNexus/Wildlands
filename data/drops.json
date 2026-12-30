@@ -13,6 +13,122 @@
 			{"item": "silk", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
 			{"item": "rope", "min": 1, "max": 1, "chance": 0.3, "rarity": "uncommon"}
 		],
+		"stone_beetle": [
+			{"item": "stone", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "ore", "min": 1, "max": 1, "chance": 0.35, "rarity": "common"}
+		],
+		"rock_golem": [
+			{"item": "stone", "min": 4, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "ore", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"},
+			{"item": "coal", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
+			{"item": "quartz_rough", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"}
+		],
+		"root_rat": [
+			{"item": "meat", "min": 1, "max": 1, "chance": 0.7, "rarity": "common"},
+			{"item": "hide", "min": 1, "max": 1, "chance": 0.4, "rarity": "common"}
+		],
+		"centipede": [
+			{"item": "fiber", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"},
+			{"item": "resin", "min": 1, "max": 1, "chance": 0.4, "rarity": "common"}
+		],
+		"frost_moth": [
+			{"item": "silk", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"}
+		],
+		"ice_hound": [
+			{"item": "wolf_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "hide", "min": 2, "max": 2, "chance": 1.0, "rarity": "common"}
+		],
+		"ice_golem": [
+			{"item": "ice_block", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "silver_ore", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
+			{"item": "sapphire_rough", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"}
+		],
+		"scarab": [
+			{"item": "gold_ore", "min": 1, "max": 1, "chance": 0.6, "rarity": "common"},
+			{"item": "amber_rough", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"}
+		],
+		"sand_lizard": [
+			{"item": "meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "scale_hide", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"sand_worm": [
+			{"item": "thick_hide", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "sandstone_chunk", "min": 2, "max": 3, "chance": 0.8, "rarity": "common"},
+			{"item": "gold_ore", "min": 1, "max": 2, "chance": 0.4, "rarity": "common"}
+		],
+		"toad": [
+			{"item": "meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "gel", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"}
+		],
+		"capling": [
+			{"item": "mushroom", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "puffball", "min": 1, "max": 1, "chance": 0.4, "rarity": "common"}
+		],
+		"bog_slug": [
+			{"item": "gel", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"}
+		],
+		"blue_crab": [
+			{"item": "crab_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "sea_grapes", "min": 1, "max": 1, "chance": 0.2, "rarity": "common"}
+		],
+		"cave_snail": [
+			{"item": "limestone_chunk", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "gel", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"}
+		],
+		"salt_jelly": [
+			{"item": "gel", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "crystal", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"}
+		],
+		"glow_beetle": [
+			{"item": "glowcap", "min": 1, "max": 1, "chance": 0.7, "rarity": "common"},
+			{"item": "coal", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"}
+		],
+		"sporeling": [
+			{"item": "glowcap", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"}
+		],
+		"stalker": [
+			{"item": "meat", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "thick_hide", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"}
+		],
+		"crystal_crab": [
+			{"item": "crab_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "crystal", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"}
+		],
+		"shard_bat": [
+			{"item": "crystal", "min": 1, "max": 1, "chance": 0.6, "rarity": "common"},
+			{"item": "hide", "min": 1, "max": 1, "chance": 0.4, "rarity": "common"}
+		],
+		"crystal_slug": [
+			{"item": "gel", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "crystal", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"}
+		],
+		"salamander": [
+			{"item": "meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "scale_hide", "min": 1, "max": 1, "chance": 0.8, "rarity": "common"}
+		],
+		"lantern_jelly": [
+			{"item": "gel", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "glowcap", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"}
+		],
+		"abyss_crab": [
+			{"item": "crab_meat", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "scale_hide", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"},
+			{"item": "emerald_rough", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"}
+		],
+		"stone_guard": [
+			{"item": "marble_chunk", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "bronze_ingot", "min": 1, "max": 2, "chance": 0.8, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 1, "chance": 0.15, "rarity": "rare"}
+		],
+		"wisp": [
+			{"item": "silk", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"},
+			{"item": "silver_ore", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"},
+			{"item": "ghost_orchid", "min": 1, "max": 1, "chance": 0.25, "rarity": "uncommon"}
+		],
+		"grave_hound": [
+			{"item": "hide", "min": 1, "max": 1, "chance": 0.6, "rarity": "common"},
+			{"item": "silver_ore", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"}
+		],
 		"mine_chest": [
 			{"item": "iron_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
 			{"item": "coal", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},

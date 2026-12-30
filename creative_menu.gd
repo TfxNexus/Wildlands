@@ -11,7 +11,7 @@ const TABS := ["Things", "Build", "Life", "World", "Go", "Tests", "You"]
 const KINDS := {
 	"Things": ["All", "Starred", "Tools", "Wear", "Food", "Build", "Home", "Other"],
 	"Build": ["All", "Starred", "Ground", "Nature", "Caves", "Hazards", "Floors", "Walls", "Home", "Camp"],
-	"Life": ["All", "Starred", "Night", "Land", "Caves", "Water", "Bosses"],
+	"Life": ["All", "Starred", "Night", "Land", "Caves", "Deeps", "Water", "Bosses"],
 }
 const PACES := {"Stopped": 0.0, "Slow": 0.25, "Normal": 1.0, "Fast": 6.0, "Very fast": 30.0}
 const GROWTHS := {"Stopped": 0.0, "Normal": 1.0, "10x": 10.0, "100x": 100.0}
@@ -437,7 +437,7 @@ func star_it(key: String) -> bool:
 static func creatures(world: Node2D) -> Array:
 	var all := [["slime", "Slime", "Night"], ["spitter", "Spitter", "Night"]]
 	for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
-		all.append([def["id"], String(def["id"]).capitalize(), "Caves" if def["biome"] == "cave" else "Land"])
+		all.append([def["id"], String(def["id"]).capitalize(), ("Deeps" if def.get("region", "") in CaveRegions.DEEP_NAMES else "Caves") if def["biome"] == "cave" else "Land"])
 	for def: Dictionary in WaterLife.defs():
 		all.append([def["id"], String(def["id"]).capitalize(), "Water"])
 	for id: String in world.bosses.ids():

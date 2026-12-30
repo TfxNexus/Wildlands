@@ -6,6 +6,7 @@ extends Node2D
 const STEP := 4.0          # px checked at a time, so fast shots can't skip over things
 const HIT_RADIUS := 7.0
 const LENGTH := 9.0
+const GLOB := Color("f0862a")
 const LIFT := Vector2(0, -6)  # drawn at chest height; `position` is over the ground
 
 var velocity := Vector2.ZERO
@@ -15,6 +16,7 @@ var lifetime := 1.0
 var item := ""             # what can be picked up again, or ""
 var level := Heights.TOP    # how high it was shot from: higher ground stops it
 var look := "arrow"        # "arrow" or "glob"
+var colour := GLOB         # of a glob
 
 var _world: Node2D
 var _spent := false
@@ -91,8 +93,8 @@ func _end(recover_chance: float) -> void:
 func _draw() -> void:
 	if look == "glob":
 		draw_circle(LIFT, 3.5, Color(0.1, 0.06, 0.04))
-		draw_circle(LIFT, 2.5, Color("f0862a"))
-		draw_circle(LIFT + Vector2(-1, -1), 1.0, Color("ffe0a0"))
+		draw_circle(LIFT, 2.5, colour)
+		draw_circle(LIFT + Vector2(-1, -1), 1.0, colour.lightened(0.6))
 		return
 	var way := velocity.normalized()
 	var tip := LIFT + way * LENGTH * 0.5
