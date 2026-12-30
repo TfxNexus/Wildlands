@@ -51,6 +51,8 @@ var small_life: SmallLife
 var wayfarers: Wayfarers
 var favors: Favors
 var talk_menu: TalkMenu
+var journal: JournalMenu
+var discoveries: Discoveries
 var fishing: Fishing
 var clock: DayNight
 var spawner: EnemySpawner
@@ -302,6 +304,10 @@ func _ready() -> void:
 	minimap = Minimap.new(self)
 	add_child(minimap)
 	minimap.toggled_editing.connect(_on_storage_toggled)
+	discoveries = Discoveries.new(self)
+	journal = JournalMenu.new(self)
+	add_child(journal)
+	journal.toggled.connect(_on_storage_toggled)
 	fishing = Fishing.new()
 	add_child(fishing)
 	fishing.finished.connect(_gathering.on_fishing_finished)
@@ -376,6 +382,7 @@ func _process(delta: float) -> void:
 	landmarks.fade_around(player.position)
 	landmarks.old.update(delta)
 	landmarks.places.update(delta)
+	discoveries.update(delta)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)
 	blocks.update()

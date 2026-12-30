@@ -17,6 +17,7 @@ var _map: Minimap
 var _list := VBoxContainer.new()
 var _actions := HBoxContainer.new()
 var _coords: Button
+var _places: Button
 var _layer: Button
 var _delete: Button
 var _show: Button
@@ -66,6 +67,7 @@ func _ready() -> void:
 	view.picked.connect(_on_picked)
 	view.marked.connect(func(cell: Vector2i) -> void: _edit(null, cell))
 	view.zoom_asked.connect(zoom_by)
+	view.place_picked.connect(open_journal)
 	_box.add_child(view)
 	_place.position = Vector2(4, 4)
 	_place.add_theme_stylebox_override("normal", UiStyle.box("chip", 3, 0))
@@ -120,10 +122,17 @@ func _build_side() -> void:
 		GameSettings.coordinates = not GameSettings.coordinates
 		GameSettings.save()
 		refresh(), "Coordinates, also in Settings")
+	_places = _button(box, "", func() -> void:
+		GameSettings.places = not GameSettings.places
+		GameSettings.save()
+		refresh(), "The icons of what you found, on both maps")
 	_layer = _button(box, "", func() -> void:
 		view.centre.y += Levels.DEPTH if _layer_seen() > Levels.LOWEST else Levels.DEPTH * Levels.LOWEST
 		refresh(), "Look at the surface, the caves or the Deeps")
 	_layer.visible = _world.map != null
+	var journal := _button(box, "Journal (%s)" % Keybinds.name_of("journal"), open_journal, "Everything you found")
+	journal.icon = MenuIcons.picture("journal")
+	journal.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_button(box, "Add waypoint here", func() -> void: _edit(null, _map.player_cell()), "")
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -141,12 +150,19 @@ func _build_side() -> void:
 	_delete = _button(_actions, "", _on_delete, "")
 
 
+## Closes the map and opens the journal, at a place if one is given.
+func open_journal(at: Vector2i = MapView.NOWHERE) -> void:
+	_map.set_full(false)
+	_world.journal.open_at(at)
+
+
 func _layer_seen() -> int:
 	return Levels.layer(Vector2i(view.centre.floor()))
 
 
 func refresh() -> void:
 	_layer.text = ["Map: Surface", "Map: Caves", "Map: Deeps"][-_layer_seen()]
+	_places.text = "Found places: %s" % ("On" if GameSettings.places else "Off")
 	_coords.text = "Coordinates: %s" % ("On" if GameSettings.coordinates else "Off")
 	for child in _list.get_children():
 		_list.remove_child(child)

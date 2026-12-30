@@ -6,17 +6,21 @@ extends Control
 signal picked(cell: Vector2i)    # left click without dragging
 signal marked(cell: Vector2i)    # right click
 signal zoom_asked(step: int)
+signal place_picked(cell: Vector2i)   # the icon of a found place
 
 const ZOOMS: Array[float] = [0.5, 1.0, 2.0, 4.0]  # screen pixels per tile
 const CHUNK := 16
 const PAINT_PER_FRAME := 6  # chunks painted from a loaded save each frame
 const DRAG_SLACK := 3.0
+const CROWDED := 9.0      # px: at the smaller zooms, icons closer than this to another wait for you to zoom in
+const NOWHERE := Vector2i.MAX
 const SEE_THROUGH := 0.55  # how solid unexplored ground is; explored ground is solid
 
 var zoom := 1
 var centre := Vector2.ZERO  # the tile in the middle of the view
 
 var _map: Minimap
+var _shown := {}     # cells of found places that have an icon now -> where
 var _textures := {}  # chunk -> [ImageTexture, version]
 var _pressed := false
 var _dragged := 0.0
@@ -69,12 +73,45 @@ func _draw() -> void:
 			draw_texture_rect(_texture(chunk), Rect2(corner.floor(), Vector2.ONE * CHUNK * step), false)
 	var here := _map.player_cell()
 	var seen := Vector2i(centre.floor())  # the layer being looked at
+	_draw_places(seen)
 	for point: Dictionary in Waypoints.shown_with(seen):
 		Waypoints.draw_icon(self, point["icon"], point["colour"], point_of(point["cell"]))
 	if Levels.layer(here) == Levels.layer(seen) and fmod(Time.get_ticks_msec() / 400.0, 2.0) < 1.4:
 		var at := point_of(here).floor()
 		draw_rect(Rect2(at - Vector2(3, 3), Vector2(6, 6)), Color.BLACK)
 		draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color("ff3040"))
+
+
+## The icons of what you found, and the name of the one under the mouse.
+func _draw_places(seen: Vector2i) -> void:
+	_shown.clear()
+	if not GameSettings.places:
+		return
+	for cell in Discoveries.shown_with(seen):
+		var at := point_of(cell)
+		if Rect2(Vector2.ZERO, size).grow(6).has_point(at):
+			_shown[cell] = at
+	if zoom < 2:
+		_shown = Discoveries.uncrowded(_shown, CROWDED)
+	for cell: Vector2i in _shown:
+		Discoveries.draw_icon(self, GameState.found[cell]["type"], _shown[cell])
+	var over := place_at(get_local_mouse_position())
+	if over == NOWHERE:
+		return
+	var font := get_theme_default_font()
+	var words := Discoveries.title(GameState.found[over])
+	var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	var spot: Vector2 = (_shown[over] + Vector2(-wide / 2.0, -10)).round().clamp(Vector2(4, 12), size - Vector2(wide + 4, 4))
+	draw_style_box(UiStyle.box("tip", 0, 0), Rect2(spot + Vector2(-4, -9), Vector2(wide + 8, 13)))
+	draw_string(font, spot, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffe9a8"))
+
+
+## The found place whose icon is at a point of the view, or NOWHERE.
+func place_at(point: Vector2) -> Vector2i:
+	for cell: Vector2i in _shown:
+		if Rect2(_shown[cell] - Vector2(6, 6), Vector2(12, 12)).has_point(point):
+			return cell
+	return NOWHERE
 
 
 func _texture(chunk: Vector2i) -> ImageTexture:
@@ -107,7 +144,11 @@ func _gui_input(event: InputEvent) -> void:
 				_dragged = 0.0
 			else:
 				if _pressed and _dragged <= DRAG_SLACK:
-					picked.emit(cell_at(click.position))
+					var place := place_at(click.position)
+					if place != NOWHERE and not GameState.creative:
+						place_picked.emit(place)
+					else:
+						picked.emit(cell_at(click.position))
 				_pressed = false
 		elif click.pressed and click.button_index == MOUSE_BUTTON_RIGHT:
 			marked.emit(cell_at(click.position))

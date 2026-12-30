@@ -267,7 +267,7 @@ func _build_go() -> void:
 	_button(more, "Start", _travel.bind(_creative.go_home))
 	_button(more, "Up a level", _travel.bind(_creative.change_level.bind(false))).tooltip_text = "Page Up"
 	_button(more, "Down a level", _travel.bind(_creative.change_level.bind(true))).tooltip_text = "Page Down"
-	_button(more, "Reveal map", _creative.reveal_map)
+	_button(more, "Reveal map", _creative.reveal_map).tooltip_text = "Also puts the places on it in the journal"
 	_button(more, "Into a hill", _travel.bind(_creative.dig_tunnel)).tooltip_text = "Digs a tunnel into the nearest hillside"
 	var to := _row()
 	var here: Vector2i = _world.world_to_cell(_world.player.position)

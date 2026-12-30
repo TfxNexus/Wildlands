@@ -78,12 +78,17 @@ static func place_at(world_seed: int, cell: Vector2i) -> Array:
 	var kind := kind_in(world_seed, region)
 	if kind == "":
 		return []
-	var roll := hash(Vector3i(region.x, region.y, world_seed))
-	var at := cell - region * REGION - Vector2i(4 + (roll >> 8) % 18, 4 + (roll >> 16) % 18)
+	var at := cell - corner_in(world_seed, region)
 	var layout: Array = PLACES[kind]
 	if at.x < 0 or at.y < 0 or at.y >= layout.size() or at.x >= String(layout[0]).length():
 		return []
 	return [kind, String(layout[at.y])[at.x]]
+
+
+## The top left cell of the place in a part of the map.
+static func corner_in(world_seed: int, region: Vector2i) -> Vector2i:
+	var roll := hash(Vector3i(region.x, region.y, world_seed))
+	return region * REGION + Vector2i(4 + (roll >> 8) % 18, 4 + (roll >> 16) % 18)
 
 
 ## "mine" or "grotto" where a part of the map has one, or "".

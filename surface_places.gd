@@ -367,7 +367,7 @@ func _tell(site: Dictionary) -> void:
 		_marks.plan_home(area + way)
 	var best := {}
 	for other: Dictionary in _marks.sites:
-		if not other.has("place") or _seen.has(other["cell"]) or Vector2(other["cell"] - site["cell"]).length() < FAR_ENOUGH \
+		if not other.has("place") or _seen.has(other["cell"]) or GameState.found.has(other["cell"]) or Vector2(other["cell"] - site["cell"]).length() < FAR_ENOUGH \
 				or GameState.waypoints.any(func(p: Dictionary) -> bool: return p["cell"] == other["cell"]):
 			continue
 		if best.is_empty() or (other["cell"] - site["cell"]).length_squared() < (best["cell"] - site["cell"]).length_squared():

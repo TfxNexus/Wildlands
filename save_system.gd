@@ -244,6 +244,8 @@ static func _check(data: Variant) -> String:
 		if typeof(row) != TYPE_ARRAY or row.size() != 4 or not _is_row(row.slice(0, 3), 3) \
 				or typeof(row[3]) != TYPE_STRING:
 			return DAMAGED
+	if not _is_found(data.get("found", [])):  # optional (2.8)
+		return DAMAGED
 	if not _is_waypoints(data.get("waypoints", [])):  # optional (1.6)
 		return DAMAGED
 	var chests: Variant = data.get("chests", [])
@@ -317,6 +319,15 @@ static func _check(data: Variant) -> String:
 			if not _is_row(row, {"tiles": 6, "regrow": 4, "enemies": 3}[key]) and not (key == "enemies" and _is_row(row, 4)):
 				return DAMAGED
 	return ""
+
+
+## [x, y, level, type, name, day, been, land] per place you found
+static func _is_found(value: Variant) -> bool:
+	if typeof(value) != TYPE_ARRAY:
+		return false
+	return value.all(func(row: Variant) -> bool:
+		return typeof(row) == TYPE_ARRAY and row.size() == 8 and _is_row(row.slice(0, 3), 3) and _is_number(row[5]) \
+			and typeof(row[3]) == TYPE_STRING and typeof(row[4]) == TYPE_STRING and typeof(row[6]) == TYPE_BOOL and typeof(row[7]) == TYPE_STRING)
 
 
 ## [x, y, level, name, icon, colour, hidden, island, death] per waypoint

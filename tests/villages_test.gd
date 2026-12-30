@@ -180,11 +180,13 @@ func _built(one: Dictionary) -> void:
 	_check(well, "there is a well")
 	w.people.look_around(true)
 	_check(w.hud._toast.text == one["name"], "its name: %s" % w.hud._toast.text)
-	var marks: Array = state.waypoints.filter(func(point: Dictionary) -> bool: return point["name"] == one["name"])
-	_check(marks.size() == 1 and marks[0]["icon"] == "village", "it is on your map")
+	w.minimap.update()
+	w.discoveries.look_around()
+	var marks: Array = state.found.values().filter(func(place: Dictionary) -> bool: return place["name"] == one["name"])
+	_check(marks.size() == 1 and marks[0]["type"] == "village", "it is on your map")
 	w.hud.toast("")
 	w.people.look_around(true)
-	_check(w.hud._toast.text == "" and state.waypoints.size() == marks.size(), "said once")
+	_check(w.hud._toast.text == "", "said once")
 
 
 ## All around the first village: every area that its roads run through.

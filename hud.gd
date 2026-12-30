@@ -50,6 +50,8 @@ var quiet := false:
 
 const REQUESTS := 4
 var _requests := VBoxContainer.new()
+var _found := PanelContainer.new()    # a place that is new on your map
+var _found_tween: Tween
 var _asked := PackedStringArray()
 
 
@@ -92,6 +94,21 @@ func toast(text: String, seconds: float = 0.9) -> void:
 	_toast_tween = create_tween()
 	_toast_tween.tween_interval(seconds)
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.5)
+
+
+## Below the map: a place that has just been put on it.
+func discovered(icon: Texture2D, text: String) -> void:
+	var line := _found.get_child(0)
+	(line.get_child(0) as TextureRect).texture = icon
+	(line.get_child(1) as Label).text = text
+	_found.visible = true
+	_found.modulate.a = 1.0
+	if _found_tween:
+		_found_tween.kill()
+	_found_tween = create_tween()
+	_found_tween.tween_interval(4.0)
+	_found_tween.tween_property(_found, "modulate:a", 0.0, 0.6)
+	_found_tween.tween_callback(func() -> void: _found.visible = false)
 
 
 func show_death(reason: String, text: String) -> void:
@@ -301,6 +318,16 @@ func _build_hint_panel() -> void:
 	_requests.add_theme_constant_override("separation", 1)
 	_requests.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_requests)
+	_found.add_theme_stylebox_override("panel", UiStyle.box("chip", 3, 1))
+	_found.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_found.visible = false
+	_found.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 3)
+	line.add_child(TextureRect.new())
+	line.add_child(_label("", 8, Color("ffe9a8")))
+	_found.add_child(line)
+	column.add_child(_found)
 	_help_panel = _panel()
 	_help_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_help_panel.visible = false
@@ -325,7 +352,7 @@ func _fill_help() -> void:
 		["%s / %s" % [k.call("build_shape"), k.call("build_kind")], "Hammer: shape / material"],
 		["%s / %s" % [k.call("build_page"), k.call("restart")], "Furniture / turn it"],
 		["1-9 / wheel", "Hotbar"]]
-	for action: String in ["interact", "attack", "drop", "inventory", "craft", "map", "smart_aim", "stats"]:
+	for action: String in ["interact", "attack", "drop", "inventory", "craft", "map", "journal", "smart_aim", "stats"]:
 		for entry: Array in Keybinds.ACTIONS:
 			if entry[0] == action:
 				rows.append([k.call(action), entry[1]])

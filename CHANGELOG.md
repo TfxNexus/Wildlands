@@ -10,6 +10,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Found places and the journal (2.8)**
+- **Places go on the map by themselves**, each with its own small icon, as soon as you see them: villages, homes, ruins, wrecks, waterfalls, ways down, all 24 surface places, and the special places underground. A note below the corner map tells you.
+- **Journal (J, or the button on the map):** everything you found, with a picture, what it is good for, who lives there, and whether there is something to get again. With pages, a search, newest or nearest first, and how many kinds you know.
+- From the journal you can show a place on the map or set a waypoint to it. A click on an icon on the big map opens the journal there.
+- The icons can be turned off on the map screen and in Settings, HUD.
+- Villages no longer add a waypoint of their own; the icon does that job.
+
 **Life between places (2.8)**
 - **Deer herds:** a stag with two to four does in meadows and forests. When one takes fright, all of them run. They give **venison**, raw and cooked, and hide.
 - **Birds** (robin, bluebird, sparrow, bunting, crow, gull) fly in, hop and peck, and take off together when you come close. Now and then a flock passes high over the land.

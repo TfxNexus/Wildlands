@@ -87,6 +87,19 @@ func place_at(cell: Vector2i) -> Array:
 	return _world.map.generator.places_of(cell).at(cell)
 
 
+## The kind of the place that covers a cell, and the cell in its middle, or [].
+func whole_place_at(cell: Vector2i) -> Array:
+	var place := place_at(cell)
+	if place.is_empty():
+		return []
+	if CaveGenerator.PLACES.has(place[0]):
+		var rows: Array = CaveGenerator.PLACES[place[0]]
+		var region := Vector2i((Vector2(cell) / CaveGenerator.REGION).floor())
+		return [place[0], CaveGenerator.corner_in(GameState.world_seed, region) + Vector2i(String(rows[0]).length(), rows.size()) / 2]
+	var whole: Dictionary = _world.map.generator.places_of(cell).in_area(CavePlaces.area_of(cell))
+	return [place[0], whole["at"] + CavePlaces.size_of(whole["def"]) / 2]
+
+
 ## The drop table of a chest underground.
 func _loot_of(cell: Vector2i) -> String:
 	var place := place_at(cell)

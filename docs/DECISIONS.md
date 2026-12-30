@@ -954,3 +954,16 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Nothing is saved.** After loading, new ones come along.
 - **Venison** follows the rule that every animal has its own meat, and that cooked looks like raw.
 - **Rejected:** hunting birds and frogs (they would become loot instead of life); sounds for them (a later task); travellers who can be hurt.
+
+## D-132: Found places on the map, and a journal
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.8. Works in older saves and worlds too
+- **Context:** The world has many places by now, but the map only showed a few coloured pixels, and nothing told you what you had found or when to come back.
+- **What the map shows is found.** A place is found when its spot on the map is uncovered. So a view from a watchtower also puts places on the map. When you come close it counts as visited. Underground you must be in the place, because the map uncovers rock that you can't see through.
+- **Icons, not waypoints.** Found places have a list of their own (`GameState.found`), so they don't bury your own waypoints. Where you have set a waypoint, the icon gives way. Icons that would lie on each other wait until you zoom in; a village comes first.
+- **A village is one entry**, with the people who live in it. Only homes outside villages have their own.
+- **The journal** (`journal_menu.gd`, key J) lists it all. Its words are in `data/journal.json`, or come from the data of the place. It shows "19 of 76 kinds found" as a reason to go on looking, but doesn't tell which are missing.
+- **Saved** as an optional list, so the save version stays 8. A new island starts with an empty journal.
+- **New kinds of places** need words in `data/journal.json` (or data as surface and cave places have) and an icon in `tools/draw_map_icons.py`. `tests/journal_test.gd` checks both.
+- **Rejected:** a waypoint for every place (fills your list); a list of requests in the journal (they are on the screen already).

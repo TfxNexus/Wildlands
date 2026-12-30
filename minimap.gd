@@ -165,6 +165,15 @@ func _place_small() -> void:
 ## Waypoints off the corner map wait on its edge, on the side they lie.
 func _draw_marks() -> void:
 	var shown := _view.region.size.x
+	if GameSettings.places:
+		var spots := {}
+		for cell in Discoveries.shown_with(_cell):
+			var spot := (Vector2(cell - _origin - _corner) + Vector2(0.5, 0.5)) * SMALL / shown
+			if Rect2(5, 5, SMALL - 10, SMALL - 10).has_point(spot):
+				spots[cell] = spot
+		spots = Discoveries.uncrowded(spots, MapView.CROWDED)
+		for cell: Vector2i in spots:
+			Discoveries.draw_icon(_marks, GameState.found[cell]["type"], spots[cell])
 	for point: Dictionary in Waypoints.shown_with(_cell):
 		var at := (Vector2(point["cell"] - _origin - _corner) + Vector2(0.5, 0.5)) * SMALL / shown
 		Waypoints.draw_icon(_marks, point["icon"], point["colour"], at.clamp(Vector2(3, 3), Vector2.ONE * (SMALL - 4)))

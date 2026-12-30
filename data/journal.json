@@ -1,0 +1,39 @@
+{
+	"kinds": {
+		"village": {"name": "Village", "group": "People", "about": "Houses round a square with a well.", "good": "Trade, requests and gifts"},
+		"ruin": {"name": "Old ruin", "group": "Places", "about": "Broken walls. Wake the rune stones round them in the right order.", "good": "An old building plan and treasure, once"},
+		"wreck": {"name": "Shipwreck", "group": "Places", "about": "A ship that the sea threw on the beach.", "good": "Salvage from the ship"},
+		"waterfall": {"name": "Waterfall", "group": "Places", "about": "A river falls down a cliff here.", "good": "Fresh water, and a sign to find your way by"},
+		"cave": {"name": "Mine head", "group": "Ways down", "about": "A shaft with a wooden frame over it.", "good": "A way down into the caves"},
+		"sinkhole": {"name": "Sinkhole", "group": "Ways down", "about": "The ground fell in and left a hole with a rope.", "good": "A way down into the caves"},
+		"hollow_tree": {"name": "Hollow tree", "group": "Ways down", "about": "A thick old tree with a hole between its roots.", "good": "A way down into the caves"},
+		"crevasse": {"name": "Crevasse", "group": "Ways down", "about": "A deep crack in the ice.", "good": "A way down into the caves"},
+		"well": {"name": "Dry well", "group": "Ways down", "about": "There is no water in it any more, only a rope.", "good": "A way down into the caves"},
+		"hillside": {"name": "Hillside cave", "group": "Ways down", "about": "An opening in the side of a hill.", "good": "Shelter and stone, right inside the hill"},
+		"river cave": {"name": "River cave", "group": "Ways down", "about": "A river runs out of the hill. You can walk in beside it.", "good": "Shelter and fresh water, inside the hill"},
+		"deep shaft": {"name": "Shaft to the Deeps", "group": "Caves", "about": "A shaft in the floor of the caves. It is dark down there.", "good": "A way down to the Deeps"},
+		"mine": {"name": "Abandoned mine", "group": "Caves", "about": "A room held up by beams. The miners left in a hurry.", "good": "A chest, iron and coal"},
+		"grotto": {"name": "Crystal grotto", "group": "Caves", "about": "Crystals round a pool of clear water.", "good": "A chest, crystals and fresh water"}
+	},
+	"uses": {
+		"search": "Things you can take",
+		"bless": "A rest here heals you and keeps you strong",
+		"brew": "A brew that heals, cures poison and feeds you",
+		"view": "Climb up to draw the land around on your map",
+		"mark": "Its signs tell you of another place",
+		"trade": "A trader with goods from far away",
+		"work": "A furnace and an anvil that you may use",
+		"camp": "A chest, if you get past its guards",
+		"warm": "Warmth, even in the cold"
+	},
+	"people": {
+		"farmer": "A farmer lives here, close to the fields.",
+		"fisher": "A fisher lives here, close to the water.",
+		"smith": "A smith lives here and works at the anvil.",
+		"healer": "A healer lives here and knows every herb.",
+		"trader": "A trader lives here, between two journeys.",
+		"explorer": "An explorer lives here, when at home at all.",
+		"hermit": "A hermit lives here and likes the quiet.",
+		"guard": "A guard lives here and keeps an eye on the land."
+	}
+}

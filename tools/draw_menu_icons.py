@@ -54,6 +54,8 @@ ICONS = {
     "controls": "......... sssssssss swswswsws sssssssss swswswsws sssssssss sswwwwwss ttttttttt .........",
     "reset": "...gggg.. .gg...gg. .g.....g. g......g. g.....ggg g......g. .g....... .gg...gg. ...gggg..",
     "back": "......... ...g..... ..gg..... .gggggggg ggggggggg .oooooooo ..oo..... ...o..... .........",
+    "places": "..rrr.... .rrrrr... .rrwrr... .rrrrr... ..rrr.... ...r..... .l.r.lll. lllrLlbbl lLllllbbb",
+    "journal": ".RRRRRRR. RrrrrrrrR RrgggggrR RrrrrrrrR RrrgggrrR RrrrrrrrR RrrrrrrrR Rwwwwwwww .RRRRRRRR",
 }
 
 

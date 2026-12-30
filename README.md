@@ -62,6 +62,7 @@ One swing hits everything in reach, so a creature and the tree behind it both ta
 | B | Creative tools (creative mode only). Space twice flies, Page Up and Page Down change level, Ctrl+Z undoes building |
 | Space | Swing, like left click |
 | M | Full map: drag to pan, wheel to zoom, right click to add a waypoint (pink ruin, orange wreck, black cave, yellow chest) |
+| J | Journal: every place you found, what it is good for, and when to come back |
 | X | Zoom the corner map (or use its + / - buttons or the wheel over it) |
 | + / - | See less or more of the world (also in Settings, with the interface size) |
 | Tab | Stats screen |

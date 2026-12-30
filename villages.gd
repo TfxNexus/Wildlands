@@ -430,7 +430,7 @@ func _settle(area: Vector2i, biome: String, square: Dictionary, made_homes: Arra
 
 # --- Being there -------------------------------------------------------------------------------------
 
-## Says the name of a village when you come in. The first time it goes on your map.
+## Says the name of a village when you come in.
 func look_around(here: Vector2i) -> void:
 	var found := ""
 	for one: Dictionary in all.values():
@@ -439,7 +439,6 @@ func look_around(here: Vector2i) -> void:
 			var seen := key_of(one["area"], SEEN)
 			if not GameState.homes.has(seen):
 				GameState.homes[seen] = true
-				Waypoints.add(one["middle"], found, "village", 5)
 	if found != _inside:
 		_inside = found
 		if found != "":

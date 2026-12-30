@@ -17,7 +17,7 @@ const SAVED := {
 	"view": ["display", 1, 0, 2], "interface_size": ["display", 1, 0, 2], "backdrop": ["display", 0, 0, 2],
 	"show_fps": ["display", false], "shake": ["display", 50, 0, STEPS], "lean": ["display", true],
 	"sway": ["display", true], "coordinates": ["display", true], "minimap_zoom": ["display", 1, 0, 2],
-	"minimap": ["display", true], "hint": ["display", true], "vignette": ["display", true],
+	"minimap": ["display", true], "places": ["display", true], "hint": ["display", true], "vignette": ["display", true],
 	"brightness": ["colour", 100, 50, 150], "contrast": ["colour", 100, 50, 150],
 	"saturation": ["colour", 100, 0, 200], "colour_mode": ["colour", 0, 0, 3],
 	"colour_help": ["colour", 100, 0, STEPS], "flashes": ["colour", false],
@@ -43,6 +43,7 @@ static var sway := true         # plants move in the wind
 static var coordinates := true  # shown under the corner map
 static var minimap_zoom := 1    # step in Minimap.SMALL_ZOOMS
 static var minimap := true
+static var places := true       # icons of found places on both maps
 static var hint := true         # "F1 Controls" in the corner
 static var vignette := true     # the darker edge of the screen
 static var brightness := 100

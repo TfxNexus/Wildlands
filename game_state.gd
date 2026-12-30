@@ -27,6 +27,7 @@ var opened_chests := {}  # Vector2i -> the day it was emptied (ruins, wrecks and
 var plans := {}          # id of an old building plan you found -> true (old_places.gd)
 var homes := {}          # areas of the map whose home has been built, see homes.gd
 var people := {}         # area -> what the one who lives there remembers of you, see favors.gd
+var found := {}           # places you found: Vector2i -> what it is, see discoveries.gd
 var waypoints: Array = []  # places marked on the map, see waypoints.gd
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
@@ -85,6 +86,7 @@ func new_run() -> void:
 	people = {}
 	plans = {}
 	waypoints = []
+	found = {}
 	play_seconds = 0.0
 	slimes_slain = 0
 	rabbits_hunted = 0
@@ -129,6 +131,7 @@ func next_island(from_day: int) -> void:
 	opened_chests = {}
 	homes = {}
 	people = {}
+	found = {}
 	day = from_day + 1  # the crossing takes the night
 	time = DayNight.START_TIME
 	player_position = Vector2.ZERO  # in the sea, so the world picks its start point
@@ -182,6 +185,7 @@ func save_game() -> bool:
 		"people": people.keys().map(func(area: Vector2i) -> Array: return [area.x, area.y, people[area]]),
 		"homes": homes.keys().map(func(area: Vector2i) -> Array: return [area.x, area.y]),
 		"waypoints": Waypoints.to_rows(),
+		"found": Discoveries.to_rows(),
 		"version": SaveSystem.VERSION,
 		"world_gen": world_gen,
 		"seed": world_seed,
@@ -247,9 +251,9 @@ func load_game() -> String:
 		inventory.add(String(id), int(data["inventory"][id]))
 	if data.has("slots"):  # optional: where each stack sits
 		inventory.restore_layout(data["slots"], int(data.get("selected", 0)))
-	var found: Dictionary = data.get("item_data", {})  # optional
-	for id in found:
-		inventory.set_quality(String(id), int(found[id].get("quality", 0)))
+	var made: Dictionary = data.get("item_data", {})  # optional
+	for id in made:
+		inventory.set_quality(String(id), int(made[id].get("quality", 0)))
 	places = WorldData.from_rows(data["tiles"])
 	roofs = Roofs.from_rows(data.get("roofs", []))  # optional (2.6)
 	turned = Furniture.from_rows(data.get("turned", []))
@@ -276,6 +280,7 @@ func load_game() -> String:
 		if Plans.ready_made().has(String(id)):
 			plans[String(id)] = true
 	waypoints = Waypoints.from_rows(data.get("waypoints", []))  # optional
+	found = Discoveries.from_rows(data.get("found", []))  # optional (2.8)
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))
 	rabbits_hunted = int(data.get("rabbits_hunted", 0))
