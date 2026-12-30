@@ -34,6 +34,7 @@ const HALL := 0.36   # noise above this is a great hall, from Chasms.GEN on
 
 var deeps: DeepGenerator   # the level below
 var chasms: Chasms
+var cracks: Cracks
 var kinds: CaveKinds       # set by the endless map; without it all caves are alike
 var places: CavePlaces     # those of each kind of cave (D-122); the mines and grottos are here
 var _seed: int
@@ -54,6 +55,8 @@ func _init(world_seed: int) -> void:
 	places = CavePlaces.new(world_seed, CaveRegions.NAMES, func(cell: Vector2i) -> int: return kinds.at(cell),
 		func(cell: Vector2i) -> bool: return _dug_at(cell) == TileDefs.id_of("CAVE_FLOOR"),
 		func(cell: Vector2i) -> bool: return not chasms.is_gap(cell), func(area: Vector2i) -> bool: return kinds == null or kind_in(world_seed, area) != "")
+	cracks = Cracks.new(world_seed, func(cell: Vector2i) -> bool: return any_place_at(cell).is_empty() and _dug_at(cell) == ROCK \
+			and rock_at(cell) == TileDefs.id_of("CAVE_WALL") and not deeps.is_landing(cell), is_plain)
 	_halls = WorldGenerator._noise(world_seed + 24, 0.02)
 	_pillars = WorldGenerator._noise(world_seed + 25, 0.17)
 	_tunnels = WorldGenerator._noise(world_seed + 11, 0.045)
@@ -112,7 +115,9 @@ func tile_at(cell: Vector2i) -> int:
 	var dug := _dug_at(cell)
 	if dug == TileDefs.id_of("CAVE_FLOOR") and has_own(cell) and _has_plant(cell):
 		return TileDefs.id_of(PLANTS[kinds.at(cell)])
-	return dug if dug != ROCK else rock_at(cell)
+	if dug != ROCK:
+		return dug
+	return TileDefs.id_of(Cracks.TILE) if cracks.has(cell) else rock_at(cell)
 
 
 ## Does the kind of cave decide what is here? Not in older worlds, nor inside hills.

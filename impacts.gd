@@ -115,6 +115,14 @@ func _leaves(at: Vector2, colors: Array[Color], amount: int) -> void:
 			"life": randf_range(0.8, 1.4), "color": colors.pick_random(), "size": 2, "sway": randf_range(10, 22)})
 
 
+## Dust and grit that trickles from the roof.
+func dust(at: Vector2, colors: Array[Color], amount: int) -> void:
+	for i in amount:
+		var foot := at.y + randf_range(-6, 7)
+		_add({"at": Vector2(at.x + randf_range(-8, 8), foot - randf_range(30, 60)), "vel": Vector2(0, randf_range(20, 50)), "gravity": 160.0,
+			"floor": foot, "life": randf_range(0.6, 0.9), "color": colors.pick_random(), "size": randi_range(1, 2), "sway": 0.0})
+
+
 func _add(bit: Dictionary) -> void:
 	bit["age"] = 0.0
 	_bits.append(bit)

@@ -30,6 +30,7 @@
 	"bow": {"draw_seconds": 0.8, "min_draw": 0.25, "speed_min": 140, "speed_max": 260, "damage_min": 3, "damage_max": 8,
 		"range": 150, "height_range": 0.15, "stamina": 6, "recover_miss": 0.75, "recover_hit": 0.5},
 	"cart": {"speed": 190, "pull": 150, "start": 30, "friction": 45, "brake": 320, "push_speed": 75, "push_seconds": 0.12, "hit_speed": 80, "damage": 4},
+	"cave_in": {"warning_seconds": 1.1, "damage": 28, "creature_damage": 14, "rubble": 0.55, "rubble_beside": 0.4},
 	"climb": {"ladder_speed": 0.55, "rope_speed": 0.38},
 	"ground": {"creep_seconds": 600},
 	"effects": {"poison_damage": 1.0, "well_fed_regen": 2.0, "well_fed_stamina": 1.5},

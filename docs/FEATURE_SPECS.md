@@ -305,7 +305,7 @@ Life and finds:
 | Buried city | Ivy | Steel scrap, gold | Guardian, rat, ghost | Great hall, vault |
 
 - Danger follows light: creatures avoid lit places, so torches and lamps are how you claim ground.
-- Cracked rock looks cracked and drops when hit nearby, with a second of warning.
+- Cracked rock looks cracked and drops when hit nearby, with a second of warning. *(built, D-125: `cracks.gd`, `cave_ins.gd`)*
 - Rails are placed like floor; a cart carries you or a chest. *(built, D-124: `carts.gd`; lifts between levels in `lifts.gd`)*
 
 ---

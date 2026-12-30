@@ -68,6 +68,11 @@ func chasms_of(cell: Vector2i) -> Chasms:
 	return _caves.deeps.chasms if Levels.is_deep(cell) else _caves.chasms
 
 
+## Where the rock of the level a cell is on is cracked.
+func cracks_of(cell: Vector2i) -> Cracks:
+	return _caves.deeps.cracks if Levels.is_deep(cell) else _caves.cracks
+
+
 ## The special places of the level a cell is on.
 func places_of(cell: Vector2i) -> CavePlaces:
 	return _caves.deeps.places if Levels.is_deep(cell) else _caves.places

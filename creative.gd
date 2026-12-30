@@ -317,7 +317,7 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft"])
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock"])
 	found.append_array(CUTS.keys())
 	for region in CaveRegions.NAMES + CaveRegions.DEEP_NAMES:
 		found.append(region.to_lower())
@@ -451,6 +451,22 @@ func _find_cut(what: String) -> bool:
 	return false
 
 
+## Below the nearest cracked rock, on the level you are on.
+func _find_cracks() -> bool:
+	var here := Levels.on(_above(), mini(_world.level, Levels.CAVES))
+	for ring in range(0, 12 if _world.map != null else 0):
+		for step in BuildTools.filled(Rect2i(-ring, -ring, ring * 2 + 1, ring * 2 + 1)):
+			if maxi(absi(step.x), absi(step.y)) != ring:
+				continue
+			for cell: Vector2i in _world.map.generator.cracks_of(here).patch_of(Cracks.area_of(here) + step) if CaveGenerator.rules >= Chasms.GEN else {}:
+				_world.map.ensure(cell)
+				if CaveIns.is_cracked(_world.get_tile(cell)) and _world.is_open(cell + Vector2i.DOWN) and _world.is_open(cell + Vector2i.DOWN * 2):
+					teleport(cell + Vector2i.DOWN * 2)
+					return true
+	_world.hud.toast("None here. New worlds have them")
+	return false
+
+
 ## Beside the nearest shaft from the caves to the Deeps.
 func _find_shaft() -> bool:
 	var here := Levels.on(_above(), Levels.CAVES)
@@ -500,6 +516,8 @@ func find_site(type: String) -> bool:
 		return _find_cut(CUTS[type])
 	if type == "deep shaft":
 		return _find_shaft()
+	if type == "cracked rock":
+		return _find_cracks()
 	if type == "hill" or type == "peak":
 		return _find_high(type)
 	var here := _above()

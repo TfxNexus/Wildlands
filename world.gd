@@ -57,6 +57,7 @@ var bridges: Bridges
 var carts: Carts
 var lifts: Lifts
 var hazards: Hazards
+var cave_ins: CaveIns
 var minimap: Minimap
 var regions: CaveRegions      # what the caves look like; null on old islands
 var deep_regions: CaveRegions
@@ -282,6 +283,8 @@ func _ready() -> void:
 	water_life.poisoned.connect(_on_poisoned)
 	hazards = Hazards.new(self)
 	add_child(hazards)
+	cave_ins = CaveIns.new(self)
+	add_child(cave_ins)
 	minimap = Minimap.new(self)
 	add_child(minimap)
 	minimap.toggled_editing.connect(_on_storage_toggled)

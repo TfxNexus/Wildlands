@@ -41,6 +41,7 @@ var _pillars: FastNoiseLite
 var _lakes: FastNoiseLite
 var _gems: FastNoiseLite
 var chasms: Chasms
+var cracks: Cracks
 var places: CavePlaces
 var _regions := FastNoiseLite.new()
 var _known := {}   # cell -> region
@@ -63,6 +64,9 @@ func _init(world_seed: int, caves: CaveGenerator) -> void:
 		func(cell: Vector2i) -> bool: return is_open(cell) and not _is_lake(cell),
 		_is_free, func(area: Vector2i) -> bool: return CaveGenerator.kind_in(_seed, area) == "grotto")
 	places.use_blocks(BLOCK, STREET)
+	cracks = Cracks.new(world_seed + 500, func(cell: Vector2i) -> bool: return region_at(cell) != CITY and not is_open(cell) \
+			and _is_free_of_places(cell) and _rock_at(cell) == TileDefs.id_of("CAVE_WALL") and not _near_shaft(cell),
+		func(cell: Vector2i) -> bool: return is_open(cell) and not _is_lake(cell) and not chasms.is_gap(cell) and _is_free_of_places(cell))
 	_regions.seed = world_seed + 49
 	_regions.noise_type = FastNoiseLite.TYPE_CELLULAR
 	_regions.fractal_type = FastNoiseLite.FRACTAL_NONE
@@ -100,7 +104,7 @@ func tile_at(cell: Vector2i) -> int:
 				and chasms.at(cell) == Chasms.NOTHING and _has_floor(cell, 1) and not _near_shaft(cell):
 			return TileDefs.id_of(plant)
 		return TileDefs.id_of(thing)
-	return _rock_at(cell)
+	return TileDefs.id_of(Cracks.TILE) if cracks.has(cell) else _rock_at(cell)
 
 
 ## Hall or passage, whatever lies in it.
@@ -122,6 +126,11 @@ func _find_open(cell: Vector2i) -> bool:
 		SEA: return hall > -0.16 and _pillars.get_noise_2d(cell.x, cell.y) < 0.55
 		CITY: return hall > -0.3 and not _is_wall(cell)
 	return hall > 0.02 and _pillars.get_noise_2d(cell.x, cell.y) < 0.5
+
+
+func _is_free_of_places(cell: Vector2i) -> bool:
+	var place := CaveGenerator.place_at(_seed, cell)
+	return (place.is_empty() or place[0] != "grotto") and places.at(cell).is_empty()
 
 
 func region_at(cell: Vector2i) -> int:

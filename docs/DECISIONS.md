@@ -861,3 +861,14 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **A lift is a tile for each station:** `LIFT` has a shaft below it, `LIFT_END` is the lowest. You build from above and take it down from above, so nobody gets stuck below by losing it.
 - **Old mines** got a track and a cart in worlds from `world_gen` 13. Their chest, ore and supports stay where they were.
 - **Not now:** power (3.x), carts that ride in a lift, a train of several carts behind you.
+
+## D-125: Cave-ins
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.7
+- **Context:** Digging had no danger of its own. The roadmap asked for cave-ins, but only where the rock looks cracked, never at random.
+- **Decision:** `CRACKED_ROCK` is a tile of its own, in small patches of walls that face you (`cracks.gd`). A pickaxe hit on it or on rock beside it starts the fall (`cave_ins.gd`): 1.1 seconds of warning, then the whole patch and the floor within one tile. Nothing else starts one.
+- **Fair:** shadows show where stones land, rubble never lands on someone's feet, and what you built or laid there stays. You are told once what cracks mean.
+- **Your choice:** a pillar holds it up, creatures below get hurt, and rubble gives more stone than the wall did.
+- **Saving during the second of warning** keeps the rock up, still cracked.
+- **Older worlds** (`world_gen` below 13) have none.

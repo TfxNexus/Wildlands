@@ -134,7 +134,7 @@ func dig_landing(foot: Vector2i, type: int) -> void:
 			var cell := foot + Vector2i(x, y)
 			_world.map.ensure(cell)
 			var landing: bool = Vector2i(x, y) == Vector2i.DOWN and not TileDefs.get_def(_world.get_tile(cell)).get("built", false)
-			if landing or _world.get_tile(cell) in [_world.T.CAVE_WALL, _world.T.WATER, TileDefs.id_of("CHASM")]:
+			if landing or _world.get_tile(cell) in [_world.T.CAVE_WALL, _world.T.WATER, TileDefs.id_of("CHASM"), TileDefs.id_of(Cracks.TILE)]:
 				_world.set_tile(cell, _world.T.CAVE_FLOOR)
 	_world.set_tile(foot, type)
 

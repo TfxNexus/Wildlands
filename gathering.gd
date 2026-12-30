@@ -65,6 +65,8 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 		return
 	if rule.get("sound", "") != "chop" and rule.get("sound", "") != "mine":
 		_world.effects.use("pick", "", Vector2(cell - _world.world_to_cell(_world.player.position)))
+	if rule.get("sound", "") == "mine":
+		_world.cave_ins.disturb(cell)
 	if not _world.effects.strike(cell, need):
 		if rule.has("sound"):
 			_world.audio.play(rule["sound"])

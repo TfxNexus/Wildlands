@@ -563,6 +563,12 @@ func cover_picture(cell: Vector2i) -> Dictionary:
 	return {"texture": load("res://assets/art/paths.png" if path else TileArt.FLOOR_PATH), "region": Rect2(_cover_at(cell) * TILE, Vector2(TILE, TILE))}
 
 
+## Rubble has the colour of the rock it fell from: a row for each kind of cave, then those of the Deeps.
+func rubble_row(cell: Vector2i) -> int:
+	var regions: CaveRegions = _world.regions_of(cell)
+	return (CaveRegions.NAMES.size() if Levels.is_deep(cell) else 0) + (regions.at(cell) if regions != null else 0)
+
+
 ## A number that picks the picture of a tree or rock. Its wood goes by it too.
 func look_of(cell: Vector2i) -> int:
 	return _rand(cell, 3)
@@ -591,6 +597,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 				if _low.has(cell + _world.DIRS4[i]):
 					col &= ~(1 << i)
 					arms |= [0, 1, 0, 2][i]
+	elif sheet_name == "rubble":
+		row = rubble_row(cell)
 	elif sheet_name == "stones":  # a row for each stone
 		row += Materials.ROCKS.find(Materials.stone_at(_world, cell))
 	elif sheet_name == "cave_rock":
@@ -669,6 +677,13 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		vein.region_rect = Rect2((2 + _rand(cell, 11) % 4 if rock & 4 else _rand(cell, 11) % 2) * size, int(def["vein"]) * size, size, size)
 		vein.offset = s.offset
 		s.add_child(vein)
+	if def.get("cracked", false):
+		var crack := Sprite2D.new()
+		crack.texture = _sheet("cracks")["texture"]
+		crack.region_enabled = true
+		crack.region_rect = Rect2(posmod(cell.x, 4) * size, (posmod(cell.y, 2) + (0 if rock & 4 else 2)) * size, size, size)
+		crack.offset = s.offset
+		s.add_child(crack)
 	if def.get("connects", false) or def.get("half", false):
 		_floor_edges(s, cell)
 	if arms > 0:

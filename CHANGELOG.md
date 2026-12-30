@@ -10,6 +10,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Cave-ins (2.7)**
+- **Cracked rock** shows up in walls of the caves and the Deeps. Hit it, or the rock right beside it, and after a second of dust and growing shadows it comes down. It hurts whoever stands below, creatures too.
+- Rock never falls by itself, and only where you see the cracks.
+- **A pillar or mine support** within two tiles holds it up.
+- It leaves an opening and rubble: easy stone, sometimes with coal, iron ore or quartz in it.
+
 **Rails, mine carts and lifts (2.7)**
 - **Rails** join up by themselves into bends, crossings and dead ends. Hold right click and drag to lay a whole stretch, also through a tunnel in a hill.
 - **Ride a mine cart:** right click it, hold a direction, and steer at the crossings. Let go and it rolls out. A fast cart hurts creatures on the track.
