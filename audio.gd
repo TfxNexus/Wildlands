@@ -4,7 +4,7 @@ extends Node
 ## (made by tools/generate_audio.py).
 
 const DIR := "res://assets/audio/"
-const SFX_NAMES := ["chop", "mine", "eat", "hurt", "craft"]
+const SFX_NAMES := ["chop", "mine", "eat", "hurt", "craft", "chime"]
 const TRACK_NAMES := ["day", "night"]
 const SFX_DB := -11.0      # raise or lower to taste (0 = full volume)
 const MUSIC_DB := -19.0
@@ -48,13 +48,15 @@ func _looping(source: AudioStreamWAV) -> AudioStreamWAV:
 	return stream
 
 
-func play(sfx_name: String) -> void:
+## `pitch` above 1 is higher.
+func play(sfx_name: String, pitch: float = 1.0) -> void:
 	if not _sfx.has(sfx_name):
 		return
 	last_sfx = sfx_name
 	var voice := _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % _voices.size()
 	voice.stream = _sfx[sfx_name]
+	voice.pitch_scale = pitch
 	voice.play()
 
 

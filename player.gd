@@ -14,6 +14,7 @@ signal dropped(whole_stack: bool)
 
 const SPEED := 80.0
 const SLIP := 6.0         # px: how far off centre you may be and still get through a gap
+const SAIL_SPEED := 1.45  # times that with a sail in your bag
 const BOAT_SPEED := 1.4   # times walking speed
 const FRAME := CharacterArt.CELL
 const FLY_HEIGHT := 7.0
@@ -582,7 +583,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
-	var step := dir * SPEED * speed_scale * climb_scale * (BOAT_SPEED if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else 1.0) * cheat_speed * delta
+	var step := dir * SPEED * speed_scale * climb_scale * (BOAT_SPEED * (SAIL_SPEED if _boat.has_sail else 1.0) if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else 1.0) * cheat_speed * delta
 	var world := get_parent()
 	if aim != Vector2i.ZERO and not dead and not locked:
 		facing = aim
@@ -646,5 +647,6 @@ func _fly_on(delta: float) -> void:
 
 ## Moves the raft's picture on one frame and keeps the character riding on it.
 func _ride(input: Vector2, moved: bool, delta: float) -> void:
+	_boat.has_sail = get_parent().inventory.count("sail") > 0
 	_sprite.position = SPRITE_OFFSET + Vector2(0, _boat.advance(input, moved, delta))
 	_boat.paddle.visible = _pose_left <= 0.0  # hands are busy during a swing

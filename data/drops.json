@@ -304,6 +304,22 @@
 			{"item": "stone_sword", "min": 1, "max": 1, "chance": 0.03, "rarity": "rare"},
 			{"item": "iron_sword", "min": 1, "max": 1, "chance": 0.005, "rarity": "epic"}
 		],
+		"ruin": [
+			{"item": "silver_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "gold_ingot", "min": 1, "max": 2, "chance": 0.7, "rarity": "uncommon"},
+			{"item": "bricks", "min": 4, "max": 8, "chance": 0.5, "rarity": "common"},
+			{"item": "quartz_ring", "min": 1, "max": 1, "chance": 0.2, "rarity": "rare"},
+			{"item": "amber_ring", "min": 1, "max": 1, "chance": 0.12, "rarity": "rare"},
+			{"item": "ruby_ring", "min": 1, "max": 1, "chance": 0.04, "rarity": "epic"}
+		],
+		"wreck": [
+			{"item": "ship_fittings", "min": 1, "max": 2, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "wood", "min": 8, "max": 14, "chance": 1.0, "rarity": "common"},
+			{"item": "rope", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "cotton_cloth", "min": 1, "max": 3, "chance": 0.7, "rarity": "common"},
+			{"item": "iron_ingot", "min": 1, "max": 3, "chance": 0.5, "rarity": "uncommon"},
+			{"item": "iron_rod", "min": 1, "max": 1, "chance": 0.1, "rarity": "rare"}
+		],
 		"chest_beach": [
 			{"item": "coconut", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
 			{"item": "wood", "min": 6, "max": 10, "chance": 1.0, "rarity": "common"},

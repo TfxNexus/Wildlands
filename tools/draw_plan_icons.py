@@ -23,6 +23,13 @@ SIGNS = {
     "stall": ("............", ".XXXXXXXXXX.", ".XoXXooXXoX.", "XooXXooXXooX", "XooXXooXXooX", ".XX.XX.XX.X.", ".X........X.", ".XyyyyyyyyX.", ".XXXXXXXXXX.", ".XobobobobX.", ".XXXXXXXXXX."),
     "pen": ("............", ".X...XX...X.", "XoX.XooX.XoX", "XoX.XooX.XoX", "XXXXXXXXXXXX", "XoX.XooX.XoX", "XoX.XooX.XoX", "XXXXXXXXXXXX", "XoX.XooX.XoX", "XXX.XXXX.XXX", "............"),
     "garden": ("....XXXX....", "..XXooooXX..", ".XooyoooooX.", "XooooooyoooX", "XoyooooooooX", ".XoooyoooyX.", "..XXXooXXX..", "....XooX....", ".....XX.....", "...XXXXXX...", "............"),
+    # the old ones, found in ruins
+    "temple": ("............", ".....XX.....", "...XXooXX...", ".XXooooooXX.", "XXXXXXXXXXXX", ".oX.oX.oX.X.", ".oX.oX.oX.X.", ".oX.oX.oX.X.", ".oX.oX.oX.X.", "XXXXXXXXXXXX", "XXXXXXXXXXXX"),
+    "tower": (".....XX.....", "....XooX....", "...XooooX...", "..XXXXXXXX..", "...XoyyoX...", "...XoyyoX...", "...XooooX...", "...XobboX...", "...XooooX...", "..XooyyooX..", "..XXXyyXXX.."),
+    "courtyard": ("............", "XXXXXXXXXXXX", "XoooXooXoooX", "XoooXooXoooX", "XXXXXyyXXXXX", "X..........X", "X..b....b..X", "X....bb....X", "X..........X", "XXXXXyyXXXXX", "............"),
+    "lodge": (".....XX.....", "....XooX.y..", "...XooooX.y.", "..XooooooXX.", ".XooooooooX.", "XXXXXXXXXXXX", ".XyyoooooyX.", ".XyyoXXooyX.", ".XoooXXoooX.", ".XXXXXXXXXX.", "............"),
+    "herb_house": ("......X.....", "...XX.X.XX..", "..XooXXooX..", "..XoooXooX..", "...XXoXXX...", ".....XX.....", "..XXXXXXXX..", "..XbbbbbbX..", "...XooooX...", "...XooooX...", "...XXXXXX..."),
+    "keep": ("X.X......X.X", "XXX......XXX", "XoXX.XX.XXoX", "XoXXXXXXXXoX", "XoXooooooXoX", "XoXoyooyoXoX", "XoXooooooXoX", "XoXooyyooXoX", "XoXooyyooXoX", "XXXXXyyXXXXX", "............"),
 }
 COPY = ("X.X.X.X.....", "............", "X.XXXX.X....", "..XooX......", "X.XXXXXXXXXX", "..XXX......X", "X.X.X..XX..X", "....X.XooX.X", "....X.XyoX.X", "....X......X", "....XXXXXXXX")
 

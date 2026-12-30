@@ -225,7 +225,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Characters with names, looks, a home and a daily routine: farmer, fisher, smith, healer, trader, explorer, hermit, guard (D-046, D-126)
 - [x] Talk, trade and simple requests; they remember what you did for them. No dialogue trees (D-127)
 - [x] Villages that fit their biome, with roads between them (D-128)
-- [ ] Every existing landmark gets a use (A-15)
+- [x] Every existing landmark gets a use (A-15, D-129)
 - [ ] At least 20 new surface places: travelling merchant, shrine, watchtower, abandoned farm, fishing dock, standing stones, windmill, bandit camp, giant skeleton, hot spring, old workshop, graveyard and more
 - [ ] Life between places: birds, butterflies, frogs, deer herds, travelling traders, fishing boats
 - [ ] Found places go on the map by themselves, and in a journal

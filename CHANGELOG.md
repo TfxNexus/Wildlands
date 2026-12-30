@@ -10,6 +10,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Old places (2.8)**
+- **Ruins hold a secret.** In new worlds four rune stones stand around them, with one of two puzzles. Solve it for treasure and an old building plan. In older worlds, ruins open at once.
+- **Six old plans** for the hammer: temple, watchman's tower, courtyard house, winter lodge, herb house and keep.
+- **Shipwrecks give salvage** and ship fittings. Two make a **sail**: carry it and your raft goes almost half as fast again.
+- **Old chests and wrecks fill up again** after 20 days. An empty one says how long it takes.
+- Ruins and wrecks glint while there is something to find.
+
 **People (2.8)**
 - **Eight kinds of people live in new worlds:** farmer, fisher, smith, healer, trader, explorer, hermit and guard. Each has a name, a face, clothes and a house that suits them and the land around it. Someone always lives near the start.
 - **They have a day of their own:** work, noon at the fire, a stroll, the evening inside and a night in bed. The guard keeps watch while the others sleep.

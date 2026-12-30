@@ -43,6 +43,7 @@
 		"damage_per_level": 0.05, "damage_max": 2.0,
 		"spawn_seconds": 3.0, "spawn_seconds_per_level": 0.1, "spawn_seconds_min": 1.5
 	},
+	"old_places": {"refill_days": 20},
 	"siege": {"from_level": 5, "bites": 8, "elite_bite": 2},
 	"rooms": {"night_saves": 0.5, "rested_seconds": 240, "rested_stamina": 1.3, "kitchen_food": 1.25, "kitchen_well_fed": 1.5, "workshop_saves": 0.25, "hall_regen": 1.5, "seat_stamina": 1.5},
 	"respawn": {"material_loss": 0.5, "health": 60, "hunger": 60, "thirst": 60}

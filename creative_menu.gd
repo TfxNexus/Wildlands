@@ -302,7 +302,13 @@ func _build_tests() -> void:
 	_button(more, "Show speed: %s" % ("On" if _creative.speed_check else "Off"), _flip.bind("speed_check")).custom_minimum_size = Vector2(170, 0)
 	_button(more, "Furnish this room", _travel.bind(_creative.furnish)).tooltip_text = "Bed, fire, furnace, anvil, chest and lights"
 	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(170, 0)
+	_button(more, "Solve the ruin near you", _travel.bind(_solve_ruin)).custom_minimum_size = Vector2(170, 0)
 	_button(more, "Reset the ground around you", _reset_around).tooltip_text = "10 tiles each way, as the world was made. Undo works"
+
+
+func _solve_ruin() -> void:
+	if not _world.landmarks.old.solve_near(_world.world_to_cell(_world.player.position)):
+		_world.hud.toast("No ruin nearby that still holds something. Go has a button for one")
 
 
 func _build_you() -> void:

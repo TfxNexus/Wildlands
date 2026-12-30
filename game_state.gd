@@ -23,7 +23,8 @@ var enemies: Array = []  # [x, y, hp] per slime
 var drops: Array = []    # loot on the ground, rows as in drops.gd
 var explored := PackedByteArray()  # minimap, fixed islands: one byte per cell, 1 = seen
 var explored_chunks := {}  # minimap, endless map: chunk -> PackedByteArray, one byte per cell
-var opened_chests := {}  # Vector2i -> true
+var opened_chests := {}  # Vector2i -> the day it was emptied (ruins, wrecks and chests)
+var plans := {}          # id of an old building plan you found -> true (old_places.gd)
 var homes := {}          # areas of the map whose home has been built, see homes.gd
 var people := {}         # area -> what the one who lives there remembers of you, see favors.gd
 var waypoints: Array = []  # places marked on the map, see waypoints.gd
@@ -82,6 +83,7 @@ func new_run() -> void:
 	opened_chests = {}
 	homes = {}
 	people = {}
+	plans = {}
 	waypoints = []
 	play_seconds = 0.0
 	slimes_slain = 0
@@ -150,7 +152,7 @@ func save_game() -> bool:
 		timers.append(Levels.to_row(cell) + [regrow[cell]])
 	var chests: Array = []
 	for cell: Vector2i in opened_chests:
-		chests.append(Levels.to_row(cell))
+		chests.append(Levels.to_row(cell) + [int(opened_chests[cell])])
 	var ground: Array = []
 	for cell: Vector2i in laid:
 		ground.append(Levels.to_row(cell) + [laid[cell]])
@@ -176,6 +178,7 @@ func save_game() -> bool:
 		"storage": boxes,
 		"explored": Marshalls.raw_to_base64(explored.compress()) if not explored.is_empty() else "",
 		"chests": chests,
+		"plans": plans.keys(),
 		"people": people.keys().map(func(area: Vector2i) -> Array: return [area.x, area.y, people[area]]),
 		"homes": homes.keys().map(func(area: Vector2i) -> Array: return [area.x, area.y]),
 		"waypoints": Waypoints.to_rows(),
@@ -268,7 +271,10 @@ func load_game() -> String:
 	for row in data.get("homes", []):  # optional (2.8)
 		homes[Vector2i(int(row[0]), int(row[1]))] = true
 	for row in data.get("chests", []):
-		opened_chests[Levels.from_row(row)] = true
+		opened_chests[Levels.from_row(row)] = int(row[3]) if row.size() > 3 else day   # older saves don't say when
+	for id in data.get("plans", []):  # optional (2.8)
+		if Plans.ready_made().has(String(id)):
+			plans[String(id)] = true
 	waypoints = Waypoints.from_rows(data.get("waypoints", []))  # optional
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))

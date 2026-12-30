@@ -582,5 +582,13 @@
 	"lift",
 	"mine_cart",
 	"rails",
-	"signpost"
+	"signpost",
+	"sail",
+	"ship_fittings",
+	"plan_courtyard",
+	"plan_herb_house",
+	"plan_keep",
+	"plan_lodge",
+	"plan_temple",
+	"plan_tower"
 ]

@@ -5,6 +5,8 @@ extends Node2D
 ## Add this node before the character's sprite and `paddle` after it.
 
 const SHEET_PATH := "res://assets/art/raft.png"
+const SAIL_PATH := "res://assets/art/sail.png"
+const SAIL_CELL := Vector2i(32, 48)   # going down, up, right; the mast stands 4 px above the lower edge
 const CELL := 32                 # raft.png: columns raft, 4 strokes, stowed paddle
 const STROKE_COLUMN := 1         # first of the paddling frames
 const STROKE_FRAMES := 4
@@ -60,9 +62,11 @@ class Wake extends Node2D:
 ## Which way the bow points (one of the 4 cardinal directions).
 var heading := Vector2i(0, 1)
 var paddling := false
+var has_sail := false
 ## The paddle is drawn over the character, so the player adds it after its sprite.
 var paddle := Sprite2D.new()
 var _hull := Sprite2D.new()
+var _sail := Sprite2D.new()   # behind the character
 var _wake := Wake.new()
 var _time := 0.0
 var _stroke := 0.0
@@ -75,6 +79,10 @@ func _init() -> void:
 		part.position = OFFSET
 	add_child(_wake)
 	add_child(_hull)
+	_sail.texture = load(SAIL_PATH)
+	_sail.region_enabled = true
+	_sail.offset = Vector2(0, 4 - SAIL_CELL.y / 2.0)
+	add_child(_sail)
 	visible = false
 	paddle.visible = false
 	_show(0.0)
@@ -132,6 +140,10 @@ func _show(bob: float) -> void:
 	var row := _row(heading)
 	_hull.region_rect = Rect2(0, row * CELL, CELL, CELL)
 	paddle.region_rect = Rect2(column * CELL, row * CELL, CELL, CELL)
+	_sail.visible = has_sail
+	_sail.region_rect = Rect2(row * SAIL_CELL.x, 0, SAIL_CELL.x, SAIL_CELL.y)
+	_sail.flip_h = heading.x < 0
+	_sail.position = OFFSET + Vector2(heading.x * 8, bob + (2 if row == 2 else -4))
 	for part: Sprite2D in [_hull, paddle]:
 		part.flip_h = heading.x < 0
 		part.position = OFFSET + Vector2(0, bob)

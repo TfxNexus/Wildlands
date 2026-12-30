@@ -116,7 +116,12 @@ func _grass() -> bool:
 
 func _twelve() -> void:
 	print("The twelve")
-	_check(plans.ready_made().size() == 12, "twelve plans")
+	var old: Array = plans.ready_made().keys().filter(func(id: String) -> bool: return plans.ready_made()[id].has("found"))
+	_check(plans.ready_made().size() == 18 and old.size() == 6, "twelve plans, and six old ones")
+	_check(old.all(func(id: String) -> bool: return not id in plans.names()), "which you don't know yet")
+	for id: String in old:
+		state.plans[id] = true
+	_check(old.all(func(id: String) -> bool: return id in plans.names()), "until you find them")
 	Crafting.costless = true
 	var rooms := {"hut": "bedroom", "cottage": "bedroom", "kitchen": "kitchen", "workshop": "workshop", "longhouse": "bedroom", "inn": "bedroom", "hall": "hall"}
 	var of := ["", "granite", "brick", "birch"]
@@ -147,6 +152,8 @@ func _twelve() -> void:
 		if not _grass():
 			_check(false, "undo leaves nothing of it")
 	Crafting.costless = false
+	state.plans.clear()
+	plans.refresh()
 
 
 ## From every open tile of a room you can walk to a door.

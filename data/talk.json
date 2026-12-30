@@ -50,7 +50,7 @@
 		},
 		"fisher": {
 			"first": "Shh. They hear you. I'm {name}. Pull up a bit of sand.",
-			"lines": ["The big ones are out where the water turns dark. You need a raft for those.", "Patience is just fishing without a rod.", "A trout and a tuna walk into a net. No, I don't know how it ends.", ["They bite best about now.", {"part": ["morning", "work"]}]],
+			"lines": ["Search the wrecks. Two good sets of fittings make a sail, and a raft with a sail flies.", "The big ones are out where the water turns dark. You need a raft for those.", "Patience is just fishing without a rod.", "A trout and a tuna walk into a net. No, I don't know how it ends.", ["They bite best about now.", {"part": ["morning", "work"]}]],
 			"loves": ["cooked_tuna", "tea", "coconut"],
 			"wants": ["rope", "berries", "wood", "herb", "torch", "cotton"],
 			"sells": [["sardine", 5], ["fish", 4], ["trout", 3], ["catfish", 2], ["cooked_fish", 3], ["scale_hide", 1]],
@@ -107,7 +107,7 @@
 		},
 		"explorer": {
 			"first": "Another one who can't sit still! I'm {name}.",
-			"lines": ["Every cave goes further down than you think.", "I found a waterfall once. Lost it again. Best week of my life.", "Mark your map. I learned that the long way round.", ["I'm off as soon as it's light.", {"part": ["evening"]}]],
+			"lines": ["Every cave goes further down than you think.", "Those stones around old ruins? Touch them. They wake up.", "I found a waterfall once. Lost it again. Best week of my life.", "Mark your map. I learned that the long way round.", ["I'm off as soon as it's light.", {"part": ["evening"]}]],
 			"loves": ["cooked_goat_meat", "crystal", "cooked_tuna"],
 			"wants": ["cooked_meat", "torch", "rope", "berries", "wood", "cooked_fish"],
 			"sells": [["thick_hide", 2], ["crystal", 1], ["silver_ore", 2], ["glowcap", 4], ["gold_ore", 1], ["quartz_gem", 1], ["arrow", 20]],

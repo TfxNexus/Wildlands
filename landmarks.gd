@@ -1,7 +1,7 @@
 class_name Landmarks
 extends RefCounted
 ## Ruins, shipwrecks, cave entrances and loot chests. Their places come from the seed, so
-## only opened chests are saved (GameState.opened_chests).
+## only the day each was emptied is saved (GameState.opened_chests). What they give: old_places.gd.
 ## The big ones are cut into parts (data/places.json): the picture lies flat on the ground
 ## and every part that stands up is drawn again on its own foot line, with its own solid
 ## boxes, so you can walk between and behind the stones (A-09).
@@ -67,6 +67,7 @@ var rivers: Rivers
 var homes: Homes
 var villages: Villages
 var roads: Roads
+var old: OldPlaces
 var _planned := {}  # endless map: regions already decided
 var _begun := {}    # those where a home (false) or only the river and the road (true) are still to come
 var _rained := {}   # those whose river is there, and only the road is not
@@ -82,6 +83,7 @@ func _init(world: Node2D) -> void:
 	homes = Homes.new(world, self)
 	villages = Villages.new(world, self)
 	roads = Roads.new(world, self)
+	old = OldPlaces.new(world, self)
 
 
 ## Chooses the sites and clears the ground under them. Changes `grid`, so call it
@@ -310,8 +312,12 @@ func _plan_site(region: Vector2i) -> void:
 		if not _fits(_sample(cell, size), cell, type, biome):
 			continue
 		_add_endless(cell, type, biome)
+		if type == "ruin":
+			old.set_stones(sites.back())
 		if type == "ruin" and GameState.world_gen >= WAYS_GEN and roll % 100 < WELL_PERCENT:
 			for offset: Vector2i in [Vector2i(-6, 1), Vector2i(6, 1), Vector2i(-6, -2), Vector2i(6, -2)]:
+				if sites.back().has("stones") or sites.back()["type"] == OldPlaces.STONE:
+					offset.x += signi(offset.x) * 2   # beside the stones
 				if _fits(_sample(cell + offset, FOOTPRINT["well"]), cell + offset, "well", biome):
 					_add_endless(cell + offset, "well", biome)
 					break
@@ -509,6 +515,19 @@ func _add_endless(cell: Vector2i, type: String, biome: String) -> void:
 		_add_sprite(sites.back())
 
 
+## A site of one tile that stands by itself, such as a rune stone.
+func add_small(site: Dictionary) -> void:
+	var cell: Vector2i = site["cell"]
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			clear_plant(cell + Vector2i(x, y))
+			under_picture[cell + Vector2i(x, y)] = true
+	_blocked[cell] = sites.size()
+	sites.append(site)
+	if _drawn:
+		_add_sprite(site)
+
+
 ## Endless map: applies the cleared ground to a freshly generated chunk.
 func clear_ground(cells: Dictionary) -> void:
 	for cell: Vector2i in cells:
@@ -526,6 +545,9 @@ func draw() -> void:
 func _add_sprite(site: Dictionary) -> void:
 	if site["type"] in ["hillside", "river cave", "waterfall", "village"] or String(site["type"]).ends_with(" home"):
 		return  # drawn by interior.gd and rivers.gd, or made of tiles
+	if site["type"] == OldPlaces.STONE:
+		old.add_picture(site)
+		return
 	var s := Sprite2D.new()
 	var size := CHEST_SIZE
 	var column := 2
@@ -540,7 +562,7 @@ func _add_sprite(site: Dictionary) -> void:
 			column = 0
 		"chest":
 			s.texture = load(CHEST_SHEET)
-			column = 3 if GameState.opened_chests.has(site["cell"]) else 2
+			column = 2 if old.days_left(site) == 0 else 3
 			_chests[site["cell"]] = s
 		_:
 			s.texture = load(WAYS_SHEET)
@@ -560,6 +582,19 @@ func _add_sprite(site: Dictionary) -> void:
 		return
 	s.z_index = -1  # flat on the ground
 	_stand_up(s, foot + Vector2(-size / 2.0, 2 - size), site["biome"] if site["type"] == "ruin" else site["type"])
+
+
+## The picture of a small site: it can be pointed at, stops you, and turns see-through.
+func stand_small(s: Sprite2D, site: Dictionary, solid: Rect2) -> void:
+	pictures.append([s, site])
+	_big.append([s.position, [s]])
+	_add_solid(solid)
+
+
+## Shows the chests that have something in them again as closed.
+func refill() -> void:
+	for cell: Vector2i in _chests:
+		(_chests[cell] as Sprite2D).region_rect.position.x = CHEST_SIZE * (2 if old.days_left(sites[_blocked[cell]]) == 0 else 3)
 
 
 ## Adds the parts of a big picture that stand up. `corner` is its top left in the world.
@@ -662,7 +697,7 @@ func show_level(level: int) -> void:
 ## The solid cell of a place that is closest to `from`.
 func closest_cell(site: Dictionary, from: Vector2i) -> Vector2i:
 	var best: Vector2i = site["cell"]
-	var size: Vector2i = FOOTPRINT[site["type"]]
+	var size: Vector2i = FOOTPRINT.get(site["type"], Vector2i.ONE)
 	for x in range(-size.x, size.x + 1):
 		for y in range(-size.y, size.y + 1):
 			var cell: Vector2i = site["cell"] + Vector2i(x, y)
@@ -686,6 +721,12 @@ func mark_at(cell: Vector2i) -> String:
 	return _marks.get(cell, "")
 
 
+## Is there something to use here? A ruin or a wreck only while it still has something.
+func is_usable(cell: Vector2i) -> bool:
+	var type := type_at(cell)
+	return type == "chest" or type == OldPlaces.STONE or WAYS.has(type) or (type != "" and old.is_waiting(sites[_blocked[cell]]))
+
+
 ## Use on a landmark. Returns true if there was one there.
 func interact(cell: Vector2i) -> bool:
 	if not _blocked.has(cell):
@@ -693,18 +734,19 @@ func interact(cell: Vector2i) -> bool:
 	var site: Dictionary = sites[_blocked[cell]]
 	match site["type"]:
 		"chest": _open(site)
-		"wreck": _world.hud.toast("An old wreck, picked clean", 2.0)
-		"ruin": _world.hud.toast("Ancient ruins", 2.0)
+		"wreck": old.search_wreck(site)
+		"ruin": old.look_at_ruin(site)
+		OldPlaces.STONE: old.touch(site)
 		_: _world.caves.enter(site["cell"], WAYS[site["type"]][1])
 	return true
 
 
 func _open(site: Dictionary) -> void:
 	var cell: Vector2i = site["cell"]
-	if GameState.opened_chests.has(cell):
-		_world.hud.toast("Empty")
+	if old.days_left(site) != 0:
+		old.say_empty(site, "Empty")
 		return
-	GameState.opened_chests[cell] = true
+	old.empty(site)
 	GameState.count("chests")
 	(_chests[cell] as Sprite2D).region_rect.position.x = 3 * CHEST_SIZE
 	_world.audio.play("craft")

@@ -125,7 +125,7 @@ func _init(world: Node2D) -> void:
 	chosen = ready_made().keys()[0]
 
 
-## The twelve: id -> entry of data/plans.json.
+## The twelve and the old ones ("found": the land whose ruins teach it): id -> entry of data/plans.json.
 static func ready_made() -> Dictionary:
 	if _ready_made.is_empty():
 		for entry: Dictionary in ItemDefs.load_json(PATH):
@@ -135,9 +135,14 @@ static func ready_made() -> Dictionary:
 
 # --- Picking ----------------------------------------------------------------------------
 
-## Everything on the page, in order: the twelve, your own and the copy tool.
+## Everything on the page, in order: the twelve, the old ones you found, your own and the copy tool.
 func names() -> Array:
-	return ready_made().keys() + _own.keys() + [COPY]
+	return ready_made().keys().filter(is_known) + _own.keys() + [COPY]
+
+
+## Old plans have to be found in a ruin first. Creative mode knows them all.
+static func is_known(named: String) -> bool:
+	return not ready_made()[named].has("found") or GameState.creative or GameState.plans.has(named)
 
 
 ## Reads your own again: creative mode and other people's files can add to them.

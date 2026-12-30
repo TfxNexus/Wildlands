@@ -87,6 +87,7 @@
 		{"id": "gold_ingot", "tab": "Materials", "also": {"coal": ["charred_log"]}, "inputs": {"gold_ore": 2, "coal": 1}, "output": {"gold_ingot": 1}, "near": "furnace"},
 		{"id": "gem", "tab": "Materials", "made_of": "gem", "inputs": {"rough_gem": 2}, "output": {"quartz_gem": 1}, "near": "anvil"},
 		{"id": "raft", "tab": "Special", "best": {"item": "palm_log", "need": 20}, "inputs": {"wood": 40, "rope": 5, "resin": 6, "hide": 4}, "output": {"raft": 1}},
+		{"id": "sail", "tab": "Special", "also": {"plant_cloth": ["cotton_cloth", "wool_cloth", "silk_cloth"]}, "inputs": {"ship_fittings": 2, "plant_cloth": 6, "rope": 2, "wood": 8}, "output": {"sail": 1}},
 		{"id": "slime_crown", "tab": "Special", "inputs": {"gel": 8, "ore": 2}, "output": {"slime_crown": 1}},
 		{"id": "boar_bait", "tab": "Special", "inputs": {"meat": 4, "mushroom": 3}, "output": {"boar_bait": 1}}
 	]

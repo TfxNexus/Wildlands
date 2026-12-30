@@ -317,7 +317,7 @@ Life and finds:
 - Trade is swapping at first, with coins from 3.0. Stock changes every few days and depends on the biome. *Built (D-127).*
 - Requests: bring, find, build, escort, defeat. One at a time per person, none that expire while you are away. *Built (D-127).*
 - Villages: a square, a well, homes around it, roads to the next. *Built (D-128).*
-- Existing places get a use: ruins hold blueprints and a puzzle, wrecks give salvage and boat parts, old chests refill after many days.
+- Existing places get a use: ruins hold blueprints and a puzzle, wrecks give salvage and boat parts, old chests refill after many days. *Built (D-129).*
 - Places are made from blueprints (2.4), with loot, people and creatures in data.
 - **Density goal:** something to notice on every screen, a small place every 60 to 100 tiles, a large one every 300 to 500.
 

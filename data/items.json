@@ -450,6 +450,8 @@
 		{"id": "chest_cart", "name": "Chest cart", "hide_empty": true, "info": "A chest on rails. Walk against it to push it"},
 		{"id": "lift", "name": "Lift", "hide_empty": true, "info": "Up and down between two levels. Build on the lower one to go on to the Deeps"},
 		{"id": "signpost", "name": "Signpost", "hide_empty": true, "info": "Right click it: the way to the nearest villages"},
+		{"id": "ship_fittings", "name": "Ship fittings", "hide_empty": true, "info": "Rings, blocks and nails from a wreck, for a sail"},
+		{"id": "sail", "name": "Sail", "max": 1, "hide_empty": true, "info": "Carry it and your raft goes half as fast again"},
 		{"id": "glowcap", "name": "Glowcap", "food": 8, "hide_empty": true, "info": "A mushroom that shines. Burns in a torch as well as coal"},
 		{"id": "pale_cap", "name": "Pale cap", "food": 11, "hide_empty": true, "info": "Grows in granite caves. Safe to eat, also in a stew"},
 		{"id": "sweet_root", "name": "Sweet root", "food": 16, "hide_empty": true, "info": "Grows in root caves. Good in a stew"},

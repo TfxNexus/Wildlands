@@ -104,7 +104,7 @@ func is_usable(cell: Vector2i) -> bool:
 	var def := TileDefs.get_def(_world.get_tile(cell))
 	if def.has("seat") or def.has("holds"):
 		return true
-	return _world.landmarks.type_at(cell) == "chest" or Landmarks.WAYS.has(_world.landmarks.type_at(cell))
+	return _world.landmarks.is_usable(cell)
 
 
 ## What a swing with the held item would do to a cell.

@@ -5,6 +5,7 @@ extends VBoxContainer
 
 const PLAIN := Color("cfc4e0")
 const SHORT := Color("ff8a7a")
+const ONE_ROW := 19       # plans side by side
 const MOST_SHOWN := 999   # what fits in a slot
 
 var _world: Node2D
@@ -14,7 +15,7 @@ var _kinds := {}       # material -> Button
 var _tabs: Array[Button] = []   # one for each page
 var _plan_slots := {}  # name in Plans -> Button
 var _shape_row: HBoxContainer
-var _plan_row: HBoxContainer
+var _plan_row := GridContainer.new()   # two rows once you know many
 var _plan_key := Label.new()
 var _sure := ""        # the one of your own that a second click throws away
 var _page_key := Label.new()
@@ -66,7 +67,9 @@ func _ready() -> void:
 		row.add_child(slot)
 		_shapes[shape] = slot
 	_shape_row = row
-	_plan_row = _tray(_plan_key)
+	_plan_row.add_theme_constant_override("h_separation", 0)
+	_plan_row.add_theme_constant_override("v_separation", 0)
+	_tray(_plan_key).add_child(_plan_row)
 	row = _tray(_kind_key)
 	for kind: String in Hammer.RAW:
 		var slot := Hud.make_slot()
@@ -120,7 +123,7 @@ func refresh() -> void:
 		Hud.fill_slot(_shapes[shape], [_picture(shape, kind), 1])
 		Hud.mark_slot(_shapes[shape], shape == _hammer.shape)
 	_shape_row.get_parent().visible = _hammer.shape != Hammer.PLAN
-	_plan_row.get_parent().visible = _hammer.shape == Hammer.PLAN
+	(_plan_row.get_parent().get_parent() as Control).visible = _hammer.shape == Hammer.PLAN
 	(_kind_key.get_parent().get_parent() as Control).visible = _hammer.shape != Hammer.PLAN or Plans.ready_made().has(_hammer.plans.chosen)
 	if _hammer.shape == Hammer.PLAN:
 		_fill_plans()
@@ -149,6 +152,8 @@ func _fill_plans() -> void:
 		for slot: Button in _plan_slots.values():
 			slot.free()
 		_plan_slots.clear()
+		var many := plans.names().size()
+		_plan_row.columns = many if many <= ONE_ROW else ceili(many / 2.0)
 		for named: String in plans.names():
 			var slot := Hud.make_slot()
 			var icon: TextureRect = slot.get_node("Icon")

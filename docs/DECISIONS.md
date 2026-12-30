@@ -912,3 +912,15 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **On the map:** the name is said when you enter, and the first time a waypoint is added, which you may delete.
 - **Foam** (`shore`) is now drawn in the holder of the ground layers, so low bridges lie on top of it.
 - **Rejected:** flattening land for villages (cliffs would look cut off); simulating villages far away.
+
+## D-129: What old places are for
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.8 (`WORLD_GEN` 16 for the stones; the rest works in every world)
+- **Context:** Ruins and wrecks only showed a line of text (A-15), and a chest was empty for good.
+- **Decision:** `old_places.gd`. Four rune stones stand around a ruin with one of two puzzles, chosen by the seed: turning a stone turns its neighbours too, or repeating five flashes. Four stones in a ring can always be solved, in exactly one way. Without room for the stones, and in older worlds, a ruin opens at once.
+- **Old plans:** entries of `data/plans.json` with `"found": "<land>"` are hidden until a ruin teaches them. A ruin gives the plan of its land first, then others; when you know all six it gives more treasure. Plans come along to a new island.
+- **Wrecks** give salvage and ship fittings, which make a sail for the raft. Real boats are still for 3.1, and can use the same fittings.
+- **Filling up:** `GameState.opened_chests` now keeps the day (`old_places.refill_days` in `data/balance.json`, 20). Save version stays 8: older saves count as emptied on the day they are loaded. Ruins open once.
+- **Not included:** chests underground stay empty once opened.
+- **Rejected:** puzzles that need text or a clue elsewhere; saving a half-solved puzzle.
