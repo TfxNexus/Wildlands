@@ -836,3 +836,15 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Guards** (`place_guards.gd`) come while the place is still out of view and only until its chests are open. They are ordinary creatures of the region.
 - **Which worlds:** those with `world_gen` 13, which was never released, so there is no new version.
 - **Art is sculpted, not drawn:** `tools/sculpt_big.py` builds things from boxes, tubes and balls and lights them, for depth and edges that match without effort. Use it for the next big things too.
+
+## D-123: Houses underground, from blueprints
+- **Date:** 2026-12-30
+- **Status:** built, waiting for the owner's check
+- **Context:** The roadmap asked for ten places from blueprints. The six it named already came with D-122, as open places around one big thing, so these ten are what was missing: buildings with rooms.
+- **Decision:** `data/cave_blueprints.json` holds them in the same format the creative panel saves. An entry in `data/cave_places.json` names one with `"blueprint"` and adds the region, the guards and the chest; everything else works as in D-122. Each region now has three places.
+- **Make your own:** build it in creative mode on open ground, save it as a blueprint, copy the text of that file into `data/cave_blueprints.json` and add an entry. The ten were written as letters in `tools/make_cave_rooms.py`, which leaves other entries alone. At most about 18 x 16 tiles, because a place must fit into its area of 32 x 32 with room to spare.
+- **Land with a floor:** generated land was one tile per cell. Now a cell underground can come with a floor below its furniture (`WorldData.floors`), so taking a table leaves the floor. A chest or big thing (`"on_floor"`) gets the floor of its neighbour.
+- **Lamps of the land** burn while that part of the map is loaded (`WorldMap._furnish`), not if you took them away.
+- **If a place doesn't fit**, the next one of that region is tried, because houses need more room.
+- **Rooms you find** give no "Bedroom" message, so "You found..." stays readable.
+- **Consequences:** places and saves of worlds made with `world_gen` 13 between D-122 and now may differ in where places are; that version was never released.

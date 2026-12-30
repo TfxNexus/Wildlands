@@ -10,6 +10,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Houses underground (2.7)**
+- **Ten places with rooms**, one in each region: a miners' hall, a hunters' lodge, a snowed-in outpost, a sunken temple, a mushroom farm, an old boathouse, an alchemist's house, a crystal observatory, a house on the water and the prison of the buried city.
+- They have doors, floors, windows, furniture and burning lamps, all real: use them, move in, or take them apart.
+- Chests with things of the region, and creatures inside and around, until the chest is open.
+- All have a Go button in the creative panel, and all are in its list of blueprints, to put down and change. New worlds only.
+
 **Special places underground (2.7)**
 - **Twenty new places to find**, two in each kind of cave and each region of the Deeps: a collapsed mine and an old forge, a lost camp and a giant nest, a ship in the ice and an ice shrine, a tomb and a buried market, a hermit's hut and a ring of giant toadstools, a smugglers' den and a drowned wreck, a village of mushroom houses and a moon spring, a crystal library and a great geode, a lighthouse and the bones of a giant, and a great hall and a vault in the buried city.
 - **Each has a chest** with things that fit its region, and creatures that live there until the chest has been opened. The old mines and grottos are still there.

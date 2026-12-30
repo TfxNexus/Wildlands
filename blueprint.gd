@@ -5,6 +5,7 @@ extends RefCounted
 ## Your own are in user://blueprints/, the ready-made ones in data/blueprints.json.
 
 const READY := "res://data/blueprints.json"
+const CAVES := "res://data/cave_blueprints.json"   # places underground (cave_places.gd)
 const SLOTS: Array[String] = ["ground", "cover", "object"]  # as in world_data.gd
 const LARGEST := 64   # tiles per side
 const NAME_MAX := 24
@@ -169,7 +170,7 @@ static func own() -> Array[Blueprint]:
 ## The ones that come with the game.
 static func ready_made() -> Array[Blueprint]:
 	var found: Array[Blueprint] = []
-	for entry: Dictionary in ItemDefs.load_json(READY):
+	for entry: Dictionary in ItemDefs.load_json(READY) + ItemDefs.load_json(CAVES):
 		found.append(from_dict(entry))
 	return found
 

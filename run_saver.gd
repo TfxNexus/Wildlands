@@ -29,6 +29,8 @@ func save() -> bool:
 
 
 func restore_campfires_and_slimes() -> void:
+	if _world.map != null:
+		_world.map.light_all()
 	for cell: Vector2i in GameState.places:
 		if _world.get_tile(cell) == _world.T.CAMPFIRE:
 			_world.lights.add(cell)

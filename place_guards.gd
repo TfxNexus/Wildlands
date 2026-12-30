@@ -48,4 +48,4 @@ func _call_up(place: Dictionary) -> void:
 		return
 	for cell in CavePlaces.cells_of(place, CavePlaces.GUARD):
 		_world.map.ensure(cell)
-		_world.animals.spawn_at(cell, place["def"]["guard"])
+		_world.animals.spawn_at(cell, place["def"]["guard"], false, true)

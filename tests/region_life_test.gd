@@ -67,7 +67,7 @@ func _land() -> void:
 					var name: String = TileDefs.get_def(map.tile_at(cell))["name"]
 					var region := map.cave_kind(cell) if level == -1 else map.deep_region(cell)
 					size[region] = size.get(region, 0) + 1
-					if name in all:
+					if name in all and map.places_of(cell).at(cell).is_empty():   # not what stands in a garden
 						if name == plants[region]:
 							own[region] = own.get(region, 0) + 1
 						else:

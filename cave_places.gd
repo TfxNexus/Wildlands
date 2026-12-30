@@ -2,8 +2,10 @@ class_name CavePlaces
 extends RefCounted
 ## The special places of every kind of cave and every region of the Deeps (2.7, D-122). What they
 ## are is in data/cave_places.json: rows of letters, with KEY for what they mean. Like all land they
-## come from the seed alone. One of these for each level; each looks after the areas that hold no
-## mine or grotto (cave_generator.gd).
+## come from the seed alone. Places with rooms have a "blueprint" instead of rows: one of
+## data/cave_blueprints.json, the same files that the creative panel makes (blueprint.gd, D-123).
+## One of these for each level; each looks after the areas that hold no mine or grotto
+## (cave_generator.gd).
 
 const PATH := "res://data/cave_places.json"
 const AREA := CaveGenerator.REGION
@@ -19,6 +21,7 @@ const PLANT := "p"           # the plant of the region, and its ore
 const ORE := "o"
 
 static var _all: Array = []
+static var _plans := {}      # blueprint -> {"size", "tops": spot -> tile name, "covers": spot -> type}
 
 var _seed: int
 var _names: Array[String]    # of the regions on this level
@@ -64,11 +67,42 @@ static func area_of(cell: Vector2i) -> Vector2i:
 	return Vector2i((Vector2(cell) / AREA).floor())
 
 
+## What a blueprint puts where. A chest or a big thing of a place that stands in a room (an
+## "on_floor" tile) hides its floor in the file, so it gets that of a neighbour.
+static func plan_of(def: Dictionary) -> Dictionary:
+	var named: String = def["blueprint"]
+	if not _plans.has(named):
+		var plan := blueprint(named)
+		var made := {"size": plan.size, "tops": {}, "covers": {}}
+		for spot: Vector2i in plan.cells:
+			var top := WorldData.top(plan.cells[spot])
+			if top == WorldData.NOTHING:
+				continue
+			var cover := int(plan.cells[spot][WorldData.COVER])
+			if TileDefs.get_def(top).has("on_floor"):
+				for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.UP]:
+					cover = maxi(cover, int(plan.cells.get(spot + step, [-1, -1, -1])[WorldData.COVER]))
+			made["tops"][spot] = String(TileDefs.get_def(top)["name"])
+			if cover != WorldData.NOTHING:
+				made["covers"][spot] = cover
+		_plans[named] = made
+	return _plans[named]
+
+
+static func blueprint(named: String) -> Blueprint:
+	for entry: Dictionary in ItemDefs.load_json(Blueprint.CAVES):
+		if entry["name"] == named:
+			return Blueprint.from_dict(entry)
+	return null
+
+
 static func size_of(def: Dictionary) -> Vector2i:
+	if def.has("blueprint"):
+		return plan_of(def)["size"]
 	return Vector2i(String(def["rows"][0]).length(), def["rows"].size())
 
 
-## The place covering a cell, as [id, letter], or [].
+## The place covering a cell, as [id, letter], or []. In a blueprint the letter is a tile name.
 func at(cell: Vector2i) -> Array:
 	var place := in_area(area_of(cell))
 	if place.is_empty():
@@ -77,6 +111,9 @@ func at(cell: Vector2i) -> Array:
 	var size := size_of(place["def"])
 	if spot.x < 0 or spot.y < 0 or spot.x >= size.x or spot.y >= size.y:
 		return []
+	if place["def"].has("blueprint"):
+		var top: String = plan_of(place["def"])["tops"].get(spot, "")
+		return [] if top == "" else [place["def"]["id"], top]
 	var letter := String(place["def"]["rows"][spot.y])[spot.x]
 	return [] if letter == " " else [place["def"]["id"], letter]
 
@@ -87,7 +124,7 @@ static func tile_for(id: String, letter: String, plant: String, ore: String) -> 
 		"X": return def_of(id)["thing"]
 		PLANT: return plant if plant != "" else "GLOWCAP"
 		ORE: return ore
-	return KEY[letter]
+	return KEY.get(letter, letter)
 
 
 ## The place in an area: {"def", "at": its corner}, or {}.
@@ -101,9 +138,32 @@ func in_area(area: Vector2i) -> Dictionary:
 	return _known[area]
 
 
+## The blueprints reaching into a box.
+func built_in(box: Rect2i) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var first := area_of(box.position)
+	var last := area_of(box.end - Vector2i.ONE)
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			var place := in_area(Vector2i(x, y))
+			if not place.is_empty() and place["def"].has("blueprint") and Rect2i(place["at"], size_of(place["def"])).intersects(box):
+				found.append(place)
+	return found
+
+
 ## Where the cells of a letter are.
 static func cells_of(place: Dictionary, letter: String) -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
+	if place["def"].has("blueprint"):
+		if letter == GUARD:
+			for spot: Array in place["def"]["guards"]:
+				found.append(place["at"] + Vector2i(int(spot[0]), int(spot[1])))
+			return found
+		var tops: Dictionary = plan_of(place["def"])["tops"]
+		for spot: Vector2i in tops:
+			if tops[spot] == KEY.get(letter, letter):
+				found.append(place["at"] + spot)
+		return found
 	var rows: Array = place["def"]["rows"]
 	for y in rows.size():
 		for x in String(rows[y]).length():
@@ -120,7 +180,7 @@ func _find(area: Vector2i) -> Dictionary:
 		var here := all().filter(func(def: Dictionary) -> bool: return def["region"] == region)
 		if here.is_empty():
 			continue
-		var def: Dictionary = here[pick % here.size()]
+		var def: Dictionary = here[(pick + i * here.size() / TRIES) % here.size()]   # another one if there is no room for it
 		var size := size_of(def)
 		var corner := middle - size / 2
 		if def.get("house", false):

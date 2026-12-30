@@ -1,5 +1,5 @@
 extends SceneTree
-## Two special places for every region underground (2.7, D-122).
+## Three special places for every region underground, one of them with rooms (2.7, D-122, D-123).
 ##   godot --headless --path . -s tests/cave_places_test.gd
 
 const AREAS := 13      # each way
@@ -41,6 +41,7 @@ func _run() -> void:
 	w.survival.set_process(false)
 	await _visit()
 	_furniture()
+	await _rooms()
 	_guards()
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -52,8 +53,11 @@ func _data() -> void:
 	var tables: Dictionary = ItemDefs.load_json("res://data/drops.json")["tables"]
 	var kinds: Array = ItemDefs.load_json("res://data/creatures.json").map(func(d: Dictionary) -> String: return d["id"])
 	for region: String in CaveRegions.NAMES + CaveRegions.DEEP_NAMES:
-		_check(CavePlaces.all().filter(func(d: Dictionary) -> bool: return d["region"] == region).size() == 2, "%s has two" % region)
+		_check(CavePlaces.all().filter(func(d: Dictionary) -> bool: return d["region"] == region).size() == 3, "%s has three" % region)
 	for def: Dictionary in CavePlaces.all():
+		if def.has("blueprint"):
+			_blueprint(def, tables, kinds)
+			continue
 		var letters := "".join(def["rows"])
 		var good: bool = tables.has(def["chest"]) and def["guard"] in kinds and letters.contains("X") and letters.contains(CavePlaces.CHEST) and letters.contains(CavePlaces.GUARD)
 		for row: String in def["rows"]:
@@ -61,6 +65,16 @@ func _data() -> void:
 		for letter in letters:
 			good = good and (letter == " " or TileDefs.names().has(CavePlaces.tile_for(def["id"], letter, "PALE_CAP", "COAL")))
 		_check(good, "%s: %s, %s" % [def["id"], def["thing"], def["guard"]])
+
+
+func _blueprint(def: Dictionary, tables: Dictionary, kinds: Array) -> void:
+	var plan := CavePlaces.plan_of(def)
+	var tops: Dictionary = plan["tops"]
+	var good: bool = tables.has(def["chest"]) and def["guard"] in kinds and tops.values().has("CAVE_CHEST") and not def["guards"].is_empty()
+	for spot: Array in def["guards"]:
+		good = good and tops[Vector2i(int(spot[0]), int(spot[1]))] == TileDefs.get_def(TileDefs.id_of(tops[Vector2i(int(spot[0]), int(spot[1]))]))["name"] \
+			and TileDefs.is_walkable(TileDefs.id_of(tops[Vector2i(int(spot[0]), int(spot[1]))]))
+	_check(good and tops.size() == plan["size"].x * plan["size"].y, "%s: blueprint %s, %s" % [def["id"], plan["size"], def["guard"]])
 
 
 func _land() -> void:
@@ -88,7 +102,7 @@ func _land() -> void:
 				if found[id] <= 3 and not _leads_out(map, chest + Vector2i.DOWN, Rect2i(place["at"], CavePlaces.size_of(place["def"])).grow(2)):
 					shut.append("%s %s" % [id, Levels.flat(place["at"])])
 		print("       %s, %d areas without (%d ms)" % [found, bare, Time.get_ticks_msec() - start])
-		_check(found.size() >= (10 if level == -1 else 8), "level %d: %d kinds of place" % [level, found.size()])
+		_check(found.size() == (18 if level == -1 else 12), "level %d: %d kinds of place" % [level, found.size()])
 		_check(wrong == 0, "every chest is there")
 		_check(bare < AREAS * AREAS, "most areas have something (%d of %d have nothing)" % [bare, AREAS * AREAS * 4])
 		_check(shut.is_empty(), "you can walk out of all of them %s" % [shut])
@@ -138,7 +152,10 @@ func _visit() -> void:
 		var place: Array = w.caves.place_at(_here())
 		_check(not place.is_empty() and place[0] == def["id"] and w.caves._place == def["id"], "creative goes to the %s (%d ms) %s" % [def["id"], took, "" if place.size() > 0 and place[0] == def["id"] and w.caves._place == def["id"] else "but %s %s %s" % [_here(), place, w.caves._place]])
 		_check(w.caves._loot_of(_here()) == def["chest"], "  its chest holds what the region has")
-		var chest := _here() + Vector2i.UP
+		var chest := _here()
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+			if w.get_tile(_here() + step) == w.T.CAVE_CHEST:
+				chest = _here() + step
 		_check(w.caves.interact(chest) and w.get_tile(chest) == w.T.CAVE_CHEST_OPEN, "  and opens")
 
 
@@ -167,6 +184,44 @@ func _look_for(tile: String) -> Vector2i:
 	return Vector2i.MAX
 
 
+func _rooms() -> void:
+	print("Rooms")
+	w.creative.find_site("miners' hall")
+	await process_frame
+	var lamp := _look_for("LAMP")
+	var bed := _look_for("BED")
+	var floor_type := TileDefs.id_of("TIMBER_FLOOR")
+	_check(w.data.at(bed) == [w.T.CAVE_FLOOR, floor_type, TileDefs.id_of("BED")], "a bed on a wooden floor on the ground of the cave")
+	var chest := _look_for("CAVE_CHEST")
+	_check(w.cover_at(chest) == floor_type and w.get_tile(chest) == w.T.CAVE_CHEST, "the floor goes on under the chest")
+	w.caves.interact(chest)
+	_check(w.cover_at(chest) == floor_type and w.get_tile(chest) == w.T.CAVE_CHEST_OPEN, "also when it is open")
+	_check(w.building.is_enclosed(_here()), "you are inside")
+	_check(w.lights.torches.has(lamp), "the lamp burns")
+	for i in 12:
+		if w.get_tile(lamp) != floor_type:
+			w.building.strike(lamp)
+	_check(w.get_tile(lamp) == floor_type and not w.lights.torches.has(lamp), "taking it leaves the floor and the dark")
+	for i in 12:
+		w.building.strike(lamp)
+	_check(w.get_tile(lamp) == w.T.CAVE_FLOOR and w.cover_at(lamp) == -1, "taking the floor leaves the cave")
+	var wall := _look_for("TIMBER_WALL")
+	w.building.wreck(wall, "timber_wall")
+	_check(w.get_tile(wall) == floor_type, "a broken wall leaves its floor")
+	var home: Vector2 = w.player.position
+	var chunk: Vector2i = w.map.chunk_of(lamp)
+	var other := _look_for("LAMP")
+	w.map._unload(w.map.chunk_of(other))
+	_check(not w.lights.torches.has(other), "far away the other lamp goes out")
+	if w.map.is_loaded(chunk):
+		w.map._unload(chunk)
+	w.map.ensure(other)
+	w.map.ensure(lamp)
+	_check(w.lights.torches.has(other) and not w.lights.torches.has(lamp) and w.get_tile(lamp) == w.T.CAVE_FLOOR and w.data.at(bed)[1] == floor_type,
+		"coming back it burns again, and what you took is still gone")
+	w.player.position = home
+
+
 func _in_vault() -> Array:
 	return w.animals.animals().filter(func(a: Animal) -> bool:
 		var place: Array = w.caves.place_at(w.cell_of(a))
@@ -175,6 +230,21 @@ func _in_vault() -> Array:
 
 func _guards() -> void:
 	print("Guards")
+	for def: Dictionary in CavePlaces.all():
+		if not def.has("blueprint"):
+			continue
+		w.creative.find_site(def["id"])
+		var place: Dictionary = w.map.generator.places_of(_here()).in_area(CavePlaces.area_of(_here()))
+		w.set_tile(CavePlaces.cells_of(place, CavePlaces.CHEST)[0], w.T.CAVE_CHEST)   # it was opened above
+		w.animals.enabled = true
+		PlaceGuards.new(w).update(1.0)
+		var here := _here()
+		var there: Array = w.animals.animals().filter(func(a: Animal) -> bool: return CavePlaces.area_of(w.cell_of(a)) == CavePlaces.area_of(here))
+		_check(there.size() == def["guards"].size(), "%d of %d wait at the %s" % [there.size(), def["guards"].size(), def["id"]])
+		w.animals.enabled = false
+		for one: Node in w.animals.animals():
+			one.free()
+		w.animals._animals.clear()
 	w.creative.find_site("vault")
 	for one: Node in w.animals.animals():
 		one.free()

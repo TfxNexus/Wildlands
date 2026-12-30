@@ -106,7 +106,7 @@ func _my_cell() -> Vector2i:
 ## Call every frame. Tells you once what a room is, and what it lacks when you furnish it.
 func update() -> void:
 	var now := look(_my_cell())
-	if now.tiles == 0:
+	if now.tiles == 0 or Levels.is_cave(_my_cell()) and not _world.caves.place_at(_my_cell()).is_empty():   # you found it, you didn't furnish it
 		return
 	var known: Array = _seen.get(now.name, [])
 	var fresh := now.kinds.filter(func(kind: String) -> bool: return not kind in known)

@@ -13,6 +13,7 @@ const NOTHING := -1  # an empty slot; as ground it means "whatever the map has h
 
 var tiles := {}  # Vector2i -> the topmost tile type, for the loaded part of the map
 var base := {}   # the same as it was generated
+var floors := {} # Vector2i -> the floor that came with the land there (places underground)
 var places := {} # Vector2i -> [ground, cover, object] where it differs: GameState.places
 
 
@@ -42,9 +43,11 @@ func at(cell: Vector2i) -> Array:
 
 
 ## A tile as the map made it. Furniture in a place underground (cave_places.gd) stands on the floor.
-static func _land(cell: Vector2i, type: int) -> Array:
+func _land(cell: Vector2i, type: int) -> Array:
 	if Levels.is_cave(cell) and slot_of(type) == OBJECT:
-		return [TileDefs.id_of("CAVE_FLOOR"), NOTHING, type]
+		return [TileDefs.id_of("CAVE_FLOOR"), floors.get(cell, NOTHING), type]
+	if Levels.is_cave(cell) and slot_of(type) == COVER:
+		return [TileDefs.id_of("CAVE_FLOOR"), type, NOTHING]
 	return [type, NOTHING, NOTHING]
 
 
@@ -53,7 +56,12 @@ func ground(cell: Vector2i) -> int:
 
 
 func cover(cell: Vector2i) -> int:
-	return places[cell][COVER] if places.has(cell) else NOTHING
+	if places.has(cell) and (places[cell][COVER] != NOTHING or not floors.has(cell)):
+		return places[cell][COVER]
+	if not floors.has(cell):
+		return NOTHING
+	# a chest or big thing of a place is ground, with the floor of the room showing around it
+	return floors[cell] if TileDefs.get_def(int(tiles.get(cell, 0))).has("on_floor") else at(cell)[COVER]
 
 
 ## Puts a tile in its slot. What lies below it stays, what was above it goes.

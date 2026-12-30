@@ -409,6 +409,12 @@ func _find_place(id: String) -> bool:
 		_world.hud.toast("None here. New worlds have them")
 		return false
 	var chest := CavePlaces.cells_of(place, CavePlaces.CHEST)[0]
+	_world.map.ensure(chest)
+	for step: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+		_world.map.ensure(chest + step)
+		if _world.is_open(chest + step):
+			teleport(chest + step)
+			return true
 	teleport(chest + Vector2i.DOWN)
 	return true
 

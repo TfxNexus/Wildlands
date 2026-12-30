@@ -79,10 +79,10 @@ func animals() -> Array[Animal]:
 
 
 ## Spawns a creature on a walkable cell outside any safe zone. Returns it, or null.
-func spawn_at(cell: Vector2i, kind: String = "rabbit", elite: bool = false) -> Animal:
+func spawn_at(cell: Vector2i, kind: String = "rabbit", elite: bool = false, lives_there: bool = false) -> Animal:
 	var pos: Vector2 = _world.cell_to_world(cell)
 	cell = _world.heights.real(cell)
-	if not _world.can_spawn_at(cell) or cell == _world.world_to_cell(_world.player.position):
+	if not (_world.can_spawn_at(cell) or lives_there and _world.is_open(cell)) or cell == _world.world_to_cell(_world.player.position):
 		return null
 	var a := Animal.new()
 	a.setup(_world, _defs[kind])
