@@ -75,6 +75,7 @@ var roofs: Roofs
 var furniture: Furniture
 var hangings: Hangings
 var farm: Farm
+var keeping: Keeping
 var siege: Siege
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
@@ -144,6 +145,8 @@ func _ready() -> void:
 	furniture = Furniture.new(self)
 	hangings = Hangings.new(self)
 	farm = Farm.new(self)
+	keeping = Keeping.new(self)
+	add_child(keeping)
 	siege = Siege.new(self)
 	roofs = Roofs.new(self)
 	add_child(roofs)
@@ -388,6 +391,7 @@ func _process(delta: float) -> void:
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)
 	farm.advance(delta * creative.growth)
+	keeping.advance(delta * creative.growth)
 	blocks.update()
 	blocks.creep(delta * creative.growth)
 	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):

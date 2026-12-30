@@ -6,7 +6,7 @@
 	{"id": "wolf", "reach": 22, "body": [14, 6], "shadow": 22, "biome": "snow", "hp": 6, "wander": 20, "speed": 52, "behaviour": "chase", "range": 96, "damage": 10},
 	{"id": "scorpion", "shadow": 20, "reach": 18, "biome": "desert", "hp": 4, "wander": 12, "speed": 34, "behaviour": "chase", "range": 48, "damage": 10, "poison": 6},
 	{"id": "snake", "shadow": 16, "reach": 18, "biome": "swamp", "hp": 4, "wander": 14, "speed": 36, "behaviour": "chase", "range": 48, "damage": 9, "poison": 10},
-	{"id": "goat", "body": [12, 6], "shadow": 20, "reach": 20, "biome": "mountains", "hp": 8, "wander": 16, "speed": 46, "behaviour": "chase", "range": 36, "damage": 8},
+	{"id": "goat", "body": [12, 6], "shadow": 20, "reach": 20, "biome": "mountains", "hp": 8, "wander": 16, "speed": 46, "behaviour": "chase", "range": 36, "damage": 8, "tame": "goat"},
 	{"id": "crab", "shadow": 18, "reach": 13, "biome": "beach", "hp": 4, "wander": 10, "speed": 26, "behaviour": "chase", "range": 30, "damage": 5},
 	{"id": "bat", "region": "Granite caves", "old_caves": true, "night": true, "shadow": 10, "reach": 12, "biome": "cave", "hp": 3, "wander": 30, "speed": 56, "behaviour": "chase", "range": 90, "damage": 5},
 	{"id": "spider", "region": "Root caves", "old_caves": true, "night": true, "shadow": 20, "reach": 13, "biome": "cave", "hp": 7, "wander": 12, "speed": 34, "behaviour": "chase", "range": 70, "damage": 8, "poison": 6},

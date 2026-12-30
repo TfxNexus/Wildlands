@@ -102,7 +102,7 @@ func is_usable(cell: Vector2i) -> bool:
 		if _world.get_tile(cell) == TileDefs.id_of(tile):
 			return true
 	var def := TileDefs.get_def(_world.get_tile(cell))
-	if def.has("seat") or def.has("holds"):
+	if def.has("seat") or def.has("holds") or def.has("keep"):
 		return true
 	return _world.landmarks.is_usable(cell)
 
@@ -189,7 +189,7 @@ func use() -> Target:
 
 ## Items that go on the exact tile you point at.
 static func takes_tile(id: String) -> bool:
-	return Building.PIECES.has(id) or Roofs.is_roof(id) or Hangings.can_hang(id) or GroundBlocks.is_block(id) or ItemDefs.tool_kind(id) == "fish" or Farm.is_for_fields(id) or id in [Hammer.ITEM, "raft", "water", "waterskin", "jug"]
+	return Building.PIECES.has(id) or Roofs.is_roof(id) or Hangings.can_hang(id) or GroundBlocks.is_block(id) or ItemDefs.tool_kind(id) == "fish" or Farm.is_for_fields(id) or Keeping.ITEMS.has(id) or id in [Hammer.ITEM, "raft", "water", "waterskin", "jug"]
 
 
 ## The closest thing the held tool is for, with help on. An empty hand takes whatever

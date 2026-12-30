@@ -96,6 +96,16 @@
 		{"id": "raft", "tab": "Special", "best": {"item": "palm_log", "need": 20}, "inputs": {"wood": 40, "rope": 5, "resin": 6, "hide": 4}, "output": {"raft": 1}},
 		{"id": "sail", "tab": "Special", "also": {"plant_cloth": ["cotton_cloth", "wool_cloth", "silk_cloth"]}, "inputs": {"ship_fittings": 2, "plant_cloth": 6, "rope": 2, "wood": 8}, "output": {"sail": 1}},
 		{"id": "slime_crown", "tab": "Special", "inputs": {"gel": 8, "ore": 2}, "output": {"slime_crown": 1}},
-		{"id": "boar_bait", "tab": "Special", "inputs": {"meat": 4, "mushroom": 3}, "output": {"boar_bait": 1}}
+		{"id": "boar_bait", "tab": "Special", "inputs": {"meat": 4, "mushroom": 3}, "output": {"boar_bait": 1}},
+		{"id": "hen_house", "tab": "Camp", "inputs": {"wood": 10, "fiber": 8}, "output": {"hen_house": 1}},
+		{"id": "goat_shed", "tab": "Camp", "inputs": {"wood": 16, "fiber": 10}, "output": {"goat_shed": 1}},
+		{"id": "trough", "tab": "Camp", "inputs": {"wood": 6}, "output": {"trough": 1}},
+		{"id": "hive", "tab": "Camp", "inputs": {"wood": 4, "fiber": 8, "swarm": 1}, "output": {"hive": 1}},
+		{"id": "fried_egg", "tab": "Food", "inputs": {"egg": 1}, "output": {"fried_egg": 1}, "cooks": true, "near": "fire"},
+		{"id": "cheese", "tab": "Food", "inputs": {"milk": 2}, "output": {"cheese": 1}, "near": "fire"},
+		{"id": "poultry", "tab": "Food", "inputs": {"hen": 1}, "output": {"poultry": 2}},
+		{"id": "cooked_poultry", "tab": "Food", "inputs": {"poultry": 1}, "output": {"cooked_poultry": 1}, "cooks": true, "near": "fire"},
+		{"id": "goat_meat", "tab": "Food", "inputs": {"goat": 1}, "output": {"goat_meat": 3}},
+		{"id": "compost", "tab": "Materials", "inputs": {"manure": 1, "fiber": 4}, "output": {"compost": 3}}
 	]
 }

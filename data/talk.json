@@ -9,7 +9,7 @@
 		"copper_ingot": 8, "tin_ingot": 8, "bronze_ingot": 11, "iron_ingot": 11, "silver_ingot": 20, "steel_ingot": 20, "gold_ingot": 24, "crystal": 10,
 		"quartz_gem": 16, "amber_gem": 20, "ruby_gem": 30, "sapphire_gem": 30, "emerald_gem": 36,
 		"glowcap": 3, "pale_cap": 3, "sweet_root": 3, "frost_bell": 5, "stone_pear": 4, "puffball": 3, "sea_grapes": 4, "glass_lily": 7, "ghost_orchid": 9,
-		"wheat_seeds": 1, "carrot_seeds": 1, "potato_seeds": 2, "pumpkin_seeds": 3, "wheat": 2, "carrot": 2, "potato": 2, "pumpkin": 5, "bread": 7, "baked_potato": 4, "pumpkin_soup": 10,
+		"wheat_seeds": 1, "carrot_seeds": 1, "potato_seeds": 2, "pumpkin_seeds": 3, "wheat": 2, "carrot": 2, "potato": 2, "pumpkin": 5, "bread": 7, "baked_potato": 4, "pumpkin_soup": 10, "hen": 14, "goat": 28, "swarm": 10, "egg": 3, "fried_egg": 5, "milk": 4, "cheese": 10, "honey": 8, "manure": 1, "compost": 1, "poultry": 3, "cooked_poultry": 5,
 		"corn_seeds": 1, "corn": 2, "tomato_seeds": 2, "tomato": 2, "cabbage_seeds": 1, "cabbage": 3, "onion_seeds": 1, "onion": 2, "beetroot_seeds": 1, "beetroot": 2, "strawberry_seeds": 2, "strawberry": 2, "melon_seeds": 1, "melon": 5, "rice_seeds": 1, "rice": 2, "sunflower_seeds": 2, "sunflower": 3, "tulip_seeds": 2, "tulip": 3, "rose_seeds": 2, "rose": 3, "lavender_seeds": 2, "lavender": 3, "poppy_seeds": 2, "poppy": 3, "iris_seeds": 2, "iris": 3, "apple_sapling": 8, "apple": 2, "pear_sapling": 8, "pear": 2, "cherry_sapling": 8, "cherry": 2, "orange_sapling": 8, "orange": 2, "plum_sapling": 8, "plum": 2, "fig_sapling": 8, "fig": 2, "roasted_corn": 4, "rice_bowl": 7
 	},
 	"local": {
@@ -41,7 +41,7 @@
 			"lines": ["Cotton wants sun, water and to be left alone. Same as me.", "Boars dug up half a row last night.", "A good fence is half the harvest.", "Wet soil, that's all a seed asks for. It waits when it's dry.", "Turn over some grass with a hoe. You'd be surprised what seeds sleep in there.", ["Up before the birds. Somebody has to be.", {"part": ["morning"]}]],
 			"loves": ["sunflower", "cooked_rabbit_meat", "stew", "wool"],
 			"wants": ["wood", "stone", "hide", "copper_ingot", "coal", "fish"],
-			"sells": [["corn_seeds", 4], ["tomato_seeds", 4], ["cabbage_seeds", 4], ["onion_seeds", 6], ["beetroot_seeds", 4], ["wheat_seeds", 6], ["carrot_seeds", 6], ["potato_seeds", 4], ["pumpkin_seeds", 2], ["cotton", 8], ["berries", 12], ["fiber", 14], ["cotton_cloth", 2], ["rope", 4], ["stew", 1]],
+			"sells": [["hen", 2], ["goat", 1], ["swarm", 1], ["corn_seeds", 4], ["tomato_seeds", 4], ["cabbage_seeds", 4], ["onion_seeds", 6], ["beetroot_seeds", 4], ["wheat_seeds", 6], ["carrot_seeds", 6], ["potato_seeds", 4], ["pumpkin_seeds", 2], ["cotton", 8], ["berries", 12], ["fiber", 14], ["cotton_cloth", 2], ["rope", 4], ["stew", 1]],
 			"special": [["apple_sapling", 1], ["pear_sapling", 1], ["cherry_sapling", 1], ["silk_cloth", 1], ["wool_cloth", 2]],
 			"requests": [
 				{"kind": "bring", "item": "wood", "amount": 12, "ask": "My fence won't last another boar. Could you bring me 12 oak logs?", "thanks": "Good straight logs. The boars can come.", "memory": "The fence still stands, thanks to your logs.", "reward": [["cotton_cloth", 3], ["berries", 6]]},

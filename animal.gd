@@ -15,6 +15,7 @@ const WAKE_SECONDS := 0.5
 const HEAVY_KNOCKBACK := 2.0
 const STRAY := 46.0           # px from its leader before one of a herd goes back
 const HEARS := 130.0
+const CLOSE := 20.0           # px from you when it follows what you hold
 
 var def: Dictionary
 var asleep := false
@@ -63,7 +64,8 @@ func _physics_process(delta: float) -> void:
 	# a long animal reaches further to its sides than up or down the screen
 	var reach := float(def.get("reach", CONTACT_RANGE)) * lerpf(0.7, 1.0, absf(to_player.normalized().x))
 	var near := to_player.length() < float(def["range"])
-	var hunting: bool = hunts() and not player.dead and not _world.in_safe_zone(player.global_position)
+	var lured: bool = def.has("tame") and hp == max_hp and _world.keeping.lures(position)
+	var hunting: bool = hunts() and not lured and not player.dead and not _world.in_safe_zone(player.global_position)
 	if _rests(delta, hunting and to_player.length() < float(def.get("sleeps", 0.0)) and not _world.apart(level, global_position)):
 		return
 	_hit_cd = maxf(0.0, _hit_cd - delta)
@@ -97,6 +99,9 @@ func _physics_process(delta: float) -> void:
 			_face(to_player)
 			_dir = Vector2.ZERO
 			_start_attack()
+	elif lured:   # comes to what you hold, see keeping.gd
+		_dir = to_player.normalized() if to_player.length() > CLOSE else Vector2.ZERO
+		_face(to_player)
 	elif _think <= 0.0:
 		_think = randf_range(0.8, 2.0)
 		_dir = Vector2.ZERO if randf() < 0.5 else Vector2.from_angle(randf() * TAU)

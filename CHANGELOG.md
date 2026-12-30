@@ -10,6 +10,17 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Animals to keep (2.9)**
+- **Hens and goats:** buy them from a farmer, or tame a wild goat by feeding it. They have names, stroll around their house, come to feed in your hand and sleep inside at night. Nothing can hurt them.
+- **Hen house, goat shed and trough.** Fill the trough with grain, seeds, vegetables or fiber, and water. Hens then lay an egg a day, goats give milk and now and then wool. Two happy animals with room in the house have young.
+- An animal you forget gives nothing, but never dies. A picture above it shows what it is missing.
+- **Beehive:** makes honey, faster beside flowers and fruit trees, and helps the crops around it. A swarm sometimes comes out of a felled tree.
+- **Manure and compost** make a crop grow faster until you harvest it.
+- **Food:** fried eggs, milk, cheese, honey and poultry.
+- A rope takes an animal along to another house.
+- The pictures in the crafting menu stand a little closer, so all recipes still fit without scrolling.
+- Creative mode: "A small farm around you" and "A day for your animals" on the Tests tab.
+
 **More to grow (2.9)**
 - **Redrawn crops:** carrots and potatoes now have clearer, separate plants with light and shade on their leaves, in the same style as the new crops.
 - **Eight more crops:** corn, tomatoes, cabbages, onions, beetroot, strawberries, melons and rice. Tomatoes and strawberries stay after a harvest and bear again.

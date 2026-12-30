@@ -1,0 +1,9 @@
+{
+	"about": "Animals you keep (keeping.gd). house: the tile they live in, and room for how many. looks: their sheets in assets/art/creatures. gives: what they make, once every so many seconds while they are fed, watered and housed; a day has 240. In their house (at: house) or taken from the animal by hand (at: self). grows and breeds: seconds. feed: how many portions one of these is worth; an animal eats one portion and drinks one a day.",
+	"kinds": {
+		"hen": {"name": "Hen", "young": "Chick", "house": "HEN_HOUSE", "looks": ["hen", "hen_white", "hen_black"], "small": "chick", "body": [7, 4], "shadow": 11, "speed": 20, "gives": "egg", "at": "house", "every": 240, "grows": 720, "breeds": 960},
+		"goat": {"name": "Goat", "young": "Kid", "house": "GOAT_SHED", "looks": ["goat", "goat_brown"], "small": "kid", "body": [12, 6], "shadow": 20, "speed": 18, "gives": "milk", "at": "self", "also": ["wool", 0.35], "every": 300, "grows": 960, "breeds": 1200}
+	},
+	"names": ["Clover", "Daisy", "Pepper", "Hazel", "Biscuit", "Juniper", "Maple", "Poppy", "Bramble", "Acorn", "Ginger", "Willow", "Nettle", "Olive", "Button", "Fern", "Honey", "Moss", "Rosie", "Truffle", "Pebble", "Sorrel", "Thistle", "Barley"],
+	"feed": {"wheat": 4, "corn": 4, "rice": 3, "pumpkin": 6, "melon": 5, "cabbage": 4, "carrot": 2, "potato": 2, "beetroot": 2, "apple": 2, "pear": 2, "berries": 1, "fiber": 1, "wheat_seeds": 1, "corn_seeds": 1, "rice_seeds": 1, "pumpkin_seeds": 1, "melon_seeds": 1, "cabbage_seeds": 1, "carrot_seeds": 1, "potato_seeds": 1, "beetroot_seeds": 1, "tomato_seeds": 1}
+}

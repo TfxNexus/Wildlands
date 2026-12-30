@@ -37,6 +37,11 @@ RAMPS = {
     "mule": "241e26 4c4248 665a5e 807276 9c8e8c bcb0a8", "mulelight": "4a4244 8c8080 a89c96 c4b8ae dcd2c6 f0eadf",
     "sack": "3a2a20 7c6040 9c7c54 bc9a6a d4b888 ecd8ae", "blanket": "3a1420 7a2434 9c3440 bc4c4c d8745c f0a47c", "blanketblue": "1a2440 2c4470 3c5c90 5078ac 7098c4 a0c0dc",
     "goat": "38313a 80757a a89d98 cbc2b6 e4ddd0 f7f3ea", "horn": "2a2019 54402c 7a6040 9c8158 bca578 d8c79e",
+    "hen": "34181a 6e3424 94482a b86434 d88a4c f4bc7c", "hentail": "1c1622 2c2834 3c3a4a 505264 6e7484 98a0ac", "henlight": "44241c 94562e b87840 d49c58 ecc080 fce4b0",
+    "henwhite": "3c3844 9c98a4 bcb8bc dcd8d4 f2eee6 ffffff", "henwhitetail": "3c3844 8c8896 aca8b0 ccc8c8 e6e2da faf6f0",
+    "henblack": "14121e 262636 36384c 4c5066 6c7288 989eb0", "henblacktail": "14121e 20283a 2c3e4c 3c5a60 5a7e7c 88aca0",
+    "comb": "4a0c18 8c1c26 bc2c30 e04840 f4786a ffb8a8", "beak": "5a3414 a86820 d08c2c f0b444 fcd47c fff0c0", "chick": "6a4414 bc8420 e0ac30 f8d050 fce884 fff8c4",
+    "goatbrown": "2a1a1a 5c3c2e 7c543c 9c7050 bc9270 dcb898",
     "slime": "26154a 45278c 5f3ab4 7e54d2 a07cea cbb2fa", "slimebelly": "26154a 6440b4 8560d2 a684e8 c4a8f6 e0d0ff",
     "spitter": "431c18 8a3e24 b45a2e d67c40 eca25c fac98c", "spitterbelly": "431c18 b05c34 d0783e e89a56 f6ba7a fddcac",
     "king": "2c1545 5a2590 7c38b0 a054c8 c47edc eab4f4", "kingbelly": "2c1545 7a3aac 9c56c4 ba78d8 d6a0ea f2ccfa",
@@ -322,20 +327,20 @@ def boar(f, state, t, great=False):
                 f.tube([(a, s * b * 0.98, c), (a + 1.6, s * b, c - 3.0)], 0.7, 0.5, "scar", "scar")
 
 
-def goat(f, state, t):
-    d = {"coat": "goat", "sock": "horn", "leg": 7.6, "wide": 2.6, "stride": 2.8, "thigh": 2.0, "shin": 1.2, "paw": 1.3,
+def goat(f, state, t, coat="goat"):
+    d = {"coat": coat, "sock": "horn", "leg": 7.6, "wide": 2.6, "stride": 2.8, "thigh": 2.0, "shin": 1.2, "paw": 1.3,
          "chest": (4.0, 11.4, (4.6, 4.2, 4.9)), "rump": (-4.6, 11.0, (4.5, 4.0, 4.6)), "neck": (3.4, 2.6), "head": (9.6, 17.6),
          "aim": ((-1.8, -3.0), (2.2, -5.4)), "lean": -0.10, "dive": 0.05, "grain": 0.24}
     x, h, dead = four_legs(f, state, t, d)
-    f.egg((x, 0, h), (3.0, 2.9, 3.1), "goat", "head")
-    f.tube([(x + 1.8, 0, h - 0.8), (x + 5.0, 0, h - 2.2)], 2.2, 1.6, "goat", "snout")
+    f.egg((x, 0, h), (3.0, 2.9, 3.1), coat, "head")
+    f.tube([(x + 1.8, 0, h - 0.8), (x + 5.0, 0, h - 2.2)], 2.2, 1.6, coat, "snout")
     f.egg((x + 6.2, 0, h - 2.2), (0.8, 1.3, 1.1), "snout", "nose")
     f.tube([(x + 3.8, 0, h - 3.6), (x + 3.2, 0, h - 6.4)], 1.1, 0.5, "cream", "beard")
     for s in (1, -1):
         f.tube([(x + 0.2, s * 1.4, h + 2.6), (x - 1.6, s * 2.2, h + 6.2), (x - 4.8, s * 3.0, h + 6.6), (x - 6.4, s * 3.6, h + 3.8)], 1.5, 0.7, "horn", "horn" + str(s), grain=0.35)
-        f.tube([(x - 1.0, s * 2.4, h + 0.9), (x - 1.8, s * 5.0, h + 0.1)], 1.1, 0.6, "goat", "ear" + str(s), tone=-0.2)
+        f.tube([(x - 1.0, s * 2.4, h + 0.9), (x - 1.8, s * 5.0, h + 0.1)], 1.1, 0.6, coat, "ear" + str(s), tone=-0.2)
         f.eye((x + 2.0, s * 2.3, h + 0.7), shut=dead)
-    f.tube([(-8.8, 0, 13.4), (-10.6, 0, 14.8)], 1.3, 0.8, "goat", "tail")
+    f.tube([(-8.8, 0, 13.4), (-10.6, 0, 14.8)], 1.3, 0.8, coat, "tail")
 
 
 def deer(f, state, t, stag=False):
@@ -430,6 +435,60 @@ def rabbit(f, state, t):
         f.egg((x - 0.9 - back * 0.4, s * (1.65 + twitch * 0.5), h + 5.4 - back * 0.5), (0.5, 0.6, 2.0), "earpink", "ear" + str(s))
         f.eye((x + 1.6, s * 2.4, h + 0.6), shut=dead)
     f.mark((x + 3.6, 0, h - 0.4), {(0, 0): RAMPS["earpink"][2]}, 2)
+
+
+def hen(f, state, t, coat="hen", tail="hentail", breast="henlight"):
+    """Round, with a high tail. Wind-up and strike are a peck at the ground."""
+    f.stout = True
+    dead = fall(f, state, t, 3, 3)
+    step = t if state == "walk" else 0.0
+    bob = abs(wave(step)) * 0.7 if state == "walk" else (-0.3 if state == "idle" and t else 0.0)
+    down = {"windup": 0.45 * t, "strike": 1.0}.get(state, 0.0)
+    for s, shift in ((1, 0.0), (-1, 0.5)):
+        swing = wave(step, shift) * 2.4 if state == "walk" else 0.0
+        lift = max(0.0, wave(step, shift + 0.25)) * 1.6 if state == "walk" else 0.0
+        f.tube([(0.2, s * 1.7, 4.6), (swing, s * 1.7, 0.7 + lift)], 0.7, 0.6, "beak", "leg" + str(s))
+        f.tube([(swing - 0.6, s * 1.7, 0.5 + lift), (swing + 1.9, s * 1.9, 0.4 + lift)], 0.6, 0.5, "beak", "leg" + str(s))
+    base = f.spin, f.at.copy()
+    f.spin = base[0] @ turn(pitch=-0.42 * down)
+    f.at = base[1] + base[0] @ np.array([0, 0, bob - 0.4 * down + 1.2 * down])
+    f.egg((-0.6, 0, 7.4), (5.0, 3.9, 3.9), coat, grain=0.16)
+    f.egg((2.4, 0, 7.6), (3.2, 3.2, 3.5), breast, "body", grain=0.12)
+    for k, (a, b, c) in enumerate(((-5.4, 0.0, 12.6), (-6.6, 0.9, 11.2), (-6.6, -0.9, 11.2), (-6.8, 0.0, 9.6))):
+        f.tube([(-3.6, b * 0.5, 8.6), (a, b, c)], 1.7, 0.8, tail, "tail", tone=0.1 * k)
+    for s in (1, -1):
+        f.egg((-0.9, s * 3.5, 7.8), (3.5, 1.0, 2.4), coat, "wing" + str(s), tone=0.12, grain=0.3)
+        f.egg((-3.2, s * 3.4, 7.6), (1.8, 0.8, 1.4), tail, "wing" + str(s))
+    f.spin, f.at = base[0], base[1] + base[0] @ np.array([0, 0, bob])
+    x, h = 4.6 + 2.6 * down, 12.6 - 9.4 * down
+    if state == "walk":
+        x += wave(step * 2) * 0.6
+    f.tube([(2.6 + down, 0, 8.6 - 1.4 * down), (x - 0.3, 0, h - 0.6)], 2.4, 1.7, breast, "neck", grain=0.14)
+    f.egg((x, 0, h), (2.0, 1.9, 1.9), breast, "neck")
+    f.tube([(x + 1.6, 0, h - 0.2), (x + 3.2, 0, h - 0.8)], 0.8, 0.4, "beak", "beak")
+    for a, c, size in ((1.0, 2.1, 0.8), (-0.1, 2.6, 0.95), (-1.2, 2.1, 0.8)):
+        f.egg((x + a, 0, h + c), (size, 0.6, size), "comb", "comb")
+    f.egg((x + 1.5, 0, h - 1.9), (0.7, 0.7, 0.9), "comb", "wattle")
+    for s in (1, -1):
+        f.eye((x + 0.7, s * 1.7, h + 0.4), shut=dead)
+
+
+def chick(f, state, t):
+    f.stout = True
+    dead = fall(f, state, t, 2, 2)
+    down = {"windup": 0.45 * t, "strike": 1.0}.get(state, 0.0)
+    bob = abs(wave(t)) * 0.8 if state == "walk" else (-0.3 if state == "idle" and t else 0.0)
+    for s, shift in ((1, 0.0), (-1, 0.5)):
+        swing = wave(t, shift) * 1.4 if state == "walk" else 0.0
+        f.tube([(0, s * 1.1, 2.2), (swing, s * 1.2, 0.4), (swing + 0.9, s * 1.2, 0.3)], 0.5, 0.45, "beak", "leg" + str(s))
+    f.egg((-0.4, 0, 3.7 + bob), (2.9, 2.5, 2.4), "chick", grain=0.12)
+    for s in (1, -1):
+        f.egg((-0.8, s * 2.3, 3.8 + bob), (1.6, 0.6, 1.2), "chick", "wing" + str(s), tone=-0.15)
+    x, h = 1.9 + down, 6.9 + bob - 3.6 * down
+    f.egg((x, 0, h), (2.1, 2.1, 2.0), "chick", "head")
+    f.tube([(x + 1.7, 0, h - 0.3), (x + 2.7, 0, h - 0.5)], 0.6, 0.35, "beak", "beak")
+    for s in (1, -1):
+        f.eye((x + 0.9, s * 1.8, h + 0.4), shut=dead)
 
 
 # --- Slimes ---------------------------------------------------------------------------------
@@ -739,7 +798,7 @@ def giant(kind, times):
         kind(small, state, t)
         f.stout = small.stout
         f.eggs = [(p * times, a * times, r, part, tone, grain) for p, a, r, part, tone, grain in small.eggs]
-        f.marks = [(p * times, big_mark(pixels), deep * times) for p, pixels, deep in small.marks]
+        f.marks = [(p * times, big_mark(pixels) if times > 1.5 else pixels, deep * times) for p, pixels, deep in small.marks]
     return drawn
 
 
@@ -751,6 +810,9 @@ CREATURES = {       # id: (figure, cell, in the water)
     "slime": (lambda f, s, t: slime(f, s, t), 32, False),
     "spitter": (lambda f, s, t: slime(f, s, t, "spitter"), 32, False),
     "rabbit": (rabbit, 48, False), "boar": (boar, 56, False), "wolf": (wolf, 64, False), "goat": (goat, 72, False),
+    "goat_brown": (lambda f, s, t: goat(f, s, t, "goatbrown"), 72, False), "kid": (giant(goat, 0.62), 48, False),
+    "hen": (hen, 40, False), "hen_white": (lambda f, s, t: hen(f, s, t, "henwhite", "henwhitetail", "henwhite"), 40, False),
+    "hen_black": (lambda f, s, t: hen(f, s, t, "henblack", "henblacktail", "henblack"), 40, False), "chick": (chick, 32, False),
     "deer": (deer, 88, False), "stag": (lambda f, s, t: deer(f, s, t, True), 120, False), "mule": (mule, 72, False),
     "scorpion": (scorpion, 48, False), "snake": (snake, 48, False), "crab": (crab, 40, False),
     "bat": (bat, 40, False), "spider": (spider, 40, False),

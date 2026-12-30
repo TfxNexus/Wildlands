@@ -517,6 +517,22 @@
 		{"id": "fig_sapling", "name": "Fig sapling", "hide_empty": true, "info": "Likes sand, desert and beach"},
 		{"id": "fig", "name": "Fig", "hide_empty": true, "food": 13, "drink": 2},
 		{"id": "roasted_corn", "name": "Roasted corn", "food": 24, "well_fed": 30, "hide_empty": true},
-		{"id": "rice_bowl", "name": "Rice bowl", "food": 36, "drink": 8, "well_fed": 80, "hide_empty": true}
+		{"id": "rice_bowl", "name": "Rice bowl", "food": 36, "drink": 8, "well_fed": 80, "hide_empty": true},
+		{"id": "hen_house", "name": "Hen house", "hide_empty": true, "info": "Four hens live here and lay eggs. Put a trough within 8 tiles"},
+		{"id": "goat_shed", "name": "Goat shed", "hide_empty": true, "info": "Three goats live here and give milk. Put a trough within 8 tiles"},
+		{"id": "trough", "name": "Trough", "hide_empty": true, "info": "Right click it with grain, seeds, vegetables or fiber, and with a full can"},
+		{"id": "hive", "name": "Beehive", "hide_empty": true, "info": "Honey, sooner beside flowers and fruit trees. Its bees help crops grow"},
+		{"id": "hen", "name": "Hen", "hide_empty": true, "info": "Set her down near a hen house"},
+		{"id": "goat", "name": "Goat", "hide_empty": true, "info": "Set it down near a goat shed. A rope catches it again"},
+		{"id": "swarm", "name": "Bee swarm", "hide_empty": true, "info": "For a beehive. Lives in old trees, and farmers sell them"},
+		{"id": "egg", "name": "Egg", "hide_empty": true, "food": 6, "risk": 0.2, "poison": 6, "cooked": "fried_egg"},
+		{"id": "fried_egg", "name": "Fried egg", "hide_empty": true, "food": 22, "well_fed": 30},
+		{"id": "milk", "name": "Milk", "hide_empty": true, "food": 10, "drink": 24},
+		{"id": "cheese", "name": "Cheese", "hide_empty": true, "food": 32, "well_fed": 60},
+		{"id": "honey", "name": "Honey", "hide_empty": true, "food": 14, "well_fed": 30},
+		{"id": "manure", "name": "Manure", "hide_empty": true, "info": "Right click tilled soil: the crop on it grows faster. Better as compost"},
+		{"id": "compost", "name": "Compost", "hide_empty": true, "info": "Right click tilled soil: the crop on it grows a lot faster"},
+		{"id": "poultry", "name": "Raw poultry", "food": 12, "risk": 0.35, "poison": 8, "group": "meat", "cooked": "cooked_poultry", "hide_empty": true},
+		{"id": "cooked_poultry", "name": "Cooked poultry", "food": 38, "well_fed": 60, "hide_empty": true}
 ]
 }

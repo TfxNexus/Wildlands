@@ -324,7 +324,7 @@ Life and finds:
 ---
 
 ## 2.9 Farming and food
-**Built so far (D-133, D-134):** hoe, tilled soil, watering can, twelve crops, six fruit trees, six flowers, four soils. Not built yet: compost and manure, animals, kitchen.
+**Built so far (D-133 to D-135):** hoe, tilled soil, watering can, twelve crops, six fruit trees, six flowers, four soils, hens, goats, bees, manure and compost. Not built yet: kitchen, scarecrow, sprinkler, greenhouse.
 
 | Plant | Soil | Lands | Wet seconds | Again after | Harvest |
 |---|---|---|---|---|---|
@@ -358,8 +358,16 @@ Life and finds:
 - Good soil is grass, forest floor and dirt; sand is beach and desert; mud is swamp and mud blocks; clay is all clay blocks. You can lay the soil you want.
 
 - Growth uses game time, so it goes on while the area is not loaded. Unwatered crops pause.
-- Compost and manure come with the animals and make soil better still. Seasons later (3.4).
+- Manure adds 0.25 to the speed, compost 0.5, until the next harvest. A beehive within 5 tiles adds 0.1. Seasons later (3.4).
 - Animals need food, water and a shed; they breed slowly. Neglect stops produce, it doesn't kill.
+
+| Animal | House, room | Gives | Young | Grown after | From |
+|---|---|---|---|---|---|
+| Hen | hen house, 4 | an egg a day, in the house | every 4 days | 3 days | farmers |
+| Goat | goat shed, 3 | milk every 1.25 days, by hand; wool a third of the time | every 5 days | 4 days | farmers, wild goats |
+| Bees | hive | honey every 4 days, every day with 6 flowers or fruit trees within 5 tiles | - | - | felled trees, farmers |
+
+- Each animal eats one portion of feed and one of water a day; a trough holds 24 of both. What an item is worth is in `data/keeping.json` (berries 1, wheat 4, pumpkin 6). Manure: one per animal every 2.5 days.
 - Meals: base plus extras decide the effect, so players can experiment. Food spoils only if the player switches that on.
 
 ---

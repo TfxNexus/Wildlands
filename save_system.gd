@@ -314,8 +314,12 @@ static func _check(data: Variant) -> String:
 	if typeof(farm) != TYPE_ARRAY or not _is_number(data.get("can", 0)):
 		return DAMAGED
 	for row in farm:
-		if typeof(row) != TYPE_ARRAY or not row.size() in [7, 8] or not _is_row(row.slice(0, 3), 3) or typeof(row[3]) != TYPE_STRING \
+		if typeof(row) != TYPE_ARRAY or not row.size() in [7, 8, 9] or not _is_row(row.slice(0, 3), 3) or typeof(row[3]) != TYPE_STRING \
 				or not _is_row(row.slice(4), row.size() - 4):
+			return DAMAGED
+	for key: String in ["kept", "stalls"]:  # optional (2.9)
+		var rows: Variant = data.get(key, [])
+		if typeof(rows) != TYPE_ARRAY or not rows.all(func(row: Variant) -> bool: return _is_row(row, 9) if key == "stalls" else _is_animal(row)):
 			return DAMAGED
 	for key in ["tiles", "regrow", "enemies"]:
 		var rows: Variant = data.get(key)
@@ -363,6 +367,11 @@ static func _is_item_data(value: Variant) -> bool:
 
 static func _is_number(value: Variant) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and is_finite(float(value))
+
+
+## An animal you keep: its kind and name, then numbers (keeping.gd).
+static func _is_animal(row: Variant) -> bool:
+	return typeof(row) == TYPE_ARRAY and row.size() == 13 and typeof(row[0]) == TYPE_STRING and typeof(row[1]) == TYPE_STRING and _is_row(row.slice(2), 11)
 
 
 ## True if value is an array of exactly `size` numbers.

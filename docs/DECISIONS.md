@@ -1000,3 +1000,19 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Compost and manure** wait for the animals.
 - **Art:** fruit trees are the trees the game already has, recoloured, with the fruit of the item icons on them; crops stand two or three to a tile so each can be made out (owner's wish, rules in `docs/ART_GUIDE.md`).
 - **Rejected:** crops that refuse the wrong land (blocks a first farm); a tile for each tree and stage (30 ids).
+
+---
+
+## D-135: Animals you keep
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.9. Works in older saves and worlds too
+- **Context:** Animals should be worth having and nice to look at, without becoming a chore or a loss.
+- **A house, a trough and nothing else.** An animal lives in the nearest house of its kind with room, within 8 tiles, and eats from any trough within 8 tiles of it: one portion of feed and one of water a day. No fences needed, though they work.
+- **Neglect stops produce, it never kills,** and nothing can hurt a kept animal, not even your own sword. For meat you take one along with a rope and craft it, so it is never an accident.
+- **They live in a list, not in the map.** `GameState.kept` has every animal, `GameState.stalls` what is in each house, trough and hive. `Keeping.advance()` moves them all on, near or far, awake or asleep. `pet.gd` is only the picture while you are near.
+- **The house limits the number,** so a farm can't grow into hundreds by itself. A bigger herd means more houses.
+- **Wild goats can be tamed,** hens and bees come from farmers; a swarm can also come out of a felled tree, so bees don't need a village.
+- **Manure and compost** last until the next harvest (0.25 and 0.5 more speed). One more number in the save row of a field; older rows count as 0.
+- **Tiles 364 to 367:** HEN_HOUSE, GOAT_SHED, TROUGH, HIVE ("keep" in `data/tiles.json`). Save version stays 8: `kept` and `stalls` are optional.
+- **Rejected:** animals as wild creatures with an owner (they would vanish far away and could be hit); a feed item of its own (any harvest should do).

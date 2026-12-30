@@ -304,6 +304,12 @@ func _build_tests() -> void:
 	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(170, 0)
 	_button(more, "Ripen crops near you", func() -> void:
 		_world.hud.toast("%d crops are ripe" % _world.farm.ripen(_world.world_to_cell(_world.player.position), 12))).tooltip_text = "12 tiles each way"
+	_button(more, "A small farm around you", func() -> void:
+		if not _world.keeping.make_farm(_world.world_to_cell(_world.player.position)):
+			_world.hud.toast("No open ground here. Go to a meadow and try again")).tooltip_text = "Three hens, two goats, bees and a full trough"
+	_button(more, "A day for your animals", func() -> void:
+		_world.keeping.advance(DayNight.DAY_SECONDS)
+		_world.hud.toast("A day went by for %d animals" % GameState.kept.size())).tooltip_text = "Eggs, milk, honey and young come sooner"
 	_button(more, "Solve the ruin near you", _travel.bind(_solve_ruin)).custom_minimum_size = Vector2(170, 0)
 	_button(more, "Reset the ground around you", _reset_around).tooltip_text = "10 tiles each way, as the world was made. Undo works"
 

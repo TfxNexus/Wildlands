@@ -16,9 +16,10 @@ const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
 const LACKING_ALPHA := 0.38
 const ALL := "All"
 const LIST := Vector2(292, 164)   # at least; taller where the screen has room
-const TALLEST := 232.0
+const TALLEST := 234.0
 const AROUND := 106.0     # px, everything above and below the list
 const CARD := 20          # px, a picture without a name
+const LOW := 18           # px, how high it is: all rows fit without scrolling
 const ACROSS := 11        # pictures in a row
 const HEADING := 52       # px, the name in front of a row
 const NAMED := 22         # this few recipes also show their names
@@ -282,7 +283,7 @@ func _fill_list() -> void:
 				row.add_theme_constant_override("separation", 0)
 				_list.add_child(row)
 				var heading := text(HINT_COLOR, tab)
-				heading.custom_minimum_size = Vector2(HEADING, CARD)
+				heading.custom_minimum_size = Vector2(HEADING, LOW)
 				row.add_child(heading)
 				var grid := _grid(ACROSS)
 				row.add_child(grid)
@@ -306,7 +307,7 @@ func _grid(columns: int) -> GridContainer:
 func _add_card(grid: GridContainer, recipe: Dictionary, named: bool) -> void:
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2((LIST.x - 12) / 2.0 if named else float(CARD), CARD)
+	button.custom_minimum_size = Vector2((LIST.x - 12) / 2.0 if named else float(CARD), CARD if named else LOW)
 	button.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton
 		if click != null and click.double_click and click.button_index == MOUSE_BUTTON_LEFT:
@@ -315,6 +316,9 @@ func _add_card(grid: GridContainer, recipe: Dictionary, named: bool) -> void:
 	grid.add_child(button)
 	var line := HBoxContainer.new()
 	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
+	if not named:
+		line.offset_top = 1
+		line.offset_bottom = -1
 	line.add_theme_constant_override("separation", 4)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(line)
