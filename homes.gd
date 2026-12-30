@@ -286,6 +286,13 @@ func is_theirs(cell: Vector2i) -> bool:
 	return not GameState.creative and not owner_of(cell).is_empty() and WorldData.slot_of(_world.get_tile(cell)) != WorldData.GROUND
 
 
+## The doorstep of a home, also when its area wasn't decided yet.
+func door_of(area: Vector2i) -> Vector2i:
+	if not all.has(area) and _world.map != null:
+		_marks.plan_home(area)
+	return all[area]["door"] if all.has(area) else Vector2i.ZERO
+
+
 ## The home that a piece belongs to, if it is still as it was built; {} for anything else.
 func owner_of(cell: Vector2i) -> Dictionary:
 	var area := Vector2i((Vector2(cell) / (Landmarks.REGION * EndlessGenerator.CHUNK)).floor())

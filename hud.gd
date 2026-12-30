@@ -48,6 +48,11 @@ var quiet := false:
 		_refresh_held()
 
 
+const REQUESTS := 4
+var _requests := VBoxContainer.new()
+var _asked := PackedStringArray()
+
+
 func _ready() -> void:
 	layer = 10
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -293,6 +298,9 @@ func _build_hint_panel() -> void:
 	_hint = hint
 	hint.size_flags_horizontal = Control.SIZE_SHRINK_END
 	column.add_child(hint)
+	_requests.add_theme_constant_override("separation", 1)
+	_requests.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_requests)
 	_help_panel = _panel()
 	_help_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_help_panel.visible = false
@@ -326,6 +334,20 @@ func _fill_help() -> void:
 	for row: Array in rows:
 		_help_grid.add_child(_label(row[0], 8, Color("ffd870")))
 		_help_grid.add_child(_label(row[1]))
+
+
+## What you said you would do for people, below the map.
+func set_requests(lines: PackedStringArray) -> void:
+	if lines == _asked:
+		return
+	_asked = lines
+	for old in _requests.get_children():
+		_requests.remove_child(old)
+		old.queue_free()
+	for i in mini(lines.size(), REQUESTS):
+		var chip := _chip(lines[i] if i < REQUESTS - 1 or lines.size() == REQUESTS else "and %d more" % (lines.size() - i), Color("ffe9a8"))
+		chip.size_flags_horizontal = Control.SIZE_SHRINK_END
+		_requests.add_child(chip)
 
 
 ## A label on its own dark box, so it can be read over any ground.

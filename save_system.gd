@@ -293,6 +293,10 @@ static func _check(data: Variant) -> String:
 	var homes: Variant = data.get("homes", [])  # optional (2.8)
 	if typeof(homes) != TYPE_ARRAY or not homes.all(func(row: Variant) -> bool: return _is_row(row, 2)):
 		return DAMAGED
+	var people: Variant = data.get("people", [])  # optional (2.8)
+	if typeof(people) != TYPE_ARRAY or not people.all(func(row: Variant) -> bool:
+			return typeof(row) == TYPE_ARRAY and row.size() == 3 and _is_row(row.slice(0, 2), 2) and typeof(row[2]) == TYPE_DICTIONARY):
+		return DAMAGED
 	var hung: Variant = data.get("hung", [])  # optional (2.6)
 	if typeof(hung) != TYPE_ARRAY:
 		return DAMAGED

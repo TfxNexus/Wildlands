@@ -13,8 +13,8 @@ const HAIL := 1.6             # seconds
 const HEAD := Rect2(14, 6, 21, 18)   # of a standing figure, down to the chin
 const EYES := Vector2(6, 12)  # in that head: the first eye; the other is 6 px to the right
 const FPS := {"idle": 4.0, "hold": 4.0, "walk": 9.0, "holdwalk": 9.0}
-const WORDS := {"morning": "Good morning!", "work": "Hello! Busy day.", "noon": "Hello! Time for a bite.", "stroll": "Hello! Lovely out here.",
-	"evening": "Good evening!", "sleep": "Hello!"}
+const CLOSE := 26.0           # px behind you when they walk with you
+const LEFT_BEHIND := 230.0    # px
 const NONE := Vector2i.MAX
 
 var def := {}
@@ -22,6 +22,9 @@ var called := ""              # their name
 var home := {}                # from homes.gd; {} for someone made in creative mode, who stays about
 var part := ""                # of their day: "work", "noon", "sleep" and so on
 var asleep := false
+var notes := {}               # what a guest remembers of you (favors.gd); those with a home keep it in the save
+var following := false        # you, on the way somewhere
+var away := false             # got there; goes home when nobody looks
 
 var _middle := Vector2i.ZERO  # where they belong
 var _ground := 0              # and how high that is
@@ -37,6 +40,8 @@ var _stay := 0.0              # seconds left at this spot
 var _hail := 0.0
 var _late := 0.0              # nobody keeps the same time
 var _grid: AStarGrid2D
+var _stuck := false
+var _lost_for := 0.0
 var _grid_age := 0.0
 var _way := Vector2i.DOWN     # where they look
 var _tagged := false
@@ -70,6 +75,14 @@ func _ready() -> void:
 	_tag.draw.connect(_draw_tag)
 	add_child(_tag)
 	_pose(0.0, false)
+
+
+func middle() -> Vector2i:
+	return _middle
+
+
+func portrait() -> Texture2D:
+	return _day
 
 
 # --- The day --------------------------------------------------------------------------------
@@ -114,6 +127,9 @@ func _stay_for() -> float:
 
 ## Straight to where they should be: when you come near, and after a night's sleep.
 func place_now() -> void:
+	if following:
+		return
+	away = false
 	part = part_at(def, fposmod(_world.clock.time - _late, 1.0))
 	_path.clear()
 	_goal = _choose()
@@ -166,6 +182,8 @@ func _at_cell() -> Vector2i:
 
 
 func _is_open(cell: Vector2i) -> bool:
+	if following:   # up and down hills too
+		return _world.is_open(cell) and not TileDefs.get_def(_world.get_tile(cell)).has("hazard")
 	return _world._grid.has(cell) and _world.is_open(cell) and _world.heights.at(cell) == _ground and _world.heights.slope_on(cell) == null \
 		and not TileDefs.get_def(_world.get_tile(cell)).has("hazard")
 
@@ -197,7 +215,9 @@ func _find_path(to: Vector2i) -> Array[Vector2i]:
 func _physics_process(delta: float) -> void:
 	_grid_age -= delta
 	var now := part_at(def, fposmod(_world.clock.time - _late, 1.0))
-	if now != part:
+	if following or away:
+		part = now
+	elif now != part:
 		part = now
 		if asleep and part != "sleep":
 			_wake()
@@ -209,9 +229,14 @@ func _physics_process(delta: float) -> void:
 	if asleep:
 		_tag.queue_redraw()   # the z over their head
 		return
+	if _world.talk_menu.one == self:
+		_hail = maxf(_hail, delta * 2.0)   # they stay while you talk
 	if _hail > 0.0:
 		_hail -= delta
 		_pose(delta, false)
+		return
+	if following or away:
+		_pose(delta, following and _come_along(delta))
 		return
 	if not _path.is_empty():
 		_walk(delta)
@@ -255,15 +280,76 @@ func _move(step: Vector2) -> void:
 			position += axis
 
 
+# --- With you -----------------------------------------------------------------------------------
+
+func follow() -> void:
+	if asleep:
+		_wake()
+	following = true
+	away = false
+	_path.clear()
+
+
+## Not any more: back to their day, from here if home isn't far.
+func stay() -> void:
+	following = false
+	away = position.distance_to(_world.cell_to_world(_middle)) > LEAVES * 16
+	_path.clear()
+	_grid = null
+	_stay = 1.0
+
+
+func arrive() -> void:
+	stay()
+	away = true
+
+
+## A few steps behind you. True while they walk. Who falls far behind, behind water or a wall,
+## catches up; it would be no fun to go and look for them.
+func _come_along(delta: float) -> bool:
+	var player: Vector2 = _world.player.position
+	var way: Vector2 = player - position
+	_lost_for = _lost_for + delta if way.length() > CLOSE * 2.5 and _stuck else 0.0
+	if (way.length() > LEFT_BEHIND or _lost_for > 1.5) and not _world.player.boating and _world.level >= 0:
+		catch_up()
+		return false
+	if way.length() <= CLOSE:
+		_face(way)
+		return false
+	var step := way.normalized() * SPEED * (3.4 if way.length() > CLOSE * 2.5 else 2.2) * delta
+	var from := position
+	_move(step)
+	_stuck = position.distance_to(from) < step.length() * 0.4
+	_face(way)
+	return true
+
+
+func catch_up() -> void:
+	var here: Vector2i = _world.open_air(_world.player.position)
+	_lost_for = 0.0
+	for reach in range(2, 5):
+		for x in range(-reach, reach + 1):
+			for y in range(-reach, reach + 1):
+				var cell := here + Vector2i(x, y)
+				if maxi(absi(x), absi(y)) == reach and _is_open(cell) and _world.heights.at(cell) == _world.heights.at(here):
+					position = _world.cell_to_world(cell)
+					return
+
+
 # --- You ----------------------------------------------------------------------------------------
 
 func greet() -> void:
 	if asleep:
 		_world.hud.toast("%s is asleep" % called, 2.0)
 		return
+	if not is_instance_valid(_world.talk_menu.one):
+		_world.talk_menu.talk(self)
 	_hail = HAIL
 	_face(_world.player.position - position)
-	_world.hud.toast("%s I'm %s, the %s." % [WORDS[part], called, def["id"]], 3.0)
+
+
+func cheer() -> void:
+	_hail = HAIL
 
 
 func hurt(_amount: int, _push: Vector2 = Vector2.ZERO) -> void:

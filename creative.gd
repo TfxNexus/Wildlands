@@ -228,12 +228,23 @@ func _lead(delta: float) -> void:
 		one._pose(delta, walks)
 
 
+## Everyone in sight likes you more, has other goods or asks for something else (favors.gd).
+func to_people(what: String) -> void:
+	var near: Array = _world.people.all().filter(func(one: Person) -> bool: return one.position.distance_to(_world.player.position) < ViewZoom.half_view().length())
+	for one: Person in near:
+		_world.favors.call(what, one)
+	_world.hud.toast("Nobody near" if near.is_empty() else {"more_hearts": "%s: %d hearts" % [near[0].called, _world.favors.hearts(near[0])],
+		"new_stock": "New goods", "new_request": "New request"}[what], 1.5)
+
+
 func clear_enemies() -> void:
 	_world.spawner.despawn_all()
 	_world.bosses.dismiss()
 	for animal: Node in _world.animals.animals():
 		animal.queue_free()
 	_world.water_life.clear()
+	for one: Person in _world.people.guests():
+		one.queue_free()
 
 
 # --- Time ---------------------------------------------------------------------

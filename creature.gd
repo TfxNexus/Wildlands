@@ -225,6 +225,8 @@ func hurt(amount: int, push: Vector2 = Vector2.ZERO) -> void:
 		_world.impacts.hit_creature(global_position, push, hp <= 0)
 	if hp <= 0:
 		_dying = true
+		if _world.get("favors") != null:
+			_world.favors.fell(self)
 		_die()
 
 

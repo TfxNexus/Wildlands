@@ -5,6 +5,7 @@ extends Node
 
 const COME := 40              # tiles: well outside the view
 const GO := 56
+const OUT_OF_SIGHT := 420.0   # px
 const SECONDS := 0.4
 const JUMP := 0.02            # of a day: more than this in one go is a night slept or a clock set
 
@@ -71,7 +72,12 @@ func look_around(at_once: bool = false) -> void:
 	for area: Vector2i in _here.keys():
 		if not is_instance_valid(_here[area]):
 			_here.erase(area)
-		elif under or not enabled or _far((_here[area] as Person).home, here) > GO:
+		elif (_here[area] as Person).following and not under and enabled:
+			continue
+		elif (_here[area] as Person).away and (_here[area] as Person).position.distance_to(_world.player.position) > OUT_OF_SIGHT:
+			(_here[area] as Person).queue_free()   # and is home again when you get there
+			_here.erase(area)
+		elif under or not enabled or _far((_here[area] as Person).home, here) > GO and not (_here[area] as Person).away:
 			(_here[area] as Person).queue_free()
 			_here.erase(area)
 	for one: Person in _made.duplicate():
@@ -81,10 +87,24 @@ func look_around(at_once: bool = false) -> void:
 			one.queue_free()
 	if under or not enabled:
 		return
+	_world.favors.tend()
 	var homes: Dictionary = _world.landmarks.homes.all
+	for area: Vector2i in GameState.people:
+		if not _here.has(area) and _walks_with_you(area):
+			_world.landmarks.homes.door_of(area)
+			if homes.has(area) and _ready_to_come(area, homes[area], at_once):
+				_bring(area, homes[area])
+				(_here[area] as Person).follow()
+				(_here[area] as Person).catch_up()
 	for area: Vector2i in homes:
 		if not _here.has(area) and _far(homes[area], here) <= COME and _world._grid.has(homes[area]["door"]) and _ready_to_come(area, homes[area], at_once):
 			_bring(area, homes[area])
+
+
+## After loading a game, or coming up from a cave.
+func _walks_with_you(area: Vector2i) -> bool:
+	var asked: Dictionary = GameState.people[area]["request"]
+	return _world.map != null and asked.get("accepted", false) and asked.get("walks", false)
 
 
 static func _far(made: Dictionary, here: Vector2i) -> int:

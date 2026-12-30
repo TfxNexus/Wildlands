@@ -251,7 +251,8 @@ func _greeting(made: Dictionary) -> void:
 	w.player.position = one.position + Vector2(0, 16)
 	w.controls.mouse_aim = false
 	_check(w.people.greet(w.world_to_cell(one.position)), "you can say hello")
-	_check(made["name"] in w.hud._toast.text and one._hail > 0.0, w.hud._toast.text)
+	_check(w.talk_menu.is_open and w.talk_menu.one == one and one._hail > 0.0 and made["name"] in w.talk_menu._words.text, w.talk_menu._words.text)
+	w.talk_menu.set_open(false)
 	_check(not w.people.greet(w.world_to_cell(one.position) + Vector2i(5, 5)), "but not to thin air")
 	one.hurt(50, Vector2.RIGHT)
 	_check(one.hp > 0 and not w.creatures().has(one), "nobody can hurt them")

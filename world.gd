@@ -47,6 +47,8 @@ var audio: GameAudio
 var animals: AnimalSpawner
 var water_life: WaterLife
 var people: People
+var favors: Favors
+var talk_menu: TalkMenu
 var fishing: Fishing
 var clock: DayNight
 var spawner: EnemySpawner
@@ -282,6 +284,11 @@ func _ready() -> void:
 	water_life.killed.connect(_gathering.on_animal_killed)
 	water_life.touched_player.connect(_on_enemy_touched)
 	water_life.poisoned.connect(_on_poisoned)
+	favors = Favors.new(self)
+	add_child(favors)
+	talk_menu = TalkMenu.new(self)
+	add_child(talk_menu)
+	talk_menu.toggled.connect(_on_storage_toggled)
 	people = People.new(self)
 	add_child(people)
 	hazards = Hazards.new(self)

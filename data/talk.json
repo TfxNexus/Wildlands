@@ -1,0 +1,151 @@
+{
+	"about": "What people say, trade and ask for (favors.gd). 'worth' is what a thing counts for in a swap and as a gift; only these can be traded or given. 'local' goods are added by the land they live in. A line is text, or [text, when], where when can name parts of the day, biomes and the hearts they need. A request is bring, build, defeat, find or escort. {place} is filled in by the game, 'memory' is what they say about it later.",
+	"worth": {
+		"wood": 1, "stone": 1, "berries": 1, "fiber": 1, "mushroom": 1, "arrow": 1, "clay_block": 1, "torch": 2, "gel": 2, "resin": 2, "coal": 2, "coconut": 2, "herb": 2, "cotton": 2,
+		"hide": 3, "rope": 3, "copper_ore": 3, "tin_ore": 3, "ore": 4, "wool": 4, "bricks": 3, "thick_hide": 6, "scale_hide": 7, "silk": 6, "silver_ore": 8, "gold_ore": 9,
+		"meat": 2, "rabbit_meat": 2, "goat_meat": 3, "cooked_meat": 4, "cooked_rabbit_meat": 4, "cooked_boar_meat": 5, "cooked_goat_meat": 5, "cooked_crab_meat": 4,
+		"fish": 3, "sardine": 2, "trout": 4, "catfish": 5, "tuna": 9, "cooked_fish": 4, "cooked_sardine": 3, "cooked_trout": 6, "cooked_catfish": 7, "cooked_tuna": 12,
+		"stew": 7, "tea": 5, "salve": 6, "plant_cloth": 5, "cotton_cloth": 7, "wool_cloth": 12, "silk_cloth": 18,
+		"copper_ingot": 8, "tin_ingot": 8, "bronze_ingot": 11, "iron_ingot": 11, "silver_ingot": 20, "steel_ingot": 20, "gold_ingot": 24, "crystal": 10,
+		"quartz_gem": 16, "amber_gem": 20, "ruby_gem": 30, "sapphire_gem": 30, "emerald_gem": 36,
+		"glowcap": 3, "pale_cap": 3, "sweet_root": 3, "frost_bell": 5, "stone_pear": 4, "puffball": 3, "sea_grapes": 4, "glass_lily": 7, "ghost_orchid": 9
+	},
+	"local": {
+		"beach": [["coconut", 3], ["cooked_crab_meat", 2]], "grassland": [["cotton", 6], ["berries", 8]], "forest": [["mushroom", 8], ["resin", 5]],
+		"desert": [["clay_block", 12], ["scale_hide", 2]], "snow": [["wool", 4], ["thick_hide", 2]], "swamp": [["herb", 6], ["silk", 2]], "mountains": [["ore", 4], ["coal", 8]]
+	},
+	"lines": [
+		["You're out early. So am I, I suppose.", {"part": ["morning"]}],
+		["Sit down if you like. The fire doesn't mind.", {"part": ["noon"]}],
+		["This is the best hour. Everything goes gold.", {"part": ["stroll"]}],
+		["Stay near a light tonight. The slimes don't like it.", {"part": ["evening"]}],
+		["Long day. You look as if you had one too.", {"part": ["evening"]}],
+		["Watch where you step out there. The sand moves in places.", {"biome": ["desert"]}],
+		["Wrap up warm. The cold here is patient.", {"biome": ["snow"]}],
+		["Mind the cliffs. They look closer than they are.", {"biome": ["mountains"]}],
+		["The mud keeps boots. I've given it three.", {"biome": ["swamp"]}],
+		["The tide brings something new every morning.", {"biome": ["beach"]}],
+		["It's quiet between these trees, but never empty.", {"biome": ["forest"]}],
+		["You can see for miles out here. Nothing sneaks up on you.", {"biome": ["grassland"]}],
+		["It's good to see a face I know.", {"hearts": 2}],
+		["My door is open to you. Well, not the chest.", {"hearts": 3}],
+		["I kept something aside for you. Have a look at what I trade.", {"hearts": 3}],
+		["I tell everyone who passes about you. There aren't many, but still.", {"hearts": 4}],
+		["If you ever settle down somewhere, I'd like to see it.", {"hearts": 5}]
+	],
+	"people": {
+		"farmer": {
+			"first": "Oh, a visitor! I'm {name}. I grow what grows here.",
+			"lines": ["Cotton wants sun, water and to be left alone. Same as me.", "Boars dug up half a row last night.", "A good fence is half the harvest.", ["Up before the birds. Somebody has to be.", {"part": ["morning"]}]],
+			"loves": ["cooked_rabbit_meat", "stew", "wool"],
+			"wants": ["wood", "stone", "hide", "copper_ingot", "coal", "fish"],
+			"sells": [["cotton", 8], ["berries", 12], ["fiber", 14], ["cotton_cloth", 2], ["rope", 4], ["stew", 1]],
+			"special": [["silk_cloth", 1], ["wool_cloth", 2]],
+			"requests": [
+				{"kind": "bring", "item": "wood", "amount": 12, "ask": "My fence won't last another boar. Could you bring me 12 oak logs?", "thanks": "Good straight logs. The boars can come.", "memory": "The fence still stands, thanks to your logs.", "reward": [["cotton_cloth", 3], ["berries", 6]]},
+				{"kind": "defeat", "what": "boar", "amount": 2, "ask": "Boars again! If you beat 2 of them, the rest may get the idea.", "thanks": "So quiet last night. I slept right through.", "memory": "No boar has come near since you were here.", "reward": [["wool_cloth", 1], ["rope", 4]]},
+				{"kind": "build", "piece": "LAMP", "ask": "I keep tripping over my own barrel at night. Would you put up a lamp by my house?", "thanks": "Now I can see the barrel. And the way home.", "memory": "I light your lamp every evening. Well, it lights itself.", "reward": [["cotton", 12], ["stew", 2]]},
+				{"kind": "find", "thing": "shovel", "called": "shovel", "ask": "I left my good shovel at {place}. Could you look for it?", "thanks": "My shovel! We've dug a lot together.", "memory": "I haven't let that shovel out of my sight.", "reward": [["cotton_cloth", 3], ["copper_ingot", 2]]}
+			]
+		},
+		"fisher": {
+			"first": "Shh. They hear you. I'm {name}. Pull up a bit of sand.",
+			"lines": ["The big ones are out where the water turns dark. You need a raft for those.", "Patience is just fishing without a rod.", "A trout and a tuna walk into a net. No, I don't know how it ends.", ["They bite best about now.", {"part": ["morning", "work"]}]],
+			"loves": ["cooked_tuna", "tea", "coconut"],
+			"wants": ["rope", "berries", "wood", "herb", "torch", "cotton"],
+			"sells": [["sardine", 5], ["fish", 4], ["trout", 3], ["catfish", 2], ["cooked_fish", 3], ["scale_hide", 1]],
+			"special": [["tuna", 2], ["cooked_tuna", 1]],
+			"requests": [
+				{"kind": "bring", "item": "rope", "amount": 5, "ask": "My lines are more knot than line. Could you bring me 5 rope?", "thanks": "That'll hold a tuna. Two, if they're friends.", "memory": "Your rope hasn't snapped once.", "reward": [["trout", 5], ["scale_hide", 1]]},
+				{"kind": "find", "thing": "rod", "called": "old rod", "ask": "I lent my old rod to someone who left it at {place}. Would you fetch it?", "thanks": "There she is. She caught my first catfish.", "memory": "I still fish with the rod you found.", "reward": [["tuna", 2], ["silver_ore", 2]]},
+				{"kind": "build", "piece": "BENCH", "ask": "One bench, two people, and I don't like standing. Would you put a bench by my house?", "thanks": "Now we can both sit and say nothing.", "memory": "Your bench is the better one. Don't tell the other.", "reward": [["cooked_trout", 4], ["coconut", 4]]},
+				{"kind": "defeat", "what": "crab", "amount": 3, "ask": "Crabs keep cutting my bait loose. Could you deal with 3 of them?", "thanks": "My bait and I thank you.", "memory": "The crabs keep a polite distance these days.", "reward": [["catfish", 3], ["gold_ore", 1]]}
+			]
+		},
+		"smith": {
+			"first": "{name}. Careful, that's hot. So is that.",
+			"lines": ["Copper forgives you. Iron remembers.", "Tin and copper are nothing much alone. Together they're bronze.", "If it doesn't ring, it isn't done.", ["I let the fire go down, not out. Never out.", {"part": ["evening"]}]],
+			"loves": ["gold_ingot", "cooked_boar_meat", "ruby_gem"],
+			"wants": ["coal", "wood", "copper_ore", "ore", "hide", "cooked_meat"],
+			"sells": [["copper_ingot", 2], ["tin_ingot", 2], ["bronze_ingot", 2], ["iron_ingot", 2], ["torch", 8], ["bricks", 6]],
+			"special": [["steel_ingot", 2], ["silver_ingot", 1]],
+			"requests": [
+				{"kind": "bring", "item": "coal", "amount": 10, "ask": "The furnace is hungry and I'm out. Could you bring me 10 coal?", "thanks": "Hear that? That's a happy furnace.", "memory": "That coal of yours burned hot and long.", "reward": [["iron_ingot", 3]]},
+				{"kind": "bring", "item": "ore", "amount": 8, "ask": "I have an order and nothing to make it from. Bring me 8 iron ore?", "thanks": "Clean ore. You have an eye for it.", "memory": "Your ore became the best hinge I ever made.", "reward": [["steel_ingot", 3]]},
+				{"kind": "find", "thing": "hammer", "called": "first hammer", "ask": "My first hammer is somewhere at {place}. I'd go, but the fire. Would you look?", "thanks": "Small, isn't it? So was I.", "memory": "My first hammer hangs over the door now.", "reward": [["bronze_ingot", 4], ["coal", 6]]},
+				{"kind": "build", "piece": "BARREL", "ask": "I need more water for quenching. Would you put a barrel by my house?", "thanks": "Good and tight. Not a drop lost.", "memory": "Your barrel hisses beautifully.", "reward": [["copper_ingot", 3], ["tin_ingot", 2]]}
+			]
+		},
+		"healer": {
+			"first": "Welcome. I'm {name}. Nothing broken? Good.",
+			"lines": ["Herbs by the water are stronger. Pick the small leaves.", "Tea first, then questions.", "Most things heal by themselves. I just keep them company.", ["The night flowers open soon. I like to be there.", {"part": ["evening", "stroll"]}]],
+			"loves": ["ghost_orchid", "glass_lily", "tea", "frost_bell"],
+			"wants": ["mushroom", "berries", "gel", "cotton", "resin", "cooked_fish"],
+			"sells": [["salve", 2], ["herb", 6], ["tea", 2], ["plant_cloth", 2], ["mushroom", 8], ["resin", 5]],
+			"special": [["salve", 5], ["ghost_orchid", 1]],
+			"requests": [
+				{"kind": "bring", "item": "herb", "amount": 6, "ask": "I'm down to my last leaves. Could you bring me 6 herbs?", "thanks": "Fresh, and picked with care. Thank you.", "memory": "Your herbs helped someone last week. I thought you'd like to know.", "reward": [["salve", 4]]},
+				{"kind": "bring", "item": "gel", "amount": 5, "ask": "Slime gel keeps a salve soft. Could you bring me 5 gel?", "thanks": "Slippery stuff, but it works wonders.", "memory": "The salve with your gel is my best yet.", "reward": [["salve", 3], ["tea", 2]]},
+				{"kind": "defeat", "what": "snake", "amount": 2, "ask": "Snakes have moved into my best patch. Could you drive off 2 of them?", "thanks": "I can kneel down there again. Thank you.", "memory": "My herb patch is safe, thanks to you.", "reward": [["salve", 3], ["silk", 3]]},
+				{"kind": "escort", "ask": "Something rare flowers at {place}, but I don't like to go alone. Would you walk me there?", "thanks": "Look, it's open! I'll stay a while and find my own way back.", "memory": "I think of our walk when I make tea.", "reward": [["salve", 5], ["glass_lily", 2]]},
+				{"kind": "build", "piece": "PLANTER", "ask": "I have more seedlings than pots. Would you put a planter by my house?", "thanks": "They'll be happy in there.", "memory": "Everything in your planter has come up.", "reward": [["tea", 3], ["plant_cloth", 3]]}
+			]
+		},
+		"trader": {
+			"first": "Welcome, welcome! {name}, at your service. Everything has a price, and mine are nice.",
+			"lines": ["Gold is pretty, but nobody ever ate a coin.", "I've been offered a cave for a bag of salt. I'm still thinking.", "Come back in a few days. I never have the same things twice.", ["Closing soon! Not really. But soon!", {"part": ["stroll"]}]],
+			"loves": ["emerald_gem", "gold_ingot", "silk_cloth", "sapphire_gem"],
+			"wants": ["hide", "wood", "stone", "coal", "cotton", "copper_ingot", "fish", "gel"],
+			"sells": [["rope", 5], ["coconut", 4], ["wool", 4], ["silk", 3], ["quartz_gem", 1], ["torch", 8], ["salve", 2], ["amber_gem", 1], ["copper_ingot", 2]],
+			"special": [["ruby_gem", 1], ["sapphire_gem", 1], ["gold_ingot", 1]],
+			"requests": [
+				{"kind": "bring", "item": "hide", "amount": 6, "ask": "A customer wants a saddle. I have no hide. Bring me 6 hide?", "thanks": "Lovely. You could do this for a living.", "memory": "That saddle paid for my new roof. Good hides, those.", "reward": [["amber_gem", 1], ["silk", 2]]},
+				{"kind": "escort", "ask": "I'm meeting someone at {place}. With my goods, I'd rather not walk alone. Will you come along?", "thanks": "Safe and sound! Off you go, this could take hours.", "memory": "I've never travelled as safely as with you.", "reward": [["gold_ingot", 1], ["quartz_gem", 1]]},
+				{"kind": "find", "thing": "amber_ring", "called": "amber ring", "ask": "I dropped an amber ring at {place}. It isn't worth much. It's worth a lot to me. Would you look?", "thanks": "You could have kept it. I won't forget that.", "memory": "You brought me back that ring. Most people wouldn't have.", "reward": [["ruby_gem", 1]]},
+				{"kind": "defeat", "what": "scorpion", "amount": 2, "ask": "Scorpions in my barrels! Would you get rid of 2 for me?", "thanks": "I can put my hand in the barrel again.", "memory": "Not one sting since you were here.", "reward": [["silver_ingot", 1], ["silk", 2]]}
+			]
+		},
+		"explorer": {
+			"first": "Another one who can't sit still! I'm {name}.",
+			"lines": ["Every cave goes further down than you think.", "I found a waterfall once. Lost it again. Best week of my life.", "Mark your map. I learned that the long way round.", ["I'm off as soon as it's light.", {"part": ["evening"]}]],
+			"loves": ["cooked_goat_meat", "crystal", "cooked_tuna"],
+			"wants": ["cooked_meat", "torch", "rope", "berries", "wood", "cooked_fish"],
+			"sells": [["thick_hide", 2], ["crystal", 1], ["silver_ore", 2], ["glowcap", 4], ["gold_ore", 1], ["quartz_gem", 1], ["arrow", 20]],
+			"special": [["emerald_gem", 1], ["crystal", 4]],
+			"requests": [
+				{"kind": "bring", "item": "torch", "amount": 8, "ask": "I'm going down a hole and I'd like to see it. Bring me 8 torches?", "thanks": "With these I'll see the bottom. If there is one.", "memory": "Your torches lit three caves and a very surprised bat.", "reward": [["crystal", 2], ["glowcap", 3]]},
+				{"kind": "escort", "ask": "I've heard about {place} and I want to see it. Come with me?", "thanks": "Ha! Even better than they said. I'll sketch it before I go back.", "memory": "I finished the sketch of the place you took me to.", "reward": [["silver_ingot", 1], ["thick_hide", 2]]},
+				{"kind": "find", "thing": "waterskin", "called": "waterskin", "ask": "I was in a hurry to leave {place} and my waterskin stayed there. Would you get it?", "thanks": "Still half full! Don't drink that.", "memory": "I tie my waterskin on twice now.", "reward": [["gold_ore", 2], ["crystal", 1]]},
+				{"kind": "defeat", "what": "wolf", "amount": 2, "ask": "A wolf pack has my favourite path. Could you thin it out by 2?", "thanks": "The path is mine again. Ours, I mean.", "memory": "I walk the wolf path every morning now.", "reward": [["thick_hide", 3], ["silver_ore", 2]]}
+			]
+		},
+		"hermit": {
+			"first": "Hm. People. I'm {name}. You may stay a little.",
+			"lines": ["I came here for the quiet. Then you.", "The mushrooms and I have an understanding.", "It said nothing for eleven days, that stump. Good company.", ["Listen. No, that was it. You talked over it.", {"part": ["stroll", "evening"]}]],
+			"loves": ["mushroom", "puffball", "stew", "tea"],
+			"wants": ["berries", "wood", "cooked_fish", "cotton", "torch", "stone"],
+			"sells": [["mushroom", 10], ["silk", 2], ["glowcap", 4], ["puffball", 4], ["resin", 6], ["herb", 5], ["pale_cap", 4]],
+			"special": [["ghost_orchid", 1], ["glass_lily", 2]],
+			"requests": [
+				{"kind": "bring", "item": "berries", "amount": 10, "ask": "I like berries. I don't like bushes. Bring me 10 berries.", "thanks": "Hm. Sweet. You can come again.", "memory": "I still think about those berries.", "reward": [["silk", 3], ["glowcap", 4]]},
+				{"kind": "build", "piece": "CAMPFIRE", "ask": "One fire is for sitting. I want one for looking at. Put a campfire by my house.", "thanks": "Yes. That's a good one to look at.", "memory": "I look at your fire. It's better than most talk.", "reward": [["ghost_orchid", 1], ["mushroom", 8]]},
+				{"kind": "defeat", "what": "slime", "amount": 3, "ask": "Slimes hum at night. All of them. Make 3 of them stop.", "thanks": "Silence. You have a gift.", "memory": "It's been quiet since you saw to the slimes.", "reward": [["silk", 4]]},
+				{"kind": "find", "thing": "jug", "called": "jug", "ask": "I had a jug. It's at {place}. I walked off and forgot I had one.", "thanks": "That's my jug. I'd have known it anywhere.", "memory": "The jug says hello. I speak for it.", "reward": [["glass_lily", 2], ["resin", 5]]}
+			]
+		},
+		"guard": {
+			"first": "Halt. Oh, it's fine. I'm {name}. I keep an eye on things.",
+			"lines": ["A shield is only as good as the arm behind it.", "Strike when they lean back. Not before.", "Nothing to report. That's the best report.", ["Go to bed. I'm awake so you don't have to be.", {"part": ["work", "evening"]}]],
+			"loves": ["cooked_meat", "steel_ingot", "cooked_boar_meat"],
+			"wants": ["iron_ingot", "cooked_fish", "wood", "coal", "hide", "stew"],
+			"sells": [["arrow", 20], ["torch", 8], ["bronze_ingot", 1], ["salve", 1], ["cooked_boar_meat", 2], ["thick_hide", 1]],
+			"special": [["steel_ingot", 2], ["silver_ingot", 1]],
+			"requests": [
+				{"kind": "defeat", "what": "slime", "amount": 5, "ask": "Too many slimes at night, and only one of me. Can you take care of 5?", "thanks": "Five fewer. I felt the difference.", "memory": "Quiet nights since you joined the watch.", "reward": [["iron_ingot", 3], ["salve", 2]]},
+				{"kind": "bring", "item": "cooked_meat", "amount": 4, "ask": "A night watch on an empty stomach is a long one. Could you bring me 4 cooked meat?", "thanks": "Now I could stand here for a week.", "memory": "I still tell the slimes about that meal.", "reward": [["bronze_ingot", 3], ["arrow", 15]]},
+				{"kind": "build", "piece": "TORCH", "amount": 2, "ask": "It's too dark out here to guard anything. Would you put up 2 torches by my house?", "thanks": "Now I see them coming. They see me too. Good.", "memory": "Your torches have saved me a few surprises.", "reward": [["iron_ingot", 2], ["salve", 1]]},
+				{"kind": "defeat", "what": "wolf", "amount": 3, "ask": "Wolves are getting bold. Could you beat 3 of them?", "thanks": "Well fought. I could use someone like you.", "memory": "The wolves remember you. So do I.", "reward": [["steel_ingot", 2], ["thick_hide", 2]]}
+			]
+		}
+	}
+}

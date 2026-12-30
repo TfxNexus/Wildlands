@@ -13,7 +13,11 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 **People (2.8)**
 - **Eight kinds of people live in new worlds:** farmer, fisher, smith, healer, trader, explorer, hermit and guard. Each has a name, a face, clothes and a house that suits them and the land around it. Someone always lives near the start.
 - **They have a day of their own:** work, noon at the fire, a stroll, the evening inside and a night in bed. The guard keeps watch while the others sleep.
-- **Say hello** with a right click. You see their name when you come near.
+- **Talk** with a right click. What they say depends on the hour, the land and how well they know you.
+- **Trade:** everyone swaps four things that suit their work and the land, and has new ones every three days.
+- **Requests:** bring something, beat what bothers them, build something by their house, find what they lost, or walk somewhere with them. A star on the map shows where, a line below the map how far you are. None runs out, and you may say no.
+- **Gifts and hearts:** one gift a day, up to five hearts. Friends pay less and are offered something special.
+- **They remember** what you did for them, and talk about it.
 - What is theirs stays theirs: you can't break, rebuild or sleep in their house. You may use their fire, furnace and anvil.
 - Creative mode: people in the Life tab, their homes in the Go tab.
 

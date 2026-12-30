@@ -367,6 +367,8 @@ func _close_other_screen() -> bool:
 		_world.craft_menu.set_open(false)
 	elif _world.storage_menu.is_open:
 		_world.storage_menu.set_open(false)
+	elif _world.talk_menu.is_open:
+		_world.talk_menu.set_open(false)
 	elif _world.minimap.full_open:
 		_world.minimap.set_full(false)
 	elif _world.creative_menu.is_open:

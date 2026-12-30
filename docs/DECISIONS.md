@@ -885,3 +885,16 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **They can't be hurt** and don't block your way.
 - **Older worlds** (`world_gen` below 14) have no people.
 - **Later:** what they like is in the data but does nothing yet; hearts, talk, trade and requests are the next tasks.
+
+## D-127: Talk, trade, gifts and requests
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.8
+- **Context:** People from D-126 only said their name. D-046 asks for trading and simple requests without dialogue trees or a story.
+- **Decision:** One window with three pages: trade, request and gift. All words, goods, prices and requests are in `data/talk.json`, the rules in `favors.gd`, the window in `talk_menu.gd`.
+- **Trade is swapping:** every good has a worth. What you give is always worth more than what you get (1.5 times, 1.2 for the best friends), so no chain of swaps makes something from nothing. Goods come from the seed and change every 3 days.
+- **Hearts:** 20 points each, five at most, and they never go down. Talk, trade and a gift count once a day.
+- **Requests:** bring, defeat, build, find, escort. One at a time per person, the next one a day later. None runs out, saying no costs nothing.
+- **Who walks with you** catches up when they fall behind, can't be hurt, and goes home by themselves afterwards.
+- **Saved** in `GameState.people`, one entry per home. A damaged entry starts afresh instead of spoiling the save. People added in creative mode forget everything when they go.
+- **Not yet:** lines about the weather (there is none before 3.4), coins (3.0).

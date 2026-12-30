@@ -311,11 +311,11 @@ Life and finds:
 ---
 
 ## 2.8 People and places
-- A person has: name, look, home, work, daily routine, likes, and what they think of you (0 to 5 hearts). All in `data/people.json`. *Built (D-126): all but the hearts; likes are only data so far.*
+- A person has: name, look, home, work, daily routine, likes, and what they think of you (0 to 5 hearts). All in `data/people.json`. *Built (D-126, D-127). Hearts and what they like to get: `favors.gd` and `data/talk.json`.*
 - Routines are simple: home at night, work by day, a meeting place at noon. When you are far away they are placed where they should be, not simulated. *Built (D-126).*
-- Talk is short lines chosen by weather, place, time and hearts. No dialogue trees, no story campaign.
-- Trade is swapping at first, with coins from 3.0. Stock changes every few days and depends on the biome.
-- Requests: bring, find, build, escort, defeat. One at a time per person, none that expire while you are away.
+- Talk is short lines chosen by weather, place, time and hearts. No dialogue trees, no story campaign. *Built (D-127), weather comes with 3.4.*
+- Trade is swapping at first, with coins from 3.0. Stock changes every few days and depends on the biome. *Built (D-127).*
+- Requests: bring, find, build, escort, defeat. One at a time per person, none that expire while you are away. *Built (D-127).*
 - Existing places get a use: ruins hold blueprints and a puzzle, wrecks give salvage and boat parts, old chests refill after many days.
 - Places are made from blueprints (2.4), with loot, people and creatures in data.
 - **Density goal:** something to notice on every screen, a small place every 60 to 100 tiles, a large one every 300 to 500.

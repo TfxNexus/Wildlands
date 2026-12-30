@@ -77,6 +77,7 @@ func set_open(value: bool) -> void:
 	if value:
 		_world.craft_menu.set_open(false)
 		_world.storage_menu.set_open(false)
+		_world.talk_menu.set_open(false)
 		_world.minimap.set_full(false)
 		refresh()
 

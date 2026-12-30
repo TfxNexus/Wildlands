@@ -200,7 +200,7 @@ func _build_life() -> void:
 	_button(_search_box(), "Click: %s" % ("take away" if _removing else "add"), func() -> void:
 		_removing = not _removing
 		_build.call_deferred())
-	var grid := _card_grid(_height(3))
+	var grid := _card_grid(_height(4))
 	for entry: Array in creatures(_world):
 		_card(grid, CreativePictures.creature(entry[0]), entry[1], "life:" + entry[0], _on_creature.bind(entry[0], entry[2]), entry[2])
 	var how := _row()
@@ -212,6 +212,11 @@ func _build_life() -> void:
 	for named: String in MOODS:
 		_button(all, named, _creative.set_all_moods.bind(MOODS[named]))
 	_button(all, "Take away", _creative.clear_enemies)
+	var people := _row()
+	_label(people, "People near you")
+	_button(people, "+1 heart", _creative.to_people.bind("more_hearts"))
+	_button(people, "New goods", _creative.to_people.bind("new_stock"))
+	_button(people, "New request", _creative.to_people.bind("new_request"))
 
 
 func _build_world() -> void:
