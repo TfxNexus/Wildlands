@@ -304,6 +304,80 @@
 			{"item": "stone_sword", "min": 1, "max": 1, "chance": 0.03, "rarity": "rare"},
 			{"item": "iron_sword", "min": 1, "max": 1, "chance": 0.005, "rarity": "epic"}
 		],
+		"bandit": [
+			{"item": "copper_ingot", "min": 1, "max": 1, "chance": 0.35, "rarity": "common"},
+			{"item": "cooked_meat", "min": 1, "max": 1, "chance": 0.4, "rarity": "common"},
+			{"item": "arrow", "min": 2, "max": 4, "chance": 0.4, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 1, "chance": 0.12, "rarity": "uncommon"}
+		],
+		"place_windmill": [
+			{"item": "berries", "min": 4, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "rope", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "cotton_cloth", "min": 1, "max": 3, "chance": 0.8, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 1, "chance": 0.2, "rarity": "uncommon"}
+		],
+		"place_farm": [
+			{"item": "berries", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "cotton", "min": 2, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "wool", "min": 1, "max": 3, "chance": 0.6, "rarity": "common"},
+			{"item": "copper_axe", "min": 1, "max": 1, "chance": 0.12, "rarity": "rare"}
+		],
+		"place_oak": [
+			{"item": "berries", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "mushroom", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "resin", "min": 2, "max": 4, "chance": 0.8, "rarity": "common"},
+			{"item": "amber_rough", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"}
+		],
+		"place_dock": [
+			{"item": "cooked_sardine", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "cooked_trout", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"},
+			{"item": "rope", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"},
+			{"item": "cooked_tuna", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"},
+			{"item": "iron_rod", "min": 1, "max": 1, "chance": 0.06, "rarity": "rare"}
+		],
+		"place_logs": [
+			{"item": "wood", "min": 8, "max": 14, "chance": 1.0, "rarity": "common"},
+			{"item": "birch_log", "min": 4, "max": 8, "chance": 0.8, "rarity": "common"},
+			{"item": "resin", "min": 2, "max": 4, "chance": 0.8, "rarity": "common"},
+			{"item": "iron_axe", "min": 1, "max": 1, "chance": 0.1, "rarity": "rare"}
+		],
+		"place_bandits": [
+			{"item": "gold_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "silver_ingot", "min": 1, "max": 3, "chance": 0.8, "rarity": "uncommon"},
+			{"item": "arrow", "min": 6, "max": 12, "chance": 0.8, "rarity": "common"},
+			{"item": "iron_sword", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
+			{"item": "emerald_rough", "min": 1, "max": 1, "chance": 0.2, "rarity": "rare"}
+		],
+		"place_crypt": [
+			{"item": "silver_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "gold_ingot", "min": 1, "max": 2, "chance": 0.5, "rarity": "uncommon"},
+			{"item": "silver_sword", "min": 1, "max": 1, "chance": 0.08, "rarity": "rare"},
+			{"item": "sapphire_ring", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
+		],
+		"place_bones": [
+			{"item": "thick_hide", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "scale_hide", "min": 1, "max": 3, "chance": 0.8, "rarity": "common"},
+			{"item": "quartz_rough", "min": 1, "max": 2, "chance": 0.5, "rarity": "uncommon"},
+			{"item": "ruby_rough", "min": 1, "max": 1, "chance": 0.15, "rarity": "rare"}
+		],
+		"place_caravan": [
+			{"item": "silk_cloth", "min": 1, "max": 3, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "gold_ingot", "min": 1, "max": 3, "chance": 0.8, "rarity": "uncommon"},
+			{"item": "waterskin", "min": 1, "max": 1, "chance": 0.4, "rarity": "common"},
+			{"item": "sapphire_gem", "min": 1, "max": 1, "chance": 0.2, "rarity": "rare"}
+		],
+		"place_star": [
+			{"item": "crystal", "min": 3, "max": 6, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "sapphire_rough", "min": 1, "max": 2, "chance": 0.5, "rarity": "rare"},
+			{"item": "ruby_rough", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"}
+		],
+		"place_quarry": [
+			{"item": "stone", "min": 8, "max": 14, "chance": 1.0, "rarity": "common"},
+			{"item": "marble_chunk", "min": 3, "max": 6, "chance": 0.8, "rarity": "common"},
+			{"item": "limestone_chunk", "min": 3, "max": 6, "chance": 0.8, "rarity": "common"},
+			{"item": "ore", "min": 2, "max": 4, "chance": 0.5, "rarity": "common"},
+			{"item": "steel_pickaxe", "min": 1, "max": 1, "chance": 0.04, "rarity": "rare"}
+		],
 		"ruin": [
 			{"item": "silver_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "uncommon"},
 			{"item": "gold_ingot", "min": 1, "max": 2, "chance": 0.7, "rarity": "uncommon"},

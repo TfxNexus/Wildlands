@@ -251,14 +251,14 @@ func _spot_for(one: Person, asked: int) -> Dictionary:
 	var here := one.middle()
 	var near: Array = _world.landmarks.sites.filter(func(site: Dictionary) -> bool:
 		var away := Vector2(site["cell"] - here).length()
-		return PLACES.has(site["type"]) and Levels.of(site["cell"]) == 0 and away >= SPOT_FROM and away <= SPOT_TO)
+		return (PLACES.has(site["type"]) or site.has("place") and site["guards"].is_empty()) and Levels.of(site["cell"]) == 0 and away >= SPOT_FROM and away <= SPOT_TO)
 	near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["cell"] - here).length_squared() < (b["cell"] - here).length_squared())
 	near = near.slice(0, 4)
 	for i in near.size():
 		var site: Dictionary = near[(_roll(one, 2) % near.size() + asked + i) % near.size()]
 		var spot := _dry(site["cell"])
 		if spot != Vector2i.MAX:
-			return {"place": PLACES[site["type"]], "spot": [spot.x, spot.y]}
+			return {"place": PLACES.get(site["type"], "the " + String(site["type"])), "spot": [spot.x, spot.y]}
 	return {}
 
 

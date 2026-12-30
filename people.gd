@@ -77,7 +77,7 @@ func look_around(at_once: bool = false) -> void:
 		elif (_here[area] as Person).away and (_here[area] as Person).position.distance_to(_world.player.position) > OUT_OF_SIGHT:
 			(_here[area] as Person).queue_free()   # and is home again when you get there
 			_here.erase(area)
-		elif under or not enabled or _far((_here[area] as Person).home, here) > GO and not (_here[area] as Person).away:
+		elif under or not enabled or (_here[area] as Person).home.get("gone", false) or _far((_here[area] as Person).home, here) > GO and not (_here[area] as Person).away:
 			(_here[area] as Person).queue_free()
 			_here.erase(area)
 	for one: Person in _made.duplicate():
@@ -98,7 +98,7 @@ func look_around(at_once: bool = false) -> void:
 				(_here[area] as Person).follow()
 				(_here[area] as Person).catch_up()
 	for area: Vector2i in homes:
-		if not _here.has(area) and _far(homes[area], here) <= COME and _world._grid.has(homes[area]["door"]) and _ready_to_come(area, homes[area], at_once):
+		if not homes[area].get("gone", false) and not _here.has(area) and _far(homes[area], here) <= COME and _world._grid.has(homes[area]["door"]) and _ready_to_come(area, homes[area], at_once):
 			_bring(area, homes[area])
 
 

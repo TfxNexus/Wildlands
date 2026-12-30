@@ -34,6 +34,7 @@
 	{"id": "lantern_jelly", "region": "Sunless sea", "biome": "cave", "hp": 9, "wander": 12, "speed": 32, "behaviour": "chase", "range": 70, "damage": 8, "shadow": 12, "reach": 13, "poison": 8, "glow": [56, "7cc8f0"]},
 	{"id": "abyss_crab", "region": "Sunless sea", "biome": "cave", "hp": 22, "wander": 8, "speed": 28, "behaviour": "chase", "range": 60, "damage": 16, "shadow": 28, "reach": 20, "heavy": true, "body": [18, 8]},
 	{"id": "stone_guard", "region": "Buried city", "biome": "cave", "hp": 20, "wander": 10, "speed": 34, "behaviour": "chase", "range": 90, "damage": 16, "shadow": 20, "reach": 19, "sleeps": 44, "heavy": true},
+	{"id": "bandit", "biome": "camp", "hp": 12, "wander": 14, "speed": 44, "behaviour": "chase", "range": 84, "damage": 11, "shadow": 14, "reach": 20},
 	{"id": "wisp", "region": "Buried city", "biome": "cave", "hp": 8, "wander": 18, "speed": 34, "behaviour": "spit", "range": 120, "damage": 9, "shadow": 12, "reach": 13, "night": true, "shot": "66e6d2", "glow": [48, "86f0da"]},
 	{"id": "grave_hound", "region": "Buried city", "biome": "cave", "hp": 10, "wander": 20, "speed": 60, "behaviour": "chase", "range": 100, "damage": 12, "shadow": 22, "reach": 22, "night": true, "body": [14, 6]}
 ]

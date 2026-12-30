@@ -10,6 +10,14 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Places on the surface (2.8)** (needs a new world)
+- **24 new places** between the villages: windmill, abandoned farm, shrine, travelling merchant, the old king, standing stones, watchtower, old workshop, mushroom ring, great oak, fishing dock, logging camp, witch's hut, bandit camp, graveyard, totem poles, obelisk, giant skeleton, lost caravan, fallen star, igloo, hot spring, quarry and lighthouse. Each belongs to certain lands.
+- **Each is good for something:** loot that comes back after 20 days, a blessing or a brew once a day, a wide view for your map, signs that lead to another place, a forge, or warmth.
+- **Bandits**, a new enemy, guard the chest in their camp. Ghostly lights visit graveyards at night.
+- **The travelling merchant** comes by with a wagon on some days and trades like other people.
+- Windmills turn, fires flicker, and lanterns light up at night.
+- Creative mode: every place has a button in the tab "Go", and the bandit is among the creatures.
+
 **Old places (2.8)**
 - **Ruins hold a secret.** In new worlds four rune stones stand around them, with one of two puzzles. Solve it for treasure and an old building plan. In older worlds, ruins open at once.
 - **Six old plans** for the hammer: temple, watchman's tower, courtyard house, winter lodge, herb house and keep.

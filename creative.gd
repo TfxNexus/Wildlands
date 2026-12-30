@@ -21,6 +21,8 @@ const HIGH_RINGS := 22      # chunks looked at for a hill or a peak
 const PLACE_RINGS := 40       # areas of cave_places.gd
 const HOME_RINGS := 12       # areas of the map
 const HOME_MSEC := 4000      # and no longer than this in one go
+const PLACE_AREAS := 10       # areas of the map each way
+const PLACE_MSEC := 6000
 const SITE_RINGS := 8          # areas searched around you for a landmark
 
 var god := true
@@ -331,7 +333,7 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock"])
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + SurfacePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock"])
 	for one: Dictionary in Homes.people()["people"]:
 		found.append(String(one["id"]) + "'s home")
 	found.append("village")
@@ -525,6 +527,8 @@ func find_site(type: String) -> bool:
 		return _find_below(type)
 	if type in CavePlaces.ids():
 		return _find_place(type)
+	if type in SurfacePlaces.ids():
+		return _find_surface(type)
 	if CaveRegions.kind_named(type) >= 0:
 		return _find_region(CaveRegions.kind_named(type), _world.regions, Levels.CAVES)
 	if CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES) >= 0:
@@ -589,6 +593,43 @@ func _find_home(type: String) -> bool:
 			return true
 	_world.hud.toast("None found yet, try again to look further" if Time.get_ticks_msec() > until else "None near here. New worlds have people", 2.0)
 	return false
+
+
+## One of the places on the surface that is near. The likely areas are worked out first, as that
+## takes a while.
+func _find_surface(id: String) -> bool:
+	var here := _above()
+	var size := Landmarks.REGION * WorldMap.CHUNK
+	var center := Vector2i((Vector2(here) / size).floor())
+	var places: SurfacePlaces = _world.landmarks.places
+	var areas := []
+	for x in range(-PLACE_AREAS, PLACE_AREAS + 1 if _world.map != null else 0):
+		for y in range(-PLACE_AREAS, PLACE_AREAS + 1):
+			if places.wanted(center + Vector2i(x, y)) == id:
+				areas.append([Vector2(x, y).length(), center + Vector2i(x, y)])
+	areas.sort()
+	var until := Time.get_ticks_msec() + PLACE_MSEC
+	for entry: Array in areas:
+		if Time.get_ticks_msec() > until:
+			_world.hud.toast("None found yet, try again to look further", 2.0)
+			return false
+		_world.landmarks.plan_home(entry[1])
+		for site: Dictionary in _world.landmarks.sites:
+			if site["type"] == id and site.get("area") == entry[1] and not site["gone"] and Vector2(site["cell"] - here).length() > 8.0:
+				_visit(site["cell"])
+				return true
+	_world.hud.toast("None near here. New worlds have them", 2.0)
+	return false
+
+
+## To the first open ground below a cell.
+func _visit(cell: Vector2i) -> void:
+	_world.map.ensure(cell)
+	for down in range(1, 6):
+		if _world.is_open(cell + Vector2i(0, down)):
+			teleport(cell + Vector2i(0, down))
+			return
+	teleport(cell + Vector2i.DOWN)
 
 
 ## The nearest village, or the next one if you are in it.

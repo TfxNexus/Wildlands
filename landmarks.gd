@@ -68,8 +68,10 @@ var homes: Homes
 var villages: Villages
 var roads: Roads
 var old: OldPlaces
+var places: SurfacePlaces
 var _planned := {}  # endless map: regions already decided
 var _begun := {}    # those where a home (false) or only the river and the road (true) are still to come
+var _housed := {}   # those whose home is decided, but not yet the other place
 var _rained := {}   # those whose river is there, and only the road is not
 var _cleared := {}  # endless map: cell -> floor tile under a site
 var _drawn := false
@@ -84,6 +86,7 @@ func _init(world: Node2D) -> void:
 	villages = Villages.new(world, self)
 	roads = Roads.new(world, self)
 	old = OldPlaces.new(world, self)
+	places = SurfacePlaces.new(world, self)
 
 
 ## Chooses the sites and clears the ground under them. Changes `grid`, so call it
@@ -269,7 +272,12 @@ func plan_home(region: Vector2i) -> void:
 func _plan_step(region: Vector2i) -> bool:
 	if _begun.has(region):
 		if not _begun[region]:   # someone may live here
-			_begun[region] = homes.plan(region)
+			if not _housed.has(region):
+				if homes.plan(region):
+					_housed[region] = true
+			elif places.plan(region):
+				_begun[region] = true
+				_housed.erase(region)
 			return false
 		if not _rained.has(region):   # it goes round everything else
 			if roads.keep(region) and rivers.step(region):
@@ -545,6 +553,9 @@ func draw() -> void:
 func _add_sprite(site: Dictionary) -> void:
 	if site["type"] in ["hillside", "river cave", "waterfall", "village"] or String(site["type"]).ends_with(" home"):
 		return  # drawn by interior.gd and rivers.gd, or made of tiles
+	if site.has("place"):
+		places.add_picture(site)
+		return
 	if site["type"] == OldPlaces.STONE:
 		old.add_picture(site)
 		return
@@ -656,7 +667,7 @@ func is_solid_at(cell: Vector2i, at: Vector2) -> bool:
 ## Turns the parts of a ruin, wreck or cave that cover the player see-through.
 func fade_around(pos: Vector2) -> void:
 	for place: Array in _big:
-		var close: bool = (place[0] as Vector2).distance_to(pos) < 110.0
+		var close: bool = (place[0] as Vector2).distance_to(pos) < (place[2] if place.size() > 2 else 110.0)
 		for s: Sprite2D in place[1]:
 			var hides: bool = close and s.position.y > pos.y and _world.controls != null and _world.controls.aim.hides(s, pos)
 			s.modulate.a = 0.45 if hides else 1.0
@@ -697,7 +708,7 @@ func show_level(level: int) -> void:
 ## The solid cell of a place that is closest to `from`.
 func closest_cell(site: Dictionary, from: Vector2i) -> Vector2i:
 	var best: Vector2i = site["cell"]
-	var size: Vector2i = FOOTPRINT.get(site["type"], Vector2i.ONE)
+	var size: Vector2i = Vector2i(3, 2) if site.has("place") else FOOTPRINT.get(site["type"], Vector2i.ONE)
 	for x in range(-size.x, size.x + 1):
 		for y in range(-size.y, size.y + 1):
 			var cell: Vector2i = site["cell"] + Vector2i(x, y)
@@ -724,6 +735,8 @@ func mark_at(cell: Vector2i) -> String:
 ## Is there something to use here? A ruin or a wreck only while it still has something.
 func is_usable(cell: Vector2i) -> bool:
 	var type := type_at(cell)
+	if type != "" and sites[_blocked[cell]].has("place"):
+		return places.is_usable(sites[_blocked[cell]])
 	return type == "chest" or type == OldPlaces.STONE or WAYS.has(type) or (type != "" and old.is_waiting(sites[_blocked[cell]]))
 
 
@@ -732,6 +745,9 @@ func interact(cell: Vector2i) -> bool:
 	if not _blocked.has(cell):
 		return false
 	var site: Dictionary = sites[_blocked[cell]]
+	if site.has("place"):
+		places.use(site)
+		return true
 	match site["type"]:
 		"chest": _open(site)
 		"wreck": old.search_wreck(site)
@@ -752,5 +768,5 @@ func _open(site: Dictionary) -> void:
 	_world.audio.play("craft")
 	_world.effects.pop(_chests[cell])
 	_world.effects.puff(cell)
-	_world.give_loot(DropTables.roll("chest_" + String(site["biome"])),
+	_world.give_loot(DropTables.roll(site.get("loot", "chest_" + String(site["biome"]))),
 		_world.cell_to_world(cell))

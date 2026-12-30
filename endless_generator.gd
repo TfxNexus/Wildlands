@@ -58,6 +58,11 @@ func _wild(cell: Vector2i) -> int:
 	return tile
 
 
+## Nearly the same without working out the hills there, for looking far away.
+func roughly(cell: Vector2i) -> int:
+	return _raw_tile(cell)
+
+
 ## The natural shaft in a part of the caves, or null (deep_generator.gd).
 func shaft_in(region: Vector2i) -> Variant:
 	return _caves.deeps.shaft_in(region)

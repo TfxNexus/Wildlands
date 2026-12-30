@@ -32,7 +32,7 @@ func advance(delta: float) -> void:
 	stats.stamina_saved = worn_share("save_stamina")
 	stats.poison_resisted = worn_share("resist_poison")
 	stats.seated = _world.player.is_seated()
-	stats.regen_scale = Balance.num("rooms", "hall_regen") if _world.rooms.here("hall") else 1.0
+	stats.regen_scale = Balance.num("rooms", "hall_regen") if _world.rooms.here("hall") or _world.landmarks.places.is_at("warm") else 1.0
 	stats.tick(delta, ambient(), sprinting)
 	_warn("cold", stats.is_cold())
 	_warn("hot", stats.is_hot())
@@ -66,6 +66,8 @@ func ambient() -> float:
 		temp = lerpf(temp, float(rules["comfort"]), float(rules["shelter_share"]))
 	if near_fire() and temp < float(rules["fire_max"]):
 		temp = minf(float(rules["fire_max"]), temp + float(rules["fire_heat"]))
+	if _world.landmarks.places.is_at("warm"):
+		temp = maxf(temp, float(rules["comfort"]))
 	if temp < float(rules["comfort"]):
 		temp = lerpf(temp, float(rules["comfort"]), worn_share("keep_warm"))
 	else:
@@ -84,11 +86,11 @@ func can_cook() -> bool:
 
 ## A furnace within a couple of tiles, or anywhere in your workshop.
 func near_furnace() -> bool:
-	return _near(_world.T.FURNACE) or _world.rooms.here("workshop")
+	return _near(_world.T.FURNACE) or _world.rooms.here("workshop") or _world.landmarks.places.is_at("work")
 
 
 func near_anvil() -> bool:
-	return _near(_world.T.ANVIL) or _world.rooms.here("workshop")
+	return _near(_world.T.ANVIL) or _world.rooms.here("workshop") or _world.landmarks.places.is_at("work")
 
 
 func _near(tile: int) -> bool:

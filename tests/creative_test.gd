@@ -69,7 +69,10 @@ func _initialize() -> void:
 		_check(found and w.is_walkable(w.player.position)
 			and TileDefs.get_def(here)["biome"] == biome, "travel to %s" % biome)
 	for site: String in c.sites():
-		_check(c.find_site(site), "travel to a %s" % site)
+		var there: bool = c.find_site(site)
+		for i in 3:   # rare places take more than one search
+			there = there or c.find_site(site)
+		_check(there, "travel to a %s" % site)
 	c.go_home()
 
 	c.set_time(c.NIGHT)

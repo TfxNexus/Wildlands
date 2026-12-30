@@ -60,6 +60,8 @@ static func site(kind: String) -> Texture2D:
 		return _cut(load(Landmarks.WAYS_SHEET), Vector2i(Landmarks.WAYS[kind][0], 0), Landmarks.WAYS_SIZE)
 	if CavePlaces.def_of(kind).has("blueprint"):
 		return CavePlaces.blueprint(CavePlaces.def_of(kind)["blueprint"]).picture()
+	if kind in SurfacePlaces.ids():
+		return SurfacePlaces.picture(kind)
 	if kind in CavePlaces.ids():
 		return tile(TileDefs.id_of(CavePlaces.def_of(kind)["thing"]))
 	var region := CaveRegions.kind_named(kind)

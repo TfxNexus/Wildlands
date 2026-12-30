@@ -144,11 +144,11 @@ func _go(cell: Vector2i) -> void:
 	w.player.position = w.cell_to_world(cell)
 	w.player.camera.reset_smoothing()
 	var still := 0   # a chunk whose hills are being worked out takes some calls
-	for i in 600:
+	for i in 2000:
 		var loads: int = w.map.loads
 		w.map.update(cell)
 		still = still + 1 if w.map.loads == loads and w.landmarks._begun.is_empty() else 0
-		if still > 40:
+		if still > 250:
 			break
 	await process_frame
 

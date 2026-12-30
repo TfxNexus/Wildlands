@@ -62,6 +62,8 @@ func _init(world: Node2D, marks: Landmarks) -> void:
 
 ## Days until there is something here again; 0 when there is something now, -1 for never.
 func days_left(site: Dictionary) -> int:
+	if site.has("place"):
+		return _marks.places.days_left(site)
 	if not GameState.opened_chests.has(site["cell"]):
 		return 0
 	if site["type"] == "ruin":
@@ -325,6 +327,8 @@ func solve_near(from: Vector2i) -> bool:
 
 ## Is there something to find on this place?
 func is_waiting(site: Dictionary) -> bool:
+	if site.has("place"):
+		return _marks.places.is_usable(site) and site["place"]["use"] == "search"
 	return site["type"] in ["ruin", "wreck", "chest"] and days_left(site) == 0
 
 

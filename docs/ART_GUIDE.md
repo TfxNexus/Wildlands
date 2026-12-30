@@ -29,6 +29,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../lift.png` | 48×72 | a station of the lift, its tile at the bottom in the middle (`draw_mine_things.py`) |
 | `../signpost.png` | 32×40 | one signpost, its foot at the bottom in the middle (`draw_signpost.py`) |
 | `../rune_stones.png` | 192×216 | 24×36 px cells. A row for each land in the order of `landmarks.png`; four runes dark, then awake (`draw_old_places.py`) |
+| `../surface_places.png` | 1024 wide | Things of the places on the surface, each with its own size: `data/place_things.json` says where, both made by `draw_surface_places.py`. Pictures of one thing that moves lie side by side |
 | `../sail.png` | 96×48 | the sail of the raft going down, up and right; the mast stands 4 px above the lower edge |
 | `../cracks.png` | 96×96 | 24 px cells over `cave_rock.png`: one see-through crack network, 4 across and 2 down; rows 0-1 solid rock, 2-3 a face (`draw_cracks.py`) |
 | `../rubble.png` | 128×320 | 32 px cells: 3 heaps and a falling stone, a row for each kind of cave, then each region of the Deeps (`draw_cracks.py`) |

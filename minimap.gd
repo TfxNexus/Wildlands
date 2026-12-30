@@ -17,7 +17,7 @@ const SMALL := 56                # size of the corner map in pixels
 const SMALL_ZOOMS: Array[int] = [112, 56, 28]  # tiles it can show
 const UNSEEN := Color(0.08, 0.06, 0.12, 0.85)
 const MARKS := {"ruin": Color("ff70d0"), "wreck": Color("ff9040"), "cave": Color("101010"), "sinkhole": Color("101010"),
-	"hollow_tree": Color("101010"), "crevasse": Color("101010"), "well": Color("101010"), "chest": Color("ffe040")}
+	"hollow_tree": Color("101010"), "crevasse": Color("101010"), "well": Color("101010"), "chest": Color("ffe040"), "place": Color("ff8ae0")}
 
 signal toggled_editing(on: bool)
 
@@ -236,6 +236,20 @@ func reveal_area(center: Vector2i, radius: int) -> void:
 			else:
 				_remember(cell)
 			_paint(cell)
+	_dirty = true
+
+
+## Only what lies between two distances from a cell. For the endless map.
+func reveal_ring(center: Vector2i, from: float, to: float) -> void:
+	for y in range(-ceili(to), ceili(to) + 1):
+		var wide := floori(sqrt(maxf(0.0, to * to - y * y)))
+		for x in range(0, wide + 1):
+			if x * x + y * y < from * from:
+				continue
+			for cell: Vector2i in [center + Vector2i(x, y), center + Vector2i(-x, y)]:
+				if _world.map != null and not is_explored(cell):
+					_remember(cell)
+					_paint(cell)
 	_dirty = true
 
 

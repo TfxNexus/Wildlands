@@ -924,3 +924,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Filling up:** `GameState.opened_chests` now keeps the day (`old_places.refill_days` in `data/balance.json`, 20). Save version stays 8: older saves count as emptied on the day they are loaded. Ruins open once.
 - **Not included:** chests underground stay empty once opened.
 - **Rejected:** puzzles that need text or a clue elsewhere; saving a half-solved puzzle.
+
+## D-130: Places on the surface
+
+- **Date:** 2026-12-30
+- **Status:** Accepted, built in 2.8 (`WORLD_GEN` 17; older worlds have none)
+- **Context:** Between villages, homes and ruins there was little to come across. Milestone 2.8 wants something new every couple of minutes in any direction.
+- **Decision:** 24 places in `data/surface_places.json`, placed by `surface_places.gd`: one in most areas of 64 x 64 tiles that have no village, decided after the home and before the river and road, which go round it. In the area measured by the test, 49 of 81 areas had one.
+- **Which one:** the area's main kind of land gives a list, and its position picks from it, so direct neighbours of the same land differ. If there is no level, dry room for it, another kind may take its spot.
+- **Things, not tiles:** a place is a set of pictures with their own foot line and solid box (`data/place_things.json`, made with the sheet by `tools/draw_surface_places.py`), as pictures of that size don't fit the building grid. They can't be taken apart. This replaces "made from blueprints" in the spec; homes and villages still use rows of pieces.
+- **Uses** are a word in the data: search, bless, brew, view, mark, work, warm, trade, camp. A new place needs no code if it has one of these.
+- **Saving:** only the day a place was used, in `GameState.opened_chests`. Save version stays 8.
+- **The merchant** is an ordinary trader (`homes.all`, with a key of its own) whose wagon is there on 4 of 6 days. It only comes or goes while you are more than 42 tiles away.
+- **Fires** at places warm you and keep slimes away, except where someone guards the place.
+- **Not included:** places on the map by themselves and a journal are a later task of 2.8.
+- **Rejected:** a place in every area (nothing would feel found); flattening land for them.

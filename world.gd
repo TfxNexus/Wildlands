@@ -369,6 +369,7 @@ func _process(delta: float) -> void:
 	rooms.update()
 	landmarks.fade_around(player.position)
 	landmarks.old.update(delta)
+	landmarks.places.update(delta)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)
 	blocks.update()

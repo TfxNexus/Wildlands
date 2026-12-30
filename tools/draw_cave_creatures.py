@@ -1,4 +1,5 @@
-"""Draws the creatures of the caves and the Deeps, two or three for each region (original art).
+"""Draws the creatures of the caves and the Deeps, two or three for each region, and the bandits of
+the surface (original art).
 
     python tools/draw_cave_creatures.py            all of them
     python tools/draw_cave_creatures.py toad       only these
@@ -44,6 +45,8 @@ NEW = {
     "statue": "2a2430 4a414c 6b6066 8d8280 b0a496 d6c9b2", "statuelight": "3c3440 746a6c 98908a b8aea0 d4cab6 f0e8d4",
     "bronze": "3a2620 6b4a30 a07840 d0aa5c f2dc98 fff4cc",
     "ghost": "3c5468 74a0ac 9cc8c8 c0e4da dcf6ea ffffff", "flame": "14606c 1f9a98 4fd6bc a6f7d8 e4fff0 ffffff",
+    "leather": "2a1c1e 4c3430 6c4c3c 8e6a4e b08c68 d0b08a", "hood": "2a1420 5a2030 82303a a84848 c86c5c e49c80",
+    "skin": "4a2a28 94604c bc846a d8a688 ecc4a4 fae0c6", "steel": "1e2230 48506a 717c94 9ca8ba c4ced8 f0f6fa", "trousers": "1c1c2c 30344a 464c64 5e667e 7a8498 a0aab8",
     "bone": "3a3038 807270 a89a90 c8bcaa e2d8c2 f8f2e0", "bonedark": "241c28 4a3e48 6a5c60 8a7c78 a89a90 c8bcaa",
 }
 base.RAMPS.update({k: [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in v.split()] for k, v in NEW.items()})
@@ -474,6 +477,42 @@ def shell_crab(f, state, t):
         shard(f, (x, y, 7.0 - dip), (x + a, y + b, 7.0 - dip + h), r, "crystalrose" if k in (1, 3) else "crystal", "shard%d" % k)
 
 
+def bandit(f, state, t):
+    """Someone in a red hood, with a short sword."""
+    down = t if state == "die" else 0.0
+    mix = lambda a, b: tuple(x + (y - x) * down for x, y in zip(a, b))
+    bob = {"idle": wave(t) * 0.25, "walk": abs(wave(t)) * 0.8}.get(state, 0.0)
+    go = lunge(state, t, 1.2, 3.0)
+    for s in (1, -1):
+        step = wave(t, 0.5 if s > 0 else 0.0) * 3.0 if state == "walk" else 0.0
+        lift = max(0.0, wave(t, (0.5 if s > 0 else 0.0) + 0.25)) * 1.6 if state == "walk" else 0.0
+        a, b = mix((step * 0.3, s * 1.7, 7.6), (-2.0, s * 2.0, 1.8)), mix((step, s * 1.9, 1.4 + lift), (-7.4, s * 2.6, 1.4))
+        f.tube([a, b], 1.7, 1.4, "trousers", "leg%d" % s)
+        f.egg((b[0] + 0.8, b[1], b[2] - 0.3), (2.1, 1.5, 1.2), "leather", "leg%d" % s)
+    f.egg(mix((go * 0.6, 0, 9.4 + bob), (0.0, 0, 2.2)), (2.7, 3.2, 3.0), "leather", "body")
+    f.egg(mix((go, 0, 12.8 + bob), (2.6, 0, 2.4)), (2.8, 3.7, 3.4), "leather", "body", grain=0.08)
+    f.tube([mix((go + 2.0, 2.6, 15 + bob), (4, 2.6, 4)), mix((go + 2.4, -2.4, 9.4 + bob), (0, -2.4, 3.6))], 0.7, 0.7, "hood", "belt")
+    head = mix((go + 0.8, 0, 18.6 + bob), (8.0, 0.4, 2.8))
+    f.egg(head, (2.9, 2.8, 3.0), "skin", "head")
+    f.egg((head[0] - 0.9, head[1], head[2] + 0.9), (3.3, 3.4, 3.2), "hood", "hood")
+    f.egg((head[0] + 1.3, head[1], head[2] - 1.6), (2.3, 2.7, 1.5), "hood", "mask")
+    f.tube([(head[0] - 2.6, head[1], head[2] + 1.0), (head[0] - 5.0, head[1], head[2] - 1.4)], 1.9, 0.6, "hood", "hood")
+    swing = wave(t) * 1.8 if state == "walk" else 0.0
+    left = mix((go + 1.6 - swing, 5.0, 9.6 + bob), (3.0, 6.4, 1.4))
+    f.tube([mix((go, 3.6, 14.8 + bob), (4.0, 3.4, 2.8)), left], 1.5, 1.2, "leather", "armL"); f.egg(left, 1.3, "skin", "handL")
+    if state == "windup":
+        hand, tip = (go - 1.0, -5.6, 13 + 6 * t), (go - 7.0 * t, -5.8, 21 + 5 * t)
+    elif state == "strike":
+        hand, tip = (go + 5.4, -3.4, 11.0), (go + 14.0, -1.6, 9.0)
+    else:
+        hand, tip = mix((go + 2.4 + swing, -5.4, 9.8 + bob), (3.6, -6.4, 1.4)), mix((go + 7.4 + swing, -6.6, 16.2 + bob), (11.6, -8.6, 1.2))
+    f.tube([mix((go, -3.6, 14.8 + bob), (4.0, -3.4, 2.8)), hand], 1.5, 1.2, "leather", "armR"); f.egg(hand, 1.3, "skin", "handR")
+    f.tube([hand, tip], 1.0, 0.7, "steel", "sword", tone=0.2)
+    if down < 0.6:
+        for s in (1, -1):
+            f.eye((head[0] + 2.7, s * 1.1, head[2] + 0.4))
+
+
 def bones(f, state, t):
     """A hound that nobody buried: the wolf, all ribs."""
     recoat(wolf, {"wolf": "bone", "wolfdark": "bonedark", "pale": "bone", "earpink": "bonedark"})(f, state, t)
@@ -512,6 +551,7 @@ CREATURES = {
     "stone_guard": (guard, 64),
     "wisp": (wisp, 48),
     "grave_hound": (bones, 64),
+    "bandit": (bandit, 64),
 }
 base.CREATURES.update({k: (kind, cell, False) for k, (kind, cell) in CREATURES.items()})
 base.FLOATS += ("shard_bat", "frost_moth", "salt_jelly", "lantern_jelly", "wisp", "rock_golem", "ice_golem", "capling",

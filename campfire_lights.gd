@@ -121,7 +121,7 @@ func covers(pos: Vector2) -> bool:
 	for cell: Vector2i in cells:
 		if pos.distance_to(_world.cell_to_world(cell)) <= _world.CAMPFIRE_SAFE_RADIUS and not _world.apart(Levels.of(cell), _world.cell_to_world(cell)):
 			return true
-	return false
+	return _world.landmarks != null and _world.landmarks.places.has_fire(pos)
 
 
 func make_light(radius_px: float, energy: float, tint: Color) -> PointLight2D:
