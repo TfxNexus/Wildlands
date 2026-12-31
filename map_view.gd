@@ -18,6 +18,8 @@ const SEE_THROUGH := 0.55  # how solid unexplored ground is; explored ground is 
 
 var zoom := 1
 var centre := Vector2.ZERO  # the tile in the middle of the view
+var yours: Array[Holdings.Place] = []   # what you own; found places and waypoints step back for it
+var shows_yours := false
 
 var _map: Minimap
 var _raiders: Texture2D       # held here, see discoveries.gd
@@ -76,13 +78,17 @@ func _draw() -> void:
 	var seen := Vector2i(centre.floor())  # the layer being looked at
 	Settlement.draw_on_map(self, Levels.layer(seen), func(cell: Vector2i) -> Vector2: return (Vector2(cell) - centre) * step + size / 2.0, Rect2(Vector2.ZERO, size))
 	Trade.draw_on_map(self, Levels.layer(seen), point_of, Rect2(Vector2.ZERO, size))
-	_draw_places(seen)
+	if shows_yours:
+		_shown.clear()
+		_draw_yours(Levels.layer(seen))
+	else:
+		_draw_places(seen)
 	if _raiders == null:
 		_raiders = load(Discoveries.SHEET)
 	var raid := Raids.mark()
 	if raid != Settlement.NONE and Levels.layer(seen) == 0 and fmod(Time.get_ticks_msec() / 500.0, 2.0) < 1.5:
 		draw_texture_rect_region(_raiders, Rect2(point_of(raid).floor() - Vector2(5, 5), Vector2(11, 11)), Discoveries.region_of("raiders"))
-	for point: Dictionary in Waypoints.shown_with(seen):
+	for point: Dictionary in (Waypoints.shown_with(seen) if not shows_yours else []):
 		Waypoints.draw_icon(self, point["icon"], point["colour"], point_of(point["cell"]))
 	if Levels.layer(here) == Levels.layer(seen) and fmod(Time.get_ticks_msec() / 400.0, 2.0) < 1.4:
 		var at := point_of(here).floor()
@@ -104,12 +110,34 @@ func _draw_places(seen: Vector2i) -> void:
 	for cell: Vector2i in _shown:
 		Discoveries.draw_icon(self, GameState.found[cell]["type"], _shown[cell])
 	var over := place_at(get_local_mouse_position())
-	if over == NOWHERE:
-		return
+	if over != NOWHERE:
+		_draw_tip(Discoveries.title(GameState.found[over]), _shown[over])
+
+
+## An icon for all that is yours, and how many it stands for.
+func _draw_yours(layer: int) -> void:
+	if _raiders == null:
+		_raiders = load(Discoveries.SHEET)
 	var font := get_theme_default_font()
-	var words := Discoveries.title(GameState.found[over])
+	var over := []
+	for mark: Array in Holdings.marks(yours, layer, scale_now()):
+		var at: Vector2 = ((mark[2] + Vector2(0.5, 0.5) - centre) * scale_now() + size / 2.0).floor()
+		if not Rect2(Vector2.ZERO, size).grow(6).has_point(at):
+			continue
+		draw_texture_rect_region(_raiders, Rect2(at - Vector2(5, 5), Vector2(11, 11)), Discoveries.region_of(mark[1]))
+		if mark[3] > 1 and zoom >= 2:
+			for shade: Array in [[Vector2(1, 1), Color("1d1626")], [Vector2.ZERO, Color.WHITE]]:
+				draw_string(font, at + Vector2(5, 9) + shade[0], str(mark[3]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, shade[1])
+		if Rect2(at - Vector2(6, 6), Vector2(12, 12)).has_point(get_local_mouse_position()):
+			over = [Holdings.words_of(mark), at]
+	if not over.is_empty():
+		_draw_tip(over[0], over[1])
+
+
+func _draw_tip(words: String, at: Vector2) -> void:
+	var font := get_theme_default_font()
 	var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	var spot: Vector2 = (_shown[over] + Vector2(-wide / 2.0, -10)).round().clamp(Vector2(4, 12), size - Vector2(wide + 4, 4))
+	var spot: Vector2 = (at + Vector2(-wide / 2.0, -10)).round().clamp(Vector2(4, 12), size - Vector2(wide + 4, 4))
 	draw_style_box(UiStyle.box("tip", 0, 0), Rect2(spot + Vector2(-4, -9), Vector2(wide + 8, 13)))
 	draw_string(font, spot, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffe9a8"))
 

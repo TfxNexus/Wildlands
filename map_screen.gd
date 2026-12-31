@@ -1,6 +1,7 @@
 class_name MapScreen
 extends Control
-## The full map (M): the map view, the waypoint list and the waypoint editor.
+## The full map (M): the map view, and beside it your waypoints with their editor, or all that is
+## yours (holdings_page.gd).
 
 const LAYOUT := Vector2(480, 270)  # the parts below are placed in this box, centred
 const VIEW := Rect2(6, 20, 290, 244)
@@ -10,8 +11,11 @@ const SIDE := Rect2(302, 6, 172, 258)
 signal editing(on: bool)
 
 var view: MapView
+var holdings: HoldingsPage
 
 var _box := Control.new()
+var _tabs: Array[Button] = []
+var _points: Array[Control] = []   # what belongs to the waypoints
 var _world: Node2D
 var _map: Minimap
 var _list := VBoxContainer.new()
@@ -112,6 +116,12 @@ func _build_side() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	panel.add_child(box)
+	var tabs := _row(box)
+	_tabs.append(_button(tabs, "Waypoints", show_yours.bind(false), "What you found and marked"))
+	_tabs.append(_button(tabs, "Yours", show_yours.bind(true), "Everything you own: settlements, outposts, trade"))
+	for tab in _tabs:
+		tab.toggle_mode = true
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var zooms := _row(box)
 	_button(zooms, "-", zoom_by.bind(-1), "Zoom out")
 	_button(zooms, "+", zoom_by.bind(1), "Zoom in")
@@ -133,7 +143,7 @@ func _build_side() -> void:
 	var journal := _button(box, "Journal (%s)" % Keybinds.name_of("journal"), open_journal, "Everything you found")
 	journal.icon = MenuIcons.picture("journal")
 	journal.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_button(box, "Add waypoint here", func() -> void: _edit(null, _map.player_cell()), "")
+	var add := _button(box, "Add waypoint here", func() -> void: _edit(null, _map.player_cell()), "")
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -148,6 +158,19 @@ func _build_side() -> void:
 		_selected["hidden"] = not _selected["hidden"]
 		refresh(), "Show or hide on the maps")
 	_delete = _button(_actions, "", _on_delete, "")
+	_points = [_places, journal, add, scroll]
+	holdings = HoldingsPage.new(_world, view)
+	holdings.visible = false
+	box.add_child(holdings)
+
+
+## Everything you own instead of the waypoints. It stays that way until you change it back.
+func show_yours(on: bool, at: Variant = null) -> void:
+	view.shows_yours = on
+	close_editor()
+	if on and at != null:
+		holdings.go(at)
+	refresh()
 
 
 ## Closes the map and opens the journal, at a place if one is given.
@@ -161,6 +184,13 @@ func _layer_seen() -> int:
 
 
 func refresh() -> void:
+	for i in 2:
+		_tabs[i].set_pressed_no_signal((i == 1) == view.shows_yours)
+	for part in _points:
+		part.visible = not view.shows_yours
+	holdings.visible = view.shows_yours
+	if view.shows_yours:
+		holdings.refresh()
 	_layer.text = ["Map: Surface", "Map: Caves", "Map: Deeps"][-_layer_seen()]
 	_places.text = "Found places: %s" % ("On" if GameSettings.places else "Off")
 	_coords.text = "Coordinates: %s" % ("On" if GameSettings.coordinates else "Off")
@@ -178,7 +208,7 @@ func refresh() -> void:
 		var none := Label.new()
 		none.text = "No waypoints yet"
 		_list.add_child(none)
-	_actions.visible = _selected != null
+	_actions.visible = _selected != null and not view.shows_yours
 	if _selected != null:
 		_show.text = "Show" if _selected["hidden"] else "Hide"
 		_delete.text = "Delete"

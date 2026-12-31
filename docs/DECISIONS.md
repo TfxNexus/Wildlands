@@ -1165,3 +1165,16 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **One tile, many cells:** the tile lies in the middle of the foot; `works.gd` knows which cells it covers. Tile ids 381 to 384.
 - **Save version stays 8:** `works` is optional.
 - **Rejected:** a build menu where it appears at once; paying everything before the first stone; a wall you place by hand (the hammer does that already).
+
+## D-145: What you own is counted, not remembered
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.0
+- **Context:** With several settlements, outposts and trade routes you lose sight of what is where, and whether it is well.
+- **A page of the map, not a new screen:** "Yours" beside "Waypoints". While it is open the map shows only what is yours, so it isn't crowded with found places.
+- **Nothing new is saved.** Places are gathered from the changed tiles each time: everything on the land of a settlement belongs to it, the rest is put together if it is within about 12 tiles. So old saves have it at once.
+- **What counts:** beds, chests, fires and workplaces, fields and fruit trees, animal houses, towers and traps, trading posts, great works. Walls, floors, torches and paths alone make no place.
+- **Things of others don't count.** After loading, areas with other homes are worked out first, a bit each frame, and their things appear only then if they are yours.
+- **What is wrong comes in red,** with a mark in the list, so a look is enough before you travel.
+- **Only for looking:** you still manage a settlement at its banner. Giving orders from anywhere would take away the reason to come home.
+- **Rejected:** an entry for each chest; ruling a settlement from the map; travelling by clicking (outside of creative mode).

@@ -49,6 +49,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Lighthouse:** shows the land far around on your map. Its beam turns by night, no slime appears in its light, and boats are faster.
 - **Town wall:** settlers lay granite all round your land, with gates and four loaded towers.
 - **New job: builder.** One finished great work is the great project a city needs.
+- **Everything you own on the map:** open the map and click "Yours". It lists your settlements, your outposts (also in caves) and your trade routes, and tells you how things are there: ripe or dry fields, hungry animals, unhappy settlers, a raid. Icons on the map show where your beds, chests, fields and all the rest are.
 - The guard fights what comes onto your land.
 - Creative mode: "A camp around you", "5 settlers more", "Three chests, mixed up", "Settlers work a day", "Change their mood" and "Raise your settlement" on the Tests tab.
 - Fixed: icons in the journal and on the map could show as white squares until you found something new.

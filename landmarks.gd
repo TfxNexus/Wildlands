@@ -269,6 +269,11 @@ func plan_home(region: Vector2i) -> void:
 		_plan_step(region)
 
 
+## Is it known yet who lives in this area?
+func is_housed(region: Vector2i) -> bool:
+	return _planned.has(region) or _begun.get(region, false)
+
+
 func _plan_step(region: Vector2i) -> bool:
 	if _begun.has(region):
 		if not _begun[region]:   # someone may live here

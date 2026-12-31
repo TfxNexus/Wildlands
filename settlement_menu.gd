@@ -447,8 +447,7 @@ func _save_name() -> void:
 func _on_map() -> void:
 	set_open(false)
 	_world.minimap.set_full(true)
-	_world.minimap.screen.view.centre = Vector2(Levels.flat(cell))
-	_world.minimap.screen.refresh()
+	_world.minimap.screen.show_yours(true, Levels.flat(cell))
 
 
 func _process(delta: float) -> void:

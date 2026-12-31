@@ -416,6 +416,24 @@ func make_camp(around: Vector2i) -> bool:
 	return true
 
 
+## A bed, a chest, a furnace, a fire and a field, without a banner. False if there is no room.
+func make_outpost(around: Vector2i) -> bool:
+	var things := {Vector2i(-2, -1): "bed", Vector2i(2, -1): "storage", Vector2i(3, -1): "furnace", Vector2i(0, -2): "campfire"}
+	for step: Vector2i in things:
+		if not _world.building.can_place(things[step], around + step):
+			return false
+	for step: Vector2i in things:
+		_world.building.put(things[step], around + step)
+	var slots := ChestSlots.empty()
+	ChestSlots.add(slots, "wood", 20, 0)
+	GameState.storage[around + Vector2i(2, -1)] = slots
+	for x in range(-1, 2):
+		if _world.farm.why_not(around + Vector2i(x, 2)) == "":
+			_world.farm.till(around + Vector2i(x, 2))
+			_world.farm.sow("wheat", around + Vector2i(x, 2))
+	return true
+
+
 ## The settlement you are in, otherwise the first one, or NONE.
 func mine() -> Vector2i:
 	return _inside if _inside != NONE else GameState.settlements.keys()[0] if not GameState.settlements.is_empty() else NONE

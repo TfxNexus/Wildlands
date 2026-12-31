@@ -401,6 +401,7 @@ Life and finds:
 - **Raids:** a day's warning, sized to the town's rank, with a prize. Off, normal or hard in Settings. *Built (D-142):* 5, 9 or 14 raiders for a village, town or city, camps are left alone. Away, your defence is counted against them.
 - **Trade (D-143, built):** a town has 2 routes, a city 4, to its other settlements and to villages you found, up to 520 tiles away. A cart takes 20 of each of 3 kinds, a boat 40. Up to 4 settlements, one more for every town.
 - **Great works (D-144, built):** a town can build a harbour, market, town wall, great hall and lighthouse, one at a time and one of each, together. One of them is the great project of a city. *Later (3.1):* harbours and lighthouses out at sea.
+- **Everything you own (D-145, built):** the page "Yours" of the map lists settlements, outposts and trade routes with what is wrong there, and shows beds, chests, workplaces, fields, animals, defences and great works on the map.
 - **Away time:** work is worked out as output over time when you return, limited by storage and supplies, the same way as machines (3.2).
 - At most 25 settlers move at once in view; the rest are shown at work.
 

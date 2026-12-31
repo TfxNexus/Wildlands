@@ -16,6 +16,17 @@ COLOURS = {"h": "fff2b0", "g": "ffd95c", "o": "f0ac2c", "d": "a8641c", "w": "fff
 ICONS = {
     # yours
     "settlement": "g........ nrrrr.rrr nrrhrrrr. nrhhhrr.. nrhRhrRR. nRRRR.RRR n........ n........ N........",
+    # what stands there: holdings.gd
+    "beds": "......... n........ nww...... nwwbbbbb. nbbbbbbbn nBBBBBBBn nnnnnnnnn n.......n .........",
+    "chests": "......... .nnnnnnn. nyyyyyyyn nnnnnnnnn NNNggNNNN nnnghgnnn nnnggnnnn nnnnnnnnn NNNNNNNNN".replace("NNNggNNNN", "NNNgggNNN").replace("nnnggnnnn", "nnngggnnn"),
+    "workshop": "......... sssssss.. tsssssssh .tsssssTT ...sst... ...sst... ..ssstt.. .ssssttt. .TTTTTTT.",
+    "fields": "g...g...g gg.ggg.gg .g.go..go .o.Yo..Yo .Y..Y...Y .l.lYl.lY nnnnnnnnn NnNnNnNnN NNNNNNNNN",
+    "animals": "......... ......r.. .....www. w....wkwo ww..wwww. wwwwwwww. .wwsswww. ..wwwww.. ...o.o...",
+    "defence": "ss.sss.ss sssssssss ttttttttt .sstsss.. .sskstt.. .tskttt.. .ssssss.. .sstsss.. tttttttt.",
+    "trade": "....g.... .ggggggg. .g..g..g. sss.g.sss .t..g..t. ....g.... ....g.... ...ggg... ..ooooo..",
+    "harbour": "nnnnnn... N...ns... N....s... N....s... N...yyy.. N...ynY.. nnnnnnnnn bNbbbNbbb BbBbBBbBb",
+    "market": "rwrwrwrwr rwrwrwrwr rwrwrwrwr .w.w.w.w. .n.....n. .nlrgplrn nnnnnnnnn nNNNNNNNn nNNNNNNNn".replace(".nlrgplrn", ".nlrgpln."),
+    "great hall": "g.......g .rrrrrrr. rrrrrrrrr rRRrgrRRr RRRgggRRR .yyyyyyy. .ygynygy. .yyynyyy. ttttttttt",
     # the land
     "village": "..r...... .rrr..... rrrrr.o.. .yyy.ooo. .yNyooooo .yNy.yyy. .....yNy. .gg..yNy. ggggggggg",
     "ruin": "ssss.ssss swts.swts .st...st. .st...st. .st...... .st...st. .st.t.st. ssss.ssss tttttttt.",
