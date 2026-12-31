@@ -66,6 +66,7 @@ func pass_night() -> void:
 		_world.field_things.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
 		_world.farm.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
 	_world.keeping.advance(left)
+	_world.seabed.advance(left)
 	_world.kitchen.advance(left)
 	_world.settlers.advance(left)
 	_world.trade.advance(left)

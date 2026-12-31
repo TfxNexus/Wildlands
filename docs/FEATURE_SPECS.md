@@ -406,7 +406,8 @@ Life and finds:
 - At most 25 settlers move at once in view; the rest are shown at work.
 
 ## 3.1 The sea
-- Clear water shows the seabed to about 3 tiles deep. Diving moves you to level -1 under water; air lasts 40 s, longer with gear.
+- **Seabed (D-146, built):** clear water shows the bottom up to 2 tiles from land, dimly at 3, and on sandbanks further out. Coral reefs lie in warm seas, kelp in cold ones. Right click takes weed, coral, shells and pearls from the raft or the shore; they grow back in 2 to 8 days. A sunken ship gives three hauls, once.
+- Diving moves you to level -1 under water; air lasts 40 s, longer with gear.
 - Boats are placed things with health and a hold. Sharks and rocks damage the boat, not you (changes D-053).
 - Fishing: watch for the bite, click in time, then keep the line in the green while the fish pulls. Better rods make it easier.
 

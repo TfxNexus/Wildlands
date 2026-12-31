@@ -588,6 +588,12 @@
 		{"id": "harbour", "name": "Plan: harbour", "hide_empty": true, "info": "Put it down beside the water, on the land of your town. Settlers build it"},
 		{"id": "market", "name": "Plan: market", "hide_empty": true, "info": "Put it down on the land of your town. Settlers build it"},
 		{"id": "great_hall", "name": "Plan: great hall", "hide_empty": true, "info": "Put it down on the land of your town. Settlers build it"},
-		{"id": "lighthouse", "name": "Plan: lighthouse", "hide_empty": true, "info": "Put it down on the land of your town. Settlers build it"}
+		{"id": "lighthouse", "name": "Plan: lighthouse", "hide_empty": true, "info": "Put it down on the land of your town. Settlers build it"},
+		{"id": "seaweed", "name": "Seaweed", "food": 4, "hide_empty": true, "dries": "dried_seaweed", "keeps": 3, "info": "From the sea floor. Better dried, and good for compost"},
+		{"id": "dried_seaweed", "name": "Dried seaweed", "food": 14, "hide_empty": true},
+		{"id": "shell", "name": "Shell", "hide_empty": true, "info": "Pretty enough to swap, and good for compost"},
+		{"id": "coral", "name": "Coral", "hide_empty": true, "info": "From warm seas. People inland pay well for it"},
+		{"id": "pearl", "name": "Pearl", "hide_empty": true, "info": "Found in giant clams, for a ring"},
+		{"id": "pearl_ring", "name": "Pearl ring", "max": 1, "slot": "ring", "fish_luck": 1, "info": "Rare fish bite more often, with any rod", "hide_empty": true}
 ]
 }

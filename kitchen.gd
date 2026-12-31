@@ -8,7 +8,7 @@ extends RefCounted
 ## all of them wherever you are, asleep too (advance()).
 
 const HOLDS := 4
-const DRIED: Array[String] = ["jerky", "dried_fish", "dried_fruit"]   # in the order of kitchen.png
+const DRIED: Array[String] = ["jerky", "dried_fish", "dried_fruit", "dried_seaweed"]   # in the order of kitchen.png
 const SPOILED := "spoiled_food"
 
 var _world: Node2D
@@ -160,5 +160,5 @@ static func from_rows(rows: Array, places: Dictionary) -> Dictionary:
 	for row: Array in rows:
 		var cell := Levels.from_row(row)
 		if places.has(cell) and _is_rack(int(places[cell][WorldData.OBJECT])):
-			racks[cell] = {"item": DRIED[clampi(int(row[3]), 0, 2)], "count": clampi(int(row[4]), 1, HOLDS), "done": clampf(float(row[5]), 0.0, 1.0)}
+			racks[cell] = {"item": DRIED[clampi(int(row[3]), 0, DRIED.size() - 1)], "count": clampi(int(row[4]), 1, HOLDS), "done": clampf(float(row[5]), 0.0, 1.0)}
 	return racks

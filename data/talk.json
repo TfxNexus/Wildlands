@@ -5,6 +5,7 @@
 		"hide": 3, "rope": 3, "copper_ore": 3, "tin_ore": 3, "ore": 4, "wool": 4, "bricks": 3, "thick_hide": 6, "scale_hide": 7, "silk": 6, "silver_ore": 8, "gold_ore": 9,
 		"meat": 2, "rabbit_meat": 2, "goat_meat": 3, "cooked_meat": 4, "cooked_rabbit_meat": 4, "cooked_boar_meat": 5, "cooked_goat_meat": 5, "cooked_crab_meat": 4,
 		"fish": 3, "sardine": 2, "trout": 4, "catfish": 5, "tuna": 9, "cooked_fish": 4, "cooked_sardine": 3, "cooked_trout": 6, "cooked_catfish": 7, "cooked_tuna": 12,
+		"seaweed": 1, "dried_seaweed": 3, "shell": 2, "coral": 6, "pearl": 22,
 		"stew": 7, "tea": 5, "salve": 6, "plant_cloth": 5, "cotton_cloth": 7, "wool_cloth": 12, "silk_cloth": 18,
 		"copper_ingot": 8, "tin_ingot": 8, "bronze_ingot": 11, "iron_ingot": 11, "silver_ingot": 20, "steel_ingot": 20, "gold_ingot": 24, "crystal": 10,
 		"quartz_gem": 16, "amber_gem": 20, "ruby_gem": 30, "sapphire_gem": 30, "emerald_gem": 36,
@@ -47,7 +48,7 @@
 			"first": "Oh, a visitor! I'm {name}. I grow what grows here.",
 			"lines": ["Cotton wants sun, water and to be left alone. Same as me.", "Boars dug up half a row last night.", "A good fence is half the harvest.", "Wet soil, that's all a seed asks for. It waits when it's dry.", "Turn over some grass with a hoe. You'd be surprised what seeds sleep in there.", ["Up before the birds. Somebody has to be.", {"part": ["morning"]}]],
 			"loves": ["sunflower", "cooked_rabbit_meat", "stew", "wool"],
-			"wants": ["wood", "stone", "hide", "copper_ingot", "coal", "fish"],
+			"wants": ["wood", "stone", "hide", "copper_ingot", "coal", "fish", "coral"],
 			"sells": [["hen", 2], ["goat", 1], ["swarm", 1], ["corn_seeds", 4], ["tomato_seeds", 4], ["cabbage_seeds", 4], ["onion_seeds", 6], ["beetroot_seeds", 4], ["wheat_seeds", 6], ["carrot_seeds", 6], ["potato_seeds", 4], ["pumpkin_seeds", 2], ["cotton", 8], ["berries", 12], ["fiber", 14], ["cotton_cloth", 2], ["rope", 4], ["stew", 1]],
 			"special": [["apple_sapling", 1], ["pear_sapling", 1], ["cherry_sapling", 1], ["silk_cloth", 1], ["wool_cloth", 2]],
 			"requests": [
@@ -59,7 +60,7 @@
 		},
 		"fisher": {
 			"first": "Shh. They hear you. I'm {name}. Pull up a bit of sand.",
-			"lines": ["Search the wrecks. Two good sets of fittings make a sail, and a raft with a sail flies.", "The big ones are out where the water turns dark. You need a raft for those.", "Patience is just fishing without a rod.", "A trout and a tuna walk into a net. No, I don't know how it ends.", ["They bite best about now.", {"part": ["morning", "work"]}]],
+			"lines": ["Search the wrecks. Two good sets of fittings make a sail, and a raft with a sail flies.", "Look down when the water is light. Whatever lies there, you can reach it from a raft.", "The big ones are out where the water turns dark. You need a raft for those.", "Patience is just fishing without a rod.", "A trout and a tuna walk into a net. No, I don't know how it ends.", ["They bite best about now.", {"part": ["morning", "work"]}]],
 			"loves": ["poppy", "cooked_tuna", "tea", "coconut"],
 			"wants": ["rope", "berries", "wood", "herb", "torch", "cotton"],
 			"sells": [["rice_seeds", 6], ["poppy_seeds", 3], ["sardine", 5], ["fish", 4], ["trout", 3], ["catfish", 2], ["cooked_fish", 3], ["scale_hide", 1]],
@@ -89,7 +90,7 @@
 			"first": "Welcome. I'm {name}. Nothing broken? Good.",
 			"lines": ["Herbs by the water are stronger. Pick the small leaves.", "Tea first, then questions.", "Most things heal by themselves. I just keep them company.", ["The night flowers open soon. I like to be there.", {"part": ["evening", "stroll"]}]],
 			"loves": ["lavender", "ghost_orchid", "glass_lily", "tea", "frost_bell"],
-			"wants": ["mushroom", "berries", "gel", "cotton", "resin", "cooked_fish"],
+			"wants": ["mushroom", "berries", "gel", "cotton", "resin", "cooked_fish", "shell"],
 			"sells": [["lavender_seeds", 3], ["rose_seeds", 3], ["sunflower_seeds", 3], ["salve", 2], ["herb", 6], ["tea", 2], ["plant_cloth", 2], ["mushroom", 8], ["resin", 5]],
 			"special": [["salve", 5], ["ghost_orchid", 1]],
 			"requests": [

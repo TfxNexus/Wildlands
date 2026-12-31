@@ -76,6 +76,7 @@ var furniture: Furniture
 var hangings: Hangings
 var farm: Farm
 var keeping: Keeping
+var seabed: Seabed        # what lies on the bottom of clear water
 var kitchen: Kitchen
 var field_things: FieldThings
 var settlement: Settlement
@@ -219,6 +220,7 @@ func _ready() -> void:
 			level = 0
 	add_child(player)
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
+	seabed = Seabed.new(self)
 	_chunks = ChunkRenderer.new(self)
 	inside.start()
 	storeys.start()
@@ -424,6 +426,7 @@ func _process(delta: float) -> void:
 	field_things.advance(delta * creative.growth)
 	farm.advance(delta * creative.growth)
 	keeping.advance(delta * creative.growth)
+	seabed.advance(delta * creative.growth)
 	kitchen.advance(delta * creative.growth)
 	settlers.advance(delta * creative.growth)
 	trade.advance(delta * creative.growth)
@@ -664,6 +667,8 @@ func change_together(changes: Callable) -> void:
 	changes.call()
 	_together = false
 	_chunks.refresh_many(_changed, _coast)
+	if not _coast.is_empty():
+		seabed.changed(_coast.keys())
 	_changed = {}
 	_coast = {}
 
@@ -699,6 +704,7 @@ func _show_change(cell: Vector2i, old: int) -> void:
 			_coast[cell] = true
 		else:
 			_chunks.refresh_corners(cell, 3)
+			seabed.changed([cell])
 	if _together:
 		_changed[cell] = true
 	else:

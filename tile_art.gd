@@ -38,9 +38,10 @@ const VENT_FRAME_SECONDS := 0.22
 const OBJECTS_PATH := "res://assets/art/objects.png"
 
 
-static func water_tileset() -> TileSet:
+## Also for sheets that are laid out the same, such as the pale sand of shoal.png (seabed.gd).
+static func water_tileset(sheet: String = "res://assets/art/water.png") -> TileSet:
 	var atlas := TileSetAtlasSource.new()
-	atlas.texture = load("res://assets/art/water.png")
+	atlas.texture = load(sheet)
 	atlas.texture_region_size = Vector2i(TILE, TILE)
 	for row in 17:
 		var c := Vector2i(0, row)

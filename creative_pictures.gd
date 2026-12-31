@@ -91,6 +91,8 @@ static func site(kind: String) -> Texture2D:
 		"hill": return _part("res://assets/art/hill_sites.png", Rect2(0, 0, 32, 32))
 		"peak": return _part("res://assets/art/hill_sites.png", Rect2(32, 0, 32, 32))
 		"deep shaft": return tile(TileDefs.id_of("DEEP_SHAFT"))
+		"reef": return _part("res://assets/art/seabed.png", Rect2(0, 128, 32, 32))
+		"sunken ship": return _part("res://assets/art/sunken.png", Rect2(0, 0, 96, 80))
 		"mine": return tile(TileDefs.id_of("SUPPORT"))
 	return tile(TileDefs.id_of("CRYSTAL"))
 

@@ -25,6 +25,7 @@ var works := {}           # cell -> a great work of a town, see works.gd
 var routes: Array[Dictionary] = []   # trade routes, see trade.gd
 var raid_last := []       # what became of the last one: [day, won, words]
 var can := 0             # how many tiles the watering can still wets
+var seabed := {}         # Vector2i -> seconds until it grows back; below zero: taken for good (seabed.gd)
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
 var time := DayNight.START_TIME
@@ -100,6 +101,7 @@ func new_run() -> void:
 	routes = []
 	works = {}
 	regrow = {}
+	seabed = {}
 	day = 1
 	time = DayNight.START_TIME
 	player_position = Vector2.ZERO
@@ -166,6 +168,7 @@ func next_island(from_day: int) -> void:
 	routes = []
 	works = {}
 	regrow = {}
+	seabed = {}
 	laid = {}
 	storage = {}
 	bed = NO_BED
@@ -276,6 +279,7 @@ func save_game() -> bool:
 		"raid_last": raid_last,
 		"routes": Trade.to_rows(),
 		"works": Works.to_rows(),
+		"seabed": Seabed.to_rows(),
 		"boon": [stats.boon, stats.boon_left],
 		"regrow": timers,
 		"enemies": enemies,
@@ -334,6 +338,7 @@ func load_game() -> String:
 	sprinklers = FieldThings.from_rows(data.get("sprinklers", []), places)
 	towers = Defence.from_rows(data.get("towers", []), places)  # optional (3.0)
 	can = clampi(int(data.get("can", 0)), 0, int(Balance.num("farm", "can")))
+	seabed = Seabed.from_rows(data.get("seabed", []))  # optional (3.1)
 	for row in data["regrow"]:
 		regrow[Levels.from_row(row)] = float(row[3])
 	enemies = data["enemies"]

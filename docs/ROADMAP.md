@@ -255,7 +255,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 **Done when:** your town runs for several days with you away exploring, and coming home feels like coming home.
 
 ## 3.1: The sea
-- [ ] Seabed you can see through clear water: sand, weed, coral, wrecks; things to collect from the boat
+- [x] Seabed you can see through clear water: sand, weed, coral, wrecks; things to collect from the boat (D-146)
 - [ ] Diving down to the seabed (level -1 under water), with air to manage
 - [ ] Boats: canoe, sailing boat, cargo boat; each can be upgraded and has health
 - [ ] Docks, harbours, lighthouses, currents

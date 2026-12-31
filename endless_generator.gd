@@ -93,6 +93,11 @@ func deep_region(cell: Vector2i) -> int:
 	return _caves.deeps.region_at(cell)
 
 
+## The climate: below -0.35 is snow, above 0.35 desert.
+func warmth(cell: Vector2i) -> float:
+	return _heat.get_noise_2d(cell.x, cell.y) * 1.6 + _jitter.get_noise_2d(cell.x, cell.y) * 0.2
+
+
 func is_water(cell: Vector2i) -> bool:
 	return _smoothed(cell) == _water
 
@@ -124,7 +129,7 @@ func _raw_tile(cell: Vector2i) -> int:
 		if h < float(band["below"]):
 			tile = band["tile"]
 			break
-	var temp := _heat.get_noise_2d(x, y) * 1.6 + _jitter.get_noise_2d(x, y) * 0.2
+	var temp := warmth(cell)
 	var chance := WorldGenerator.cell_rand(_seed, cell, 7) % 100
 	var name := tile
 	if _rules["mountains"].has(tile):

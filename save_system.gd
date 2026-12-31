@@ -336,6 +336,9 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	if not _is_routes(data.get("routes", [])):
 		return DAMAGED
+	var bottom: Variant = data.get("seabed", [])   # optional (3.1)
+	if typeof(bottom) != TYPE_ARRAY or not bottom.all(func(row: Variant) -> bool: return _is_row(row, 4)):
+		return DAMAGED
 	var works: Variant = data.get("works", [])   # optional (3.0)
 	if typeof(works) != TYPE_ARRAY or not works.all(_is_work):
 		return DAMAGED

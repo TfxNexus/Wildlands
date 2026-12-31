@@ -428,6 +428,21 @@
 			{"item": "amber_ring", "min": 1, "max": 1, "chance": 0.12, "rarity": "rare"},
 			{"item": "ruby_ring", "min": 1, "max": 1, "chance": 0.04, "rarity": "epic"}
 		],
+		"sunken_ship": [
+			{"item": "ship_fittings", "min": 1, "max": 1, "chance": 0.7, "rarity": "uncommon"},
+			{"item": "wood", "min": 2, "max": 5, "chance": 0.8, "rarity": "common"},
+			{"item": "rope", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
+			{"item": "iron_ingot", "min": 1, "max": 2, "chance": 0.4, "rarity": "uncommon"},
+			{"item": "silver_ingot", "min": 1, "max": 2, "chance": 0.35, "rarity": "uncommon"},
+			{"item": "gold_ingot", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
+			{"item": "pearl", "min": 1, "max": 1, "chance": 0.15, "rarity": "rare"}
+		],
+		"sunken_jar": [
+			{"item": "clay_block", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "silver_ingot", "min": 1, "max": 1, "chance": 0.4, "rarity": "uncommon"},
+			{"item": "amber_gem", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
+			{"item": "pearl", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"}
+		],
 		"wreck": [
 			{"item": "ship_fittings", "min": 1, "max": 2, "chance": 1.0, "rarity": "uncommon"},
 			{"item": "wood", "min": 8, "max": 14, "chance": 1.0, "rarity": "common"},

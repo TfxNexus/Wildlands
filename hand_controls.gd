@@ -131,6 +131,8 @@ func secondary() -> bool:
 			or _world.caves.interact(cell) or _world.lifts.interact(cell) or _world.farm.use(cell)):
 		return true
 	var id := held_piece()
+	if (_world.player.boating or not (id == "raft" or Building.PIECES.has(id) or GroundBlocks.is_block(id))) and _world.seabed.use(cell):
+		return true
 	if id == Hammer.STOREY and not _world.player.boating:
 		_world.storeys.build(cell, _world.building.hammer.kind())
 		return true

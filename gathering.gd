@@ -25,6 +25,8 @@ func interact() -> void:
 		return
 	var type: int = _world.get_tile(cell)
 	if type == _world.T.WATER:
+		if _world.seabed.use(cell):
+			return
 		if not _world.survival.use_water(cell):
 			if ItemDefs.has_tool("fish", _world.inventory) \
 					or (Levels.of(cell) == 0 and _world._actions.reaches_open_sea(cell)):
@@ -212,8 +214,9 @@ func _loot(table: String, elite: bool) -> Array:
 
 
 ## Hands the player a list of drops (used by loot chests too).
-func give(drops: Array, at: Vector2 = Vector2.INF) -> void:
-	_give(drops, at)
+## `pulled` makes them fly to you, as what lies on water could not be picked up.
+func give(drops: Array, at: Vector2 = Vector2.INF, pulled: bool = false) -> void:
+	_give(drops, at, pulled)
 
 
 func update_regrow(delta: float) -> void:

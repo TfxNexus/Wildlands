@@ -171,6 +171,12 @@ def rack(kind, many, dry):
                         if abs(u) <= 1:
                             put(one, x + dx, y, tones[max(1, min(5, round(3.6 - 1.3 * u - (y % 3 == 0) * 0.8)))])
                 put(one, x + 1, 22, tones[0])
+            elif kind == 3:                                         # long blades of seaweed
+                tones = hexed("12302c", "1f5038", "347440", "58984a", "8cbc58", "c4dc80") if dry else hexed("103430", "1c5c48", "2c8458", "50a868", "88cc80", "c4eca4")
+                for blade in range(2):
+                    for y in range(13, 24 - (i + blade) % 2 * 2):
+                        wave = round(math.sin(y * (1.1 if dry else 0.7) + i + blade * 2) * 0.7)
+                        put(one, x + blade * 2 + wave, y, tones[4 if blade == 0 else 3]); put(one, x + blade * 2 + wave + 1, y, tones[2 if y % 3 else 1])
             else:                                                   # rings and halves on a string
                 for k in range(3 - i % 2):
                     tones = ((RED, ORANGE, PURPLE, HONEY)[(i + k) % 4])
@@ -181,12 +187,12 @@ def rack(kind, many, dry):
 
 
 if __name__ == "__main__":
-    sheet = Image.new("RGBA", (C * 25, C * 3))
+    sheet = Image.new("RGBA", (C * 33, C * 3))
     for step in range(4):
         sheet.paste(pot(step), (step * C, 0))
         sheet.paste(oven(step), (step * C, C))
     sheet.paste(rack(0, 0, False), (0, C * 2))
-    for kind in range(3):
+    for kind in range(4):
         for dry in range(2):
             for many in range(1, 5):
                 sheet.paste(rack(kind, many, bool(dry)), ((kind * 8 + dry * 4 + many) * C, C * 2))

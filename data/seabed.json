@@ -1,0 +1,16 @@
+{
+	"about": "What lies on the bottom of clear water (seabed.gd). rows: its pictures in seabed.png, a row each. gives: what you get when you take it from the raft or the shore; without it, it is only there to look at. days: until it has grown back.",
+	"things": {
+		"seaweed": {"name": "Seaweed", "rows": [0, 1], "days": 2, "gives": [{"item": "seaweed", "min": 1, "max": 2}]},
+		"kelp": {"name": "Kelp", "rows": [2, 3], "days": 3, "gives": [{"item": "seaweed", "min": 2, "max": 4}]},
+		"coral": {"name": "Coral", "rows": [4, 5, 6], "days": 5, "gives": [{"item": "coral", "min": 1, "max": 2}]},
+		"shell": {"name": "Shells", "rows": [7, 8], "days": 3, "gives": [{"item": "shell", "min": 1, "max": 3}]},
+		"clam": {"name": "Giant clam", "rows": [9], "days": 8, "gives": [{"item": "shell", "min": 1, "max": 1}, {"item": "pearl", "min": 1, "max": 1, "chance": 0.7}]},
+		"starfish": {"name": "Starfish", "rows": [10]},
+		"pebbles": {"name": "Pebbles", "rows": [11, 12]},
+		"rock": {"name": "Rock", "rows": [13]},
+		"ripples": {"name": "Sand", "rows": [14, 15]},
+		"pond_weed": {"name": "Water weed", "rows": [16, 17], "days": 2, "gives": [{"item": "fiber", "min": 1, "max": 3}]},
+		"jar": {"name": "Old jar", "rows": [18], "days": 0, "table": "sunken_jar"}
+	}
+}

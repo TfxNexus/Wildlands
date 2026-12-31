@@ -10,6 +10,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**The sea (3.1)**
+- **You can see the bottom of clear water:** sand, seaweed, shells, starfish and stones near the coast, coral reefs in warm seas and kelp in cold ones. Light sandbanks lie further out too, and ponds have weed of their own.
+- **Reach in from the raft or the shore:** right click takes seaweed, coral, shells and, with luck, a pearl from a giant clam. They grow back after some days.
+- **Sunken ships** lie on sandbanks. Each holds three hauls of cargo: ship fittings, metal, rope, sometimes gold.
+- **New things to make:** dried seaweed, compost from seaweed and shells, and a pearl ring that brings rare fish to any rod. Traders pay well for coral and pearls.
+- Creative mode: "Nearest reef" and "Nearest sunken ship".
+
 **Your own settlement (3.0)**
 - **Settlement banner:** plant it on open ground and the land around it is yours. It gets a name, which you can change, and a flag in one of six colours.
 - **From camp to city:** a fire and a bed make a camp. A village, town and city need settlers and more: storage and a kitchen, then a wall, workshop and hall, then districts and a great project. The land grows with every rank, from 25 x 25 to 81 x 81 tiles.

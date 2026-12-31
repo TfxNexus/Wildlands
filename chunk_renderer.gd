@@ -111,6 +111,9 @@ func _init(world: Node2D) -> void:
 	if _world.heights.hilly:
 		cliffs = Cliffs.new(_world)
 		holder.add_child(cliffs)
+	if _world.seabed != null:
+		holder.add_child(_world.seabed)   # in the water, under all land
+		holder.move_child(_world.seabed, _open.deep.get_index() + 1)
 	holder.add_child(_world.shore)   # over the ground, under everything that lies on it, such as a low bridge
 	_open.decor.z_index = -1
 	_world.add_child(_open.decor)
@@ -409,7 +412,7 @@ func _render_corner(at: Vector2i, onto: Sheets = _open) -> void:
 		levels.append(level)
 		if level > 0:
 			land |= 1 << i
-		elif _world.water_depth(cell) > 2:
+		elif _world.water_depth(cell) > 2 and not _world.seabed.is_bank(cell):
 			deep |= 1 << i
 	if land != 15 and deep > 0:
 		onto.deep.set_cell(Levels.flat(at), 0, Vector2i(0, 1 + deep))
@@ -453,11 +456,13 @@ func _load(chunk: Vector2i) -> void:
 		_render_cell(cell)
 		_render_corner(cell)
 	_world.inside.draw_chunk(chunk)
+	_world.seabed.draw_chunk(chunk)
 
 
 func _unload(chunk: Vector2i) -> void:
 	_loaded.erase(chunk)
 	_world.inside.erase_chunk(chunk)
+	_world.seabed.erase_chunk(chunk)
 	if cliffs != null:
 		cliffs.erase_chunk(chunk)
 	for cell in _cells(chunk):

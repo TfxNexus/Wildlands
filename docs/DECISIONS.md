@@ -1178,3 +1178,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **What is wrong comes in red,** with a mark in the list, so a look is enough before you travel.
 - **Only for looking:** you still manage a settlement at its banner. Giving orders from anywhere would take away the reason to come home.
 - **Rejected:** an entry for each chest; ruling a settlement from the map; travelling by clicking (outside of creative mode).
+
+## D-146: The bottom of the sea is a picture in the water, not a layer you walk on
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.1
+- **Context:** The sea was a flat blue surface with nothing to look for. Diving comes next, and boats after that.
+- **Seen from above, taken from above.** What lies on the bottom is drawn inside the water: bluer, softer, without black lines, and dimmer where it gets deep. It blocks nothing, and tiles stay WATER, so fishing, sailing, drinking and building work as before.
+- **How far you see:** two tiles from land clearly, a third dimly. Out at sea light sandbanks give a reason to sail on.
+- **Everything comes from the seed.** Old worlds have it at once, without a new `world_gen`. Saved is only what you took, until it has grown back.
+- **By climate:** coral reefs in warm seas, kelp in cold ones, weed of their own in ponds.
+- **Sunken ships** lie on sandbanks of their own, at most one in 44 x 44 tiles, always with open water around. They are used up after three hauls, like other old places. Wrecks on the beach stay as they are.
+- **Which click wins:** a rod in your hand fishes, a raft or building piece is placed, and on the shore of a pond drinking comes first. Otherwise you take what you point at.
+- **Some things are only to look at:** starfish, pebbles, rocks. The white square shows what can be taken.
+- **For diving later:** the same function (`thing_at`) says what lies where, so the seabed you will walk on can match what you saw from the raft.
+- **Rejected:** a tile for each thing (saves would grow, and water would no longer be water); a tool for reaching in; the seabed pack of ASSET_PLAN (its terms forbid sharing it in a public repository).

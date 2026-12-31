@@ -80,7 +80,7 @@
 		{"id": "vegetable_soup", "tab": "Meals", "shelf": "Soups", "also": {"carrot": ["potato", "cabbage", "beetroot", "corn", "sweet_root"]}, "inputs": {"carrot": 2, "onion": 1, "water": 1}, "output": {"vegetable_soup": 1}, "near": "pot"},
 		{"id": "tomato_soup", "tab": "Meals", "shelf": "Soups", "inputs": {"tomato": 3, "herb": 1, "water": 1}, "output": {"tomato_soup": 1}, "near": "pot"},
 		{"id": "mushroom_soup", "tab": "Meals", "shelf": "Soups", "also": {"mushroom": ["pale_cap", "puffball", "glowcap"]}, "inputs": {"mushroom": 3, "milk": 1}, "output": {"mushroom_soup": 1}, "near": "pot"},
-		{"id": "fish_soup", "tab": "Meals", "shelf": "Soups", "also": {"potato": ["carrot", "onion", "corn"]}, "inputs": {"fish": 1, "potato": 1, "water": 1}, "output": {"fish_soup": 1}, "near": "pot"},
+		{"id": "fish_soup", "tab": "Meals", "shelf": "Soups", "also": {"potato": ["carrot", "onion", "corn", "seaweed"]}, "inputs": {"fish": 1, "potato": 1, "water": 1}, "output": {"fish_soup": 1}, "near": "pot"},
 		{"id": "chicken_soup", "tab": "Meals", "shelf": "Soups", "also": {"carrot": ["potato", "corn"]}, "inputs": {"poultry": 1, "carrot": 1, "onion": 1, "water": 1}, "output": {"chicken_soup": 1}, "near": "pot"},
 		{"id": "beet_soup", "tab": "Meals", "shelf": "Soups", "also": {"cabbage": ["onion", "potato"]}, "inputs": {"beetroot": 2, "cabbage": 1, "milk": 1}, "output": {"beet_soup": 1}, "near": "pot"},
 		{"id": "corn_chowder", "tab": "Meals", "shelf": "Soups", "also": {"potato": ["onion", "carrot"]}, "inputs": {"corn": 2, "potato": 1, "milk": 1}, "output": {"corn_chowder": 1}, "near": "pot"},
@@ -154,6 +154,8 @@
 		{"id": "cooked_poultry", "tab": "Food", "inputs": {"poultry": 1}, "output": {"cooked_poultry": 1}, "cooks": true, "near": "fire"},
 		{"id": "goat_meat", "tab": "Food", "inputs": {"goat": 1}, "output": {"goat_meat": 3}},
 		{"id": "compost", "tab": "Materials", "inputs": {"manure": 1, "fiber": 4}, "output": {"compost": 3}},
-		{"id": "rot_compost", "tab": "Materials", "inputs": {"spoiled_food": 3, "fiber": 2}, "output": {"compost": 2}, "way_of": "compost"}
+		{"id": "rot_compost", "tab": "Materials", "inputs": {"spoiled_food": 3, "fiber": 2}, "output": {"compost": 2}, "way_of": "compost"},
+		{"id": "sea_compost", "tab": "Materials", "inputs": {"seaweed": 4, "shell": 1}, "output": {"compost": 2}, "way_of": "compost"},
+		{"id": "pearl_ring", "tab": "Armour", "inputs": {"pearl": 1, "gold_ingot": 1}, "also": {"gold_ingot": ["silver_ingot"]}, "output": {"pearl_ring": 1}, "near": "anvil"}
 	]
 }

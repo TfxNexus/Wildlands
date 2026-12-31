@@ -92,6 +92,7 @@ Same maker as the scenery, so the best chance of a match. All follow the CraftPi
 | Crystals | https://craftpix.net/freebies/top-down-crystals-pixel-art/ |
 | Dungeon walls | https://craftpix.net/freebies/free-2d-top-down-pixel-dungeon-asset-pack/ |
 | Seabed | https://craftpix.net/freebies/free-top-down-seabed-objects-pixel-art/ |
+| Seabed (built) | Not used: the pack above forbids sharing its files in a public repository. Drawn by `tools/draw_seabed.py` instead |
 | Crops | https://craftpix.net/freebies/free-pixel-art-plants-for-farm/ |
 | Homes and halls | https://craftpix.net/freebies/main-characters-home-free-top-down-pixel-art-asset/ and https://craftpix.net/freebies/free-top-down-pixel-art-guild-hall-asset-pack/ |
 | Bridges | https://craftpix.net/freebies/free-bridges-top-down-pixel-art-asset-pack/ |
