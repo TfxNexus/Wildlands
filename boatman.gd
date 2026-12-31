@@ -46,7 +46,7 @@ func _ready() -> void:
 static func fits(world: Node2D, cell: Vector2i) -> bool:
 	for x in range(-ROOM.x, ROOM.x + 1):
 		for y in range(-ROOM.y, ROOM.y + 1):
-			if not world._grid.has(cell + Vector2i(x, y)) or world.get_tile(cell + Vector2i(x, y)) != world.T.WATER:
+			if not world._grid.has(cell + Vector2i(x, y)) or world.get_tile(cell + Vector2i(x, y)) != world.T.WATER or world.seabed.rock_at(cell + Vector2i(x, y)):
 				return false
 	return true
 
@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 ## Your raft and the boat don't lie on top of each other.
 func _make_way(delta: float) -> void:
 	var from: Vector2 = position - _world.player.position
-	if not _world.player.boating or absf(from.x) > GIVE_WAY.x or absf(from.y) > GIVE_WAY.y:
+	if not _world.player.boating or absf(from.x) > GIVE_WAY.x + _world.player.hull.x or absf(from.y) > GIVE_WAY.y + _world.player.hull.y:
 		return
 	var push := Vector2(0.0, 1.0 if from.y >= 0.0 else -1.0)
 	for way: Vector2 in [push, Vector2(1.0 if from.x >= 0.0 else -1.0, 0.0)]:

@@ -31,6 +31,7 @@ var _small := TextureRect.new()
 var _small_frame: Control
 var _view := AtlasTexture.new()
 var _dot := ColorRect.new()
+var _sheet: Texture2D = load(Discoveries.SHEET)
 var _marks := Control.new()      # waypoint markers on the corner map
 var _coords := Label.new()
 var _corner := Vector2i.ZERO     # the picture's pixel at the corner map's top left
@@ -175,6 +176,10 @@ func _draw_marks() -> void:
 		spots = Discoveries.uncrowded(spots, MapView.CROWDED)
 		for cell: Vector2i in spots:
 			Discoveries.draw_icon(_marks, GameState.found[cell]["type"], spots[cell])
+	for boat in GameState.boats if Levels.layer(_cell) == 0 else []:
+		var at := (Vector2(Boats.cell_of(boat) - _origin - _corner) + Vector2(0.5, 0.5)) * SMALL / shown
+		if boat["id"] != GameState.boat and Rect2(5, 5, SMALL - 10, SMALL - 10).has_point(at):
+			_marks.draw_texture_rect_region(_sheet, Rect2(at.floor() - Vector2(5, 5), Vector2(11, 11)), Discoveries.region_of("sailing boat"))
 	for point: Dictionary in Waypoints.shown_with(_cell):
 		var at := (Vector2(point["cell"] - _origin - _corner) + Vector2(0.5, 0.5)) * SMALL / shown
 		Waypoints.draw_icon(_marks, point["icon"], point["colour"], at.clamp(Vector2(3, 3), Vector2.ONE * (SMALL - 4)))

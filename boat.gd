@@ -1,7 +1,7 @@
 class_name Boat
 extends Node2D
-## How the raft looks under the player: which way it points, the paddle, the bob and
-## the wake. The player owns it and does the moving.
+## How the raft, or a boat of your own (boats.gd), looks under the player: which way it points,
+## the paddle, the bob and the wake. The player owns it and does the moving.
 ## Add this node before the character's sprite and `paddle` after it.
 
 const SHEET_PATH := "res://assets/art/raft.png"
@@ -35,6 +35,9 @@ class Wake extends Node2D:
 			_wait = EVERY
 			_marks.append({"at": at, "across": heading.orthogonal(), "age": 0.0})
 
+	func is_fresh() -> bool:
+		return not _marks.is_empty()
+
 	func clear() -> void:
 		_marks.clear()
 		queue_redraw()
@@ -59,7 +62,15 @@ class Wake extends Node2D:
 				draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), foam)
 
 
-## Which way the bow points (one of the 4 cardinal directions).
+const TURN_SECONDS := 0.07       # a boat turns by an eighth
+const EIGHT: Array[Vector2i] = [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
+
+## "" for the raft, or the kind of boat (data/boats.json).
+var kind := ""
+var pace := 1.4
+var grip := 1.0
+var half := Vector2.ZERO
+## Which way the bow points: one of 4 directions on the raft, one of 8 on a boat.
 var heading := Vector2i(0, 1)
 var paddling := false
 var has_sail := false
@@ -68,6 +79,9 @@ var paddle := Sprite2D.new()
 var _hull := Sprite2D.new()
 var _sail := Sprite2D.new()   # behind the character
 var _wake := Wake.new()
+var _picture := BoatPicture.new()
+var front: Node2D = _picture.front   # the near side of a boat: goes after the sprite as well
+var _turning := 0.0
 var _time := 0.0
 var _stroke := 0.0
 
@@ -83,6 +97,8 @@ func _init() -> void:
 	_sail.region_enabled = true
 	_sail.offset = Vector2(0, 4 - SAIL_CELL.y / 2.0)
 	add_child(_sail)
+	add_child(_picture.behind)
+	_picture.dress("", [])
 	visible = false
 	paddle.visible = false
 	_show(0.0)
@@ -98,11 +114,42 @@ static func still_sprite(toward: Vector2i) -> Sprite2D:
 	return sprite
 
 
+## Puts you on a boat of your own, or with {} on the raft.
+func dress(boat: Dictionary) -> void:
+	kind = boat.get("kind", "")
+	_picture.dress(kind, boat.get("parts", []))
+	half = Vector2.ZERO
+	if kind != "":
+		half = BoatDefs.half(boat)
+		pace = BoatDefs.pace(boat)
+		grip = float(BoatDefs.def(kind)["grip"])
+		heading = boat["way"]
+
+
+func has_paddle() -> bool:
+	return kind in ["", "canoe"]
+
+
+## Where you are on it, from its middle.
+func seat() -> Vector2:
+	if kind == "":
+		return Vector2.ZERO
+	_picture.way = heading
+	return _picture.spot(_picture.def["stand"][0], _picture.def["stand"][1])
+
+
+## The nearest of 4 directions, for the character.
+func looks() -> Vector2i:
+	return Vector2i(heading.x, 0) if heading.x != 0 else heading
+
+
 ## Called when boarding or leaving. `toward` is the way the player faces.
 func set_aboard(on: bool, toward: Vector2i) -> void:
 	visible = on
-	paddle.visible = on
-	heading = toward
+	front.visible = on and kind != ""
+	paddle.visible = on and has_paddle()
+	if kind == "":
+		heading = toward
 	paddling = false
 	_wake.clear()
 	_show(0.0)
@@ -115,7 +162,9 @@ func advance(input: Vector2, moved: bool, delta: float) -> float:
 	paddling = input != Vector2.ZERO
 	if paddling:
 		_stroke += delta * STROKE_FPS
-		if absf(input.x) > absf(input.y):
+		if kind != "":
+			_turn_to(int(roundf(input.angle() / (PI / 4.0))), delta)
+		elif absf(input.x) > absf(input.y):
 			heading = Vector2i(int(signf(input.x)), 0)
 		else:
 			heading = Vector2i(0, int(signf(input.y)))
@@ -124,9 +173,20 @@ func advance(input: Vector2, moved: bool, delta: float) -> float:
 	var bob := BOB_PX if fmod(_time, BOB_SECONDS) > BOB_SECONDS * 0.5 else 0.0
 	_show(bob)
 	if moved:
-		var stern := global_position + OFFSET - Vector2(heading) * 13.0
-		_wake.leave(stern, Vector2(heading), delta)
+		var way := Vector2(heading).normalized()
+		var stern := global_position + OFFSET - way * (13.0 if kind == "" else half.x * 1.1) * Vector2(1.0, 1.0 if kind == "" else 0.7)
+		_wake.leave(stern, way, delta)
 	return bob
+
+
+## By way of the directions between.
+func _turn_to(goal: int, delta: float) -> void:
+	_turning -= delta
+	var now := EIGHT.find(heading)
+	var left := wrapi(goal - now, -4, 4)
+	if left != 0 and _turning <= 0.0:
+		_turning = TURN_SECONDS
+		heading = EIGHT[posmod(now + signi(left), 8)]
 
 
 static func _row(toward: Vector2i) -> int:
@@ -140,10 +200,15 @@ func _show(bob: float) -> void:
 	var row := _row(heading)
 	_hull.region_rect = Rect2(0, row * CELL, CELL, CELL)
 	paddle.region_rect = Rect2(column * CELL, row * CELL, CELL, CELL)
-	_sail.visible = has_sail
+	_hull.visible = kind == ""
+	_sail.visible = has_sail and kind == ""
+	if kind != "":
+		_picture.way = heading
+		_picture.sail_up = paddling or _wake.is_fresh()
+		_picture.place(bob, true)
 	_sail.region_rect = Rect2(row * SAIL_CELL.x, 0, SAIL_CELL.x, SAIL_CELL.y)
 	_sail.flip_h = heading.x < 0
 	_sail.position = OFFSET + Vector2(heading.x * 8, bob + (2 if row == 2 else -4))
 	for part: Sprite2D in [_hull, paddle]:
 		part.flip_h = heading.x < 0
-		part.position = OFFSET + Vector2(0, bob)
+		part.position = OFFSET + Vector2(0, bob) + (seat() if kind != "" else Vector2.ZERO)

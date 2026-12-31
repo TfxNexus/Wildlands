@@ -257,7 +257,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 ## 3.1: The sea
 - [x] Seabed you can see through clear water: sand, weed, coral, wrecks; things to collect from the boat (D-146)
 - [x] Diving down to the seabed, with air to manage (D-147)
-- [ ] Boats: canoe, sailing boat, cargo boat; each can be upgraded and has health
+- [x] Boats: canoe, sailing boat, cargo ship; each can be upgraded and has health (D-148)
 - [ ] Docks, harbours, lighthouses, currents
 - [ ] Island chains with their own creatures; a sea boss
 

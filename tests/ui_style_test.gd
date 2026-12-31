@@ -91,6 +91,13 @@ func _run() -> void:
 		await process_frame
 	_fits(w.settlement_menu, "trade of a settlement")
 	w.settlement_menu.set_open(false)
+	w.boats.board(w.boats.make("cargo_ship", w.player.position, Vector2i(1, 0)))
+	w.boat_menu.open(w.boats.mine())
+	for i in 3:
+		await process_frame
+	_fits(w.boat_menu, "page of a boat")
+	w.boat_menu.set_open(false)
+	w.boats.leave()
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
 	quit(0 if _failed == 0 else 1)

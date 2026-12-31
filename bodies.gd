@@ -28,9 +28,12 @@ func _init(world: Node2D) -> void:
 ## Where the player may go: water on the raft, open ground on foot. If something already
 ## overlaps you (a wall you just built, an older save), you can still walk out of it.
 func player_can_go(to: Vector2) -> bool:
-	if _world.player.boating:
-		return _world.can_stand(to)
 	var from: Vector2 = _world.player.position
+	if _world.player.boating:
+		if _world.player.hull != Vector2.ZERO and not _world.player.diving and _world.boats.fits(to, _world.player.hull):
+			return true
+		return _world.can_stand(to) and (_world.player.hull == Vector2.ZERO or _world.player.diving or not _world.boats.fits(from, _world.player.hull)) \
+			or (_world.can_stand(to, false) and not _world.can_stand(from))
 	return _fits(to, PLAYER, PLAYER_FOOT, false, behind_at(to), _world.level, floor_of(_world.level, from)) \
 		or (_world.can_stand(to) and not _fits(from, PLAYER, PLAYER_FOOT, false, _world.player.behind, _world.level, floor_of(_world.level, from)))
 

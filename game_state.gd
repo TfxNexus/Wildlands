@@ -63,7 +63,9 @@ var totals := {}         # this run's numbers, for the stats screen
 var island := 1
 var look := {}           # how you look: names from data/characters.json (character_art.gd)
 var diving := false      # under water (diving.gd); then boating is true as well
-var boating := false     # on the raft (endless map)
+var boating := false     # on the raft or a boat (endless map)
+var boats: Array[Dictionary] = []   # yours, wherever they lie (boats.gd)
+var boat := 0            # the one you are on, 0 on the raft
 var riding := false      # in a mine cart (carts.gd)
 var creative := false    # creative mode (creative.gd)
 var setup_creative := false
@@ -130,6 +132,8 @@ func new_run() -> void:
 	totals = {}
 	island = 1
 	boating = false
+	boats = []
+	boat = 0
 	diving = false
 	riding = false
 	creative = false
@@ -227,6 +231,8 @@ func save_game() -> bool:
 		"look": look,
 		"boating": boating,
 		"diving": diving,
+		"boats": Boats.to_rows(),
+		"boat": boat,
 		"air": stats.air,
 		"riding": riding,
 		"slots": inventory.layout(),
@@ -382,6 +388,8 @@ func load_game() -> String:
 	boating = bool(data.get("boating", false))  # optional
 	diving = boating and bool(data.get("diving", false))  # optional (3.1)
 	stats.air = clampf(float(data.get("air", stats.air)), 0.0, 1000.0)
+	boats = Boats.from_rows(data.get("boats", []))   # optional (3.1)
+	boat = int(data.get("boat", 0)) if boating and not diving else 0
 	riding = bool(data.get("riding", false))  # optional (2.7)
 	creative = bool(data.get("creative", false))
 	hardcore = bool(data["hardcore"])

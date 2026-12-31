@@ -58,6 +58,9 @@ var climb_scale := 1.0   # slower on a ladder
 var sprint_scale := 1.0
 ## True on the raft: moves over water only (see run_flow.gd).
 var boating := false
+## Half the length and width of your boat, nothing on the raft.
+var hull := Vector2.ZERO
+var _drift := Vector2.ZERO     # a boat takes time to get going and to stop
 ## Under water (diving.gd). You are `boating` too, as all that needs dry land is out of the question.
 var diving := false
 var swim_scale := 1.0
@@ -138,6 +141,7 @@ func _ready() -> void:
 	add_child(_shadow)
 	add_child(_boat)  # before the sprite, so the raft is drawn underneath
 	_build_sprite()
+	add_child(_boat.front)
 	add_child(_boat.paddle)  # after it, so the paddle is drawn in front
 	_boat.set_aboard(boating, facing)
 	_shadow.visible = not boating
@@ -250,7 +254,7 @@ static func pose_frame(pose: String, t: float, count: int) -> int:
 
 func _update_animation(moving: bool) -> void:
 	# paddling, you look where the raft goes; otherwise where you face
-	var look := _swim_way if _swim_way != Vector2i.ZERO and _pose_left <= 0.0 else _boat.heading if boating and _boat.paddling and _pose_left <= 0.0 else facing
+	var look := _swim_way if _swim_way != Vector2i.ZERO and _pose_left <= 0.0 else _boat.looks() if boating and _boat.paddling and _pose_left <= 0.0 else facing
 	var dir_name := "down"
 	if look.y < 0:
 		dir_name = "up"
@@ -356,6 +360,18 @@ void fragment() {
 	var cut := ShaderMaterial.new()
 	cut.shader = shader
 	return cut
+
+
+## The boat of yours you are on (boats.gd), {} for the raft.
+func set_boat(boat: Dictionary) -> void:
+	_boat.dress(boat)
+	hull = _boat.half
+	_drift = Vector2.ZERO
+	_boat.set_aboard(boating and not diving, facing)
+
+
+func boat_way() -> Vector2i:
+	return _boat.heading
 
 
 func set_boating(on: bool) -> void:
@@ -564,6 +580,13 @@ func _update_hit_recovery(delta: float) -> void:
 
 
 ## Red flash when an enemy hits the player.
+## Your boat was hit, not you.
+func flash_boat() -> void:
+	for part: CanvasItem in [_boat, _boat.front]:
+		part.modulate = Color(1, 0.75, 0.75) if GameSettings.flashes else Color(1, 0.45, 0.45)
+		create_tween().tween_property(part, "modulate", Color.WHITE, 0.3)
+
+
 func flash_hurt() -> void:
 	if dead:
 		return
@@ -603,6 +626,7 @@ func _physics_process(delta: float) -> void:
 			_swim_way = Vector2i.ZERO
 			_swim(Vector2.ZERO, delta)
 		elif boating:
+			_drift = Vector2.ZERO
 			_ride(Vector2.ZERO, false, delta)  # keeps bobbing behind open menus
 		_update_animation(false)
 		return
@@ -622,6 +646,9 @@ func _physics_process(delta: float) -> void:
 		_swim_way = Vector2i.ZERO if dir == Vector2.ZERO else Vector2i(int(signf(dir.x)), 0) if absf(dir.x) > absf(dir.y) else Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
 	var step := dir * SPEED * speed_scale * climb_scale * (swim_scale if diving else BOAT_SPEED * (SAIL_SPEED if _boat.has_sail else 1.0) if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else 1.0) * cheat_speed * delta
+	if boating and not diving and _boat.kind != "":
+		_drift = _drift.move_toward(dir * SPEED * _boat.pace * speed_scale * cheat_speed, SPEED * _boat.grip * cheat_speed * delta)
+		step = _drift * delta
 	var world := get_parent()
 	if aim != Vector2i.ZERO and not dead and not locked:
 		facing = aim
@@ -636,6 +663,9 @@ func _physics_process(delta: float) -> void:
 		var to: Vector2 = world.bodies.carry(position, part, behind)
 		if world.can_move_to(to):
 			step_to(to)
+		elif hull != Vector2.ZERO and boating and part != Vector2.ZERO:
+			world.boats.bump(to, absf(_drift.dot(part.normalized())) / SPEED)
+			_drift -= _drift * part.sign().abs() * 1.4   # a little back
 	if position == before and step != Vector2.ZERO and not boating:
 		if (step.x != 0.0 and step.y != 0.0) or not world.carts.push(Vector2i(step.sign()), delta):
 			_slip_round(step, world)
@@ -688,5 +718,5 @@ func _fly_on(delta: float) -> void:
 ## Moves the raft's picture on one frame and keeps the character riding on it.
 func _ride(input: Vector2, moved: bool, delta: float) -> void:
 	_boat.has_sail = get_parent().inventory.count("sail") > 0
-	_sprite.position = SPRITE_OFFSET + Vector2(0, _boat.advance(input, moved, delta))
-	_boat.paddle.visible = _pose_left <= 0.0  # hands are busy during a swing
+	_sprite.position = SPRITE_OFFSET + Vector2(0, _boat.advance(input, moved, delta)) + _boat.seat()
+	_boat.paddle.visible = _boat.has_paddle() and _pose_left <= 0.0  # hands are busy during a swing

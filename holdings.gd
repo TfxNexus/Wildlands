@@ -17,7 +17,8 @@ const GROUPS: Array[Dictionary] = [
 	{"id": "field", "icon": "fields", "name": "Fields and fruit trees", "one": "field", "many": "fields"},
 	{"id": "animal", "icon": "animals", "name": "Animals", "one": "animal house", "many": "animal houses"},
 	{"id": "defence", "icon": "defence", "name": "Towers and traps", "one": "tower or trap", "many": "towers and traps"},
-	{"id": "trade", "icon": "trade", "name": "Trading posts and landings", "one": "trading post", "many": "trading posts"}]
+	{"id": "trade", "icon": "trade", "name": "Trading posts and landings", "one": "trading post", "many": "trading posts"},
+	{"id": "boat", "icon": "sailing boat", "name": "Boats", "one": "boat", "many": "boats"}]
 const WORK_ICONS := {"harbour": "harbour", "market": "market", "great_hall": "great hall", "lighthouse": "white lighthouse"}
 
 static var hidden := {}         # groups you switched off on the map
@@ -77,6 +78,16 @@ static func all(world: Node2D, here: Vector2i) -> Array[Place]:
 			if not loose.has(square):
 				loose[square] = []
 			loose[square].append([group, cell])
+	for boat in GameState.boats:
+		var cell := Boats.cell_of(boat)
+		var town := Settlement.at(cell)
+		if town != NONE:
+			_put(towns[town], "boat", cell)
+			continue
+		var square := Vector3i(floori(cell.x / float(REACH)), floori(cell.y / float(REACH)), 0)
+		if not loose.has(square):
+			loose[square] = []
+		loose[square].append(["boat", cell])
 	var out: Array[Place] = []
 	while not loose.is_empty():
 		out.append(_gather(loose))
@@ -143,13 +154,13 @@ static func title(one: Place) -> String:
 		if Levels.layer(point["cell"]) == Levels.layer(one.cell) and Vector2(point["cell"] - one.cell).length() < REACH and point["name"] != "":
 			return point["name"]
 	return "Outpost" if many(one, "bed") > 0 else "Farm" if many(one, "field") + many(one, "animal") > 0 else "Workshop" if many(one, "craft") > 1 \
-		else "Store" if many(one, "store") > 0 else "Fire and tools" if many(one, "craft") > 0 else "Trading post" if many(one, "trade") > 0 else "Defences"
+		else "Store" if many(one, "store") > 0 else "Fire and tools" if many(one, "craft") > 0 else "Trading post" if many(one, "trade") > 0 else "Defences" if many(one, "defence") > 0 else "Boat"
 
 
 static func icon(one: Place) -> String:
 	if one.is_town:
 		return "settlement"
-	for id: String in ["bed", "field", "animal", "store", "craft", "trade", "defence", "works"]:
+	for id: String in ["bed", "field", "animal", "store", "craft", "trade", "defence", "works", "boat"]:
 		if one.parts.has(id):
 			return icon_of(id, one.parts[id][0])
 	return "home"
@@ -196,7 +207,7 @@ static func news(world: Node2D, one: Place) -> Array:
 			for number: int in ChestSlots.totals(GameState.storage.get(cell, [])).values():
 				things += number
 		out.append(["%s, %d things" % [_count("store", many(one, "store")), things], false])
-	for id: String in ["bed", "craft", "defence", "trade"]:
+	for id: String in ["bed", "craft", "defence", "trade", "boat"]:
 		if one.parts.has(id):
 			out.append([_count(id, many(one, id)), false])
 	return out

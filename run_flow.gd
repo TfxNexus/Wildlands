@@ -29,6 +29,9 @@ func board(cell: Vector2i) -> void:
 
 ## Right click from aboard: step onto the land you face.
 func go_ashore(cell: Vector2i) -> void:
+	if GameState.boat != 0:
+		_world.boats.land(cell)
+		return
 	var pos: Vector2 = _world.cell_to_world(cell)
 	if not _world.is_walkable(pos):
 		_world.hud.toast("Face open land to go ashore")
@@ -127,6 +130,7 @@ func respawn() -> void:
 	GameState.enemies = []
 	GameState.drops = _world.drops.to_rows()  # loot waits where it fell
 	GameState.boating = false
+	GameState.boat = 0   # it waits where you left it
 	GameState.diving = false
 	GameState.pending_load = true
 	_reload()
@@ -161,6 +165,7 @@ func _stop_the_world() -> void:
 	_world.storage_menu.set_open(false)
 	_world.talk_menu.set_open(false)
 	_world.settlement_menu.set_open(false)
+	_world.boat_menu.set_open(false)
 	_world.journal.set_open(false)
 	_world.pause_menu.enabled = false
 	_world.stats_screen.enabled = false

@@ -87,8 +87,8 @@ func advance(delta: float) -> void:
 				_think = 0.4
 				_dir = (-to_player).normalized().rotated(randf_range(-0.9, 0.9))
 		else:
-			_dir = to_player / dist if dist > BITE_RANGE * 0.6 else Vector2.ZERO
-			if dist <= BITE_RANGE and _hit_cd <= 0.0:
+			_dir = to_player / dist if dist > _bite_range() * 0.6 else Vector2.ZERO
+			if dist <= _bite_range() and _hit_cd <= 0.0:
 				_hit_cd = HIT_COOLDOWN
 				_face(to_player)
 				_dir = Vector2.ZERO
@@ -100,7 +100,7 @@ func advance(delta: float) -> void:
 		_hit_cd = HIT_COOLDOWN
 		_start_attack()
 	var struck := _attack_time < 0.0 or _landed
-	if _attack_lands(delta, dist, maxf(BITE_RANGE, float(def["range"]) if behaviour() == "drift" else 0.0)) and aboard:
+	if _attack_lands(delta, dist, maxf(_bite_range(), float(def["range"]) if behaviour() == "drift" else 0.0)) and aboard:
 		touched_player.emit(damage, global_position)
 	if not struck and _landed and behaviour() == "chase":
 		_retreat = RETREAT_SECONDS   # it swims off, whether it got you or not
@@ -109,6 +109,11 @@ func advance(delta: float) -> void:
 		_think = 0.0  # bumped into land or shallows: pick another way
 	_face(_dir)
 	_pose(delta * (0.6 if behaviour() == "drift" else 1.0), _dir != Vector2.ZERO or behaviour() == "shoal")
+
+
+## A long boat can be bitten anywhere.
+func _bite_range() -> float:
+	return BITE_RANGE + _world.player.hull.x * 0.8 if _world.player.boating else BITE_RANGE
 
 
 ## Moves one axis at a time, staying in the water. False if it was blocked.

@@ -35,7 +35,7 @@ func shown() -> Dictionary:
 	var plain := aim.plain_cell()
 	var water: bool = _world.get_tile(plain) == _world.T.WATER
 	if water and ItemDefs.tool_kind(held) != "fish" and _world.seabed.has(_world.seabed.meant(plain)) \
-			and (_world.player.boating or not (held == "raft" or Building.PIECES.has(held) or GroundBlocks.is_block(held))):
+			and (_world.player.boating or not (held == "raft" or BoatDefs.is_boat(held) or Building.PIECES.has(held) or GroundBlocks.is_block(held))):
 		return _square(_world.seabed.meant(plain), true)
 	if _world.player.boating:
 		var works: bool = water and ItemDefs.tool_kind(held) == "fish" or _world.is_walkable(_world.cell_to_world(plain))

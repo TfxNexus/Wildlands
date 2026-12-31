@@ -369,6 +369,8 @@ func _close_other_screen() -> bool:
 		_world.storage_menu.set_open(false)
 	elif _world.talk_menu.is_open:
 		_world.talk_menu.set_open(false)
+	elif _world.boat_menu.is_open:
+		_world.boat_menu.set_open(false)
 	elif _world.settlement_menu.is_open:
 		_world.settlement_menu.set_open(false)
 	elif _world.journal.is_open:

@@ -229,7 +229,7 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	if typeof(data.get("slots", [])) != TYPE_ARRAY:  # optional
 		return DAMAGED
-	if not _is_number(data.get("air", 0)):   # optional (3.1)
+	if not _is_number(data.get("air", 0)) or not _is_number(data.get("boat", 0)) or not _is_boats(data.get("boats", [])):   # optional (3.1)
 		return DAMAGED
 	for flag: String in ["boating", "diving", "creative"]:  # optional
 		if typeof(data.get(flag, false)) != TYPE_BOOL:
@@ -439,6 +439,21 @@ static func _is_item_data(value: Variant) -> bool:
 
 static func _is_number(value: Variant) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and is_finite(float(value))
+
+
+## A boat: its kind, eight numbers (boats.gd), what was built in, and the slots of its hold.
+static func _is_boats(rows: Variant) -> bool:
+	if typeof(rows) != TYPE_ARRAY:
+		return false
+	for row: Variant in rows:
+		if typeof(row) != TYPE_ARRAY or row.size() != 4 or typeof(row[0]) != TYPE_STRING or not _is_row(row[1], 7) \
+				or typeof(row[2]) != TYPE_ARRAY or typeof(row[3]) != TYPE_ARRAY:
+			return false
+		if not row[2].all(func(part: Variant) -> bool: return typeof(part) == TYPE_STRING):
+			return false
+		if not row[3].all(func(slot: Variant) -> bool: return slot == null or (typeof(slot) == TYPE_ARRAY and slot.size() == 3 and typeof(slot[0]) == TYPE_STRING and _is_row(slot.slice(1), 2))):
+			return false
+	return true
 
 
 ## An animal you keep: its kind and name, then numbers (keeping.gd).

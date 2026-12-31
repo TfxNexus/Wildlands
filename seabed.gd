@@ -24,12 +24,20 @@ const SHIP := Vector2i(96, 80)
 const DIM := Color(0.62, 0.8, 1.0, 0.5)
 const BUDGET_USEC := 2500        # per frame, for drawing new chunks
 const NOWHERE := Vector2i(2147483647, 0)
+const ROCKS := 0.34              # rocks stick out of the sea where this noise is higher
+const ROCK_DEPTH := 4            # tiles from land
+const ROCK_BODY := Vector2(15, 8)   # px, half of one
+const ROCK_CELL := Vector2i(48, 56)
 
 static var _defs := {}
 
 var _world: Node2D
 var _bank := FastNoiseLite.new()
 var _meadow := FastNoiseLite.new()
+var _reef := FastNoiseLite.new()
+var _is_rock := {}    # cell -> bool
+var _rocks := {}      # chunk -> Array of Sprite2D
+var _time := 0.0
 var _sand: TileMapLayer
 var _things := TileMapLayer.new()
 var _ships := {}      # chunk -> Array of Sprite2D
@@ -49,13 +57,15 @@ static func defs() -> Dictionary:
 
 func _init(world: Node2D) -> void:
 	_world = world
-	for one: FastNoiseLite in [_bank, _meadow]:
+	for one: FastNoiseLite in [_bank, _meadow, _reef]:
 		one.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 		one.fractal_octaves = 2
 	_bank.seed = world.world_seed + 31
 	_bank.frequency = 0.045
 	_meadow.seed = world.world_seed + 32
 	_meadow.frequency = 0.07
+	_reef.seed = world.world_seed + 33
+	_reef.frequency = 0.028
 	_sand = TileMapLayer.new()
 	_sand.tile_set = TileArt.water_tileset("res://assets/art/shoal.png")
 	_sand.position = ChunkRenderer.CORNER_OFFSET
@@ -157,6 +167,8 @@ func here(cell: Vector2i) -> String:
 func below(cell: Vector2i) -> String:
 	if not _is_open_water(cell) or wreck_at(cell) != NOWHERE:
 		return ""
+	if rock_at(cell):
+		return "rock"
 	var roll := _rand(cell, 51) % 1000
 	if not is_sea(cell):
 		return "" if not _stands_out(cell, 2) else "vent" if roll < 20 else "jar" if roll < 32 else "pebbles" if roll < 140 else "pond_weed" if roll < 420 else ""
@@ -248,6 +260,59 @@ func is_sea(cell: Vector2i) -> bool:
 	for at: Vector2i in seen:
 		_salt[at] = salt
 	return salt
+
+
+# --- Rocks that stick out ---------------------------------------------------------------------
+
+func rock_at(cell: Vector2i) -> bool:
+	if _world.map == null or Levels.of(cell) != 0 or _reef.get_noise_2d(cell.x, cell.y) < ROCKS or not _stands_out(cell, 2) or _rand(cell, 52) % 100 >= 45:
+		return false
+	if not _is_rock.has(cell):
+		_is_rock[cell] = _world.get_tile(cell) == _world.T.WATER and _world.water_depth(cell) >= ROCK_DEPTH and is_sea(cell) \
+			and _wreck_near(cell + Vector2i(0, 4)) == NOWHERE
+	return _is_rock[cell]
+
+
+## Would you hit a rock with a point of your boat?
+func is_rock(at: Vector2) -> bool:
+	if _world.map == null or _world.level != 0:
+		return false
+	var cell: Vector2i = _world.world_to_cell(at)
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			if rock_at(cell + Vector2i(x, y)):
+				var away: Vector2 = (at - _world.cell_to_world(cell + Vector2i(x, y))).abs()
+				if away.x < ROCK_BODY.x and away.y < ROCK_BODY.y:
+					return true
+	return false
+
+
+func _draw_rocks(chunk: Vector2i) -> void:
+	for cell in _cells(chunk):
+		if not rock_at(cell):
+			continue
+		var rock := Sprite2D.new()
+		rock.texture = load("res://assets/art/sea_rocks.png")
+		rock.region_enabled = true
+		rock.region_rect = Rect2(_rand(cell, 53) % 4 * ROCK_CELL.x, 0, ROCK_CELL.x, ROCK_CELL.y)
+		rock.flip_h = _rand(cell, 54) % 2 == 0
+		rock.offset = Vector2(0, -14)
+		rock.position = _world.cell_to_world(cell)
+		rock.visible = _world.sees(cell)
+		_world.add_child(rock)
+		_rocks[chunk] = _rocks.get(chunk, []) + [rock]
+
+
+## The nearest field of rocks, for creative mode.
+func nearest_rocks(from: Vector2i) -> Vector2i:
+	for ring in range(2, 60):
+		for i in ring * 6:
+			var at := from + Vector2i((Vector2.from_angle(TAU * i / (ring * 6.0)) * ring * 8.0).round())
+			if _world.map != null and _reef.get_noise_2d(at.x, at.y) > ROCKS + 0.1 and _world.map.generator.is_water(at) and _is_open_sea(at):
+				for step in BuildTools.filled(Rect2i(-6, -6, 13, 13)):
+					if rock_at(at + step):
+						return at + step
+	return NOWHERE
 
 
 # --- Sunken ships ---------------------------------------------------------------------------
@@ -389,6 +454,9 @@ func erase_chunk(chunk: Vector2i) -> void:
 	for ship: Sprite2D in _ships.get(chunk, []):
 		ship.queue_free()
 	_ships.erase(chunk)
+	for rock: Sprite2D in _rocks.get(chunk, []):
+		rock.queue_free()
+	_rocks.erase(chunk)
 
 
 static func _cells(chunk: Vector2i) -> Array[Vector2i]:
@@ -404,6 +472,11 @@ func finish() -> void:
 
 
 func _process(delta: float) -> void:
+	_time += delta
+	for chunk: Vector2i in _rocks:
+		for rock: Sprite2D in _rocks[chunk]:
+			rock.region_rect.position.y = ROCK_CELL.y if fmod(_time + rock.position.x * 0.03, 1.6) > 0.8 else 0.0
+			rock.visible = _world.sees(_world.cell_on(rock.position, 0))
 	var until := Time.get_ticks_usec() + BUDGET_USEC
 	while not _waiting.is_empty() and Time.get_ticks_usec() < until:
 		_draw_now(_waiting.pop_front())
@@ -431,6 +504,7 @@ func _draw_now(chunk: Vector2i) -> void:
 			_draw_thing(cell)
 		_draw_sand(cell)
 	_draw_ship(chunk)
+	_draw_rocks(chunk)
 
 
 func _draw_things(chunk: Vector2i) -> void:

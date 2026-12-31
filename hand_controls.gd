@@ -43,7 +43,8 @@ func pointer() -> Variant:
 ## The cell that right click and the use and place keys act on.
 func target_cell() -> Vector2i:
 	aim.pointer = pointer()
-	return aim.use().cell
+	var cell: Vector2i = aim.use().cell
+	return _world.boats.beside(cell) if GameState.boat != 0 and not mouse_aim else cell
 
 
 static func toward(from: Vector2, to: Vector2) -> Vector2i:
@@ -125,6 +126,8 @@ func secondary() -> bool:
 	var cell := target_cell()
 	if Diving.is_down():
 		_world.diving.reach(cell)
+		return true
+	if _world.boats.use(cell):
 		return true
 	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell):
 		return true

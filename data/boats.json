@@ -1,0 +1,25 @@
+{
+	"about": "The boats you can build (boats.gd). cell, seat: of the pictures in boat_<id>.png, as in tools/draw_boats.py. half: half the length and width in px, for bumping into things. stand: where you are, px along the boat and up. pace: times walking speed (the raft: 1.4). grip: how fast it speeds up and slows down. hold: slots. salvage: goes down with it. sway: how far the lantern is from the middle, along and up.",
+	"rock": {"damage": 26, "from": 0.7, "pause": 0.9},
+	"repair": {"part": 20, "inputs": {"wood": 3, "resin": 1}},
+	"boats": {
+		"canoe": {"cell": 56, "seat": 20, "half": [14, 7], "stand": [-3, 1], "pace": 1.8, "grip": 6.0, "health": 50, "hold": 9, "lamp": [18, 9], "salvage": {"wood": 12},
+			"parts": {
+				"speed": {"name": "Broad paddle", "icon": "wood", "inputs": {"wood": 8, "resin": 2}},
+				"plates": {"name": "Copper plates", "icon": "copper_ingot", "inputs": {"copper_ingot": 3, "resin": 2}},
+				"room": {"name": "Hide bags", "icon": "hide", "inputs": {"hide": 6, "rope": 2}},
+				"lamp": {"name": "Lantern", "icon": "torch", "inputs": {"glass": 2, "copper_ingot": 1}}}},
+		"sailing_boat": {"cell": 88, "seat": 26, "half": [20, 9], "stand": [-14, 4], "pace": 2.5, "grip": 3.0, "health": 110, "hold": 18, "lamp": [-27, 14], "salvage": {"wood": 30, "rope": 3, "iron_ingot": 1},
+			"parts": {
+				"speed": {"name": "Silk sail", "icon": "silk_cloth", "inputs": {"silk_cloth": 8, "rope": 3}},
+				"plates": {"name": "Copper plates", "icon": "copper_ingot", "inputs": {"copper_ingot": 8, "resin": 6}},
+				"room": {"name": "Lockers", "icon": "storage", "inputs": {"wood": 24, "iron_ingot": 2}},
+				"lamp": {"name": "Lantern", "icon": "torch", "inputs": {"glass": 2, "copper_ingot": 1}}}},
+		"cargo_ship": {"cell": 120, "seat": 34, "half": [30, 13], "stand": [-25, 7], "pace": 1.6, "grip": 1.8, "health": 220, "hold": 45, "lamp": [-38, 18], "salvage": {"wood": 70, "rope": 6, "iron_ingot": 5},
+			"parts": {
+				"speed": {"name": "Silk sails", "icon": "silk_cloth", "inputs": {"silk_cloth": 16, "rope": 6}},
+				"plates": {"name": "Copper plates", "icon": "copper_ingot", "inputs": {"copper_ingot": 18, "resin": 12}},
+				"room": {"name": "Lower deck", "icon": "storage", "inputs": {"wood": 60, "iron_ingot": 5}},
+				"lamp": {"name": "Lantern", "icon": "torch", "inputs": {"glass": 2, "copper_ingot": 1}}}}
+	}
+}

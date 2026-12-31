@@ -79,6 +79,7 @@ func set_open(value: bool) -> void:
 		_world.storage_menu.set_open(false)
 		_world.talk_menu.set_open(false)
 		_world.settlement_menu.set_open(false)
+		_world.boat_menu.set_open(false)
 		_world.minimap.set_full(false)
 		refresh()
 

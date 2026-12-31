@@ -24,6 +24,7 @@ var _edge := TextureRect.new()  # the darker edge of the screen
 var _hint: Label
 var _stamina_bar: ColorRect
 var _warmth_bar: ColorRect
+var _boat_bar: ColorRect       # only on a boat of your own
 var _air_bar: ColorRect        # only while you need it
 var _warmth_icon := TextureRect.new()
 var _effects := Label.new()
@@ -230,6 +231,7 @@ func _build_stats_panel() -> void:
 	_thirst_bar = _bar_row(vb, _small_icon("thirst_full"), Color("5ab0ff"))
 	_stamina_bar = _bar_row(vb, _small_icon("stamina"), Color("ffd23c"))
 	_warmth_bar = _bar_row(vb, _warmth_icon, Color("7ad07a"))
+	_boat_bar = _bar_row(vb, _small_icon("sailing_boat"), Color("d8a060"))
 	_air_bar = _bar_row(vb, _small_icon("air"), Color("8ce0f4"))
 	_root.add_child(p)
 	_effects = _label("", 8, Color("ffb0a0"))
@@ -558,6 +560,15 @@ func _refresh_stats() -> void:
 	if air_row.visible != (GameState.diving or _stats.air < _stats.max_air):
 		air_row.visible = not air_row.visible
 		_stats_box.reset_size()
+	var boat: Dictionary = get_parent().boats.mine() if get_parent().boats != null else {}
+	var boat_row := _boat_bar.get_parent().get_parent() as Control
+	if boat_row.visible == boat.is_empty():
+		boat_row.visible = not boat.is_empty()
+		_stats_box.reset_size()
+	if not boat.is_empty():
+		var share: float = boat["health"] / BoatDefs.most_health(boat)
+		_boat_bar.size.x = ceilf(BAR.x * share)
+		_boat_bar.color = Color("ff5466") if share < Boats.LOW else Color("d8a060")
 	_air_bar.size.x = ceilf(BAR.x * _stats.air / _stats.max_air)
 	_air_bar.color = Color("ff5466") if _stats.air < _stats.max_air * Balance.num("diving", "low") else Color("8ce0f4")
 	_worn.visible = GameState.worn != ""

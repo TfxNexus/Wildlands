@@ -9,7 +9,7 @@
 		{"id": "metal", "name": "Ore and metal", "title": "Metal", "icon": "iron_ingot", "how": "Ore, ingots, coal and gems", "ids": ["ore", "coal"], "groups": ["rough_gem", "cut_gem"], "ends": ["_ore", "_ingot"]},
 		{"id": "cloth", "name": "Cloth and hides", "icon": "cotton_cloth", "how": "Fibre, wool, cloth, hides and rope", "ids": ["fiber", "hide", "rope"], "groups": ["fiber", "hide", "cloth"]},
 		{"id": "gear", "name": "Tools and armour", "icon": "iron_pickaxe", "how": "What you hold and wear, and arrows", "ids": ["arrow"]},
-		{"id": "built", "name": "Building", "icon": "hammer", "how": "Walls, roofs, furniture and other pieces", "ids": ["roof", "raft", "jug", "banner", "shelf", "sail", "ship_fittings"], "ends": ["_roof", "_shelf", "_trophy"]},
+		{"id": "built", "name": "Building", "icon": "hammer", "how": "Walls, roofs, furniture and other pieces", "ids": ["roof", "raft", "canoe", "sailing_boat", "cargo_ship", "jug", "banner", "shelf", "sail", "ship_fittings"], "ends": ["_roof", "_shelf", "_trophy"]},
 		{"id": "mine", "name": "Only mine", "title": "Mine", "icon": "ruby_gem", "how": "Settlers never touch this one"}
 	]
 }

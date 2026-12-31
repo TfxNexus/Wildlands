@@ -16,6 +16,7 @@ const NOT_STORABLE: Array[String] = ["water"]  # it is inside the waterskin
 
 var is_open := false
 var cell := Vector2i.ZERO
+var boat := {}           # the hold of a boat instead of a chest (boats.gd)
 var cursor := 0          # the address the keyboard is on
 
 var _world: Node2D
@@ -144,8 +145,17 @@ func _new_slot(into: GridContainer, address: int) -> Button:
 	return button
 
 
+func open_hold(of: Dictionary) -> void:
+	_open(Vector2i.ZERO, of)
+
+
 func open_chest(at: Vector2i) -> void:
+	_open(at, {})
+
+
+func _open(at: Vector2i, of: Dictionary) -> void:
 	cell = at
+	boat = of
 	_from = -1
 	_press = -1
 	_hover = -1
@@ -176,7 +186,7 @@ func set_open(value: bool) -> void:
 
 ## The chest's slots (see ChestSlots).
 func slots() -> Array:
-	return GameState.storage.get(cell, ChestSlots.empty())
+	return GameState.storage.get(cell, ChestSlots.empty()) if boat.is_empty() else boat["hold"]
 
 
 ## What the chest holds: {item id: count}.
@@ -186,6 +196,9 @@ func contents() -> Dictionary:
 
 ## Keeps a changed chest. An empty one is forgotten, so it can be broken.
 func _store(box: Array) -> void:
+	if not boat.is_empty():
+		boat["hold"] = box
+		return
 	while box.size() > ChestSlots.SIZE and box[-1] == null:
 		box.pop_back()
 	if ChestSlots.totals(box).is_empty():
@@ -259,7 +272,7 @@ func sort_pack() -> void:
 
 
 func _padded(stacks: Array) -> Array:
-	while stacks.size() < ChestSlots.SIZE:
+	while stacks.size() < (ChestSlots.SIZE if boat.is_empty() else slots().size()):
 		stacks.append(null)
 	return stacks
 
@@ -623,9 +636,9 @@ func _redraw() -> void:
 	for address: int in _order():
 		Hud.mark_slot(_button(address), address == (_from if _from >= 0 else cursor))
 	var rule := StoreRules.rule(cell)
-	_rule_button.visible = Settlement.owns(cell)
+	_rule_button.visible = boat.is_empty() and Settlement.owns(cell)
 	_rule_button.icon = Icons.texture(StoreRules.kind(rule)["icon"])
-	_title.text = "%s  %d/%d" % ["CHEST" if rule == StoreRules.ANY or not _rule_button.visible else StoreRules.title(rule).to_upper(), box.size() - box.count(null), ChestSlots.SIZE]
+	_title.text = "%s  %d/%d" % [Boats.name_of(boat).to_upper(), Boats.full_slots(boat), box.size()] if not boat.is_empty() else "%s  %d/%d" % ["CHEST" if rule == StoreRules.ANY or not _rule_button.visible else StoreRules.title(rule).to_upper(), box.size() - box.count(null), ChestSlots.SIZE]
 	if _from >= 0 and (stack_at(_from) == null or stack_at(_from)[0] != _from_id):
 		_from = -1
 	Hud.fill_slot(_held, [_from_id, _amount] if _from >= 0 else null)

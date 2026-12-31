@@ -14,6 +14,8 @@ const VIEW := Rect2(-620, -420, 1240, 840)   # px: more than the widest view
 const MARGIN := 6                # tiles of the map around it
 const STEP := 4                  # tiles: so far you swim before the map moves along
 const ROOM := 2                  # tiles from land: a pond needs water this deep
+const BOAT_NEAR := 44.0          # px: this close to your boat you can climb into it
+const LINE_LONG := 480.0         # px: the line that leads back to it
 const RAFT_BEHIND := 30.0        # px: the raft floats after you
 const LIGHT: Array[float] = [0.12, 0.55, 1.0]   # by Seabed.clearness()
 const LINE := Color(0.05, 0.16, 0.28, 0.45)
@@ -79,6 +81,7 @@ void fragment() {
 class Above extends Node2D:
 	const LIFE := 1.9
 	var raft := Vector2.INF
+	var boat := {}               # yours, when it is near
 	var mouth := Vector2.ZERO
 	var turn := 0.0
 	var _hull: Texture2D = load("res://assets/art/raft.png")
@@ -102,8 +105,14 @@ class Above extends Node2D:
 	func clear() -> void:
 		_bubbles.clear()
 		raft = Vector2.INF
+		boat = {}
 
 	func _draw() -> void:
+		if not boat.is_empty():
+			draw_line(boat["at"], mouth, LINE, 1.0)
+			draw_set_transform(boat["at"], turn * 0.4)
+			Boats.draw_shadow(self, boat, Color(0.02, 0.10, 0.20, 0.42))
+			draw_set_transform(Vector2.ZERO)
 		if raft != Vector2.INF:
 			draw_line(raft, mouth, LINE, 1.0)
 			draw_set_transform(raft.round(), turn)
@@ -214,6 +223,7 @@ func dive() -> bool:
 
 func _go_under() -> void:
 	_world.fishing.cancel()
+	_world.boats.leave()   # it waits up there
 	GameState.diving = true
 	GameState.boating = true
 	_world.player.set_diving(true)
@@ -230,6 +240,11 @@ func has_raft() -> bool:
 
 ## Onto the raft, which floats over you, or onto land beside you.
 func come_up() -> bool:
+	var boat: Dictionary = _world.boats.near(_world.player.position, BOAT_NEAR)
+	if not boat.is_empty():
+		_leave()
+		_world.boats.board(boat)
+		return true
 	if has_raft():
 		_leave()
 		return true
@@ -238,7 +253,7 @@ func come_up() -> bool:
 		if can_land(at + step):
 			_go_ashore(at + step)
 			return true
-	_world.hud.toast("No raft above you. Swim to land", 2.0)
+	_world.hud.toast("Nothing to climb on up there. Swim to %s" % ("your boat" if not _world.boats.near(_world.player.position, LINE_LONG).is_empty() else "land"), 2.0)
 	return false
 
 
@@ -327,7 +342,9 @@ func _follow(delta: float) -> void:
 	var gap := player.position - _raft_at
 	if gap.length() > RAFT_BEHIND:
 		_raft_at = _raft_at.lerp(player.position - gap.normalized() * RAFT_BEHIND, 1.0 - exp(-3.0 * delta))
-	_above.raft = _raft_at + Vector2(0, -6) if has_raft() else Vector2.INF
+	var boat: Dictionary = _world.boats.near(player.position, LINE_LONG)
+	_above.raft = Vector2.INF if not has_raft() or not boat.is_empty() else _raft_at + Vector2(0, -6)
+	_above.boat = boat
 	_above.turn = sin(Time.get_ticks_msec() / 900.0) * 0.06
 	_above.mouth = player.position + Vector2(player._swim_way.x * 10.0, -15.0 if player._swim_way.x == 0 else -7.0)
 	_above.advance(delta)
@@ -377,7 +394,7 @@ func _pixel(cell: Vector2i) -> Color:
 
 ## Right click or F: takes what lies there, or walks out onto land. Nothing else works.
 func reach(cell: Vector2i) -> void:
-	if _world.seabed.use(cell):
+	if _world.boats.open_sunk(cell) or _world.seabed.use(cell):
 		return
 	if can_land(cell):
 		_go_ashore(cell)

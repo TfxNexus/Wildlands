@@ -62,6 +62,8 @@ var landmarks: Landmarks
 var inside: Interior        # tunnels in the hills
 var bridges: Bridges
 var carts: Carts
+var boats: Boats
+var boat_menu: BoatMenu
 var lifts: Lifts
 var hazards: Hazards
 var cave_ins: CaveIns
@@ -206,6 +208,7 @@ func _ready() -> void:
 		else:
 			_note_deck(cell, WorldData.top(GameState.places[cell]))
 	inside = Interior.new(self)
+	boats = Boats.new(self)
 	marker = AimMarker.new(self)
 	add_child(marker)
 	landmarks.draw()
@@ -215,11 +218,12 @@ func _ready() -> void:
 		# zero means "no saved spot" (just sailed, or a bed with nowhere to stand)
 		player.set_boating(map != null and GameState.boating)
 		level = GameState.player_level if map != null else 0
-		if GameState.player_position != Vector2.ZERO and (GameState.creative or can_stand(GameState.player_position)):
+		if GameState.player_position != Vector2.ZERO and (GameState.creative or can_stand(GameState.player_position, false)):
 			player.position = GameState.player_position
 		else:
 			level = 0
 	add_child(player)
+	player.set_boat(boats.mine() if player.boating else {})
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
 	seabed = Seabed.new(self)
 	_chunks = ChunkRenderer.new(self)
@@ -326,6 +330,9 @@ func _ready() -> void:
 	settlement_menu = SettlementMenu.new(self)
 	add_child(settlement_menu)
 	settlement_menu.toggled.connect(_on_storage_toggled)
+	boat_menu = BoatMenu.new(self)
+	add_child(boat_menu)
+	boat_menu.toggled.connect(_on_storage_toggled)
 	people = People.new(self)
 	add_child(people)
 	small_life = SmallLife.new(self)
@@ -405,6 +412,7 @@ func _process(delta: float) -> void:
 	bridges.update()
 	carts.update(delta)
 	diving.update(delta)
+	boats.update(delta)
 	if map != null:
 		map.update(open_air(player.position + creative.away))
 	_chunks.fade_around(player.position, _points_of_interest())
@@ -750,11 +758,13 @@ func can_move_to(world_pos: Vector2) -> bool:
 
 
 ## The right kind of tile for the player: water on the raft, open ground on foot.
-func can_stand(world_pos: Vector2) -> bool:
+func can_stand(world_pos: Vector2, minds_rocks: bool = true) -> bool:
 	var cell := world_to_cell(world_pos)
 	if player.diving:
 		return diving.can_swim(cell) or diving.can_land(cell)
-	return get_tile(cell) == T.WATER and not heights.is_cliff(cell) if player.boating else TileDefs.is_walkable(get_tile(cell)) and not heights.is_cliff(cell)
+	if player.boating:
+		return get_tile(cell) == T.WATER and not heights.is_cliff(cell) and not (minds_rocks and seabed.is_rock(world_pos))
+	return TileDefs.is_walkable(get_tile(cell)) and not heights.is_cliff(cell)
 
 
 ## Slimes and animals can't use doors.
@@ -875,7 +885,7 @@ func _on_boss_touched(amount: float, from: Vector2) -> void:
 
 
 func _take_hit(amount: float, from: Vector2) -> void:
-	if is_over() or player.is_invulnerable():
+	if is_over() or player.is_invulnerable() or boats.takes(amount):
 		return
 	var blocked := shield.block(from)
 	player.start_hit_recovery(from)  # before the damage, so dying can clear it

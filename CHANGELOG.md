@@ -11,6 +11,9 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
 **The sea (3.1)**
+- **Three boats of your own:** a quick **canoe**, a fast **sailing boat** and a **cargo ship** with a big hold. They stay where you leave them, and the maps show where that is.
+- **Boats have health.** Sharks and the new **rocks in the sea** harm the boat instead of you. Mend it with wood and resin. A boat that sinks takes its cargo to the bottom, where you can dive for it.
+- **Build into your boat:** a better sail or paddle, copper plates, more room, a lantern for the night. Right click the boat you are on to open its page.
 - **Dive (H):** from the raft or the shore down to the bottom of the sea. You swim among the weed, coral and wrecks you saw from above, with the shadow of your raft over you. H again brings you up, or just swim onto the beach.
 - **Watch your air:** it lasts 40 seconds, and a new bar shows it. A **diving mask** and a copper **diving helmet** give more, **flippers** make you faster, and bubbles rising from the ground let you breathe on the spot.
 - **Only divers find** sponges, sea fans, sunken chests and what is left in the hold of a sunken ship. Sharks notice you down there too.
@@ -18,7 +21,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Reach in from the raft or the shore:** right click takes seaweed, coral, shells and, with luck, a pearl from a giant clam. They grow back after some days.
 - **Sunken ships** lie on sandbanks. Each holds three hauls of cargo: ship fittings, metal, rope, sometimes gold.
 - **New things to make:** dried seaweed, compost from seaweed and shells, and a pearl ring that brings rare fish to any rod. Traders pay well for coral and pearls.
-- Creative mode: "Nearest reef", "Nearest sunken ship" and "Nearest sea floor".
+- Creative mode: "Nearest reef", "Nearest sunken ship", "Nearest sea floor" and "Nearest sea rocks".
 
 **Your own settlement (3.0)**
 - **Settlement banner:** plant it on open ground and the land around it is yours. It gets a name, which you can change, and a flag in one of six colours.

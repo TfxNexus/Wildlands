@@ -144,8 +144,8 @@ func craft(recipe: Dictionary, times: int = 1) -> void:
 		if ItemDefs.slot(made) != "" and _world.survival.is_upgrade(made):
 			_world.survival.wear(made)
 			return
-		if made == "raft":
-			_world.hud.toast("Hold the raft and right click %s!" % ("water" if _world.map != null else "the sea"), 4.0)
+		if made == "raft" or BoatDefs.is_boat(made):
+			_world.hud.toast("Hold the %s and right click %s!" % [ItemDefs.display_name(made).to_lower(), "water" if _world.map != null else "the sea"], 4.0)
 		else:
 			_world.hud.toast("Crafted %s%s" % [ItemDefs.display_name(made), " x%d" % amount if amount > 1 else ""] + saved)
 	elif Crafting.is_capped(recipe, _world.inventory):

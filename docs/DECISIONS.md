@@ -365,7 +365,7 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Context:** The 2.0 spec asks for shoals, turtle, jellyfish and a deep-sea shark, and says hostile ones can hit the boat. The raft has no health of its own.
 - **Decision:** Water creatures stay in water at least their `min_depth` deep. Jellyfish and sharks hurt the player only while aboard: a hit on the raft is a hit on you, with the usual knockback and safe window. Sharks need two tiles of water, so the shallows are safe; they swim off after each bite and are slower than the raft. Shoals can't be hit; a cast within about two tiles of one always bites and gives two fish. Water life is not saved and has no elites, like wildlife. Art is script-drawn (`tools/draw_water_life.py`).
 - **Consequences:** A raft with its own health, or creatures that leave the water (crabs already do), can come later.
-- **Later:** Boats get their own health in 3.1, so hits will land on the boat.
+- **Later:** Since 3.1 hits land on the boat, except on the raft (D-148).
 
 ---
 
@@ -1207,3 +1207,17 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **One key** (H, can be changed) for down and up, because right click already takes things and goes ashore.
 - **Not on the old fixed islands,** where the raft only sails away.
 - **Rejected:** a seabed cut into level -1 for new worlds only (two kinds of world, and digs under the sea would open into water); swimming at the surface without a raft (the raft would lose its point); cold water as a second danger (air is enough to watch).
+
+## D-148: Boats stay in the world, the raft stays in your bag
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.1. Changes D-053
+- **Context:** The raft is in your bag, can't break and carries nothing. The spec asks for boats that are placed, with health, a hold and upgrades.
+- **The raft stays as it is:** the way across the first water, from early on. On it a shark still bites you, which is a reason to build something better.
+- **Each boat has one strength:** the canoe is cheap and nimble, the sailing boat is the fastest, the cargo ship carries most and holds out longest, but is slow to start and to stop.
+- **A boat is a thing of its own** with a place, not a tile and not an item with a count. So it can lie anywhere, remember its health and hold, and be moved. It becomes an item again only when it is whole and empty; what you built in comes back as materials.
+- **Losing a boat hurts, but is never the end.** You float on its planks like on a raft. The cargo waits on the bottom, for as long as you need, which gives diving a purpose.
+- **Rocks, not coasts, do harm.** Landing should be easy, so only rocks out at sea hurt, and only at speed. They come from the seed, so old worlds have them too. Divers swim past them.
+- **Five views, eight directions.** Sails turn less than the hull, so they never look like a thin line. A sail in front of you is thin around you.
+- **One page for all of it,** on the button you already use for things: right click the boat. It opens on open water too, so nobody has to search for it.
+- **Rejected:** wind (nothing in the game shows it yet; 3.4 brings weather), boats that hit each other (annoying in a harbour), harm while a boat lies at anchor (you would come home to a wreck).
