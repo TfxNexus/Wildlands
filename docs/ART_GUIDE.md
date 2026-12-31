@@ -29,6 +29,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../kitchen.png` | 800×96 | 32 px cells, the tile at the bottom in the middle. Cooking pot (4 pictures), oven (4 pictures), drying rack: empty, then meat, fish and fruit, each 1 to 4 pieces fresh and 1 to 4 dry (`draw_kitchen.py`, run it after `draw_keeping.py`; the food itself is drawn by `draw_meals.py`). The shadow is painted in |
 | `../field_things.png` | 240×144 | 48 px cells, the tile at the bottom in the middle. Scarecrow (3 looks), sprinkler and large sprinkler (4 pictures of the turning head, then one with an empty tank). `draw_greenhouse.py`, which also adds the row of glass to `walls.png`, `low_walls.png` and `roofs.png` |
 | `../settlement.png` | 288×432 | 48 x 72 px cells, the tile at the bottom in the middle. The settlement banner: a row for each of six colours, six pictures of the flag in the wind. `draw_settlement.py` |
+| `../guard_tower.png` | 96×96 | 48 x 96 px cells, the tile at the bottom in the middle: loaded, without arrows. `tools/draw_defence.py` |
+| `../defence.png` | 72×48 | 24 px cells, the tile at the bottom in the middle. Rows: spike trap (in, half out, out), sticky trap (3 looks). `tools/draw_defence.py` |
 | `../cave_plants.png` | 96×288 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
 | `../prison.png` | 32×32 | 16×32 px cells: a piece of prison bars that joins its neighbours, an open cell door (`draw_prison.py`) |
 | `../carts.png` | 128×64 | 32 px cells. Rows: mine cart, chest cart. Columns: across, up and down, then their near sides that go over the rider (`draw_mine_things.py`) |

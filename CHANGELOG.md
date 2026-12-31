@@ -28,6 +28,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Everyone has a wish:** flowers, books, a light, a fire, a table, something on the wall or animals near their bed.
 - **Unhappy ones leave,** but tell you two days before. Help them, talk to them or bring a gift, and they stay. Who left can be asked again.
 - Settlers now eat a cooked meal if there is one, still the plainest first. Lock what you want to keep.
+- **Raids:** from a village on, raiders come every 6 to 9 days. You hear of it at dawn, a day before, with how many and from which side, and the map shows it. They want what is in your chests, grab a handful and run; beat them and they drop it.
+- **Guard towers** shoot at enemies 8 tiles around, over walls. Right click to load arrows; on your land they take more from your chests.
+- **Spike traps** hurt enemies, **sticky traps** hold them up. You, your settlers and your animals know where they are.
+- **Guards** stay awake when raiders come and go after them. Raiders hack through wood; stone walls, doors and gates hold.
+- **While you are away** your defence is counted against the raiders. Strong enough, and the prize is in your chests; otherwise a few things are gone. Nothing is ever wrecked while you are away.
+- **"Defence",** a new page of the banner, puts your defence next to theirs and says what to add.
+- **Raids can be off, normal or hard,** in Settings (Play) or on that page.
 - The guard fights what comes onto your land.
 - Creative mode: "A camp around you", "5 settlers more", "Three chests, mixed up", "Settlers work a day", "Change their mood" and "Raise your settlement" on the Tests tab.
 - Fixed: icons in the journal and on the map could show as white squares until you found something new.

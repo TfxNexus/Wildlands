@@ -8,6 +8,7 @@ const STEPS := 100    # what goes from nothing to everything is a percentage
 const VERSION := 2    # 1: volume and shake went from 0 to 10
 const NO_LIMIT := 241 # max_fps
 const COLOUR_MODES: Array[String] = ["Off", "Red (protan)", "Green (deutan)", "Blue (tritan)"]
+const RAIDS: Array[String] = ["Off", "Normal", "Hard"]
 const BACKDROPS: Array[String] = ["Blur", "Dark", "Clear"]
 ## name: [section in the file, default, least, most]. Without numbers it is on or off.
 const SAVED := {
@@ -22,7 +23,7 @@ const SAVED := {
 	"saturation": ["colour", 100, 0, 200], "colour_mode": ["colour", 0, 0, 3],
 	"colour_help": ["colour", 100, 0, STEPS], "flashes": ["colour", false],
 	"aim_help": ["input", 1, 0, 2], "run_toggle": ["input", false], "pause_away": ["input", false],
-	"break_walls": ["game", true], "food_spoils": ["game", false],
+	"break_walls": ["game", true], "food_spoils": ["game", false], "raids": ["game", 1, 0, 2],
 }
 
 static var path := "user://settings.cfg"  # a variable so the tests can use their own
@@ -57,6 +58,7 @@ static var run_toggle := false  # press to run instead of holding the key
 static var pause_away := false  # pause when another window comes to the front
 static var break_walls := true  # slimes gnaw through wood, see siege.gd
 static var food_spoils := false # fresh food goes bad, see kitchen.gd
+static var raids := 1           # in RAIDS, see raids.gd
 static var favourites := []     # what is starred in the creative panel: "item:wood", "tile:WALL"
 static var keys := {}  # action -> physical keycode, only the rebound ones (see keybinds.gd)
 static var _loaded := false

@@ -225,6 +225,9 @@ func _build_creatures(middle: Vector2i) -> void:
 	for kind: String in ["slime", "spitter"]:
 		_keep(_world.spawner.spawn_at(spots[next], false, kind == "spitter"), kind)
 		next += 1
+	for kind: String in ["raider", "raid_chief"]:
+		_keep(_world.spawner.add_raider(spots[next], kind == "raid_chief"), kind)
+		next += 1
 	for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
 		_keep(_world.animals.spawn_at(spots[next], def["id"]), def["id"])
 		next += 1

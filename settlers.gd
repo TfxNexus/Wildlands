@@ -387,6 +387,14 @@ func fetch(town: Vector2i, id: String, amount: int) -> bool:
 	return true
 
 
+## A thief takes something out of one chest: [how many, how good].
+func take_from(cell: Vector2i, id: String, amount: int) -> Array:
+	var got := ChestSlots.remove(GameState.storage[cell], id, amount)
+	_forget_empty(cell)
+	_changed(cell)
+	return got
+
+
 ## As storage_menu.gd does, so it can be broken.
 static func _forget_empty(cell: Vector2i) -> void:
 	if ChestSlots.totals(GameState.storage[cell]).is_empty():

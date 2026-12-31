@@ -579,6 +579,9 @@
 		{"id": "scarecrow", "name": "Scarecrow", "hide_empty": true, "info": "Keeps crows off crops, 8 tiles each way"},
 		{"id": "settlement_banner", "name": "Settlement banner", "hide_empty": true, "info": "Claims the land around it: the start of a camp, village, town and city"},
 		{"id": "sprinkler", "name": "Sprinkler", "hide_empty": true, "info": "Waters 3 x 3 tiles when they are dry. Fill it with a watering can"},
-		{"id": "large_sprinkler", "name": "Large sprinkler", "hide_empty": true, "info": "Waters 5 x 5 tiles when they are dry. Fill it with a watering can"}
+		{"id": "large_sprinkler", "name": "Large sprinkler", "hide_empty": true, "info": "Waters 5 x 5 tiles when they are dry. Fill it with a watering can"},
+		{"id": "guard_tower", "name": "Guard tower", "hide_empty": true, "info": "Shoots at enemies up to 8 tiles away. Right click it to load your arrows"},
+		{"id": "spike_trap", "name": "Spike trap", "hide_empty": true, "info": "Hurts enemies that step on it. You and your people know where it is"},
+		{"id": "sticky_trap", "name": "Sticky trap", "hide_empty": true, "info": "Enemies walk over it very slowly. Best in front of a tower"}
 ]
 }

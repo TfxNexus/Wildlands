@@ -18,6 +18,7 @@ const FLAG := Rect2(18, 4, 30, 34)   # in the first cell of settlement.png
 const PLACE := 0
 const PEOPLE := 1
 const STORES := 2
+const DEFENCE := 3
 const PEOPLE_HIGH := 58
 const ACROSS := 9
 
@@ -38,6 +39,7 @@ var _border: Button
 var _wait := 0.0
 var _page := PLACE
 var _stores: StoresPage
+var _defence: DefencePage
 var _tabs: Array[Button] = []
 var _place := VBoxContainer.new()
 var _people := VBoxContainer.new()
@@ -101,7 +103,7 @@ func _ready() -> void:
 	beside.add_child(_about)
 
 	var tabs := _row(box, 2)
-	for i in 3:
+	for i in 4:
 		var tab := _button(tabs, "", show_page.bind(i))
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -109,6 +111,8 @@ func _ready() -> void:
 	_make_people(box)
 	_stores = StoresPage.new(_world)
 	box.add_child(_stores)
+	_defence = DefencePage.new(_world)
+	box.add_child(_defence)
 	_place.add_theme_constant_override("separation", 5)
 	box.add_child(_place)
 	box = _place
@@ -278,17 +282,23 @@ func refresh() -> void:
 	_tabs[0].text = "Settlement"
 	_tabs[1].text = "People (%d of %d)" % [people, Settlers.room(cell)]
 	_tabs[2].text = "Stores"
-	for i in 3:
+	_tabs[3].text = "Defence"
+	for i in 4:
 		_tabs[i].set_pressed_no_signal(_page == i)
 	_place.visible = _page == PLACE
 	_people.visible = _page == PEOPLE
 	_stores.visible = _page == STORES
+	_defence.visible = _page == DEFENCE
 	if _page == PEOPLE:
 		_show_people()
 		return
 	if _page == STORES:
 		_stores.town = cell
 		_stores.refresh()
+		return
+	if _page == DEFENCE:
+		_defence.town = cell
+		_defence.refresh()
 		return
 	_clear(_steps)
 	for i in range(Settlement.CAMP, Settlement.CITY + 1):

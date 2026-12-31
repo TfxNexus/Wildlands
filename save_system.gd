@@ -328,6 +328,15 @@ static func _check(data: Variant) -> String:
 	var sprinklers: Variant = data.get("sprinklers", [])
 	if typeof(sprinklers) != TYPE_ARRAY or not sprinklers.all(func(row: Variant) -> bool: return _is_row(row, 4)):
 		return DAMAGED
+	var towers: Variant = data.get("towers", [])   # optional (3.0)
+	if typeof(towers) != TYPE_ARRAY or not towers.all(func(row: Variant) -> bool: return _is_row(row, 4)):
+		return DAMAGED
+	var raid: Variant = data.get("raid", [])
+	if typeof(raid) != TYPE_ARRAY or not (raid.is_empty() or _is_row(raid, 10)) or not _is_number(data.get("raid_next", 0)):
+		return DAMAGED
+	var last: Variant = data.get("raid_last", [])
+	if typeof(last) != TYPE_ARRAY or not (last.is_empty() or (last.size() == 3 and _is_number(last[0]) and typeof(last[1]) == TYPE_BOOL and typeof(last[2]) == TYPE_STRING)):
+		return DAMAGED
 	for key: String in ["kept", "stalls"]:  # optional (2.9)
 		var rows: Variant = data.get(key, [])
 		if typeof(rows) != TYPE_ARRAY or not rows.all(func(row: Variant) -> bool: return _is_row(row, 9) if key == "stalls" else _is_animal(row)):

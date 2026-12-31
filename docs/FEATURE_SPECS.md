@@ -398,7 +398,7 @@ Life and finds:
 
 - **Jobs:** farmer, woodcutter, miner, cook, smith, builder, hauler, guard, fisher, healer. A settler works from a station or zone and uses shared chests. *Built (D-139):* all but builder and healer, from the first settler on. *Storage (D-140):* each chest has a kind, set for one chest or its whole room; "Only mine" and locked items are left alone. No zones for work: they use every field and station on your land.
 - **Needs:** bed, food, safety, and something they like. Shown as one face, with the reason one click away. *Built (D-139):* bed, food and safety with the reason. *Built (D-141):* the face, and a wish: one thing near their bed.
-- **Raids:** a day's warning, sized to the town's rank, with a prize. Off, normal or hard in Settings.
+- **Raids:** a day's warning, sized to the town's rank, with a prize. Off, normal or hard in Settings. *Built (D-142):* 5, 9 or 14 raiders for a village, town or city, camps are left alone. Away, your defence is counted against them.
 - **Away time:** work is worked out as output over time when you return, limited by storage and supplies, the same way as machines (3.2).
 - At most 25 settlers move at once in view; the rest are shown at work.
 

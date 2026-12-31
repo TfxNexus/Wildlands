@@ -709,5 +709,8 @@
 	"large_sprinkler",
 	"scarecrow",
 	"sprinkler",
-	"settlement_banner"
+	"settlement_banner",
+	"guard_tower",
+	"spike_trap",
+	"sticky_trap"
 ]

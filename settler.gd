@@ -14,6 +14,7 @@ const FACE_FAR := 200.0
 var _target := NONE           # what they stand beside
 var _foe: Enemy
 var _again := 0.0
+var _look_out := 0.0          # seconds until a guard looks for the nearest raider again
 var _feels := Sprite2D.new()  # the face over their head
 
 
@@ -92,9 +93,51 @@ func _ways() -> AStarGrid2D:
 
 func _physics_process(delta: float) -> void:
 	_show_mood()
+	if job() == "guard" and not following and not away and _world.raids.is_on_at(home["town"]):
+		_stand_watch(delta)
+		return
 	if job() == "guard" and not asleep and not following and not away and _fight(delta):
 		return
 	super(delta)
+
+
+## Raiders are here: no guard sleeps, and they find their way to the nearest one.
+func _stand_watch(delta: float) -> void:
+	if asleep:
+		_wake()
+	_again -= delta
+	_swing = maxf(0.0, _swing - delta)
+	_look_out -= delta
+	if _look_out <= 0.0 or not is_instance_valid(_foe) or _foe.is_dying():
+		_look_out = 1.0
+		_foe = null
+		var near := INF
+		for one: Enemy in _world.spawner.enemies():
+			var far := one.position.distance_to(position)
+			if far < near and Settlement.at(_world.world_to_cell(one.position)) == home["town"]:
+				near = far
+				_foe = one
+		_path.clear()
+		if _foe != null and near > HITS * 2.0:
+			_path = _find_path(_world.world_to_cell(_foe.position))
+	if _foe == null:
+		_pose(delta, false)
+		return
+	var way := _foe.position - position
+	if way.length() <= HITS:
+		_face(way)
+		if _again <= 0.0:
+			_again = EVERY
+			_swing = SWING
+			_foe.hurt(DAMAGE, way)
+		_pose(delta, false)
+	elif not _path.is_empty():
+		_walk(delta * 1.8)
+		_pose(delta, true)
+	else:
+		_face(way)
+		_move(way.normalized() * SPEED * 1.8 * delta)
+		_pose(delta, true)
 
 
 ## Goes after a creature on your land. False if there is none.

@@ -78,6 +78,11 @@ static func icon_at(type: String) -> Rect2:
 	return Rect2(maxi(0, _icons.find(info(type)["icon"])) * ICON, 0, ICON, ICON)
 
 
+static func region_of(icon: String) -> Rect2:
+	data()
+	return Rect2(maxi(0, _icons.find(icon)) * ICON, 0, ICON, ICON)
+
+
 ## Draws the icon of a kind of place, centred on `at`.
 static func draw_icon(on: CanvasItem, type: String, at: Vector2, tint: Color = Color.WHITE) -> void:
 	if _sheet == null:

@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 		if _enemies.size() < Difficulty.max_slimes(level):
 			_try_spawn()
 	for e in _enemies:
-		if e.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
+		if not e is Raider and e.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
 			e.despawn()
 
 
@@ -87,8 +87,16 @@ func restore(pos: Vector2, hp: int, elite: bool = false, spits: bool = false, le
 	e.hp = clampi(hp, 1, e.hp)
 
 
-func _add(pos: Vector2, elite: bool, spits: bool = false, on_level: int = 0) -> Enemy:
-	var e: Enemy = Spitter.new() if spits else Enemy.new()
+## Someone who comes to rob a settlement (raids.gd), or just you.
+func add_raider(cell: Vector2i, chief: bool = false) -> Raider:
+	var one := Raider.new()
+	one.chief = chief
+	_add(_world.cell_to_world(cell), chief, false, Levels.of(_world.heights.real(cell)), one)
+	return one
+
+
+func _add(pos: Vector2, elite: bool, spits: bool = false, on_level: int = 0, made: Enemy = null) -> Enemy:
+	var e: Enemy = made if made != null else Spitter.new() if spits else Enemy.new()
 	e.setup(_world)
 	e.position = pos
 	e.level = on_level
@@ -99,7 +107,10 @@ func _add(pos: Vector2, elite: bool, spits: bool = false, on_level: int = 0) -> 
 		e.make_elite()
 	_world.add_child(e)
 	e.touched_player.connect(func(amount: float, from: Vector2) -> void: enemy_touched_player.emit(amount, from))
-	e.died.connect(func() -> void: enemy_slain.emit(e.elite, e.position))
+	if e is Raider:
+		e.died.connect(func() -> void: _world.raids.on_slain(e))
+	else:
+		e.died.connect(func() -> void: enemy_slain.emit(e.elite, e.position))
 	_enemies.append(e)
 	return e
 

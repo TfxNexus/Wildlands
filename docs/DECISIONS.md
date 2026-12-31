@@ -1115,3 +1115,20 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Meals first:** settlers used to eat the plainest food of all. Now that you can lock things (D-140), they take the plainest meal, or a cook would be of no use to them.
 - **Save version stays 8:** the new parts of `folk` are optional.
 - **Rejected:** several bars for each person; friendships and quarrels between settlers (much to follow, little to do about it); strikes.
+
+## D-142: Raids are announced, counted fairly while you are away, and optional
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.0
+- **Context:** A town needs a reason for walls and guards, but coming home must feel good, and not everyone wants to be attacked.
+- **A day's warning:** at dawn you hear how many come the next night and from which side. From a village on, the first after about 3 days, then every 6 to 9 (hard: 4 to 6, and 1.6 times as many). 5, 9 or 14 raiders; towns and cities get a chief.
+- **They come to steal, not to destroy.** They go to the nearest chest, take up to 8 of one thing (never more than half of it) and run. Beaten, they drop it. Chests marked "Only mine" are left alone. Settlers can't be hurt.
+- **Raiders are not slimes:** fire doesn't stop them. They hack through wooden doors, fences and walls (unless "Slimes break wood" is off), on the way that costs least. Stone holds; then they stand outside until dawn.
+- **Away or in the caves, it is counted:** guard 4, loaded tower 3, trap 0.5 (6 at most), a wall 3, against 1 per raider and 3 for a chief. Enough: you win, and the prize goes into your chests. Each point short: one raider gets away with something. No building is damaged. You take part yourself, so at home you can win with less.
+- **The page "Defence"** shows that same sum before they come, so nothing about it is a surprise.
+- **A tower is a machine, not a job:** it needs arrows and nobody in it, and takes them from the chests settlers may use. Its arrows fly over walls and don't miss while the target lives, because a tower that hits your own wall is no fun.
+- **Traps only work on enemies.** Nobody has to remember where they are.
+- **Gates** are the doors and gates there are: creatures can't open them.
+- **Settings:** "Raids on your town" is Off, Normal or Hard. Normal is where it starts.
+- **Save version stays 8:** `towers`, `raid`, `raid_next` and `raid_last` are optional. A raid goes on after loading.
+- **Rejected:** burning houses, wounded settlers, raids without a warning, raids on camps.

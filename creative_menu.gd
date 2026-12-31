@@ -335,6 +335,10 @@ func _build_tests() -> void:
 			_world.hud.toast("Plant a settlement banner first")
 		else:
 			_world.settlement.raise(cell)).tooltip_text = "To the next rank, whatever it still needs"
+	_button(more, "Defences around you", func() -> void:
+		_world.hud.toast("%d towers and traps" % _world.defence.make(_world.world_to_cell(_world.player.position)), 2.5)).tooltip_text = "Two loaded guard towers, spike traps and sticky traps"
+	_button(more, "Raid tomorrow night", _raid.bind(false)).tooltip_text = "On your settlement, announced as usual"
+	_button(more, "Raid right now", _raid.bind(true)).tooltip_text = "On your settlement, at any hour"
 	_button(more, "Fill the sprinklers", func() -> void:
 		_world.hud.toast("%d sprinklers are full" % _world.field_things.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Send crows to your crops", func() -> void:
@@ -348,6 +352,18 @@ func _build_tests() -> void:
 		_world.hud.toast("%d food went bad" % _world.kitchen.spoil())).tooltip_text = "What one dawn does with \"Food goes bad\" on"
 	_button(more, "Solve the ruin near you", _travel.bind(_solve_ruin)).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Reset the ground around you", _reset_around).tooltip_text = "10 tiles each way, as the world was made. Undo works"
+
+
+func _raid(now: bool) -> void:
+	var town: Vector2i = _world.settlement.mine()
+	if town == Settlement.NONE:
+		_world.hud.toast("Plant a settlement banner first")
+	elif _world.raids.is_on():
+		_world.hud.toast("Raiders are here already")
+	elif now:
+		_world.raids.come_now(town)
+	else:
+		_world.raids.announce(town)
 
 
 func _solve_ruin() -> void:
@@ -492,7 +508,7 @@ func star_it(key: String) -> bool:
 
 ## Everything alive, from the data: [id, name, kind].
 static func creatures(world: Node2D) -> Array:
-	var all := [["slime", "Slime", "Night"], ["spitter", "Spitter", "Night"]]
+	var all := [["slime", "Slime", "Night"], ["spitter", "Spitter", "Night"], ["raider", "Raider", "Night"], ["raid_chief", "Raid chief", "Night"]]
 	for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
 		all.append([def["id"], String(def["id"]).capitalize(), ("Deeps" if def.get("region", "") in CaveRegions.DEEP_NAMES else "Caves") if def["biome"] == "cave" else "Land"])
 	for def: Dictionary in WaterLife.defs():

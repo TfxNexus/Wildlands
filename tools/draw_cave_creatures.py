@@ -45,6 +45,7 @@ NEW = {
     "statue": "2a2430 4a414c 6b6066 8d8280 b0a496 d6c9b2", "statuelight": "3c3440 746a6c 98908a b8aea0 d4cab6 f0e8d4",
     "bronze": "3a2620 6b4a30 a07840 d0aa5c f2dc98 fff4cc",
     "ghost": "3c5468 74a0ac 9cc8c8 c0e4da dcf6ea ffffff", "flame": "14606c 1f9a98 4fd6bc a6f7d8 e4fff0 ffffff",
+    "raidhood": "161c30 2a3858 3e5480 5c78a6 86a2c6 b8cce0", "raidcoat": "1e1a22 3a3240 564a58 746672 968894 bcb0b8", "raidplate": "24262e 4a505e 6e7686 949cac bcc4d0 e8eef4",
     "leather": "2a1c1e 4c3430 6c4c3c 8e6a4e b08c68 d0b08a", "hood": "2a1420 5a2030 82303a a84848 c86c5c e49c80",
     "skin": "4a2a28 94604c bc846a d8a688 ecc4a4 fae0c6", "steel": "1e2230 48506a 717c94 9ca8ba c4ced8 f0f6fa", "trousers": "1c1c2c 30344a 464c64 5e667e 7a8498 a0aab8",
     "bone": "3a3038 807270 a89a90 c8bcaa e2d8c2 f8f2e0", "bonedark": "241c28 4a3e48 6a5c60 8a7c78 a89a90 c8bcaa",
@@ -552,6 +553,8 @@ CREATURES = {
     "wisp": (wisp, 48),
     "grave_hound": (bones, 64),
     "bandit": (bandit, 64),
+    "raider": (recoat(bandit, {"hood": "raidhood", "leather": "raidcoat"}), 64),
+    "raid_chief": (giant(recoat(bandit, {"leather": "raidplate", "trousers": "raidcoat"}), 1.25), 72),
 }
 base.CREATURES.update({k: (kind, cell, False) for k, (kind, cell) in CREATURES.items()})
 base.FLOATS += ("shard_bat", "frost_moth", "salt_jelly", "lantern_jelly", "wisp", "rock_golem", "ice_golem", "capling",

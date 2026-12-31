@@ -21,7 +21,7 @@ func save() -> bool:
 	GameState.facing = _world.player.facing
 	var slimes: Array = []
 	for e in _world.spawner.enemies():
-		if not e.is_dying():
+		if not e.is_dying() and not e is Raider:   # those come back by themselves (raids.gd)
 			# the fourth number is flags: 1 elite, 2 spitter, and 4 for each level inside a hill
 			slimes.append([e.position.x, e.position.y, e.hp, int(e.elite) + 2 * int(e is Spitter) + 4 * maxi(0, e.level)])
 	GameState.enemies = slimes

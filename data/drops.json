@@ -318,6 +318,35 @@
 			{"item": "arrow", "min": 2, "max": 4, "chance": 0.4, "rarity": "common"},
 			{"item": "gold_ingot", "min": 1, "max": 1, "chance": 0.12, "rarity": "uncommon"}
 		],
+		"raider": [
+			{"item": "copper_ingot", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"},
+			{"item": "arrow", "min": 2, "max": 4, "chance": 0.5, "rarity": "common"},
+			{"item": "iron_ingot", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"}
+		],
+		"raid_camp": [
+			{"item": "copper_ingot", "min": 3, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "arrow", "min": 6, "max": 10, "chance": 1.0, "rarity": "common"}
+		],
+		"raid_village": [
+			{"item": "iron_ingot", "min": 3, "max": 5, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "gold_ingot", "min": 1, "max": 2, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "arrow", "min": 8, "max": 14, "chance": 1.0, "rarity": "common"},
+			{"item": "wool_cloth", "min": 2, "max": 3, "chance": 0.5, "rarity": "uncommon"}
+		],
+		"raid_town": [
+			{"item": "iron_ingot", "min": 6, "max": 9, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "gold_ingot", "min": 3, "max": 4, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "arrow", "min": 12, "max": 20, "chance": 1.0, "rarity": "common"},
+			{"item": "sapphire_rough", "min": 1, "max": 2, "chance": 0.7, "rarity": "rare"},
+			{"item": "silk_cloth", "min": 2, "max": 4, "chance": 0.6, "rarity": "uncommon"}
+		],
+		"raid_city": [
+			{"item": "iron_ingot", "min": 10, "max": 14, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "gold_ingot", "min": 5, "max": 7, "chance": 1.0, "rarity": "uncommon"},
+			{"item": "arrow", "min": 20, "max": 30, "chance": 1.0, "rarity": "common"},
+			{"item": "ruby_rough", "min": 1, "max": 2, "chance": 1.0, "rarity": "rare"},
+			{"item": "emerald_rough", "min": 1, "max": 2, "chance": 0.7, "rarity": "rare"}
+		],
 		"place_windmill": [
 			{"item": "berries", "min": 4, "max": 8, "chance": 1.0, "rarity": "common"},
 			{"item": "rope", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},

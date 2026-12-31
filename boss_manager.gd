@@ -95,5 +95,8 @@ func _process(_delta: float) -> void:
 	if alive() and boss.position.distance_to(_world.player.position) > LEASH:
 		_world.hud.toast("%s lost interest" % display_name(boss.def["id"]), 2.0)
 		dismiss()
+	if not alive() and _world.raids.is_on():
+		_world.hud.set_boss("Raiders: %d left" % _world.raids.left(), float(_world.raids.left()) / GameState.raid["size"])
+		return
 	_world.hud.set_boss(display_name(boss.def["id"]) if alive() else "",
 		float(boss.hp) / boss.max_hp if alive() else 0.0)

@@ -47,6 +47,7 @@ ICONS = {
     "white lighthouse": "...RRR... hh.ggg.hh hhhgwghhh ...RRR... ...www... ...rrr... ...www... ..rrrrr.. .ttttttt.",
     # people
     "home": "....r.... ...rrr..n ..rrrrr.n .rrrrrrrn rrrrrrrrr .yyyyyyy. .yNNybby. .yNNybby. .yNNyyyy.",
+    "raiders": "s.......s ss.....ss .ss...ss. ..ss.ss.. ...srs... ..rr.rr.. nrr...rrn .nn...nn. n.n...n.n",
     # ways down
     "cave": ".nnnnnnn. nNNNNNNNn nkkkkkkkn nkknnnkkn nkk.n.kkn nkkkkkkkn nkkgkgkkn nkgkkkgkn nkkkkkkkn",
     "sinkhole": ".llllllll llttttlll lttTTTtLl ltkkkkTtL ltkkkkktL lttkkkTtL llttttttL .LlllllL. .........",

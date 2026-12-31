@@ -1,0 +1,9 @@
+{
+	"about": "Raids (raids.gd, D-142). Lists go by rank: claim, camp, village, town, city. 'size': how many raiders, 'hard': times as many on Hard. They come from 'from_rank' on; 'first': days until the first, 'every': days between two, least and most. 'points': what a defence is worth against one raider each, for raids while you are away; 'chief': what a chief is worth.",
+	"from_rank": 2, "size": [3, 3, 5, 9, 14], "hard": 1.6, "chief_from": 3, "chief": 3,
+	"first": 3, "every": [6, 9], "every_hard": [4, 6],
+	"gap": 0.9, "steal": [3, 8], "won": 8, "lost": -10,
+	"tables": ["raid_camp", "raid_camp", "raid_village", "raid_town", "raid_city"],
+	"points": {"tower": 3, "guard": 4, "trap": 0.5, "traps_most": 6, "wall": 3},
+	"sides": ["north", "east", "south", "west"]
+}

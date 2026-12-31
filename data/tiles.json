@@ -374,5 +374,8 @@
 	{"id": 372, "name": "SPRINKLER", "sprinkler": 12, "reach": 1, "walkable": false, "terrain": 5, "biome": "", "map": "d08050", "built": true, "object": {"sheet": "field_things", "row": 1, "col": 0, "variants": 1, "solid": [11, 7, 1]}},
 	{"id": 373, "name": "LARGE_SPRINKLER", "sprinkler": 24, "reach": 2, "walkable": false, "terrain": 5, "biome": "", "map": "8c94a8", "built": true, "object": {"sheet": "field_things", "row": 2, "col": 0, "variants": 1, "solid": [13, 8, 1]}},
 	{"id": 374, "name": "GLASS_WALL", "piece": "glass_wall", "walkable": false, "connects": true, "object": {"sheet": "walls", "row": 19, "col": 0, "variants": 1}, "terrain": 5, "biome": "", "map": "8cc6b8", "built": true},
-	{"id": 375, "name": "SETTLEMENT_BANNER", "claim": true, "reach": 12, "walkable": false, "terrain": 5, "biome": "", "map": "ffd95c", "built": true, "object": {"sheet": "settlement", "row": 0, "col": 0, "variants": 1, "frames": 6, "solid": [12, 6, 1]}}
+	{"id": 375, "name": "SETTLEMENT_BANNER", "claim": true, "reach": 12, "walkable": false, "terrain": 5, "biome": "", "map": "ffd95c", "built": true, "object": {"sheet": "settlement", "row": 0, "col": 0, "variants": 1, "frames": 6, "solid": [12, 6, 1]}},
+	{"id": 376, "name": "GUARD_TOWER", "tower": 40, "reach": 8, "walkable": false, "terrain": 5, "biome": "", "map": "6678a4", "built": true, "object": {"sheet": "guard_tower", "row": 0, "col": 0, "variants": 1, "solid": [18, 10, 4]}},
+	{"id": 377, "name": "SPIKE_TRAP", "trap": "spikes", "walkable": true, "terrain": 5, "biome": "", "map": "7e8aa2", "built": true, "object": {"sheet": "defence", "row": 0, "col": 0, "variants": 1, "flat": true}},
+	{"id": 378, "name": "STICKY_TRAP", "trap": "sticky", "walkable": true, "terrain": 5, "biome": "", "map": "d08c2c", "built": true, "object": {"sheet": "defence", "row": 1, "col": 0, "variants": 3, "flat": true}}
 ]

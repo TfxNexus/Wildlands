@@ -82,6 +82,8 @@ var settlement: Settlement
 var settlement_menu: SettlementMenu
 var settlers: Settlers
 var siege: Siege
+var defence: Defence
+var raids: Raids
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
 var caves: Caves
@@ -159,6 +161,9 @@ func _ready() -> void:
 	settlement = Settlement.new(self)
 	add_child(settlement)
 	siege = Siege.new(self)
+	defence = Defence.new(self)
+	add_child(defence)
+	raids = Raids.new(self)
 	roofs = Roofs.new(self)
 	add_child(roofs)
 	storeys = Storeys.new(self)
@@ -406,6 +411,7 @@ func _process(delta: float) -> void:
 	discoveries.update(delta)
 	settlement.update(delta)
 	settlers.update()
+	raids.update(delta)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)
 	field_things.advance(delta * creative.growth)
@@ -801,6 +807,7 @@ func _on_night_started() -> void:
 	spawner.active = true
 	audio.play_music("night")
 	hud.toast("Night falls. Stay by a campfire!")
+	raids.at_night()
 
 
 func _on_dawn_started() -> void:
@@ -809,6 +816,7 @@ func _on_dawn_started() -> void:
 		spawner.despawn_all()
 		audio.play_music("day")
 	siege.at_dawn()
+	raids.at_dawn()
 	var bad := kitchen.spoil() if GameSettings.food_spoils else 0
 	var level := difficulty_level()
 	if level == Siege.from_level() and siege.is_on():

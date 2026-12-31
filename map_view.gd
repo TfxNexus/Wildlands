@@ -20,6 +20,7 @@ var zoom := 1
 var centre := Vector2.ZERO  # the tile in the middle of the view
 
 var _map: Minimap
+var _raiders: Texture2D       # held here, see discoveries.gd
 var _shown := {}     # cells of found places that have an icon now -> where
 var _textures := {}  # chunk -> [ImageTexture, version]
 var _pressed := false
@@ -75,6 +76,11 @@ func _draw() -> void:
 	var seen := Vector2i(centre.floor())  # the layer being looked at
 	Settlement.draw_on_map(self, Levels.layer(seen), func(cell: Vector2i) -> Vector2: return (Vector2(cell) - centre) * step + size / 2.0, Rect2(Vector2.ZERO, size))
 	_draw_places(seen)
+	if _raiders == null:
+		_raiders = load(Discoveries.SHEET)
+	var raid := Raids.mark()
+	if raid != Settlement.NONE and Levels.layer(seen) == 0 and fmod(Time.get_ticks_msec() / 500.0, 2.0) < 1.5:
+		draw_texture_rect_region(_raiders, Rect2(point_of(raid).floor() - Vector2(5, 5), Vector2(11, 11)), Discoveries.region_of("raiders"))
 	for point: Dictionary in Waypoints.shown_with(seen):
 		Waypoints.draw_icon(self, point["icon"], point["colour"], point_of(point["cell"]))
 	if Levels.layer(here) == Levels.layer(seen) and fmod(Time.get_ticks_msec() / 400.0, 2.0) < 1.4:

@@ -17,6 +17,9 @@ var item := ""             # what can be picked up again, or ""
 var level := Heights.TOP    # how high it was shot from: higher ground stops it
 var look := "arrow"        # "arrow" or "glob"
 var colour := GLOB         # of a glob
+var only: Creature         # shot from a tower at this one: over walls, and it can't miss while that one lives
+var homing := false       # it has one
+var rise := 0.0            # px: how much higher than chest height it began
 
 var _world: Node2D
 var _spent := false
@@ -37,11 +40,15 @@ func advance(delta: float) -> void:
 		return
 	var time := minf(delta, lifetime)
 	lifetime -= time
+	if is_instance_valid(only) and not only.is_dying():
+		var to := only.position - position
+		rise = move_toward(rise, 0.0, rise * minf(1.0, velocity.length() * time / maxf(1.0, to.length())))
+		velocity = to.normalized() * velocity.length()
 	var way := velocity * time
 	var steps := maxi(1, ceili(way.length() / STEP))
 	for i in steps:
 		var next := position + way / steps
-		if blocked(_world, next, level):
+		if not homing and blocked(_world, next, level):
 			_end(Balance.num("bow", "recover_miss"))
 			return
 		position = next
@@ -69,7 +76,12 @@ static func blocked(world: Node2D, pos: Vector2, from_level: int = Heights.TOP) 
 
 
 func _hit() -> bool:
-	if from_player:
+	if homing:
+		if is_instance_valid(only) and not only.is_dying() and only.position.distance_to(position) <= HIT_RADIUS:
+			only.hurt(damage, velocity)
+			_end(0.0)
+			return true
+	elif from_player:
 		for creature: Creature in _world.creatures():
 			if not creature.is_dying() and not _world.apart(creature.level, creature.position) and creature.position.distance_to(position) <= HIT_RADIUS + creature.hit_radius:
 				creature.hurt(damage, velocity)
@@ -97,8 +109,9 @@ func _draw() -> void:
 		draw_circle(LIFT + Vector2(-1, -1), 1.0, colour.lightened(0.6))
 		return
 	var way := velocity.normalized()
-	var tip := LIFT + way * LENGTH * 0.5
-	var tail := LIFT - way * LENGTH * 0.5
+	var lift := LIFT - Vector2(0, rise)
+	var tip := lift + way * LENGTH * 0.5
+	var tail := lift - way * LENGTH * 0.5
 	draw_line(tail, tip, Color(0.1, 0.06, 0.04), 3.0)
 	draw_line(tail, tip, Color("b8803f"), 1.0)
 	draw_line(tip - way * 2.0, tip, Color("ecffff"), 2.0)

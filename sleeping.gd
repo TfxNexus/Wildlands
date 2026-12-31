@@ -21,6 +21,8 @@ func _init(world: Node2D) -> void:
 func why_not() -> String:
 	if not _world.clock.is_night():
 		return "You can sleep once it is dark"
+	if _world.raids.is_on():
+		return "You can't sleep while raiders are here"
 	if enemy_near():
 		return "You can't sleep with enemies near"
 	return ""

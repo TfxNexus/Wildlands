@@ -18,6 +18,10 @@ var kept: Array = []      # animals you keep (keeping.gd)
 var stalls := {}          # cell -> what is in a house, trough or hive of theirs
 var racks := {}           # cell -> what hangs there to dry (kitchen.gd)
 var sprinklers := {}      # cell -> water left in it (field_things.gd)
+var towers := {}          # cell of a guard tower -> arrows in it (defence.gd)
+var raid := {}            # the raid that is coming or going on, see raids.gd
+var raid_next := 0        # the day the next one may be announced, 0: not decided yet
+var raid_last := []       # what became of the last one: [day, won, words]
 var can := 0             # how many tiles the watering can still wets
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
@@ -87,6 +91,10 @@ func new_run() -> void:
 	stalls = {}
 	racks = {}
 	sprinklers = {}
+	towers = {}
+	raid = {}
+	raid_next = 0
+	raid_last = []
 	regrow = {}
 	day = 1
 	time = DayNight.START_TIME
@@ -147,6 +155,10 @@ func next_island(from_day: int) -> void:
 	stalls = {}
 	racks = {}
 	sprinklers = {}
+	towers = {}
+	raid = {}
+	raid_next = 0
+	raid_last = []
 	regrow = {}
 	laid = {}
 	storage = {}
@@ -252,6 +264,10 @@ func save_game() -> bool:
 		"stalls": Keeping.stall_rows(stalls),
 		"racks": Kitchen.to_rows(racks),
 		"sprinklers": FieldThings.to_rows(sprinklers),
+		"towers": FieldThings.to_rows(towers),
+		"raid": Raids.to_row(raid),
+		"raid_next": raid_next,
+		"raid_last": raid_last,
 		"boon": [stats.boon, stats.boon_left],
 		"regrow": timers,
 		"enemies": enemies,
@@ -308,6 +324,7 @@ func load_game() -> String:
 	kept = Keeping.from_rows(data.get("kept", []), stalls)
 	racks = Kitchen.from_rows(data.get("racks", []), places)
 	sprinklers = FieldThings.from_rows(data.get("sprinklers", []), places)
+	towers = Defence.from_rows(data.get("towers", []), places)  # optional (3.0)
 	can = clampi(int(data.get("can", 0)), 0, int(Balance.num("farm", "can")))
 	for row in data["regrow"]:
 		regrow[Levels.from_row(row)] = float(row[3])
@@ -334,6 +351,9 @@ func load_game() -> String:
 	found = Discoveries.from_rows(data.get("found", []))  # optional (2.8)
 	Settlement.from_rows(data.get("settlements", []))  # optional (3.0)
 	Settlers.from_rows(data.get("folk", []))  # optional (3.0)
+	raid = Raids.from_row(data.get("raid", []))  # optional (3.0)
+	raid_next = int(data.get("raid_next", 0))
+	raid_last = data.get("raid_last", [])
 	StoreRules.from_save(data.get("store_rules", []), data.get("kept_items", []))  # optional (3.0)
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))
