@@ -62,6 +62,7 @@ var worn: String:        # the body slot
 var totals := {}         # this run's numbers, for the stats screen
 var island := 1
 var look := {}           # how you look: names from data/characters.json (character_art.gd)
+var diving := false      # under water (diving.gd); then boating is true as well
 var boating := false     # on the raft (endless map)
 var riding := false      # in a mine cart (carts.gd)
 var creative := false    # creative mode (creative.gd)
@@ -129,6 +130,7 @@ func new_run() -> void:
 	totals = {}
 	island = 1
 	boating = false
+	diving = false
 	riding = false
 	creative = false
 	hardcore = false
@@ -224,6 +226,8 @@ func save_game() -> bool:
 		"island": island,
 		"look": look,
 		"boating": boating,
+		"diving": diving,
+		"air": stats.air,
 		"riding": riding,
 		"slots": inventory.layout(),
 		"selected": inventory.selected,
@@ -376,6 +380,8 @@ func load_game() -> String:
 	island = int(data["island"])
 	look = CharacterArt.repaired(data.get("look", {}))  # optional (2.2)
 	boating = bool(data.get("boating", false))  # optional
+	diving = boating and bool(data.get("diving", false))  # optional (3.1)
+	stats.air = clampf(float(data.get("air", stats.air)), 0.0, 1000.0)
 	riding = bool(data.get("riding", false))  # optional (2.7)
 	creative = bool(data.get("creative", false))
 	hardcore = bool(data["hardcore"])

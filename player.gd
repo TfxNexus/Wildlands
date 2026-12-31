@@ -11,6 +11,7 @@ signal walked(tiles: float)
 signal changed_clothes
 signal cycled_piece
 signal dropped(whole_stack: bool)
+signal dived
 
 const SPEED := 80.0
 const SLIP := 6.0         # px: how far off centre you may be and still get through a gap
@@ -18,6 +19,7 @@ const SAIL_SPEED := 1.45  # times that with a sail in your bag
 const BOAT_SPEED := 1.4   # times walking speed
 const FRAME := CharacterArt.CELL
 const FLY_HEIGHT := 7.0
+const SWIM_HEIGHT := 6.0     # px over the bottom of the sea
 const SEAT_LIFT := -4.0       # px: a seat is higher than the floor
 const SPRITE_OFFSET := Vector2(0, -13)  # feet land near the node's origin
 const CHEST := Vector2(0, -9)           # where swings and shots come from
@@ -56,6 +58,11 @@ var climb_scale := 1.0   # slower on a ladder
 var sprint_scale := 1.0
 ## True on the raft: moves over water only (see run_flow.gd).
 var boating := false
+## Under water (diving.gd). You are `boating` too, as all that needs dry land is out of the question.
+var diving := false
+var swim_scale := 1.0
+var _swim_time := 0.0
+var _swim_way := Vector2i.ZERO
 ## Creative mode cheats (creative.gd).
 var noclip := false:       # flying: over and through everything
 	set(value):
@@ -243,7 +250,7 @@ static func pose_frame(pose: String, t: float, count: int) -> int:
 
 func _update_animation(moving: bool) -> void:
 	# paddling, you look where the raft goes; otherwise where you face
-	var look := _boat.heading if boating and _boat.paddling and _pose_left <= 0.0 else facing
+	var look := _swim_way if _swim_way != Vector2i.ZERO and _pose_left <= 0.0 else _boat.heading if boating and _boat.paddling and _pose_left <= 0.0 else facing
 	var dir_name := "down"
 	if look.y < 0:
 		dir_name = "up"
@@ -273,7 +280,11 @@ func _update_animation(moving: bool) -> void:
 	elif not boating and (held_item != "" or equipment.has("off")):
 		stance = "hold"
 	var anim := stance + ("" if stance != "" else "idle")
-	if moving:
+	_sprite.speed_scale = 1.0
+	if diving:   # kicking, or treading water
+		anim = "walk"
+		_sprite.speed_scale = 0.4 if _swim_way == Vector2i.ZERO else 0.9
+	elif moving:
 		anim = stance + ("run" if sprint_scale > 1.2 and not guarding else "walk")
 	anim += "_" + dir_name
 	if _sprite.animation != anim or not _sprite.is_playing():
@@ -349,9 +360,28 @@ void fragment() {
 
 func set_boating(on: bool) -> void:
 	boating = on
+	diving = false
+	_swim_way = Vector2i.ZERO
+	_sprite.rotation = 0.0
 	_shadow.visible = not on
 	_boat.set_aboard(on, facing)
 	_sprite.position = _rest()
+
+
+## Off the raft and under it, or back on.
+func set_diving(on: bool) -> void:
+	set_boating(true)
+	diving = on
+	if on:
+		_boat.set_aboard(false, facing)
+		_shadow.visible = true
+
+
+## Going sideways you lie flat in the water.
+func _swim(dir: Vector2, delta: float) -> void:
+	_swim_time += delta
+	_sprite.position = SPRITE_OFFSET - Vector2(0, SWIM_HEIGHT + roundf(sin(_swim_time * 2.4) * 1.6))
+	_sprite.rotation = PI / 2.0 * _swim_way.x if _pose_left <= 0.0 else 0.0
 
 
 ## Where the picture hangs from the feet: a little higher while you fly.
@@ -362,6 +392,7 @@ func _rest() -> Vector2:
 ## Called by the world when health reaches zero.
 func set_dead() -> void:
 	stand_up()
+	_sprite.rotation = 0.0
 	dead = true
 	set_physics_process(false)
 	_invulnerable = 0.0
@@ -399,6 +430,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		placed.emit()
 	elif event.is_action_pressed("cycle"):
 		cycled_piece.emit()
+	elif event.is_action_pressed("dive"):
+		dived.emit()
 	elif event.is_action_pressed("drop"):
 		var key := event as InputEventWithModifiers
 		dropped.emit(key != null and key.ctrl_pressed)
@@ -566,7 +599,10 @@ func _physics_process(delta: float) -> void:
 		carried.carry(steer, delta)
 		return
 	if locked:
-		if boating:
+		if diving:
+			_swim_way = Vector2i.ZERO
+			_swim(Vector2.ZERO, delta)
+		elif boating:
 			_ride(Vector2.ZERO, false, delta)  # keeps bobbing behind open menus
 		_update_animation(false)
 		return
@@ -582,8 +618,10 @@ func _physics_process(delta: float) -> void:
 			facing = Vector2i(int(signf(dir.x)), 0)
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
+	if diving:
+		_swim_way = Vector2i.ZERO if dir == Vector2.ZERO else Vector2i(int(signf(dir.x)), 0) if absf(dir.x) > absf(dir.y) else Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
-	var step := dir * SPEED * speed_scale * climb_scale * (BOAT_SPEED * (SAIL_SPEED if _boat.has_sail else 1.0) if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else 1.0) * cheat_speed * delta
+	var step := dir * SPEED * speed_scale * climb_scale * (swim_scale if diving else BOAT_SPEED * (SAIL_SPEED if _boat.has_sail else 1.0) if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else 1.0) * cheat_speed * delta
 	var world := get_parent()
 	if aim != Vector2i.ZERO and not dead and not locked:
 		facing = aim
@@ -606,7 +644,9 @@ func _physics_process(delta: float) -> void:
 		world.ledges.push(way, Vector2(way).dot(position - before) <= 0.0, delta)
 	else:
 		world.ledges.push(Vector2i.ZERO, false, delta)
-	if boating:
+	if diving:
+		_swim(dir, delta)
+	elif boating:
 		_ride(dir, position != before, delta)
 	elif position != before:
 		walked.emit(position.distance_to(before) / 16.0)

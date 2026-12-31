@@ -131,6 +131,10 @@ static func chunk_of(cell: Vector2i) -> Vector2i:
 	return Vector2i(floori(cell.x / float(CHUNK)), floori(cell.y / float(CHUNK)))
 
 
+func drawn() -> Array:
+	return _loaded.keys()
+
+
 func is_drawn(cell: Vector2i) -> bool:
 	return _loaded.has(chunk_of(cell))
 

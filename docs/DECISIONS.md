@@ -1193,3 +1193,17 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Some things are only to look at:** starfish, pebbles, rocks. The white square shows what can be taken.
 - **For diving later:** the same function (`thing_at`) says what lies where, so the seabed you will walk on can match what you saw from the raft.
 - **Rejected:** a tile for each thing (saves would grow, and water would no longer be water); a tool for reaching in; the seabed pack of ASSET_PLAN (its terms forbid sharing it in a public repository).
+
+## D-147: Diving is a state on the surface cells, not level -1
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.1
+- **Context:** The plan was to make the seabed part of level -1. But the caves on level -1 already run under the sea, and older saves may have tunnels, chests and mines there.
+- **You stay on the cells of the surface.** Under water, what you swim over is what `seabed.gd` shows from above, and the caves lie deeper still. Nothing in a save moves, and old worlds can be dived in at once.
+- **Diving counts as being on the raft** (`boating`) for everything else. All that needs dry land (building, farming, doors, talking) was already off there, so few places had to learn about it. An older version that opens the save finds you on the raft.
+- **The floor is drawn over the land,** then things, sea creatures, you, and the murk. So nothing that stands on land or flies has to be hidden one by one. Where land begins, you see the light of the surface.
+- **What you can't see from the raft is worth the dive.** Deep water has things of its own, and a sunken ship keeps two hauls for divers.
+- **Fair ways out:** the raft follows you, so with one you can come up anywhere. Without one you swim to land. Air gives a warning at a quarter, and springs of bubbles refill it.
+- **One key** (H, can be changed) for down and up, because right click already takes things and goes ashore.
+- **Not on the old fixed islands,** where the raft only sails away.
+- **Rejected:** a seabed cut into level -1 for new worlds only (two kinds of world, and digs under the sea would open into water); swimming at the surface without a raft (the raft would lose its point); cold water as a second danger (air is enough to watch).

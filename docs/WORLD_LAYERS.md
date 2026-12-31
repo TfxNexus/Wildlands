@@ -13,8 +13,8 @@ The world has seven levels, from -3 to 3. A hill is solid ground up to its top. 
    3   peaks, tower tops                 /\
    2   high shelves, second upper floor /  \___        ______
    1   hills, first upper floor     ___/       \======|house|   <- bridge at level 1
-   0   ground, sea, inside of hills /  [cave]    \_____|house|_____ ~~~~ sea ~~~~
-  -1   Caves, cellars, seabed          [ | hall ]      |cellar|          seabed
+   0   ground, sea, inside of hills /  [cave]    \_____|house|_____ ~~~~ sea ~~~~ (you dive to its bottom, D-147)
+  -1   Caves, cellars                  [ | hall ]      |cellar|
   -2   Deeps                             [ | sunless sea ]
   -3   the Core                             [ magma ]
 ```
@@ -25,7 +25,7 @@ The world has seven levels, from -3 to 3. A hill is solid ground up to its top. 
 | 2 | High shelves | Second upper floor |
 | 1 | Hills, plateaus | First upper floor, bridges, wall walks, treehouses |
 | 0 | Ground, water surface, inside of hills | Houses, roads |
-| -1 | Caves; seabed under the sea | Cellars, mines |
+| -1 | Caves, also under the sea (the seabed you dive to belongs to level 0, D-147) | Cellars, mines |
 | -2 | Deeps | Deep bases, lifts |
 | -3 | The Core | Late game |
 

@@ -8,7 +8,7 @@ const VERSION := 2  # of the default keys: see upgrade()
 const CHANGED_IN_2: Array[String] = ["interact", "inventory", "eat", "drink", "heal", "clothes", "place", "cycle", "pickup"]
 
 ## Actions added after players may have given their default key to something else.
-const ADDED := {"drop": KEY_Q, "map_zoom": KEY_X, "view_in": KEY_EQUAL, "view_out": KEY_MINUS, "build_shape": KEY_T, "build_kind": KEY_G, "build_page": KEY_V, "journal": KEY_J}
+const ADDED := {"drop": KEY_Q, "map_zoom": KEY_X, "view_in": KEY_EQUAL, "view_out": KEY_MINUS, "build_shape": KEY_T, "build_kind": KEY_G, "build_page": KEY_V, "journal": KEY_J, "dive": KEY_H}
 
 const NO_KEY := "none"
 ## Keys that are known by their sign, not by a word.
@@ -25,7 +25,7 @@ const ACTIONS := [
 	["inventory", "Inventory", KEY_E], ["craft", "Craft", KEY_C],
 	["map", "Map", KEY_M], ["map_zoom", "Map zoom", KEY_X], ["journal", "Journal", KEY_J],
 	["view_in", "Zoom in", KEY_EQUAL], ["view_out", "Zoom out", KEY_MINUS],
-	["smart_aim", "Aim help", KEY_Z],
+	["smart_aim", "Aim help", KEY_Z], ["dive", "Dive / come up", KEY_H],
 	["eat", "Eat", KEY_NONE], ["drink", "Sip", KEY_NONE],
 	["heal", "Heal", KEY_NONE], ["clothes", "Wear", KEY_NONE],
 	["cycle", "Pick piece", KEY_NONE],

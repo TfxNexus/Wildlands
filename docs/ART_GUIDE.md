@@ -34,8 +34,9 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../trade.png` | 96×64 | 48 x 64 px cells, the tile at the bottom in the middle: trading post, boat landing. `tools/draw_trade.py` |
 | `../works.png` | 800×640 | 160 x 160 px cells, the foot in the middle and 6 px from the bottom. Rows: harbour, market, great hall, lighthouse. Columns: marked ground, walls, roof, finished, and for the market only its ground. `tools/draw_works.py` |
 | `../cargo_boat.png` | 192×88 | 96 x 88 px cells, the bow to the right: the whole boat, then only its near side, which hides the feet of who steers. `tools/draw_trade.py` |
-| `../seabed.png` | 128×608 | 32 x 32 px cells, a row for each thing on the bottom, 4 steps of swaying across; the foot 23 px from the top. Everything under water is drawn as usual, then mixed with the blue of the water, without black lines (`wet()`). `tools/draw_seabed.py` |
+| `../seabed.png` | 128×736 | 32 x 32 px cells, a row for each thing on the bottom, 4 steps of swaying across; the foot 23 px from the top. Everything under water is drawn as usual, then mixed with the blue of the water, without black lines (`wet()`). `tools/draw_seabed.py` |
 | `../sunken.png` | 288×80 | 96 x 80 px cells: three sunken ships. `tools/draw_seabed.py` |
+| `../sea_floor.png` | 256×128 | The ground under water, two pieces that repeat without a seam: pale sand, dark silt. `diving.gd` mixes them by how much light gets down. `tools/draw_diving.py` (also the icons of the gear) |
 | `../shoal.png` | 64×272 | Pale sand under water, laid out like `water.png` (run it again when the deep patches there change). `tools/draw_seabed.py` |
 | `../cave_plants.png` | 96×288 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
 | `../prison.png` | 32×32 | 16×32 px cells: a piece of prison bars that joins its neighbours, an open cell door (`draw_prison.py`) |

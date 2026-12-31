@@ -13,7 +13,7 @@ func _init(world: Node2D) -> void:
 
 
 func eat() -> void:
-	if _world.is_over() or _world.stats.hunger >= SurvivalStats.MAX_HUNGER:
+	if _world.is_over() or _is_under() or _world.stats.hunger >= SurvivalStats.MAX_HUNGER:
 		return
 	var id := best_food()
 	if id == "":
@@ -45,7 +45,7 @@ func best_food() -> String:
 
 ## Eats or drinks one of an item and applies everything it does.
 func consume(id: String) -> void:
-	if not _world.inventory.remove(id, 1):
+	if _is_under() or not _world.inventory.remove(id, 1):
 		return
 	var stats: SurvivalStats = _world.stats
 	var kitchen: bool = ItemDefs.food_value(id) > 0.0 and _world.rooms.here("kitchen")
@@ -69,7 +69,7 @@ func consume(id: String) -> void:
 
 ## H: uses the first healing item you carry. Salve also cures poison.
 func heal() -> void:
-	if _world.is_over() or (_world.stats.health >= SurvivalStats.MAX_HEALTH and _world.stats.poison <= 0.0):
+	if _world.is_over() or _is_under() or (_world.stats.health >= SurvivalStats.MAX_HEALTH and _world.stats.poison <= 0.0):
 		return
 	for id in ItemDefs.order():
 		if ItemDefs.heal_value(id) > 0.0 and _world.inventory.remove(id, 1):
@@ -87,6 +87,9 @@ func place() -> void:
 	if _world.is_over():
 		return
 	var cell: Vector2i = _world.target_cell()
+	if GameState.diving:
+		_world.diving.reach(cell)
+		return
 	if _world.player.boating:
 		_world.flow.go_ashore(cell)
 		return
@@ -104,6 +107,13 @@ func place() -> void:
 			_world.hud.toast("Face %s to launch the raft" % ("water" if _world.map != null else "the sea"))
 			return
 	_world.building.place()
+
+
+## No eating, drinking or bandaging under water.
+func _is_under() -> bool:
+	if GameState.diving:
+		_world.hud.toast("Not under water")
+	return GameState.diving
 
 
 func craft(recipe: Dictionary, times: int = 1) -> void:

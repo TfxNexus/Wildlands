@@ -594,6 +594,10 @@
 		{"id": "shell", "name": "Shell", "hide_empty": true, "info": "Pretty enough to swap, and good for compost"},
 		{"id": "coral", "name": "Coral", "hide_empty": true, "info": "From warm seas. People inland pay well for it"},
 		{"id": "pearl", "name": "Pearl", "hide_empty": true, "info": "Found in giant clams, for a ring"},
-		{"id": "pearl_ring", "name": "Pearl ring", "max": 1, "slot": "ring", "fish_luck": 1, "info": "Rare fish bite more often, with any rod", "hide_empty": true}
+		{"id": "pearl_ring", "name": "Pearl ring", "max": 1, "slot": "ring", "fish_luck": 1, "info": "Rare fish bite more often, with any rod", "hide_empty": true},
+		{"id": "sponge", "name": "Sponge", "hide_empty": true, "info": "From deep water. Seals a diving helmet"},
+		{"id": "diving_mask", "name": "Diving mask", "max": 1, "slot": "head", "air": 25, "info": "25 more seconds of air", "hide_empty": true},
+		{"id": "diving_helmet", "name": "Diving helmet", "max": 1, "slot": "head", "defense": 2, "air": 80, "info": "80 more seconds of air", "hide_empty": true},
+		{"id": "flippers", "name": "Flippers", "max": 1, "slot": "feet", "swim": 0.4, "info": "Swim under water 40% faster", "hide_empty": true}
 ]
 }

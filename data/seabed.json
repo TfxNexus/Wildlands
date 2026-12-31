@@ -1,5 +1,5 @@
 {
-	"about": "What lies on the bottom of clear water (seabed.gd). rows: its pictures in seabed.png, a row each. gives: what you get when you take it from the raft or the shore; without it, it is only there to look at. days: until it has grown back.",
+	"about": "What lies on the bottom of clear water (seabed.gd). rows: its pictures in seabed.png, a row each. gives: what you get when you take it from the raft or the shore; without it, it is only there to look at. days: until it has grown back. deep: only divers find it (diving.gd).",
 	"things": {
 		"seaweed": {"name": "Seaweed", "rows": [0, 1], "days": 2, "gives": [{"item": "seaweed", "min": 1, "max": 2}]},
 		"kelp": {"name": "Kelp", "rows": [2, 3], "days": 3, "gives": [{"item": "seaweed", "min": 2, "max": 4}]},
@@ -11,6 +11,10 @@
 		"rock": {"name": "Rock", "rows": [13]},
 		"ripples": {"name": "Sand", "rows": [14, 15]},
 		"pond_weed": {"name": "Water weed", "rows": [16, 17], "days": 2, "gives": [{"item": "fiber", "min": 1, "max": 3}]},
-		"jar": {"name": "Old jar", "rows": [18], "days": 0, "table": "sunken_jar"}
+		"jar": {"name": "Old jar", "rows": [18], "days": 0, "table": "sunken_jar"},
+		"sponge": {"name": "Sponge", "rows": [19], "days": 4, "deep": true, "gives": [{"item": "sponge", "min": 1, "max": 2}]},
+		"fan": {"name": "Sea fan", "rows": [20], "days": 5, "deep": true, "gives": [{"item": "coral", "min": 2, "max": 3}]},
+		"chest": {"name": "Sunken chest", "rows": [21], "days": 0, "deep": true, "table": "sunken_chest"},
+		"vent": {"name": "Bubbles", "rows": [22], "deep": true}
 	}
 }

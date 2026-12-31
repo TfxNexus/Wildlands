@@ -725,5 +725,10 @@
 	"pearl",
 	"pearl_ring",
 	"seaweed",
-	"shell"
+	"shell",
+	"air",
+	"diving_helmet",
+	"diving_mask",
+	"flippers",
+	"sponge"
 ]

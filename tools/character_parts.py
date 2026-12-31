@@ -95,6 +95,26 @@ HELM_UP = pic({0: "........####", 1: "........#rr#", 2: "......###rr###", 3: "..
                10: "...#bbbbbbbbbddd#", 11: "...#bbbbbbbbbddd#", 12: "...#bbbbbbbbbddd#", 13: "...#bbbbbbbbbddd#", 14: "...#dbbbbbbbdddd#",
                15: "....#dddddddddd#", 16: ".....##########"})
 
+# diving (3.1): a mask with a snorkel, and a round helmet with a window
+MASK_DOWN = pic({4: "................#r#", 5: "................#r#", 6: "................#r#", 7: "................#r#", 8: "................#r#",
+                 9: "................#r#", 10: "....#rrrrrrrrrr##r#", 11: "...#rl..brrb..lr#r#", 12: "...#rb..brrb..br#r#", 13: "...#rb..brrb..br#r#",
+                 14: "...#rb..brrb..brrr#", 15: "....#rrrr##rrrr###"})
+MASK_SIDE = pic({2: ".....#r#", 3: ".....#r#", 4: ".....#r#", 5: ".....#r#", 6: ".....#r#", 7: ".....#r#", 8: ".....#r#", 9: ".....#r#",
+                 10: ".....#r#..#rrrrr#", 11: "...####r####bbllr#", 12: "...#rrrrrrrb..lr#", 13: "....####r#rb..br#", 14: ".........##rrrrr#", 15: "...........#####"})
+MASK_UP = pic({4: "..#r#", 5: "..#r#", 6: "..#r#", 7: "..#r#", 8: "..#r#", 9: "..#r#", 10: "..#r############", 11: "..#rrrrrrrrrrrrr#", 12: "...##############"})
+DIVER_DOWN = pic({2: "......########", 3: "....##bblllbbb##", 4: "...#bblllbbbbbbd#", 5: "..#bbllbbbbbbbbdd#", 6: "..#bblbrrrrrrbbdd#",
+                  7: "..#bbbrrrrrrrrbbd#", 8: "..#bbr........rbd#", 9: "..#br........w.rd#", 10: "..#br.......w..rd#", 11: "..#br..........rd#",
+                  12: "..#br..........rd#", 13: "..#br..........rd#", 14: "..#br..........rd#", 15: "..#bbr........rbd#", 16: "...#bdrrrrrrrrdd#",
+                  17: "...#rrrrrrrrrrrr#", 18: "....############"})
+DIVER_SIDE = pic({2: ".....########", 3: "...##bblllbbb##", 4: "..#bblllbbbbbbd#", 5: ".#bbllbbbbbbbbdd#", 6: ".#bblbbbbbbbbbdd#",
+                  7: ".#bbbbbbbbrrrrrd#", 8: ".#bbbbbbbbr..w.r#", 9: ".#bbbrrrbbr.w..r#", 10: ".#bbbrdrbbr....r#", 11: ".#bbbrrrbbr....r#",
+                  12: ".#bbbbbbbbr....r#", 13: ".#dbbbbbbbr....r#", 14: ".#dbbbbbbbrrrrrd#", 15: ".#ddbbbbbbbbbbdd#", 16: "..#dddddddddddd#",
+                  17: "..#rrrrrrrrrrrr#", 18: "...############"})
+DIVER_UP = pic({2: "......########", 3: "....##bblllbbb##", 4: "...#bblllbbbbbbd#", 5: "..#bbllbbbbbbbbdd#", 6: "..#bblbbbbbbbbbdd#",
+                7: "..#bblbbbbbbbbbdd#", 8: "..#bbbbbrrrrbbbdd#", 9: "..#bbbbrrddrrbbdd#", 10: "..#bbbbrdlbdrbbdd#", 11: "..#bbbbrdbbdrbbdd#",
+                12: "..#bbbbrrddrrbbdd#", 13: "..#bbbbbrrrrbbbdd#", 14: "..#dbbbbbbbbbbddd#", 15: "..#ddbbbbbbbbdddd#", 16: "...#dddddddddddd#",
+                17: "...#rrrrrrrrrrrr#", 18: "....############"})
+
 # name: (in front: down, side, up), (behind the body: down, side, up)
 HEADS = {
     "face": ((pic(SKULL_DOWN), pic(SKULL_SIDE), pic(SKULL_UP)), (NONE, NONE, NONE)),
@@ -191,6 +211,8 @@ HEADS.update({
     "curly": ((CURLY_DOWN, CURLY_SIDE, CURLY_UP), (NONE, NONE, NONE)),
     "beard": ((BEARD_DOWN, BEARD_SIDE, NONE), (NONE, NONE, NONE)),
     "scarf": ((SCARF_DOWN, SCARF_SIDE, SCARF_UP), (NONE, NONE, NONE)),
+    "mask": ((MASK_DOWN, MASK_SIDE, MASK_UP), (NONE, NONE, NONE)),
+    "diver": ((DIVER_DOWN, DIVER_SIDE, DIVER_UP), (NONE, NONE, NONE)),
 })
 CHESTS["apron"] = (chest(".r....r", ".rrrrrr", ".rrrrrr", ".rrrrrr", ".rrrrrr", ".rrrrrr", "dddddddd", ".rrrrrr", ".rrrrrr"),
                    chest(".....r", "....rrrr", "....rrrr", "....rrrr", "....rrrr", "....rrrr", "dddddddd", "....rrrr", "....rrrr"),

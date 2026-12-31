@@ -269,7 +269,7 @@ func use_water(cell: Vector2i) -> bool:
 
 ## T: a swig from the waterskin, or a coconut.
 func drink() -> void:
-	if _world.is_over() or _world.stats.thirst >= SurvivalStats.MAX_THIRST:
+	if _world.is_over() or _world._actions._is_under() or _world.stats.thirst >= SurvivalStats.MAX_THIRST:
 		return
 	if _world.inventory.remove("water", 1):
 		_world.stats.drink(Balance.num("drink", "skin_water"))

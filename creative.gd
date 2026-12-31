@@ -285,6 +285,8 @@ func next_day(days: int = 1) -> void:
 func teleport(cell: Vector2i) -> void:
 	away = Vector2.ZERO
 	_world.fishing.cancel()
+	if GameState.diving:
+		_world.diving.surface()
 	GameState.boating = false
 	_world.player.set_boating(false)
 	_world.carts.leave()
@@ -348,7 +350,7 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + SurfacePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock", "reef", "sunken ship"])
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + SurfacePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock", "reef", "sunken ship", "sea floor"])
 	for one: Dictionary in Homes.people()["people"]:
 		found.append(String(one["id"]) + "'s home")
 	found.append("village")
@@ -501,10 +503,9 @@ func _find_cracks() -> bool:
 	return false
 
 
-## Beside the nearest shaft from the caves to the Deeps.
-## On a raft beside the nearest sunken ship or over the nearest coral reef.
+## On a raft beside the nearest sunken ship or over the nearest coral reef, or under water in deep sea.
 func _find_seabed(kind: String) -> bool:
-	var at: Vector2i = _world.seabed.nearest(kind, _above())
+	var at: Vector2i = _world.seabed.nearest_deep(_above()) if kind == "sea floor" else _world.seabed.nearest(kind, _above())
 	if at == Seabed.NOWHERE:
 		_world.hud.toast("No %s found" % kind)
 		return false
@@ -515,9 +516,13 @@ func _find_seabed(kind: String) -> bool:
 	_world.player.position = _world.cell_to_world(at)
 	GameState.boating = true
 	_world.player.set_boating(true)
+	if kind == "sea floor":
+		_world.refresh_view()
+		return _world.diving.dive()
 	return true
 
 
+## Beside the nearest shaft from the caves to the Deeps.
 func _find_shaft() -> bool:
 	var here := Levels.on(_above(), Levels.CAVES)
 	var best: Variant = null
@@ -566,7 +571,7 @@ func find_site(type: String) -> bool:
 		return _find_region(CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES), _world.deep_regions, Levels.DEEPS)
 	if CUTS.has(type):
 		return _find_cut(CUTS[type])
-	if type in ["reef", "sunken ship"]:
+	if type in ["reef", "sunken ship", "sea floor"]:
 		return _find_seabed(type)
 	if type == "deep shaft":
 		return _find_shaft()

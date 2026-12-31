@@ -5,7 +5,7 @@
 		"hide": 3, "rope": 3, "copper_ore": 3, "tin_ore": 3, "ore": 4, "wool": 4, "bricks": 3, "thick_hide": 6, "scale_hide": 7, "silk": 6, "silver_ore": 8, "gold_ore": 9,
 		"meat": 2, "rabbit_meat": 2, "goat_meat": 3, "cooked_meat": 4, "cooked_rabbit_meat": 4, "cooked_boar_meat": 5, "cooked_goat_meat": 5, "cooked_crab_meat": 4,
 		"fish": 3, "sardine": 2, "trout": 4, "catfish": 5, "tuna": 9, "cooked_fish": 4, "cooked_sardine": 3, "cooked_trout": 6, "cooked_catfish": 7, "cooked_tuna": 12,
-		"seaweed": 1, "dried_seaweed": 3, "shell": 2, "coral": 6, "pearl": 22,
+		"seaweed": 1, "dried_seaweed": 3, "shell": 2, "coral": 6, "pearl": 22, "sponge": 5,
 		"stew": 7, "tea": 5, "salve": 6, "plant_cloth": 5, "cotton_cloth": 7, "wool_cloth": 12, "silk_cloth": 18,
 		"copper_ingot": 8, "tin_ingot": 8, "bronze_ingot": 11, "iron_ingot": 11, "silver_ingot": 20, "steel_ingot": 20, "gold_ingot": 24, "crystal": 10,
 		"quartz_gem": 16, "amber_gem": 20, "ruby_gem": 30, "sapphire_gem": 30, "emerald_gem": 36,

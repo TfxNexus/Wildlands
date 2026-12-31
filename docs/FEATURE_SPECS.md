@@ -407,7 +407,7 @@ Life and finds:
 
 ## 3.1 The sea
 - **Seabed (D-146, built):** clear water shows the bottom up to 2 tiles from land, dimly at 3, and on sandbanks further out. Coral reefs lie in warm seas, kelp in cold ones. Right click takes weed, coral, shells and pearls from the raft or the shore; they grow back in 2 to 8 days. A sunken ship gives three hauls, once.
-- Diving moves you to level -1 under water; air lasts 40 s, longer with gear.
+- **Diving (D-147, built):** H takes you under from the raft, or from the shore when you face the water, and up again. You swim over the same bottom you see from above. Air lasts 40 s, 25 s more with a diving mask and 80 s more with a diving helmet; a spring of bubbles in the ground refills it. Without air you lose 9 health a second. Without a raft you can only come up beside land; swimming against land walks you out. In deep water lie sponges, sea fans, chests and springs that only divers find, and two more hauls wait in every sunken ship. No eating, building, fishing or fighting tools of land down there, but you can swing at sharks. Numbers: "diving" in `data/balance.json`.
 - Boats are placed things with health and a hold. Sharks and rocks damage the boat, not you (changes D-053).
 - Fishing: watch for the bite, click in time, then keep the line in the green while the fish pulls. Better rods make it easier.
 

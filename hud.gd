@@ -24,6 +24,7 @@ var _edge := TextureRect.new()  # the darker edge of the screen
 var _hint: Label
 var _stamina_bar: ColorRect
 var _warmth_bar: ColorRect
+var _air_bar: ColorRect        # only while you need it
 var _warmth_icon := TextureRect.new()
 var _effects := Label.new()
 var _stats_box: PanelContainer
@@ -229,6 +230,7 @@ func _build_stats_panel() -> void:
 	_thirst_bar = _bar_row(vb, _small_icon("thirst_full"), Color("5ab0ff"))
 	_stamina_bar = _bar_row(vb, _small_icon("stamina"), Color("ffd23c"))
 	_warmth_bar = _bar_row(vb, _warmth_icon, Color("7ad07a"))
+	_air_bar = _bar_row(vb, _small_icon("air"), Color("8ce0f4"))
 	_root.add_child(p)
 	_effects = _label("", 8, Color("ffb0a0"))
 	_effects.position = Vector2(5, 0)
@@ -352,7 +354,7 @@ func _fill_help() -> void:
 		["%s / %s" % [k.call("build_shape"), k.call("build_kind")], "Hammer: shape / material"],
 		["%s / %s" % [k.call("build_page"), k.call("restart")], "Furniture / turn it"],
 		["1-9 / wheel", "Hotbar"]]
-	for action: String in ["interact", "attack", "drop", "inventory", "craft", "map", "journal", "smart_aim", "stats"]:
+	for action: String in ["interact", "attack", "drop", "inventory", "craft", "map", "journal", "dive", "smart_aim", "stats"]:
 		for entry: Array in Keybinds.ACTIONS:
 			if entry[0] == action:
 				rows.append([k.call(action), entry[1]])
@@ -552,6 +554,12 @@ func _refresh_stats() -> void:
 		color = Color("ff7a3c")
 	_warmth_icon.texture = Icons.texture(icon)
 	_warmth_bar.color = color
+	var air_row := _air_bar.get_parent().get_parent() as Control
+	if air_row.visible != (GameState.diving or _stats.air < _stats.max_air):
+		air_row.visible = not air_row.visible
+		_stats_box.reset_size()
+	_air_bar.size.x = ceilf(BAR.x * _stats.air / _stats.max_air)
+	_air_bar.color = Color("ff5466") if _stats.air < _stats.max_air * Balance.num("diving", "low") else Color("8ce0f4")
 	_worn.visible = GameState.worn != ""
 	if _worn.visible:
 		_worn.text = "Wearing: %s" % ItemDefs.display_name(GameState.worn)

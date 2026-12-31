@@ -10,7 +10,7 @@ import math
 import os
 from concurrent.futures import ProcessPoolExecutor
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from draw_greenhouse import icon_of
 from draw_places import GOLD, IRON, PALE, ROCK, WOOD
@@ -31,7 +31,8 @@ CLAY = ramp("402018 74382a a85a3c d08058 eca880 fcd4b0")
 WATER = (44, 112, 188)
 FRAMES, CELL = 4, 32
 ROWS = ["seaweed 1", "seaweed 2", "kelp 1", "kelp 2", "coral 1", "coral 2", "coral 3", "shell 1", "shell 2", "clam", "starfish",
-        "pebbles 1", "pebbles 2", "rock", "ripples 1", "ripples 2", "pond weed 1", "pond weed 2", "jar"]
+        "pebbles 1", "pebbles 2", "rock", "ripples 1", "ripples 2", "pond weed 1", "pond weed 2", "jar",
+        "sponge", "fan", "sunken chest", "vent"]   # these four only a diver finds (D-147)
 
 
 def blade(s, x, y, high, lean, phase, colours, thick=1.5, leaves=False):
@@ -96,11 +97,32 @@ def thing(s, name, phase):
     elif kind == "jar":
         s.drum((-1, 0, 4), 3.4, 5.4, 6, CLAY, rings(3, 2, 0.1), turn=spin(0, 65, 0)); s.ball((4.6, 0.6, 6), (5.4, 4.6, 4.8), CLAY, look=grain(0.06)); s.ring((-3.4, 0.2, 3.4), 3.0, 1.0, CLAY, spin(0, 65, 0))
         blade(s, 9, 3, 8, 2, phase, GRASS, 1.0); s.ball((-7, 4, 0.8), (3, 2, 1.0), SHELL)
+    elif kind == "sponge":
+        for x, y, h, r in ((-6, 1, 7, 3.4), (0, -1, 11, 4.0), (6, 2, 6, 3.2)):
+            s.drum((x, y, 0), r * 0.75, r, h, SUN, lambda q: 0.2 * _holes(q)); s.drum((x, y, h - 0.5), r * 0.55, r * 0.5, 0.9, ramp("3c1c14 4c2418 5c2c1c 70381c 884820 98501c"))
+    elif kind == "fan":
+        for i in range(9):                                       # one flat fan, a little bent by the water
+            a = (i - 4) * 0.27 + math.sin(phase) * 0.05
+            tip = (math.sin(a) * 11 + math.sin(phase) * 0.8, 0.4, math.cos(a) * 17)
+            s.tube([(0, 0, 1), (tip[0] * 0.45, 0.2, tip[2] * 0.55), tip], 1.3, 0.75, PINK, grain(0.1))
+        for r in (7.5, 12.0):
+            s.tube([(math.sin((i - 4) * 0.27) * r * 0.7, 0.6, math.cos((i - 4) * 0.27) * r) for i in range(9)], 0.7, 0.7, PINK)
+        s.ball((0, 1, 0.8), (3.4, 2.6, 1.6), ROCK, look=grain(0.1))
+    elif kind == "sunken chest":
+        chest(s, 0, 0); s.ball((-9, 3, 0.8), (3.4, 2.4, 1.2), GOLD, look=grain(0.16, 2)); blade(s, 10, -1, 9, 2, phase, GRASS, 1.1); blade(s, -9, -2, 7, -2, phase + 1, GRASS, 1.0)
+    elif kind == "vent":
+        for x, y, r in ((-5, 1, 4.0), (5, 1, 3.8), (0, -3, 3.6), (-1, 4, 2.8)):
+            s.ball((x, y, r * 0.4), (r * 1.15, r, r * 0.8), ROCK, look=grain(0.12, 3))
 
 
 def _folds(q):
     import numpy as np
     return np.sign(np.sin(q[0] * 1.9 + np.sin(q[1] * 1.3) * 1.6 + q[2] * 0.6)) * 1.0
+
+
+def _holes(q):
+    import numpy as np
+    return np.sign(np.sin(q[0] * 2.3 + q[1]) * np.sin(q[2] * 2.1) + 0.35)
 
 
 def _fan(q):
@@ -148,7 +170,19 @@ def picture(job):
         return ripples(name)
     s = Sculpture(CELL, CELL, (CELL / 2, 23))
     thing(s, name, frame / FRAMES * math.tau)
-    return wet(s.print())
+    img = wet(s.print())
+    return bubbles(img, frame) if name == "vent" else img
+
+
+def bubbles(img, frame):
+    """Rising from the middle of a vent, one after the other."""
+    draw = ImageDraw.Draw(img)
+    for i in range(3):
+        up = ((frame + i * FRAMES / 3) / FRAMES) % 1.0
+        x, y, r = 16 + round(math.sin(i * 2.1 + up * 5) * 2.4), round(20 - up * 17), 1 + (i + 1) % 2 + (up > 0.5)
+        draw.ellipse((x - r, y - r, x + r, y + r), (150, 214, 240, 120), (214, 244, 255, 230))
+        img.putpixel((x - (r > 1), y - (r > 1)), (255, 255, 255, 255))
+    return img
 
 
 def ribs(s, x0, x1, y, wide, high, gone=()):

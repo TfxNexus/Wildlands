@@ -18,6 +18,7 @@ const WRECK_ROOM := Rect2i(-6, -5, 13, 10)   # open water around it
 const WRECK_BODY := Rect2i(-2, -1, 5, 2)     # where you can reach into it
 const WRECK_BANK := 6.5          # tiles: the sandbank it lies on
 const HAULS := 3
+const HOLD := 2                  # more in the hold, for divers (diving.gd)
 const PICTURE := 32
 const SHIP := Vector2i(96, 80)
 const DIM := Color(0.62, 0.8, 1.0, 0.5)
@@ -35,6 +36,8 @@ var _ships := {}      # chunk -> Array of Sprite2D
 var _wrecks := {}     # region -> cell, or NOWHERE
 var _salt := {}       # water cell -> true if it is part of the sea
 var _waiting: Array[Vector2i] = []
+var _again: Array[Vector2i] = []   # chunks whose things look different under water
+var _for_divers := {}              # cells that look different again when you come up
 var _splashes: Array[Array] = []   # [where, age]
 
 
@@ -145,7 +148,53 @@ func thing_at(cell: Vector2i) -> String:
 
 ## The same, but nothing where you took it and it hasn't grown back.
 func here(cell: Vector2i) -> String:
-	return "" if GameState.seabed.has(cell) else thing_at(cell)
+	if GameState.seabed.has(cell):
+		return ""
+	return below(cell) if GameState.diving and clearness(cell) == 0 else thing_at(cell)
+
+
+## What lies where the water is too deep to see it from above: only divers find it.
+func below(cell: Vector2i) -> String:
+	if not _is_open_water(cell) or wreck_at(cell) != NOWHERE:
+		return ""
+	var roll := _rand(cell, 51) % 1000
+	if not is_sea(cell):
+		return "" if not _stands_out(cell, 2) else "vent" if roll < 20 else "jar" if roll < 32 else "pebbles" if roll < 140 else "pond_weed" if roll < 420 else ""
+	var warm := _warmth(cell) > WARM
+	if _meadow.get_noise_2d(cell.x, cell.y) > MEADOW:
+		if not _stands_out(cell, 2 if warm else 1):
+			return ""
+		if warm:
+			return "fan" if roll < 300 else "sponge" if roll < 430 else "coral" if roll < 760 else "rock"
+		return "kelp" if roll < 780 else "rock" if roll < 840 else ""
+	if not _stands_out(cell, 2):
+		return ""
+	for one: Array in [["chest", 6], ["clam", 26], ["vent", 44], ["sponge", 110], ["shell", 180], ["jar", 194], ["starfish", 230], ["rock", 330],
+			["kelp", 380], ["pebbles", 480], ["ripples", 850]]:
+		if roll < one[1]:
+			return one[0]
+	return ""
+
+
+## A diver sees everything clearly, and nothing of what is up there hides it.
+func go_under(on: bool, z: int) -> void:
+	z_as_relative = not on
+	z_index = z if on else 0
+	_sand.visible = not on   # the floor has its own (diving.gd)
+	_again.clear()
+	if on:   # the nearest first: the rest is still in the dark
+		_again.assign(_world._chunks.drawn().filter(func(chunk: Vector2i) -> bool: return Levels.of(chunk * ChunkRenderer.CHUNK) == 0))
+		var here := Vector2(_world.world_to_cell(_world.player.position)) / ChunkRenderer.CHUNK - Vector2(0.5, 0.5)
+		_again.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return here.distance_squared_to(a) < here.distance_squared_to(b))
+	else:
+		for cell: Vector2i in _for_divers:
+			if _world._chunks.is_drawn(cell):
+				_draw_thing(cell)
+		_for_divers.clear()
+
+
+func splash(at: Vector2) -> void:
+	_splashes.append([at, 0.0])
 
 
 ## Of cells side by side (and above each other with 2) only one has a big thing on it.
@@ -242,7 +291,7 @@ func wreck_at(cell: Vector2i) -> Vector2i:
 
 
 func hauls_left(ship: Vector2i) -> int:
-	return HAULS + int(GameState.seabed.get(ship, 0.0))   # what was taken is saved as less than nothing
+	return HAULS + (HOLD if GameState.diving else 0) + int(GameState.seabed.get(ship, 0.0))   # what was taken is saved as less than nothing
 
 
 # --- Taking things -----------------------------------------------------------------------------
@@ -279,7 +328,7 @@ func use(cell: Vector2i) -> bool:
 	if not has(cell):
 		var ship := wreck_at(cell)
 		if ship != NOWHERE and _world.player.boating:
-			_world.hud.toast("Nothing left in this ship")
+			_world.hud.toast("Nothing left in this ship" if GameState.diving or hauls_left(ship) <= -HOLD else "The rest is too deep to reach. Dive for it", 2.0)
 			return true
 		return false
 	if not _world.player.boating and not is_sea(cell) and _world.survival.use_water(cell):
@@ -293,7 +342,7 @@ func _take(cell: Vector2i) -> void:
 	var ship := wreck_at(cell)
 	var drops: Array = []
 	if ship != NOWHERE:
-		drops = DropTables.roll("sunken_ship")
+		drops = DropTables.roll("sunken_hold" if GameState.diving and hauls_left(ship) <= HOLD else "sunken_ship")
 		GameState.seabed[ship] = float(GameState.seabed.get(ship, 0.0)) - 1.0
 		if hauls_left(ship) == 0:
 			_world.hud.toast("That was the last of it")
@@ -306,7 +355,7 @@ func _take(cell: Vector2i) -> void:
 	GameState.count("seabed")
 	_world.effects.use("pick", "", at - _world.player.position)
 	_world.audio.play("eat")
-	_splashes.append([at, 0.0])
+	splash(at)
 	_world._gathering.give(drops, at, true)
 
 
@@ -333,6 +382,7 @@ func draw_chunk(chunk: Vector2i) -> void:
 
 func erase_chunk(chunk: Vector2i) -> void:
 	_waiting.erase(chunk)
+	_again.erase(chunk)
 	for cell in _cells(chunk):
 		_things.erase_cell(cell)
 		_sand.erase_cell(cell)
@@ -349,12 +399,16 @@ static func _cells(chunk: Vector2i) -> Array[Vector2i]:
 func finish() -> void:
 	while not _waiting.is_empty():
 		_draw_now(_waiting.pop_front())
+	while not _again.is_empty():
+		_draw_things(_again.pop_front())
 
 
 func _process(delta: float) -> void:
 	var until := Time.get_ticks_usec() + BUDGET_USEC
 	while not _waiting.is_empty() and Time.get_ticks_usec() < until:
 		_draw_now(_waiting.pop_front())
+	while not _again.is_empty() and Time.get_ticks_usec() < until:
+		_draw_things(_again.pop_front())
 	if not _splashes.is_empty():
 		for one in _splashes:
 			one[1] += delta * 2.2
@@ -379,6 +433,12 @@ func _draw_now(chunk: Vector2i) -> void:
 	_draw_ship(chunk)
 
 
+func _draw_things(chunk: Vector2i) -> void:
+	for cell in _cells(chunk):
+		if _world.get_tile(cell) == _world.T.WATER:
+			_draw_thing(cell)
+
+
 func _draw_thing(cell: Vector2i) -> void:
 	_things.erase_cell(cell)
 	var kind := here(cell)
@@ -386,7 +446,10 @@ func _draw_thing(cell: Vector2i) -> void:
 		return
 	var rows: Array = defs()[kind]["rows"]
 	var roll := _rand(cell, 47)
-	var version := 1 if clearness(cell) == 1 else 0
+	var clear := clearness(cell)
+	if GameState.diving and clear < 2:
+		_for_divers[cell] = true
+	var version := 1 if clear == 1 and not GameState.diving else 0
 	if roll & 64:
 		version |= TileSetAtlasSource.TRANSFORM_FLIP_H
 	_things.set_cell(cell, 0, Vector2i(0, int(rows[roll % rows.size()])), version)
@@ -438,6 +501,16 @@ func changed(cells: Array) -> void:
 		if Levels.of(cell) == 0 and _world._chunks.is_drawn(cell):
 			_draw_thing(cell)
 			_draw_sand(cell)
+
+
+## Open sea too deep to see the bottom, for creative mode.
+func nearest_deep(from: Vector2i) -> Vector2i:
+	for ring in range(0, 45):
+		for i in maxi(1, ring * 6):
+			var at := from + Vector2i((Vector2.from_angle(TAU * i / (ring * 6.0)) * ring * 8.0).round() if ring > 0 else Vector2.ZERO)
+			if _world.map != null and _world.map.generator.is_water(at) and not is_bank(at) and _is_open_sea(at):
+				return at
+	return NOWHERE
 
 
 ## The sunken ship or reef closest to a cell, for creative mode. NOWHERE if there is none near.

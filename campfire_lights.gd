@@ -98,7 +98,7 @@ func update(delta: float, tint: Color) -> void:
 
 ## Your own faint glow, or a flickering torch while you hold one (1.9).
 func _update_player_light(dark: float) -> void:
-	var torch: bool = _world.inventory.held() == "torch" and not _world.player.dead
+	var torch: bool = _world.inventory.held() == "torch" and not _world.player.dead and not _world.player.diving
 	var ring: float = _world.survival.worn_value("light")   # a quartz ring glows by itself
 	var radius: float = HELD_TORCH_RADIUS if torch else maxf(ring, _world.PLAYER_LIGHT_RADIUS)
 	player_light.texture_scale = radius / (TEXTURE_SIZE / 2.0)

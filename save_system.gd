@@ -229,7 +229,9 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	if typeof(data.get("slots", [])) != TYPE_ARRAY:  # optional
 		return DAMAGED
-	for flag: String in ["boating", "creative"]:  # optional
+	if not _is_number(data.get("air", 0)):   # optional (3.1)
+		return DAMAGED
+	for flag: String in ["boating", "diving", "creative"]:  # optional
 		if typeof(data.get(flag, false)) != TYPE_BOOL:
 			return DAMAGED
 	for key: String in ["equipment", "look"]:  # optional (1.2, 2.2)

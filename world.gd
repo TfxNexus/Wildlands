@@ -76,6 +76,7 @@ var furniture: Furniture
 var hangings: Hangings
 var farm: Farm
 var keeping: Keeping
+var diving: Diving        # under water
 var seabed: Seabed        # what lies on the bottom of clear water
 var kitchen: Kitchen
 var field_things: FieldThings
@@ -368,6 +369,9 @@ func _ready() -> void:
 		_saver.restore_campfires_and_slimes()
 		carts.restore()
 		works.restore()
+	diving = Diving.new(self)
+	add_child(diving)
+	player.dived.connect(diving.toggle)
 	if GameState.arrived:
 		GameState.arrived = false
 		hud.toast("Island %d. Your old base stayed behind" % GameState.island, 4.0)
@@ -400,6 +404,7 @@ func _process(delta: float) -> void:
 	inside.update(delta)
 	bridges.update()
 	carts.update(delta)
+	diving.update(delta)
 	if map != null:
 		map.update(open_air(player.position + creative.away))
 	_chunks.fade_around(player.position, _points_of_interest())
@@ -747,6 +752,8 @@ func can_move_to(world_pos: Vector2) -> bool:
 ## The right kind of tile for the player: water on the raft, open ground on foot.
 func can_stand(world_pos: Vector2) -> bool:
 	var cell := world_to_cell(world_pos)
+	if player.diving:
+		return diving.can_swim(cell) or diving.can_land(cell)
 	return get_tile(cell) == T.WATER and not heights.is_cliff(cell) if player.boating else TileDefs.is_walkable(get_tile(cell)) and not heights.is_cliff(cell)
 
 

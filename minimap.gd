@@ -231,6 +231,8 @@ func _process(_delta: float) -> void:
 		_coords.text = "%d, %d%s" % [at.x, at.y, LAYERS[-Levels.layer(_cell)] if Levels.is_cave(_cell) else ", level %d" % height if height > 0 else ""]
 		if _world.in_hill():
 			_coords.text += ", inside"
+		if GameState.diving:
+			_coords.text += ", under water"
 
 
 ## A new run (or a damaged save) leaves the memory empty: make it the right size.

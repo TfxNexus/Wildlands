@@ -5,7 +5,7 @@ extends RefCounted
 const CONFIRM_MSEC := 4000   # right click twice within this to sail
 const SAIL_SECONDS := 2.5
 const CAUSES := {"starved": "YOU STARVED", "thirst": "DIED OF THIRST", "froze": "YOU FROZE", "chasm": "YOU FELL TOO FAR", "cave_in": "CRUSHED BY ROCK",
-	"heat": "HEATSTROKE", "poison": "POISONED"}
+	"heat": "HEATSTROKE", "poison": "POISONED", "drowned": "YOU DROWNED"}
 
 var _world: Node2D
 var _asked_at := -CONFIRM_MSEC
@@ -24,7 +24,7 @@ func board(cell: Vector2i) -> void:
 	_world.player.set_boating(true)
 	_world.player.position = _world.cell_to_world(cell)
 	_world.audio.play("craft")
-	_world.hud.toast("Steer to land and right click it to go ashore", 4.0)
+	_world.hud.toast("Steer to land and right click it to go ashore. %s to dive" % Keybinds.name_of("dive"), 4.0)
 
 
 ## Right click from aboard: step onto the land you face.
@@ -127,6 +127,7 @@ func respawn() -> void:
 	GameState.enemies = []
 	GameState.drops = _world.drops.to_rows()  # loot waits where it fell
 	GameState.boating = false
+	GameState.diving = false
 	GameState.pending_load = true
 	_reload()
 

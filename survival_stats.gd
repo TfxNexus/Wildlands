@@ -36,6 +36,8 @@ var water_saved := 0.0     # shares, from what you wear
 var stamina_saved := 0.0   # only of sprinting
 var poison_resisted := 0.0
 var regen_scale := 1.0     # in a hall
+var air := Balance.num("diving", "air")   # seconds, see diving.gd
+var max_air := Balance.num("diving", "air")
 var invincible := false   # creative mode: nothing drains or hurts
 var last_cause := ""     # what did the most recent damage, for the death screen
 
@@ -88,6 +90,18 @@ func tick(delta: float, ambient: float = 50.0, sprinting: bool = false) -> void:
 			rate *= Balance.num("effects", "well_fed_regen")
 		health = minf(MAX_HEALTH, health + rate * delta)
 	changed.emit()
+
+
+## Air goes down under water and comes back quickly above it. Without any you drown.
+func breathe(delta: float, under: bool) -> void:
+	if is_dead:
+		return
+	var was := air
+	air = clampf(air - delta, 0.0, max_air) if under and not invincible else minf(max_air, air + Balance.num("diving", "refill") * delta)
+	if air <= 0.0:
+		damage(Balance.num("diving", "drown_damage") * delta, "drowned")
+	elif air != was:
+		changed.emit()
 
 
 func _tick_warmth(delta: float, ambient: float) -> void:
@@ -205,6 +219,7 @@ func damage(amount: float, cause: String = "") -> void:
 ## Back on your feet after waking at a bed. Effects are cleared.
 func revive(new_health: float, new_hunger: float, new_thirst: float) -> void:
 	is_dead = false
+	air = max_air
 	health = new_health
 	hunger = maxf(hunger, new_hunger)
 	thirst = maxf(thirst, new_thirst)

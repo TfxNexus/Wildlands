@@ -88,7 +88,7 @@ func attack() -> void:
 	_world.effects.swing(held(), way)
 	var hits: int = _world._on_player_attacked(way)
 	# in a fight, don't nag about a rock you have no pickaxe for
-	if cell == here:
+	if cell == here or Diving.is_down():
 		return
 	if _world.building.piece_at(cell) != "":
 		_world.building.strike(cell, hits > 0)
@@ -123,6 +123,9 @@ func secondary() -> bool:
 		_world.carts.get_out()
 		return true
 	var cell := target_cell()
+	if Diving.is_down():
+		_world.diving.reach(cell)
+		return true
 	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell):
 		return true
 	if _lay(cell):
