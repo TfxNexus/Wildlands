@@ -1085,3 +1085,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Known limits:** they stay on the height of the banner and on the ground floor. Fishing needs you to have been there once since loading.
 - **Save version stays 8:** `folk` is optional. The number of settlers in `settlements` isn't used any more.
 - **Rejected:** hiring for money (there is none, and friendship means more); real felling and carrying far away (the land would be bare, and it only works where the map is loaded).
+
+## D-140: A chest has a kind, a room is a zone
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.0. Works in older saves
+- **Context:** Settlers used every chest. The owner should say what goes where, and what is off limits.
+- **The rule sits on the chest,** not on painted ground: you set it where you look anyway. Kinds: anything, food, farm, wood, stone and earth, ore and metal, cloth and hides, tools and armour, building, only mine (`data/stores.json`). A new chest takes anything, so nobody has to set up something.
+- **A zone is a room.** One tick sets all chests of the room, outdoors those within 3 tiles. No second system to draw areas with.
+- **Rules are for settlers, not for you.** You can put anything anywhere.
+- **Order when putting away:** a chest just for it, then one with some of it, then any chest for anything. If none takes it, the job stops and the settler says why.
+- **Two ways to say hands off:** the chest ("Only mine") or the item (a lock on the page "Stores", for every chest and settlement). Locked things aren't eaten, cooked, smelted or sown.
+- **The hauler tidies:** when nothing lies around, one stack at a time goes to where it belongs. Quality is kept. Nobody else moves things.
+- **The hammer still uses every chest on your land,** also "Only mine": that is you building.
+- **Save version stays 8:** `store_rules` and `kept_items` are optional.
+- **Rejected:** a list of items for each chest (too much clicking); amounts to keep for each item (a lock says it more simply).

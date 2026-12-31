@@ -10,7 +10,7 @@
 		{"id": "cook", "name": "Cook", "icon": "stew", "seconds": 7, "pose": "pick", "good": ["healer", "farmer"], "needs": "fire", "how": "Makes meals from what is in your chests", "lacks": "Needs a fire, pot or oven"},
 		{"id": "craft", "name": "Smith", "icon": "hammer", "seconds": 10, "pose": "mine", "hold": "hammer", "good": ["smith"], "needs": "furnace", "how": "Smelts the ore in your chests", "lacks": "Needs a furnace"},
 		{"id": "guard", "name": "Guard", "icon": "iron_sword", "seconds": 60, "pose": "hold", "hold": "iron_sword", "good": ["guard"], "how": "Watches day and night, fights what comes near, everyone feels safe"},
-		{"id": "haul", "name": "Hauler", "icon": "storage", "seconds": 5, "pose": "carry", "hold": "wood", "good": ["trader", "explorer"], "needs": "storage", "how": "Puts what lies around into chests. Everyone else works 15% faster", "lacks": "Needs a chest"},
+		{"id": "haul", "name": "Hauler", "icon": "storage", "seconds": 5, "pose": "carry", "hold": "wood", "good": ["trader", "explorer"], "needs": "storage", "how": "Clears up, and carries things to the chest they belong in. Everyone else works 15% faster", "lacks": "Needs a chest"},
 		{"id": "rest", "name": "No job", "icon": "bed", "seconds": 60, "pose": "idle", "good": [], "how": "Takes it easy"}
 	],
 	"best": {"farmer": "farm", "fisher": "fish", "smith": "craft", "healer": "cook", "trader": "haul", "explorer": "mine", "hermit": "chop", "guard": "guard"},

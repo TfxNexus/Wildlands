@@ -33,6 +33,8 @@ var _amount := 0
 var _press := -1          # address the mouse went down on, while dragging
 var _hover := -1
 var _tools := SlotTools.new()
+var _picker: RulePicker    # what the chest is for, on your land
+var _rule_button: Button
 var _keys := false       # the keyboard moved last, so its slot shows the tooltip
 var _sort_at := [0, 0]   # next sort order for the chest and for the backpack
 
@@ -61,6 +63,13 @@ func _ready() -> void:
 	_panel.add_child(box)
 
 	var top := SlotTools.bar(box, _title)
+	_rule_button = _tools.button(top, "all", func() -> String: return "Settlers put here: %s" % String(StoreRules.kind(StoreRules.rule(cell))["name"]).to_lower(), func() -> void:
+		_from = -1
+		if _picker.visible:
+			_picker.visible = false
+		else:
+			_picker.open(cell))
+	_rule_button.custom_minimum_size.x = 19
 	_tools.add_finders(top, _title, _dim)
 	_tools.button(top, "sort", func() -> String: return "Sort chest by " + ChestSlots.SORTS[_sort_at[0]], _pressed(sort_chest))
 	_tools.button(top, "take_all", func() -> String: return "Take all", _pressed(take_all))
@@ -101,6 +110,9 @@ func _ready() -> void:
 		_held.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_held.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_held)
+	_picker = RulePicker.new(_world)
+	_picker.chosen.connect(refresh)
+	_root.add_child(_picker)
 	_root.add_child(_tools.tip)
 	_world.inventory.changed.connect(refresh)
 
@@ -152,6 +164,7 @@ func set_open(value: bool) -> void:
 		return
 	is_open = value
 	_root.visible = value
+	_picker.visible = false
 	_from = -1
 	_press = -1
 	if value:
@@ -478,6 +491,11 @@ func _on_mouse(event: InputEvent) -> void:
 		return
 	var at := _root.get_global_mouse_position()
 	var outside := not _panel.get_global_rect().has_point(at)
+	if _picker.visible:
+		if mouse.pressed and not _picker.get_global_rect().has_point(at) and not _rule_button.get_global_rect().has_point(at):
+			_picker.visible = false   # that click only closes it
+			get_viewport().set_input_as_handled()
+		return
 	if mouse.pressed:
 		if not _tools.search.get_global_rect().has_point(at):
 			_tools.search.release_focus()
@@ -566,7 +584,9 @@ func _step(by: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open:
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and _picker.visible:
+		_picker.visible = false
+	elif event.is_action_pressed("ui_cancel"):
 		set_open(false)
 	elif event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
 		_step(-1)
@@ -602,7 +622,10 @@ func _redraw() -> void:
 		Hud.fill_slot(_pack_buttons[i], _world.inventory.slots[i])
 	for address: int in _order():
 		Hud.mark_slot(_button(address), address == (_from if _from >= 0 else cursor))
-	_title.text = "CHEST  %d/%d" % [box.size() - box.count(null), ChestSlots.SIZE]
+	var rule := StoreRules.rule(cell)
+	_rule_button.visible = Settlement.owns(cell)
+	_rule_button.icon = Icons.texture(StoreRules.kind(rule)["icon"])
+	_title.text = "%s  %d/%d" % ["CHEST" if rule == StoreRules.ANY or not _rule_button.visible else StoreRules.title(rule).to_upper(), box.size() - box.count(null), ChestSlots.SIZE]
 	if _from >= 0 and (stack_at(_from) == null or stack_at(_from)[0] != _from_id):
 		_from = -1
 	Hud.fill_slot(_held, [_from_id, _amount] if _from >= 0 else null)

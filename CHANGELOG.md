@@ -19,9 +19,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **People move in.** Someone with 3 hearts for you will live in your camp if you have a free bed and room. Ask on the new page "Move in" when you talk to them. They still know you, trade and ask for things, and the house they leave is yours to use.
 - **Eight jobs:** farmer, woodcutter, miner, fisher, cook, smith, guard and hauler. Everyone starts with what they do best, and you can change it with a click, on the banner's new page "People" or when you talk to them.
 - **They work with your chests:** what they make goes in, seeds, ore and raw food come out. It goes on while you sleep or are far away.
+- **You say what goes where:** every chest on your land can be for food, farm things, wood, stone, metal, cloth, tools or building pieces, or be "Only mine", which settlers never touch. One click does it for all chests of a room.
+- **Haulers sort your chests** and carry everything to where it belongs.
+- **Stores,** a new page of the banner: everything in all your chests at a glance, with filters and search. Click something to lock it, then nobody uses it up.
 - **Three needs:** a bed of their own, one meal a day out of the chests, and to be safe (a closed room, a guard or a wall). Without them they work slower and say so.
 - The guard fights what comes onto your land.
-- Creative mode: "A camp around you", "5 settlers more", "Settlers work a day" and "Raise your settlement" on the Tests tab.
+- Creative mode: "A camp around you", "5 settlers more", "Three chests, mixed up", "Settlers work a day" and "Raise your settlement" on the Tests tab.
 - Fixed: icons in the journal and on the map could show as white squares until you found something new.
 
 **Scarecrows, sprinklers and the greenhouse (2.9)**

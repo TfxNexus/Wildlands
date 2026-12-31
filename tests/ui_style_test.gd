@@ -71,10 +71,14 @@ func _run() -> void:
 		w.settlement_menu.set_open(false)
 	w.settlers.bring(20, cell)
 	w.settlement_menu.set_open(true)
-	w.settlement_menu.show_page(true)
+	w.settlement_menu.show_page(1)
 	for i in 3:
 		await process_frame
 	_fits(w.settlement_menu, "people of a settlement")
+	w.settlement_menu.show_page(2)
+	for i in 3:
+		await process_frame
+	_fits(w.settlement_menu, "stores of a settlement")
 	w.settlement_menu.set_open(false)
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))

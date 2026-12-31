@@ -246,7 +246,7 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	if not _is_found(data.get("found", [])):  # optional (2.8)
 		return DAMAGED
-	if not _is_settlements(data.get("settlements", [])) or not _is_folk(data.get("folk", [])):  # optional (3.0)
+	if not _is_settlements(data.get("settlements", [])) or not _is_folk(data.get("folk", [])) or not _is_store_rules(data):  # optional (3.0)
 		return DAMAGED
 	if not _is_waypoints(data.get("waypoints", [])):  # optional (1.6)
 		return DAMAGED
@@ -350,6 +350,14 @@ static func _is_found(value: Variant) -> bool:
 	return value.all(func(row: Variant) -> bool:
 		return typeof(row) == TYPE_ARRAY and row.size() == 8 and _is_row(row.slice(0, 3), 3) and _is_number(row[5]) \
 			and typeof(row[3]) == TYPE_STRING and typeof(row[4]) == TYPE_STRING and typeof(row[6]) == TYPE_BOOL and typeof(row[7]) == TYPE_STRING)
+
+
+## "store_rules" [x, y, level, kind] per chest, and "kept_items", a list of ids
+static func _is_store_rules(data: Dictionary) -> bool:
+	var rows: Variant = data.get("store_rules", [])
+	var items: Variant = data.get("kept_items", [])
+	return typeof(rows) == TYPE_ARRAY and typeof(items) == TYPE_ARRAY and items.all(func(id: Variant) -> bool: return typeof(id) == TYPE_STRING) \
+		and rows.all(func(row: Variant) -> bool: return typeof(row) == TYPE_ARRAY and row.size() == 4 and _is_row(row.slice(0, 3), 3) and typeof(row[3]) == TYPE_STRING)
 
 
 ## One Dictionary per settler, see Settlers.to_rows()

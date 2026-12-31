@@ -21,10 +21,9 @@ func go(id: String, town: Vector2i) -> String:
 
 
 func _gain(town: Vector2i, rows: Array) -> String:
-	if _folk.town_of(town)["stores"].is_empty():
-		return "There is no chest to put things into"
-	if not _folk.has_room(town):
-		return "The chests are full"
+	var why := _folk.why_full(town, rows[0][0])
+	if why != "":
+		return why
 	for row: Array in rows:
 		if randf() < float(row[3]):
 			_folk.store(town, row[0], randi_range(int(row[1]), int(row[2])))
@@ -60,10 +59,11 @@ func _farm(town: Vector2i) -> String:
 		return "" if fields(town).size() > 0 else Settlers.job("farm")["lacks"]
 	var farm: Farm = _world.farm
 	if farm.is_ripe(todo):
-		if not _folk.has_room(town) or _folk.town_of(town)["stores"].is_empty():
-			return _gain(town, [])
 		var crop := farm.crop_at(todo)
 		var rule := Farm.rule(crop)
+		var why := _folk.why_full(town, rule["gives"][0]["item"])
+		if why != "":
+			return why
 		farm.reap(todo)
 		var again := farm.crop_at(todo) == ""
 		for row: Dictionary in rule["gives"]:
@@ -128,20 +128,22 @@ func _cook(town: Vector2i) -> String:
 			ready += there[id]
 	if ready >= PLENTY + Settlers.of_town(town).size() * 2:
 		return ""   # plenty
-	return "" if _make(town, there, near.keys(), func(out: String) -> bool: return ItemDefs.food_value(out) >= 20.0) else "There is nothing to cook in the chests"
+	return _make(town, there, near.keys(), func(out: String) -> bool: return ItemDefs.food_value(out) >= 20.0, "There is nothing to cook in the chests")
 
 
 func _craft(town: Vector2i) -> String:
 	if _folk.town_of(town)["furnaces"].is_empty():
 		return Settlers.job("craft")["lacks"]
-	return "" if _make(town, _folk.stock(town), ["furnace"], func(out: String) -> bool: return out.ends_with("_ingot")) else "There is no ore, wood or coal to work with"
+	return _make(town, _folk.stock(town), ["furnace"], func(out: String) -> bool: return out.ends_with("_ingot"), "There is no ore, wood or coal to work with")
 
 
-## Makes the thing there is least of, out of what the chests have. False if nothing can be made.
-func _make(town: Vector2i, there: Dictionary, near: Array, wanted: Callable) -> bool:
+## Makes the thing there is least of, out of what the chests have. Returns "", or why not: `none`
+## if there is nothing to make it from.
+func _make(town: Vector2i, there: Dictionary, near: Array, wanted: Callable, none: String) -> String:
+	var all := _folk.everything(town)
+	var why := none
 	var best := {}
 	var least := 1 << 30
-	var full := false
 	for recipe in Crafting.recipes():
 		if not recipe.get("near", "") in near or recipe.has("made_of"):
 			continue
@@ -152,18 +154,20 @@ func _make(town: Vector2i, there: Dictionary, near: Array, wanted: Callable) -> 
 			var using := {raw: 1} if raw != "" else _inputs(recipe, there)
 			if using.is_empty() or using.keys().any(func(id: String) -> bool: return int(there.get(id, 0)) < int(using[id])):
 				continue
-			var have := int(there.get(out, 0))
+			var have := int(all.get(out, 0))
 			if have >= int(Settlers.data()["keep"]):
-				full = true
+				why = "" if why == none else why   # enough of that
+			elif have < least and _folk.why_full(town, out) != "":
+				why = _folk.why_full(town, out)
 			elif have < least:
 				least = have
 				best = {"in": using, "out": out, "many": int(recipe["output"].values()[0])}
 	if best.is_empty():
-		return full
+		return why
 	for id: String in best["in"]:
 		_folk.fetch(town, id, best["in"][id])
-	_folk.store(town, best["out"], best["many"])   # what went in left room
-	return true
+	_folk.store(town, best["out"], best["many"])
+	return ""
 
 
 ## What goes in for each ingredient, or {} if something is missing. Water is fetched from the well.
@@ -183,15 +187,18 @@ func _inputs(recipe: Dictionary, there: Dictionary) -> Dictionary:
 func _haul(town: Vector2i) -> String:
 	if _folk.town_of(town)["stores"].is_empty():
 		return Settlers.job("haul")["lacks"]
+	var why := ""
 	for drop: Drops.Drop in _world.drops.all():
-		if drop.level >= 0 and Settlement.at(_world.cell_on(drop.position, drop.level)) == town and drop.quality == 0:
-			var went := _folk.store(town, drop.id, drop.amount)
+		if drop.level >= 0 and Settlement.at(_world.cell_on(drop.position, drop.level)) == town:
+			var went := _folk.store(town, drop.id, drop.amount, drop.quality)
 			if went >= drop.amount:
 				drop.queue_free()
 			elif went > 0:
 				drop.amount -= went
-			return "" if went > 0 else "The chests are full"
-	return ""
+			if went > 0:
+				return ""
+			why = _folk.why_full(town, drop.id)
+	return "" if _folk.tidy(town) else why
 
 
 func _guard(_town: Vector2i) -> String:

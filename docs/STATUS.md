@@ -6,7 +6,7 @@
 - **Where we are:** 2.0 (Water life), 2.1 (Feel and fixes), 2.2 (One look), 2.3 (Ground and materials) and 2.4 (Creative workshop) are built and released, but not every owner check below is ticked. 2.5 (Heights and ways down) has begun: hills are built and the caves have a level of their own; you can dig into hillsides, rope bridges join them, there are many ways down into the caves, and rivers with waterfalls. All its tasks are built; the owner's check is next. The plan is in `docs/ROADMAP.md`.
 - **Released:** `v2.4.0` on 2026-12-28 (earlier: `v2.2.0`, `v0.1.0`, `v0.7.0`, `v0.8.0`, `v0.9.0`, `v1.0.0`, `v1.1.0`, `v1.3.0`, `v1.4.0`, `v1.6.0`). Project version is `2.4.0`.
 - **Godot:** 4.8 stable. **World gen:** 17 (places on the surface; 16 has rune stones around ruins; 15 has villages and roads; 14 has people and their homes; 13 has chasms, rivers and regions underground; 12 has shafts to the Deeps; 11 has rivers; 10 has more ways down; 9 has slopes that climb, more hills; 8 has broad hills with cliffs two tiles high; 7 and 6 have low cliffs, 5 and before are flat). **Save version:** 8.
-- **Tests:** 78 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-31).
+- **Tests:** 79 files in `tests/`, all passing on Windows with Godot 4.8 (2026-12-31).
 
 ## Next up (do this first)
 1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
@@ -37,6 +37,10 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **What they make** goes into chests on your land. Too much, too little? (A woodcutter brings about 25 wood a day.)
 - [ ] **Farmer:** leave fields dry, ripe and empty, with seeds in a chest. Everything looked after?
 - [ ] **Cook and smith** take from the chests. Is it annoying when they use something you wanted to keep?
+- [ ] **What a chest is for:** open a chest on your land and click the first button at the top (a chest). Choose food, wood, ore ... or "Only mine". Clear enough?
+- [ ] **A whole store room at once:** tick "Also the others in this room" in that window, then choose
+- [ ] **Hauler:** "Three chests, mixed up" on the Tests tab, give each chest a kind, make someone a hauler: everything ends up where it belongs
+- [ ] **"Stores"** on the banner's page: all you own, with filters and search. A click locks something; settlers then never use it up
 - [ ] **Food:** each eats one thing a day, the plainest first, nothing raw. With empty chests they work half as fast
 - [ ] **Guard:** fights slimes that walk onto your land, by day and night
 - [ ] **Go away for a few days** and come back: did the work go on?

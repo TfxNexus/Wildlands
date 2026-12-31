@@ -325,14 +325,14 @@ func _pages() -> void:
 	print("Pages")
 	var menu = _world.settlement_menu
 	menu.open(_town)
-	menu.show_page(true)
+	menu.show_page(1)
 	await _frames(40)
 	_check(menu._tiles.size() == 8 and menu._card != null, "everyone is on the page of the settlement")
 	var key: Vector2i = _state.folk.keys()[2]
 	menu._choose(key)
 	menu._card._buttons["mine"].pressed.emit()
 	_check(_state.folk[key]["job"] == "mine", "a click gives another job")
-	menu.show_page(false)
+	menu.show_page(0)
 	menu.set_open(false)
 	await _frames(3)
 	_world.people.look_around(true)

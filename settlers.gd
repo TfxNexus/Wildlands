@@ -49,7 +49,14 @@ class Lie:
 
 func _init(world: Node2D) -> void:
 	_world = world
+	_world.tile_changed.connect(_on_tile_changed)
 	jobs = Jobs.new(world, self)
+
+
+## A chest that is gone is for nothing any more.
+func _on_tile_changed(cell: Vector2i, _old: int, new: int) -> void:
+	if GameState.store_rules.has(cell) and not "chest" in _groups().get(new, []):
+		GameState.store_rules.erase(cell)
 
 
 static func data() -> Dictionary:
@@ -298,31 +305,59 @@ static func words_of(one: Dictionary, turn: int) -> String:
 # --- Chests -----------------------------------------------------------------------------------------
 
 ## Everything in the chests of a settlement: {item id: how many}.
-func stock(town: Vector2i) -> Dictionary:
+func everything(town: Vector2i) -> Dictionary:
 	var out := {}
 	for cell: Vector2i in town_of(town)["stores"]:
-		var here := ChestSlots.totals(GameState.storage.get(cell, []))
-		for id: String in here:
-			out[id] = int(out.get(id, 0)) + here[id]
+		_add_up(cell, out)
 	return out
 
 
-## Puts something into the chests, first where there is some already. Returns how many went in.
-func store(town: Vector2i, id: String, amount: int) -> int:
+## What settlers may use of it: nothing out of your own chests, nothing you locked (store_rules.gd).
+func stock(town: Vector2i) -> Dictionary:
+	var out := {}
+	for cell: Vector2i in _open(town):
+		_add_up(cell, out)
+	for id: String in GameState.kept_items:
+		out.erase(id)
+	return out
+
+
+static func _add_up(cell: Vector2i, out: Dictionary) -> void:
+	var here := ChestSlots.totals(GameState.storage.get(cell, []))
+	for id: String in here:
+		out[id] = int(out.get(id, 0)) + here[id]
+
+
+## The chests settlers may open.
+func _open(town: Vector2i) -> Array:
+	return town_of(town)["stores"].filter(func(cell: Vector2i) -> bool: return StoreRules.rule(cell) != StoreRules.MINE)
+
+
+## The chests that something may go into, the best first: those just for it, then those with some
+## of it, then the others.
+func places_for(town: Vector2i, id: String) -> Array:
+	var rows := []
+	var stores := _open(town)
+	for i in stores.size():
+		if StoreRules.takes(stores[i], id):
+			var some: bool = GameState.storage.get(stores[i], []).any(func(slot: Variant) -> bool: return slot != null and slot[0] == id)
+			rows.append([int(StoreRules.rule(stores[i]) == StoreRules.ANY), int(not some), i])
+	rows.sort()
+	return rows.map(func(row: Array) -> Vector2i: return stores[row[2]])
+
+
+## Puts something into the chests. Returns how many went in.
+func store(town: Vector2i, id: String, amount: int, quality: int = 0) -> int:
 	var left := amount
-	var stores: Array = town_of(town)["stores"]
-	for same: bool in [true, false]:
-		for cell: Vector2i in stores:
-			if left <= 0:
-				return amount
-			var slots: Array = GameState.storage.get(cell, ChestSlots.empty())
-			if same and not slots.any(func(slot: Variant) -> bool: return slot != null and slot[0] == id):
-				continue
-			var went := ChestSlots.add(slots, id, left, 0)
-			if went > 0:
-				left -= went
-				GameState.storage[cell] = slots
-				_changed(cell)
+	for cell: Vector2i in places_for(town, id):
+		if left <= 0:
+			break
+		var slots: Array = GameState.storage.get(cell, ChestSlots.empty())
+		var went := ChestSlots.add(slots, id, left, quality)
+		if went > 0:
+			left -= went
+			GameState.storage[cell] = slots
+			_changed(cell)
 	return amount - left
 
 
@@ -330,15 +365,62 @@ func store(town: Vector2i, id: String, amount: int) -> int:
 func fetch(town: Vector2i, id: String, amount: int) -> bool:
 	if int(stock(town).get(id, 0)) < amount:
 		return false
-	for cell: Vector2i in town_of(town)["stores"]:
+	for cell: Vector2i in _open(town):
 		if amount > 0 and GameState.storage.has(cell):
 			var got: int = ChestSlots.remove(GameState.storage[cell], id, amount)[0]
 			amount -= got
-			if ChestSlots.totals(GameState.storage[cell]).is_empty():
-				GameState.storage.erase(cell)   # as storage_menu.gd does, so it can be broken
 			if got > 0:
+				_forget_empty(cell)
 				_changed(cell)
 	return true
+
+
+## As storage_menu.gd does, so it can be broken.
+static func _forget_empty(cell: Vector2i) -> void:
+	if ChestSlots.totals(GameState.storage[cell]).is_empty():
+		GameState.storage.erase(cell)
+
+
+## One stack goes to a chest that is meant for it. False if everything is where it belongs.
+func tidy(town: Vector2i) -> bool:
+	for cell: Vector2i in _open(town):
+		if not GameState.storage.has(cell):
+			continue
+		var slots: Array = GameState.storage[cell]
+		for i in slots.size():
+			if slots[i] == null or StoreRules.rule(cell) == StoreRules.kind_of(slots[i][0]):
+				continue
+			var stack: Array = slots[i]
+			for to: Vector2i in places_for(town, stack[0]):
+				if to == cell or (StoreRules.rule(to) == StoreRules.ANY and StoreRules.rule(cell) == StoreRules.ANY):
+					continue   # no better there
+				var there: Array = GameState.storage.get(to, ChestSlots.empty())
+				var went := ChestSlots.add(there, stack[0], int(stack[1]), int(stack[2]))
+				if went == 0:
+					continue
+				GameState.storage[to] = there
+				stack[1] = int(stack[1]) - went
+				if stack[1] <= 0:
+					slots[i] = null
+				_forget_empty(cell)
+				_changed(cell)
+				_changed(to)
+				return true
+	return false
+
+
+## The chests that belong together with this one: those of its room, outdoors those beside it.
+func zone(cell: Vector2i) -> Array:
+	var town := Settlement.at(cell)
+	if town == NONE:
+		return [cell]
+	_scan(town)   # one may have been placed a moment ago
+	var room: Array = _world.building.room(cell)
+	return town_of(town)["stores"].filter(func(other: Vector2i) -> bool:
+		if not room.is_empty():
+			return other in room
+		var away := (other - cell).abs()
+		return Levels.of(other) == Levels.of(cell) and maxi(away.x, away.y) <= StoreRules.NEAR and _world.building.room(other).is_empty())
 
 
 func _changed(cell: Vector2i) -> void:
@@ -346,8 +428,18 @@ func _changed(cell: Vector2i) -> void:
 		_world.storage_menu.refresh()
 
 
-func has_room(town: Vector2i) -> bool:
-	return town_of(town)["stores"].any(func(cell: Vector2i) -> bool: return not GameState.storage.has(cell) or null in GameState.storage[cell])
+## Why something can't be put away, or "".
+func why_full(town: Vector2i, id: String) -> String:
+	if town_of(town)["stores"].is_empty():
+		return "There is no chest to put things into"
+	var places := places_for(town, id)
+	if places.is_empty():
+		return "No chest takes %s. One for anything would do" % ItemDefs.display_name(id).to_lower()
+	var limit := ChestSlots.stack_limit(id)
+	for cell: Vector2i in places:
+		if not GameState.storage.has(cell) or GameState.storage[cell].any(func(slot: Variant) -> bool: return slot == null or (slot[0] == id and int(slot[1]) < limit)):
+			return ""
+	return "The chests for %s are full" % ItemDefs.display_name(id).to_lower()
 
 
 # --- Time -------------------------------------------------------------------------------------------
@@ -617,6 +709,21 @@ func bring(many: int, town: Vector2i, beds: bool = false) -> void:
 					if left > 0 and maxi(absi(x), absi(y)) == reach and _world.building.can_place("bed", cell):
 						_world.building.put("bed", cell)
 						left -= 1
+
+
+## Three chests in a row and one full of all sorts of things, to try out rules and a hauler.
+func mix_up(around: Vector2i) -> bool:
+	var cells: Array[Vector2i] = [around + Vector2i(-2, -2), around + Vector2i(0, -2), around + Vector2i(2, -2)]
+	if not cells.all(func(cell: Vector2i) -> bool: return _world.building.can_place("storage", cell)):
+		return false
+	for cell in cells:
+		_world.building.put("storage", cell)
+	var slots := ChestSlots.empty()
+	var things := ["bread", "stone", "wheat_seeds", "wood", "ore", "apple", "cotton_cloth", "coal", "potato", "iron_axe", "pine_log", "resin", "copper_ore", "hide", "trout", "tomato_seeds", "clay_block", "rope"]
+	for i in things.size():
+		slots[i] = [things[i], 1 if things[i] == "iron_axe" else randi_range(5, 40), 0]
+	GameState.storage[cells[1]] = slots
+	return true
 
 
 # --- Saving ---------------------------------------------------------------------------------------------

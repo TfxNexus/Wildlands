@@ -321,6 +321,9 @@ func _build_tests() -> void:
 	_button(more, "5 settlers more", func() -> void:
 		var many: int = _world.settlement.settle_more(5, true)
 		_world.hud.toast("%d settlers live here" % many if many > 0 else "Plant a settlement banner first")).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
+	_button(more, "Three chests, mixed up", func() -> void:
+		if not _world.settlers.mix_up(_world.world_to_cell(_world.player.position)):
+			_world.hud.toast("No open ground here. Go to a meadow and try again")).tooltip_text = "On your land: say what each is for, and let a hauler sort it"
 	_button(more, "Settlers work a day", func() -> void:
 		_world.settlers.advance(DayNight.DAY_SECONDS)
 		_world.hud.toast("%d settlers worked a day. Look into the chests" % GameState.folk.size())).tooltip_text = "What they make goes into chests on your land"

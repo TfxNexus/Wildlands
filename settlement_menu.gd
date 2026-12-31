@@ -2,7 +2,7 @@ class_name SettlementMenu
 extends CanvasLayer
 ## The page of a settlement (3.0, D-138): right click its banner. Its name and colour, how far it
 ## has come, what the next rank asks for and what you have of it. A second page has its people and
-## their jobs (D-139). The rules are in settlement.gd and settlers.gd.
+## their jobs (D-139), a third what is in all the chests (D-140). The rules are in settlement.gd and settlers.gd.
 
 signal toggled(open: bool)
 
@@ -15,6 +15,9 @@ const TICK: Array[String] = [".........", "........#", ".......##", "#.....##.",
 const OPEN: Array[String] = [".........", ".#######.", ".#.....#.", ".#.....#.", ".#.....#.", ".#.....#.", ".#.....#.", ".#######.", "........."]
 const FLAG := Rect2(18, 4, 30, 34)   # in the first cell of settlement.png
 
+const PLACE := 0
+const PEOPLE := 1
+const STORES := 2
 const PEOPLE_HIGH := 58
 const ACROSS := 9
 
@@ -33,7 +36,8 @@ var _gives := CraftMenu.text(GOOD)
 var _colours: Array[Button] = []
 var _border: Button
 var _wait := 0.0
-var _people_page := false
+var _page := PLACE
+var _stores: StoresPage
 var _tabs: Array[Button] = []
 var _place := VBoxContainer.new()
 var _people := VBoxContainer.new()
@@ -97,12 +101,14 @@ func _ready() -> void:
 	beside.add_child(_about)
 
 	var tabs := _row(box, 2)
-	for i in 2:
-		var tab := _button(tabs, "", show_page.bind(i == 1))
+	for i in 3:
+		var tab := _button(tabs, "", show_page.bind(i))
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_tabs.append(tab)
 	_make_people(box)
+	_stores = StoresPage.new(_world)
+	box.add_child(_stores)
 	_place.add_theme_constant_override("separation", 5)
 	box.add_child(_place)
 	box = _place
@@ -159,8 +165,8 @@ func _make_people(box: Control) -> void:
 	_people.add_child(_under)
 
 
-func show_page(people: bool) -> void:
-	_people_page = people
+func show_page(index: int) -> void:
+	_page = index
 	refresh()
 
 
@@ -248,6 +254,7 @@ func set_open(value: bool) -> void:
 		return
 	if not value:
 		_name.release_focus()
+		_stores.stop_typing(true)
 	is_open = value
 	_root.visible = value
 	refresh()
@@ -267,12 +274,18 @@ func refresh() -> void:
 	_about.text = "%s, founded on day %d\n%d x %d tiles, %d %s" % [now["name"], one["day"], wide, wide, people, "settler" if people == 1 else "settlers"]
 	_tabs[0].text = "Settlement"
 	_tabs[1].text = "People (%d of %d)" % [people, Settlers.room(cell)]
-	for i in 2:
-		_tabs[i].set_pressed_no_signal(_people_page == (i == 1))
-	_place.visible = not _people_page
-	_people.visible = _people_page
-	if _people_page:
+	_tabs[2].text = "Stores"
+	for i in 3:
+		_tabs[i].set_pressed_no_signal(_page == i)
+	_place.visible = _page == PLACE
+	_people.visible = _page == PEOPLE
+	_stores.visible = _page == STORES
+	if _page == PEOPLE:
 		_show_people()
+		return
+	if _page == STORES:
+		_stores.town = cell
+		_stores.refresh()
 		return
 	_clear(_steps)
 	for i in range(Settlement.CAMP, Settlement.CITY + 1):
@@ -376,6 +389,14 @@ func _process(delta: float) -> void:
 
 ## Esc leaves the name, not the page. (Before the name box can swallow it.)
 func _input(event: InputEvent) -> void:
+	if is_open and _stores.is_typing():
+		var mouse := event as InputEventMouseButton
+		if event.is_action_pressed("ui_cancel"):
+			_stores.stop_typing(true)
+			_stores.refresh()
+			get_viewport().set_input_as_handled()
+		elif mouse != null and mouse.pressed and not _stores.is_over_search(_root.get_global_mouse_position()):
+			_stores.stop_typing(false)
 	if is_open and _name.has_focus():
 		var click := event as InputEventMouseButton
 		if event.is_action_pressed("ui_cancel"):

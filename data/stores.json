@@ -1,0 +1,15 @@
+{
+	"about": "What a chest in a settlement can be for (store_rules.gd). The kind of an item: its own name in 'ids', then its group in 'groups', then the end of its name in 'ends', in the order of this list; tools, armour, food and building pieces are found by what they are. 'any' takes everything, 'mine' is never touched by settlers.",
+	"kinds": [
+		{"id": "any", "name": "Anything", "icon": "storage", "how": "Settlers put whatever has no chest of its own here"},
+		{"id": "food", "name": "Food", "icon": "bread", "how": "Meals, fruit, vegetables, meat and fish"},
+		{"id": "farm", "name": "Farm", "icon": "wheat_seeds", "how": "Seeds, saplings, grain, flowers and compost", "ids": ["wheat", "rice", "sunflower", "tulip", "rose", "lavender", "poppy", "iris", "manure", "compost", "spoiled_food", "honeycomb", "pumpkin", "hen", "goat", "swarm"], "ends": ["_seeds", "_sapling"]},
+		{"id": "wood", "name": "Wood", "icon": "wood", "how": "Every kind of wood, and resin", "ids": ["wood", "resin"], "groups": ["wood"]},
+		{"id": "stone", "name": "Stone and earth", "icon": "stone", "how": "Stone, clay, sand, bricks and glass", "ids": ["stone", "bricks", "glass"], "groups": ["stone", "clay_block"], "ends": ["_block", "_chunk", "_bricks"]},
+		{"id": "metal", "name": "Ore and metal", "title": "Metal", "icon": "iron_ingot", "how": "Ore, ingots, coal and gems", "ids": ["ore", "coal"], "groups": ["rough_gem", "cut_gem"], "ends": ["_ore", "_ingot"]},
+		{"id": "cloth", "name": "Cloth and hides", "icon": "cotton_cloth", "how": "Fibre, wool, cloth, hides and rope", "ids": ["fiber", "hide", "rope"], "groups": ["fiber", "hide", "cloth"]},
+		{"id": "gear", "name": "Tools and armour", "icon": "iron_pickaxe", "how": "What you hold and wear, and arrows", "ids": ["arrow"]},
+		{"id": "built", "name": "Building", "icon": "hammer", "how": "Walls, roofs, furniture and other pieces", "ids": ["roof", "raft", "jug", "banner", "shelf", "sail", "ship_fittings"], "ends": ["_roof", "_shelf", "_trophy"]},
+		{"id": "mine", "name": "Only mine", "title": "Mine", "icon": "ruby_gem", "how": "Settlers never touch this one"}
+	]
+}

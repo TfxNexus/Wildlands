@@ -37,6 +37,8 @@ var found := {}           # places you found: Vector2i -> what it is, see discov
 var settlements := {}     # cell of a settlement banner -> what you made there, see settlement.gd
 var rolled_up := {}       # the settlement whose banner you took down
 var folk := {}            # who lives in your settlements: the area they came from -> see settlers.gd
+var store_rules := {}     # cell of a chest -> what settlers put into it, see store_rules.gd
+var kept_items := {}      # item id -> true: settlers don't use it up
 var waypoints: Array = []  # places marked on the map, see waypoints.gd
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
@@ -104,6 +106,8 @@ func new_run() -> void:
 	settlements = {}
 	rolled_up = {}
 	folk = {}
+	store_rules = {}
+	kept_items = {}
 	play_seconds = 0.0
 	slimes_slain = 0
 	rabbits_hunted = 0
@@ -158,6 +162,8 @@ func next_island(from_day: int) -> void:
 	settlements = {}
 	rolled_up = {}
 	folk = {}
+	store_rules = {}
+	kept_items = {}
 	day = from_day + 1  # the crossing takes the night
 	time = DayNight.START_TIME
 	player_position = Vector2.ZERO  # in the sea, so the world picks its start point
@@ -214,6 +220,8 @@ func save_game() -> bool:
 		"found": Discoveries.to_rows(),
 		"settlements": Settlement.to_rows(),
 		"folk": Settlers.to_rows(),
+		"store_rules": StoreRules.to_rows(),
+		"kept_items": kept_items.keys(),
 		"version": SaveSystem.VERSION,
 		"world_gen": world_gen,
 		"seed": world_seed,
@@ -326,6 +334,7 @@ func load_game() -> String:
 	found = Discoveries.from_rows(data.get("found", []))  # optional (2.8)
 	Settlement.from_rows(data.get("settlements", []))  # optional (3.0)
 	Settlers.from_rows(data.get("folk", []))  # optional (3.0)
+	StoreRules.from_save(data.get("store_rules", []), data.get("kept_items", []))  # optional (3.0)
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))
 	rabbits_hunted = int(data.get("rabbits_hunted", 0))
