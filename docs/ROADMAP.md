@@ -248,7 +248,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Shared storage zones: settlers use every chest and station on your land (D-139), and you say what goes where and what they may not touch (D-140)
 - [x] Needs and mood kept simple: happy settlers work better, unhappy ones leave (D-141)
 - [x] Defence: gates, towers, traps, guards. Raids announced a day ahead, and optional (D-142)
-- [ ] Trade routes and second settlements, with roads or boats between them
+- [x] Trade routes and second settlements, with roads or boats between them (D-143)
 - [ ] Town projects that change the world: harbour, market, wall, great hall, lighthouse
 - [ ] A map view of everything you own
 

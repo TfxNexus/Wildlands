@@ -712,5 +712,7 @@
 	"settlement_banner",
 	"guard_tower",
 	"spike_trap",
-	"sticky_trap"
+	"sticky_trap",
+	"trading_post",
+	"boat_landing"
 ]

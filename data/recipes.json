@@ -142,6 +142,8 @@
 		{"id": "guard_tower", "tab": "Build", "inputs": {"wood": 14, "stone": 10, "iron_ingot": 2, "rope": 1}, "output": {"guard_tower": 1}, "near": "anvil"},
 		{"id": "spike_trap", "tab": "Build", "inputs": {"iron_ingot": 1, "wood": 2}, "output": {"spike_trap": 2}, "near": "anvil"},
 		{"id": "sticky_trap", "tab": "Build", "inputs": {"wood": 2, "resin": 1}, "output": {"sticky_trap": 2}},
+		{"id": "trading_post", "tab": "Build", "inputs": {"wood": 12, "cotton_cloth": 2, "rope": 2, "copper_ingot": 1}, "output": {"trading_post": 1}},
+		{"id": "boat_landing", "tab": "Build", "inputs": {"wood": 16, "stone": 4, "rope": 3, "iron_ingot": 1}, "output": {"boat_landing": 1}},
 		{"id": "hen_house", "tab": "Camp", "inputs": {"wood": 10, "fiber": 8}, "output": {"hen_house": 1}},
 		{"id": "goat_shed", "tab": "Camp", "inputs": {"wood": 16, "fiber": 10}, "output": {"goat_shed": 1}},
 		{"id": "trough", "tab": "Camp", "inputs": {"wood": 6}, "output": {"trough": 1}},

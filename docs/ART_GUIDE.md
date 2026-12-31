@@ -31,6 +31,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../settlement.png` | 288×432 | 48 x 72 px cells, the tile at the bottom in the middle. The settlement banner: a row for each of six colours, six pictures of the flag in the wind. `draw_settlement.py` |
 | `../guard_tower.png` | 96×96 | 48 x 96 px cells, the tile at the bottom in the middle: loaded, without arrows. `tools/draw_defence.py` |
 | `../defence.png` | 72×48 | 24 px cells, the tile at the bottom in the middle. Rows: spike trap (in, half out, out), sticky trap (3 looks). `tools/draw_defence.py` |
+| `../trade.png` | 96×64 | 48 x 64 px cells, the tile at the bottom in the middle: trading post, boat landing. `tools/draw_trade.py` |
+| `../cargo_boat.png` | 192×88 | 96 x 88 px cells, the bow to the right: the whole boat, then only its near side, which hides the feet of who steers. `tools/draw_trade.py` |
 | `../cave_plants.png` | 96×288 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
 | `../prison.png` | 32×32 | 16×32 px cells: a piece of prison bars that joins its neighbours, an open cell door (`draw_prison.py`) |
 | `../carts.png` | 128×64 | 32 px cells. Rows: mine cart, chest cart. Columns: across, up and down, then their near sides that go over the rider (`draw_mine_things.py`) |

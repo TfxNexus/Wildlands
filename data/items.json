@@ -582,6 +582,8 @@
 		{"id": "large_sprinkler", "name": "Large sprinkler", "hide_empty": true, "info": "Waters 5 x 5 tiles when they are dry. Fill it with a watering can"},
 		{"id": "guard_tower", "name": "Guard tower", "hide_empty": true, "info": "Shoots at enemies up to 8 tiles away. Right click it to load your arrows"},
 		{"id": "spike_trap", "name": "Spike trap", "hide_empty": true, "info": "Hurts enemies that step on it. You and your people know where it is"},
-		{"id": "sticky_trap", "name": "Sticky trap", "hide_empty": true, "info": "Enemies walk over it very slowly. Best in front of a tower"}
+		{"id": "sticky_trap", "name": "Sticky trap", "hide_empty": true, "info": "Enemies walk over it very slowly. Best in front of a tower"},
+		{"id": "trading_post", "name": "Trading post", "hide_empty": true, "info": "On the land of a town: right click it to send carts to other places"},
+		{"id": "boat_landing", "name": "Boat landing", "hide_empty": true, "info": "Beside the water, on your land: trade by boat, twice as much on each trip"}
 ]
 }

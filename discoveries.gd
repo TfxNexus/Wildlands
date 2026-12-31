@@ -90,6 +90,14 @@ static func draw_icon(on: CanvasItem, type: String, at: Vector2, tint: Color = C
 	on.draw_texture_rect_region(_sheet, Rect2(at.floor() - Vector2(5, 5), Vector2(ICON, ICON)), icon_at(type), tint)
 
 
+## A picture by the name of its icon, also of what isn't a place.
+static func picture_of(icon: String) -> AtlasTexture:
+	var made := AtlasTexture.new()
+	made.atlas = load(SHEET)
+	made.region = region_of(icon)
+	return made
+
+
 static func picture(type: String) -> AtlasTexture:
 	var made := AtlasTexture.new()
 	made.atlas = load(SHEET)

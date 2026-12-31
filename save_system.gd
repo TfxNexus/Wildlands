@@ -334,6 +334,8 @@ static func _check(data: Variant) -> String:
 	var raid: Variant = data.get("raid", [])
 	if typeof(raid) != TYPE_ARRAY or not (raid.is_empty() or _is_row(raid, 10)) or not _is_number(data.get("raid_next", 0)):
 		return DAMAGED
+	if not _is_routes(data.get("routes", [])):
+		return DAMAGED
 	var last: Variant = data.get("raid_last", [])
 	if typeof(last) != TYPE_ARRAY or not (last.is_empty() or (last.size() == 3 and _is_number(last[0]) and typeof(last[1]) == TYPE_BOOL and typeof(last[2]) == TYPE_STRING)):
 		return DAMAGED
@@ -367,6 +369,17 @@ static func _is_store_rules(data: Dictionary) -> bool:
 	var items: Variant = data.get("kept_items", [])
 	return typeof(rows) == TYPE_ARRAY and typeof(items) == TYPE_ARRAY and items.all(func(id: Variant) -> bool: return typeof(id) == TYPE_STRING) \
 		and rows.all(func(row: Variant) -> bool: return typeof(row) == TYPE_ARRAY and row.size() == 4 and _is_row(row.slice(0, 3), 3) and typeof(row[3]) == TYPE_STRING)
+
+
+## One Dictionary per trade route, see Trade.to_rows()
+static func _is_routes(value: Variant) -> bool:
+	return typeof(value) == TYPE_ARRAY and value.all(func(row: Variant) -> bool:
+		return typeof(row) == TYPE_DICTIONARY and _is_row(row.get("from"), 3) and _is_row(row.get("to"), 3) \
+			and typeof(row.get("path")) == TYPE_ARRAY and _is_row(row["path"], row["path"].size()) \
+			and ["by", "last", "why"].all(func(key: String) -> bool: return typeof(row.get(key)) == TYPE_STRING) \
+			and ["id", "time", "road", "leg", "left", "credit", "trips"].all(func(key: String) -> bool: return _is_number(row.get(key))) \
+			and ["out", "back"].all(func(key: String) -> bool: return typeof(row.get(key)) == TYPE_ARRAY and row[key].all(func(id: Variant) -> bool: return typeof(id) == TYPE_STRING)) \
+			and typeof(row.get("cargo")) == TYPE_DICTIONARY and row["cargo"].values().all(func(one: Variant) -> bool: return _is_row(one, 2)))
 
 
 ## One Dictionary per settler, see Settlers.to_rows()

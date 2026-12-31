@@ -297,8 +297,14 @@ func _build_tests() -> void:
 	for i in Showrooms.ROOMS.size():
 		_button(grid, Showrooms.ROOMS[i], _travel.bind(_creative.rooms.visit.bind(i))).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(grid, "Back to where you were", _travel.bind(_creative.rooms.leave)).disabled = not _creative.rooms.inside
-	_note("")
+	_note("Things to try where you stand")
+	var scroll := ScrollContainer.new()   # there will be more of them
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(WIDE, 132)
+	_body.add_child(scroll)
 	var more := _grid(3)
+	more.add_theme_constant_override("h_separation", 1)
+	more.reparent(scroll, false)
 	_button(more, "Show speed: %s" % ("On" if _creative.speed_check else "Off"), _flip.bind("speed_check")).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Furnish this room", _travel.bind(_creative.furnish)).tooltip_text = "Bed, fire, pot, oven, furnace, anvil, chest and lights"
 	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
@@ -339,6 +345,10 @@ func _build_tests() -> void:
 		_world.hud.toast("%d towers and traps" % _world.defence.make(_world.world_to_cell(_world.player.position)), 2.5)).tooltip_text = "Two loaded guard towers, spike traps and sticky traps"
 	_button(more, "Raid tomorrow night", _raid.bind(false)).tooltip_text = "On your settlement, announced as usual"
 	_button(more, "Raid right now", _raid.bind(true)).tooltip_text = "On your settlement, at any hour"
+	_button(more, "A trading post here", func() -> void:
+		_world.hud.toast(_world.trade.make(_world.world_to_cell(_world.player.position)), 3.5)).tooltip_text = "Trading post, and a landing if there is water; goods, and the nearest village on your map"
+	_button(more, "Carts arrive now", func() -> void:
+		_world.hud.toast("%d routes went on to their next stop" % _world.trade.hurry())).tooltip_text = "Every trade route, by road and by boat"
 	_button(more, "Fill the sprinklers", func() -> void:
 		_world.hud.toast("%d sprinklers are full" % _world.field_things.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Send crows to your crops", func() -> void:

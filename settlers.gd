@@ -184,6 +184,35 @@ func send_home(key: Vector2i, words: String = "%s packs and goes") -> void:
 	_world.people.forget(key)
 
 
+## Why someone can't move to another settlement of yours, or "".
+func move_problem(key: Vector2i, town: Vector2i) -> String:
+	var called: String = GameState.settlements[town]["name"]
+	if GameState.settlements[town]["rank"] < Settlement.CAMP:
+		return "%s needs a fire and a bed first" % called
+	if of_town(town).size() >= room(town):
+		return "%s is full: %d live there" % [called, of_town(town).size()]
+	_scan(town)
+	return "" if not free_beds(town).is_empty() else "%s has no free bed" % called
+
+
+## They pack and are in the other settlement tomorrow; at once in creative mode.
+func move_to(key: Vector2i, town: Vector2i) -> void:
+	var one: Dictionary = GameState.folk[key]
+	one["town"] = town
+	one["bed"] = NONE
+	one["work"] = 0.0
+	one.erase("why")
+	if homes.has(key):
+		homes[key]["gone"] = true
+		homes.erase(key)
+	_world.people.forget(key)
+	changes += 1
+	if GameState.creative:
+		_arrive(key)
+	else:
+		one["comes"] = _world.clock.day + 1
+
+
 func give_job(key: Vector2i, id: String) -> void:
 	var one: Dictionary = GameState.folk[key]
 	if one["job"] == id:
@@ -327,7 +356,7 @@ func everything(town: Vector2i) -> Dictionary:
 ## What settlers may use of it: nothing out of your own chests, nothing you locked (store_rules.gd).
 func stock(town: Vector2i) -> Dictionary:
 	var out := {}
-	for cell: Vector2i in _open(town):
+	for cell: Vector2i in open_chests(town):
 		_add_up(cell, out)
 	for id: String in GameState.kept_items:
 		out.erase(id)
@@ -341,7 +370,7 @@ static func _add_up(cell: Vector2i, out: Dictionary) -> void:
 
 
 ## The chests settlers may open.
-func _open(town: Vector2i) -> Array:
+func open_chests(town: Vector2i) -> Array:
 	return town_of(town)["stores"].filter(func(cell: Vector2i) -> bool: return StoreRules.rule(cell) != StoreRules.MINE)
 
 
@@ -349,7 +378,7 @@ func _open(town: Vector2i) -> Array:
 ## of it, then the others.
 func places_for(town: Vector2i, id: String) -> Array:
 	var rows := []
-	var stores := _open(town)
+	var stores := open_chests(town)
 	for i in stores.size():
 		if StoreRules.takes(stores[i], id):
 			var some: bool = GameState.storage.get(stores[i], []).any(func(slot: Variant) -> bool: return slot != null and slot[0] == id)
@@ -377,7 +406,7 @@ func store(town: Vector2i, id: String, amount: int, quality: int = 0) -> int:
 func fetch(town: Vector2i, id: String, amount: int) -> bool:
 	if int(stock(town).get(id, 0)) < amount:
 		return false
-	for cell: Vector2i in _open(town):
+	for cell: Vector2i in open_chests(town):
 		if amount > 0 and GameState.storage.has(cell):
 			var got: int = ChestSlots.remove(GameState.storage[cell], id, amount)[0]
 			amount -= got
@@ -403,7 +432,7 @@ static func _forget_empty(cell: Vector2i) -> void:
 
 ## One stack goes to a chest that is meant for it. False if everything is where it belongs.
 func tidy(town: Vector2i) -> bool:
-	for cell: Vector2i in _open(town):
+	for cell: Vector2i in open_chests(town):
 		if not GameState.storage.has(cell):
 			continue
 		var slots: Array = GameState.storage[cell]

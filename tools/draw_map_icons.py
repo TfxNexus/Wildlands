@@ -48,6 +48,8 @@ ICONS = {
     # people
     "home": "....r.... ...rrr..n ..rrrrr.n .rrrrrrrn rrrrrrrrr .yyyyyyy. .yNNybby. .yNNybby. .yNNyyyy.",
     "raiders": "s.......s ss.....ss .ss...ss. ..ss.ss.. ...srs... ..rr.rr.. nrr...rrn .nn...nn. n.n...n.n",
+    "carrier": "......... .wwwwww.. wwrwwrww. wwrwwrww. nnnnnnnnn NnNnNnNnN .NN...NN. NsNN.NsNN .NN...NN.",
+    "cargo boat": "....n.... .wwwnw... .wbwnwb.. .wbwnwb.. .wbwnwb.. ....n.... nnnnnnnnn NnnnnnnnN .bNNNNNb.",
     # ways down
     "cave": ".nnnnnnn. nNNNNNNNn nkkkkkkkn nkknnnkkn nkk.n.kkn nkkkkkkkn nkkgkgkkn nkgkkkgkn nkkkkkkkn",
     "sinkhole": ".llllllll llttttlll lttTTTtLl ltkkkkTtL ltkkkkktL lttkkkTtL llttttttL .LlllllL. .........",

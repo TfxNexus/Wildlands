@@ -19,7 +19,7 @@ func interact() -> void:
 		_world.carts.get_out()
 		return
 	var cell: Vector2i = _world.target_cell()
-	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.defence.use(cell):
+	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.defence.use(cell) or _world.trade.use(cell):
 		return
 	if _world.building.interact(cell) or _world.landmarks.interact(cell) or _world.caves.interact(cell) or _world.lifts.interact(cell) or _world.farm.use(cell):
 		return

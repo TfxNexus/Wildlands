@@ -21,6 +21,7 @@ var sprinklers := {}      # cell -> water left in it (field_things.gd)
 var towers := {}          # cell of a guard tower -> arrows in it (defence.gd)
 var raid := {}            # the raid that is coming or going on, see raids.gd
 var raid_next := 0        # the day the next one may be announced, 0: not decided yet
+var routes: Array[Dictionary] = []   # trade routes, see trade.gd
 var raid_last := []       # what became of the last one: [day, won, words]
 var can := 0             # how many tiles the watering can still wets
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
@@ -95,6 +96,7 @@ func new_run() -> void:
 	raid = {}
 	raid_next = 0
 	raid_last = []
+	routes = []
 	regrow = {}
 	day = 1
 	time = DayNight.START_TIME
@@ -159,6 +161,7 @@ func next_island(from_day: int) -> void:
 	raid = {}
 	raid_next = 0
 	raid_last = []
+	routes = []
 	regrow = {}
 	laid = {}
 	storage = {}
@@ -268,6 +271,7 @@ func save_game() -> bool:
 		"raid": Raids.to_row(raid),
 		"raid_next": raid_next,
 		"raid_last": raid_last,
+		"routes": Trade.to_rows(),
 		"boon": [stats.boon, stats.boon_left],
 		"regrow": timers,
 		"enemies": enemies,
@@ -354,6 +358,7 @@ func load_game() -> String:
 	raid = Raids.from_row(data.get("raid", []))  # optional (3.0)
 	raid_next = int(data.get("raid_next", 0))
 	raid_last = data.get("raid_last", [])
+	routes = Trade.from_rows(data.get("routes", []))  # optional (3.0), after the settlements and found places
 	StoreRules.from_save(data.get("store_rules", []), data.get("kept_items", []))  # optional (3.0)
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))

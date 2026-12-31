@@ -1,0 +1,24 @@
+{
+	"about": "Trade routes (trade.gd). 'from_rank' is the rank a settlement needs to send carts out, 'routes' how many of them it may have at each rank. 'carry' is how many of one kind of goods a cart and a boat take, 'kinds' how many kinds each way. Speeds are in tiles a second. 'load' is how long it takes to load, in seconds. 'dear' is how much more a village asks for its goods than they are worth, 'loved' how much more it pays for what it looks for. 'sells' is what a village has, by the land it stands in; '' is for all of them. What things are worth is in talk.json.",
+	"from_rank": 3,
+	"routes": [0, 0, 0, 2, 4],
+	"far": 520,
+	"carry": {"road": 20, "boat": 40},
+	"kinds": 3,
+	"speed": {"land": 1.5, "road": 2.6, "boat": 3.2},
+	"climb": 5.0,
+	"load": 18,
+	"dear": 1.2,
+	"loved": 1.25,
+	"loves": ["food", "wood", "stone", "metal", "cloth"],
+	"sells": {
+		"": ["rope", "glass", "coal", "plant_cloth"],
+		"grassland": ["wheat", "cotton", "wool", "egg", "milk", "honey"],
+		"beach": ["fish", "sardine", "coconut", "sea_grapes", "palm_log"],
+		"forest": ["mushroom", "resin", "hide", "herb", "birch_log", "honey"],
+		"desert": ["clay_block", "scale_hide", "copper_ore", "melon", "gold_ore"],
+		"snow": ["thick_hide", "wool", "pine_log", "tin_ore", "frost_bell"],
+		"swamp": ["silk", "herb", "rice", "mangrove_log", "mushroom"],
+		"mountains": ["ore", "tin_ore", "silver_ore", "stone", "iron_ingot"]
+	}
+}

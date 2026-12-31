@@ -2,7 +2,7 @@ class_name SettlementMenu
 extends CanvasLayer
 ## The page of a settlement (3.0, D-138): right click its banner. Its name and colour, how far it
 ## has come, what the next rank asks for and what you have of it. A second page has its people and
-## their jobs (D-139), a third what is in all the chests (D-140). The rules are in settlement.gd and settlers.gd.
+## their jobs (D-139), then what is in all the chests (D-140), its defence (D-142) and trade (D-143). The rules are in settlement.gd and settlers.gd.
 
 signal toggled(open: bool)
 
@@ -19,6 +19,7 @@ const PLACE := 0
 const PEOPLE := 1
 const STORES := 2
 const DEFENCE := 3
+const TRADE := 4
 const PEOPLE_HIGH := 58
 const ACROSS := 9
 
@@ -40,7 +41,10 @@ var _wait := 0.0
 var _page := PLACE
 var _stores: StoresPage
 var _defence: DefencePage
+var _trade: TradePage
 var _tabs: Array[Button] = []
+var _at := Settlement.NONE     # what you clicked: the banner or a trading post
+var _move_button: Button
 var _place := VBoxContainer.new()
 var _people := VBoxContainer.new()
 var _faces := GridContainer.new()
@@ -103,7 +107,7 @@ func _ready() -> void:
 	beside.add_child(_about)
 
 	var tabs := _row(box, 2)
-	for i in 4:
+	for i in 5:
 		var tab := _button(tabs, "", show_page.bind(i))
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -113,6 +117,8 @@ func _ready() -> void:
 	box.add_child(_stores)
 	_defence = DefencePage.new(_world)
 	box.add_child(_defence)
+	_trade = TradePage.new(_world)
+	box.add_child(_trade)
 	_place.add_theme_constant_override("separation", 5)
 	box.add_child(_place)
 	box = _place
@@ -163,6 +169,7 @@ func _make_people(box: Control) -> void:
 	var line := _row(_people, 4)
 	_who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_who)
+	_move_button = _button(line, "", _on_move)
 	_home_button = _button(line, "Send home", func() -> void:
 		_world.settlers.send_home(_card.key)
 		refresh())
@@ -202,7 +209,35 @@ func _show_people() -> void:
 		(_tiles[key] as Button).queue_redraw()
 	var one: Dictionary = GameState.folk[_card.key]
 	_who.text = "%s, %s" % [one["name"], one["person"]] + (". Comes tomorrow" if one["comes"] > 0 else "   (+ good at it)")
+	var others := _others()
+	_move_button.visible = not others.is_empty()
+	_move_button.text = "Move" if others.size() != 1 else "To %s" % String(GameState.settlements[others[0]]["name"]).left(12)
+	_move_button.tooltip_text = "To another settlement of yours. It needs a free bed there"
 	_card.refresh()
+
+
+## The settlements someone could move to, one after the other with each click if there are more.
+func _on_move() -> void:
+	var others := _others()
+	if others.is_empty() or _card == null:
+		return
+	var to: Vector2i = others[0]
+	for town: Vector2i in others:   # the first that has room
+		if _world.settlers.move_problem(_card.key, town) == "":
+			to = town
+			break
+	var why: String = _world.settlers.move_problem(_card.key, to)
+	if why != "":
+		_world.hud.toast(why, 3.0)
+		return
+	var named: String = GameState.folk[_card.key]["name"]
+	_world.settlers.move_to(_card.key, to)
+	_world.hud.toast("%s moves to %s" % [named, GameState.settlements[to]["name"]], 3.0)
+	refresh()
+
+
+func _others() -> Array:
+	return GameState.settlements.keys().filter(func(town: Vector2i) -> bool: return town != cell)
 
 
 func _choose_nobody() -> void:
@@ -249,8 +284,13 @@ func _button(into: Control, text: String, action: Callable) -> Button:
 	return made
 
 
-func open(banner: Vector2i) -> void:
+func open(banner: Vector2i, page: int = -1, from: Vector2i = Settlement.NONE) -> void:
 	cell = banner
+	_at = from if from != Settlement.NONE else banner
+	if page >= 0:
+		_page = page
+	_trade.town = cell
+	_trade.leave()
 	_world.settlement.look(cell)
 	set_open(true)
 
@@ -261,6 +301,7 @@ func set_open(value: bool) -> void:
 	if not value:
 		_name.release_focus()
 		_stores.stop_typing(true)
+		_at = Settlement.NONE
 	is_open = value
 	_root.visible = value
 	refresh()
@@ -280,15 +321,17 @@ func refresh() -> void:
 	var moods := Moods.count(cell)
 	_about.text = "%s, founded on day %d\n%d x %d tiles, %d %s%s" % [now["name"], one["day"], wide, wide, people, "settler" if people == 1 else "settlers", "" if moods == "" else ": " + moods]
 	_tabs[0].text = "Settlement"
-	_tabs[1].text = "People (%d of %d)" % [people, Settlers.room(cell)]
+	_tabs[1].text = "People %d/%d" % [people, Settlers.room(cell)]
 	_tabs[2].text = "Stores"
 	_tabs[3].text = "Defence"
-	for i in 4:
+	_tabs[4].text = "Trade"
+	for i in 5:
 		_tabs[i].set_pressed_no_signal(_page == i)
 	_place.visible = _page == PLACE
 	_people.visible = _page == PEOPLE
 	_stores.visible = _page == STORES
 	_defence.visible = _page == DEFENCE
+	_trade.visible = _page == TRADE
 	if _page == PEOPLE:
 		_show_people()
 		return
@@ -299,6 +342,10 @@ func refresh() -> void:
 	if _page == DEFENCE:
 		_defence.town = cell
 		_defence.refresh()
+		return
+	if _page == TRADE:
+		_trade.town = cell
+		_trade.refresh()
 		return
 	_clear(_steps)
 	for i in range(Settlement.CAMP, Settlement.CITY + 1):
@@ -366,7 +413,7 @@ func _what_it_gives(reached: int) -> String:
 	if reached >= Settlement.CAMP:
 		out += ". The hammer builds from every chest on it, and friends can move in"
 	if reached >= Settlement.TOWN:
-		out += ". You may plant a second banner, far from here"
+		out += ". Trade routes, and another settlement far from here"
 	return out
 
 
@@ -391,7 +438,7 @@ func _on_map() -> void:
 func _process(delta: float) -> void:
 	if not is_open:
 		return
-	if not GameState.settlements.has(cell) or _world.is_over() or _world.cell_to_world(cell).distance_to(_world.player.position) > TOO_FAR:
+	if not GameState.settlements.has(cell) or _world.is_over() or _world.cell_to_world(_at if _at != Settlement.NONE else cell).distance_to(_world.player.position) > TOO_FAR:
 		set_open(false)
 		return
 	_wait -= delta

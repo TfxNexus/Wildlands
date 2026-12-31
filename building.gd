@@ -12,14 +12,15 @@ const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "doo
 	"hen_house": "HEN_HOUSE", "goat_shed": "GOAT_SHED", "trough": "TROUGH", "hive": "HIVE",
 	"cooking_pot": "COOKING_POT", "oven": "OVEN", "drying_rack": "DRYING_RACK",
 	"scarecrow": "SCARECROW", "sprinkler": "SPRINKLER", "large_sprinkler": "LARGE_SPRINKLER",
-	"settlement_banner": "SETTLEMENT_BANNER", "guard_tower": "GUARD_TOWER", "spike_trap": "SPIKE_TRAP", "sticky_trap": "STICKY_TRAP"}
+	"settlement_banner": "SETTLEMENT_BANNER", "guard_tower": "GUARD_TOWER", "spike_trap": "SPIKE_TRAP", "sticky_trap": "STICKY_TRAP",
+	"trading_post": "TRADING_POST", "boat_landing": "BOAT_LANDING"}
 ## With the walls, doors and floors of every wood and stone added.
 static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4, "mine_shaft": 5,
 	"rails": 2, "mine_cart": 3, "chest_cart": 3, "lift": 5, "signpost": 2, "hen_house": 4, "goat_shed": 5, "trough": 3, "hive": 3, "cooking_pot": 3, "oven": 5, "drying_rack": 3,
-	"scarecrow": 2, "sprinkler": 3, "large_sprinkler": 4, "settlement_banner": 6, "guard_tower": 7, "spike_trap": 3, "sticky_trap": 2,
+	"scarecrow": 2, "sprinkler": 3, "large_sprinkler": 4, "settlement_banner": 6, "guard_tower": 7, "spike_trap": 3, "sticky_trap": 2, "trading_post": 5, "boat_landing": 5,
 	"window": 3, "halfwall": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
 	"table": 3, "counter": 3, "bench": 3, "chair": 2, "stool": 2, "bookshelf": 3, "cupboard": 3, "barrel": 3, "planter": 2, "lamp": 2}
 const HAMMER_HITS := 2     # for anything it can build
@@ -249,6 +250,8 @@ func why_not(id: String, cell: Vector2i) -> String:
 		return "It belongs under the open sky"
 	if id == Settlement.PIECE and _world.settlement.problem(cell) != "":
 		return _world.settlement.problem(cell)
+	if id == "boat_landing" and _world.trade.landing_problem(cell) != "":
+		return _world.trade.landing_problem(cell)
 	if id == "mine_shaft" and _world.caves.shaft_problem(cell) != "":
 		return _world.caves.shaft_problem(cell)
 	if id == "lift":

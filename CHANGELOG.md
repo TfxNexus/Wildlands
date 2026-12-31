@@ -35,6 +35,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **While you are away** your defence is counted against the raiders. Strong enough, and the prize is in your chests; otherwise a few things are gone. Nothing is ever wrecked while you are away.
 - **"Defence",** a new page of the banner, puts your defence next to theirs and says what to add.
 - **Raids can be off, normal or hard,** in Settings (Play) or on that page.
+- **More than one settlement:** every town may found another, up to four. Settlers can move from one to the other.
+- **Trade routes:** a town sends carts from a trading post, and boats from a landing by the water, to your other settlements and to villages on your map. You choose up to three things each way.
+- **Villages swap goods** by what they are worth. What they sell depends on their land, and each pays a quarter more for one kind of goods.
+- **Roads matter:** carts find their own way, and are much faster where you paved it. Boats need no road and take twice as much.
+- **You meet them on the way:** a carrier with a mule, or a sailing boat. The map shows each route and where it is now.
+- Trade goes on while you are away or asleep. It takes at most half of what your chests have, and nothing you locked.
+- The Tests tab of creative mode scrolls.
 - The guard fights what comes onto your land.
 - Creative mode: "A camp around you", "5 settlers more", "Three chests, mixed up", "Settlers work a day", "Change their mood" and "Raise your settlement" on the Tests tab.
 - Fixed: icons in the journal and on the map could show as white squares until you found something new.

@@ -84,6 +84,7 @@ var settlers: Settlers
 var siege: Siege
 var defence: Defence
 var raids: Raids
+var trade: Trade
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
 var caves: Caves
@@ -164,6 +165,8 @@ func _ready() -> void:
 	defence = Defence.new(self)
 	add_child(defence)
 	raids = Raids.new(self)
+	trade = Trade.new(self)
+	add_child(trade)
 	roofs = Roofs.new(self)
 	add_child(roofs)
 	storeys = Storeys.new(self)
@@ -419,6 +422,7 @@ func _process(delta: float) -> void:
 	keeping.advance(delta * creative.growth)
 	kitchen.advance(delta * creative.growth)
 	settlers.advance(delta * creative.growth)
+	trade.advance(delta * creative.growth)
 	blocks.update()
 	blocks.creep(delta * creative.growth)
 	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):

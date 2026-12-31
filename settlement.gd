@@ -26,6 +26,7 @@ const APART := 84              # tiles between two banners of yours, so two citi
 const BEDROOMS := 6            # what makes a district
 const FIELDS := 40
 const WORKSHOPS := 2
+const MOST := 4                # settlements
 const DASH := 6.0
 const LINES: Array[Color] = [Color("ff8a78"), Color("8cc4ff"), Color("a4e47c"), Color("ffe07a"), Color("cda4ff"), Color("e4e4ee")]
 
@@ -88,9 +89,9 @@ static func owns(cell: Vector2i) -> bool:
 	return at(cell) != NONE
 
 
-## How many settlements you may have. A town can send people out to begin another.
+## How many settlements you may have. Every town can send people out to begin another.
 static func allowed() -> int:
-	return 2 if GameState.settlements.values().any(func(one: Dictionary) -> bool: return one["rank"] >= TOWN) else 1
+	return mini(MOST, 1 + GameState.settlements.values().filter(func(one: Dictionary) -> bool: return one["rank"] >= TOWN).size())
 
 
 ## Why a banner can't stand here, or "".
@@ -102,11 +103,18 @@ func problem(cell: Vector2i) -> String:
 		if maxi(away.x, away.y) < APART:
 			return "%s is too near" % GameState.settlements[banner]["name"]
 	if GameState.settlements.size() >= allowed():
-		return "Make %s a town first" % GameState.settlements.values()[0]["name"]
+		return "You have %d settlements, more is too much to look after" % MOST if allowed() == MOST else "Make %s a town first" % _next_town()
 	for one: Dictionary in _world.landmarks.villages.all.values():
 		if (one["box"] as Rect2i).grow(VILLAGE_ROOM).has_point(cell):
 			return "Too near to %s" % one["name"]
 	return ""
+
+
+## The one that is closest to being a town.
+static func _next_town() -> String:
+	var small := GameState.settlements.values().filter(func(one: Dictionary) -> bool: return one["rank"] < TOWN)
+	small.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["rank"] > b["rank"])
+	return small[0]["name"]
 
 
 # --- Planting and taking down -----------------------------------------------------------------
@@ -140,7 +148,8 @@ func _found(cell: Vector2i) -> void:
 
 func _roll_up(cell: Vector2i) -> void:
 	var one: Dictionary = GameState.settlements[cell]
-	GameState.rolled_up = {"name": one["name"], "colour": one["colour"], "projects": one["projects"]}
+	var projects := maxi(int(one["projects"]), int(GameState.rolled_up.get("projects", 0)))   # two at once become one
+	GameState.rolled_up = {"name": one["name"], "colour": one["colour"], "projects": projects}
 	_world.settlers.roll_up(cell)
 	GameState.settlements.erase(cell)
 	GameState.found.erase(cell)

@@ -75,6 +75,7 @@ func _draw() -> void:
 	var here := _map.player_cell()
 	var seen := Vector2i(centre.floor())  # the layer being looked at
 	Settlement.draw_on_map(self, Levels.layer(seen), func(cell: Vector2i) -> Vector2: return (Vector2(cell) - centre) * step + size / 2.0, Rect2(Vector2.ZERO, size))
+	Trade.draw_on_map(self, Levels.layer(seen), point_of, Rect2(Vector2.ZERO, size))
 	_draw_places(seen)
 	if _raiders == null:
 		_raiders = load(Discoveries.SHEET)

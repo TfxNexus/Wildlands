@@ -1132,3 +1132,20 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Settings:** "Raids on your town" is Off, Normal or Hard. Normal is where it starts.
 - **Save version stays 8:** `towers`, `raid`, `raid_next` and `raid_last` are optional. A raid goes on after loading.
 - **Rejected:** burning houses, wounded settlers, raids without a warning, raids on camps.
+
+## D-143: Trade is a way across the land, not a menu
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.0
+- **Context:** Settlers fill the chests, but there was nothing to do with too much of one thing, and a second settlement had no tie to the first.
+- **Settlements:** one, and one more for every town, at most 4. Settlers move between them if there is a bed. If two banners are down at once, planting one brings the people of both.
+- **A route needs a place to start:** a trading post for carts, a boat landing for boats. Between your own places a boat needs a landing at both ends; villages come down to the water (within 34 tiles).
+- **A real way:** it is looked for on one tile in every block of 4 x 4, so it also works through land that isn't loaded. Small rivers and cliffs in land you never saw are not known to it; carriers are taken to find a ford or a path. A lake or the sea stops a cart until you fill a narrow part.
+- **Roads are the reason to build roads:** 1.5 tiles a second over open land, 2.6 on a road. 3 paved tiles in a block make it road. Roads between villages count as far as you have seen them. A better way is taken from the next trip on.
+- **No money.** In a village goods are swapped by the same worth as with people (talk.json). They ask a fifth more for theirs, less than a person does, and the cart takes only as much as pays for what you want. What is left over they still owe you.
+- **Between your own places** goods just go there and back, at most half of what is there, so neither runs dry.
+- **Nothing is lost:** what doesn't fit comes home again, and a cart that can't unload waits. No robbers on the road: raids are enough.
+- **Hired carriers,** not settlers, bring the goods. A settler who is away for days would be missing at work and in bed for no gain.
+- **Worked out from what is saved,** as with jobs. The carrier or boat you see walks after the spot where the route is.
+- **Save version stays 8:** `routes` is optional.
+- **Rejected:** coins; prices that change every day; a route that needs an unbroken road.

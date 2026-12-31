@@ -79,6 +79,10 @@ func _run() -> void:
 	for i in 3:
 		await process_frame
 	_fits(w.settlement_menu, "stores of a settlement")
+	w.settlement_menu.show_page(4)
+	for i in 3:
+		await process_frame
+	_fits(w.settlement_menu, "trade of a settlement")
 	w.settlement_menu.set_open(false)
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
