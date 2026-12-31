@@ -366,6 +366,8 @@ static func _is_folk(value: Variant) -> bool:
 		return typeof(row) == TYPE_DICTIONARY and _is_row(row.get("area"), 2) and typeof(row.get("look")) == TYPE_DICTIONARY and typeof(row.get("safe")) == TYPE_BOOL \
 			and ["person", "name", "job"].all(func(key: String) -> bool: return typeof(row.get(key)) == TYPE_STRING) \
 			and ["food", "work", "comes"].all(func(key: String) -> bool: return _is_number(row.get(key))) \
+			and ["mood", "leaves"].all(func(key: String) -> bool: return _is_number(row.get(key, 0))) \
+			and ["meal", "liked"].all(func(key: String) -> bool: return typeof(row.get(key, false)) == TYPE_BOOL) \
 			and ["town", "bed"].all(func(key: String) -> bool: return row.get(key) == [] or _is_row(row.get(key), 3)))
 
 

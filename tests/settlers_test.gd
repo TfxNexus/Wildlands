@@ -178,7 +178,7 @@ func _needs() -> void:
 	_folk.store(_town, "meat", 2)
 	_folk.store(_town, "pizza", 1)
 	_folk._live(one, 1.0, 0.9)
-	_check(one["food"] == DAY and _stock("berries") == 1 and _stock("pizza") == 1 and _stock("meat") == 2, "they eat the plainest food, once a day, and nothing raw")
+	_check(one["food"] == DAY and _stock("berries") == 2 and _stock("pizza") == 0 and _stock("meat") == 2 and one["meal"], "they eat a meal if there is one, once a day, and nothing raw")
 	_folk.give_job(key, "chop")
 	one["safe"] = true
 	var whole: float = _folk.speed(one)

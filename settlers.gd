@@ -33,6 +33,8 @@ var _maps := {}                # banner -> Lie
 var _next: Lie                 # the one that is being drawn
 var _wait := 0.0
 var _day := 0
+var _mood := 3                  # creative mode
+var _turn := 0                  # whose bed is looked at next
 
 
 ## Where one can walk on the land of a settlement, and what grows and lies there.
@@ -152,7 +154,8 @@ static func _new_key() -> Vector2i:
 
 func _enter(key: Vector2i, person: String, called: String, looks: Dictionary, town: Vector2i) -> void:
 	GameState.folk[key] = {"person": person, "name": called, "look": looks, "town": town, "bed": NONE, "job": data()["best"][person],
-		"food": DayNight.DAY_SECONDS * 0.6, "work": 0.0, "comes": 0, "safe": false}
+		"food": DayNight.DAY_SECONDS * 0.6, "work": 0.0, "comes": 0, "safe": false,
+		"mood": float(Moods.data()["start"]), "wish": Moods.wish_for(key, person), "liked": false, "meal": false, "leaves": 0}
 	if not GameState.people.has(key):
 		GameState.people[key] = Favors.blank()
 	changes += 1
@@ -169,8 +172,8 @@ func _arrive(key: Vector2i) -> void:
 
 
 ## Someone goes back to where they came from. They still know you.
-func send_home(key: Vector2i) -> void:
-	_world.hud.toast("%s packs and goes" % GameState.folk[key]["name"], 3.0)
+func send_home(key: Vector2i, words: String = "%s packs and goes") -> void:
+	_world.hud.toast(words % GameState.folk[key]["name"], 3.0 if GameState.folk[key]["leaves"] == 0 else 5.0)
 	GameState.folk.erase(key)
 	if homes.has(key):
 		homes[key]["gone"] = true
@@ -273,6 +276,7 @@ func look_safe(town: Vector2i) -> void:
 	var walled: bool = GameState.settlements[town]["rank"] >= Settlement.TOWN or _world.settlement.have(town, "wall") > 0 or of_town(town).any(func(key: Vector2i) -> bool: return GameState.folk[key]["job"] == "guard" and GameState.folk[key]["comes"] == 0)
 	for key: Vector2i in of_town(town):
 		var one: Dictionary = GameState.folk[key]
+		one["liked"] = Moods.has_wish(one)
 		if walled:
 			one["safe"] = true
 		elif one["bed"] == NONE:
@@ -297,9 +301,17 @@ static func lacks(one: Dictionary) -> Array[String]:
 static func words_of(one: Dictionary, turn: int) -> String:
 	var short := lacks(one)
 	var say: Dictionary = data()["say"]
+	if one["leaves"] > 0:
+		say = Moods.data()["say"]
+		return say["leave"][turn % say["leave"].size()]
 	if not short.is_empty():
 		return say[short[0]][turn % say[short[0]].size()]
-	return String(say["why"]).format({"why": one["why"]}) if one.get("why", "") != "" else ""
+	if one.get("why", "") != "":
+		return String(say["why"]).format({"why": one["why"]})
+	if not one["liked"] and turn % 2 == 0:
+		return Moods.wish(one["wish"])["say"]
+	say = Moods.data()["say"]
+	return say["happy"][turn / 2 % say["happy"].size()] if Moods.is_happy(one) and turn % 2 == 1 else ""
 
 
 # --- Chests -----------------------------------------------------------------------------------------
@@ -460,6 +472,9 @@ func advance(delta: float) -> void:
 		time = fposmod(time + step / DayNight.DAY_SECONDS, 1.0)
 		for key: Vector2i in GameState.folk:
 			_live(GameState.folk[key], step, time)
+	_turn += 1
+	var one: Dictionary = GameState.folk.values()[_turn % GameState.folk.size()]
+	one["liked"] = Moods.has_wish(one)   # one of them each second is enough
 
 
 func _live(one: Dictionary, seconds: float, time: float) -> void:
@@ -468,6 +483,12 @@ func _live(one: Dictionary, seconds: float, time: float) -> void:
 	one["food"] = maxf(0.0, one["food"] - seconds)
 	if one["food"] <= 0.0 and _eat(one):
 		one["food"] = DayNight.DAY_SECONDS
+	match Moods.feel(one, seconds, _world.clock.day):
+		"leave":
+			_world.audio.play("chime")
+			_world.hud.toast("%s wants to leave %s: %s" % [one["name"], Moods.days_left(one, _world.clock.day), Moods.troubles(one)], 6.0)
+		"stay":
+			_world.hud.toast("%s stays after all" % one["name"], 3.5)
 	if one["job"] == "rest" or Person.part_at(def_of(one), time) != "work":
 		return
 	one["work"] += seconds * speed(one)
@@ -484,20 +505,27 @@ func speed(one: Dictionary) -> float:
 	var out := TALENT if is_good_at(one, one["job"]) else 1.0
 	for need in lacks(one):
 		out *= LACKING[need]
+	if Moods.is_happy(one):
+		out *= float(Moods.data()["happy_speed"])
 	if one["job"] != "haul":
 		var haulers := of_town(one["town"]).filter(func(key: Vector2i) -> bool: return GameState.folk[key]["job"] == "haul" and GameState.folk[key]["comes"] == 0).size()
 		out *= 1.0 + minf(HELP_MOST, HELP * haulers)
 	return out
 
 
-## The plainest food first, so your best meals stay for you.
+## A meal if there is one, the plainest first, so your best ones stay for you.
 func _eat(one: Dictionary) -> bool:
 	var best := ""
 	var there := stock(one["town"])
 	for id: String in there:
-		if ItemDefs.food_value(id) > 0.0 and ItemDefs.value(id, "risk") <= 0.0 and (best == "" or _plain(id) < _plain(best)):
+		if ItemDefs.food_value(id) > 0.0 and ItemDefs.value(id, "risk") <= 0.0 and (best == "" or _is_meal(id) and not _is_meal(best) or _is_meal(id) == _is_meal(best) and _plain(id) < _plain(best)):
 			best = id
+	one["meal"] = best != "" and _is_meal(best)
 	return best != "" and fetch(one["town"], best, 1)
+
+
+static func _is_meal(id: String) -> bool:
+	return ItemDefs.food_value(id) >= float(Moods.data()["meal"])
 
 
 static func _plain(id: String) -> float:
@@ -598,6 +626,8 @@ func update() -> void:
 			var one: Dictionary = GameState.folk[key]
 			if one["comes"] > 0 and one["comes"] <= _day and one["town"] != NONE:
 				_arrive(key)
+			elif one["leaves"] > 0 and one["leaves"] <= _day and one["town"] != NONE:
+				send_home(key, "%s was unhappy and has left. You can ask again")
 	if _next != null:
 		_draw_map(_next)
 		return
@@ -726,6 +756,15 @@ func mix_up(around: Vector2i) -> bool:
 	return true
 
 
+## Everyone happy, content, unhappy or about to leave, one after the other. Returns which.
+func next_mood() -> String:
+	_mood = (_mood + 1) % 4
+	for one: Dictionary in GameState.folk.values():
+		one["mood"] = [95.0, 55.0, 30.0, 10.0][_mood]
+		one["leaves"] = _world.clock.day + int(Moods.data()["notice"]) if _mood == 3 else 0
+	return ["happy", "content", "unhappy", "about to leave"][_mood]
+
+
 # --- Saving ---------------------------------------------------------------------------------------------
 
 ## One Dictionary each; places as [x, y, level], [] if there is none.
@@ -733,7 +772,7 @@ static func to_rows() -> Array:
 	return GameState.folk.keys().map(func(key: Vector2i) -> Dictionary:
 		var one: Dictionary = GameState.folk[key]
 		return {"area": [key.x, key.y], "person": one["person"], "name": one["name"], "look": one["look"], "job": one["job"], "food": one["food"], "work": one["work"],
-			"comes": one["comes"], "safe": one["safe"], "town": [] if one["town"] == NONE else Levels.to_row(one["town"]), "bed": [] if one["bed"] == NONE else Levels.to_row(one["bed"])})
+			"comes": one["comes"], "safe": one["safe"], "mood": one["mood"], "meal": one["meal"], "liked": one["liked"], "leaves": one["leaves"], "town": [] if one["town"] == NONE else Levels.to_row(one["town"]), "bed": [] if one["bed"] == NONE else Levels.to_row(one["bed"])})
 
 
 ## Fills GameState.folk, after the settlements. Someone we can't read stays away.
@@ -747,4 +786,6 @@ static func from_rows(rows: Array) -> void:
 		GameState.folk[Vector2i(int(row["area"][0]), int(row["area"][1]))] = {"person": row["person"], "name": String(row["name"]).left(30), "look": CharacterArt.repaired(looks),
 			"town": town if GameState.settlements.has(town) else (GameState.settlements.keys()[0] if not GameState.settlements.is_empty() and GameState.rolled_up.is_empty() else NONE),
 			"bed": Levels.from_row(row["bed"]) if row["bed"].size() == 3 else NONE, "job": row["job"] if not job(row["job"]).is_empty() else "rest",
-			"food": maxf(0.0, float(row["food"])), "work": maxf(0.0, float(row["work"])), "comes": int(row["comes"]), "safe": bool(row["safe"])}
+			"food": maxf(0.0, float(row["food"])), "work": maxf(0.0, float(row["work"])), "comes": int(row["comes"]), "safe": bool(row["safe"]),
+			"mood": clampf(float(row.get("mood", Moods.data()["start"])), 0.0, 100.0), "wish": Moods.wish_for(Vector2i(int(row["area"][0]), int(row["area"][1])), row["person"]),
+			"meal": bool(row.get("meal", false)), "liked": bool(row.get("liked", false)), "leaves": maxi(0, int(row.get("leaves", 0)))}

@@ -23,8 +23,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Haulers sort your chests** and carry everything to where it belongs.
 - **Stores,** a new page of the banner: everything in all your chests at a glance, with filters and search. Click something to lock it, then nobody uses it up.
 - **Three needs:** a bed of their own, one meal a day out of the chests, and to be safe (a closed room, a guard or a wall). Without them they work slower and say so.
+- **Settlers have a mood.** One face shows it, on the banner's page "People" and over their head: happy, content, unhappy or about to leave. Point at the face to see why.
+- **Happy settlers work a quarter faster.** A bed, safety and food keep them content; real meals, the job they are good at and a wish come true make them happy.
+- **Everyone has a wish:** flowers, books, a light, a fire, a table, something on the wall or animals near their bed.
+- **Unhappy ones leave,** but tell you two days before. Help them, talk to them or bring a gift, and they stay. Who left can be asked again.
+- Settlers now eat a cooked meal if there is one, still the plainest first. Lock what you want to keep.
 - The guard fights what comes onto your land.
-- Creative mode: "A camp around you", "5 settlers more", "Three chests, mixed up", "Settlers work a day" and "Raise your settlement" on the Tests tab.
+- Creative mode: "A camp around you", "5 settlers more", "Three chests, mixed up", "Settlers work a day", "Change their mood" and "Raise your settlement" on the Tests tab.
 - Fixed: icons in the journal and on the map could show as white squares until you found something new.
 
 **Scarecrows, sprinklers and the greenhouse (2.9)**

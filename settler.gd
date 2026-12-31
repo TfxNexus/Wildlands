@@ -7,10 +7,32 @@ const SEES := 110.0           # px: a guard
 const HITS := 20.0
 const DAMAGE := 3
 const EVERY := 0.9            # seconds
+const FACE_AT := -32.0
+const FACE_NEAR := 56.0           # px: then you see how anyone feels
+const FACE_FAR := 200.0
 
 var _target := NONE           # what they stand beside
 var _foe: Enemy
 var _again := 0.0
+var _feels := Sprite2D.new()  # the face over their head
+
+
+func _ready() -> void:
+	super()
+	_feels.position = Vector2(0, FACE_AT)
+	_feels.z_index = 5
+	_feels.visible = false
+	add_child(_feels)
+
+
+## You see it when you are close, and from further away if someone is unhappy.
+func _show_mood() -> void:
+	var one: Dictionary = GameState.folk.get(home["area"], {})
+	var far: float = position.distance_to(_world.player.position)
+	_feels.visible = not one.is_empty() and not asleep and not away and far < (FACE_FAR if Moods.is_sad(one) else FACE_NEAR)
+	if _feels.visible:
+		_feels.texture = Moods.picture(one)
+		_feels.position.y = FACE_AT + roundf(sin(Time.get_ticks_msec() / 400.0))
 
 
 func job() -> String:
@@ -69,6 +91,7 @@ func _ways() -> AStarGrid2D:
 
 
 func _physics_process(delta: float) -> void:
+	_show_mood()
 	if job() == "guard" and not asleep and not following and not away and _fight(delta):
 		return
 	super(delta)

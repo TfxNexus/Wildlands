@@ -19,6 +19,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Help for fields | `field_things.gd` (`world.field_things`: sprinklers with their water in `GameState.sprinklers`, scarecrows, the crows they keep away, drawn as `critter.gd`). Glass is a wall and a roof (`roofs.gd`); what it does for a crop is `farm.under_glass()` |
 | Settlement | `settlement.gd` (`world.settlement`: land, ranks, the border; `Settlement.at()` and `owns()` for any cell; `GameState.settlements` and `rolled_up`), `settlement_menu.gd` (its page), `data/settlement.json` (ranks, needs, names) |
 | Settlers | `settlers.gd` (`world.settlers`: moving in, beds, needs, the chests of a town, time, one map for walking; `GameState.folk`), `jobs.gd` (one function per job, works on saved things only), `settler.gd` (a `Person` who goes to where the job is), `settler_card.gd` (needs and job buttons, in `settlement_menu.gd` and `talk_menu.gd`), `data/jobs.json`. `people.everyone()` is every home with someone in it, settlers included; ask that, not `homes.all`, where someone lives |
+| Mood | `moods.gd` (static: `parts`, `aim`, `feel`, `face`, `has_wish`, `sum_of`; everything is in the entry in `GameState.folk`), `data/moods.json` (numbers, wishes, words), `assets/art/moods.png`. Shown by `settler_card.gd`, `settlement_menu.gd` and over heads in `settler.gd`. `favors.gd` lifts it with every gift, talk or favour |
 | Stores | `store_rules.gd` (what each chest is for and what is locked: `GameState.store_rules`, `GameState.kept_items`; `kind_of(item)`), `data/stores.json` (the kinds; a new item that lands in `other` fits only in chests for anything), `rule_picker.gd` (the window in `storage_menu.gd`), `stores_page.gd` (third page of `settlement_menu.gd`). Settlers reach chests only through `settlers.gd`: `stock` (what they may use), `everything` (all there is), `places_for`, `store`, `fetch`, `tidy`, `zone`, `why_full` |
 | Fields | `farm.gd` (tilling, seeds, watering, growth, harvest; `GameState.farm`), `data/crops.json`, fruit trees on tile ORCHARD, soil from "till" in `data/tiles.json`; drawn by `chunk_renderer.gd` (`_set_crop`, and `_cover_at` for dry and wet soil) |
 | Found places | `discoveries.gd` (what is found, their icons; `GameState.found`, `data/journal.json`, `data/map_icons.json`), drawn by `minimap.gd` and `map_view.gd`, listed by `journal_menu.gd` (J) |
@@ -141,7 +142,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 | 2.7 | `cave_generator.gd` replaced by regions in `data/regions.json`; places from blueprints |
 | 2.8 | `person.gd`, `data/people.json`, `surface_places.gd` |
 | 2.9 | Built: `farm.gd` with crops, trees, flowers and soils; `keeping.gd` with animals, bees and what they give; `kitchen.gd` with racks, spoiling and the meals' stations. `field_things.gd` with sprinklers, scarecrows and crows |
-| 3.0 | Built: `settlement.gd`, `settlers.gd`, `jobs.gd`, `store_rules.gd`. No `away_work.gd`: work far away follows the same rules (D-139) |
+| 3.0 | Built: `settlement.gd`, `settlers.gd`, `jobs.gd`, `moods.gd`, `store_rules.gd`. No `away_work.gd`: work far away follows the same rules (D-139) |
 | 3.1 to 3.5 | `boat.gd` with health; `power_network.gd`, `machine.gd`; items as objects in `inventory.gd`; `weather.gd` |
 | 3.6, 3.7 | `cloud_save.gd`; input separated from simulation |
 

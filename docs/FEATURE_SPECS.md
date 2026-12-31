@@ -397,7 +397,7 @@ Life and finds:
 - *Built (D-138):* the banner, its land (25, 33, 49, 65 and 81 tiles wide), the ranks and their page. A bare banner is a claim. A wall has 300 tiles or more inside. Districts: 6 bedrooms, 40 tilled soil, 2 workshops. *Not built yet:* everything under "Opens" except the second settlement.
 
 - **Jobs:** farmer, woodcutter, miner, cook, smith, builder, hauler, guard, fisher, healer. A settler works from a station or zone and uses shared chests. *Built (D-139):* all but builder and healer, from the first settler on. *Storage (D-140):* each chest has a kind, set for one chest or its whole room; "Only mine" and locked items are left alone. No zones for work: they use every field and station on your land.
-- **Needs:** bed, food, safety, and something they like. Shown as one face, with the reason one click away. *Built (D-139):* bed, food and safety with the reason; the face and what they like come with the mood.
+- **Needs:** bed, food, safety, and something they like. Shown as one face, with the reason one click away. *Built (D-139):* bed, food and safety with the reason. *Built (D-141):* the face, and a wish: one thing near their bed.
 - **Raids:** a day's warning, sized to the town's rank, with a prize. Off, normal or hard in Settings.
 - **Away time:** work is worked out as output over time when you return, limited by storage and supplies, the same way as machines (3.2).
 - At most 25 settlers move at once in view; the rest are shown at work.

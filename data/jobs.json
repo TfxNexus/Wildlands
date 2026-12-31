@@ -17,7 +17,7 @@
 	"room": [0, 5, 12, 25, 50],
 	"keep": 30,
 	"words": {
-		"bed": ["A bed", "They need a free bed on the ground floor of your land"],
+		"bed": ["Bed", "They need a free bed on the ground floor of your land"],
 		"food": ["Food", "Put something to eat into a chest on your land"],
 		"safe": ["Safe", "A bed in a closed room, a guard, or a wall around it all"]
 	},

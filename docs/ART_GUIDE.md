@@ -80,6 +80,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `bobber.png` | 8×8 | Fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |
 | `ui.png` | 24×24, 6 across | Frames, buttons, slots and bars of every menu, from `tools/draw_ui.py`. Only the edges keep their detail; the middle is stretched. Order and edge widths are in `ui_style.gd` |
+| `moods.png` | 11×11, 4 across | Faces of settlers: happy, content, unhappy, about to leave, from `tools/draw_moods.py` |
 
 In the 24 px cells, the tile is the 16 px square at (4, 8), in those of 24×34 px at (4, 18); anything above it overlaps the tile behind.
 

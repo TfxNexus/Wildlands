@@ -142,7 +142,7 @@ func _ready() -> void:
 
 
 func _make_people(box: Control) -> void:
-	_people.add_theme_constant_override("separation", 4)
+	_people.add_theme_constant_override("separation", 3)
 	box.add_child(_people)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -213,7 +213,7 @@ func _choose(key: Vector2i) -> void:
 	refresh()
 
 
-## Their face, with a dot if something is wrong.
+## Their face, how they feel, and a dot if they can't work.
 func _draw_face(tile: Button, key: Vector2i) -> void:
 	if not GameState.folk.has(key):
 		return
@@ -221,7 +221,9 @@ func _draw_face(tile: Button, key: Vector2i) -> void:
 	var face: Texture2D = _world.people.face(key, _world.settlers.homes.get(key, {"person": one["person"], "look": one["look"]}))
 	if face != null:
 		tile.draw_texture(face, Vector2(3, 2), Color(1, 1, 1, 0.45 if one["comes"] > 0 else 1.0))
-	if not Settlers.lacks(one).is_empty() or one.get("why", "") != "":
+	if one["comes"] == 0:
+		tile.draw_texture(Moods.picture(one), Vector2(19, 16))
+	if one.get("why", "") != "":
 		tile.draw_rect(Rect2(24, 2, 5, 5), Color("1a1020"))
 		tile.draw_rect(Rect2(25, 3, 3, 3), SettlerCard.BAD)
 
@@ -271,7 +273,8 @@ func refresh() -> void:
 	_flag.region = Rect2(FLAG.position + Vector2(0, one["colour"] * 72), FLAG.size)
 	if not _name.has_focus():
 		_name.text = one["name"]
-	_about.text = "%s, founded on day %d\n%d x %d tiles, %d %s" % [now["name"], one["day"], wide, wide, people, "settler" if people == 1 else "settlers"]
+	var moods := Moods.count(cell)
+	_about.text = "%s, founded on day %d\n%d x %d tiles, %d %s%s" % [now["name"], one["day"], wide, wide, people, "settler" if people == 1 else "settlers", "" if moods == "" else ": " + moods]
 	_tabs[0].text = "Settlement"
 	_tabs[1].text = "People (%d of %d)" % [people, Settlers.room(cell)]
 	_tabs[2].text = "Stores"

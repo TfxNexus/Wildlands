@@ -88,6 +88,8 @@ func _please(one: Person, points: int) -> void:
 	var known := notes(one)
 	var before := hearts(one)
 	known["points"] = clampi(int(known["points"]) + points, 0, HEART * HEARTS)
+	if one.home.get("settler", false) and GameState.folk.has(one.home["area"]):
+		Moods.lift(GameState.folk[one.home["area"]], points)
 	if hearts(one) > before:
 		_world.audio.play("craft")
 		_world.hud.toast("%s likes you more: %d of %d hearts" % [one.called, hearts(one), HEARTS], 2.5)

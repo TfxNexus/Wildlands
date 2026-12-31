@@ -327,6 +327,8 @@ func _build_tests() -> void:
 	_button(more, "Settlers work a day", func() -> void:
 		_world.settlers.advance(DayNight.DAY_SECONDS)
 		_world.hud.toast("%d settlers worked a day. Look into the chests" % GameState.folk.size())).tooltip_text = "What they make goes into chests on your land"
+	_button(more, "Change their mood", func() -> void:
+		_world.hud.toast("All settlers are %s" % _world.settlers.next_mood() if not GameState.folk.is_empty() else "No settlers yet")).tooltip_text = "Settlers: happy, content, unhappy, about to leave"
 	_button(more, "Raise your settlement", func() -> void:
 		var cell: Vector2i = _world.settlement.mine()
 		if cell == Settlement.NONE:

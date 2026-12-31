@@ -246,7 +246,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Plant a banner to claim land; the settlement grows from camp to village, town and city (D-138)
 - [x] Invite settlers from 2.8. They need a bed, food and safety, and choose or are given a job: farm, chop, mine, fish, cook, craft, guard, haul (D-139)
 - [x] Shared storage zones: settlers use every chest and station on your land (D-139), and you say what goes where and what they may not touch (D-140)
-- [ ] Needs and mood kept simple: happy settlers work better, unhappy ones leave
+- [x] Needs and mood kept simple: happy settlers work better, unhappy ones leave (D-141)
 - [ ] Defence: gates, towers, traps, guards. Raids announced a day ahead, and optional
 - [ ] Trade routes and second settlements, with roads or boats between them
 - [ ] Town projects that change the world: harbour, market, wall, great hall, lighthouse

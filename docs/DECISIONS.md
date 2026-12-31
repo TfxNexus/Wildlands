@@ -1100,3 +1100,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **The hammer still uses every chest on your land,** also "Only mine": that is you building.
 - **Save version stays 8:** `store_rules` and `kept_items` are optional.
 - **Rejected:** a list of items for each chest (too much clicking); amounts to keep for each item (a lock says it more simply).
+
+## D-141: One number, one face, and two days' notice
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.0. Settlers in older saves begin content
+- **Context:** Settlers should be more than machines, without becoming work to look after.
+- **Mood is one number, 0 to 100,** that moves up to 25 a day towards a sum: 50, no bed -30, no food -35, not safe -15, a meal +15, a job they are good at +10, their wish +20. Below 35 is unhappy, from 75 happy.
+- **Needs keep them content, extras make them happy.** Two of the three extras are enough, so there is more than one way.
+- **Happy ones work a quarter faster.** Unhappy ones aren't slower on top: what they lack slows them already.
+- **A wish** is one thing within 5 tiles of their bed, always the same for a person. It gives a reason to furnish homes. It is counted from what is saved, so it works far away.
+- **Leaving is fair:** at 25 or less they say so on screen, wherever you are, and go two days later. From nothing at all to an empty bed takes at least three days. Back at 32 they stay. They still know you and can be asked again.
+- **Gifts, talks and favours lift the mood** by the points they give. That buys time, it doesn't replace a bed.
+- **Meals first:** settlers used to eat the plainest food of all. Now that you can lock things (D-140), they take the plainest meal, or a cook would be of no use to them.
+- **Save version stays 8:** the new parts of `folk` are optional.
+- **Rejected:** several bars for each person; friendships and quarrels between settlers (much to follow, little to do about it); strikes.
