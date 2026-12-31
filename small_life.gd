@@ -164,6 +164,18 @@ func bring(def: Dictionary, cell: Vector2i) -> Array:
 	return group
 
 
+## One bird flies to a spot, whatever lives there (field_things.gd: crows after your crops).
+func send(id: String, to: Vector2) -> Critter:
+	var middle := ViewZoom.centre_of(_world)
+	var one := Critter.new(_world, kind(id))
+	one.group = [one]
+	one.come(Vector2(middle.x + (-1.0 if to.x < middle.x else 1.0) * (ViewZoom.half_view().x + 30.0), to.y - randf_range(10.0, 60.0)), to)
+	_world.add_child(one)
+	_all.append(one)
+	one.live(0.0)
+	return one
+
+
 ## A flock in a V, high over the trees, on its way somewhere.
 func pass_over() -> int:
 	var fitting := kinds().filter(func(def: Dictionary) -> bool: return def.get("flock", false) and _world.biome_at(_world.open_air(_world.player.position)) in def["biomes"])

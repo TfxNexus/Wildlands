@@ -77,6 +77,7 @@ var hangings: Hangings
 var farm: Farm
 var keeping: Keeping
 var kitchen: Kitchen
+var field_things: FieldThings
 var siege: Siege
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
@@ -149,6 +150,8 @@ func _ready() -> void:
 	keeping = Keeping.new(self)
 	add_child(keeping)
 	kitchen = Kitchen.new(self)
+	field_things = FieldThings.new(self)
+	add_child(field_things)
 	siege = Siege.new(self)
 	roofs = Roofs.new(self)
 	add_child(roofs)
@@ -394,6 +397,7 @@ func _process(delta: float) -> void:
 	discoveries.update(delta)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)
+	field_things.advance(delta * creative.growth)
 	farm.advance(delta * creative.growth)
 	keeping.advance(delta * creative.growth)
 	kitchen.advance(delta * creative.growth)

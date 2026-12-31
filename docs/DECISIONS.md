@@ -1032,3 +1032,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Food goes bad only if the player wants it** (setting, off). A stack has no age: each dawn about 1/"keeps" of every kind of fresh food you have spoils, half as much in chests. Nothing new to save, and stacks still merge.
 - **Tiles 368 to 370:** COOKING_POT, OVEN, DRYING_RACK. Save version stays 8: `racks` and `boon` are optional.
 - **Rejected:** an age on every stack (stacks would no longer merge, and old saves have none); a queue with fuel (a later idea in the specification, for furnace, oven and kiln together).
+
+---
+
+## D-137: Scarecrows, sprinklers and the greenhouse
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 2.9. Works in older saves and worlds too
+- **Context:** A bigger farm should ask for less carrying of water, and a scarecrow needs a reason to stand there.
+- **Crows give the scarecrow its reason.** They come only by day, only to 6 crops or more that are at least half grown and in your sight, and never eat a crop up: one left alone for 12 seconds sets a crop back a quarter. So a small garden needs nothing, and nothing happens to a field behind your back.
+- **A sprinkler has a tank and works by rounds.** One round waters everything in reach and takes one water, once a crop there is dry. A full small one lasts about an hour of play. Filling by hand stays until power and pipes (3.2).
+- **A greenhouse is the glass roof.** `Farm.under_glass()` only asks what roof a cell has, which is cheap for every field on the map; a roof needs a closed room anyway and falls without walls. `rooms.gd` only gives it its name.
+- **Under glass every crop counts as in its favourite soil and land.** That makes a greenhouse the place for what doesn't suit your land, and the place for winter crops when seasons come (3.4).
+- **Glass is a wall and a roof, not a full set.** It is crafted, not built with the hammer: a glass bed or floor makes no sense. Doors and windows of any other set fit in.
+- **Tiles 371 to 374:** SCARECROW, SPRINKLER, LARGE_SPRINKLER, GLASS_WALL. "reach" and "sprinkler" (its tank) are in `data/tiles.json`, numbers under "fields" in `data/balance.json`. Save version stays 8: `sprinklers` is optional.
+- **Rejected:** a growth bonus for a scarecrow (nobody would guess it); crows that eat crops while you are away (a loss you could not prevent).

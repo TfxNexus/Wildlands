@@ -702,5 +702,11 @@
 	"stewed_fruit",
 	"stuffed_tomatoes",
 	"tomato_soup",
-	"vegetable_soup"
+	"vegetable_soup",
+	"glass",
+	"glass_roof",
+	"glass_wall",
+	"large_sprinkler",
+	"scarecrow",
+	"sprinkler"
 ]

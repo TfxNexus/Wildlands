@@ -6,6 +6,7 @@ extends RefCounted
 const NEAR := 128.0         # px: an enemy this close keeps you awake
 const FADE_SECONDS := 0.7
 const DARK_SECONDS := 0.5
+const FIELD_STEP := 60.0      # seconds: fields and what waters them take turns
 
 var asleep := false
 
@@ -59,7 +60,9 @@ func pass_night() -> void:
 	var left := fposmod(DayNight.NIGHT_END - _world.clock.time, 1.0) * DayNight.DAY_SECONDS + 0.1
 	_world.stats.sleep(left, _world.rooms.is_in("bedroom", GameState.bed))
 	_world._gathering.update_regrow(left)
-	_world.farm.advance(left)
+	for part in ceili(left / FIELD_STEP):   # sprinklers go on all night
+		_world.field_things.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
+		_world.farm.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
 	_world.keeping.advance(left)
 	_world.kitchen.advance(left)
 	_world.blocks.creep(left)

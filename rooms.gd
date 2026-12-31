@@ -4,24 +4,26 @@ extends RefCounted
 ## them. A room is what walls and doors close in (Building.room()); one room can be several
 ## kinds at once, so a hut with everything in it works too. Numbers: "rooms" in data/balance.json.
 
-const KINDS: Array[String] = ["bedroom", "kitchen", "workshop", "hall"]
+const KINDS: Array[String] = ["bedroom", "kitchen", "workshop", "hall", "greenhouse"]
 ## Which tiles count as what.
 static var GROUPS := {"bed": ["BED"], "fire": ["CAMPFIRE", "COOKING_POT", "OVEN"], "furnace": ["FURNACE"], "anvil": ["ANVIL"], "light": Furniture.tiles_that("lamp") + ["CAMPFIRE"],
-	"chest": Furniture.tiles_that("holds"), "table": Furniture.tables(), "seat": Furniture.tiles_that("seat"), "banner": []}
+	"chest": Furniture.tiles_that("holds"), "table": Furniture.tables(), "seat": Furniture.tiles_that("seat"), "banner": [], "soil": [Farm.TILE], "glass": []}
 const ON_WALLS := {"light": Hangings.TORCH, "banner": Hangings.BANNER}   # hangings that count too
-const PLAIN: Array[String] = ["light", "chest", "table", "seat", "banner"]   # they stand anywhere, and say nothing yet
+const PLAIN: Array[String] = ["light", "chest", "table", "seat", "banner", "soil"]   # they stand anywhere, and say nothing yet
 ## What it takes: [in words, a group, how many]. The first one gives you the idea.
 const NEEDS := {
 	"bedroom": [["a bed", "bed", 1], ["a light", "light", 1]],
 	"kitchen": [["a campfire, pot or oven", "fire", 1], ["a table or counter", "table", 1]],
 	"workshop": [["a furnace", "furnace", 1], ["an anvil", "anvil", 1], ["a chest", "chest", 1]],
-	"hall": [["a table", "table", 1], ["6 seats", "seat", 6], ["2 banners", "banner", 2]]}
+	"hall": [["a table", "table", 1], ["6 seats", "seat", 6], ["2 banners", "banner", 2]],
+	"greenhouse": [["a glass roof", "glass", 1], ["4 tilled soil", "soil", 4]]}
 const HALL_TILES := 40
 const GIVES := {
 	"bedroom": "You wake up rested",
 	"kitchen": "Meals here do you more good",
 	"workshop": "Work here saves material",
-	"hall": "You heal faster here"}
+	"hall": "You heal faster here",
+	"greenhouse": "Every crop loves it here and stays wet longer. No crow gets in"}
 
 ## What a room is right now.
 class Look:
@@ -32,7 +34,7 @@ class Look:
 
 var _world: Node2D
 var _looks := {}             # first cell of a room -> Look, for this state of the map
-var _looks_for := -1
+var _looks_for := []
 var _seen := {}              # name -> the kinds you were told about
 var _hinted := {}            # name -> what it lacked when you were told
 
@@ -43,8 +45,9 @@ func _init(world: Node2D) -> void:
 
 ## The room that this cell is in. Outdoors one without tiles.
 func look(cell: Vector2i) -> Look:
-	if _looks_for != _world.building.changes:
-		_looks_for = _world.building.changes
+	var now := [_world.building.changes, _world.roofs.changes]
+	if _looks_for != now:
+		_looks_for = now
 		_looks.clear()
 	var cells: Array[Vector2i] = _world.building.room(cell)
 	if cells.is_empty():
@@ -69,6 +72,8 @@ func _look_at(cells: Array[Vector2i]) -> Look:
 			var have := 0
 			for tile: String in GROUPS[need[1]]:
 				have += int(counts.get(TileDefs.id_of(tile), 0))
+			if need[1] == "glass":
+				have = int(cells.all(_world.farm.under_glass))
 			if ON_WALLS.has(need[1]):
 				have += _world.hangings.count_in(cells, ON_WALLS[need[1]])
 			if have < int(need[2]):

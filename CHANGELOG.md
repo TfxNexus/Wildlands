@@ -10,6 +10,16 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Scarecrows, sprinklers and the greenhouse (2.9)**
+- **Glass** from sand at the furnace, for **glass walls** and a **glass roof** you can see through.
+- **Greenhouse:** a closed room with a glass roof and tilled soil. Every crop loves it there, whatever its soil and land, and the soil stays wet twice as long.
+- **Sprinklers:** a small one for 3 x 3 tiles and a large one for 5 x 5. Fill them with a watering can or water; they water when a crop runs dry, also while you sleep or are far away.
+- **Crows** visit bigger fields by day and set a crop back a little if you let them. Nothing dies.
+- **Scarecrows** keep crows away, 8 tiles each way.
+- A green square shows how far a scarecrow or a sprinkler works, before you place it and when you point at it.
+- **48 food pictures redrawn** with more detail and depth: deep bowls, pies and cakes with a cut side, glass jars, bread, corn, egg, milk and cheese.
+- Creative mode: "A greenhouse near you", "Fill the sprinklers" and "Send crows to your crops" on the Tests tab.
+
 **The kitchen (2.9)**
 - **Cooking pot and oven.** Right click one to see everything you can make there.
 - **30 meals** on a tab of their own in the crafting menu: soups, dishes, pies, cakes and salads. Many take whatever vegetable, fruit, meat or fish you have.

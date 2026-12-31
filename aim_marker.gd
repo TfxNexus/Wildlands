@@ -5,6 +5,7 @@ extends Node2D
 
 const GOOD := Color(1, 1, 1, 0.95)
 const BAD := Color("ff5466")
+const REACH := Color("9fe08a")             # how far a scarecrow or sprinkler works
 const DARK := Color(0.07, 0.04, 0.12, 0.85)
 const ICON := 16
 const GHOST := Color(1, 1, 1, 0.62)         # what you are about to place
@@ -100,6 +101,7 @@ func _draw() -> void:
 		if mark["plan"].size() > 1:
 			return
 	var color := GOOD if mark["good"] else BAD
+	_draw_reach(mark)
 	if mark.has("roof") and mark["roof"].again == null and not mark["roof"].cells.is_empty():
 		for piece: Array in _world.roofs.ghost(mark["piece"], mark["roof"]):
 			draw_texture_rect_region(piece[0], piece[1], piece[2], GHOST if mark["good"] else GHOST_BAD)
@@ -150,6 +152,18 @@ func _draw() -> void:
 		draw_rect(Rect2(spot - Vector2(1, 1), Vector2(18, 18)), color, false, 1.0)
 		draw_texture_rect_region(_icons, Rect2(spot, Vector2(ICON, ICON)),
 			Icons.region(mark["tool"]))
+
+
+## How far a scarecrow or sprinkler works: the one in your hand, or the one you point at.
+func _draw_reach(mark: Dictionary) -> void:
+	var reach := FieldThings.reach_of(mark.get("piece", ""))
+	if reach == 0 and mark["picture"] != null:
+		reach = FieldThings.reach_on(_world.get_tile(mark["cell"]))
+	if reach > 0:
+		var wide := reach * 16.0 + 8.0
+		var area := Rect2(_world.cell_to_world(mark["cell"]) - Vector2(wide, wide), Vector2(wide, wide) * 2.0)
+		draw_rect(area, Color(REACH, 0.14))
+		draw_rect(area, Color(REACH, 0.7), false, 1.0)
 
 
 ## Where the next floor begins or what the cellar takes up, and the stairs that will lead there.

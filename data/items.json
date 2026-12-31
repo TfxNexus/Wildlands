@@ -572,6 +572,12 @@
 		{"id": "spoiled_food", "name": "Spoiled food", "hide_empty": true, "food": 4, "risk": 1.0, "poison": 10, "info": "Makes compost"},
 		{"id": "cooking_pot", "name": "Cooking pot", "hide_empty": true, "info": "Soups, stews and jam. Right click it to cook"},
 		{"id": "oven", "name": "Oven", "hide_empty": true, "info": "Pies, cakes and roasts. Right click it to bake"},
-		{"id": "drying_rack", "name": "Drying rack", "hide_empty": true, "info": "Right click it with raw meat, fish or fruit"}
+		{"id": "drying_rack", "name": "Drying rack", "hide_empty": true, "info": "Right click it with raw meat, fish or fruit"},
+		{"id": "glass", "name": "Glass", "hide_empty": true, "info": "Melted from sand. For greenhouses"},
+		{"id": "glass_wall", "name": "Glass wall", "hide_empty": true, "info": "Closes a room like a wall, and lets the sun in"},
+		{"id": "glass_roof", "name": "Glass roof", "hide_empty": true, "info": "Covers a closed room, one piece per tile inside. Every crop loves it under glass"},
+		{"id": "scarecrow", "name": "Scarecrow", "hide_empty": true, "info": "Keeps crows off crops, 8 tiles each way"},
+		{"id": "sprinkler", "name": "Sprinkler", "hide_empty": true, "info": "Waters 3 x 3 tiles when they are dry. Fill it with a watering can"},
+		{"id": "large_sprinkler", "name": "Large sprinkler", "hide_empty": true, "info": "Waters 5 x 5 tiles when they are dry. Fill it with a watering can"}
 ]
 }

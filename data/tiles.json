@@ -369,5 +369,9 @@
 	{"id": 367, "name": "HIVE", "keep": "hive", "walkable": false, "terrain": 5, "biome": "", "map": "c89060", "built": true, "object": {"sheet": "keeping", "row": 3, "col": 0, "variants": 1, "solid": [13, 7, 1]}},
 	{"id": 368, "name": "COOKING_POT", "cooks": "pot", "glow": [44, "ff9a4a", 0.25], "walkable": false, "terrain": 5, "biome": "", "map": "c07040", "built": true, "object": {"sheet": "kitchen", "row": 0, "col": 0, "variants": 1, "frames": 4, "solid": [15, 9, 1]}},
 	{"id": 369, "name": "OVEN", "cooks": "oven", "glow": [44, "ff8a3a", 0.25], "walkable": false, "terrain": 5, "biome": "", "map": "c07040", "built": true, "object": {"sheet": "kitchen", "row": 1, "col": 0, "variants": 1, "frames": 4, "solid": [16, 11, 1]}},
-	{"id": 370, "name": "DRYING_RACK", "rack": true, "walkable": false, "terrain": 5, "biome": "", "map": "c07040", "built": true, "object": {"sheet": "kitchen", "row": 2, "col": 0, "variants": 1, "solid": [16, 6, 1]}}
+	{"id": 370, "name": "DRYING_RACK", "rack": true, "walkable": false, "terrain": 5, "biome": "", "map": "c07040", "built": true, "object": {"sheet": "kitchen", "row": 2, "col": 0, "variants": 1, "solid": [16, 6, 1]}},
+	{"id": 371, "name": "SCARECROW", "reach": 8, "walkable": false, "terrain": 5, "biome": "", "map": "c8604e", "built": true, "object": {"sheet": "field_things", "row": 0, "col": 0, "variants": 3, "solid": [8, 5, 1]}},
+	{"id": 372, "name": "SPRINKLER", "sprinkler": 12, "reach": 1, "walkable": false, "terrain": 5, "biome": "", "map": "d08050", "built": true, "object": {"sheet": "field_things", "row": 1, "col": 0, "variants": 1, "solid": [11, 7, 1]}},
+	{"id": 373, "name": "LARGE_SPRINKLER", "sprinkler": 24, "reach": 2, "walkable": false, "terrain": 5, "biome": "", "map": "8c94a8", "built": true, "object": {"sheet": "field_things", "row": 2, "col": 0, "variants": 1, "solid": [13, 8, 1]}},
+	{"id": 374, "name": "GLASS_WALL", "piece": "glass_wall", "walkable": false, "connects": true, "object": {"sheet": "walls", "row": 19, "col": 0, "variants": 1}, "terrain": 5, "biome": "", "map": "8cc6b8", "built": true}
 ]

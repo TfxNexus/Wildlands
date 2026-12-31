@@ -142,7 +142,7 @@ See `docs/ART_GUIDE.md` and `docs/ASSET_PLAN.md`.
 | White | Mountain ground, from the 2nd block | White bricks; a jug takes 2 instead of 4 |
 | Blue | Swamps, from the 2nd block | Blue bricks; salve from 1 clay and 1 herb |
 
-Brick walls: 2 clay and 1 wood for 2. The jug holds 6 sips, the waterskin 3; they add up. Glass from sand comes with the greenhouse (2.9).
+Brick walls: 2 clay and 1 wood for 2. The jug holds 6 sips, the waterskin 3; they add up. Glass: 3 sand and 1 wood for 3, for glass walls and roofs (D-137).
 
 **Fibres and hides (built, D-083):** 3 of one fibre make 1 cloth, 3 cloth make a tunic, 5 hides and 2 fibre make a vest. All by hand.
 
@@ -239,7 +239,7 @@ All have wall, half wall, window, door, floor, fence, gate, pillar, roof and sta
 | Kitchen | Oven or fire, table | Meals last longer |
 | Workshop | Two stations, storage | Faster work |
 | Hall | 40 tiles, table, six seats, two banners | Meeting place for settlers (3.0) |
-| Greenhouse | Glass roof, soil | Crops in winter |
+| Greenhouse | Glass roof, 4 tilled soil | Every crop loves it, soil dries half as fast, no crows (D-137). Crops in winter once there are seasons (3.4) |
 
 *(Built, D-108, rooms.gd: bedroom, kitchen, workshop and hall, the workshop saves material. The kitchen takes a campfire, cooking pot or oven (D-136) and a table or counter, the hall 40 tiles, a table, six seats and two banners on its walls, D-109 and D-110.)*
 
@@ -324,7 +324,7 @@ Life and finds:
 ---
 
 ## 2.9 Farming and food
-**Built so far (D-133 to D-136):** hoe, tilled soil, watering can, twelve crops, six fruit trees, six flowers, four soils, hens, goats, bees, manure and compost, cooking pot, oven, drying rack, 30 meals, jam and pickles, and food that goes bad if you switch it on. Not built yet: scarecrow, sprinkler, greenhouse.
+**Built so far (D-133 to D-137):** hoe, tilled soil, watering can, twelve crops, six fruit trees, six flowers, four soils, hens, goats, bees, manure and compost, cooking pot, oven, drying rack, 30 meals, jam and pickles, and food that goes bad if you switch it on. Scarecrows against crows, two sprinklers you fill by hand, and a greenhouse under a glass roof. 2.9 is fully built.
 
 | Effect | Meals |
 |---|---|

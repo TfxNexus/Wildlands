@@ -323,6 +323,9 @@ static func _check(data: Variant) -> String:
 	var racks: Variant = data.get("racks", [])
 	if typeof(racks) != TYPE_ARRAY or not racks.all(func(row: Variant) -> bool: return _is_row(row, 6)):
 		return DAMAGED
+	var sprinklers: Variant = data.get("sprinklers", [])
+	if typeof(sprinklers) != TYPE_ARRAY or not sprinklers.all(func(row: Variant) -> bool: return _is_row(row, 4)):
+		return DAMAGED
 	for key: String in ["kept", "stalls"]:  # optional (2.9)
 		var rows: Variant = data.get(key, [])
 		if typeof(rows) != TYPE_ARRAY or not rows.all(func(row: Variant) -> bool: return _is_row(row, 9) if key == "stalls" else _is_animal(row)):

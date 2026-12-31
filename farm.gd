@@ -91,6 +91,16 @@ static func liking(id: String) -> String:
 	return "Likes %s, %s" % [SOIL_NAMES[rule(id)["soil"]], " and ".join(PackedStringArray(lands))]
 
 
+## Under a roof of glass every crop feels at home, and the soil dries slowly (D-137).
+func under_glass(cell: Vector2i) -> bool:
+	return GameState.roofs.has(cell) and GameState.roofs[cell][0] == "glass_roof"
+
+
+## How well the crop on a cell likes it there, 0 to 2.
+func liked(cell: Vector2i) -> int:
+	return 2 if under_glass(cell) else int(GameState.farm[cell]["likes"])
+
+
 ## The crop on a cell, or "".
 func crop_at(cell: Vector2i) -> String:
 	return GameState.farm[cell]["crop"] if GameState.farm.has(cell) else ""
@@ -206,7 +216,7 @@ func fits(cell: Vector2i) -> bool:
 		return GameState.farm.has(cell) and GameState.farm[cell]["rich"] < RICH[id]
 	match ItemDefs.tool_kind(id):
 		"pour":
-			return GameState.farm.has(cell) and _thirsty(cell) and (GameState.can > 0 or Crafting.costless)
+			return GameState.farm.has(cell) and is_thirsty(cell) and (GameState.can > 0 or Crafting.costless)
 		"till":
 			return why_not(cell) == ""
 	return false
@@ -216,7 +226,7 @@ func fits(cell: Vector2i) -> bool:
 func status(cell: Vector2i) -> String:
 	var field: Dictionary = GameState.farm[cell]
 	var done := int(100.0 * field["grown"] / float(crops()[field["crop"]]["seconds"]))
-	var where: String = ["", ". Likes it here", ". Loves it here"][int(field["likes"])]
+	var where: String = ["", ". Likes it here", ". Loves it here"][liked(cell)]
 	return "%s: %d%% grown%s%s%s" % [ItemDefs.display_name(field["crop"]), done, where, ["", ". Manure in the soil", ". Compost in the soil"][int(field["rich"])], "" if field["wet"] > 0.0 or _drinks_itself(field) else ". Needs water"]
 
 
@@ -293,7 +303,7 @@ func _planted(cell: Vector2i) -> void:
 	_world.effects.use("pick", "", _world.cell_to_world(cell) - _world.player.position)
 	_world.audio.play("chop")
 	var id := crop_at(cell)
-	var words: String = "%s: %s" % [ItemDefs.display_name(id), [liking(id), "grows well here", "loves it here"][int(GameState.farm[cell]["likes"])]]
+	var words: String = "%s: %s" % [ItemDefs.display_name(id), [liking(id), "grows well here", "loves it here"][liked(cell)]]
 	if not _told_water and not is_wet(cell):
 		_told_water = true
 		words += ". Water it with a watering can, it only grows in wet soil"
@@ -324,6 +334,12 @@ func plant(seed_id: String, cell: Vector2i) -> bool:
 	return true
 
 
+func wet(cell: Vector2i) -> void:
+	GameState.farm[cell]["wet"] = Balance.num("farm", "wet_seconds")
+	GameState.farm[cell]["bare"] = 0.0
+	_show(cell)
+
+
 ## The watering can: fills up at fresh water, wets a field.
 func water(cell: Vector2i) -> bool:
 	var most := int(Balance.num("farm", "can"))
@@ -345,20 +361,19 @@ func water(cell: Vector2i) -> bool:
 	if GameState.can <= 0 and not Crafting.costless:
 		_world.hud.toast("The can is empty. Fill it at a pond or a river")
 		return false
-	if not _thirsty(cell):
+	if not is_thirsty(cell):
 		_world.hud.toast("The soil is wet" if is_wet(cell) else "It finds its own water now")
 		return false
 	if not Crafting.costless:
 		GameState.can -= 1
-	GameState.farm[cell]["wet"] = Balance.num("farm", "wet_seconds")
-	GameState.farm[cell]["bare"] = 0.0
+	wet(cell)
 	_world.effects.pour(_world.inventory.held(), cell)
 	_world.audio.play("eat")
-	_show(cell)
 	return true
 
 
-func _thirsty(cell: Vector2i) -> bool:
+## Would water do something here?
+func is_thirsty(cell: Vector2i) -> bool:
 	return not (is_tree(cell) and _drinks_itself(GameState.farm[cell])) and GameState.farm[cell]["wet"] < Balance.num("farm", "wet_seconds") * 0.8
 
 
@@ -433,15 +448,16 @@ func advance(delta: float) -> void:
 		var field: Dictionary = GameState.farm[cell]
 		var was_wet: bool = field["wet"] > 0.0
 		var changed := false
+		var dries := Balance.num("fields", "glass_dries") if under_glass(cell) else 1.0
 		if field["crop"] != "":
 			var before := _stage(field)
-			field["grown"] = minf(float(crops()[field["crop"]]["seconds"]), field["grown"] + (seconds if _drinks_itself(field) else minf(seconds, field["wet"])) * speed(cell))
+			field["grown"] = minf(float(crops()[field["crop"]]["seconds"]), field["grown"] + (seconds if _drinks_itself(field) else minf(seconds, field["wet"] / dries)) * speed(cell))
 			changed = _stage(field) != before
 		elif not was_wet:
 			field["bare"] += seconds
 			if field["bare"] >= Balance.num("farm", "bare_seconds"):
 				gone.append(cell)
-		field["wet"] = maxf(0.0, field["wet"] - seconds)
+		field["wet"] = maxf(0.0, field["wet"] - seconds * dries)
 		if changed or was_wet != (field["wet"] > 0.0):
 			_show(cell)
 	for cell in gone:   # nobody uses it: it goes back to what it was, once you are near
@@ -452,13 +468,19 @@ func advance(delta: float) -> void:
 ## How fast the crop on a cell grows: more in its soil, in its lands, and with a flower beside it.
 func speed(cell: Vector2i) -> float:
 	var field: Dictionary = GameState.farm[cell]
-	var fast := 1.0 + Balance.num("farm", "likes") * int(field["likes"]) + float(Balance.section("farm")["rich"][int(field["rich"])])
+	var fast := 1.0 + Balance.num("farm", "likes") * liked(cell) + float(Balance.section("farm")["rich"][int(field["rich"])])
 	if _world.keeping.has_bees(cell):
 		fast += Balance.num("farm", "bees")
 	if not rule(field["crop"]).get("flower", false) and AROUND.any(func(step: Vector2i) -> bool:
 			return is_ripe(cell + step) and rule(crop_at(cell + step)).get("flower", false)):
 		fast += Balance.num("farm", "flower")
 	return fast
+
+
+## A crow ate from it: a share of its time to grow again (field_things.gd).
+func set_back(cell: Vector2i, share: float) -> void:
+	GameState.farm[cell]["grown"] = maxf(0.0, GameState.farm[cell]["grown"] - share * float(rule(crop_at(cell))["seconds"]))
+	_show(cell)
 
 
 ## Creative mode: everything planted near a cell is ripe at once. Returns how many.

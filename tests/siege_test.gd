@@ -114,7 +114,7 @@ func _what() -> void:
 			weak[id] = true
 	var wrong: Array = weak.keys().filter(func(id: String) -> bool:
 		return ["granite", "limestone", "sandstone", "slate", "basalt", "marble", "brick", "clay"].any(func(s: String) -> bool: return id.contains(s)))
-	_check(weak.size() == 48 and wrong.is_empty(), "walls, half walls, windows, doors, fences and gates of six woods, thatch and timber (%d), nothing of stone %s" % [weak.size(), wrong])
+	_check(weak.size() == 49 and weak.has("glass_wall") and wrong.is_empty(), "walls, half walls, windows, doors, fences and gates of six woods, thatch and timber, and glass (%d), nothing of stone %s" % [weak.size(), wrong])
 	_check(not weak.has("storage") and not weak.has("bed") and not weak.has("floor"), "and no furniture or floors")
 
 

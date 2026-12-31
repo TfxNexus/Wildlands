@@ -310,6 +310,13 @@ func _build_tests() -> void:
 	_button(more, "A day for your animals", func() -> void:
 		_world.keeping.advance(DayNight.DAY_SECONDS)
 		_world.hud.toast("A day went by for %d animals" % GameState.kept.size())).tooltip_text = "Eggs, milk, honey and young come sooner"
+	_button(more, "A greenhouse near you", func() -> void:
+		if not _world.field_things.make_greenhouse(_world.world_to_cell(_world.player.position)):
+			_world.hud.toast("It needs 13 x 9 tiles of open ground. Go to a meadow and try again", 3.0)).tooltip_text = "Glass house, two sprinklers, a field and a scarecrow"
+	_button(more, "Fill the sprinklers", func() -> void:
+		_world.hud.toast("%d sprinklers are full" % _world.field_things.fill_all())).custom_minimum_size = Vector2(170, 0)
+	_button(more, "Send crows to your crops", func() -> void:
+		_world.hud.toast("%d crows are on their way" % _world.field_things.send_crows())).tooltip_text = "Only to 6 crops or more, half grown, in sight, under the open sky, with no scarecrow near"
 	_button(more, "A kitchen around you", func() -> void:
 		if not _world.kitchen.make_kitchen(_world.world_to_cell(_world.player.position)):
 			_world.hud.toast("No room here. Go to open ground and try again")).tooltip_text = "Cooking pot, oven, drying rack and table"

@@ -10,9 +10,9 @@ const SHAPE_NAMES: Array[String] = ["sloped on every side", "pointed at the fron
 enum { HIPPED, GABLED, FLAT }
 ## Rows of roofs.png, by the material in the item's name.
 const ROWS: Array[String] = ["", "birch", "pine", "palm", "mangrove", "charred", "granite", "limestone", "sandstone",
-	"slate", "basalt", "marble", "brick", "white_clay", "blue_clay", "thatch", "timber", "cobble", "iron"]
+	"slate", "basalt", "marble", "brick", "white_clay", "blue_clay", "thatch", "timber", "cobble", "iron", "glass"]
 const FIRST_STONE := 6
-const SOFT: Array[String] = ["thatch_roof", "timber_roof"]   # rows below the stones, but not of stone
+const SOFT: Array[String] = ["thatch_roof", "timber_roof", "glass_roof"]   # rows below the stones, but not of stone
 const TILE := 16
 const OVER := 2             # px that a roof sticks out
 const WALL := 26            # px of the wall in front that stay in sight
@@ -54,7 +54,11 @@ var unseen := false         # creative: H
 var groups: Array[Group] = []
 
 var _world: Node2D
-var _dirty := true
+var changes := 0            # goes up whenever a roof comes or goes
+var _dirty := true:
+	set(value):
+		_dirty = value
+		changes += int(value)
 var _loose := {}            # cells whose wall changed: does the roof still stand?
 var _hits := 0              # on the roof that is being taken off
 var _hit_at := 0
