@@ -1,0 +1,30 @@
+{
+	"about": "Great works of a town (works.gd, D-144). 'needs' is what goes into one, taken from the chests of the settlement; 'labour' is how much work it is: a builder does one every 'seconds' of the job, everyone else at work lends 'lend' of theirs, and your hammer adds 'hammer' with each hit. 'size' is the ground it takes in tiles, 'solid' the boxes nobody walks through: [left, top, wide, deep] in px from the middle of its foot. 'row' is its row in works.png. 'gives' is what it does, once it is finished.",
+	"from_rank": 3,
+	"bundle": 8,
+	"lend": 0.2,
+	"hammer": 0.5,
+	"stages": [0.12, 0.55],
+	"works": [
+		{"id": "harbour", "name": "Harbour", "icon": "harbour", "row": 0, "size": [7, 3], "solid": [[-55, -44, 110, 42]], "labour": 100,
+			"needs": {"wood": 120, "stone": 100, "rope": 20, "iron_ingot": 12},
+			"where": "Beside the water", "how": "Two more trade routes. Boats start here, and carry twice as much"},
+		{"id": "market", "name": "Market", "icon": "market", "row": 1, "size": [7, 5], "solid": [[-55, -76, 110, 30], [-52, -22, 30, 20], [22, -22, 30, 20], [-10, -30, 20, 15]], "labour": 100,
+			"parts": [[18, 0, 142, 111, -46], [67, 108, 93, 142, -14], [22, 104, 69, 156, -2], [91, 104, 138, 156, -2]],
+			"needs": {"stone": 120, "wood": 100, "cotton_cloth": 16, "copper_ingot": 10},
+			"where": "Anywhere on your land", "how": "Two traders set up here every day. Villages sell to you without asking extra"},
+		{"id": "town_wall", "name": "Town wall", "icon": "town_wall", "labour": 140,
+			"needs": {"stone": 260, "wood": 40, "iron_ingot": 12},
+			"where": "Around your land", "how": "Granite all round, with gates and four loaded towers. Raiders must break through it"},
+		{"id": "great_hall", "name": "Great hall", "icon": "great_hall", "row": 2, "size": [9, 5], "solid": [[-69, -74, 138, 70], [-20, -6, 40, 6]], "labour": 140,
+			"needs": {"wood": 180, "stone": 120, "cotton_cloth": 20, "glass": 16},
+			"where": "Anywhere on your land", "how": "Room for 10 more settlers, and everyone in town is happier"},
+		{"id": "lighthouse", "name": "Lighthouse", "icon": "lighthouse", "row": 3, "size": [5, 4], "solid": [[-37, -56, 74, 54]], "labour": 120,
+			"needs": {"stone": 180, "wood": 60, "glass": 24, "copper_ingot": 12},
+			"where": "Anywhere on your land", "how": "Draws the land far around on your map. By night nothing appears in its light, and boats are faster"}
+	],
+	"harbour": {"routes": 2, "carry": 2},
+	"hall": {"room": 10},
+	"lighthouse": {"map": 110, "light": 45, "boats": 1.25},
+	"market": {"traders": 2, "from": 0.29, "to": 0.72}
+}

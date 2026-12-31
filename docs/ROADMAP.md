@@ -249,7 +249,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Needs and mood kept simple: happy settlers work better, unhappy ones leave (D-141)
 - [x] Defence: gates, towers, traps, guards. Raids announced a day ahead, and optional (D-142)
 - [x] Trade routes and second settlements, with roads or boats between them (D-143)
-- [ ] Town projects that change the world: harbour, market, wall, great hall, lighthouse
+- [x] Town projects that change the world: harbour, market, wall, great hall, lighthouse (D-144)
 - [ ] A map view of everything you own
 
 **Done when:** your town runs for several days with you away exploring, and coming home feels like coming home.

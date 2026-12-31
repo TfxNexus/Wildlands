@@ -379,5 +379,9 @@
 	{"id": 377, "name": "SPIKE_TRAP", "trap": "spikes", "walkable": true, "terrain": 5, "biome": "", "map": "7e8aa2", "built": true, "object": {"sheet": "defence", "row": 0, "col": 0, "variants": 1, "flat": true}},
 	{"id": 378, "name": "STICKY_TRAP", "trap": "sticky", "walkable": true, "terrain": 5, "biome": "", "map": "d08c2c", "built": true, "object": {"sheet": "defence", "row": 1, "col": 0, "variants": 3, "flat": true}},
 	{"id": 379, "name": "TRADING_POST", "trade": "road", "walkable": false, "terrain": 5, "biome": "", "map": "e05a50", "built": true, "object": {"sheet": "trade", "row": 0, "col": 0, "variants": 1, "solid": [28, 9, 2]}},
-	{"id": 380, "name": "BOAT_LANDING", "trade": "boat", "walkable": false, "terrain": 5, "biome": "", "map": "5a8ad8", "built": true, "object": {"sheet": "trade", "row": 0, "col": 1, "variants": 1, "solid": [28, 10, 2]}}
+	{"id": 380, "name": "BOAT_LANDING", "trade": "boat", "walkable": false, "terrain": 5, "biome": "", "map": "5a8ad8", "built": true, "object": {"sheet": "trade", "row": 0, "col": 1, "variants": 1, "solid": [28, 10, 2]}},
+	{"id": 381, "name": "HARBOUR", "work": "harbour", "walkable": false, "terrain": 5, "biome": "", "map": "6a8cc8", "built": true, "object": {"sheet": "works", "row": 0, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
+	{"id": 382, "name": "MARKET", "work": "market", "walkable": false, "terrain": 5, "biome": "", "map": "d8604c", "built": true, "object": {"sheet": "works", "row": 1, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
+	{"id": 383, "name": "GREAT_HALL", "work": "great_hall", "walkable": false, "terrain": 5, "biome": "", "map": "c05848", "built": true, "object": {"sheet": "works", "row": 2, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
+	{"id": 384, "name": "LIGHTHOUSE", "work": "lighthouse", "walkable": false, "terrain": 5, "biome": "", "map": "f4e4c0", "built": true, "object": {"sheet": "works", "row": 3, "col": 3, "variants": 1, "solid": [16, 8, 1]}}
 ]

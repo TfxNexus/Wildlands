@@ -645,6 +645,16 @@ static func _rect(edges: Array) -> Rect2:
 	return Rect2(edges[0], edges[1], edges[2] - edges[0], edges[3] - edges[1])
 
 
+## For what isn't part of a place: works.gd.
+func add_solid(box: Rect2) -> void:
+	_add_solid(box)
+
+
+func remove_solid(box: Rect2) -> void:
+	for cell: Vector2i in solids.keys():
+		(solids[cell] as Array).erase(box)
+
+
 func _add_solid(box: Rect2) -> void:
 	var from: Vector2i = _world.cell_on(box.position, 0)
 	var to: Vector2i = _world.cell_on(box.end, 0)

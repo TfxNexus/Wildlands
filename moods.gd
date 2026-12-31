@@ -48,6 +48,8 @@ static func parts(one: Dictionary) -> Array:
 		out.append(["work", int(points["work"])])
 	if one["liked"]:
 		out.append(["wish", int(points["wish"])])
+	if Works.has(one["town"], "great_hall"):
+		out.append(["hall", int(points["hall"])])
 	out.sort_custom(func(a: Array, b: Array) -> bool: return a[1] < b[1])
 	return out
 

@@ -6,7 +6,7 @@ extends VBoxContainer
 const GOOD := Color("9fe08a")
 const BAD := Color("ffb27a")
 const HINT_COLOR := Color("cfc4e0")
-const COLUMNS := 3
+const COLUMNS := 4
 
 var key := Vector2i.ZERO
 

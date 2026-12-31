@@ -75,6 +75,13 @@ func _run() -> void:
 	for i in 3:
 		await process_frame
 	_fits(w.settlement_menu, "people of a settlement")
+	w.settlement_menu.show_page(5)
+	for one: Dictionary in w.settlement_menu._works._cards.keys().map(func(kind: String) -> Dictionary: return {"kind": kind}):
+		w.settlement_menu._works.chosen = one["kind"]
+		w.settlement_menu._works.refresh()
+		await process_frame
+		await process_frame
+		_fits(w.settlement_menu, "great works, " + one["kind"])
 	w.settlement_menu.show_page(2)
 	for i in 3:
 		await process_frame

@@ -18,6 +18,6 @@
 		"workshop": {"name": "A workshop", "how": "A closed room with a furnace, an anvil and a chest"},
 		"hall": {"name": "A hall", "how": "Closed room, 40 tiles: table, 6 seats, 2 banners"},
 		"districts": {"name": "Districts", "how": "Homes: 6 bedrooms. Fields: 40 tilled soil. Crafts: 2 workshops"},
-		"project": {"name": "A great project", "how": "One big work that everyone in town helps to build"}
+		"project": {"name": "A great project", "how": "Choose one on the page Works: everyone helps to build it"}
 	}
 }

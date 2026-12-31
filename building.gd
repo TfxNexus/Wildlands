@@ -13,14 +13,15 @@ const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "doo
 	"cooking_pot": "COOKING_POT", "oven": "OVEN", "drying_rack": "DRYING_RACK",
 	"scarecrow": "SCARECROW", "sprinkler": "SPRINKLER", "large_sprinkler": "LARGE_SPRINKLER",
 	"settlement_banner": "SETTLEMENT_BANNER", "guard_tower": "GUARD_TOWER", "spike_trap": "SPIKE_TRAP", "sticky_trap": "STICKY_TRAP",
-	"trading_post": "TRADING_POST", "boat_landing": "BOAT_LANDING"}
+	"trading_post": "TRADING_POST", "boat_landing": "BOAT_LANDING",
+	"harbour": "HARBOUR", "market": "MARKET", "great_hall": "GREAT_HALL", "lighthouse": "LIGHTHOUSE"}
 ## With the walls, doors and floors of every wood and stone added.
 static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4, "mine_shaft": 5,
 	"rails": 2, "mine_cart": 3, "chest_cart": 3, "lift": 5, "signpost": 2, "hen_house": 4, "goat_shed": 5, "trough": 3, "hive": 3, "cooking_pot": 3, "oven": 5, "drying_rack": 3,
-	"scarecrow": 2, "sprinkler": 3, "large_sprinkler": 4, "settlement_banner": 6, "guard_tower": 7, "spike_trap": 3, "sticky_trap": 2, "trading_post": 5, "boat_landing": 5,
+	"scarecrow": 2, "sprinkler": 3, "large_sprinkler": 4, "settlement_banner": 6, "guard_tower": 7, "spike_trap": 3, "sticky_trap": 2, "trading_post": 5, "boat_landing": 5, "harbour": 14, "market": 14, "great_hall": 14, "lighthouse": 14,
 	"window": 3, "halfwall": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
 	"table": 3, "counter": 3, "bench": 3, "chair": 2, "stool": 2, "bookshelf": 3, "cupboard": 3, "barrel": 3, "planter": 2, "lamp": 2}
 const HAMMER_HITS := 2     # for anything it can build
@@ -250,6 +251,10 @@ func why_not(id: String, cell: Vector2i) -> String:
 		return "It belongs under the open sky"
 	if id == Settlement.PIECE and _world.settlement.problem(cell) != "":
 		return _world.settlement.problem(cell)
+	if Works.TILES.has(id):
+		return _world.works.spot_problem(id, cell)
+	if _world.works.at(cell) != Works.NONE:
+		return "The %s stands here" % String(Works.def(_world.works.piece_at(cell))["name"]).to_lower()
 	if id == "boat_landing" and _world.trade.landing_problem(cell) != "":
 		return _world.trade.landing_problem(cell)
 	if id == "mine_shaft" and _world.caves.shaft_problem(cell) != "":
@@ -332,8 +337,10 @@ func is_free(cell: Vector2i) -> bool:
 ## `quiet` leaves out the messages about why it did not work.
 func strike(cell: Vector2i, quiet: bool = false) -> void:
 	cell = _world.heights.climb_at(cell)
-	if _world.landmarks.homes.forbids(cell):
+	if _world.landmarks.homes.forbids(cell) or _world.works.hit(cell):
 		return
+	if _world.works.at(cell) != Works.NONE:
+		cell = _world.works.at(cell)
 	if not quiet and _world.hangings.strike(cell):
 		return
 	var id := piece_at(cell)
@@ -409,6 +416,8 @@ func _give(things: Dictionary, cell: Vector2i) -> void:
 func piece_at(cell: Vector2i) -> String:
 	if _world.storeys.is_gap(cell):
 		return ""
+	if _world.works.at(cell) != Works.NONE:
+		return _world.works.piece_at(cell)
 	var type: int = _world.get_tile(_world.heights.climb_at(cell))
 	if Bridges.is_deck(type) or Bridges.is_span(type):
 		return "bridge"

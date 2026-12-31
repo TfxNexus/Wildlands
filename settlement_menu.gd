@@ -2,7 +2,7 @@ class_name SettlementMenu
 extends CanvasLayer
 ## The page of a settlement (3.0, D-138): right click its banner. Its name and colour, how far it
 ## has come, what the next rank asks for and what you have of it. A second page has its people and
-## their jobs (D-139), then what is in all the chests (D-140), its defence (D-142) and trade (D-143). The rules are in settlement.gd and settlers.gd.
+## their jobs (D-139), then what is in all the chests (D-140), its defence (D-142), trade (D-143) and great works (D-144). The rules are in settlement.gd and settlers.gd.
 
 signal toggled(open: bool)
 
@@ -20,6 +20,7 @@ const PEOPLE := 1
 const STORES := 2
 const DEFENCE := 3
 const TRADE := 4
+const WORKS := 5
 const PEOPLE_HIGH := 58
 const ACROSS := 9
 
@@ -42,6 +43,7 @@ var _page := PLACE
 var _stores: StoresPage
 var _defence: DefencePage
 var _trade: TradePage
+var _works: WorksPage
 var _tabs: Array[Button] = []
 var _at := Settlement.NONE     # what you clicked: the banner or a trading post
 var _move_button: Button
@@ -107,7 +109,7 @@ func _ready() -> void:
 	beside.add_child(_about)
 
 	var tabs := _row(box, 2)
-	for i in 5:
+	for i in 6:
 		var tab := _button(tabs, "", show_page.bind(i))
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -119,6 +121,8 @@ func _ready() -> void:
 	box.add_child(_defence)
 	_trade = TradePage.new(_world)
 	box.add_child(_trade)
+	_works = WorksPage.new(_world)
+	box.add_child(_works)
 	_place.add_theme_constant_override("separation", 5)
 	box.add_child(_place)
 	box = _place
@@ -295,6 +299,12 @@ func open(banner: Vector2i, page: int = -1, from: Vector2i = Settlement.NONE) ->
 	set_open(true)
 
 
+## The page Works with one of them, from beside it.
+func open_work(banner: Vector2i, from: Vector2i, kind: String) -> void:
+	_works.chosen = kind
+	open(banner, WORKS, from)
+
+
 func set_open(value: bool) -> void:
 	if value == is_open:
 		return
@@ -320,18 +330,20 @@ func refresh() -> void:
 		_name.text = one["name"]
 	var moods := Moods.count(cell)
 	_about.text = "%s, founded on day %d\n%d x %d tiles, %d %s%s" % [now["name"], one["day"], wide, wide, people, "settler" if people == 1 else "settlers", "" if moods == "" else ": " + moods]
-	_tabs[0].text = "Settlement"
+	_tabs[0].text = "Home"
 	_tabs[1].text = "People %d/%d" % [people, Settlers.room(cell)]
 	_tabs[2].text = "Stores"
 	_tabs[3].text = "Defence"
 	_tabs[4].text = "Trade"
-	for i in 5:
+	_tabs[5].text = "Works"
+	for i in 6:
 		_tabs[i].set_pressed_no_signal(_page == i)
 	_place.visible = _page == PLACE
 	_people.visible = _page == PEOPLE
 	_stores.visible = _page == STORES
 	_defence.visible = _page == DEFENCE
 	_trade.visible = _page == TRADE
+	_works.visible = _page == WORKS
 	if _page == PEOPLE:
 		_show_people()
 		return
@@ -342,6 +354,10 @@ func refresh() -> void:
 	if _page == DEFENCE:
 		_defence.town = cell
 		_defence.refresh()
+		return
+	if _page == WORKS:
+		_works.town = cell
+		_works.refresh()
 		return
 	if _page == TRADE:
 		_trade.town = cell
@@ -413,7 +429,7 @@ func _what_it_gives(reached: int) -> String:
 	if reached >= Settlement.CAMP:
 		out += ". The hammer builds from every chest on it, and friends can move in"
 	if reached >= Settlement.TOWN:
-		out += ". Trade routes, and another settlement far from here"
+		out += ". Trade routes, great works, a second settlement"
 	return out
 
 

@@ -1,7 +1,7 @@
 {
 	"about": "How settlers feel (moods.gd, D-141). Mood runs from 0 to 100 and moves by 'a_day' towards the sum of 'base' and the parts that are true for them. 'faces': from which mood on. A wish is one thing they would love within 'near' tiles of their bed: 'tiles' and 'groups' (Rooms.GROUPS) that stand there, 'hung' on a wall, or flowers in the soil. 'of' has the wishes of each kind of person; which one it is depends on the person.",
 	"start": 60, "base": 50, "a_day": 25, "near": 5, "meal": 20,
-	"parts": {"bed": -30, "food": -35, "safe": -15, "meal": 15, "work": 10, "wish": 20},
+	"parts": {"bed": -30, "food": -35, "safe": -15, "meal": 15, "work": 10, "wish": 20, "hall": 10},
 	"happy_speed": 1.25,
 	"leave": 25, "stay": 32, "notice": 2,
 	"faces": [
@@ -20,7 +20,7 @@
 	],
 	"of": {"farmer": ["flowers", "animals"], "fisher": ["fire", "table"], "smith": ["fire", "wall"], "healer": ["flowers", "books"], "trader": ["wall", "table"], "explorer": ["books", "light"], "hermit": ["animals", "fire"], "guard": ["wall", "light"]},
 	"words": {
-		"bed": ["no bed", "a bed"], "food": ["nothing to eat", "food"], "safe": ["doesn't feel safe", "safe"], "meal": ["", "good meals"], "work": ["", "the right job"], "wish": ["", ""]
+		"bed": ["no bed", "a bed"], "food": ["nothing to eat", "food"], "safe": ["doesn't feel safe", "safe"], "meal": ["", "good meals"], "work": ["", "the right job"], "wish": ["", ""], "hall": ["", "the great hall"]
 	},
 	"say": {
 		"leave": ["I've packed my things. It's nothing against you, but I can't stay like this.", "I'll be gone soon. Unless something changes."],

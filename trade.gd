@@ -52,7 +52,7 @@ static func data() -> Dictionary:
 
 ## How many routes a settlement may have.
 static func room(town: Vector2i) -> int:
-	return int(data()["routes"][GameState.settlements[town]["rank"]])
+	return int(data()["routes"][GameState.settlements[town]["rank"]]) + int(Works.gift(town, "harbour", "routes", 0.0))
 
 
 static func routes_of(town: Vector2i) -> Array:
@@ -85,6 +85,8 @@ static func places_for(town: Vector2i) -> Array:
 
 ## The trading post or landing on the land of a settlement, or NONE.
 static func stand(town: Vector2i, by: String) -> Vector2i:
+	if by == "boat" and Works.has(town, "harbour"):
+		return Works.find(town, "harbour")
 	var land := Settlement.land(town)
 	var tile := TileDefs.id_of(TILES[by])
 	for cell: Vector2i in GameState.places:
@@ -154,8 +156,9 @@ static func pays(place: Vector2i, id: String) -> float:
 	return worth(id) * (float(data()["loved"]) if StoreRules.kind_of(id) == loves(place) else 1.0)
 
 
-static func asks(id: String) -> float:
-	return worth(id) * float(data()["dear"])
+## With a market of your own they come to you, and ask nothing extra.
+static func asks(id: String, town: Vector2i) -> float:
+	return worth(id) * (1.0 if Works.has(town, "market") else float(data()["dear"]))
 
 
 ## Can a cart take it at all? Not what you hold or wear, and nothing you locked.
@@ -164,7 +167,16 @@ static func fits(id: String, place: Vector2i) -> bool:
 
 
 static func carries(route: Dictionary) -> int:
-	return int(data()["carry"][route["by"]])
+	return room_on(route["from"], route["by"])
+
+
+static func room_on(town: Vector2i, by: String) -> int:
+	return int(data()["carry"][by]) * int(Works.gift(town, "harbour", "carry", 1.0) if by == "boat" else 1.0)
+
+
+## Seconds one way. A lighthouse helps boats along.
+static func lasts(route: Dictionary) -> float:
+	return float(route["time"]) / (Works.gift(route["from"], "lighthouse", "boats", 1.0) if route["by"] == "boat" else 1.0)
 
 
 # --- Setting one up ----------------------------------------------------------------------------------
@@ -227,7 +239,7 @@ func _next_leg(route: Dictionary) -> void:
 		THERE:
 			_load_back(route)
 			route["leg"] = BACK
-			route["left"] = float(route["time"])
+			route["left"] = lasts(route)
 		BACK:
 			route["trips"] = int(route["trips"]) + 1
 			route["last"] = words(route["cargo"])
@@ -258,7 +270,7 @@ func _set_out(route: Dictionary) -> void:
 		route["why"] = "Nothing to sell: the chests have too little of it" if not route["out"].is_empty() else "Choose what to sell"
 		return
 	route["leg"] = OUT
-	route["left"] = float(route["time"])
+	route["left"] = lasts(route)
 
 
 ## A road was built since: the next trip takes it. The old way stays if it is as good.
@@ -294,7 +306,7 @@ static func _put_in(route: Dictionary, id: String, many: int, quality: int) -> v
 func _load_for_sale(route: Dictionary) -> bool:
 	var needs := -float(route["credit"])
 	for id: String in route["back"]:
-		needs += asks(id) * carries(route)
+		needs += asks(id, route["from"]) * carries(route)
 	var gives := float(route["credit"])
 	for id: String in route["out"]:
 		if needs <= 0.0:
@@ -304,7 +316,7 @@ func _load_for_sale(route: Dictionary) -> bool:
 			var got := _load(route, route["from"], id, mini(carries(route), ceili(needs / price)))
 			needs -= got * price
 			gives += got * price
-	return not route["back"].is_empty() and route["back"].any(func(id: String) -> bool: return asks(id) <= gives)
+	return not route["back"].is_empty() and route["back"].any(func(id: String) -> bool: return asks(id, route["from"]) <= gives)
 
 
 func _unload(route: Dictionary, town: Vector2i) -> void:
@@ -334,9 +346,9 @@ func _load_back(route: Dictionary) -> void:
 		for i in kinds:
 			var id: String = route["back"][i]
 			var room_left := carries(route) - int(route["cargo"].get(id, [0])[0])
-			var many := mini(room_left, int(float(route["credit"]) / (kinds - i if turn == 0 else 1) / asks(id) + 0.001))
+			var many := mini(room_left, int(float(route["credit"]) / (kinds - i if turn == 0 else 1) / asks(id, route["from"]) + 0.001))
 			if many > 0:
-				route["credit"] = maxf(0.0, float(route["credit"]) - many * asks(id))
+				route["credit"] = maxf(0.0, float(route["credit"]) - many * asks(id, route["from"]))
 				_put_in(route, id, many, 0)
 
 
@@ -369,9 +381,9 @@ static func where(route: Dictionary, lead: float = 0.0) -> Vector2:
 	var path: Array = route["path"]
 	var done := 0.0
 	match int(route["leg"]):
-		OUT: done = 1.0 - maxf(0.0, float(route["left"]) - lead) / float(route["time"])
+		OUT: done = 1.0 - maxf(0.0, float(route["left"]) - lead) / lasts(route)
 		THERE: done = 1.0
-		BACK: done = maxf(0.0, float(route["left"]) - lead) / float(route["time"])
+		BACK: done = maxf(0.0, float(route["left"]) - lead) / lasts(route)
 	var at := clampf(done, 0.0, 1.0) * (path.size() - 1)
 	var i := mini(int(at), path.size() - 1)
 	return Vector2(path[i]).lerp(Vector2(path[mini(i + 1, path.size() - 1)]), at - i)

@@ -1149,3 +1149,19 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Worked out from what is saved,** as with jobs. The carrier or boat you see walks after the spot where the route is.
 - **Save version stays 8:** `routes` is optional.
 - **Rejected:** coins; prices that change every day; a route that needs an unbroken road.
+
+## D-144: Great works are built by everyone, and each changes a rule
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.0
+- **Context:** A town had no goal of its own, and its chests filled up. A city needs "a great project", which didn't exist.
+- **Five works, one of each, one at a time:** harbour, market, town wall, great hall, lighthouse, from the rank of town on. Any one finished is the great project.
+- **Each changes a rule, not only a number you can't see:** the harbour adds routes and doubles boats, the market brings traders and ends the extra price, the hall lets more people live there, the lighthouse shows the map and keeps the night empty, the wall stands between you and raiders.
+- **The plan is free, the materials are not.** You take a plan from the page and place it like any piece, with the same preview. Materials go in bit by bit, so a work can begin before all is there, and never gets further than what was given.
+- **Everyone helps:** a fifth of all work goes into it on top of what people do anyway, builders give all of theirs, a hit with your hammer counts as half a turn. It also goes on while you are away.
+- **Any log, stone or cloth will do.** Locked things stay in the chests.
+- **The wall lays itself,** two tiles inside the edge of the land: gates in the middle of each side and where a path crosses, gaps where there is water, a cliff or a building. It is made of ordinary granite walls and doors, so you can change every tile. A town that becomes a city keeps the wall it had.
+- **Broken ones give back** the plan and all materials. The rank stays.
+- **One tile, many cells:** the tile lies in the middle of the foot; `works.gd` knows which cells it covers. Tile ids 381 to 384.
+- **Save version stays 8:** `works` is optional.
+- **Rejected:** a build menu where it appears at once; paying everything before the first stone; a wall you place by hand (the hammer does that already).

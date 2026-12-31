@@ -201,5 +201,9 @@ func _haul(town: Vector2i) -> String:
 	return "" if _folk.tidy(town) else why
 
 
+func _build(town: Vector2i) -> String:
+	return _world.works.labour(town, 1.0)
+
+
 func _guard(_town: Vector2i) -> String:
 	return ""

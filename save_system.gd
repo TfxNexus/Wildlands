@@ -336,6 +336,9 @@ static func _check(data: Variant) -> String:
 		return DAMAGED
 	if not _is_routes(data.get("routes", [])):
 		return DAMAGED
+	var works: Variant = data.get("works", [])   # optional (3.0)
+	if typeof(works) != TYPE_ARRAY or not works.all(_is_work):
+		return DAMAGED
 	var last: Variant = data.get("raid_last", [])
 	if typeof(last) != TYPE_ARRAY or not (last.is_empty() or (last.size() == 3 and _is_number(last[0]) and typeof(last[1]) == TYPE_BOOL and typeof(last[2]) == TYPE_STRING)):
 		return DAMAGED
@@ -361,6 +364,12 @@ static func _is_found(value: Variant) -> bool:
 	return value.all(func(row: Variant) -> bool:
 		return typeof(row) == TYPE_ARRAY and row.size() == 8 and _is_row(row.slice(0, 3), 3) and _is_number(row[5]) \
 			and typeof(row[3]) == TYPE_STRING and typeof(row[4]) == TYPE_STRING and typeof(row[6]) == TYPE_BOOL and typeof(row[7]) == TYPE_STRING)
+
+
+## {"at", "kind", "given", "work", "laid"} per great work
+static func _is_work(row: Variant) -> bool:
+	return typeof(row) == TYPE_DICTIONARY and _is_row(row.get("at"), 3) and typeof(row.get("kind")) == TYPE_STRING and typeof(row.get("given")) == TYPE_DICTIONARY \
+		and row["given"].values().all(_is_number) and _is_number(row.get("work")) and _is_number(row.get("laid")) and _is_number(row.get("reach", 0))
 
 
 ## "store_rules" [x, y, level, kind] per chest, and "kept_items", a list of ids

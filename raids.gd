@@ -111,7 +111,8 @@ func parts(town: Vector2i) -> Array:
 		{"id": "guard", "name": "Guards", "icon": "iron_sword", "many": guards, "note": "Give settlers the job Guard" if guards == 0 else "Awake all night", "points": guards * float(points["guard"])},
 		{"id": "tower", "name": "Guard towers", "icon": "guard_tower", "many": towers, "note": "Craft one at an anvil" if towers == 0 else "%d arrows in them" % arrows if ready == towers else "%d without arrows" % (towers - ready), "points": ready * float(points["tower"])},
 		{"id": "trap", "name": "Traps", "icon": "spike_trap", "many": traps, "note": "Put them where raiders walk" if traps == 0 else "Hurt or hold raiders", "points": minf(float(points["traps_most"]), traps * float(points["trap"]))},
-		{"id": "wall", "name": "A wall around it", "icon": "granite_wall", "many": int(walled), "note": "Stone holds, wood can break" if walled else "With gates: raiders can't open them", "points": float(points["wall"]) if walled else 0.0}]
+		{"id": "wall", "name": "A wall around it", "icon": "granite_wall", "many": int(walled), "note": "The town wall: granite all round" if Works.has(town, "town_wall") else "Stone holds, wood can break" if walled else "With gates: raiders can't open them",
+			"points": float(points["wall"]) * (2.0 if Works.has(town, "town_wall") else 1.0) if walled else 0.0}]
 
 
 func strength(town: Vector2i) -> int:

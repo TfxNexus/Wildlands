@@ -714,5 +714,10 @@
 	"spike_trap",
 	"sticky_trap",
 	"trading_post",
-	"boat_landing"
+	"boat_landing",
+	"harbour",
+	"market",
+	"great_hall",
+	"lighthouse",
+	"town_wall"
 ]

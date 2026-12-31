@@ -349,6 +349,12 @@ func _build_tests() -> void:
 		_world.hud.toast(_world.trade.make(_world.world_to_cell(_world.player.position)), 3.5)).tooltip_text = "Trading post, and a landing if there is water; goods, and the nearest village on your map"
 	_button(more, "Carts arrive now", func() -> void:
 		_world.hud.toast("%d routes went on to their next stop" % _world.trade.hurry())).tooltip_text = "Every trade route, by road and by boat"
+	_button(more, "Plans for great works", func() -> void:
+		_world.hud.toast(_world.works.hand_out(), 4.0)).tooltip_text = "Makes your settlement a town. A plan for each work it hasn't got, and materials in its chests"
+	_button(more, "Finish what is built", func() -> void:
+		var done: String = _world.works.finish_now(_world.settlement.mine())
+		if done == "":
+			_world.hud.toast("No great work is being built")).tooltip_text = "The great work of your settlement"
 	_button(more, "Fill the sprinklers", func() -> void:
 		_world.hud.toast("%d sprinklers are full" % _world.field_things.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Send crows to your crops", func() -> void:

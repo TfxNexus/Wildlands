@@ -102,6 +102,8 @@ func is_usable(cell: Vector2i) -> bool:
 		if _world.get_tile(cell) == TileDefs.id_of(tile):
 			return true
 	var def := TileDefs.get_def(_world.get_tile(cell))
+	if _world.works.at(cell) != Works.NONE:
+		return true
 	if def.has("seat") or def.has("holds") or def.has("keep") or def.has("cooks") or def.has("rack") or def.has("sprinkler") or def.has("tower") or def.has("trade"):
 		return true
 	return _world.landmarks.is_usable(cell)
@@ -261,6 +263,9 @@ func pointed() -> Array[Vector2i]:
 	for place: Array in _world.landmarks.pictures:
 		if place[0].visible and covers(place[0], pointer):
 			under.append([_world.cell_to_world(place[1]["cell"]).y + 6.0, _world.landmarks.closest_cell(place[1], _here())])
+	for work: Array in _world.works.pictures():
+		if work[0].visible and covers(work[0], pointer):
+			under.append([work[0].position.y, _world.works.closest(work[1], _here())])
 	under.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var cells: Array[Vector2i] = []
 	for entry: Array in under:

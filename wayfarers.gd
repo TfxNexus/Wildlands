@@ -4,8 +4,8 @@ extends Node
 ## come from outside the view, live with the guests of people.gd and are not saved.
 
 const KINDS := {"travelling trader": "trader", "travelling explorer": "explorer", "patrol": "guard", "fishing boat": "fisher", "cargo boat": "fisher"}
-const OURS := {"carrier": "trader"}   # with a trade route (trade.gd), not in the lists of creative mode
-const ROUTES := ["carrier", "cargo boat"]
+const OURS := {"carrier": "trader", "market trader": "trader"}   # with a trade route (trade.gd), not in the lists of creative mode
+const ROUTES := ["carrier", "cargo boat", "market trader"]
 const ON_ROAD := ["travelling trader", "travelling trader", "travelling trader", "travelling explorer", "patrol"]
 const DAY := [0.27, 0.74]      # when they set out
 const ROAD_WAIT := [45.0, 120.0]   # seconds from one to the next
@@ -19,6 +19,7 @@ const GREETING := {
 	"trader": "Well met on the road! {name}, and the one with the ears is Biscuit. Have a look, the packs are heavy.",
 	"explorer": "Oh, someone else out here! I'm {name}. This road has to end somewhere, and I want to see it.",
 	"guard": "Good day. {name}, on patrol. The road is safe as far as I walked it.",
+	"market trader": "Fresh from the road! I'm {name}. They say this market is the best for days around, so here I am.",
 	"cargo boat": "{name}, out with an empty hold. Know anyone with something to carry?",
 	"fisher": "Ahoy! {name}. Mind the line, and don't rock the boat.",
 }
@@ -164,6 +165,11 @@ func carry(kind: String, cell: Vector2i, route: int) -> Person:
 	var boat := CargoBoat.new()
 	boat.route = route
 	return _make(kind, boat, cell)
+
+
+## Behind a stall of your market (works.gd).
+func stand_at(kind: String, cell: Vector2i) -> Person:
+	return _make(kind, MarketTrader.new(), cell)
 
 
 # --- On the water -----------------------------------------------------------------------------------

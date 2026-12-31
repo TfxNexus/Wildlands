@@ -80,7 +80,7 @@ static func of_town(town: Vector2i) -> Array:
 
 
 static func room(town: Vector2i) -> int:
-	return int(data()["room"][GameState.settlements[town]["rank"]])
+	return int(data()["room"][GameState.settlements[town]["rank"]]) + int(Works.gift(town, "great_hall", "room", 0.0))
 
 
 static func is_good_at(one: Dictionary, id: String) -> bool:
@@ -529,6 +529,8 @@ func _live(one: Dictionary, seconds: float, time: float) -> void:
 	if one["job"] == "rest" or Person.part_at(def_of(one), time) != "work":
 		return
 	one["work"] += seconds * speed(one)
+	if one["job"] != "build" and not GameState.works.is_empty() and not Works.in_hand(one["town"]).is_empty():
+		_world.works.labour(one["town"], seconds * speed(one) * float(Works.data()["lend"]) / float(job("build")["seconds"]))
 	var needs := float(job(one["job"])["seconds"])
 	while one["work"] >= needs:
 		one["work"] -= needs
@@ -619,6 +621,7 @@ func spot(one: Settler, part: String) -> Array:
 			"cook": from = it["fires"]
 			"craft": from = it["furnaces"]
 			"haul": from = it["stores"]
+			"build": from = _world.works.where_to_build(town)
 	from = from.filter(func(cell: Vector2i) -> bool: return Levels.of(cell) == 0)
 	if from.is_empty():
 		return []

@@ -298,7 +298,7 @@ func _show_edit() -> void:
 	elif way.state == "":
 		_news.text = "Looking for a way ..."
 	else:
-		_news.text = "%d of each kind on a trip. " % int(Trade.data()["carry"][_by]) + ("Boats need no road" if _by == "boat" else "%d%% of the way is road. More of it makes them faster" % roundi(way.road * 100.0))
+		_news.text = "%d of each kind on a trip. " % Trade.room_on(town, _by) + ("Boats need no road" if _by == "boat" else "%d%% of the way is road. More of it makes them faster" % roundi(way.road * 100.0))
 	_news.add_theme_color_override("font_color", BAD if why != "" else HINT_COLOR)
 	for id: String in _sides:
 		(_sides[id] as Button).set_pressed_no_signal(id == _side)
@@ -379,7 +379,7 @@ func _tell() -> void:
 	if _over != "":
 		_hint.text = ItemDefs.display_name(_over)
 		if village:
-			_hint.text += ". They pay %s for one" % _price(Trade.pays(_to, _over)) if _side == "out" else ". They ask %s for one" % _price(Trade.asks(_over))
+			_hint.text += ". They pay %s for one" % _price(Trade.pays(_to, _over)) if _side == "out" else ". They ask %s for one" % _price(Trade.asks(_over, town))
 		_hint.text += ". Click to leave it out" if _over in _picked[_side] else ". Click to choose it"
 	elif _slots.is_empty():
 		_hint.text = "The chests there have nothing a cart can take" if _side == "back" else "Your chests have nothing they want"

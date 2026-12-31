@@ -584,6 +584,10 @@
 		{"id": "spike_trap", "name": "Spike trap", "hide_empty": true, "info": "Hurts enemies that step on it. You and your people know where it is"},
 		{"id": "sticky_trap", "name": "Sticky trap", "hide_empty": true, "info": "Enemies walk over it very slowly. Best in front of a tower"},
 		{"id": "trading_post", "name": "Trading post", "hide_empty": true, "info": "On the land of a town: right click it to send carts to other places"},
-		{"id": "boat_landing", "name": "Boat landing", "hide_empty": true, "info": "Beside the water, on your land: trade by boat, twice as much on each trip"}
+		{"id": "boat_landing", "name": "Boat landing", "hide_empty": true, "info": "Beside the water, on your land: trade by boat, twice as much on each trip"},
+		{"id": "harbour", "name": "Plan: harbour", "hide_empty": true, "info": "Put it down beside the water, on the land of your town. Settlers build it"},
+		{"id": "market", "name": "Plan: market", "hide_empty": true, "info": "Put it down on the land of your town. Settlers build it"},
+		{"id": "great_hall", "name": "Plan: great hall", "hide_empty": true, "info": "Put it down on the land of your town. Settlers build it"},
+		{"id": "lighthouse", "name": "Plan: lighthouse", "hide_empty": true, "info": "Put it down on the land of your town. Settlers build it"}
 ]
 }

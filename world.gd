@@ -84,6 +84,7 @@ var settlers: Settlers
 var siege: Siege
 var defence: Defence
 var raids: Raids
+var works: Works
 var trade: Trade
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
@@ -165,6 +166,8 @@ func _ready() -> void:
 	defence = Defence.new(self)
 	add_child(defence)
 	raids = Raids.new(self)
+	works = Works.new(self)
+	add_child(works)
 	trade = Trade.new(self)
 	add_child(trade)
 	roofs = Roofs.new(self)
@@ -362,6 +365,7 @@ func _ready() -> void:
 	if restoring:
 		_saver.restore_campfires_and_slimes()
 		carts.restore()
+		works.restore()
 	if GameState.arrived:
 		GameState.arrived = false
 		hud.toast("Island %d. Your old base stayed behind" % GameState.island, 4.0)
@@ -494,6 +498,7 @@ func cell_to_world(cell: Vector2i) -> Vector2:
 ## What is on another level goes out of sight.
 func show_things() -> void:
 	landmarks.show_level(mini(level, 0))
+	works.show_level(mini(level, 0))
 	if lights != null:
 		lights.show_level()
 	if drops != null:
@@ -747,7 +752,7 @@ func is_open_to_creatures(world_pos: Vector2) -> bool:
 ## Open ground outdoors, away from campfires.
 func can_spawn_at(cell: Vector2i) -> bool:
 	return is_open(cell) and heights.creatures_fit(cell) and not TileDefs.is_door(get_tile(cell)) \
-		and not in_safe_zone(cell_to_world(cell)) and not building.is_enclosed(cell)
+		and not in_safe_zone(cell_to_world(cell)) and not works.is_lit(cell) and not building.is_enclosed(cell)
 
 
 ## Contents of a loot chest.
