@@ -419,7 +419,7 @@ func _choose_other_bed() -> void:
 	GameState.bed = GameState.NO_BED
 	var bed := TileDefs.id_of("BED")
 	for cell: Vector2i in GameState.places:
-		if GameState.places[cell][WorldData.OBJECT] == bed and _world.landmarks.homes.owner_of(cell).is_empty():
+		if GameState.places[cell][WorldData.OBJECT] == bed and _world.landmarks.homes.owner_of(cell).is_empty() and _world.settlers.sleeper(cell) == "":
 			GameState.bed = cell
 
 
@@ -448,6 +448,9 @@ func interact(cell: Vector2i) -> bool:
 	if def.has("holds"):
 		_world.effects.pop(_world._chunks.objects.get(cell))
 		_world.storage_menu.open_chest(cell)
+		return true
+	if type == _world.T.BED and _world.settlers.sleeper(cell) != "":
+		_world.hud.toast("This is where %s sleeps" % _world.settlers.sleeper(cell))
 		return true
 	if type == _world.T.BED:
 		GameState.bed = cell

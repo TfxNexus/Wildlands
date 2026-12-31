@@ -315,6 +315,8 @@ func is_theirs(cell: Vector2i) -> bool:
 
 ## The doorstep of a home, also when its area wasn't decided yet.
 func door_of(area: Vector2i) -> Vector2i:
+	if GameState.folk.has(area):   # they live with you now
+		return _world.settlers.home_of(area).get("door", Vector2i.ZERO)
 	if not all.has(area) and _world.map != null:
 		_marks.plan_home(Villages.area_of(area))
 	return all[area]["door"] if all.has(area) else Vector2i.ZERO
@@ -323,7 +325,7 @@ func door_of(area: Vector2i) -> Vector2i:
 ## The home that a piece belongs to, if it is still as it was built; {} for anything else.
 func owner_of(cell: Vector2i) -> Dictionary:
 	var made: Dictionary = _of.get(cell, {})
-	if made.is_empty() or not GameState.places.has(cell):
+	if made.is_empty() or not GameState.places.has(cell) or GameState.folk.has(made["area"]):   # they moved: it is yours to use
 		return {}
 	return made if WorldData.top(GameState.places[cell]) == WorldData.top(made["places"][cell]) else {}
 

@@ -12,10 +12,11 @@ const REACH := 46.0           # px: close enough to greet
 const HAIL := 1.6             # seconds
 const HEAD := Rect2(14, 6, 21, 18)   # of a standing figure, down to the chin
 const EYES := Vector2(6, 12)  # in that head: the first eye; the other is 6 px to the right
-const FPS := {"idle": 4.0, "hold": 4.0, "walk": 9.0, "holdwalk": 9.0}
+const FPS := {"idle": 4.0, "hold": 4.0, "walk": 9.0, "holdwalk": 9.0, "carry": 4.0, "carrywalk": 9.0}
 const CLOSE := 26.0           # px behind you when they walk with you
 const LEFT_BEHIND := 230.0    # px
 const NONE := Vector2i.MAX
+const SWING := 0.45           # seconds
 
 var def := {}
 var called := ""              # their name
@@ -24,8 +25,10 @@ var part := ""                # of their day: "work", "noon", "sleep" and so on
 var asleep := false
 var notes := {}               # what a guest remembers of you (favors.gd); those with a home keep it in the save
 var first_words := ""        # instead of those of their kind (data/talk.json)
+var looks := {}              # for characters.json, so they can move somewhere
 var known_as := ""           # in creative mode, if it isn't their kind
 var following := false        # you, on the way somewhere
+var packing := false         # to your land, tomorrow (settlers.gd)
 var away := false             # got there; goes home when nobody looks
 
 var _middle := Vector2i.ZERO  # where they belong
@@ -43,6 +46,7 @@ var _hail := 0.0
 var _late := 0.0              # nobody keeps the same time
 var _grid: AStarGrid2D
 var _stuck := false
+var _swing := 0.0             # seconds left of a stroke with a weapon
 var _lost_for := 0.0
 var _grid_age := 0.0
 var _grid_of := Vector2i.ZERO  # how the map was when it was made
@@ -56,6 +60,7 @@ func setup(world: Node2D, kind: Dictionary, name_of: String, made: Dictionary, s
 	def = kind
 	called = name_of
 	home = made
+	looks = made.get("look", {})
 	hp = 1
 	_middle = made.get("door", cell)
 	_ground = world.heights.at(_middle)
@@ -86,6 +91,16 @@ func middle() -> Vector2i:
 
 func portrait() -> Texture2D:
 	return _day
+
+
+## What they are, under their name.
+func title() -> String:
+	return def["id"]
+
+
+## The cell they are or go to, for those who share a place.
+func heads_for() -> Vector2i:
+	return NONE
 
 
 # --- The day --------------------------------------------------------------------------------
@@ -154,6 +169,12 @@ func _next() -> void:
 		_stay = 4.0
 
 
+## From where they are, with what they should do now.
+func start_over() -> void:
+	part = part_at(def, fposmod(_world.clock.time - _late, 1.0))
+	_next()
+
+
 func _arrive() -> void:
 	_path.clear()
 	_stay = _stay_for()
@@ -191,7 +212,8 @@ func _is_open(cell: Vector2i) -> bool:
 		and not TileDefs.get_def(_world.get_tile(cell)).has("hazard")
 
 
-func _find_path(to: Vector2i) -> Array[Vector2i]:
+## Where one can walk around here.
+func _ways() -> AStarGrid2D:
 	var seen := Vector2i(_world.building.changes, _world.map.loads)
 	if _grid == null or (_grid_age <= 0.0 and seen != _grid_of):   # it takes a while, so only if the map is another
 		_grid_of = seen
@@ -206,16 +228,21 @@ func _find_path(to: Vector2i) -> Array[Vector2i]:
 				if not _is_open(Vector2i(x, y)):
 					_grid.set_point_solid(Vector2i(x, y))
 		_grid_age = FORGET
+	return _grid
+
+
+func _find_path(to: Vector2i) -> Array[Vector2i]:
+	var grid := _ways()
 	var from := _at_cell()
-	if not _grid.is_in_boundsv(from) or not _grid.is_in_boundsv(to):
+	if grid == null or not grid.is_in_boundsv(from) or not grid.is_in_boundsv(to):
 		return []
 	var ends: Array[Vector2i] = [from, to]   # out of the bed, and into it
-	var solid := ends.map(func(cell: Vector2i) -> bool: return _grid.is_point_solid(cell))
+	var solid := ends.map(func(cell: Vector2i) -> bool: return grid.is_point_solid(cell))
 	for cell in ends:
-		_grid.set_point_solid(cell, false)
-	var path := _grid.get_id_path(from, to)
+		grid.set_point_solid(cell, false)
+	var path := grid.get_id_path(from, to)
 	for i in 2:
-		_grid.set_point_solid(ends[i], solid[i])
+		grid.set_point_solid(ends[i], solid[i])
 	return path.slice(1)
 
 
@@ -304,6 +331,13 @@ func stay() -> void:
 	_path.clear()
 	_grid = null
 	_stay = 1.0
+
+
+## Off to a new home: gone as soon as nobody looks.
+func leave() -> void:
+	packing = true
+	stay()
+	away = true
 
 
 func arrive() -> void:
@@ -395,15 +429,17 @@ func _pose(delta: float, moving: bool) -> void:
 	_anim += delta
 	var pose := "idle"
 	var item := ""
-	var busy := part == "work" and not moving and _hail <= 0.0
+	var busy := _is_busy() and not moving and _hail <= 0.0
 	var work: Dictionary = def["work"]
 	if (part == "work" or work["pose"] == "hold") and String(work.get("hold", "")) != "" and part != "evening":
 		item = work["hold"]
-	if _hail > HAIL * 0.5:
+	if _swing > 0.0:
+		pose = "chop"
+	elif _hail > HAIL * 0.5:
 		pose = "cheer"
 		item = ""
 	elif moving:
-		pose = "holdwalk" if item != "" else "walk"
+		pose = "walk" if item == "" else "carrywalk" if work["pose"] == "carry" else "holdwalk"
 	elif busy:
 		pose = work["pose"]
 	elif part == "noon" and fmod(_anim, 4.0) < 1.6:
@@ -415,6 +451,8 @@ func _pose(delta: float, moving: bool) -> void:
 	var step := 0
 	if FPS.has(pose):
 		step = int(_anim * float(FPS[pose])) % int(place[1])
+	elif _swing > 0.0:
+		step = Player.pose_frame(pose, 1.0 - _swing / SWING, place[1])
 	elif pose == "fish":
 		step = int(place[1]) - 1
 	elif pose == "eat":
@@ -430,6 +468,10 @@ func _pose(delta: float, moving: bool) -> void:
 	var column := int(place[0]) + step
 	_sprite.region_rect = Rect2(column * CharacterArt.CELL, _row * CharacterArt.CELL, CharacterArt.CELL, CharacterArt.CELL)
 	_held.hold("shovel" if pose == "dig" else item, pose, CharacterArt.DIRS[_row], column, _sprite.flip_h)
+
+
+func _is_busy() -> bool:
+	return part == "work"
 
 
 func _shows_bar() -> bool:
@@ -452,7 +494,7 @@ func _draw_tag() -> void:
 				_tag.draw_rect(Rect2(at + bit.position, bit.size), white)
 	elif _tagged:
 		var font: Font = load(Hud.TEXT_FONT_PATH)
-		var text := "%s, %s" % [called, def["id"]]
+		var text := "%s, %s" % [called, title()]
 		var wide := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x)
 		var at := Vector2(-roundf(wide / 2.0), -40)
 		_tag.draw_rect(Rect2(at + Vector2(-3, -8), Vector2(wide + 6, 11)), Color(0.07, 0.05, 0.11, 0.72))

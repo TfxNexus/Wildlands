@@ -16,8 +16,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Right click the banner** to see what the next rank needs and what you have.
 - **What it gives:** no slime appears on your land, and from a camp on the hammer builds from every chest on it.
 - Your border shows as a dashed line when you come home, and always if you like. It is on the map and corner map too, and your settlement has a page in the journal.
-- Settlers can't be invited yet, so for now a settlement stays a camp outside creative mode.
-- Creative mode: "A camp around you", "5 settlers more" and "Raise your settlement" on the Tests tab.
+- **People move in.** Someone with 3 hearts for you will live in your camp if you have a free bed and room. Ask on the new page "Move in" when you talk to them. They still know you, trade and ask for things, and the house they leave is yours to use.
+- **Eight jobs:** farmer, woodcutter, miner, fisher, cook, smith, guard and hauler. Everyone starts with what they do best, and you can change it with a click, on the banner's new page "People" or when you talk to them.
+- **They work with your chests:** what they make goes in, seeds, ore and raw food come out. It goes on while you sleep or are far away.
+- **Three needs:** a bed of their own, one meal a day out of the chests, and to be safe (a closed room, a guard or a wall). Without them they work slower and say so.
+- The guard fights what comes onto your land.
+- Creative mode: "A camp around you", "5 settlers more", "Settlers work a day" and "Raise your settlement" on the Tests tab.
 - Fixed: icons in the journal and on the map could show as white squares until you found something new.
 
 **Scarecrows, sprinklers and the greenhouse (2.9)**

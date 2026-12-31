@@ -127,7 +127,8 @@ func toggle_search() -> void:
 
 
 func close_search() -> void:
-	search.release_focus()
+	if search.is_inside_tree():   # talking has none
+		search.release_focus()
 	search.text = ""
 	search.visible = false
 	if _title != null:

@@ -80,6 +80,7 @@ var kitchen: Kitchen
 var field_things: FieldThings
 var settlement: Settlement
 var settlement_menu: SettlementMenu
+var settlers: Settlers
 var siege: Siege
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
@@ -154,6 +155,7 @@ func _ready() -> void:
 	kitchen = Kitchen.new(self)
 	field_things = FieldThings.new(self)
 	add_child(field_things)
+	settlers = Settlers.new(self)
 	settlement = Settlement.new(self)
 	add_child(settlement)
 	siege = Siege.new(self)
@@ -403,12 +405,14 @@ func _process(delta: float) -> void:
 	landmarks.places.update(delta)
 	discoveries.update(delta)
 	settlement.update(delta)
+	settlers.update()
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)
 	field_things.advance(delta * creative.growth)
 	farm.advance(delta * creative.growth)
 	keeping.advance(delta * creative.growth)
 	kitchen.advance(delta * creative.growth)
+	settlers.advance(delta * creative.growth)
 	blocks.update()
 	blocks.creep(delta * creative.growth)
 	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):

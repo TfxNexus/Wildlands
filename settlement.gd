@@ -4,8 +4,8 @@ extends Node2D
 ## stands on that land and who lives there makes it a camp, a village, a town and a city, and the
 ## land grows along. Ranks, what they need and all words: data/settlement.json.
 ##
-## GameState.settlements: cell of the banner -> {"name", "colour", "rank", "settlers", "projects",
-## "day"}. A rank you reached stays. A banner you take down keeps name and people in
+## GameState.settlements: cell of the banner -> {"name", "colour", "rank", "projects", "day"}. Who
+## lives there is in GameState.folk (settlers.gd). A rank you reached stays. A banner you take down keeps name and people in
 ## GameState.rolled_up until you plant one again. This node also draws the border of the land.
 
 const TILE := "SETTLEMENT_BANNER"
@@ -126,6 +126,8 @@ func _found(cell: Vector2i) -> void:
 		one[key] = GameState.rolled_up[key]
 	GameState.rolled_up = {}
 	GameState.settlements[cell] = one
+	if again:
+		_world.settlers.unroll(cell)
 	_inside = cell
 	# after "Placed ..."
 	(func() -> void: _world.hud.toast(("%s lives on here" if again else "This is %s now. Right click the banner to see what it needs") % one["name"], 4.0)).call_deferred()
@@ -138,7 +140,8 @@ func _found(cell: Vector2i) -> void:
 
 func _roll_up(cell: Vector2i) -> void:
 	var one: Dictionary = GameState.settlements[cell]
-	GameState.rolled_up = {"name": one["name"], "colour": one["colour"], "settlers": one["settlers"], "projects": one["projects"]}
+	GameState.rolled_up = {"name": one["name"], "colour": one["colour"], "projects": one["projects"]}
+	_world.settlers.roll_up(cell)
 	GameState.settlements.erase(cell)
 	GameState.found.erase(cell)
 	for kept: Dictionary in [_have, _looked, _walks, _walled]:
@@ -153,7 +156,7 @@ func _roll_up(cell: Vector2i) -> void:
 static func fresh(day: int) -> Dictionary:
 	var used := GameState.settlements.values().map(func(one: Dictionary) -> String: return one["name"])
 	var free: Array = data()["names"].filter(func(named: String) -> bool: return not named in used)
-	return {"name": free.pick_random(), "colour": 0, "rank": 0, "settlers": 0, "projects": 0, "day": day}
+	return {"name": free.pick_random(), "colour": 0, "rank": 0, "projects": 0, "day": day}
 
 
 ## In the journal and on the map, like any place you know.
@@ -211,8 +214,9 @@ func look(cell: Vector2i) -> void:
 		have[kind] = rooms[kind].size()
 	have["districts"] = int(rooms["bedroom"].size() >= BEDROOMS) + int(soil >= FIELDS) + int(rooms["workshop"].size() >= WORKSHOPS)
 	_have[cell] = have
-	if wants(cell, "wall"):
+	if GameState.settlements[cell]["rank"] in [CAMP, VILLAGE]:   # settlers want to be safe in a camp too
 		_walks[cell] = {"queue": [Levels.flat(cell)] as Array[Vector2i], "seen": {Levels.flat(cell): true}, "at": 0}
+	_world.settlers.look(cell)
 	_grow(cell)
 
 
@@ -245,7 +249,7 @@ static func needs(cell: Vector2i) -> Array:
 
 func have(cell: Vector2i, need: String) -> int:
 	match need:
-		"settlers": return int(GameState.settlements[cell]["settlers"])
+		"settlers": return Settlers.of_town(cell).size()
 		"project": return int(GameState.settlements[cell]["projects"])
 		"wall": return int(_walled.get(cell, false))
 	return int(_have.get(cell, {}).get(need, 0))
@@ -309,6 +313,7 @@ func _stops(cell: Vector2i) -> bool:
 
 func _set_walled(cell: Vector2i, now: bool) -> void:
 	_walled[cell] = now
+	_world.settlers.look_safe(cell)
 	_grow(cell)
 
 
@@ -407,19 +412,19 @@ func mine() -> Vector2i:
 	return _inside if _inside != NONE else GameState.settlements.keys()[0] if not GameState.settlements.is_empty() else NONE
 
 
-func settle_more(many: int) -> int:
+func settle_more(many: int, beds: bool = false) -> int:
 	var cell := mine()
 	if cell == NONE:
 		return 0
-	GameState.settlements[cell]["settlers"] += many
+	_world.settlers.bring(many, cell, beds)
 	changes += 1
 	look(cell)
-	return GameState.settlements[cell]["settlers"]
+	return Settlers.of_town(cell).size()
 
 
 # --- Saving -----------------------------------------------------------------------------------
 
-## [x, y, level, name, colour, rank, settlers, projects, day] each. The one that is rolled up has no place.
+## [x, y, level, name, colour, rank, 0 (was the settlers), projects, day] each. The one that is rolled up has no place.
 static func to_rows() -> Array:
 	var rows := GameState.settlements.keys().map(func(cell: Vector2i) -> Array: return Levels.to_row(cell) + _tail(GameState.settlements[cell]))
 	if not GameState.rolled_up.is_empty():
@@ -428,7 +433,7 @@ static func to_rows() -> Array:
 
 
 static func _tail(one: Dictionary) -> Array:
-	return [one["name"], one["colour"], one.get("rank", 0), one["settlers"], one["projects"], one.get("day", 1)]
+	return [one["name"], one["colour"], one.get("rank", 0), 0, one["projects"], one.get("day", 1)]
 
 
 ## Fills GameState. Every banner in the changed tiles gets an entry, also one without a row.
@@ -440,9 +445,9 @@ static func from_rows(rows: Array) -> void:
 			GameState.settlements[cell] = fresh(GameState.day)
 	for line: Array in rows:
 		var one := {"name": String(line[3]).left(NAME_MAX), "colour": clampi(int(line[4]), 0, LINES.size() - 1), "rank": clampi(int(line[5]), 0, CITY),
-			"settlers": maxi(0, int(line[6])), "projects": maxi(0, int(line[7])), "day": int(line[8])}
+			"projects": maxi(0, int(line[7])), "day": int(line[8])}
 		var cell := Levels.from_row(line)
 		if GameState.settlements.has(cell):
 			GameState.settlements[cell] = one
 		elif int(line[2]) == Levels.LOWEST:
-			GameState.rolled_up = {"name": one["name"], "colour": one["colour"], "settlers": one["settlers"], "projects": one["projects"]}
+			GameState.rolled_up = {"name": one["name"], "colour": one["colour"], "projects": one["projects"]}

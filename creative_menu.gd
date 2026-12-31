@@ -319,8 +319,11 @@ func _build_tests() -> void:
 		if why != "" or not _world.settlement.make_camp(here):
 			_world.hud.toast(why if why != "" else "No open ground here. Go to a meadow and try again")).tooltip_text = "Settlement banner, fire, bed and chest"
 	_button(more, "5 settlers more", func() -> void:
-		var many: int = _world.settlement.settle_more(5)
+		var many: int = _world.settlement.settle_more(5, true)
 		_world.hud.toast("%d settlers live here" % many if many > 0 else "Plant a settlement banner first")).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
+	_button(more, "Settlers work a day", func() -> void:
+		_world.settlers.advance(DayNight.DAY_SECONDS)
+		_world.hud.toast("%d settlers worked a day. Look into the chests" % GameState.folk.size())).tooltip_text = "What they make goes into chests on your land"
 	_button(more, "Raise your settlement", func() -> void:
 		var cell: Vector2i = _world.settlement.mine()
 		if cell == Settlement.NONE:

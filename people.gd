@@ -88,17 +88,60 @@ func look_around(at_once: bool = false) -> void:
 		return
 	_world.favors.tend()
 	_world.landmarks.villages.look_around(here)
-	var homes: Dictionary = _world.landmarks.homes.all
+	var homes := everyone()
 	for area: Vector2i in GameState.people:
 		if not _here.has(area) and _walks_with_you(area):
 			_world.landmarks.homes.door_of(area)
+			homes = everyone()
 			if homes.has(area) and _ready_to_come(area, homes[area], at_once):
 				_bring(area, homes[area])
 				(_here[area] as Person).follow()
 				(_here[area] as Person).catch_up()
+	var out: int = Settlers.MOVING - _here.values().filter(func(one: Person) -> bool: return one is Settler).size()
 	for area: Vector2i in homes:
-		if not homes[area].get("gone", false) and not _here.has(area) and _far(homes[area], here) <= COME and _world._grid.has(homes[area]["door"]) and _ready_to_come(area, homes[area], at_once):
+		if out > 0 and homes[area].get("settler", false) and not _here.has(area):
+			_world.settlers.settle_in(homes[area])
+		if not homes[area].get("gone", false) and not _here.has(area) and (out > 0 or not homes[area].get("settler", false)) and _far(homes[area], here) <= COME and _world._grid.has(homes[area]["door"]) and _ready_to_come(area, homes[area], at_once):
 			_bring(area, homes[area])
+			out -= int(homes[area].get("settler", false))
+
+
+## Every home with someone in it: settlers live on your land and not where they came from.
+func everyone() -> Dictionary:
+	if GameState.folk.is_empty():
+		return _world.landmarks.homes.all
+	var out: Dictionary = _world.landmarks.homes.all.duplicate()
+	for area: Vector2i in GameState.folk:
+		out.erase(area)
+	out.merge(_world.settlers.homes)
+	return out
+
+
+## Someone moved, or goes about it differently: they come anew.
+func forget(area: Vector2i) -> void:
+	if _here.has(area) and is_instance_valid(_here[area]):
+		(_here[area] as Person).queue_free()
+	_here.erase(area)
+	if _tasks.has(area):
+		WorkerThreadPool.wait_for_task_completion(_tasks[area][0])
+		_tasks.erase(area)
+	_sheets.erase(area)
+	_faces.erase(area)
+
+
+## A settler has another job. They stay where they are, in other clothes if need be.
+func change(area: Vector2i) -> void:
+	var one: Person = _here.get(area) if is_instance_valid(_here.get(area)) else null
+	var talks: bool = one != null and _world.talk_menu.one == one
+	var at: Vector2 = one.position if one != null and not one.asleep else Vector2.INF
+	forget(area)
+	if at != Vector2.INF:
+		look_around(true)
+		if _here.has(area) and not (_here[area] as Person).asleep:
+			(_here[area] as Person).position = at
+			(_here[area] as Person).start_over()
+			if talks:
+				_world.talk_menu.one = _here[area]
 
 
 ## After loading a game, or coming up from a cave.
@@ -116,7 +159,7 @@ static func _far(made: Dictionary, here: Vector2i) -> int:
 func _ready_to_come(area: Vector2i, made: Dictionary, at_once: bool) -> bool:
 	if _sheets.has(area):
 		return true
-	var def := Homes.person(made["person"])
+	var def := _def_of(area, made)
 	if _tasks.has(area):
 		if not at_once and not WorkerThreadPool.is_task_completed(_tasks[area][0]):
 			return false
@@ -133,9 +176,13 @@ func _ready_to_come(area: Vector2i, made: Dictionary, at_once: bool) -> bool:
 	return false
 
 
+static func _def_of(area: Vector2i, made: Dictionary) -> Dictionary:
+	return Settlers.def_of(GameState.folk[area]) if made.has("settler") else Homes.person(made["person"])
+
+
 func _bring(area: Vector2i, made: Dictionary) -> void:
-	var one := Person.new()
-	one.setup(_world, Homes.person(made["person"]), made["name"], made, _sheets[area], made["door"])
+	var one: Person = Settler.new() if made.has("settler") else Person.new()
+	one.setup(_world, _def_of(area, made), made["name"], made, _sheets[area], made["door"])
 	_world.add_child(one)
 	one.place_now()
 	_here[area] = one
@@ -150,6 +197,7 @@ func spawn_at(cell: Vector2i, id: String) -> Person:
 	var who := Homes.someone(def, func(salt: int) -> int: return WorldGenerator.cell_rand(from, cell, salt))
 	var one := Person.new()
 	one.setup(_world, def, who["name"], {}, dress(def, who["look"]), cell)
+	one.looks = who["look"]
 	welcome(one)
 	return one
 
@@ -170,6 +218,17 @@ static func picture(id: String) -> Texture2D:
 		var figure := CharacterArt.build(who["look"], def.get("wears", {})).get_region(Rect2i(0, 0, CharacterArt.CELL, CharacterArt.CELL))
 		_pictures[id] = ImageTexture.create_from_image(figure.get_region(figure.get_used_rect()))
 	return _pictures[id]
+
+
+var _faces := {}             # area -> Texture2D
+
+## The face of someone who isn't near, or null while it is being made.
+func face(area: Vector2i, made: Dictionary) -> Texture2D:
+	if not _faces.has(area):
+		if not _ready_to_come(area, made, false):
+			return null
+		_faces[area] = ImageTexture.create_from_image((_sheets[area][0] as Image).get_region(Rect2i(TalkMenu.FACE)))
+	return _faces[area]
 
 
 ## Says hello to whoever you point at, or who is on the cell you face. False if nobody is there.

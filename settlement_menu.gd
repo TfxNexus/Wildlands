@@ -1,7 +1,8 @@
 class_name SettlementMenu
 extends CanvasLayer
 ## The page of a settlement (3.0, D-138): right click its banner. Its name and colour, how far it
-## has come, what the next rank asks for and what you have of it. The rules are in settlement.gd.
+## has come, what the next rank asks for and what you have of it. A second page has its people and
+## their jobs (D-139). The rules are in settlement.gd and settlers.gd.
 
 signal toggled(open: bool)
 
@@ -13,6 +14,9 @@ const TOO_FAR := 80.0        # px
 const TICK: Array[String] = [".........", "........#", ".......##", "#.....##.", "##...##..", ".##.##...", "..###....", "...#.....", "........."]
 const OPEN: Array[String] = [".........", ".#######.", ".#.....#.", ".#.....#.", ".#.....#.", ".#.....#.", ".#.....#.", ".#######.", "........."]
 const FLAG := Rect2(18, 4, 30, 34)   # in the first cell of settlement.png
+
+const PEOPLE_HIGH := 58
+const ACROSS := 9
 
 var is_open := false
 var cell := Settlement.NONE
@@ -29,6 +33,17 @@ var _gives := CraftMenu.text(GOOD)
 var _colours: Array[Button] = []
 var _border: Button
 var _wait := 0.0
+var _people_page := false
+var _tabs: Array[Button] = []
+var _place := VBoxContainer.new()
+var _people := VBoxContainer.new()
+var _faces := GridContainer.new()
+var _who := CraftMenu.text(TITLE_COLOR)
+var _home_button: Button
+var _nobody := CraftMenu.text(HINT_COLOR)
+var _under := VBoxContainer.new()
+var _card: SettlerCard
+var _tiles := {}             # area of a settler -> Button
 
 
 func _init(world: Node2D) -> void:
@@ -81,6 +96,17 @@ func _ready() -> void:
 	_button(named, "X", set_open.bind(false))
 	beside.add_child(_about)
 
+	var tabs := _row(box, 2)
+	for i in 2:
+		var tab := _button(tabs, "", show_page.bind(i == 1))
+		tab.toggle_mode = true
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_tabs.append(tab)
+	_make_people(box)
+	_place.add_theme_constant_override("separation", 5)
+	box.add_child(_place)
+	box = _place
+
 	_steps.add_theme_constant_override("separation", 2)
 	box.add_child(_steps)
 	box.add_child(_next)
@@ -107,6 +133,91 @@ func _ready() -> void:
 	_border.tooltip_text = "Always show where your land ends"
 	_border.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(end, "Show on map", _on_map).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+func _make_people(box: Control) -> void:
+	_people.add_theme_constant_override("separation", 4)
+	box.add_child(_people)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(WIDE, PEOPLE_HIGH)
+	_people.add_child(scroll)
+	_faces.columns = ACROSS
+	_faces.add_theme_constant_override("h_separation", 1)
+	_faces.add_theme_constant_override("v_separation", 1)
+	scroll.add_child(_faces)
+	_nobody.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_nobody.custom_minimum_size.x = WIDE
+	_nobody.text = "Nobody lives here yet. Make friends with people out there (%d hearts), then ask them on the page \"Move in\" when you talk to them. Each needs a bed of their own." % Settlers.HEARTS
+	_people.add_child(_nobody)
+	var line := _row(_people, 4)
+	_who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(_who)
+	_home_button = _button(line, "Send home", func() -> void:
+		_world.settlers.send_home(_card.key)
+		refresh())
+	_people.add_child(_under)
+
+
+func show_page(people: bool) -> void:
+	_people_page = people
+	refresh()
+
+
+## A tile for everyone who lives here, and below it the one you chose.
+func _show_people() -> void:
+	var all := Settlers.of_town(cell)
+	if _tiles.keys() != all:
+		_clear(_faces)
+		_tiles.clear()
+		for key: Vector2i in all:
+			var tile := _button(_faces, "", _choose.bind(key))
+			tile.custom_minimum_size = Vector2(31, 28)
+			tile.toggle_mode = true
+			tile.draw.connect(_draw_face.bind(tile, key))
+			_tiles[key] = tile
+	_nobody.visible = all.is_empty()
+	_faces.get_parent().visible = not all.is_empty()
+	(_faces.get_parent() as Control).custom_minimum_size.y = PEOPLE_HIGH if all.size() > ACROSS else PEOPLE_HIGH / 2.0
+	if all.is_empty():
+		_choose_nobody()
+	elif _card == null or not _card.key in all:
+		_choose(all[0])
+	_who.get_parent().visible = _card != null
+	if _card == null:
+		return
+	for key: Vector2i in _tiles:
+		(_tiles[key] as Button).set_pressed_no_signal(key == _card.key)
+		(_tiles[key] as Button).tooltip_text = "%s, %s" % [GameState.folk[key]["name"], String(Settlers.job(GameState.folk[key]["job"])["name"]).to_lower()]
+		(_tiles[key] as Button).queue_redraw()
+	var one: Dictionary = GameState.folk[_card.key]
+	_who.text = "%s, %s" % [one["name"], one["person"]] + (". Comes tomorrow" if one["comes"] > 0 else "   (+ good at it)")
+	_card.refresh()
+
+
+func _choose_nobody() -> void:
+	_clear(_under)
+	_card = null
+
+
+func _choose(key: Vector2i) -> void:
+	_choose_nobody()
+	_card = SettlerCard.new(_world, key, WIDE)
+	_under.add_child(_card)
+	refresh()
+
+
+## Their face, with a dot if something is wrong.
+func _draw_face(tile: Button, key: Vector2i) -> void:
+	if not GameState.folk.has(key):
+		return
+	var one: Dictionary = GameState.folk[key]
+	var face: Texture2D = _world.people.face(key, _world.settlers.homes.get(key, {"person": one["person"], "look": one["look"]}))
+	if face != null:
+		tile.draw_texture(face, Vector2(3, 2), Color(1, 1, 1, 0.45 if one["comes"] > 0 else 1.0))
+	if not Settlers.lacks(one).is_empty() or one.get("why", "") != "":
+		tile.draw_rect(Rect2(24, 2, 5, 5), Color("1a1020"))
+		tile.draw_rect(Rect2(25, 3, 3, 3), SettlerCard.BAD)
 
 
 func _row(into: Control, gap: int) -> HBoxContainer:
@@ -148,11 +259,21 @@ func refresh() -> void:
 		return
 	var one: Dictionary = GameState.settlements[cell]
 	var now := Settlement.rank(one["rank"])
+	var people := Settlers.of_town(cell).size()
 	var wide := int(now["reach"]) * 2 + 1
 	_flag.region = Rect2(FLAG.position + Vector2(0, one["colour"] * 72), FLAG.size)
 	if not _name.has_focus():
 		_name.text = one["name"]
-	_about.text = "%s, founded on day %d\n%d x %d tiles, %d %s" % [now["name"], one["day"], wide, wide, one["settlers"], "settler" if one["settlers"] == 1 else "settlers"]
+	_about.text = "%s, founded on day %d\n%d x %d tiles, %d %s" % [now["name"], one["day"], wide, wide, people, "settler" if people == 1 else "settlers"]
+	_tabs[0].text = "Settlement"
+	_tabs[1].text = "People (%d of %d)" % [people, Settlers.room(cell)]
+	for i in 2:
+		_tabs[i].set_pressed_no_signal(_people_page == (i == 1))
+	_place.visible = not _people_page
+	_people.visible = _people_page
+	if _people_page:
+		_show_people()
+		return
 	_clear(_steps)
 	for i in range(Settlement.CAMP, Settlement.CITY + 1):
 		_add_step(i, one["rank"])
@@ -182,26 +303,26 @@ func _add_step(number: int, reached: int) -> void:
 	row.add_theme_constant_override("separation", 3)
 	chip.add_child(row)
 	if number <= reached:
-		row.add_child(_mark(true))
+		row.add_child(mark(true))
 	row.add_child(CraftMenu.text(TITLE_COLOR if number <= reached else HINT_COLOR, Settlement.rank(number)["name"]))
 	_steps.add_child(chip)
 
 
-func _mark(done: bool) -> TextureRect:
-	var mark := TextureRect.new()
-	mark.texture = SlotTools.draw_icon(TICK if done else OPEN)
-	mark.modulate = GOOD if done else HINT_COLOR
-	mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	return mark
+static func mark(done: bool) -> TextureRect:
+	var out := TextureRect.new()
+	out.texture = SlotTools.draw_icon(TICK if done else OPEN)
+	out.modulate = GOOD if done else HINT_COLOR
+	out.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	return out
 
 
 func _add_need(need: String, wanted: int) -> void:
 	var have: int = _world.settlement.have(cell, need)
 	var words: Dictionary = Settlement.data()["needs"][need]
 	var row := _row(_list, 5)
-	var mark := _mark(have >= wanted)
-	mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(mark)
+	var tick := mark(have >= wanted)
+	tick.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(tick)
 	var text := VBoxContainer.new()
 	text.add_theme_constant_override("separation", 0)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -217,7 +338,7 @@ func _add_need(need: String, wanted: int) -> void:
 func _what_it_gives(reached: int) -> String:
 	var out := "No slime appears on your land"
 	if reached >= Settlement.CAMP:
-		out += ". The hammer builds from every chest on it"
+		out += ". The hammer builds from every chest on it, and friends can move in"
 	if reached >= Settlement.TOWN:
 		out += ". You may plant a second banner, far from here"
 	return out

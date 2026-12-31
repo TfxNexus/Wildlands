@@ -246,7 +246,7 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	if not _is_found(data.get("found", [])):  # optional (2.8)
 		return DAMAGED
-	if not _is_settlements(data.get("settlements", [])):  # optional (3.0)
+	if not _is_settlements(data.get("settlements", [])) or not _is_folk(data.get("folk", [])):  # optional (3.0)
 		return DAMAGED
 	if not _is_waypoints(data.get("waypoints", [])):  # optional (1.6)
 		return DAMAGED
@@ -350,6 +350,15 @@ static func _is_found(value: Variant) -> bool:
 	return value.all(func(row: Variant) -> bool:
 		return typeof(row) == TYPE_ARRAY and row.size() == 8 and _is_row(row.slice(0, 3), 3) and _is_number(row[5]) \
 			and typeof(row[3]) == TYPE_STRING and typeof(row[4]) == TYPE_STRING and typeof(row[6]) == TYPE_BOOL and typeof(row[7]) == TYPE_STRING)
+
+
+## One Dictionary per settler, see Settlers.to_rows()
+static func _is_folk(value: Variant) -> bool:
+	return typeof(value) == TYPE_ARRAY and value.all(func(row: Variant) -> bool:
+		return typeof(row) == TYPE_DICTIONARY and _is_row(row.get("area"), 2) and typeof(row.get("look")) == TYPE_DICTIONARY and typeof(row.get("safe")) == TYPE_BOOL \
+			and ["person", "name", "job"].all(func(key: String) -> bool: return typeof(row.get(key)) == TYPE_STRING) \
+			and ["food", "work", "comes"].all(func(key: String) -> bool: return _is_number(row.get(key))) \
+			and ["town", "bed"].all(func(key: String) -> bool: return row.get(key) == [] or _is_row(row.get(key), 3)))
 
 
 ## [x, y, level, name, colour, rank, settlers, projects, day] per settlement

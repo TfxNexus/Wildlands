@@ -1065,3 +1065,23 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Tile 375:** SETTLEMENT_BANNER. Save version stays 8: `settlements` is optional.
 - **Not yet:** settlers have a number but nobody lives there; "a great project" is counted but can't be built.
 - **Rejected:** claiming land tile by tile (much clicking for little); ranks bought with items (they would say nothing about the place).
+
+---
+
+## D-139: Settlers are people you know, and their work is counted, not acted out
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.0. Works in older saves, as far as there are people in that world
+- **Context:** A settlement needs people, and the town has to run while you are away.
+- **They are the people from 2.8.** Whoever has 3 hearts for you can move in. They keep their name, face, memory and talk, because everything about them stays under the area of their old home. Their old house becomes free to use. Market traders and travellers can't be asked.
+- **It takes** a camp, a free bed on the ground floor of your land and room (5 in a camp, 12 in a village, 25 in a town, 50 in a city). They arrive the next morning.
+- **Work is worked out on what is saved:** chests, fields and placed things, once a second, wherever you are, in steps of 10 seconds through a night. So there is no second set of rules for being away. What you see them do only shows it. No tree or rock disappears for it.
+- **Eight jobs** (`data/jobs.json`, one function each in `jobs.gd`). Jobs are open from the first settler on, not from a village on: a settler without work would be dull. Healer and builder from the plan wait: there is nothing yet for them to heal or build.
+- **The farmer** waters, harvests and sows again with a seed from the harvest. **Cook and smith** make what there is least of, 30 at most, and the cook stops when there is plenty. Water for soup costs nothing.
+- **A hauler** makes everyone else 15% faster, up to three of them, and picks up what lies around.
+- **Three needs,** never deadly: a bed, a meal a day (the plainest food first, so your best meals stay), and being safe. Lacking one makes them slower. Mood and leaving come with their own task.
+- **A bed belongs to one settler.** You can't sleep in it, and it is never yours.
+- **One map for everyone:** the land is looked over once, a millisecond per frame, and all settlers find their way on it. At most 25 are out at once.
+- **Known limits:** they stay on the height of the banner and on the ground floor. Fishing needs you to have been there once since loading.
+- **Save version stays 8:** `folk` is optional. The number of settlers in `settlements` isn't used any more.
+- **Rejected:** hiring for money (there is none, and friendship means more); real felling and carrying far away (the land would be bare, and it only works where the map is loaded).

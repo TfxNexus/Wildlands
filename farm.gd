@@ -54,6 +54,11 @@ static func is_seed(id: String) -> bool:
 	return _seeds.has(id)
 
 
+static func crop_of(seed_id: String) -> String:
+	crops()
+	return _seeds.get(seed_id, "")
+
+
 ## Hoe, watering can and seeds: they work on the exact tile you point at.
 static func is_for_fields(id: String) -> bool:
 	return is_seed(id) or ItemDefs.tool_kind(id) in ["till", "pour"] or RICH.has(id)
@@ -227,11 +232,11 @@ func status(cell: Vector2i) -> String:
 	var field: Dictionary = GameState.farm[cell]
 	var done := int(100.0 * field["grown"] / float(crops()[field["crop"]]["seconds"]))
 	var where: String = ["", ". Likes it here", ". Loves it here"][liked(cell)]
-	return "%s: %d%% grown%s%s%s" % [ItemDefs.display_name(field["crop"]), done, where, ["", ". Manure in the soil", ". Compost in the soil"][int(field["rich"])], "" if field["wet"] > 0.0 or _drinks_itself(field) else ". Needs water"]
+	return "%s: %d%% grown%s%s%s" % [ItemDefs.display_name(field["crop"]), done, where, ["", ". Manure in the soil", ". Compost in the soil"][int(field["rich"])], "" if field["wet"] > 0.0 or drinks_itself(field) else ". Needs water"]
 
 
 ## A fruit tree with blossom has roots deep enough.
-static func _drinks_itself(field: Dictionary) -> bool:
+static func drinks_itself(field: Dictionary) -> bool:
 	return rule(field["crop"]).get("tree", false) and _stage(field) >= 3
 
 
@@ -324,14 +329,20 @@ func plant(seed_id: String, cell: Vector2i) -> bool:
 		return false
 	if not Crafting.costless and not _world.inventory.remove(seed_id, 1):
 		return false
-	var field: Dictionary = GameState.farm[cell]
-	field["crop"] = _seeds[seed_id]
-	field["grown"] = 0.0
-	field["bare"] = 0.0
-	field["likes"] = likes(field["crop"], cell)
-	_show(cell)
+	sow(_seeds[seed_id], cell)
 	_planted(cell)
 	return true
+
+
+## A crop begins on a field, whoever put it there.
+func sow(id: String, cell: Vector2i) -> void:
+	var field: Dictionary = GameState.farm[cell]
+	if _world._grid.has(cell) or field["crop"] != id:
+		field["likes"] = likes(id, cell)
+	field["crop"] = id
+	field["grown"] = 0.0
+	field["bare"] = 0.0
+	_show(cell)
 
 
 func wet(cell: Vector2i) -> void:
@@ -374,7 +385,7 @@ func water(cell: Vector2i) -> bool:
 
 ## Would water do something here?
 func is_thirsty(cell: Vector2i) -> bool:
-	return not (is_tree(cell) and _drinks_itself(GameState.farm[cell])) and GameState.farm[cell]["wet"] < Balance.num("farm", "wet_seconds") * 0.8
+	return not (is_tree(cell) and drinks_itself(GameState.farm[cell])) and GameState.farm[cell]["wet"] < Balance.num("farm", "wet_seconds") * 0.8
 
 
 ## Manure or compost: the crop on it grows faster, until you harvest it.
@@ -397,18 +408,24 @@ func enrich(id: String, cell: Vector2i) -> bool:
 ## The soil stays, ready for the next seeds. What bears "again" stays as well.
 func harvest(cell: Vector2i) -> void:
 	var crop := rule(crop_at(cell))
+	reap(cell)
+	GameState.count("plants")
+	GameState.count("harvests")
+	_world.effects.use("pick", "", _world.cell_to_world(cell) - _world.player.position)
+	_world.audio.play("chop")
+	_world._gathering.give(crop["gives"], _world.cell_to_world(cell))
+
+
+## Takes what is ripe off a field, without giving it to anyone.
+func reap(cell: Vector2i) -> void:
+	var crop := rule(crop_at(cell))
 	if crop.has("again"):
 		GameState.farm[cell]["grown"] = float(crop["seconds"]) - float(crop["again"])
 	else:
 		GameState.farm[cell]["crop"] = ""
 		GameState.farm[cell]["grown"] = 0.0
 	GameState.farm[cell]["rich"] = 0   # used up
-	GameState.count("plants")
-	GameState.count("harvests")
-	_world.effects.use("pick", "", _world.cell_to_world(cell) - _world.player.position)
-	_world.audio.play("chop")
 	_show(cell)
-	_world._gathering.give(crop["gives"], _world.cell_to_world(cell))
 
 
 ## A shovel levels the soil again. The seeds of a crop that was still growing come back.
@@ -451,7 +468,7 @@ func advance(delta: float) -> void:
 		var dries := Balance.num("fields", "glass_dries") if under_glass(cell) else 1.0
 		if field["crop"] != "":
 			var before := _stage(field)
-			field["grown"] = minf(float(crops()[field["crop"]]["seconds"]), field["grown"] + (seconds if _drinks_itself(field) else minf(seconds, field["wet"] / dries)) * speed(cell))
+			field["grown"] = minf(float(crops()[field["crop"]]["seconds"]), field["grown"] + (seconds if drinks_itself(field) else minf(seconds, field["wet"] / dries)) * speed(cell))
 			changed = _stage(field) != before
 		elif not was_wet:
 			field["bare"] += seconds

@@ -1,0 +1,30 @@
+{
+	"about": "Jobs of settlers (settlers.gd). 'seconds' of work make one go of it, 'gives' is what one go may bring; 'pose' and 'hold' are how they look at it (character_poses.json). 'needs' is what must stand on your land. 'good' are the kinds of people who work faster at it. 'best' is what each kind of person starts with. 'room' is how many live in a settlement of each rank, 'keep' how much of one thing cook and smith make before they turn to something else.",
+	"jobs": [
+		{"id": "farm", "name": "Farmer", "icon": "hoe", "seconds": 4, "pose": "pick", "good": ["farmer", "healer"], "needs": "field", "how": "Waters, harvests and sows your fields", "lacks": "Needs tilled soil on your land"},
+		{"id": "chop", "name": "Woodcutter", "icon": "axe", "seconds": 9, "pose": "chop", "hold": "axe", "good": ["hermit", "guard"], "how": "Brings wood from the trees around",
+			"gives": {"grassland": [["wood", 2, 3, 1.0]], "forest": [["wood", 1, 2, 1.0], ["birch_log", 1, 2, 0.6]], "snow": [["pine_log", 2, 3, 1.0], ["resin", 1, 1, 0.15]], "desert": [["palm_log", 1, 2, 1.0]], "beach": [["palm_log", 1, 2, 1.0], ["coconut", 1, 1, 0.3]], "swamp": [["mangrove_log", 2, 3, 1.0]], "mountains": [["wood", 1, 2, 1.0], ["pine_log", 1, 1, 0.5]]}},
+		{"id": "mine", "name": "Miner", "icon": "pickaxe", "seconds": 9, "pose": "mine", "hold": "pickaxe", "good": ["explorer", "smith"], "how": "Brings stone and coal, and ore if there is a mine entry on your land",
+			"gives": {"": [["stone", 2, 3, 1.0], ["coal", 1, 1, 0.25]]}, "deep": [["copper_ore", 1, 2, 0.35], ["tin_ore", 1, 1, 0.25], ["ore", 1, 2, 0.25]]},
+		{"id": "fish", "name": "Fisher", "icon": "rod", "seconds": 12, "pose": "fish", "hold": "rod", "good": ["fisher"], "needs": "water", "how": "Catches fish", "lacks": "Needs water on your land"},
+		{"id": "cook", "name": "Cook", "icon": "stew", "seconds": 7, "pose": "pick", "good": ["healer", "farmer"], "needs": "fire", "how": "Makes meals from what is in your chests", "lacks": "Needs a fire, pot or oven"},
+		{"id": "craft", "name": "Smith", "icon": "hammer", "seconds": 10, "pose": "mine", "hold": "hammer", "good": ["smith"], "needs": "furnace", "how": "Smelts the ore in your chests", "lacks": "Needs a furnace"},
+		{"id": "guard", "name": "Guard", "icon": "iron_sword", "seconds": 60, "pose": "hold", "hold": "iron_sword", "good": ["guard"], "how": "Watches day and night, fights what comes near, everyone feels safe"},
+		{"id": "haul", "name": "Hauler", "icon": "storage", "seconds": 5, "pose": "carry", "hold": "wood", "good": ["trader", "explorer"], "needs": "storage", "how": "Puts what lies around into chests. Everyone else works 15% faster", "lacks": "Needs a chest"},
+		{"id": "rest", "name": "No job", "icon": "bed", "seconds": 60, "pose": "idle", "good": [], "how": "Takes it easy"}
+	],
+	"best": {"farmer": "farm", "fisher": "fish", "smith": "craft", "healer": "cook", "trader": "haul", "explorer": "mine", "hermit": "chop", "guard": "guard"},
+	"room": [0, 5, 12, 25, 50],
+	"keep": 30,
+	"words": {
+		"bed": ["A bed", "They need a free bed on the ground floor of your land"],
+		"food": ["Food", "Put something to eat into a chest on your land"],
+		"safe": ["Safe", "A bed in a closed room, a guard, or a wall around it all"]
+	},
+	"say": {
+		"bed": ["I slept on the ground again. A bed would be something.", "My back hurts. Is there a bed for me somewhere?"],
+		"food": ["The chests are empty and so am I. Is there anything to eat?", "I can work, or I can be hungry. Not both for long."],
+		"safe": ["I hear things at night. A door to close would help.", "Someone should keep watch here. Or build a wall."],
+		"why": "{why}. Can you do something about it?"
+	}
+}

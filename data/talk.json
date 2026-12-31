@@ -1,5 +1,5 @@
 {
-	"about": "What people say, trade and ask for (favors.gd). 'worth' is what a thing counts for in a swap and as a gift; only these can be traded or given. 'local' goods are added by the land they live in. A line is text, or [text, when], where when can name parts of the day, biomes and the hearts they need. A request is bring, build, defeat, find or escort. {place} is filled in by the game, 'memory' is what they say about it later.",
+	"about": "What people say, trade and ask for (favors.gd). 'worth' is what a thing counts for in a swap and as a gift; only these can be traded or given. 'local' goods are added by the land they live in. A line is text, or [text, when], where when can name parts of the day, biomes, the hearts they need, and whether they live with you (settler). A request is bring, build, defeat, find or escort. {place} is filled in by the game, 'memory' is what they say about it later.",
 	"worth": {
 		"wood": 1, "stone": 1, "berries": 1, "fiber": 1, "mushroom": 1, "arrow": 1, "clay_block": 1, "torch": 2, "gel": 2, "resin": 2, "coal": 2, "coconut": 2, "herb": 2, "cotton": 2,
 		"hide": 3, "rope": 3, "copper_ore": 3, "tin_ore": 3, "ore": 4, "wool": 4, "bricks": 3, "thick_hide": 6, "scale_hide": 7, "silk": 6, "silver_ore": 8, "gold_ore": 9,
@@ -33,7 +33,14 @@
 		["My door is open to you. Well, not the chest.", {"hearts": 3}],
 		["I kept something aside for you. Have a look at what I trade.", {"hearts": 3}],
 		["I tell everyone who passes about you. There aren't many, but still.", {"hearts": 4}],
-		["If you ever settle down somewhere, I'd like to see it.", {"hearts": 5}]
+		["If you ever settle down somewhere, I'd like to see it.", {"hearts": 3, "settler": false}],
+		["I like it here. It's starting to feel like home.", {"settler": true}],
+		["You can hear people talk in the evening now. I missed that.", {"settler": true, "part": ["evening", "stroll"]}],
+		["Good to have you back. Everything's in its place.", {"settler": true}],
+		["Look in the chests before you go. There should be something for you.", {"settler": true}],
+		["If you'd rather have me do something else, just say so.", {"settler": true, "part": ["work", "morning"]}],
+		["We could use another pair of hands around here.", {"settler": true}],
+		["I told them back home about this place. They didn't believe me.", {"settler": true, "hearts": 4}]
 	],
 	"people": {
 		"farmer": {

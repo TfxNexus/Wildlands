@@ -1,15 +1,16 @@
 class_name TalkMenu
 extends CanvasLayer
 ## Talking to someone (2.8, D-127): who they are and what they think of you, what they say, and
-## below it three pages: what they trade, what they ask for, and what you could give them.
-## The rules are in favors.gd; this only shows them.
+## below it the pages: what they trade, what they ask for, what you could give them, and moving in
+## with you or, for a settler, their job. The rules are in favors.gd and settlers.gd.
 
 signal toggled(open: bool)
 
 const TRADE := 0
 const REQUEST := 1
 const GIFT := 2
-const PAGES: Array[String] = ["Trade", "Request", "Gift"]
+const LIVE := 3
+const PAGES: Array[String] = ["Trade", "Request", "Gift", "Move in"]
 const WIDE := 300
 const PAGE_HEIGHT := 116
 const TITLE_COLOR := Color("ffe9a8")
@@ -21,6 +22,7 @@ const FACE := Rect2(12, 4, 25, 23)   # in the first cell of their sheet
 var is_open := false
 var one: Person
 var page := TRADE
+var _town := Settlement.NONE  # where they would move
 
 var _world: Node2D
 var _root := Control.new()
@@ -99,7 +101,7 @@ func _ready() -> void:
 	_body.custom_minimum_size.y = PAGE_HEIGHT
 	_body.add_theme_constant_override("separation", 1)
 	box.add_child(_body)
-	var hint := CraftMenu.text(HINT_COLOR, "1-3 Page   %s Close" % Keybinds.name_of("inventory"))
+	var hint := CraftMenu.text(HINT_COLOR, "1-4 Page   %s Close" % Keybinds.name_of("inventory"))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(hint)
 	_root.add_child(_tools.tip)
@@ -149,16 +151,20 @@ func refresh() -> void:
 		return
 	_tip = ""
 	_name.text = one.called
-	_work.text = one.def["id"]
+	_work.text = one.title()
 	_hearts.full = _world.favors.hearts(one)
 	_hearts.queue_redraw()
 	for i in _tabs.size():
 		_tabs[i].set_pressed_no_signal(i == page)
 	_tabs[REQUEST].text = "Request !" if _news() else "Request"
+	_tabs[LIVE].text = "Job" if _settles() else "Move in"
+	_tabs[LIVE].visible = _settles() or one.known_as == ""
+	if page == LIVE and not _tabs[LIVE].visible:
+		page = TRADE
 	for old in _body.get_children():
 		_body.remove_child(old)
 		old.queue_free()
-	[_build_trade, _build_request, _build_gift][page].call()
+	[_build_trade, _build_request, _build_gift, _build_live][page].call()
 
 
 ## Something new on the page of requests?
@@ -318,6 +324,56 @@ func _on_give(id: String) -> void:
 	var said: String = _world.favors.give(one, id)
 	if said != "":
 		_words.text = said
+	refresh()
+
+
+# --- Living with you ---------------------------------------------------------------------------------
+
+func _settles() -> bool:
+	return one.home.get("settler", false) and GameState.folk.has(one.home["area"])
+
+
+func _build_live() -> void:
+	if _settles():
+		_body.add_child(SettlerCard.new(_world, one.home["area"], WIDE))
+		return
+	if one.packing:
+		_paragraph("I'm packing. I'll be there tomorrow morning.")
+		return
+	if not _world.settlers.can_ask(one):
+		_paragraph("I belong here. But thank you for asking.")
+		return
+	var towns := GameState.settlements.keys()
+	if not _town in towns:
+		_town = towns[0] if not towns.is_empty() else Settlement.NONE
+	_body.add_child(CraftMenu.text(TITLE_COLOR, "To live with you, %s needs" % one.called))
+	var all := true
+	for row: Array in _world.settlers.asks(one, _town):
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 5)
+		line.add_child(SettlementMenu.mark(row[0]))
+		line.add_child(CraftMenu.text(GOOD if row[0] else CraftMenu.TEXT_COLOR, row[1]))
+		_body.add_child(line)
+		all = all and row[0]
+	_body.add_child(CraftMenu.text(HINT_COLOR, "They eat from your chests once a day. Would start as: %s" % String(Settlers.job(Settlers.data()["best"][one.def["id"]])["name"]).to_lower()))
+	var choice := HBoxContainer.new()
+	choice.add_theme_constant_override("separation", 4)
+	_body.add_child(choice)
+	_button(choice, "Come and live in %s" % (GameState.settlements[_town]["name"] if _town != Settlement.NONE else "my camp"), _on_invite).disabled = not all
+	if towns.size() > 1:
+		_button(choice, "Another place", func() -> void:
+			_town = towns[(towns.find(_town) + 1) % towns.size()]
+			refresh())
+
+
+func _on_invite() -> void:
+	if not _world.settlers.invite(one, _town):
+		return
+	_world.audio.play("chime")
+	if GameState.creative:   # there already
+		set_open(false)
+		return
+	_words.text = "Really? Yes! Give me a day to pack. I'll be there tomorrow morning."
 	refresh()
 
 

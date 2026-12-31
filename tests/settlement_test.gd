@@ -193,10 +193,10 @@ func _run() -> void:
 	_world.set_place(banner, [_world.T.GRASS, -1, -1])
 	_check(_state.settlements.is_empty() and _state.rolled_up.get("name") == "Testburg" and not _state.found.has(banner) and not _town.owns(here), "without its banner the land is free again")
 	_state.save_game()
-	_check(_state.load_game() == "" and _state.rolled_up.get("name") == "Testburg" and _state.rolled_up["settlers"] == 25, "the rolled up one is saved too")
+	_check(_state.load_game() == "" and _state.rolled_up.get("name") == "Testburg" and _world.settlers.of_town(none).size() == 25, "the rolled up one is saved too")
 	_put(here + Vector2i(0, 2), "SETTLEMENT_BANNER")
 	one = _state.settlements[here + Vector2i(0, 2)]
-	_check(one["name"] == "Testburg" and one["settlers"] == 25 and _state.rolled_up.is_empty(), "and lives on where you plant it next")
+	_check(one["name"] == "Testburg" and _world.settlers.of_town(here + Vector2i(0, 2)).size() == 25 and _state.rolled_up.is_empty(), "and lives on where you plant it next")
 	_state.new_run()
 	_check(_state.settlements.is_empty(), "a new run begins without")
 	SaveSystem.delete()

@@ -120,6 +120,11 @@ func say(one: Person) -> String:
 	_daily(one, "talk", POINTS["talk"])
 	if one.following:
 		return "Lead the way. I'm right behind you."
+	var settler: bool = GameState.folk.has(one.home.get("area", Settlement.NONE)) and one.home.get("settler", false)
+	if settler and int(known["talks"]) % 2 == 0:
+		var trouble := Settlers.words_of(GameState.folk[one.home["area"]], int(known["talks"]) / 2)
+		if trouble != "":
+			return trouble
 	var helped: Array = known["helped"]
 	if not helped.is_empty() and int(known["talks"]) % 3 == 2:   # now and then: what you did for them
 		return kind["requests"][int(helped[int(known["talks"]) / 3 % helped.size()]) % kind["requests"].size()]["memory"]
@@ -127,7 +132,7 @@ func say(one: Person) -> String:
 	for line: Variant in kind["lines"] + data()["lines"]:
 		var when: Dictionary = {} if line is String else line[1]
 		if (not when.has("part") or one.part in when["part"]) and (not when.has("biome") or one.home.get("biome", "") in when["biome"]) \
-				and hearts(one) >= int(when.get("hearts", 0)):
+				and hearts(one) >= int(when.get("hearts", 0)) and bool(when.get("settler", settler)) == settler:
 			fitting.append(line if line is String else line[0])
 	return fitting[(_roll(one, 0) + int(known["talks"])) % fitting.size()]
 
@@ -473,7 +478,7 @@ func tell() -> void:
 
 func _line(asked: Dictionary, key: Variant) -> String:
 	var what := rule(asked)
-	var home: Dictionary = key.home if key is Person else _world.landmarks.homes.all.get(key, {})
+	var home: Dictionary = key.home if key is Person else _world.people.everyone().get(key, {})
 	var at := _progress(asked, home)
 	if at[0] >= at[1]:
 		return "%s: done, go back" % asked["who"]

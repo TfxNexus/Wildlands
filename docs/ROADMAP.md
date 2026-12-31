@@ -244,8 +244,8 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 
 ## 3.0: Your empire
 - [x] Plant a banner to claim land; the settlement grows from camp to village, town and city (D-138)
-- [ ] Invite settlers from 2.8. They need a bed, food and safety, and choose or are given a job: farm, chop, mine, cook, craft, guard, haul
-- [ ] Shared storage zones; settlers use chests and stations
+- [x] Invite settlers from 2.8. They need a bed, food and safety, and choose or are given a job: farm, chop, mine, fish, cook, craft, guard, haul (D-139)
+- [ ] Shared storage zones. (Settlers use every chest and station on your land already, D-139; missing: saying what goes where and what they may not touch)
 - [ ] Needs and mood kept simple: happy settlers work better, unhappy ones leave
 - [ ] Defence: gates, towers, traps, guards. Raids announced a day ahead, and optional
 - [ ] Trade routes and second settlements, with roads or boats between them

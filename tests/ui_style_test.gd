@@ -69,6 +69,13 @@ func _run() -> void:
 			await process_frame
 		_fits(w.settlement_menu, "settlement, rank %d" % rank)
 		w.settlement_menu.set_open(false)
+	w.settlers.bring(20, cell)
+	w.settlement_menu.set_open(true)
+	w.settlement_menu.show_page(true)
+	for i in 3:
+		await process_frame
+	_fits(w.settlement_menu, "people of a settlement")
+	w.settlement_menu.set_open(false)
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
 	quit(0 if _failed == 0 else 1)

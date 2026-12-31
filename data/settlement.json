@@ -11,12 +11,12 @@
 	"needs": {
 		"fire": {"name": "A fire", "how": "A campfire, cooking pot or oven on your land"},
 		"bed": {"name": "A bed", "how": "Any bed on your land"},
-		"settlers": {"name": "Settlers", "how": "People who live here with you"},
+		"settlers": {"name": "Settlers", "how": "Make friends out there and ask them to move in"},
 		"storage": {"name": "Storage", "how": "A chest, cupboard or barrel on your land"},
 		"kitchen": {"name": "A kitchen", "how": "A closed room with a fire, pot or oven and a table or counter"},
 		"wall": {"name": "A wall around it", "how": "Walls, fences, gates, water or cliffs all round the banner, with 300 tiles or more inside"},
 		"workshop": {"name": "A workshop", "how": "A closed room with a furnace, an anvil and a chest"},
-		"hall": {"name": "A hall", "how": "A closed room of 40 tiles with a table, 6 seats and 2 banners"},
+		"hall": {"name": "A hall", "how": "Closed room, 40 tiles: table, 6 seats, 2 banners"},
 		"districts": {"name": "Districts", "how": "Homes: 6 bedrooms. Fields: 40 tilled soil. Crafts: 2 workshops"},
 		"project": {"name": "A great project", "how": "One big work that everyone in town helps to build"}
 	}
