@@ -1047,3 +1047,21 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Glass is a wall and a roof, not a full set.** It is crafted, not built with the hammer: a glass bed or floor makes no sense. Doors and windows of any other set fit in.
 - **Tiles 371 to 374:** SCARECROW, SPRINKLER, LARGE_SPRINKLER, GLASS_WALL. "reach" and "sprinkler" (its tank) are in `data/tiles.json`, numbers under "fields" in `data/balance.json`. Save version stays 8: `sprinklers` is optional.
 - **Rejected:** a growth bonus for a scarecrow (nobody would guess it); crows that eat crops while you are away (a loss you could not prevent).
+
+---
+
+## D-138: A settlement is a banner and what stands around it
+
+- **Date:** 2026-12-31
+- **Status:** Accepted, built in 3.0. Works in older saves and worlds too
+- **Context:** Settlers, jobs, raids and trade all need to know what is yours and how big it is.
+- **Land is a square around the banner,** 12 tiles each way for a claim, then 16, 24, 32 and 40. A square is what the green reach mark already shows, and it is cheap to ask for any cell (`Settlement.owns()`). The caves below don't belong to it.
+- **Ranks come from what is there,** not from points: rooms (D-108), chests, a wall, people. The banner's page always says what is missing and how to get it. Numbers and words are in `data/settlement.json`.
+- **A rank you reached stays.** Losing a rank because you rebuild your kitchen would only punish.
+- **Taking the banner down is no disaster:** name, colour and people wait in `GameState.rolled_up` for the next banner. Only the rank is worked out again.
+- **What it gives:** no slime appears on your land (they still walk in), and from a camp on the hammer builds from every chest on it. More comes with settlers.
+- **One settlement until it is a town,** then a second one, at least 84 tiles away so that two cities fit. Never within 24 tiles of a village.
+- **Taking stock is cheap:** only what you changed on your land is counted, at most every 2 seconds and only after a change. The wall is followed from the banner outwards, 350 tiles each frame. Trees and rocks don't count as a wall.
+- **Tile 375:** SETTLEMENT_BANNER. Save version stays 8: `settlements` is optional.
+- **Not yet:** settlers have a number but nobody lives there; "a great project" is counted but can't be built.
+- **Rejected:** claiming land tile by tile (much clicking for little); ranks bought with items (they would say nothing about the place).

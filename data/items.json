@@ -577,6 +577,7 @@
 		{"id": "glass_wall", "name": "Glass wall", "hide_empty": true, "info": "Closes a room like a wall, and lets the sun in"},
 		{"id": "glass_roof", "name": "Glass roof", "hide_empty": true, "info": "Covers a closed room, one piece per tile inside. Every crop loves it under glass"},
 		{"id": "scarecrow", "name": "Scarecrow", "hide_empty": true, "info": "Keeps crows off crops, 8 tiles each way"},
+		{"id": "settlement_banner", "name": "Settlement banner", "hide_empty": true, "info": "Claims the land around it: the start of a camp, village, town and city"},
 		{"id": "sprinkler", "name": "Sprinkler", "hide_empty": true, "info": "Waters 3 x 3 tiles when they are dry. Fill it with a watering can"},
 		{"id": "large_sprinkler", "name": "Large sprinkler", "hide_empty": true, "info": "Waters 5 x 5 tiles when they are dry. Fill it with a watering can"}
 ]

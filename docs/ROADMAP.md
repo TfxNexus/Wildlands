@@ -243,7 +243,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 **Done when:** a farm can feed you and still leaves something to sell.
 
 ## 3.0: Your empire
-- [ ] Plant a banner to claim land; the settlement grows from camp to village, town and city
+- [x] Plant a banner to claim land; the settlement grows from camp to village, town and city (D-138)
 - [ ] Invite settlers from 2.8. They need a bed, food and safety, and choose or are given a job: farm, chop, mine, cook, craft, guard, haul
 - [ ] Shared storage zones; settlers use chests and stations
 - [ ] Needs and mood kept simple: happy settlers work better, unhappy ones leave

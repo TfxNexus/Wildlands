@@ -165,6 +165,7 @@ func _place_small() -> void:
 ## Waypoints off the corner map wait on its edge, on the side they lie.
 func _draw_marks() -> void:
 	var shown := _view.region.size.x
+	Settlement.draw_on_map(_marks, Levels.layer(_cell), func(cell: Vector2i) -> Vector2: return Vector2(cell - _origin - _corner) * SMALL / shown, Rect2(0, 0, SMALL, SMALL))
 	if GameSettings.places:
 		var spots := {}
 		for cell in Discoveries.shown_with(_cell):

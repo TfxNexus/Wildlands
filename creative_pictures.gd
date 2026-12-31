@@ -80,6 +80,7 @@ static func site(kind: String) -> Texture2D:
 		"chasm": return _part("res://assets/art/chasm.png", Rect2(6 * 16, 0, 16, 16))
 		"underground river": return tile(TileDefs.id_of("WATER"))
 		"old bridge": return _part("res://assets/art/bridges.png", Rect2(192, 0, 48, 40))
+		"settlement": return tile(TileDefs.id_of("SETTLEMENT_BANNER"))
 		"village": return tile(TileDefs.id_of("SIGNPOST"))
 		"ruin": return _cut(load(Landmarks.RUIN_SHEET), Vector2i.ZERO, 112)
 		"waterfall": return _part("res://assets/art/waterfall.png", Rect2(0, 8, 48, 64))

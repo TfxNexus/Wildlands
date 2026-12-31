@@ -88,6 +88,7 @@ static func object_sheet(sheet: String) -> Dictionary:
 		"keeping": return {"texture": load("res://assets/art/keeping.png"), "cell": 32}
 		"kitchen": return {"texture": load("res://assets/art/kitchen.png"), "cell": 32}
 		"field_things": return {"texture": load("res://assets/art/field_things.png"), "cell": 48}
+		"settlement": return {"texture": load("res://assets/art/settlement.png"), "cell": 48, "high": 72}
 		"signpost": return {"texture": load("res://assets/art/signpost.png"), "cell": 32, "high": 40}
 		"rubble": return {"texture": load("res://assets/art/rubble.png"), "cell": 32}
 		"cracks": return {"texture": load("res://assets/art/cracks.png"), "cell": 24}

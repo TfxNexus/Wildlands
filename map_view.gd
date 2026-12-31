@@ -73,6 +73,7 @@ func _draw() -> void:
 			draw_texture_rect(_texture(chunk), Rect2(corner.floor(), Vector2.ONE * CHUNK * step), false)
 	var here := _map.player_cell()
 	var seen := Vector2i(centre.floor())  # the layer being looked at
+	Settlement.draw_on_map(self, Levels.layer(seen), func(cell: Vector2i) -> Vector2: return (Vector2(cell) - centre) * step + size / 2.0, Rect2(Vector2.ZERO, size))
 	_draw_places(seen)
 	for point: Dictionary in Waypoints.shown_with(seen):
 		Waypoints.draw_icon(self, point["icon"], point["colour"], point_of(point["cell"]))

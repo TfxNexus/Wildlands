@@ -34,6 +34,8 @@ var plans := {}          # id of an old building plan you found -> true (old_pla
 var homes := {}          # areas of the map whose home has been built, see homes.gd
 var people := {}         # area -> what the one who lives there remembers of you, see favors.gd
 var found := {}           # places you found: Vector2i -> what it is, see discoveries.gd
+var settlements := {}     # cell of a settlement banner -> what you made there, see settlement.gd
+var rolled_up := {}       # the settlement whose banner you took down
 var waypoints: Array = []  # places marked on the map, see waypoints.gd
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
@@ -98,6 +100,8 @@ func new_run() -> void:
 	plans = {}
 	waypoints = []
 	found = {}
+	settlements = {}
+	rolled_up = {}
 	play_seconds = 0.0
 	slimes_slain = 0
 	rabbits_hunted = 0
@@ -149,6 +153,8 @@ func next_island(from_day: int) -> void:
 	homes = {}
 	people = {}
 	found = {}
+	settlements = {}
+	rolled_up = {}
 	day = from_day + 1  # the crossing takes the night
 	time = DayNight.START_TIME
 	player_position = Vector2.ZERO  # in the sea, so the world picks its start point
@@ -203,6 +209,7 @@ func save_game() -> bool:
 		"homes": homes.keys().map(func(area: Vector2i) -> Array: return [area.x, area.y]),
 		"waypoints": Waypoints.to_rows(),
 		"found": Discoveries.to_rows(),
+		"settlements": Settlement.to_rows(),
 		"version": SaveSystem.VERSION,
 		"world_gen": world_gen,
 		"seed": world_seed,
@@ -313,6 +320,7 @@ func load_game() -> String:
 			plans[String(id)] = true
 	waypoints = Waypoints.from_rows(data.get("waypoints", []))  # optional
 	found = Discoveries.from_rows(data.get("found", []))  # optional (2.8)
+	Settlement.from_rows(data.get("settlements", []))  # optional (3.0)
 	play_seconds = float(data.get("play_seconds", 0.0))  # absent in older saves
 	slimes_slain = int(data.get("slimes_slain", 0))
 	rabbits_hunted = int(data.get("rabbits_hunted", 0))

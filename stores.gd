@@ -1,7 +1,8 @@
 class_name Stores
 extends RefCounted
 ## What the hammer can build with (2.6, D-114): your bag, and with the hammer in hand every chest,
-## cupboard and barrel close by, on any floor of the house. Your bag pays first.
+## cupboard and barrel close by, on any floor of the house, and in a settlement of yours every one
+## on its land (3.0). Your bag pays first.
 
 const REACH := 8          # tiles from you
 const CHESTS := "chests"  # in what was paid: rows of [cell, item id, amount] that came out of chests
@@ -18,13 +19,16 @@ func _init(world: Node2D) -> void:
 ## The chests with something in them that are close enough.
 func near() -> Array[Vector2i]:
 	var me := Levels.flat(_world.world_to_cell(_world.player.position))
-	var now := [me, GameState.storage.keys()]
+	var home := Settlement.at(_world.world_to_cell(_world.player.position))
+	if home != Settlement.NONE and GameState.settlements[home]["rank"] < Settlement.CAMP:
+		home = Settlement.NONE
+	var now := [me, GameState.storage.keys(), home, _world.settlement.changes]
 	if now != _near_for:   # the bar asks many times a frame
 		_near_for = now
 		_near = []
 		for cell: Vector2i in GameState.storage:
 			var away := (Levels.flat(cell) - me).abs()
-			if maxi(away.x, away.y) <= REACH:
+			if maxi(away.x, away.y) <= REACH or (home != Settlement.NONE and Settlement.at(cell) == home):
 				_near.append(cell)
 	return _near
 

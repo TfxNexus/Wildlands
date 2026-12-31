@@ -293,15 +293,15 @@ func _build_go() -> void:
 
 func _build_tests() -> void:
 	_note("Rooms with one of everything, far away from what you built")
-	var grid := _grid(2)
+	var grid := _grid(3)
 	for i in Showrooms.ROOMS.size():
-		_button(grid, Showrooms.ROOMS[i], _travel.bind(_creative.rooms.visit.bind(i))).custom_minimum_size = Vector2(170, 0)
+		_button(grid, Showrooms.ROOMS[i], _travel.bind(_creative.rooms.visit.bind(i))).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(grid, "Back to where you were", _travel.bind(_creative.rooms.leave)).disabled = not _creative.rooms.inside
 	_note("")
-	var more := _grid(2)
-	_button(more, "Show speed: %s" % ("On" if _creative.speed_check else "Off"), _flip.bind("speed_check")).custom_minimum_size = Vector2(170, 0)
+	var more := _grid(3)
+	_button(more, "Show speed: %s" % ("On" if _creative.speed_check else "Off"), _flip.bind("speed_check")).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Furnish this room", _travel.bind(_creative.furnish)).tooltip_text = "Bed, fire, pot, oven, furnace, anvil, chest and lights"
-	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(170, 0)
+	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Ripen crops near you", func() -> void:
 		_world.hud.toast("%d crops are ripe" % _world.farm.ripen(_world.world_to_cell(_world.player.position), 12))).tooltip_text = "12 tiles each way"
 	_button(more, "A small farm around you", func() -> void:
@@ -313,18 +313,32 @@ func _build_tests() -> void:
 	_button(more, "A greenhouse near you", func() -> void:
 		if not _world.field_things.make_greenhouse(_world.world_to_cell(_world.player.position)):
 			_world.hud.toast("It needs 13 x 9 tiles of open ground. Go to a meadow and try again", 3.0)).tooltip_text = "Glass house, two sprinklers, a field and a scarecrow"
+	_button(more, "A camp around you", func() -> void:
+		var here: Vector2i = _world.world_to_cell(_world.player.position)
+		var why: String = _world.settlement.problem(here + Vector2i(0, -2))
+		if why != "" or not _world.settlement.make_camp(here):
+			_world.hud.toast(why if why != "" else "No open ground here. Go to a meadow and try again")).tooltip_text = "Settlement banner, fire, bed and chest"
+	_button(more, "5 settlers more", func() -> void:
+		var many: int = _world.settlement.settle_more(5)
+		_world.hud.toast("%d settlers live here" % many if many > 0 else "Plant a settlement banner first")).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
+	_button(more, "Raise your settlement", func() -> void:
+		var cell: Vector2i = _world.settlement.mine()
+		if cell == Settlement.NONE:
+			_world.hud.toast("Plant a settlement banner first")
+		else:
+			_world.settlement.raise(cell)).tooltip_text = "To the next rank, whatever it still needs"
 	_button(more, "Fill the sprinklers", func() -> void:
-		_world.hud.toast("%d sprinklers are full" % _world.field_things.fill_all())).custom_minimum_size = Vector2(170, 0)
+		_world.hud.toast("%d sprinklers are full" % _world.field_things.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Send crows to your crops", func() -> void:
 		_world.hud.toast("%d crows are on their way" % _world.field_things.send_crows())).tooltip_text = "Only to 6 crops or more, half grown, in sight, under the open sky, with no scarecrow near"
 	_button(more, "A kitchen around you", func() -> void:
 		if not _world.kitchen.make_kitchen(_world.world_to_cell(_world.player.position)):
 			_world.hud.toast("No room here. Go to open ground and try again")).tooltip_text = "Cooking pot, oven, drying rack and table"
 	_button(more, "Dry what hangs on racks", func() -> void:
-		_world.hud.toast("Dry on %d racks" % _world.kitchen.dry_all())).custom_minimum_size = Vector2(170, 0)
+		_world.hud.toast("Dry on %d racks" % _world.kitchen.dry_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Let your food go bad", func() -> void:
 		_world.hud.toast("%d food went bad" % _world.kitchen.spoil())).tooltip_text = "What one dawn does with \"Food goes bad\" on"
-	_button(more, "Solve the ruin near you", _travel.bind(_solve_ruin)).custom_minimum_size = Vector2(170, 0)
+	_button(more, "Solve the ruin near you", _travel.bind(_solve_ruin)).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Reset the ground around you", _reset_around).tooltip_text = "10 tiles each way, as the world was made. Undo works"
 
 

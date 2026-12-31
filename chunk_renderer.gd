@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "settlement", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const RAILS := 6         # "cover" of the rails, which only join each other (carts.gd)
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
@@ -666,6 +666,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		col = _world.kitchen.column(cell)
 	elif def.has("sprinkler"):
 		col = _world.field_things.column(cell)
+	elif def.has("claim") and _world.settlement != null:
+		row = _world.settlement.row(cell)
 	var size: int = _sheet(sheet_name)["cell"]
 	var high: int = _sheets[sheet_name].get("high", size)
 	var s := Sprite2D.new()

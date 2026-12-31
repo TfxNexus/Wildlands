@@ -159,6 +159,7 @@ func _stop_the_world() -> void:
 	_world.craft_menu.set_open(false)
 	_world.storage_menu.set_open(false)
 	_world.talk_menu.set_open(false)
+	_world.settlement_menu.set_open(false)
 	_world.journal.set_open(false)
 	_world.pause_menu.enabled = false
 	_world.stats_screen.enabled = false

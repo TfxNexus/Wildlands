@@ -246,6 +246,8 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 	if not _is_found(data.get("found", [])):  # optional (2.8)
 		return DAMAGED
+	if not _is_settlements(data.get("settlements", [])):  # optional (3.0)
+		return DAMAGED
 	if not _is_waypoints(data.get("waypoints", [])):  # optional (1.6)
 		return DAMAGED
 	var chests: Variant = data.get("chests", [])
@@ -348,6 +350,12 @@ static func _is_found(value: Variant) -> bool:
 	return value.all(func(row: Variant) -> bool:
 		return typeof(row) == TYPE_ARRAY and row.size() == 8 and _is_row(row.slice(0, 3), 3) and _is_number(row[5]) \
 			and typeof(row[3]) == TYPE_STRING and typeof(row[4]) == TYPE_STRING and typeof(row[6]) == TYPE_BOOL and typeof(row[7]) == TYPE_STRING)
+
+
+## [x, y, level, name, colour, rank, settlers, projects, day] per settlement
+static func _is_settlements(value: Variant) -> bool:
+	return typeof(value) == TYPE_ARRAY and value.all(func(row: Variant) -> bool:
+		return typeof(row) == TYPE_ARRAY and row.size() == 9 and _is_row(row.slice(0, 3), 3) and typeof(row[3]) == TYPE_STRING and _is_row(row.slice(4), 5))
 
 
 ## [x, y, level, name, icon, colour, hidden, island, death] per waypoint

@@ -222,6 +222,7 @@ func _initialize() -> void:
 	_check(inv.count("wood") == carried - stack, "Shift+F moves the stack")
 	w.storage_menu.take("wood", 999)
 	w.storage_menu.set_open(false)
+	inv.remove("anvil", inv.count("anvil"))   # room in a full bag
 	inv.add("berries", 1)
 	for i in inv.slots.size():
 		if inv.slots[i] != null and inv.slots[i][0] == "berries":

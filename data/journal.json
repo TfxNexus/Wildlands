@@ -1,5 +1,6 @@
 {
 	"kinds": {
+		"settlement": {"name": "Your settlement", "group": "People", "about": "Your own land, with your banner on it.", "good": "Home. No slime appears on your land"},
 		"village": {"name": "Village", "group": "People", "about": "Houses round a square with a well.", "good": "Trade, requests and gifts"},
 		"ruin": {"name": "Old ruin", "group": "Places", "about": "Broken walls. Wake the rune stones round them in the right order.", "good": "An old building plan and treasure, once"},
 		"wreck": {"name": "Shipwreck", "group": "Places", "about": "A ship that the sea threw on the beach.", "good": "Salvage from the ship"},

@@ -14,6 +14,8 @@ COLOURS = {"h": "fff2b0", "g": "ffd95c", "o": "f0ac2c", "d": "a8641c", "w": "fff
            "p": "b48af0", "P": "7446b8", "n": "a86c34", "N": "6c4026", "c": "7ce8e0", "i": "c8ecff", "y": "ecd49a", "Y": "c49c5c",
            "m": "f090b8"}
 ICONS = {
+    # yours
+    "settlement": "g........ nrrrr.rrr nrrhrrrr. nrhhhrr.. nrhRhrRR. nRRRR.RRR n........ n........ N........",
     # the land
     "village": "..r...... .rrr..... rrrrr.o.. .yyy.ooo. .yNyooooo .yNy.yyy. .....yNy. .gg..yNy. ggggggggg",
     "ruin": "ssss.ssss swts.swts .st...st. .st...st. .st...... .st...st. .st.t.st. ssss.ssss tttttttt.",

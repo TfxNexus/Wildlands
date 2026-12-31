@@ -16,6 +16,7 @@ const SHEET := "res://assets/art/map_icons.png"
 const ICON := 11
 
 static var _icons: Array = []
+static var _sheet: Texture2D   # held here: a sheet that nobody keeps is gone before it is drawn
 static var _data := {}
 static var _infos := {}
 
@@ -79,7 +80,9 @@ static func icon_at(type: String) -> Rect2:
 
 ## Draws the icon of a kind of place, centred on `at`.
 static func draw_icon(on: CanvasItem, type: String, at: Vector2, tint: Color = Color.WHITE) -> void:
-	on.draw_texture_rect_region(load(SHEET), Rect2(at.floor() - Vector2(5, 5), Vector2(ICON, ICON)), icon_at(type), tint)
+	if _sheet == null:
+		_sheet = load(SHEET)
+	on.draw_texture_rect_region(_sheet, Rect2(at.floor() - Vector2(5, 5), Vector2(ICON, ICON)), icon_at(type), tint)
 
 
 static func picture(type: String) -> AtlasTexture:

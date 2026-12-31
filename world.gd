@@ -78,6 +78,8 @@ var farm: Farm
 var keeping: Keeping
 var kitchen: Kitchen
 var field_things: FieldThings
+var settlement: Settlement
+var settlement_menu: SettlementMenu
 var siege: Siege
 var rooms: Rooms         # what your rooms are
 var storeys: Storeys     # upper floors
@@ -152,6 +154,8 @@ func _ready() -> void:
 	kitchen = Kitchen.new(self)
 	field_things = FieldThings.new(self)
 	add_child(field_things)
+	settlement = Settlement.new(self)
+	add_child(settlement)
 	siege = Siege.new(self)
 	roofs = Roofs.new(self)
 	add_child(roofs)
@@ -303,6 +307,9 @@ func _ready() -> void:
 	talk_menu = TalkMenu.new(self)
 	add_child(talk_menu)
 	talk_menu.toggled.connect(_on_storage_toggled)
+	settlement_menu = SettlementMenu.new(self)
+	add_child(settlement_menu)
+	settlement_menu.toggled.connect(_on_storage_toggled)
 	people = People.new(self)
 	add_child(people)
 	small_life = SmallLife.new(self)
@@ -395,6 +402,7 @@ func _process(delta: float) -> void:
 	landmarks.old.update(delta)
 	landmarks.places.update(delta)
 	discoveries.update(delta)
+	settlement.update(delta)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)
 	field_things.advance(delta * creative.growth)

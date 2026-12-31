@@ -65,6 +65,8 @@ func _try_spawn() -> void:
 		var cell: Vector2i = _world.open_air(pos)
 		if _world.lights.torch_lit(pos):
 			continue  # slimes don't appear in torchlight
+		if _world.settlement.owns(cell):
+			continue  # nor on your own land
 		var spits := randf() < Balance.num("spitter", "share")
 		if spawn_at(cell, Creature.roll_elite(_world.difficulty_level()), spits) != null:
 			return

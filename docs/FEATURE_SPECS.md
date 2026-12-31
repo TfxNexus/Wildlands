@@ -394,6 +394,8 @@ Life and finds:
 | Town | 10 settlers, wall, workshop, hall | Trade routes, guards, second settlement |
 | City | 25 settlers, three districts, a great project | Titles, rare settlers, world projects |
 
+- *Built (D-138):* the banner, its land (25, 33, 49, 65 and 81 tiles wide), the ranks and their page. A bare banner is a claim. A wall has 300 tiles or more inside. Districts: 6 bedrooms, 40 tilled soil, 2 workshops. *Not built yet:* everything under "Opens" except the second settlement.
+
 - **Jobs:** farmer, woodcutter, miner, cook, smith, builder, hauler, guard, fisher, healer. A settler works from a station or zone and uses shared chests.
 - **Needs:** bed, food, safety, and something they like. Shown as one face, with the reason one click away.
 - **Raids:** a day's warning, sized to the town's rank, with a prize. Off, normal or hard in Settings.

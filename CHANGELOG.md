@@ -10,6 +10,16 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Your own settlement (3.0)**
+- **Settlement banner:** plant it on open ground and the land around it is yours. It gets a name, which you can change, and a flag in one of six colours.
+- **From camp to city:** a fire and a bed make a camp. A village, town and city need settlers and more: storage and a kitchen, then a wall, workshop and hall, then districts and a great project. The land grows with every rank, from 25 x 25 to 81 x 81 tiles.
+- **Right click the banner** to see what the next rank needs and what you have.
+- **What it gives:** no slime appears on your land, and from a camp on the hammer builds from every chest on it.
+- Your border shows as a dashed line when you come home, and always if you like. It is on the map and corner map too, and your settlement has a page in the journal.
+- Settlers can't be invited yet, so for now a settlement stays a camp outside creative mode.
+- Creative mode: "A camp around you", "5 settlers more" and "Raise your settlement" on the Tests tab.
+- Fixed: icons in the journal and on the map could show as white squares until you found something new.
+
 **Scarecrows, sprinklers and the greenhouse (2.9)**
 - **Glass** from sand at the furnace, for **glass walls** and a **glass roof** you can see through.
 - **Greenhouse:** a closed room with a glass roof and tilled soil. Every crop loves it there, whatever its soil and land, and the soil stays wet twice as long.

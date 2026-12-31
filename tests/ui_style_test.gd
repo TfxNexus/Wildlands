@@ -60,6 +60,15 @@ func _run() -> void:
 		await process_frame
 		_fits(w.creative_menu, "creative, " + w.creative_menu.TABS[tab])
 		w.creative_menu.set_open(false)
+	w.set_tile(cell, TileDefs.id_of("SETTLEMENT_BANNER"))
+	for rank in 5:
+		state.settlements[cell]["rank"] = rank
+		w.settlement_menu.cell = cell
+		w.settlement_menu.set_open(true)
+		for i in 2:
+			await process_frame
+		_fits(w.settlement_menu, "settlement, rank %d" % rank)
+		w.settlement_menu.set_open(false)
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
 	quit(0 if _failed == 0 else 1)

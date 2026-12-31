@@ -136,6 +136,7 @@
 		{"id": "slime_crown", "tab": "Special", "inputs": {"gel": 8, "ore": 2}, "output": {"slime_crown": 1}},
 		{"id": "boar_bait", "tab": "Special", "inputs": {"meat": 4, "mushroom": 3}, "output": {"boar_bait": 1}},
 		{"id": "scarecrow", "tab": "Camp", "also": {"plant_cloth": ["cotton_cloth", "wool_cloth", "silk_cloth"]}, "inputs": {"wood": 3, "fiber": 6, "plant_cloth": 1}, "output": {"scarecrow": 1}},
+		{"id": "settlement_banner", "tab": "Camp", "also": {"plant_cloth": ["cotton_cloth", "wool_cloth", "silk_cloth"]}, "inputs": {"wood": 6, "stone": 5, "plant_cloth": 2}, "output": {"settlement_banner": 1}},
 		{"id": "sprinkler", "tab": "Camp", "inputs": {"copper_ingot": 2, "stone": 2}, "output": {"sprinkler": 1}, "near": "anvil"},
 		{"id": "large_sprinkler", "tab": "Camp", "inputs": {"iron_ingot": 3, "copper_ingot": 2, "wood": 3}, "output": {"large_sprinkler": 1}, "near": "anvil"},
 		{"id": "hen_house", "tab": "Camp", "inputs": {"wood": 10, "fiber": 8}, "output": {"hen_house": 1}},

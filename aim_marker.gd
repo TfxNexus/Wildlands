@@ -154,11 +154,11 @@ func _draw() -> void:
 			Icons.region(mark["tool"]))
 
 
-## How far a scarecrow or sprinkler works: the one in your hand, or the one you point at.
+## How far a scarecrow, sprinkler or settlement banner works: the one in your hand, or the one you point at.
 func _draw_reach(mark: Dictionary) -> void:
 	var reach := FieldThings.reach_of(mark.get("piece", ""))
 	if reach == 0 and mark["picture"] != null:
-		reach = FieldThings.reach_on(_world.get_tile(mark["cell"]))
+		reach = Settlement.reach(mark["cell"]) if GameState.settlements.has(mark["cell"]) else FieldThings.reach_on(_world.get_tile(mark["cell"]))
 	if reach > 0:
 		var wide := reach * 16.0 + 8.0
 		var area := Rect2(_world.cell_to_world(mark["cell"]) - Vector2(wide, wide), Vector2(wide, wide) * 2.0)
