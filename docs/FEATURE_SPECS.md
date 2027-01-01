@@ -434,7 +434,7 @@ Life and finds:
 - **Wires (D-152, built):** they lie beside the map's tiles, so under walls and machines too, but not on water, chasms or holes, or in other people's homes. A wire joins the one right above or below it.
 
 ## 3.3 Fighting and gear
-- Each weapon has reach, arc, speed, stamina cost and one special move on a held click.
+- Each weapon has reach, arc, speed, stamina cost and one special move on a held click (built, D-156: numbers in `data/weapons.json`).
 - Enemy families share a role system, so a biome's enemies work together.
 - Every item can be its own object with its own stats, so you may own several swords (A-17).
 - Accessories: three slots. Examples: magnet ring, swift boots, miner's lamp, warm charm, quiver.

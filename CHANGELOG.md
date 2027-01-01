@@ -10,6 +10,15 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Weapons that play differently (3.3)**
+- **Spears** hit far off in a line and over fences. **War hammers** are slow, hit many and stun. **Daggers** are quick and hit 2.5 times as hard in the back. Each in stone, iron and steel.
+- **Crossbow** (shoots arrows at once, then loads), **ember staff** (sparks that burst), **frost staff** (holds enemies still) and **throwing knives** you pick up again.
+- **Special moves:** keep the button down until the bar is gold, then let go. Swords whirl, spears lunge, hammers slam the ground, daggers step behind the enemy, crossbows shoot through everyone, staffs and knives fly three at once.
+- A fully drawn bow shoots through the first enemy.
+- Hitting an enemy with a weapon costs a little stamina. Without any left you hit half as hard.
+- Raw poultry and goat meat moved to the "Materials" tab.
+- Creative mode: "Weapons and targets".
+
 **Powered doors, lifts, carts and traps (3.2)**
 - **Electric doors** open with power and shut without, or the other way round. Raiders can't hack through them.
 - **Pressure plates** switch a line on while someone stands on them.

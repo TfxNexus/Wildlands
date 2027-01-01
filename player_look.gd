@@ -9,6 +9,9 @@ const TOOLS_PATH := "res://assets/art/character/tools.png"
 const TOOL_CELL := 64
 const HELD_PATH := "res://assets/art/character/held.png"   # one cell per icon, made for the hand
 const HELD_CELL := 32
+const WEAPONS_PATH := "res://assets/art/character/weapons.png"   # a row per weapon, turned in 16 steps (tools/draw_weapons.py)
+const WEAPON_CELL := 48
+const TURNS := 16
 const BOW_PATH := "res://assets/art/character/bow.png"     # aimed: three steps of the string
 const SHOVEL_PATH := "res://assets/art/character/shovel.png"   # digging: four steps, three rows
 ## What you build, and the raft. Not what burns.
@@ -35,6 +38,7 @@ var _items: Texture2D = load(HELD_PATH)
 var _fist := Sprite2D.new()   # the fingers again, over what they hold
 var _tools: Texture2D = load(TOOLS_PATH)
 var _bow: Texture2D = load(BOW_PATH)
+var _weapons: Texture2D = load(WEAPONS_PATH)
 var _shovel: Texture2D = load(SHOVEL_PATH)
 var _torch: Texture2D = load(TileArt.TORCH_PATH)
 var _icons: Texture2D = load(Icons.PATH)
@@ -152,6 +156,24 @@ func hold(id: String, pose: String, way: String, column: int, flipped: bool) -> 
 		flip_v = false
 	show_behind_parent = way == "up" or back
 	_fist.visible = _fist.visible and not back
+	_place_fist(way, column, flipped)
+
+
+## The weapon points at `angle`, pushed `out` px through the fist. Called right after hold().
+func wield(id: String, angle: float, out: float, way: String, column: int, flipped: bool) -> void:
+	var row := int(ItemDefs.value(id, "art")) - 1
+	if row < 0 or not visible:
+		return
+	texture = _weapons
+	region_rect = Rect2(posmod(roundi(angle / TAU * TURNS), TURNS) * WEAPON_CELL, row * WEAPON_CELL, WEAPON_CELL, WEAPON_CELL)
+	var at := hand(way, column)
+	position = Vector2(-at.x if flipped else at.x, at.y)
+	rotation = 0.0
+	flip_h = false
+	flip_v = false
+	offset = (Vector2.from_angle(angle) * out).round()
+	show_behind_parent = way == "up"
+	_fist.visible = way != "up"
 	_place_fist(way, column, flipped)
 
 

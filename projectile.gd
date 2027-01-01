@@ -15,14 +15,20 @@ var from_player := true
 var lifetime := 1.0
 var item := ""             # what can be picked up again, or ""
 var level := Heights.TOP    # how high it was shot from: higher ground stops it
-var look := "arrow"        # "arrow" or "glob"
-var colour := GLOB         # of a glob
+var look := "arrow"        # "arrow", "glob", or from weapons.gd "bolt", "knife" and "spark"
+var colour := GLOB         # of a glob or spark
+var pierce := 0            # how many more it goes through
+var burst := 0.0           # px: everyone this close to where it ends gets half
+var stun := 0.0            # seconds whoever it hits stands still
+var recover: Array = []    # chance to find it again after [a miss, a hit]; empty: as an arrow
 var only: Creature         # shot from a tower at this one: over walls, and it can't miss while that one lives
 var homing := false       # it has one
 var rise := 0.0            # px: how much higher than chest height it began
 
 var _world: Node2D
 var _spent := false
+var _struck: Array[Creature] = []   # went through these
+var _age := 0.0
 
 
 func _init(world: Node2D) -> void:
@@ -40,6 +46,7 @@ func advance(delta: float) -> void:
 		return
 	var time := minf(delta, lifetime)
 	lifetime -= time
+	_age += time
 	if is_instance_valid(only) and not only.is_dying():
 		var to := only.position - position
 		rise = move_toward(rise, 0.0, rise * minf(1.0, velocity.length() * time / maxf(1.0, to.length())))
@@ -49,13 +56,13 @@ func advance(delta: float) -> void:
 	for i in steps:
 		var next := position + way / steps
 		if not homing and blocked(_world, next, level):
-			_end(Balance.num("bow", "recover_miss"))
+			_end(_chance(0))
 			return
 		position = next
 		if _hit():
 			return
 	if lifetime <= 0.0:
-		_end(Balance.num("bow", "recover_miss"))
+		_end(_chance(0))
 	queue_redraw()
 
 
@@ -83,9 +90,14 @@ func _hit() -> bool:
 			return true
 	elif from_player:
 		for creature: Creature in _world.creatures():
-			if not creature.is_dying() and not _world.apart(creature.level, creature.position) and creature.position.distance_to(position) <= HIT_RADIUS + creature.hit_radius:
+			if not creature.is_dying() and not creature in _struck and not _world.apart(creature.level, creature.position) and creature.position.distance_to(position) <= HIT_RADIUS + creature.hit_radius:
 				creature.hurt(damage, velocity)
-				_end(Balance.num("bow", "recover_hit"))
+				_world.weapons.stun(creature, stun)
+				_struck.append(creature)
+				if pierce > 0:
+					pierce -= 1
+					continue
+				_end(_chance(1))
 				return true
 	elif not _world.player.dead and _world.player.position.distance_to(position) <= HIT_RADIUS:
 		# "from" lies back along the flight, so a shield facing the shot blocks it
@@ -95,8 +107,14 @@ func _hit() -> bool:
 	return false
 
 
+func _chance(hit: int) -> float:
+	return float(recover[hit]) if not recover.is_empty() else Balance.num("bow", ["recover_miss", "recover_hit"][hit])
+
+
 func _end(recover_chance: float) -> void:
 	_spent = true
+	if burst > 0.0:
+		_world.weapons.burst(position, burst, damage, _struck.back() if not _struck.is_empty() else null, colour, level)
 	if item != "" and randf() < recover_chance:
 		_world.drops.spawn(item, 1, 0, position)
 	queue_free()
@@ -109,11 +127,24 @@ func _draw() -> void:
 		draw_circle(LIFT + Vector2(-1, -1), 1.0, colour.lightened(0.6))
 		return
 	var way := velocity.normalized()
+	if look == "spark":
+		for i in range(4, 0, -1):   # the trail
+			draw_circle(LIFT - way * i * 4.0, 2.6 - i * 0.5, Color(colour, 0.7 - i * 0.14))
+		draw_circle(LIFT, 4.5, Color(0.1, 0.06, 0.1))
+		draw_circle(LIFT, 3.5, colour)
+		draw_circle(LIFT + Vector2(-0.5, -0.5), 1.8, colour.lightened(0.7))
+		return
+	if look == "knife":   # turns over and over
+		var turn := way.rotated(_age * 22.0)
+		draw_line(LIFT - turn * 5.0, LIFT + turn * 5.0, Color(0.1, 0.06, 0.04), 4.0)
+		draw_line(LIFT, LIFT + turn * 4.0, Color("d8e6ee"), 2.0)
+		draw_line(LIFT - turn * 4.0, LIFT, Color("a06a3a"), 2.0)
+		return
 	var lift := LIFT - Vector2(0, rise)
 	var tip := lift + way * LENGTH * 0.5
 	var tail := lift - way * LENGTH * 0.5
 	draw_line(tail, tip, Color(0.1, 0.06, 0.04), 3.0)
-	draw_line(tail, tip, Color("b8803f"), 1.0)
+	draw_line(tail, tip, Color("b8803f") if look == "arrow" else Color("8a96b0"), 1.0 if look == "arrow" else 2.0)
 	draw_line(tip - way * 2.0, tip, Color("ecffff"), 2.0)
 	for side in [-1.0, 1.0]:
 		draw_line(tail + way * 2.0, tail + way.orthogonal() * side * 2.5, Color("fff6e2"), 1.0)

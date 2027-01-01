@@ -6,12 +6,13 @@ extends Node2D
 ## never cuts one off.
 const MOTIONS := {"swing": 0.22, "chop": 0.28, "mine": 0.3, "dig": 0.3, "fill": 0.6, "pour": 0.4, "punch": 0.24,
 	"eat": 0.55, "drink": 0.6, "heal": 0.6, "wear": 0.5, "craft": 0.6,
+	"thrust": 0.26, "stab": 0.17, "smash": 0.42, "shoot": 0.26, "throw": 0.22, "whirl": 0.36,
 	"pick": 0.3, "toss": 0.22, "reel": 0.45, "sleep": 1.6}
 const PUFF := 0.3       # seconds of dust where something is put down or broken
 const WEAR_HEIGHT := {"head": -23.0, "body": -8.0, "feet": 1.0}   # from the player node
 const WIND_UP := 0.3    # share of a chop or mine spent raising the tool (hits count at once)
 ## What the character does meanwhile (Player.act). Resting and the rest keep still.
-const POSES := {"swing": "punch", "chop": "chop", "mine": "mine", "dig": "dig", "fill": "fill", "pour": "fill", "punch": "punch", "eat": "eat",
+const POSES := {"thrust": "punch", "stab": "punch", "smash": "mine", "shoot": "punch", "throw": "punch", "whirl": "punch", "swing": "punch", "chop": "chop", "mine": "mine", "dig": "dig", "fill": "fill", "pour": "fill", "punch": "punch", "eat": "eat",
 	"drink": "drink", "heal": "heal", "wear": "cheer", "craft": "cheer", "pick": "pick", "toss": "punch", "reel": "fish"}
 const FORGET := 6.0     # a half-broken block heals after this long
 
@@ -35,11 +36,55 @@ func _init(world: Node2D) -> void:
 	z_index = 20
 
 
-func swing(id: String, way: Vector2i) -> void:
-	_tool = id
-	_swing_dir = Vector2(way).normalized()
+## `exactly`: where you aim, for weapons that don't swing in eight directions.
+func swing(id: String, way: Vector2i, exactly: Vector2 = Vector2.ZERO) -> void:
 	_motion = motion_for(id)
+	_tool = id
+	_swing_dir = exactly.normalized() if _motion in ["thrust", "stab"] and exactly != Vector2.ZERO else Vector2(way).normalized()
 	_start()
+
+
+## A weapon moves towards `way` (weapons.gd).
+func wield(id: String, way: Vector2, motion: String) -> void:
+	_tool = id
+	_motion = motion
+	_swing_dir = way.normalized()
+	_start()
+
+
+## How the weapon points at this moment, as Player.wielding.
+func _wielding() -> Dictionary:
+	var t := 1.0 - _swing_left / _swing_time
+	if _swing_left > 0.0:
+		var angle := _swing_dir.angle()
+		match _motion:
+			"thrust":
+				return {"angle": angle, "out": lerpf(-7.0, 9.0, ease(t / 0.35, 0.5)) if t < 0.35 else lerpf(9.0, 0.0, (t - 0.35) / 0.65)}
+			"stab":
+				return {"angle": angle, "out": lerpf(-3.0, 7.0, t / 0.4) if t < 0.4 else lerpf(7.0, 0.0, (t - 0.4) / 0.6)}
+			"smash":
+				return {"angle": tool_angle("mine", Vector2(Aim.eight(_swing_dir)), t), "out": 2.0}
+			"shoot":
+				return {"angle": angle, "out": -4.0 * (1.0 - t)}
+			"whirl":
+				return {"angle": angle + TAU * t, "out": 3.0}
+		return {}
+	var weapons: Weapons = _world.weapons
+	if not weapons.charging or weapons.power() <= 0.0:
+		return {}
+	var to := weapons.aim_way().normalized()
+	var side := -1.0 if to.x < 0.0 else 1.0
+	var shiver := 0.0 if weapons.power() < 1.0 else signf(sin(Time.get_ticks_msec() * 0.03)) * 0.5
+	match WeaponDefs.kind(weapons.held()):
+		"spear":
+			return {"angle": to.angle(), "out": -8.0 * weapons.power() + shiver}
+		"dagger":
+			return {"angle": to.angle() + 2.6 * side, "out": shiver}   # held back along the arm
+		"crossbow", "staff":
+			return {"angle": to.angle(), "out": -2.0 * weapons.power() + shiver}
+		"throwing":
+			return {}
+	return {"angle": to.angle() - (1.2 + 1.2 * weapons.power()) * side, "out": shiver}   # raised
 
 
 ## Eating, drinking, healing or putting something on: the item is shown being used.
@@ -90,6 +135,8 @@ func pop(sprite: Sprite2D) -> void:
 static func motion_for(id: String) -> String:
 	if id == "":
 		return "punch"
+	if WeaponDefs.kind(id) != "":
+		return WeaponDefs.word(id, "motion")
 	var kind := ItemDefs.tool_kind(id)
 	if kind == "build":
 		return "chop"
@@ -174,6 +221,7 @@ func _process(delta: float) -> void:
 		if _gained[i]["age"] >= 0.5:
 			_gained.remove_at(i)
 	_world.player.fishing = _world.fishing.active
+	_world.player.wielding = _wielding()
 	queue_redraw()
 
 
@@ -233,7 +281,7 @@ func _draw() -> void:
 			_draw_fill(t)
 		"pour":
 			_draw_pour(t)
-		"pick", "toss", "dig":
+		"pick", "toss", "dig", "thrust", "stab", "smash", "shoot", "throw", "whirl":
 			pass   # the character's own pose shows it
 		"reel":
 			_draw_reel(t)

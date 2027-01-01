@@ -121,6 +121,9 @@ def main():
     grid = Image.open(os.path.join(ROOT, "assets", "art", "pack", "icon_grid.png")).convert("RGBA")
     sheet = Image.new("RGBA", (ACROSS * CELL, grid.height // ICON * CELL))
     icons = {}
+    with open(os.path.join(ROOT, "data", "items.json"), encoding="utf8") as file:
+        rows = {i["id"]: i["art"] - 1 for i in json.load(file)["items"] if i.get("art") and i["weapon"] != "sword"}
+    turned = Image.open(os.path.join(ROOT, "assets", "art", "character", "weapons.png")).convert("RGBA")   # draw_weapons.py
     for i, name in enumerate(names):
         x, y = i % ACROSS, i // ACROSS
         icon = grid.crop((x * ICON, y * ICON, (x + 1) * ICON, (y + 1) * ICON))
@@ -133,6 +136,9 @@ def main():
                     if ch != ".":
                         code = BOW_COLOURS[ch]
                         cell.putpixel((10 + col, 6 + row), tuple(int(code[k:k + 2], 16) for k in (0, 2, 4)) + (255,))
+        elif name in rows:       # up and a little forward, 14 of its 16 turns
+            at = (14 * 48 + 8, rows[name] * 48 + 9)
+            cell = turned.crop((at[0], at[1], at[0] + CELL, at[1] + CELL))
         elif kind in GRIPS:
             grip = GRIPS[kind]
             cell.paste(icon, (16 - grip[0], 15 - grip[1]))

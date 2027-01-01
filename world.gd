@@ -108,6 +108,7 @@ var controls: HandControls
 var view_zoom: ViewZoom
 var shield: Shield
 var archery: Archery
+var weapons: Weapons
 var digging: Digging
 var blocks := GroundBlocks.new(self)
 var sleeping: Sleeping
@@ -318,10 +319,12 @@ func _ready() -> void:
 	sleeping = Sleeping.new(self)
 	archery = Archery.new(self)
 	add_child(archery)
+	weapons = Weapons.new(self)
+	add_child(weapons)
 	controls = HandControls.new(self)
 	add_child(controls)
 	hud.add_above_hotbar(HammerBar.new(self))
-	player.attacked.connect(controls.attack)
+	player.attacked.connect(controls.key_attack)
 	audio = GameAudio.new()
 	add_child(audio)
 	audio.play_music("night" if clock.is_night() else "day")
@@ -926,18 +929,12 @@ func _take_hit(amount: float, from: Vector2) -> void:
 
 
 ## Hits every creature on the side of the swing (`way`, one of eight directions). Returns how
-## many were hit.
-func _on_player_attacked(way: Vector2i = player.facing) -> int:
+## many were hit. `exactly`: where you aim, for weapons that hit in a line.
+func _on_player_attacked(way: Vector2i = player.facing, exactly: Vector2 = Vector2.ZERO) -> int:
 	if is_over():
 		return 0
-	var hit := attack_damage()
-	var hits := spawner.attack(player.global_position, way, hit)
-	hits += animals.attack(player.global_position, way, hit)
-	hits += water_life.attack(player.global_position, way, hit)
-	if bosses.alive():
-		var at := player.global_position
-		hits += Creature.hit_all(bosses.targets(), at, at + Vector2(way).normalized() * EnemySpawner.ATTACK_REACH, EnemySpawner.ATTACK_RADIUS, hit)
-	return hits
+	var line := WeaponDefs.word(inventory.held(), "shape") == "line" and exactly != Vector2.ZERO
+	return weapons.strike(exactly if line else Vector2(way))
 
 
 ## Every slime, animal and boss that is around.

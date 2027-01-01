@@ -1308,3 +1308,17 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Why:** A line of machines depends on each other: fuel, full chests, a cart that is away. A formula for the time you were gone would give other results than being there. One way of running can't disagree with itself.
 - **Cost:** 1000 loaded conveyors take under 2 ms, four times a second. Where a conveyor leads is looked up once, and again only beside a change.
 - **Carts on their way are saved** with where they were going, so a save never strands one.
+
+## D-156: Eight kinds of weapons, one button
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.3
+- **Context:** Every sword and tool hit the same round spot in front of you. Only the damage number differed.
+- **Decision:** Sword, spear, war hammer, dagger, bow, crossbow, staff and throwing knife each have their own shape of hit, speed, stamina and special move, all in `data/weapons.json`.
+- **One button:** a click hits at once, as before. Keep it down and a bar fills; let go when it is gold for the special. No new key, and nothing to learn before you can fight.
+- **On a tree, rock or wall** the held button keeps hitting, unless an enemy is within 5 tiles. Tools have no special.
+- **Stamina:** only a hit costs it, so swinging at nothing is free. Without any you hit half as hard, but never not at all.
+- **Staffs cost stamina, not a new kind of ammunition** or a mana bar. The crossbow shoots the arrows you already have.
+- **Nothing reaches through walls:** spears, lunges and shadow steps stop there. Fences are low enough to reach over.
+- **Bosses can't be stunned.**
+- **Later in 3.3:** weapons of a kind with their own stats, upgrades and enchantments (A-17).

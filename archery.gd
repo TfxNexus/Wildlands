@@ -60,6 +60,7 @@ func release(way: Vector2) -> Projectile:
 	arrow.lifetime = Balance.num("bow", "range") * lerpf(0.6, 1.0, strength) / arrow.velocity.length()
 	arrow.level = _world.heights.at(_world.world_to_cell(_world.player.position))
 	arrow.lifetime *= 1.0 + Balance.num("bow", "height_range") * arrow.level  # further from a hill
+	arrow.pierce = 1 if strength >= 1.0 else 0   # a full draw goes through the first one
 	arrow.item = "" if Crafting.costless else "arrow"
 	_world.add_child(arrow)
 	_world.audio.play("chop")

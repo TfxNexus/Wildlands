@@ -1,0 +1,19 @@
+{
+	"charge_from": 0.2, "foe_near": 90, "tired": 0.5, "charge_speed": 0.6,
+	"kinds": {
+		"sword": {"motion": "swing", "wait": 0.32, "stamina": 1, "shape": "arc", "reach": 12, "radius": 14, "shove": 1,
+			"special": {"name": "Whirl", "charge": 0.7, "stamina": 14, "damage": 1.5, "shape": "around", "radius": 34, "shove": 2, "motion": "whirl"}},
+		"spear": {"motion": "thrust", "wait": 0.42, "stamina": 2, "shape": "line", "reach": 38, "radius": 6, "shove": 1.5,
+			"special": {"name": "Lunge", "charge": 0.7, "stamina": 16, "damage": 2, "shape": "line", "reach": 78, "radius": 9, "shove": 2, "dash": 44, "motion": "thrust"}},
+		"warhammer": {"motion": "smash", "wait": 0.8, "windup": 0.2, "stamina": 5, "shape": "arc", "reach": 16, "radius": 17, "shove": 2.5, "stun": 0.35,
+			"special": {"name": "Slam", "charge": 1.0, "stamina": 24, "damage": 1.5, "shape": "around", "radius": 44, "shove": 2, "stun": 1.6, "windup": 0.2, "motion": "smash"}},
+		"dagger": {"motion": "stab", "wait": 0.19, "stamina": 1, "shape": "line", "reach": 19, "radius": 6, "shove": 0.4, "back": 2.5,
+			"special": {"name": "Shadow step", "charge": 0.5, "stamina": 14, "damage": 1, "step": 90, "motion": "stab"}},
+		"crossbow": {"motion": "shoot", "wait": 1.3, "stamina": 2, "ammo": "arrow", "look": "bolt", "speed": 330, "range": 200, "recover_miss": 0.75, "recover_hit": 0.5,
+			"special": {"name": "Heavy bolt", "charge": 0.9, "stamina": 10, "damage": 1.6, "pierce": 5, "range": 260, "motion": "shoot"}},
+		"staff": {"motion": "shoot", "wait": 0.55, "stamina": 7, "look": "spark", "speed": 170, "range": 140,
+			"special": {"name": "Fan of three", "charge": 0.9, "stamina": 20, "damage": 1, "shots": 3, "motion": "shoot"}},
+		"throwing": {"motion": "throw", "wait": 0.36, "stamina": 2, "ammo": "self", "look": "knife", "speed": 240, "range": 120, "recover_miss": 0.95, "recover_hit": 0.85,
+			"special": {"name": "Three at once", "charge": 0.6, "stamina": 8, "damage": 1, "shots": 3, "motion": "throw"}}
+	}
+}

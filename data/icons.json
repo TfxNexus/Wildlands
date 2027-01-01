@@ -757,5 +757,18 @@
 	"electric_door",
 	"electric_rails",
 	"pressure_plate",
-	"shock_trap"
+	"shock_trap",
+	"crossbow",
+	"ember_staff",
+	"frost_staff",
+	"iron_dagger",
+	"iron_spear",
+	"iron_warhammer",
+	"steel_dagger",
+	"steel_spear",
+	"steel_warhammer",
+	"stone_dagger",
+	"stone_spear",
+	"stone_warhammer",
+	"throwing_knife"
 ]

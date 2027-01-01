@@ -273,7 +273,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 **Done when:** a machine line keeps a town supplied without breaking saves or frame rate.
 
 ## 3.3: Fighting and gear
-- [ ] Weapon kinds that play differently: sword, spear, hammer, dagger, bow, crossbow, staff, throwing
+- [x] Weapon kinds that play differently: sword, spear, hammer, dagger, bow, crossbow, staff, throwing (D-156)
 - [ ] Enemy families per biome with roles (rusher, guard, shooter, healer, digger), all with clear wind-ups
 - [ ] More accessory slots (one ring slot is built, D-082); magnet ring, boots, lamps, quiver and more
 - [ ] Upgrades, enchantments, gear sets; several of the same tool with different stats (A-17)

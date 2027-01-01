@@ -230,6 +230,24 @@ func hurt(amount: int, push: Vector2 = Vector2.ZERO) -> void:
 		_die()
 
 
+## Stands still and can't hit (weapons.gd says for how long), until wake().
+func daze() -> void:
+	_attack_time = -1.0
+	_hurt_left = 0.0
+	_show("hurt", 0.0)
+	set_physics_process(false)
+
+
+func wake() -> void:
+	set_physics_process(mood == "" and not _dying)
+
+
+## True if it looks the way `push` points, which is away from whoever pushes.
+func looks_away(push: Vector2, enough: float) -> bool:
+	var looks := Vector2.DOWN if _row == 0 else Vector2.UP if _row == 2 else Vector2.LEFT if _sprite.flip_h else Vector2.RIGHT
+	return looks.dot(push.normalized()) >= enough
+
+
 ## Each kind decides what being hit and dying mean.
 func _on_hurt() -> void:
 	pass

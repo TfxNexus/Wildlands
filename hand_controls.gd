@@ -4,7 +4,7 @@ extends Node
 ## decided in aim.gd.
 
 const ENEMY_REACH := 34.0  # pixels: how close a creature must be to aim a swing at it
-const REPEAT := 0.32       # seconds between swings while the button is held
+const REPEAT := WeaponDefs.REPEAT   # seconds between swings while the button is held
 const LAY_REPEAT := 0.18   # seconds between ground blocks or paths while the right button is held
 const GUARD_RANGE := 48.0  # pixels: with a creature this close, plants and rocks give way to the shield
 const MOUSE_IDLE := 3.0    # after this long without moving it, the keys aim again
@@ -68,14 +68,19 @@ func attack() -> void:
 		_world.archery.start(false)
 		return
 	aim.pointer = pointer()
+	if WeaponDefs.shoots(held()):
+		_world.player.facing = toward(Vector2.ZERO, aim.way())
+		_world.weapons.shoot(aim.way() if mouse_aim else Vector2(_world.player.facing))
+		return
+	var reach: float = _world.weapons.aim_reach()
 	var roof: Roofs.Group = _world.roofs.aimed()
-	if roof != null and aim.creature(ENEMY_REACH) == null:
+	if roof != null and aim.creature(reach) == null:
 		_world.player.facing = toward(Vector2.ZERO, aim.way())
 		_world.player.point_swipe(Aim.eight(aim.way()))
 		_world.effects.swing(held(), Aim.eight(aim.way()))
 		_world.roofs.strike(roof)
 		return
-	if (Building.is_line(held()) or held() == Hammer.ITEM) and aim.creature(ENEMY_REACH) == null and _take_up_line(aim.plain_cell()):
+	if (Building.is_line(held()) or held() == Hammer.ITEM) and aim.creature(reach) == null and _take_up_line(aim.plain_cell()):
 		_world.player.facing = toward(Vector2.ZERO, aim.way())
 		_world.player.point_swipe(Aim.eight(aim.way()))
 		_world.effects.swing(held(), Aim.eight(aim.way()))
@@ -83,7 +88,7 @@ func attack() -> void:
 	var target := aim.hit()
 	var cell := target.cell
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
-	var near := aim.creature(ENEMY_REACH)
+	var near := aim.creature(reach)
 	var to := aim.way()
 	if near != null:
 		to = near.position - _world.player.position
@@ -96,8 +101,10 @@ func attack() -> void:
 			cell = here
 	_world.player.facing = toward(Vector2.ZERO, to)
 	_world.player.point_swipe(way)
-	_world.effects.swing(held(), way)
-	var hits: int = _world._on_player_attacked(way)
+	_world.effects.swing(held(), way, to)
+	var hits: int = _world._on_player_attacked(way, to)
+	if near != null:
+		hits = maxi(hits, 1)   # a heavy one is still coming down
 	# in a fight, don't nag about a rock you have no pickaxe for
 	if cell == here or Diving.is_down():
 		return
@@ -119,10 +126,29 @@ func primary() -> void:
 	if held() == "bow":
 		_world.archery.start(true)
 		return
-	_wait = REPEAT
+	if not _world.weapons.ready_to_hit():
+		_world.weapons.queue()
+		return
+	_wait = WeaponDefs.wait(held())
 	if mouse_aim:
 		_world.player.facing = toward(_world.player.position, _world.get_global_mouse_position())
 	attack()
+	if not _breaks():
+		_world.weapons.start(true)
+
+
+## Space (or its key): the same without the mouse.
+func key_attack() -> void:
+	if not _world.weapons.ready_to_hit():
+		return
+	attack()
+	if not _breaks():
+		_world.weapons.start(false)
+
+
+## Kept down on a tree, plant or wall with no creature about, the button goes on hitting it.
+func _breaks() -> bool:
+	return not WeaponDefs.shoots(held()) and aim.hit().state != "" and not _world.weapons.foe_near()
 
 
 ## Right click: use what you point at, otherwise what you hold. False if there was
@@ -345,5 +371,5 @@ func _process(delta: float) -> void:
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_holding = false
 		_world.digging.let_go()
-	elif _holding and _wait <= 0.0 and held() != "bow":
+	elif _holding and _wait <= 0.0 and held() != "bow" and not _world.weapons.charging:
 		primary()

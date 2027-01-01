@@ -72,7 +72,7 @@ func _run() -> void:
 	w.craft_menu.show_tab(0)
 	w.craft_menu._search.text = "ruby"
 	w.craft_menu._on_typed("ruby")
-	_check(w.craft_menu._cards.size() == 2, "a search for ruby finds the cut and the ring")
+	_check(w.craft_menu._cards.size() == 3, "a search for ruby finds the cut, the ring and the ember staff")
 	w.craft_menu.set_open(false)
 	Crafting.picked.clear()
 	_check(", ".join(ItemStats.lines("ruby_gem")).contains("Ruby ring"), "a ruby says what it is for")

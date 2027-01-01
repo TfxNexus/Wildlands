@@ -29,6 +29,7 @@ const ATTACK_COOLDOWN := 0.4
 const SWIPE_SECONDS := 0.12
 const SWING_SECONDS := 0.24
 const HURT_SECONDS := 0.18
+const DASH_SECONDS := 0.16
 const FALL_SECONDS := 0.6
 const BLINK_SECONDS := 0.1   # one off and on while invulnerable
 ## Poses that repeat by themselves; the others are stepped by act().
@@ -109,6 +110,10 @@ var aim := Vector2i.ZERO
 var camera := Camera2D.new()
 ## What is in your hand, and whether an action is using your hands (world.gd sets both).
 var held_item := ""
+## True while a special move gets ready (weapons.gd): slower, no sprinting.
+var charging := false
+## How the weapon in your hand points right now: {"angle", "out"}, or empty (hand_effects.gd).
+var wielding := {}
 var equipment := {}
 ## How the character looks (see character_art.gd).
 var look := {}
@@ -462,7 +467,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## True while Shift is held and the player is trying to move.
 func wants_sprint() -> bool:
-	return not dead and not locked and not boating and carried == null and not guarding and not drawing \
+	return not dead and not locked and not boating and carried == null and not guarding and not drawing and not charging \
 		and (_running if GameSettings.run_toggle else Input.is_action_pressed("sprint")) \
 		and Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO
 
@@ -479,6 +484,8 @@ func _process(delta: float) -> void:
 	var empty := dead or (pose not in PlayerLook.TOOL_POSES and (hands_busy or boating or is_seated() or _pose_left > 0.0))
 	_look.hold("" if empty or held_item == equipment.get("off", "") else held_item, pose,
 		String(_sprite.animation).get_slice("_", 1), int(shown.region.position.x) / FRAME, _sprite.flip_h)
+	if not wielding.is_empty() and not empty and not pose.begins_with("aim"):
+		_look.wield(held_item, wielding["angle"], wielding["out"], String(_sprite.animation).get_slice("_", 1), int(shown.region.position.x) / FRAME, _sprite.flip_h)
 
 
 ## Where the hand with the item is right now, from the player node.
@@ -535,7 +542,7 @@ func _try_attack() -> void:
 		return
 	if _attack_cd > 0.0:
 		return
-	_attack_cd = ATTACK_COOLDOWN
+	_attack_cd = WeaponDefs.wait(held_item) if WeaponDefs.kind(held_item) != "" else ATTACK_COOLDOWN
 	_swipe_time = SWIPE_SECONDS
 	_swipe.angle = Vector2(facing).angle()
 	_swipe.position = Vector2(facing) * 12.0 + CHEST
@@ -559,6 +566,13 @@ func start_hit_recovery(from: Vector2) -> void:
 	_knock_time = Balance.num("combat", "knockback_seconds")
 	stand_up()
 	_knock_velocity = away * Balance.num("combat", "knockback_px") / _knock_time
+
+
+## A quick move of your own. Walls and edges stop it.
+func dash(way: Vector2) -> void:
+	stand_up()
+	_knock_time = DASH_SECONDS
+	_knock_velocity = way / DASH_SECONDS
 
 
 ## Counts the safe window down, blinking the sprite, and slides any knockback.
@@ -648,7 +662,7 @@ func _physics_process(delta: float) -> void:
 	if diving:
 		_swim_way = Vector2i.ZERO if dir == Vector2.ZERO else Vector2i(int(signf(dir.x)), 0) if absf(dir.x) > absf(dir.y) else Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
-	var step := dir * SPEED * speed_scale * climb_scale * (swim_scale if diving else BOAT_SPEED * (SAIL_SPEED if _boat.has_sail else 1.0) if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else 1.0) * cheat_speed * delta
+	var step := dir * SPEED * speed_scale * climb_scale * (swim_scale if diving else BOAT_SPEED * (SAIL_SPEED if _boat.has_sail else 1.0) if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else float(WeaponDefs.data()["charge_speed"]) if charging else 1.0) * cheat_speed * delta
 	if boating and not diving and _boat.kind != "":
 		_drift = _drift.move_toward(dir * SPEED * _boat.pace * speed_scale * cheat_speed, SPEED * _boat.grip * cheat_speed * delta)
 		step = _drift * delta

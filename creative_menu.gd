@@ -371,6 +371,8 @@ func _build_tests() -> void:
 	_button(more, "Powered things", func() -> void:
 		if not _world.power.make_moving(_world.world_to_cell(_world.player.position)):
 			_world.hud.toast("It needs 15 x 6 tiles of open ground. Go to a meadow and try again", 3.0)).tooltip_text = "A cart that goes to and fro by itself, a door with a switch, a door with a pressure plate, and shock traps"
+	_button(more, "Weapons and targets", func() -> void:
+		_world.hud.toast("All weapons are in your bag. %d slimes stand still for you" % _world.weapons.make_targets())).tooltip_text = "One of every kind of weapon. Click to hit, keep the button down for the special move"
 	_button(more, "Full batteries and burners", func() -> void:
 		_world.hud.toast("%d are full" % _world.power.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Send crows to your crops", func() -> void:

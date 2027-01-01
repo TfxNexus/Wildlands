@@ -122,6 +122,7 @@ In the 24 px cells, the tile is the 16 px square at (4, 8), in those of 24×34 p
 | `shields.png` | 14 px cells, one row per shield (wood, iron): front, side, back. Made from the icons by `draw_held.py`; where it sits in each pose is in `data/character_poses.json` |
 | `bow.png` | 32 px cells: the bow while drawing, the string further back in each. Aims right; the game turns it |
 | `pack/torch.png` | 96×24, four 24 px cells: the steps of the flame. Used for placed torches and for the one in your hand (`tools/draw_torch.py`, which also makes the icon) |
+| `weapons.png` | 48 px cells, one row per weapon (`art` in `data/items.json`), turned in 16 steps clockwise from pointing right, the fist in the middle. Lit from the top left at every angle. `tools/draw_weapons.py`, which also makes the icons |
 | `held.png` | 32 px cells, one per icon in the order of `icon_grid.png`: the item in a hand. The fist closes around the middle of the cell. Made from the icons by `tools/draw_held.py`, after `build_icons.py` |
 | `tools.png` | 64 px cells: axe, pickaxe and sword in the 12 swinging poses, in 6 materials |
 | `character/shovel.png` | 4 × 3 cells of 64 px | Digging: raise, push in, press, lift. Rows down, side, up. The pixels under the hands are left out. Made by `tools/draw_character.py` |
