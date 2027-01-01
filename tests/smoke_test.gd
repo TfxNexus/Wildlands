@@ -257,7 +257,7 @@ func _initialize() -> void:
 	w._gathering.interact()
 	_check("casting starts", w.fishing.active)
 	_check("a bobber shows while fishing", w.fishing._bobber.visible)
-	w.fishing.catch_chance = 1.0
+	w.fishing.always_catch = true
 	var fish_before: int = Crafting.have("fish", w.inventory)
 	w.fishing.advance(10.0)
 	_check("a catch gives a fish", Crafting.have("fish", w.inventory) == fish_before + 1)

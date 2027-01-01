@@ -1246,3 +1246,14 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Its arms can be cut.** A sword works as well as a bow, so you need no special weapon.
 - **It is called, like the other bosses.** Nobody loses a ship with a full hold by surprise.
 - **Rejected:** a kraken that roams by itself; hills and caves on the islands; a boss for each kind of island (one good fight first).
+
+## D-151: Fishing is a bite and a short fight
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.1 (closes A-26)
+- **Context:** You cast, waited and had a 70% chance. There was nothing to do and nothing to get better at.
+- **One button.** Hold to pull, let go to give line. It works with the mouse or the keys, and needs no new key.
+- **A missed bite costs only time.** The line stays out and the next bite comes. Losing the fight loses the fish, nothing else.
+- **The fish decides how hard it is, the rod helps.** A player who reacts in 0.2 seconds lands every small fish and about two tuna in three with a plain rod, and nearly every tuna with an iron rod (`fishing_test.gd` measures this). The green part never reaches the ends, so just holding or just waiting does not work.
+- **You learn what it was when it is out of the water.** Only "Something big!" tells you to take care.
+- **Rejected:** bait for every cast (a chore), a line that snaps and must be replaced, a fight for each fish with its own rules.

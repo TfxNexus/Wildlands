@@ -9,8 +9,8 @@ The long-term goal is a big open-world survival sandbox that may later be sold: 
 Built with **Godot 4 (GDScript)**, edited in **VS Code**, distributed as a **Windows .exe via GitHub Releases**.
 
 - Owner: TfxNexus (solo developer, learning; explain steps clearly, don't assume Godot expertise)
-- Repo: https://github.com/TfxNexus/wildlands
-- Raw URL of this file (for chatbots that can't browse the repo): https://raw.githubusercontent.com/TfxNexus/wildlands/main/AGENTS.md
+- Repo: https://github.com/TfxNexus/Wildlands
+- Raw URL of this file (for chatbots that can't browse the repo): https://raw.githubusercontent.com/TfxNexus/Wildlands/main/AGENTS.md
 
 ## 2. Read order
 
@@ -139,8 +139,8 @@ Use the milestone and task names from `docs/ROADMAP.md`. If the work isn't on th
 Paste this into any chatbot to resume work:
 
 ```
-I'm building a Godot 4 game called Wildlands. The repo is https://github.com/TfxNexus/wildlands
-Please read AGENTS.md first (https://raw.githubusercontent.com/TfxNexus/wildlands/main/AGENTS.md),
+I'm building a Godot 4 game called Wildlands. The repo is https://github.com/TfxNexus/Wildlands
+Please read AGENTS.md first (https://raw.githubusercontent.com/TfxNexus/Wildlands/main/AGENTS.md),
 then docs/STATUS.md and docs/ROADMAP.md, and follow the rules and workflow described there.
 Then tell me what the next task is and walk me through it step by step.
 If you can't open links, tell me which files to paste and I'll paste them.

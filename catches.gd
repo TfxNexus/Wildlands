@@ -48,7 +48,19 @@ static func at(world: Node2D, cell: Vector2i) -> String:
 	if world.player.boating and water == "pond":
 		biome = _shore_biome(world, here)
 	return pick(water, biome, water == "sea" and _is_deep(world, cell),
-		ItemDefs.value(world.inventory.held(), "good_rod") > 0.0 or world.survival.worn_value("fish_luck") > 0.0)
+		has_good_rod(world) or world.survival.worn_value("fish_luck") > 0.0)
+
+
+static func has_good_rod(world: Node2D) -> bool:
+	return ItemDefs.value(world.inventory.held(), "good_rod") > 0.0
+
+
+## How hard a fish fights on the line (fishing.gd), 0 to 1.
+static func pull(fish: String) -> float:
+	for entry: Dictionary in table():
+		if entry["item"] == fish:
+			return float(entry["pull"])
+	return 0.3
 
 
 static func _biome(world: Node2D, cell: Vector2i) -> String:

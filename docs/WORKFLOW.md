@@ -9,7 +9,7 @@ Everything needed to set up, build, test, commit, export and release Wildlands.
 3. In VS Code install the **godot-tools** extension. In its settings, set *Godot Tools: Editor Path* to your Godot exe.
 4. Clone the repo:
    ```
-   git clone https://github.com/TfxNexus/wildlands.git
+   git clone https://github.com/TfxNexus/Wildlands.git
    ```
 5. Open Godot, click **Import**, and pick `project.godot` in the cloned folder. Wait for the first import to finish.
 6. In Godot: *Editor > Editor Settings > Text Editor > External*, enable **Use External Editor**, set the Exec Path to your `Code.exe` and the Exec Flags to `{project} --goto {file}:{line}:{col}`.

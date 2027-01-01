@@ -48,7 +48,7 @@ Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked 
 | [x] | A-18 | A campfire makes you untouchable | Within 4 tiles creatures can't hurt you, but you can still hit them (`world._on_enemy_touched()`). Plan: fire keeps night creatures away; it doesn't switch off damage | 2.1 |
 | [x] | A-19 | Hits feel unfair | Slimes and animals hurt by touching you, with no wind-up to react to. Only the spitter and the bosses warn you | 2.2 |
 | [ ] | A-23 | Smelting and cooking are instant | The furnace and the fire are only places to stand near; there is no fuel, time or queue | 2.6 |
-| [ ] | A-26 | Fishing is a coin flip | After a few seconds there is a 70% chance, with nothing for you to do. Plan: react to the bite, then a short reeling game | 3.1 |
+| [x] | A-26 | Fishing is a coin flip | After a few seconds there is a 70% chance, with nothing for you to do. Plan: react to the bite, then a short reeling game | 3.1 |
 | [ ] | A-28 | Crafting is a chore | The menu was a text list (new window in 2.3, D-080). It still ignores what is in the chest beside you | 2.6 |
 | [ ] | A-29 | The "endless" world ends | (Two levels no longer lie apart since D-089, but the edge remains.) Caves live in the surface's own grid, far to the south. Walk about 16,000 tiles south and the surface turns into cave (`Levels.EDGE`). Hard to reach on foot, but it also blocks showing two levels at once | 2.3 |
 

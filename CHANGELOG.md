@@ -11,6 +11,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
 **The sea (3.1)**
+- **Fishing is a game of its own now.** Watch the float: when it goes under, click. Then hold the button to pull and let go to give line, and keep your line in the green while the fish pulls. Small fish are easy, a tuna is a real fight, and the iron rod gives you more green and more time.
 - **Island chains** far out at sea, in new worlds: snowy frost isles, green palm isles and black fire isles around a volcano. Each has two creatures that live nowhere else, from penguins to lava crabs.
 - **The kraken:** make a bait, sail far out and call it. Its arms rise from the foam and slam your boat; cut them, and shoot the head when it comes up. It leaves the Kraken's eye, pearls, gold and a trophy.
 - **Docks:** boards on posts that you drag out over the water. Put chests and torches on them and moor your boats beside them.

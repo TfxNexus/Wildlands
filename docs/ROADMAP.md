@@ -260,6 +260,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Boats: canoe, sailing boat, cargo ship; each can be upgraded and has health (D-148)
 - [x] Docks, harbours, lighthouses, currents (D-149)
 - [x] Island chains with their own creatures; a sea boss (D-150)
+- [x] Fishing: react to the bite, then keep the line in the green (D-151)
 
 **Done when:** a sea journey is something you prepare for, and coming back with a full hold pays off.
 

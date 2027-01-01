@@ -274,6 +274,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or _world.player.locked or _world.minimap.full_open or _world.creative.tools.active:
 		return
+	if _world.fishing.active and click.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if click.pressed:
+			_world.fishing.press()
+		return
 	if click.button_index == MOUSE_BUTTON_LEFT:
 		if _world.building.drag.is_active():   # changed your mind
 			_world.building.drag.cancel()
@@ -302,6 +306,8 @@ func _process(delta: float) -> void:
 	if _world.hud != null:
 		_world.hud.set_aim_help(GameSettings.aim_help)
 	drag_on(_world.world_to_cell(_world.get_global_mouse_position()), Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+	_world.fishing.pulling = _world.fishing.active and not _world.player.locked and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
+		or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_action_pressed("attack") or Input.is_action_pressed("interact"))
 	_wait -= delta
 	_idle += delta
 	if _idle > MOUSE_IDLE and not _holding \

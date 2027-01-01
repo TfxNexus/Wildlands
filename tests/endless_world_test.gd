@@ -131,8 +131,8 @@ func _fish_aboard(w: Node) -> void:
 	for i in 10:
 		await process_frame
 	_check(w.fishing.active, "the cast is not cut short")
-	w.fishing.catch_chance = 1.0
-	w.fishing.advance(Fishing.MAX_WAIT)
+	w.fishing.always_catch = true
+	w.fishing.advance(10.0)
 	for i in 240:
 		if _fish_count(w) > before:
 			break

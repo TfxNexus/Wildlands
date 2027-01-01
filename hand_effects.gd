@@ -358,7 +358,7 @@ func _icon_region() -> Rect2:
 ## Where the rod's tip is, out towards the water.
 func _rod_tip(to: Vector2, raise: float) -> Vector2:
 	var hand: Vector2 = _world.player.position + Player.CHEST
-	return hand + (to - hand).normalized() * 9.0 + Vector2(0, -7.0 - raise)
+	return hand + (to - hand).normalized() * 15.0 + Vector2(0, -9.0 - raise)
 
 
 func _draw_rod(tip: Vector2) -> void:
@@ -373,14 +373,15 @@ func _draw_line_out() -> void:
 	if not fishing.active:
 		return
 	var float_at := fishing.bobber_point()
-	var tip := _rod_tip(float_at, 5.0 * (1.0 - fishing.cast_share()))
+	var fight := fishing.phase == Fishing.Phase.FIGHT
+	var tip := _rod_tip(float_at, 2.0 + 5.0 * fishing.line if fight else 5.0 * (1.0 - fishing.cast_share()))
 	_draw_rod(tip)
-	draw_line(tip, float_at, Color(1, 1, 1, 0.8), 1.0)
+	draw_line(tip, float_at, Color(1, 1, 1, 0.8) if not fight or fishing.in_green() else Color("ff8a94"), 1.0)
 
 
 ## The rod whips up, the line comes back and the water splashes.
 func _draw_reel(t: float) -> void:
-	var water: Vector2 = _world.cell_to_world(_world.fishing.cell)
+	var water: Vector2 = _world.fishing.water()
 	var tip := _rod_tip(water, 7.0 * sin(t * PI))
 	_draw_rod(tip)
 	var end := water.lerp(tip, ease(t, 2.0))

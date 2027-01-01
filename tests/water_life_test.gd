@@ -139,13 +139,13 @@ func _run() -> void:
 			n += w.inventory.count(id)
 		return n
 	var before: int = count.call()
-	w.fishing.start(here + Vector2i(5, 8), w.player.position)
+	w.fishing.start(here + Vector2i(5, 6), w.cell_to_world(here + Vector2i(5, 4)))
 	w.fishing.cancel()
-	w._gathering.on_fishing_finished(false)
-	_check(count.call() == before + 2, "a cast at a shoal always bites, two fish")
+	w._gathering.on_fishing_finished(true)
+	_check(count.call() == before + 2, "a catch at a shoal brings two fish")
 	_check(shoal.is_dying(), "the shoal scatters")
 	w._gathering.on_fishing_finished(false)
-	_check(count.call() == before + 2, "with no shoal, a miss is still a miss")
+	_check(count.call() == before + 2, "a miss brings none")
 
 	print("Creative")
 	w.player.position = w.ground.map_to_local(here)

@@ -1,6 +1,7 @@
 class_name Player
 extends Node2D
 
+signal hooked        # the use or swing key while fishing
 signal interacted
 signal ate
 signal placed
@@ -431,7 +432,9 @@ func set_dead() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if dead or locked:
 		return
-	if event.is_action_pressed("interact"):
+	if fishing and (event.is_action_pressed("interact") or event.is_action_pressed("attack")):
+		hooked.emit()
+	elif event.is_action_pressed("interact"):
 		play_swing()
 		interacted.emit()
 	elif event.is_action_pressed("eat"):

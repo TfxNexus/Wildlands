@@ -172,21 +172,21 @@ func _fish(cell: Vector2i) -> void:
 		_world.hud.toast("Need a fishing rod (%s to craft)" % Keybinds.name_of("craft"))
 	elif not _world.fishing.active:
 		_world.fishing.start(cell, _world.player.position)
-		_world.hud.toast("Fishing... stand still")
+		_world.hud.toast("Wait until the float goes under, then click")
 
 
 func on_fishing_finished(caught: bool) -> void:
-	var water: Vector2 = _world.cell_to_world(_world.fishing.cell)
+	var water: Vector2 = _world.fishing.water()
 	_world.effects.use("reel", "")
-	# a float dropped near a shoal always gets a bite, and two fish (2.0)
-	var shoal: WaterCreature = _world.water_life.shoal_near(water) if _world.water_life != null else null
-	if not caught and shoal == null:
+	if not caught:
 		_world.hud.toast("It got away")
 		return
+	# near a shoal they bite at once, and two come up together (2.0)
+	var shoal: WaterCreature = _world.water_life.shoal_near(water) if _world.water_life != null else null
 	_world.audio.play("craft")
 	var fish: Array = []
 	for i in (2 if shoal != null else 1):
-		fish.append({"item": Catches.at(_world, _world.fishing.cell), "min": 1, "max": 1})
+		fish.append({"item": _world.fishing.fish if i == 0 and _world.fishing.fish != "" else Catches.at(_world, _world.fishing.cell), "min": 1, "max": 1})
 	_give(fish, water, true)
 	if shoal != null:
 		shoal.scatter()

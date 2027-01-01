@@ -1,8 +1,8 @@
 [
-	{"item": "fish", "waters": ["pond", "sea"], "weight": 10},
-	{"item": "trout", "waters": ["pond"], "biomes": ["grassland", "forest", "snow", "mountains"], "weight": 6},
-	{"item": "catfish", "waters": ["pond"], "biomes": ["swamp", "forest", "desert"], "weight": 6},
-	{"item": "sardine", "waters": ["sea"], "weight": 8},
-	{"item": "tuna", "waters": ["sea"], "deep": true, "rare": true, "weight": 2},
-	{"item": "cave_fish", "waters": ["cave"], "weight": 1}
+	{"item": "fish", "waters": ["pond", "sea"], "weight": 10, "pull": 0.2},
+	{"item": "trout", "waters": ["pond"], "biomes": ["grassland", "forest", "snow", "mountains"], "weight": 6, "pull": 0.4},
+	{"item": "catfish", "waters": ["pond"], "biomes": ["swamp", "forest", "desert"], "weight": 6, "pull": 0.55},
+	{"item": "sardine", "waters": ["sea"], "weight": 8, "pull": 0.15},
+	{"item": "tuna", "waters": ["sea"], "deep": true, "rare": true, "weight": 2, "pull": 0.9},
+	{"item": "cave_fish", "waters": ["cave"], "weight": 1, "pull": 0.5}
 ]

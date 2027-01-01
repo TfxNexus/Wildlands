@@ -99,7 +99,7 @@ static func _square(cell: Vector2i, good: bool) -> Dictionary:
 
 func _draw() -> void:
 	var mark := shown()
-	if mark.is_empty():
+	if mark.is_empty() or _world.fishing.active:   # the float is what you look at
 		return
 	if mark.has("plan"):
 		_draw_plan(mark["plan"], mark["piece"])
