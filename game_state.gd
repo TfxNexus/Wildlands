@@ -72,6 +72,7 @@ var boats: Array[Dictionary] = []   # yours, wherever they lie (boats.gd)
 var beacons: Array[Vector2i] = []    # lighthouses at sea that you lit (beacons.gd)
 var boat := 0            # the one you are on, 0 on the raft
 var riding := false      # in a mine cart (carts.gd)
+var rolling: Array = []  # carts on their way: [x, y, level, side x, side y, speed]
 var creative := false    # creative mode (creative.gd)
 var setup_creative := false
 var hardcore := false    # dying deletes the save, and beds don't bring you back
@@ -146,6 +147,7 @@ func new_run() -> void:
 	boat = 0
 	diving = false
 	riding = false
+	rolling = []
 	creative = false
 	hardcore = false
 	bed = NO_BED
@@ -250,6 +252,7 @@ func save_game() -> bool:
 		"beacons": Beacons.to_rows(),
 		"air": stats.air,
 		"riding": riding,
+		"rolling": rolling,
 		"slots": inventory.layout(),
 		"selected": inventory.selected,
 		"creative": creative,
@@ -415,6 +418,7 @@ func load_game() -> String:
 	beacons = Beacons.from_rows(data.get("beacons", []))
 	boat = int(data.get("boat", 0)) if boating and not diving else 0
 	riding = bool(data.get("riding", false))  # optional (2.7)
+	rolling = data.get("rolling", [])  # optional (3.2)
 	creative = bool(data.get("creative", false))
 	hardcore = bool(data["hardcore"])
 	bed = Levels.from_row(data["bed"])

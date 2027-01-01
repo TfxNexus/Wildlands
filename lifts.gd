@@ -3,6 +3,8 @@ extends RefCounted
 ## Lifts between levels (2.7, D-124): from the surface to the caves and on to the Deeps, up as well
 ## as down. You build one from above, and it digs its own station below: LIFT is a station with
 ## a shaft under it, LIFT_END the lowest one. Build on that one to go a level deeper.
+## You ride it by hand. With power it also takes goods: what a conveyor or hopper puts in comes out
+## at the other end of the shaft (machines.gd, D-154).
 
 const TOP := "LIFT"
 const END := "LIFT_END"
@@ -44,6 +46,24 @@ func problem(cell: Vector2i) -> String:
 			or type == _world.T.CAVE_CHEST or not _world.caves.place_at(below).is_empty():
 		return "Something is in the way below"
 	return ""
+
+
+## Where goods come out: from the top they go to the bottom, from anywhere else to the top.
+## Looks at what you built, so it works where the map isn't loaded.
+func far_end(cell: Vector2i) -> Vector2i:
+	var above := Levels.on(cell, Levels.of(cell) + 1)
+	if Levels.of(cell) < 0 and _is_built_top(above):
+		while Levels.of(cell) < 0 and _is_built_top(above):
+			cell = above
+			above = Levels.on(cell, Levels.of(cell) + 1)
+		return cell
+	while _is_built_top(cell):
+		cell = _below(cell)
+	return cell
+
+
+static func _is_built_top(cell: Vector2i) -> bool:
+	return GameState.places.has(cell) and int(GameState.places[cell][WorldData.OBJECT]) == TileDefs.id_of(TOP)
 
 
 ## Going down from the lowest station: the only thing it can be built on.
@@ -100,4 +120,5 @@ func _ride(cell: Vector2i, by: int) -> void:
 	var to := Levels.of(cell) + by
 	_world.audio.play("chop")
 	_world.caves.arrive(Levels.on(cell, to) + Vector2i.DOWN)
-	_world.hud.toast(["The surface", "The caves", "The Deeps"][-to], 2.0)
+	var waits: bool = not GameState.machines.get(Levels.on(cell, to), {}).get("out", []).is_empty()
+	_world.hud.toast(["The surface", "The caves", "The Deeps"][-to] + (". Goods wait in the lift: put a chest or conveyor beside it" if waits else ""), 3.5 if waits else 2.0)

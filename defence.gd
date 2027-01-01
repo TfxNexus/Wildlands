@@ -1,7 +1,7 @@
 class_name Defence
 extends Node2D
 ## What defends your land by itself (3.0, D-142): guard towers that shoot at enemies, spike traps
-## that hurt them and sticky traps that hold them up. You, your people and your animals walk over
+## that hurt them, sticky traps that hold them up, and shock traps that run on power (D-154). You, your people and your animals walk over
 ## traps unharmed. Numbers: "defence" in data/balance.json; reach and room for arrows of a tower
 ## are in data/tiles.json. Raids are in raids.gd.
 ##
@@ -11,13 +11,16 @@ const TICK := 1.0             # seconds between two looks for arrows
 const TOP := 46.0             # px over the ground where its arrows start
 const EMPTY := 1              # column of guard_tower.png
 const SPIKES_OUT := 0.6       # seconds
+const SHOCK_REACH := 24.0     # px: it jumps to others this near
 
 var _world: Node2D
 var _wait := 0.0
 var _reload := {}             # tower -> seconds until it can shoot again
 var _hurt := {}               # id of a creature -> seconds until spikes hurt it again
 var _was := {}                # id of a creature -> where it stood a moment ago
-var _out := {}                # spike trap -> seconds its spikes stay out
+var _out := {}                # spike trap -> seconds its spikes stay out. Or a shock trap its flash
+var _charge := {}             # shock trap -> seconds at full power until it is ready again
+var _stunned := {}            # id of a creature -> seconds it can't move
 
 
 func _init(world: Node2D) -> void:
@@ -38,6 +41,8 @@ func column(cell: Vector2i) -> int:
 	if room(_world.get_tile(cell)) > 0:
 		return 0 if int(GameState.towers.get(cell, 0)) > 0 else EMPTY
 	var left := float(_out.get(cell, 0.0))
+	if trap(_world.get_tile(cell)) == "shock":
+		return 2 if left > 0.0 else int(_world.power != null and not is_charging(cell) and _world.power.runs(cell))
 	return 0 if left <= 0.0 else 2 if left > SPIKES_OUT * 0.3 else 1
 
 
@@ -50,6 +55,10 @@ func _on_tile_changed(cell: Vector2i, _old: int, new: int) -> void:
 		GameState.towers.erase(cell)
 		if left > 0:
 			_world.drops.spawn("arrow", left, 0, _world.cell_to_world(cell))
+
+
+func is_charging(cell: Vector2i) -> bool:
+	return _charge.has(cell)
 
 
 # --- Your hands -------------------------------------------------------------------------------
@@ -106,9 +115,15 @@ func advance(delta: float) -> void:
 		_out[cell] -= delta
 		if not _show(cell) or _out[cell] <= 0.0:
 			_out.erase(cell)
+	for cell: Vector2i in _charge.keys():
+		_charge[cell] -= delta * _world.power.share(cell)
+		if _charge[cell] <= 0.0:
+			_charge.erase(cell)
+			_show(cell)
 	var all := foes()
 	if all.is_empty():
 		_was.clear()
+		_stunned.clear()
 		_hurt.clear()
 		return
 	_trap(all, delta)
@@ -156,6 +171,10 @@ func _trap(all: Array, delta: float) -> void:
 		_hurt[id] -= delta
 		if _hurt[id] <= 0.0:
 			_hurt.erase(id)
+	for id: int in _stunned.keys():
+		_stunned[id] -= delta
+		if _stunned[id] <= 0.0:
+			_stunned.erase(id)
 	var now := {}
 	for one: Creature in all:
 		if one.is_dying():
@@ -163,7 +182,11 @@ func _trap(all: Array, delta: float) -> void:
 		var id := one.get_instance_id()
 		var cell: Vector2i = _world.cell_of(one)
 		var kind := trap(_world.get_tile(cell))
-		if kind == "sticky" and _was.has(id):
+		if kind == "shock" and not _charge.has(cell) and _world.power.runs(cell):
+			_shock(cell, one, all)
+		if _stunned.has(id) and _was.has(id):
+			one.position = _was[id]
+		elif kind == "sticky" and _was.has(id):
 			one.position = (_was[id] as Vector2).lerp(one.position, Balance.num("defence", "sticky"))
 		elif kind == "spikes" and not _hurt.has(id):
 			_hurt[id] = Balance.num("defence", "spikes_every")
@@ -175,10 +198,22 @@ func _trap(all: Array, delta: float) -> void:
 	_was = now
 
 
-## The picture of a spike trap. False if it is gone.
+## Everyone near the one who stepped on it gets the shock too, and stands still for a moment.
+func _shock(cell: Vector2i, first: Creature, all: Array) -> void:
+	_charge[cell] = Balance.num("defence", "shock_charge")
+	_out[cell] = SPIKES_OUT
+	_show(cell)
+	_world.audio.play("mine", 1.8)
+	for one: Creature in all:
+		if not one.is_dying() and one.level == first.level and one.position.distance_to(first.position) <= SHOCK_REACH:
+			_stunned[one.get_instance_id()] = Balance.num("defence", "stun")
+			one.hurt(int(Balance.num("defence", "shock")))
+
+
+## The picture of a spike or shock trap. False if it is gone.
 func _show(cell: Vector2i) -> bool:
 	var sprite: Sprite2D = _world._chunks.objects.get(cell)
-	if sprite == null or trap(_world.get_tile(cell)) != "spikes":
+	if sprite == null or not trap(_world.get_tile(cell)) in ["spikes", "shock"]:
 		return false
 	sprite.region_rect.position.x = column(cell) * sprite.region_rect.size.x
 	return true

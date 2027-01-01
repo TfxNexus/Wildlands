@@ -10,6 +10,17 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Powered doors, lifts, carts and traps (3.2)**
+- **Electric doors** open with power and shut without, or the other way round. Raiders can't hack through them.
+- **Pressure plates** switch a line on while someone stands on them.
+- **Electric rails** drive carts on, send them off from the end of a track and stop them without power. Chest carts go to and fro between two hoppers by themselves.
+- **Shock traps** hurt and stun enemies, and the shock jumps to others close by.
+- **Lifts** carry goods up and down the whole shaft when they have power, and carry the power down too. You still ride them by hand.
+- Harvester, electric sprinkler and guard tower moved to the "Camp" tab.
+- Carts, doors and machines go on far away from you and while you sleep, and a cart on its way goes on after saving and loading.
+- Big conveyor lines cost the PC about a sixth of what they did.
+- Creative mode: "Powered things".
+
 **Machines (3.2)**
 - **Conveyors:** drag them the way they should run. They carry whatever you throw on them, go round corners, and carry you too. R turns one.
 - **Hoppers** take things out of a chest or machine and hand them on. Right click with an item to let only that through.

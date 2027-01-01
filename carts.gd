@@ -4,6 +4,8 @@ extends RefCounted
 ## that stands still is a tile on them, so it is saved, broken and opened like anything else you
 ## build. While it rolls it is a Roll here. You ride a mine cart (right click it), and walking
 ## against any cart, or running into it with yours, pushes it along with all that is in it.
+## Electric rails (D-154) speed up what rolls over them while they have power, and stop it when they
+## have none. A cart that stands on one sets off by itself, once nothing more is loaded into it.
 ## Numbers: "cart" in data/balance.json. Pictures: tools/draw_mine_things.py.
 
 const RAILS := "RAILS"
@@ -16,6 +18,8 @@ const FLOOR := 5.0             # px above the rails: you stand on it
 const CREEP := 24.0            # px a second: to the middle of a tile, where it stops
 const LEAN := 0.35             # how much of your direction has to point along the track
 const AHEAD := 12.0            # px in front of your feet where a cart is pushed
+const LOOK := 0.25             # seconds between two looks at the carts on electric rails
+const HEARD := 200.0           # px: further away you don't hear it
 const NOWHERE := Vector2i(2147483647, 0)
 
 ## A cart on the move: on its way over a tile, from one side to another.
@@ -61,6 +65,10 @@ var _back := Sprite2D.new()
 var _front := Sprite2D.new()   # its near side goes over your legs
 var _pushed := 0.0
 var _hit := {}                 # creature -> when it was last run into
+var _stands := {}              # cart on an electric rail -> seconds it has stood there
+var _since := {}               # the same, however often something was put in
+var _heading := {}             # the same -> the side it was going to
+var _look := 0.0
 
 
 func _init(world: Node2D) -> void:
@@ -91,7 +99,66 @@ func _on_tile_changed(cell: Vector2i, _was: int, _now: int) -> void:
 # --- The track ------------------------------------------------------------------------------
 
 func has_rails(cell: Vector2i) -> bool:
-	return _world.cover_at(cell) == TileDefs.id_of(RAILS)
+	if Levels.is_cave(cell) and not _world._grid.has(cell) and not GameState.places.has(cell):
+		_world.map.ensure(cell)
+	return TileDefs.get_def(_world.cover_at(cell)).get("cover", -1) == ChunkRenderer.RAILS
+
+
+## 0 for plain rails, 1 for electric ones without power, 2 with.
+func electric(cell: Vector2i) -> int:
+	if not _world.power.device(cell).has("rail"):
+		return 0
+	return 2 if _world.power.runs(cell) else 1
+
+
+## Is there a cart on this rail? Only then does it take power.
+func is_on(cell: Vector2i) -> bool:
+	return _stands.has(cell) or _roll_on(cell) != null
+
+
+## Something was put into it or taken out: it waits a little longer.
+func touched(cell: Vector2i) -> void:
+	if _stands.has(cell):
+		_stands[cell] = 0.0
+
+
+## Carts on electric rails set off: on the way they were going, or back from the end of the track.
+func _send_off() -> void:
+	var now := {}
+	for cell: Vector2i in GameState.power:
+		if not _world.power.device(cell).has("rail") or not is_cart(_tile(cell)):
+			continue
+		now[cell] = float(_stands.get(cell, -LOOK)) + LOOK if electric(cell) == 2 else 0.0
+		_since[cell] = float(_since.get(cell, 0.0)) + LOOK if electric(cell) == 2 else 0.0
+	_stands = now
+	for cell: Vector2i in _since.keys():
+		if not now.has(cell):
+			_heading.erase(cell)
+			_since.erase(cell)
+	for cell: Vector2i in now:
+		if (now[cell] < Balance.num("cart", "station") and _since[cell] < Balance.num("cart", "station_most")) or (_world.storage_menu.is_open and _world.storage_menu.cell == cell):
+			continue
+		var ways := sides(cell)
+		if not ways.is_empty() and shove(cell, _heading[cell] if _heading.has(cell) and _heading[cell] in ways else ways[0], Balance.num("cart", "push_speed")):
+			_stands.erase(cell)
+			_since.erase(cell)
+
+
+## The topmost thing on a tile. The land is not loaded for it: carts go on far away too, where
+## GameState.places knows all that you built. Only old mines underground have rails of their own.
+func _tile(cell: Vector2i) -> int:
+	if not _world._grid.has(cell) and GameState.places.has(cell) and WorldData.top(GameState.places[cell]) != WorldData.NOTHING:
+		return WorldData.top(GameState.places[cell])
+	return _world.get_tile(cell)
+
+
+## Puts a cart on a tile, or takes it away (NOTHING).
+func _put(cell: Vector2i, type: int) -> void:
+	if not _world._grid.has(cell) and GameState.places.has(cell) and int(GameState.places[cell][WorldData.COVER]) != WorldData.NOTHING:
+		GameState.places[cell][WorldData.OBJECT] = type
+		_world.machines.note_change(cell)
+	else:
+		_world.set_tile(cell, type if type != WorldData.NOTHING else _world.data.below_top(cell))
 
 
 ## The tile the rails go on to on this side, also into a tunnel and out of it, or NOWHERE.
@@ -151,7 +218,7 @@ func _way_on(cell: Vector2i, from: Vector2i, steer: Vector2) -> Vector2i:
 
 ## Is there no room for a cart? Another one, a wall, a rock that fell on the track.
 func _is_blocked(cell: Vector2i) -> bool:
-	return not TileDefs.is_walkable(_world.get_tile(cell)) or _roll_on(cell) != null
+	return not TileDefs.is_walkable(_tile(cell)) or _roll_on(cell) != null
 
 
 func _roll_on(cell: Vector2i) -> Roll:
@@ -166,12 +233,12 @@ func _roll_on(cell: Vector2i) -> Roll:
 ## A cart that stands still, taken off the map with what is in it, about to go to side `to`.
 func _lift_off(cell: Vector2i, to: Vector2i) -> Roll:
 	var roll := Roll.new()
-	roll.type = _world.get_tile(cell)
+	roll.type = _tile(cell)
 	roll.cell = cell
 	roll.box = GameState.storage.get(cell)
 	GameState.storage.erase(cell)
 	_face(roll, to)
-	_world.set_tile(cell, _world.data.below_top(cell))
+	_put(cell, WorldData.NOTHING)
 	return roll
 
 
@@ -192,7 +259,11 @@ func _face(roll: Roll, to: Vector2i) -> void:
 func _set_down(roll: Roll) -> void:
 	if roll.picture != null:
 		roll.picture.queue_free()
-	_world.set_tile(roll.cell, roll.type)
+	_put(roll.cell, roll.type)
+	if electric(roll.cell) > 0:
+		_heading[roll.cell] = roll.to
+		_stands[roll.cell] = 0.0
+		_since[roll.cell] = 0.0
 	if roll.box != null:
 		GameState.storage[roll.cell] = roll.box
 
@@ -200,9 +271,9 @@ func _set_down(roll: Roll) -> void:
 ## Gives the cart on a tile a push towards one side. False if it can't go there.
 func shove(cell: Vector2i, way: Vector2i, speed: float) -> bool:
 	var next := _beside(cell, way)
-	if not is_cart(_world.get_tile(cell)) or next == NOWHERE:
+	if not is_cart(_tile(cell)) or next == NOWHERE:
 		return false
-	if _is_blocked(next) and not (is_cart(_world.get_tile(next)) and shove(next, way, speed)):
+	if _is_blocked(next) and not (is_cart(_tile(next)) and shove(next, way, speed)):
 		return false   # a row of carts goes together
 	var roll := _lift_off(cell, way)
 	roll.speed = speed
@@ -233,7 +304,8 @@ func push(way: Vector2i, delta: float) -> bool:
 func _advance(roll: Roll, far: float, steer: Vector2) -> void:
 	while far > 0.0:
 		var middle := roll.length() / 2.0
-		var next := NOWHERE if roll.ends else _beside(roll.cell, roll.to)
+		var held := roll != mine and electric(roll.cell) == 1   # yours you can pull over it
+		var next := NOWHERE if roll.ends or held else _beside(roll.cell, roll.to)
 		var stops := next == NOWHERE or _is_blocked(next)
 		var room := (maxf(middle - roll.along, 0.0) if stops else roll.length() - roll.along)
 		if far < room:
@@ -255,9 +327,9 @@ func _advance(roll: Roll, far: float, steer: Vector2) -> void:
 
 
 func _bump(roll: Roll, next: Vector2i) -> void:
-	if roll.speed > Balance.num("cart", "push_speed") * 0.5:
+	if roll.speed > Balance.num("cart", "push_speed") * 0.5 and _world.sees(roll.cell) and _world.cell_to_world(roll.cell).distance_to(_world.player.position) < HEARD:
 		_world.audio.play("mine")
-	if next != NOWHERE and is_cart(_world.get_tile(next)):
+	if next != NOWHERE and is_cart(_tile(next)):
 		shove(next, roll.to, roll.speed)
 	roll.speed = 0.0
 
@@ -270,9 +342,15 @@ func _settle(roll: Roll, delta: float) -> bool:
 
 ## Every frame: the carts that roll by themselves.
 func update(delta: float) -> void:
+	_look += delta
+	if _look >= LOOK:
+		_look = 0.0
+		_send_off()
 	for roll: Roll in _rolling.duplicate():
 		if roll.speed > 0.0:
 			roll.speed = maxf(0.0, roll.speed - Balance.num("cart", "friction") * delta)
+			if electric(roll.cell) == 2:
+				roll.speed = _faster(roll.speed, delta)
 			_advance(roll, roll.speed * delta, Vector2.ZERO)
 			_run_into(roll)
 		elif _settle(roll, delta):
@@ -280,6 +358,10 @@ func update(delta: float) -> void:
 			_set_down(roll)
 			continue
 		_show(roll)
+
+
+func _faster(speed: float, delta: float) -> float:
+	return minf(Balance.num("cart", "speed"), speed + Balance.num("cart", "boost") * delta)
 
 
 func _column(roll: Roll) -> int:
@@ -310,11 +392,36 @@ func _run_into(roll: Roll) -> void:
 		roll.speed *= 0.7
 
 
-## All that rolls is put down where it is, for saving.
+## All that rolls is put down where it is.
 func settle() -> void:
 	for roll: Roll in _rolling:
 		_set_down(roll)
 	_rolling.clear()
+
+
+## For a save: every cart is on the map for a moment, and GameState.rolling tells where it was going.
+func put_down() -> void:
+	GameState.rolling = []
+	for roll: Roll in _rolling:
+		_put(roll.cell, roll.type)
+		if roll.box != null:
+			GameState.storage[roll.cell] = roll.box
+		GameState.rolling.append(Levels.to_row(roll.cell) + [roll.to.x, roll.to.y, roll.speed])
+
+
+## And on they go.
+func pick_up() -> void:
+	for roll: Roll in _rolling:
+		GameState.storage.erase(roll.cell)
+		_put(roll.cell, WorldData.NOTHING)
+
+
+## After loading: what was on its way goes on.
+func _roll_on_again() -> void:
+	var rows := GameState.rolling
+	GameState.rolling = []
+	for row: Array in rows:
+		shove(Levels.from_row(row), Vector2i(int(row[3]), int(row[4])), clampf(float(row[5]), 0.0, Balance.num("cart", "speed")))
 
 
 # --- Riding ---------------------------------------------------------------------------------
@@ -342,6 +449,7 @@ func _take_seat(roll: Roll) -> void:
 
 ## You were in a cart when the game was saved.
 func restore() -> void:
+	_roll_on_again()
 	if not GameState.riding:
 		return
 	GameState.riding = false
@@ -398,6 +506,8 @@ func carry(dir: Vector2, delta: float) -> void:
 	else:
 		mine.speed = minf(Balance.num("cart", "speed"), mine.speed + Balance.num("cart", "pull") * delta)
 	if mine.speed > 0.0:
+		if electric(mine.cell) == 2 and dir.dot(mine.heading()) >= -LEAN:
+			mine.speed = _faster(mine.speed, delta)
 		_advance(mine, mine.speed * delta, dir)
 		_run_into(mine)
 	elif dir == Vector2.ZERO:
@@ -435,6 +545,6 @@ func _carry_player() -> void:
 
 ## Why this can't go on a cell, or "" when that is not up to the rails.
 func problem(id: String, cell: Vector2i) -> String:
-	if id == "rails":
+	if id.ends_with("rails"):
 		return "Rails belong on the ground" if _world.storeys.has(cell) or _world.storeys.is_gap(cell) else ""
 	return "" if has_rails(cell) else "A cart goes on rails"

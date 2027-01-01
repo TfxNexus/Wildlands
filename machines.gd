@@ -73,6 +73,16 @@ func is_node(cell: Vector2i) -> bool:
 	return GameState.belts.has(cell) or GameState.machines.has(cell) or is_store(cell) or _world.power.device(cell).get("from", "") == "fuel"
 
 
+## Something changed on this cell: the conveyors round it look again where they lead to.
+func note_change(cell: Vector2i) -> void:
+	var levels := [Levels.of(cell)] if Levels.is_cave(cell) else range(Levels.HIGHEST + 1)
+	for level: int in levels:
+		var there := Levels.on(cell, level)
+		_ahead.erase(there)
+		for step: Vector2i in _world.DIRS4:
+			_ahead.erase(there + step)
+
+
 func is_working(cell: Vector2i) -> bool:
 	return _working.has(cell)
 
@@ -223,14 +233,14 @@ func place(cell: Vector2i) -> bool:
 
 
 func _on_tile_changed(cell: Vector2i, old: int, new: int) -> void:
-	_ahead.clear()
+	note_change(cell)
 	var what: String = TileDefs.get_def(new).get("machine", "")
 	if what == "":
 		if GameState.machines.has(cell):
-			_empty(cell)
+			_empty(cell, TileDefs.get_def(old).get("machine", "") == "lift")
 			GameState.machines.erase(cell)
 			_working.erase(cell)
-	elif not GameState.machines.has(cell) or old != new:
+	elif not GameState.machines.has(cell) or (old != new and what != "lift"):   # a lift that goes deeper keeps its load
 		GameState.machines[cell] = fresh()
 		if what == "hopper":   # it was drawn a moment ago, before this was known
 			GameState.machines[cell]["way"] = _hopper_way(cell)
@@ -259,13 +269,15 @@ func _hopper_way(cell: Vector2i) -> int:
 
 
 ## What is in a machine comes back to you.
-func _empty(cell: Vector2i) -> bool:
+func _empty(cell: Vector2i, lift: bool = false) -> bool:
 	var things := {}
 	var mine: Dictionary = GameState.machines[cell]
 	for row: Array in mine["out"]:
 		things[row[0]] = int(things.get(row[0], 0)) + 1
 	for id: String in mine["in"]:
 		things[id] = int(things.get(id, 0)) + int(mine["in"][id])
+	if lift and mine["doing"] != "":
+		things[mine["doing"]] = int(things.get(mine["doing"], 0)) + 1
 	mine["out"] = []
 	mine["in"] = {}
 	if not things.is_empty():
@@ -300,7 +312,8 @@ func _step() -> void:
 				_working[cell] = true
 			else:
 				_working.erase(cell)
-			_world.redraw(cell)
+			if kind(cell) != "lift":
+				_world.redraw(cell)
 
 
 ## The one in front goes first, so a full line moves as one.
@@ -343,6 +356,7 @@ func hand_to(cell: Vector2i, id: String, quality: int, way: int) -> bool:
 			return false
 		GameState.storage[cell] = slots
 		_world.settlers._changed(cell)
+		_world.carts.touched(cell)
 		return true
 	return Power.fuel_of(id) > 0.0 and _world.power.feed(cell, id)
 
@@ -361,6 +375,13 @@ func _accept(cell: Vector2i, id: String, quality: int) -> bool:
 				return true
 			if mine["out"].size() >= ROOM:   # what it can't use goes on with the rest
 				return false
+		"lift":
+			if mine["doing"] != "":
+				return false
+			mine["doing"] = id
+			mine["many"] = quality
+			mine["work"] = 0.0
+			return true
 		"hopper":
 			if not mine["out"].is_empty() or (mine["only"] != "" and mine["only"] != id):
 				return false
@@ -408,6 +429,7 @@ func _run(cell: Vector2i) -> bool:
 		return true
 	mine["work"] = 0.0
 	match what:
+		"lift": _send(cell, mine)
 		"miner", "saw": _find(cell, mine)
 		"furnace": _finish(mine)
 		"harvest": _harvest(cell, mine)
@@ -417,6 +439,8 @@ func _run(cell: Vector2i) -> bool:
 ## Is there something to do? Only then does it take power. A furnace starts here.
 func has_work(cell: Vector2i) -> bool:
 	var mine: Dictionary = GameState.machines[cell]
+	if kind(cell) == "lift":
+		return mine["doing"] != "" and _has_room(_world.lifts.far_end(cell))
 	if mine["out"].size() >= ROOM:
 		return false
 	match kind(cell):
@@ -425,6 +449,16 @@ func has_work(cell: Vector2i) -> bool:
 		"harvest": return _ripe(cell) != NONE
 		"sprinkle": return true
 	return false
+
+
+func _has_room(cell: Vector2i) -> bool:
+	return GameState.machines.has(cell) and GameState.machines[cell]["out"].size() < ROOM
+
+
+## What was put into a lift comes out at the other end of its shaft.
+func _send(cell: Vector2i, mine: Dictionary) -> void:
+	GameState.machines[_world.lifts.far_end(cell)]["out"].append([mine["doing"], int(mine["many"])])
+	mine["doing"] = ""
 
 
 ## More ore or trees around: faster, up to full speed.
@@ -537,7 +571,7 @@ func _put_out(cell: Vector2i, mine: Dictionary) -> void:
 	for belts: bool in [true, false]:
 		for way in 4:
 			var next := _beside(cell, way)
-			if next != NONE and GameState.belts.has(next) == belts and (belts or is_store(next)) \
+			if next != NONE and GameState.belts.has(next) == belts and (belts or is_store(next) or (kind(next) == "lift" and kind(cell) != "lift")) \
 					and hand_to(next, mine["out"][0][0], mine["out"][0][1], way):
 				mine["out"].pop_front()
 				return
@@ -573,6 +607,7 @@ func _pull(cell: Vector2i, mine: Dictionary, ahead: Vector2i) -> Array:
 		for slot: Variant in GameState.storage.get(behind, []):
 			if slot != null and wanted.call(slot[0]):
 				var id: String = slot[0]
+				_world.carts.touched(behind)
 				return [id, _world.settlers.take_from(behind, id, 1)[1]]
 		return []
 	var spot: Vector2i = cell + _world.DIRS4[back]
@@ -591,6 +626,8 @@ func _has_use(ahead: Vector2i, id: String) -> bool:
 		return melts(id) and int(GameState.machines[ahead]["in"].get(id, 0)) < ENOUGH
 	if is_store(ahead):
 		return _may_hold(ahead, id)
+	if kind(ahead) == "lift":
+		return GameState.machines[ahead]["doing"] == ""
 	return kind(ahead) == "hopper" or Power.fuel_of(id) > 0.0
 
 
@@ -611,7 +648,7 @@ func use(cell: Vector2i) -> bool:
 		_drop_load(cell)
 		_world.audio.play("click")
 		return true
-	if not GameState.machines.has(cell):
+	if not GameState.machines.has(cell) or kind(cell) == "lift":   # you ride that one (lifts.gd)
 		return false
 	_world.effects.pop(_world._chunks.objects.get(cell))
 	var mine: Dictionary = GameState.machines[cell]
@@ -687,7 +724,10 @@ func push(at: Vector2) -> Vector2:
 
 ## Which picture of a machine to show (chunk_renderer.gd).
 func column(cell: Vector2i) -> int:
-	return GameState.machines[cell]["way"] if kind(cell) == "hopper" else int(is_working(cell))
+	match kind(cell):
+		"hopper": return GameState.machines[cell]["way"]
+		"lift": return 0
+	return int(is_working(cell))
 
 
 func _process(_delta: float) -> void:
@@ -829,6 +869,9 @@ static func from_rows(rows: Array, places: Dictionary) -> Dictionary:
 				if typeof(thing) == TYPE_ARRAY and thing.size() == 2 and typeof(thing[0]) == TYPE_STRING and ItemDefs.has_item(thing[0]):
 					mine["out"].append([thing[0], clampi(int(_number(thing[1])), 0, 2)])
 		out[cell] = mine
+	for cell: Vector2i in places:   # lifts of an older save
+		if not out.has(cell) and int(places[cell][WorldData.OBJECT]) != WorldData.NOTHING and TileDefs.get_def(int(places[cell][WorldData.OBJECT])).get("machine", "") == "lift":
+			out[cell] = fresh()
 	return out
 
 

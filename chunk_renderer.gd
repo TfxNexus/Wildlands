@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "power_big", "power_small", "machines", "electric_sprinkler", "settlement", "guard_tower", "defence", "trade", "works", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "power_big", "power_small", "machines", "electric_sprinkler", "settlement", "guard_tower", "defence", "signals", "electric_door", "trade", "works", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const RAILS := 6         # "cover" of the rails, which only join each other (carts.gd)
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
@@ -564,7 +564,7 @@ func _cover_at(cell: Vector2i) -> Vector2i:
 		return Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT)
 	var mask := 0
 	if def["cover"] == RAILS:
-		return Vector2i(_world.carts.mask(cell) if _world.carts != null else 0, RAILS * 4)
+		return Vector2i(_world.carts.mask(cell) if _world.carts != null else 0, RAILS * 4 + (_world.carts.electric(cell) if def.has("power") and _world.carts != null else 0))
 	var field := def.has("field")   # fields join fields, paths join paths and floors
 	for i in 4:
 		var next: int = _world.cover_at(cell + _world.DIRS4[i])
@@ -666,6 +666,9 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 			sheet_name = "climbs_tall"
 	elif def.has("door"):
 		col = _door_column(cell)
+	elif sheet_name == "electric_door":
+		row = 0
+		col = _door_column(cell) + int(def["walkable"])
 	elif def.has("joins"):
 		col += join_mask(cell, _world.get_tile(cell))
 	elif def.has("turns"):
@@ -782,7 +785,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 func preview(cell: Vector2i, type: int, also: Dictionary = {}) -> Dictionary:
 	var def := TileDefs.get_def(type)
 	if not def.has("object"):
-		var at := Vector2i(0, int(def.get("cover", 0)) * 4)
+		var at := Vector2i(0, int(def.get("cover", 0)) * 4 + int(def.has("power")))
 		if not def.has("cover"):
 			at = Vector2i(posmod(cell.x, FLOOR_REPEAT), posmod(cell.y, FLOOR_REPEAT) + int(def.get("floor", 0)) * FLOOR_REPEAT)
 		return {"texture": load("res://assets/art/paths.png" if def.has("cover") else TileArt.FLOOR_PATH),
@@ -794,14 +797,14 @@ func preview(cell: Vector2i, type: int, also: Dictionary = {}) -> Dictionary:
 	var col := int(art["col"])
 	if sheet_name in ["walls", "windows", "fences", "halfwalls"]:
 		col = wall_mask(cell, type, also)
-	elif def.has("door"):
+	elif def.has("door") or sheet_name == "electric_door":
 		col = _door_column(cell, type)
 	elif def.has("joins"):
 		col += join_mask(cell, type, also)
 	elif def.has("turns"):
 		col += _world.furniture.way_for(cell, type)
 	var size := Vector2(_sheet(sheet_name)["cell"], _sheets[sheet_name].get("high", _sheets[sheet_name]["cell"]))
-	return {"texture": _sheets[sheet_name]["texture"], "region": Rect2(Vector2(col, int(art["row"])) * size, size),
+	return {"texture": _sheets[sheet_name]["texture"], "region": Rect2(Vector2(col, 0 if sheet_name == "electric_door" else int(art["row"])) * size, size),
 		"area": Rect2(foot_of(cell, sheet_name) + Vector2(-size.x / 2.0, 2.0 - size.y), size)}
 
 

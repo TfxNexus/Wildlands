@@ -39,6 +39,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../machines.png` | 240×320 | 48×64 px cells, the tile at the bottom in the middle. Auto-miner, sawmill, auto-furnace, harvester (still, 4 at work), hopper (giving north, east, south, west) |
 | `../electric_sprinkler.png` | 240×48 | 48 px cells: 4 steps of the turning head, then without power |
 | `../conveyor.png` | 192×64 | 16 px cells. A row for each way it runs (north, east, south, west); straight, fed from its left, fed from its right, 4 steps of moving each |
+| `../signals.png` | 72×48 | 24 px cells. Rows: pressure plate (up, down), shock trap (dark, charged, flash). `tools/draw_signals.py` |
+| `../electric_door.png` | 96×34 | 24×34 px cells as in `doors.png`: shut, open, and the same in a wall that runs north-south |
 | `../seabed.png` | 128×736 | 32 x 32 px cells, a row for each thing on the bottom, 4 steps of swaying across; the foot 23 px from the top. Everything under water is drawn as usual, then mixed with the blue of the water, without black lines (`wet()`). `tools/draw_seabed.py` |
 | `../sunken.png` | 288×80 | 96 x 80 px cells: three sunken ships. `tools/draw_seabed.py` |
 | `../sea_floor.png` | 256×128 | The ground under water, two pieces that repeat without a seam: pale sand, dark silt. `diving.gd` mixes them by how much light gets down. `tools/draw_diving.py` (also the icons of the gear) |
@@ -95,7 +97,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `waterfall.png` | 192×72 | Four frames of 48×72 side by side: a fall two tiles wide and two high, edge at y 14, foam at y 47 (`draw_waterfall.py`) |
 | `river_in.png` | 128×160 | River in a cave mouth, 32×40 cells laid over `mouths.png`: 4 frames across; rows: no bank, left, right, both. Cut from `water.png` and `foam.png`, so run `draw_waterfall.py` again when those change |
 | `digging.png` | 64×144 | Columns: three dig stages and the hole. One row per natural terrain (1 to 9), so the soil fits the ground |
-| `paths.png` | 256×960 | Fifteen covers (stepping stones, boardwalk, cobbles, bricks, white and blue bricks, rails, tilled soil dry and wet for good soil, sand, mud and clay), 4 rows each: the quarters of a pattern of 2 × 2 tiles. Columns: the sides where the path goes on (1 north, 2 east, 4 south, 8 west). `draw_paths.py`, which also makes the icons |
+| `paths.png` | 256×960 | Fifteen covers (stepping stones, boardwalk, cobbles, bricks, white and blue bricks, rails (plain, electric without and with power, plain again), tilled soil dry and wet for good soil, sand, mud and clay), 4 rows each: the quarters of a pattern of 2 × 2 tiles. Columns: the sides where the path goes on (1 north, 2 east, 4 south, 8 west). `draw_paths.py`, which also makes the icons |
 | `raft.png` | 192×96 | 32 px cells, loaded by `boat.gd`. Columns: raft, 4 paddle frames, paddle laid on deck. Rows: down, up, side facing right (mirrored for left) |
 | `bobber.png` | 8×8 | Fishing float |
 | `leaf.png`, `snowflake.png`, `sand_grain.png` | tiny | Particles |

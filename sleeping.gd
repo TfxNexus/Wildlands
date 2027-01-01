@@ -70,7 +70,10 @@ func pass_night() -> void:
 			var seconds := minf(MACHINE_STEP, left - part * FIELD_STEP - i * MACHINE_STEP)
 			if seconds > 0.0:
 				_world.power.advance(seconds)
-				_world.machines.advance(seconds)
+				for k in ceili(seconds):   # carts load and unload in between
+					_world.machines.advance(minf(1.0, seconds - k))
+					for n in 4:
+						_world.carts.update(0.25)
 	_world.keeping.advance(left)
 	_world.seabed.advance(left)
 	_world.kitchen.advance(left)

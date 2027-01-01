@@ -1,11 +1,11 @@
 class_name Power
 extends Node2D
 ## Power (3.2, D-152): water wheels, windmills, solar panels and burners make it, wires carry it,
-## batteries keep it, and lamps (later: machines) use it. What touches, by wires or side by side,
+## batteries keep it, and lamps, machines, doors, lifts, rails and traps (D-154) use it. What touches, by wires or side by side,
 ## is one line: everything on it shares. Too little power makes lamps dimmer and machines slower.
 ##
 ## "power" in data/tiles.json says what a tile does: {"from": "water", "wind", "sun" or "fuel",
-## "makes"}, {"needs"}, {"holds"} or {"switch"}. Numbers: "power" in data/balance.json.
+## "makes"}, {"needs"}, {"holds"} or {"switch"}; also "door", "lift", "rail" (a cover), "plate". Numbers: "power" in data/balance.json.
 ##
 ## GameState.wires: cell -> true. Wires lie beside the map, like roofs, so they run under walls too.
 ## GameState.power: cell -> {"on", "fuel", "charge", "makes"}. Time passes for all of them wherever
@@ -21,6 +21,9 @@ const DUSK := 0.3              # how dark the sky is when lamps come on by thems
 const MOST_AT_ONCE := 5        # pieces of fuel in one go
 const ALIVE := Color("8ef07a")
 const DEAD := Color("ff5466")
+const ENOUGH := 0.25           # of its power, and a door, rail or trap works
+const PLATE_LOOK := 0.1        # seconds between two looks at who stands on a plate
+const PLATE_HOLD := 3.0        # seconds a plate stays down after you left it
 
 ## One line: all that is joined.
 class Net:
@@ -44,6 +47,8 @@ var _level_of := {}            # batteries -> the picture shown
 var _over := Node2D.new()      # the wires over everything, while you lay them
 var _sheet: Texture2D
 var _drawn_for := []
+var _plates := {}              # pressure plate -> seconds until it comes up again
+var _plate_wait := 0.0
 
 
 func _init(world: Node2D) -> void:
@@ -69,7 +74,15 @@ static func def_of(tile: int) -> Dictionary:
 
 ## What a cell does for power, {} if nothing. Also where the map isn't loaded.
 func device(cell: Vector2i) -> Dictionary:
-	return def_of(int(GameState.places[cell][WorldData.OBJECT])) if GameState.power.has(cell) and GameState.places.has(cell) else {}
+	return def_in(GameState.places[cell]) if GameState.power.has(cell) and GameState.places.has(cell) else {}
+
+
+## The same for a place [ground, cover, object]: a cart may stand on an electric rail.
+static func def_in(place: Array) -> Dictionary:
+	for slot: int in [WorldData.OBJECT, WorldData.COVER]:
+		if int(place[slot]) != WorldData.NOTHING and not def_of(int(place[slot])).is_empty():
+			return def_of(int(place[slot]))
+	return {}
 
 
 ## Something that wires join: a wire, or a machine.
@@ -85,6 +98,11 @@ func is_lit(cell: Vector2i) -> bool:
 func share(cell: Vector2i) -> float:
 	_join_up()
 	return _net_of[cell].share if _net_of.has(cell) else 0.0
+
+
+## Has it got enough power to do anything at all?
+func runs(cell: Vector2i) -> bool:
+	return share(cell) > ENOUGH
 
 
 func net_at(cell: Vector2i) -> Net:
@@ -219,12 +237,15 @@ func place(cell: Vector2i) -> bool:
 
 
 func _on_tile_changed(cell: Vector2i, old: int, new: int) -> void:
-	if def_of(new).is_empty():
+	var what := def_of(new)
+	if what.is_empty() and GameState.power.has(cell) and _world.cover_at(cell) != WorldData.NOTHING:
+		what = def_of(_world.cover_at(cell))   # a cart came to stand on it
+	if what.is_empty():
 		if GameState.power.erase(cell):
 			_forget(cell)
-	elif not GameState.power.has(cell) or old != new:
+	elif not GameState.power.has(cell) or not (what.has("rail") or what == def_of(old)):   # a door that opens is the same door
 		_forget(cell)
-		GameState.power[cell] = {"on": true, "fuel": 0.0, "charge": 0.0, "makes": worth(new, cell)}
+		GameState.power[cell] = {"on": not what.has("plate"), "fuel": 0.0, "charge": 0.0, "makes": worth(new, cell)}
 	if GameState.wires.has(cell):
 		var def := TileDefs.get_def(new)
 		if new == _world.T.WATER or def.has("chasm") or def.has("dig") or _world.storeys.is_gap(cell):
@@ -266,14 +287,18 @@ func _join_up() -> void:
 	_dirty = false
 	nets.clear()
 	_net_of.clear()
-	var up := {}   # wires right above each other join, so a line goes from floor to floor
+	var up := {}   # cell -> [cells]: wires right above each other join, so a line goes from floor to floor
 	for cell: Vector2i in GameState.wires:
 		if Levels.of(cell) >= Levels.HIGHEST:
 			continue
 		var above: Vector2i = _world.storeys.above(cell)
 		if GameState.wires.has(above):
-			up[cell] = above
-			up[above] = up.get(above, cell)
+			_join_over(up, cell, above)
+	for cell: Vector2i in GameState.power:   # and a lift carries it up and down its shaft
+		if Levels.is_cave(cell) and device(cell).has("lift"):
+			var top := Levels.on(cell, Levels.of(cell) + 1)
+			if device(top).has("lift"):
+				_join_over(up, cell, top)
 	for first: Vector2i in GameState.wires.keys() + GameState.power.keys():
 		if _net_of.has(first) or _is_open_switch(first):
 			continue
@@ -288,27 +313,20 @@ func _join_up() -> void:
 			if GameState.power.has(cell):
 				net.devices.append(cell)
 			var ways: Array = _world.DIRS4.map(func(step: Vector2i) -> Vector2i: return next_to(cell, step))
-			if up.has(cell):
-				ways.append(up[cell])
+			ways.append_array(up.get(cell, []))
 			for near: Vector2i in ways:
 				if near != NONE and not _net_of.has(near) and not _is_open_switch(near):
 					_net_of[near] = net
 					net.cells.append(near)
-	for cell: Vector2i in up:   # three floors in a row: the one in the middle knows only one of them
-		var net: Net = _net_of.get(cell)
-		var other: Net = _net_of.get(up[cell])
-		if net != null and other != null and net != other:
-			_merge(net, other)
 	queue_redraw()
 	_over.queue_redraw()
 
 
-func _merge(net: Net, other: Net) -> void:
-	net.cells.append_array(other.cells)
-	net.devices.append_array(other.devices)
-	for cell: Vector2i in other.cells:
-		_net_of[cell] = net
-	nets.erase(other)
+static func _join_over(up: Dictionary, cell: Vector2i, above: Vector2i) -> void:
+	for pair: Array in [[cell, above], [above, cell]]:
+		if not up.has(pair[0]):
+			up[pair[0]] = []
+		up[pair[0]].append(pair[1])
 
 
 func _is_open_switch(cell: Vector2i) -> bool:
@@ -319,6 +337,7 @@ func _is_open_switch(cell: Vector2i) -> bool:
 
 func advance(delta: float) -> void:
 	_wait += delta
+	_step_on_plates(delta)
 	if _wait < TICK and not _dirty:
 		return
 	var passed := _wait
@@ -345,9 +364,76 @@ func settle(seconds: float) -> void:
 			_world.redraw(cell)
 		if _lit.get(cell, 0.0) != lit.get(cell, 0.0):
 			_shine(cell, lit.get(cell, 0.0))
-		if _level_of.get(cell, -1) != column(cell) and device(cell).has("holds"):
+		var what := device(cell)
+		if (what.has("holds") or what.has("trap") or what.has("rail")) and _level_of.get(cell, -1) != column(cell):
 			_level_of[cell] = column(cell)
 			_world.redraw(cell)
+	_move_doors()
+
+
+## A door opens when it gets power and shuts when it has none, or the other way round ("on").
+func _move_doors() -> void:
+	var moves: Array[Vector2i] = []
+	for cell: Vector2i in GameState.power:
+		if device(cell).has("door") and is_open(cell) != (runs(cell) == GameState.power[cell]["on"]):
+			moves.append(cell)
+	if moves.is_empty():
+		return
+	var busy := _stood_on()
+	for cell in moves:
+		if busy.has(cell):
+			continue   # it waits until nobody is in the doorway
+		_world.set_tile(cell, TileDefs.id_of("ELECTRIC_DOOR" if is_open(cell) else "ELECTRIC_DOOR_OPEN"))
+		if _world.sees(cell) and _world._chunks.is_drawn(cell):
+			_world.audio.play("click", 0.7)
+
+
+func is_open(cell: Vector2i) -> bool:
+	return int(GameState.places[cell][WorldData.OBJECT]) == TileDefs.id_of("ELECTRIC_DOOR_OPEN")
+
+
+## Every cell that someone stands on: you, your people, animals and enemies.
+func _stood_on() -> Dictionary:
+	var out := {_world.heights.real(_world.world_to_cell(_world.player.position)): true}
+	for one: Node2D in _world.creatures() + _world.keeping.pets():
+		out[_world.cell_of(one)] = true
+	for one: Person in _world.people.all():
+		out[_world.heights.real(_world.world_to_cell(one.position))] = true
+	return out
+
+
+## Pressure plates: a line goes on while someone stands there, and a moment longer.
+func _step_on_plates(delta: float) -> void:
+	_plate_wait += delta
+	if _plate_wait < PLATE_LOOK:
+		return
+	var passed := _plate_wait
+	_plate_wait = 0.0
+	var plates := GameState.power.keys().filter(func(cell: Vector2i) -> bool: return device(cell).has("plate"))
+	if plates.is_empty():
+		return
+	var busy := _stood_on()
+	for cell: Vector2i in plates:
+		_plates[cell] = PLATE_HOLD if busy.has(cell) else float(_plates.get(cell, 0.0)) - passed
+		var down: bool = _plates[cell] > 0.0
+		if GameState.power[cell]["on"] == down:
+			continue
+		GameState.power[cell]["on"] = down
+		_dirty = true
+		_world.redraw(cell)
+		if _world.sees(cell) and _world._chunks.is_drawn(cell):
+			_world.audio.play("click", 1.3 if down else 0.9)
+
+
+## Does it take power now? Lamps in the dark, doors always, the rest only while there is work.
+func _asks(cell: Vector2i, what: Dictionary) -> bool:
+	if GameState.machines.has(cell):
+		return _world.machines.has_work(cell)
+	if what.has("rail"):
+		return _world.carts.is_on(cell)
+	if what.has("trap"):
+		return _world.defence.is_charging(cell)
+	return what.has("door") or is_dark(cell)
 
 
 func _share_out(net: Net, seconds: float, sun: float, burning: Dictionary) -> void:
@@ -358,7 +444,7 @@ func _share_out(net: Net, seconds: float, sun: float, burning: Dictionary) -> vo
 	for cell in net.devices:
 		var what := device(cell)
 		if what.has("needs"):
-			net.asked += float(what["needs"]) if (_world.machines.has_work(cell) if GameState.machines.has(cell) else is_dark(cell)) else 0.0
+			net.asked += float(what["needs"]) if _asks(cell, what) else 0.0
 		elif what.has("holds"):
 			batteries.append(cell)
 		elif what.get("from", "") == "fuel":
@@ -425,8 +511,15 @@ func use(cell: Vector2i) -> bool:
 	if _world.player.boating or not GameState.power.has(cell):
 		return false
 	var what := device(cell)
+	if what.has("lift") or what.has("rail"):
+		return false   # you ride it
 	_world.effects.pop(_world._chunks.objects.get(cell))
-	if what.has("switch"):
+	if what.has("door"):
+		GameState.power[cell]["on"] = not GameState.power[cell]["on"]
+		settle(0.0)
+		_world.hud.toast(status(cell), 3.5)
+		return true
+	if what.has("switch") and not what.has("plate"):
 		GameState.power[cell]["on"] = not GameState.power[cell]["on"]
 		_dirty = true
 		settle(0.0)
@@ -482,6 +575,12 @@ func status(cell: Vector2i) -> String:
 			start = "Fuel: %d%%. Burns only as much as is needed. " % roundi(100.0 * mine["fuel"] / Balance.num("power", "tank"))
 			if mine["fuel"] <= 0.0:
 				return "No fuel. Right click it with wood, charred logs or coal in your hand"
+	if what.has("door"):
+		start = "Opens with power. " if mine["on"] else "Shuts with power. "
+	elif what.has("plate"):
+		return "Joins the line while someone stands on it, and %d seconds longer" % int(PLATE_HOLD)
+	elif what.has("trap"):
+		start = "No power. " if not runs(cell) else "Charging. " if _world.defence.is_charging(cell) else "Ready. "
 	if what.has("holds"):
 		start = "%d%% full. " % roundi(100.0 * mine["charge"] / float(what["holds"]))
 	elif what.has("radius"):
@@ -514,6 +613,10 @@ func column(cell: Vector2i) -> int:
 		return ceili(LEVELS * clampf(GameState.power[cell]["charge"] / float(what["holds"]) - 0.01, 0.0, 1.0))
 	if GameState.machines.has(cell):
 		return _world.machines.column(cell)
+	if what.has("trap"):
+		return _world.defence.column(cell)
+	if what.has("rail"):
+		return int(runs(cell))
 	return int(_burning.has(cell) or _lit.has(cell))
 
 
@@ -621,6 +724,38 @@ func fill_all() -> int:
 	return many
 
 
+## Everything that power moves (D-154), round you: a cart that goes to and fro between two chests,
+## a door with a lever, a door with a plate, and two shock traps. False without open ground.
+func make_moving(around: Vector2i) -> bool:
+	var spots := {Vector2i(-7, -3): "storage", Vector2i(-6, -3): "hopper", Vector2i(6, -3): "hopper", Vector2i(7, -3): "storage",
+		Vector2i(-3, -1): "burner", Vector2i(-3, 0): "shock_trap", Vector2i(-4, 0): "shock_trap",
+		Vector2i(1, -1): "power_switch", Vector2i(1, 1): "electric_door", Vector2i(5, 0): "pressure_plate", Vector2i(5, 1): "electric_door"}
+	for x in range(-5, 6):
+		spots[Vector2i(x, -3)] = "electric_rails" if x % 5 == 0 else "rails"
+	for x in [-1, 0, 2, 3, 4, 6, 7]:
+		spots[Vector2i(x, 1)] = "iron_wall"
+	var wires: Array[Vector2i] = [Vector2i(1, 0), Vector2i(5, -1)]
+	for x in range(-5, 6):
+		wires.append(Vector2i(x, -2))
+	if not spots.keys().all(func(step: Vector2i) -> bool: return _world.building.can_place(spots[step], around + step)) \
+			or not wires.all(func(step: Vector2i) -> bool: return line_problem(around + step) == ""):
+		return false
+	for step: Vector2i in spots:
+		_world.building.put(spots[step], around + step)
+	_world.building.put("chest_cart", around + Vector2i(-5, -3))
+	for step in wires:
+		GameState.wires[_world.heights.real(around + step)] = true
+	for x: int in [-6, 6]:
+		GameState.machines[_world.heights.real(around + Vector2i(x, -3))]["way"] = 1
+		_world.redraw(_world.heights.real(around + Vector2i(x, -3)))
+	var slots := ChestSlots.empty()
+	ChestSlots.add(slots, "stone", 60, 0)
+	GameState.storage[_world.heights.real(around + Vector2i(-7, -3))] = slots
+	_dirty = true
+	fill_all()
+	return true
+
+
 # --- Saving -----------------------------------------------------------------------------------
 
 static func wire_rows(wires: Dictionary) -> Array:
@@ -645,8 +780,11 @@ static func from_rows(rows: Array, places: Dictionary) -> Dictionary:
 	var out := {}
 	for row: Array in rows:
 		var cell := Levels.from_row(row)
-		var what := def_of(int(places[cell][WorldData.OBJECT])) if places.has(cell) and int(places[cell][WorldData.OBJECT]) != WorldData.NOTHING else {}
+		var what := def_in(places[cell]) if places.has(cell) else {}
 		if not what.is_empty():
 			out[cell] = {"on": row[3] != 0, "fuel": clampf(float(row[4]), 0.0, Balance.num("power", "tank")),
 				"charge": clampf(float(row[5]), 0.0, float(what.get("holds", 0))), "makes": clampf(float(row[6]), 0.0, 100.0)}
+	for cell: Vector2i in places:   # lifts of an older save need power now too
+		if not out.has(cell) and def_in(places[cell]).has("lift"):
+			out[cell] = {"on": true, "fuel": 0.0, "charge": 0.0, "makes": 0.0}
 	return out

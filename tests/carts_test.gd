@@ -368,6 +368,7 @@ func _saved() -> void:
 	state.pending_load = true
 	await _start()
 	_check(w.carts.is_riding() and _at() == here, "you still sit in it (%s, %s)" % [_at(), here])
+	_roll(6.0)   # the other one goes on where it was going
 	var chests: Array = state.storage.keys().filter(func(c: Vector2i) -> bool: return _type(c) == "CHEST_CART")
 	_check(chests.size() == 1 and state.storage[chests[0]][0][1] == 7, "and the chest kept its things")
 	w.player.set_physics_process(false)

@@ -79,7 +79,7 @@ func move(cell: Vector2i) -> void:
 static func shape(piece: String, a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var box := Rect2i(a.min(b), (a - b).abs() + Vector2i.ONE)
 	var cells: Array[Vector2i]
-	if piece == "rails" or Building.is_line(piece):   # there and round one corner, the long way first
+	if piece.ends_with("rails") or Building.is_line(piece):   # there and round one corner, the long way first
 		var corner := Vector2i(b.x, a.y) if box.size.x >= box.size.y else Vector2i(a.x, b.y)
 		cells = BuildTools.filled(Rect2i(a.min(corner), (a - corner).abs() + Vector2i.ONE))
 		for cell in BuildTools.filled(Rect2i(b.min(corner), (b - corner).abs() + Vector2i.ONE)):

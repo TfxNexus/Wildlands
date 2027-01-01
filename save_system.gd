@@ -331,7 +331,7 @@ static func _check(data: Variant) -> String:
 	var sprinklers: Variant = data.get("sprinklers", [])
 	if typeof(sprinklers) != TYPE_ARRAY or not sprinklers.all(func(row: Variant) -> bool: return _is_row(row, 4)):
 		return DAMAGED
-	for part: Array in [["wires", 3], ["power", 7]]:   # optional (3.2)
+	for part: Array in [["wires", 3], ["power", 7], ["rolling", 6]]:   # optional (3.2)
 		var rows: Variant = data.get(part[0], [])
 		if typeof(rows) != TYPE_ARRAY or not rows.all(func(row: Variant) -> bool: return _is_row(row, part[1])):
 			return DAMAGED

@@ -753,5 +753,9 @@
 	"electric_sprinkler",
 	"harvester",
 	"hopper",
-	"sawmill"
+	"sawmill",
+	"electric_door",
+	"electric_rails",
+	"pressure_plate",
+	"shock_trap"
 ]

@@ -53,7 +53,8 @@ def along(piece, x, y):
     return r, math.atan2(abs(y - cy), abs(x - cx)) / (math.pi / 2) * 16
 
 
-def rails(mask):
+def rails(mask, live=None):
+    """`live`: None for plain ones, else electric ones without (False) or with power (True)."""
     img = Image.new("RGBA", (T, T))
     parts = segments(mask)
     points = [(x, y) for y in range(T) for x in range(T)]
@@ -79,6 +80,20 @@ def rails(mask):
             for rail in (A, B):
                 if rail - 1.0 <= off < rail + 0.5:
                     img.putpixel((x, y), (IRON[5] if off < rail - 0.1 else IRON[3]) + (255,))
+    if live is not None:                                     # a copper rail in the middle, lit by its bolts
+        for x, y in points:
+            for piece in parts:
+                off, on = along(piece, x + 0.5, y + 0.5)
+                if 6.0 <= off < 10.0:
+                    bolt = 1.0 <= on % 5.34 < 3.6
+                    edge = off < 7.0 or off >= 9.0
+                    if bolt and not edge:
+                        c = ((255, 244, 168) if live else (84, 72, 92))
+                    elif bolt:
+                        c = ((240, 170, 56) if live else (52, 44, 62))
+                    else:
+                        c = (110, 54, 36) if off >= 9.0 else (236, 156, 100) if off < 7.0 else (192, 104, 62)
+                    img.putpixel((x, y), c + (255,))
     if mask in (N, E, S, W):                                 # the track ends: a beam across it
         for i in range(2, 14):
             for d in range(4):
@@ -179,7 +194,7 @@ def small(img, size=16):
     return out
 
 
-def rails_icon():
+def rails_icon(electric=False):
     """A piece of track, turned."""
     out = Image.new("RGBA", (16, 16))
     for y in range(16):
@@ -193,6 +208,8 @@ def rails_icon():
             for rail in (4.2, 11.8):
                 if abs(v - rail) < 1.0:
                     c = IRON[5] if v > rail else IRON[2]
+            if electric and abs(v - 8) < 1.5:
+                c = (255, 236, 140) if u % 3.7 < 1.7 else (204, 112, 64)
             if c:
                 out.putpixel((x, y), c + (255,))
     return out
@@ -207,6 +224,7 @@ if __name__ == "__main__":
     tower = lift()
     tower.save("assets/art/lift.png")
     rails_icon().save("tools/icons/rails.png")
+    rails_icon(True).save("tools/icons/electric_rails.png")
     small(carts.crop((0, 0, 32, 32))).save("tools/icons/mine_cart.png")
     small(carts.crop((0, 32, 32, 64))).save("tools/icons/chest_cart.png")
     small(tower).save("tools/icons/lift.png")

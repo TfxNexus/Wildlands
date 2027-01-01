@@ -1285,3 +1285,26 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Conveyors lie beside the map,** like wires (D-152), but not under anything: you must see what they carry.
 - **No catching up.** Everything runs all the time in steps of a quarter second, loaded or not, and while you sleep.
 - **Rejected:** planks as a new material for the sawmill (every wood recipe would need them), splitters and filters as pieces of their own (a hopper does both jobs), two lanes on a belt.
+
+## D-154: Power moves things: one simple rule each
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.2
+- **Context:** Doors, lifts, carts and traps should run on the lines of D-152, without a language of signals to learn.
+- **No signals beside power.** A line with power is "on", one without is "off". A switch or a pressure plate joins or cuts it. That is all there is to learn.
+- **Electric door:** open with power, shut without; a right click turns that round. It is solid for everyone when shut, so it is a gate, not a house door. It is two tiles, so paths, rooms and raids see the right one without knowing about power.
+- **Pressure plates go down for anyone,** raiders too. That makes them good for traps and a risk at a front door.
+- **Lifts are still ridden by hand.** Power adds goods, and power goes down the shaft. An old world must not lose its way up when the fuel runs out.
+- **Electric rails** decide with power alone: they drive or stop. A cart waits while it is loaded, so no timer has to be set.
+- **Shock traps cost power only to charge,** so a line of them at rest is free.
+- **Rejected:** logic gates, timers, and a lift that needs power to ride.
+
+## D-155: Nothing catches up, because nothing stops
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.2. Changes the plan of D-050
+- **Context:** D-050 wanted machines to be worked out as output over time when you come back. Settlers and crops already run on from data alone.
+- **Decision:** Power, conveyors, hoppers, machines, electric doors and carts run all the time, in small steps, whether their land is loaded or not. They read what you built from `GameState.places`.
+- **Why:** A line of machines depends on each other: fuel, full chests, a cart that is away. A formula for the time you were gone would give other results than being there. One way of running can't disagree with itself.
+- **Cost:** 1000 loaded conveyors take under 2 ms, four times a second. Where a conveyor leads is looked up once, and again only beside a change.
+- **Carts on their way are saved** with where they were going, so a save never strands one.

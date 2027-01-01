@@ -186,7 +186,7 @@ if __name__ == "__main__":
                 sheet.paste(edged(tile, mask, dark, border, rough) if dark else tile, (mask * T, (k * 4 + part) * T))
         icon(pattern, dark or rgb(STONE[0])).save(os.path.join(ROOT, "tools", "icons", name + ".png"))
     for i in range(16 * 4):
-        sheet.paste(rails(i % 16), (i % 16 * T, (len(kinds) * 4 + i // 16) * T))
+        sheet.paste(rails(i % 16, {1: False, 2: True}.get(i // 16)), (i % 16 * T, (len(kinds) * 4 + i // 16) * T))
         for k in range(8):
             sheet.paste(field(i % 16, i // 16, k % 2, k // 2), (i % 16 * T, ((len(kinds) + 1 + k) * 4 + i // 16) * T))
     sheet.save(os.path.join(ROOT, "assets", "art", "paths.png"))

@@ -143,7 +143,7 @@
 		{"id": "settlement_banner", "tab": "Camp", "also": {"plant_cloth": ["cotton_cloth", "wool_cloth", "silk_cloth"]}, "inputs": {"wood": 6, "stone": 5, "plant_cloth": 2}, "output": {"settlement_banner": 1}},
 		{"id": "sprinkler", "tab": "Camp", "inputs": {"copper_ingot": 2, "stone": 2}, "output": {"sprinkler": 1}, "near": "anvil"},
 		{"id": "large_sprinkler", "tab": "Camp", "inputs": {"iron_ingot": 3, "copper_ingot": 2, "wood": 3}, "output": {"large_sprinkler": 1}, "near": "anvil"},
-		{"id": "guard_tower", "tab": "Build", "inputs": {"wood": 14, "stone": 10, "iron_ingot": 2, "rope": 1}, "output": {"guard_tower": 1}, "near": "anvil"},
+		{"id": "guard_tower", "tab": "Camp", "inputs": {"wood": 14, "stone": 10, "iron_ingot": 2, "rope": 1}, "output": {"guard_tower": 1}, "near": "anvil"},
 		{"id": "spike_trap", "tab": "Build", "inputs": {"iron_ingot": 1, "wood": 2}, "output": {"spike_trap": 2}, "near": "anvil"},
 		{"id": "sticky_trap", "tab": "Build", "inputs": {"wood": 2, "resin": 1}, "output": {"sticky_trap": 2}},
 		{"id": "trading_post", "tab": "Build", "inputs": {"wood": 12, "cotton_cloth": 2, "rope": 2, "copper_ingot": 1}, "output": {"trading_post": 1}},
@@ -180,7 +180,11 @@
 		{"id": "auto_miner", "tab": "Build", "inputs": {"steel_ingot": 2, "bronze_ingot": 3, "wire": 4}, "output": {"auto_miner": 1}, "near": "anvil"},
 		{"id": "sawmill", "tab": "Build", "inputs": {"wood": 12, "iron_ingot": 4, "wire": 4}, "output": {"sawmill": 1}, "near": "anvil"},
 		{"id": "auto_furnace", "tab": "Build", "inputs": {"stone": 16, "bronze_ingot": 3, "iron_ingot": 3, "wire": 4}, "output": {"auto_furnace": 1}, "near": "anvil"},
-		{"id": "harvester", "tab": "Build", "inputs": {"wood": 8, "iron_ingot": 3, "wire": 4}, "output": {"harvester": 1}, "near": "anvil"},
-		{"id": "electric_sprinkler", "tab": "Build", "inputs": {"copper_ingot": 3, "iron_ingot": 1, "wire": 2}, "output": {"electric_sprinkler": 1}, "near": "anvil"}
+		{"id": "harvester", "tab": "Camp", "inputs": {"wood": 8, "iron_ingot": 3, "wire": 4}, "output": {"harvester": 1}, "near": "anvil"},
+		{"id": "electric_sprinkler", "tab": "Camp", "inputs": {"copper_ingot": 3, "iron_ingot": 1, "wire": 2}, "output": {"electric_sprinkler": 1}, "near": "anvil"},
+		{"id": "electric_door", "tab": "Build", "inputs": {"iron_ingot": 4, "copper_ingot": 1, "wire": 2}, "output": {"electric_door": 1}, "near": "anvil"},
+		{"id": "pressure_plate", "tab": "Build", "inputs": {"stone": 2, "copper_ingot": 1, "wire": 1}, "output": {"pressure_plate": 1}, "near": "anvil"},
+		{"id": "electric_rails", "tab": "Build", "inputs": {"rails": 4, "copper_ingot": 1, "wire": 1}, "output": {"electric_rails": 4}, "near": "anvil"},
+		{"id": "shock_trap", "tab": "Build", "inputs": {"spike_trap": 1, "copper_ingot": 1, "wire": 2}, "output": {"shock_trap": 1}, "near": "anvil"}
 ]
 }

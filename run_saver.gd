@@ -13,7 +13,7 @@ func _init(world: Node2D) -> void:
 func save() -> bool:
 	if _world.is_over():
 		return false
-	_world.carts.settle()
+	_world.carts.put_down()
 	GameState.day = _world.clock.day
 	GameState.time = _world.clock.time
 	GameState.player_position = _world.player.standing_at()
@@ -26,7 +26,9 @@ func save() -> bool:
 			slimes.append([e.position.x, e.position.y, e.hp, int(e.elite) + 2 * int(e is Spitter) + 4 * maxi(0, e.level)])
 	GameState.enemies = slimes
 	GameState.drops = _world.drops.to_rows()
-	return GameState.save_game()
+	var done := GameState.save_game()
+	_world.carts.pick_up()
+	return done
 
 
 func restore_campfires_and_slimes() -> void:

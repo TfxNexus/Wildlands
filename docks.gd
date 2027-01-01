@@ -5,7 +5,7 @@ extends RefCounted
 ## the shore or at another one. Pictures: tools/draw_docks.py.
 
 const ITEM := "dock"
-const TOO_HEAVY: Array[String] = ["mine_shaft", "lift", "rails", "mine_cart", "chest_cart"]
+const TOO_HEAVY: Array[String] = ["mine_shaft", "lift", "rails", "electric_rails", "mine_cart", "chest_cart"]
 const BOAT_ROOM := 9.0           # px between the middle of a board and a boat
 
 static var _tile := TileDefs.id_of("DOCK")
