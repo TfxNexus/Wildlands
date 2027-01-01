@@ -31,6 +31,8 @@ func _init(world: Node2D) -> void:
 
 ## Walls, fences, floors and rails. Paths are drawn freely instead, and the rest goes one at a time.
 static func can_drag(piece: String) -> bool:
+	if piece == Power.WIRE:
+		return true
 	if not Building.PIECES.has(piece):
 		return false
 	var shape := piece.get_slice("_", piece.get_slice_count("_") - 1)
@@ -45,7 +47,7 @@ func start(piece: String, cell: Vector2i) -> bool:
 	if not piece in [Hammer.HOUSE, Hammer.PLAN, Hammer.COPY]:
 		if not can_drag(piece) and not (_world.building.hammer.is_held() and Building.is_cover(piece)):
 			return false
-		if not _world.building.can_place(piece, cell):
+		if not _world.building.can_place(piece, cell) and not (piece == Power.WIRE and _world.power.is_node(cell)):
 			return false
 	id = piece
 	from = cell
@@ -76,7 +78,7 @@ func move(cell: Vector2i) -> void:
 static func shape(piece: String, a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var box := Rect2i(a.min(b), (a - b).abs() + Vector2i.ONE)
 	var cells: Array[Vector2i]
-	if piece == "rails":   # there and round one corner, the long way first
+	if piece in ["rails", Power.WIRE]:   # there and round one corner, the long way first
 		var corner := Vector2i(b.x, a.y) if box.size.x >= box.size.y else Vector2i(a.x, b.y)
 		cells = BuildTools.filled(Rect2i(a.min(corner), (a - corner).abs() + Vector2i.ONE))
 		for cell in BuildTools.filled(Rect2i(b.min(corner), (b - corner).abs() + Vector2i.ONE)):
@@ -266,6 +268,8 @@ func _finish_house() -> int:
 
 ## The same piece, or a door, gate or window in the way of a wall or fence: those are meant to be there.
 func _stays(cell: Vector2i) -> bool:
+	if id == Power.WIRE:
+		return _world.power.is_node(_world.heights.real(cell))
 	var there: String = _world.building.piece_at(cell)
 	if _world.storeys.is_gap(cell):
 		return false
@@ -297,8 +301,11 @@ func finish() -> int:
 	if cells.is_empty():
 		if short:
 			_world.hud.toast(_world.building.hammer.short_of(piece), 1.6)
+		elif piece == Power.WIRE:   # a plain click on a machine
+			_world.power.use(from)
 		return 0
-	GameState.build_choice = piece
+	if piece != Power.WIRE:
+		GameState.build_choice = piece
 	var step := []
 	_world.change_together(func() -> void:
 		for cell: Vector2i in cells:
@@ -341,6 +348,8 @@ func undo() -> bool:
 func _take_back(made: Dictionary) -> bool:
 	if made.has("storey"):
 		return _world.storeys.undo(made)
+	if made.has("wired"):
+		return _world.power.undo(made)
 	if made.has("hung"):
 		return _world.hangings.undo(made)
 	if made.has("back"):

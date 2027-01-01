@@ -165,5 +165,15 @@
 		{"id": "flippers", "tab": "Special", "inputs": {"hide": 2, "resin": 2, "seaweed": 4}, "output": {"flippers": 1}},
 		{"id": "diving_helmet", "tab": "Special", "inputs": {"copper_ingot": 5, "glass": 2, "sponge": 3, "hide": 1}, "output": {"diving_helmet": 1}, "near": "anvil"},
 		{"id": "kraken_bait", "tab": "Special", "inputs": {"shark_meat": 2, "crab_meat": 2, "seaweed": 4, "rope": 1}, "output": {"kraken_bait": 1}}
-	]
+	,
+		{"id": "wire", "tab": "Build", "inputs": {"copper_ingot": 1}, "output": {"wire": 8}, "near": "anvil"},
+		{"id": "water_wheel", "tab": "Build", "inputs": {"wood": 16, "iron_ingot": 2, "wire": 4}, "output": {"water_wheel": 1}, "near": "anvil"},
+		{"id": "windmill", "tab": "Build", "also": {"plant_cloth": ["cotton_cloth", "wool_cloth", "silk_cloth"]}, "inputs": {"wood": 14, "stone": 10, "plant_cloth": 4, "wire": 4}, "output": {"windmill": 1}, "near": "anvil"},
+		{"id": "burner", "tab": "Build", "inputs": {"stone": 10, "iron_ingot": 2, "wire": 4}, "output": {"burner": 1}, "near": "anvil"},
+		{"id": "solar_panel", "tab": "Build", "inputs": {"glass": 3, "silver_ingot": 1, "wire": 4}, "output": {"solar_panel": 1}, "near": "anvil"},
+		{"id": "battery", "tab": "Build", "inputs": {"copper_ingot": 3, "tin_ingot": 2, "glass": 1}, "output": {"battery": 1}, "near": "anvil"},
+		{"id": "power_switch", "tab": "Build", "inputs": {"copper_ingot": 1, "wood": 1}, "output": {"power_switch": 1}, "near": "anvil"},
+		{"id": "electric_lamp", "tab": "Build", "inputs": {"glass": 1, "copper_ingot": 1}, "output": {"electric_lamp": 1}, "near": "anvil"},
+		{"id": "street_lamp", "tab": "Build", "inputs": {"glass": 2, "iron_ingot": 2, "wire": 1}, "output": {"street_lamp": 1}, "near": "anvil"}
+]
 }

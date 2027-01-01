@@ -85,6 +85,7 @@ var diving: Diving        # under water
 var seabed: Seabed        # what lies on the bottom of clear water
 var kitchen: Kitchen
 var field_things: FieldThings
+var power: Power          # wheels, mills, wires and lamps
 var settlement: Settlement
 var settlement_menu: SettlementMenu
 var settlers: Settlers
@@ -166,6 +167,7 @@ func _ready() -> void:
 	kitchen = Kitchen.new(self)
 	field_things = FieldThings.new(self)
 	add_child(field_things)
+	power = Power.new(self)
 	settlers = Settlers.new(self)
 	settlement = Settlement.new(self)
 	add_child(settlement)
@@ -238,6 +240,7 @@ func _ready() -> void:
 	_chunks = ChunkRenderer.new(self)
 	inside.start()
 	storeys.start()
+	power.start()
 	landmarks.rivers.start()
 	bridges = Bridges.new(self)
 	carts = Carts.new(self)
@@ -447,6 +450,7 @@ func _process(delta: float) -> void:
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)
 	field_things.advance(delta * creative.growth)
+	power.advance(delta)
 	farm.advance(delta * creative.growth)
 	keeping.advance(delta * creative.growth)
 	seabed.advance(delta * creative.growth)
@@ -603,9 +607,9 @@ func water_depth(cell: Vector2i) -> int:
 	return int(_depth.get(cell, 99))
 
 
-## Water, also where a dock stands over it.
+## Water, also where a dock or a water wheel stands over it.
 func is_wet(cell: Vector2i) -> bool:
-	return get_tile(cell) == T.WATER or Docks.is_dock(self, cell)
+	return get_tile(cell) == T.WATER or TileDefs.get_def(get_tile(cell)).has("afloat") or Docks.is_dock(self, cell)
 
 
 ## For chunk_renderer.gd, which must not depend on docks.gd.

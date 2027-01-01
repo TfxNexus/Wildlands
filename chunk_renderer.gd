@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "settlement", "guard_tower", "defence", "trade", "works", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "deeps", "deep_things", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "power_big", "power_small", "settlement", "guard_tower", "defence", "trade", "works", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const RAILS := 6         # "cover" of the rails, which only join each other (carts.gd)
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
@@ -678,6 +678,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		col = _world.kitchen.column(cell)
 	elif def.has("sprinkler"):
 		col = _world.field_things.column(cell)
+	elif def.has("power") and _world.power != null:
+		col = _world.power.column(cell)
 	elif def.has("tower") or def.has("trap"):
 		col += _world.defence.column(cell)
 	elif def.has("claim") and _world.settlement != null:
@@ -709,7 +711,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		s.flip_h = _rand(cell, 8) % 2 == 0
 	if art.get("sway", false):
 		s.material = _wind
-	if art.has("frames"):
+	if art.has("frames") and (not def.has("power") or _world.power.is_moving(cell)):
 		_animated[cell] = [col, int(art["frames"])]
 	if art.get("flat", false):
 		s.z_index = -1  # low enough to step over: always under your feet

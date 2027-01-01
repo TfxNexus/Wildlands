@@ -32,6 +32,7 @@ void vertex() {
 """
 
 var falls: Array[Vector2i] = []   # the left cell at the foot of each
+var running := {}       # cells of river water -> true
 
 var _world: Node2D
 var _marks: Landmarks
@@ -403,6 +404,7 @@ func _fill(region: Vector2i, wet: Dictionary, feet: Array[Vector2i]) -> void:
 	var corner := region * SIZE
 	for cell: Vector2i in wet:
 		_marks.put_water(corner + cell)
+		running[corner + cell] = true
 	for cell: Vector2i in wet:   # you can walk along it, and nothing stands half in the water
 		for way in Heights.DOWNS:
 			if not wet.has(cell + way):

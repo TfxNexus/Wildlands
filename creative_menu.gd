@@ -362,6 +362,11 @@ func _build_tests() -> void:
 			_world.hud.toast("No great work is being built")).tooltip_text = "The great work of your settlement"
 	_button(more, "Fill the sprinklers", func() -> void:
 		_world.hud.toast("%d sprinklers are full" % _world.field_things.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
+	_button(more, "Power around you", func() -> void:
+		if not _world.power.make_line(_world.world_to_cell(_world.player.position)):
+			_world.hud.toast("It needs 11 x 7 tiles of open ground. Go to a meadow and try again", 3.0)).tooltip_text = "Windmill, solar panel, burner, battery, switch and lamps, all wired up. A water wheel needs a river: look for a waterfall under Go"
+	_button(more, "Full batteries and burners", func() -> void:
+		_world.hud.toast("%d are full" % _world.power.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Send crows to your crops", func() -> void:
 		_world.hud.toast("%d crows are on their way" % _world.field_things.send_crows())).tooltip_text = "Only to 6 crops or more, half grown, in sight, under the open sky, with no scarecrow near"
 	_button(more, "A kitchen around you", func() -> void:
@@ -572,7 +577,7 @@ static func kind_of(id: String) -> String:
 		return "Wear"
 	if Building.PIECES.has(id) and TileDefs.get_def(TileDefs.id_of(Building.PIECES[id])).has("furniture"):
 		return "Home"
-	if Building.PIECES.has(id) or Roofs.is_roof(id) or GroundBlocks.is_block(id):
+	if Building.PIECES.has(id) or id == "wire" or Roofs.is_roof(id) or GroundBlocks.is_block(id):
 		return "Build"
 	if ItemDefs.tool_kind(id) != "" or ItemDefs.value(id, "damage") > 0.0 or id == "arrow":
 		return "Tools"

@@ -34,6 +34,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../trade.png` | 96×64 | 48 x 64 px cells, the tile at the bottom in the middle: trading post, boat landing. `tools/draw_trade.py` |
 | `../works.png` | 800×640 | 160 x 160 px cells, the foot in the middle and 6 px from the bottom. Rows: harbour, market, great hall, lighthouse. Columns: marked ground, walls, roof, finished, and for the market only its ground. `tools/draw_works.py` |
 | `../cargo_boat.png` | 192×88 | 96 x 88 px cells, the bow to the right: the whole boat, then only its near side, which hides the feet of who steers. `tools/draw_trade.py` |
+| `../power_big.png`, `../power_small.png` | 384×192, 160×288 | 64×96 and 32×48 px cells, the tile at the bottom in the middle. Water wheel, windmill (6 steps of turning each); burner (cold, 4 burning), solar panel, battery (empty to full in 5), switch (off, on), lamp and street lamp (dark, lit) |
+| `../wires.png` | 256×32 | 16 px cells, a column for each way to join up (1 north, 2 east, 4 south, 8 west); a row without and one with power |
 | `../seabed.png` | 128×736 | 32 x 32 px cells, a row for each thing on the bottom, 4 steps of swaying across; the foot 23 px from the top. Everything under water is drawn as usual, then mixed with the blue of the water, without black lines (`wet()`). `tools/draw_seabed.py` |
 | `../sunken.png` | 288×80 | 96 x 80 px cells: three sunken ships. `tools/draw_seabed.py` |
 | `../sea_floor.png` | 256×128 | The ground under water, two pieces that repeat without a seam: pale sand, dark silt. `diving.gd` mixes them by how much light gets down. `tools/draw_diving.py` (also the icons of the gear) |

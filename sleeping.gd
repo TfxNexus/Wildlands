@@ -65,6 +65,7 @@ func pass_night() -> void:
 	for part in ceili(left / FIELD_STEP):   # sprinklers go on all night
 		_world.field_things.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
 		_world.farm.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
+		_world.power.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
 	_world.keeping.advance(left)
 	_world.seabed.advance(left)
 	_world.kitchen.advance(left)

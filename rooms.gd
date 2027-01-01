@@ -6,7 +6,7 @@ extends RefCounted
 
 const KINDS: Array[String] = ["bedroom", "kitchen", "workshop", "hall", "greenhouse"]
 ## Which tiles count as what.
-static var GROUPS := {"bed": ["BED"], "fire": ["CAMPFIRE", "COOKING_POT", "OVEN"], "furnace": ["FURNACE"], "anvil": ["ANVIL"], "light": Furniture.tiles_that("lamp") + ["CAMPFIRE"],
+static var GROUPS := {"bed": ["BED"], "fire": ["CAMPFIRE", "COOKING_POT", "OVEN"], "furnace": ["FURNACE"], "anvil": ["ANVIL"], "light": Furniture.tiles_that("lamp") + ["CAMPFIRE", "ELECTRIC_LAMP"],
 	"chest": Furniture.tiles_that("holds"), "table": Furniture.tables(), "seat": Furniture.tiles_that("seat"), "banner": [], "soil": [Farm.TILE], "glass": []}
 const ON_WALLS := {"light": Hangings.TORCH, "banner": Hangings.BANNER}   # hangings that count too
 const PLAIN: Array[String] = ["light", "chest", "table", "seat", "banner", "soil"]   # they stand anywhere, and say nothing yet

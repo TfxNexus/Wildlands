@@ -737,5 +737,14 @@
 	"dock",
 	"kraken_bait",
 	"kraken_ring",
-	"kraken_trophy"
+	"kraken_trophy",
+	"battery",
+	"burner",
+	"electric_lamp",
+	"power_switch",
+	"solar_panel",
+	"street_lamp",
+	"water_wheel",
+	"windmill",
+	"wire"
 ]

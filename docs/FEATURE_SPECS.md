@@ -420,7 +420,11 @@ Life and finds:
 ## 3.2 Power and automation
 - Networks have supply and demand; too little power slows machines rather than stopping them.
 - While an area is not loaded, machines are worked out as output over time, limited by fuel and storage.
-- Water wheels need a river, windmills like high ground (2.5).
+- **Sources (D-152, built):** water wheel 8 (on running water beside the bank; in caves any water runs), windmill 4 and 2 more per level of height (4 tiles apart), solar panel 4 in daylight, burner up to 8. Windmill and panel need open sky.
+- **Lines (D-152, built):** wires and machines that touch are one line. Free power goes first, then batteries (600 each), then burners; what is left over fills the batteries. With too little, everything gets the same share: lamps dim, and later machines slow down.
+- **Burner (D-152, built):** a tank of 1200. Wood 60, charred log 120, coal 240. It uses only what it delivers.
+- **Lamps (D-152, built):** electric lamp 1 power, 5 tiles; street lamp 2 power, 8 tiles. They use power only when it is dark around them.
+- **Wires (D-152, built):** they lie beside the map's tiles, so under walls and machines too, but not on water, chasms or holes, or in other people's homes. A wire joins the one right above or below it.
 
 ## 3.3 Fighting and gear
 - Each weapon has reach, arc, speed, stamina cost and one special move on a held click.

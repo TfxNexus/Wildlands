@@ -265,7 +265,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 **Done when:** a sea journey is something you prepare for, and coming back with a full hold pays off.
 
 ## 3.2: Power and automation
-- [ ] Water wheel, windmill, burner, solar; wires, switches, lamps
+- [x] Water wheel, windmill, burner, solar, battery; wires, switches, lamps (D-152)
 - [ ] Conveyors, hoppers, auto-miner, sawmill, auto-furnace, sprinkler, harvester
 - [ ] Doors, lifts, carts and traps run on the same power
 - [ ] Machines catch up correctly when their area was not loaded (D-050)

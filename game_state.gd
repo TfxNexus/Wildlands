@@ -18,6 +18,8 @@ var kept: Array = []      # animals you keep (keeping.gd)
 var stalls := {}          # cell -> what is in a house, trough or hive of theirs
 var racks := {}           # cell -> what hangs there to dry (kitchen.gd)
 var sprinklers := {}      # cell -> water left in it (field_things.gd)
+var wires := {}           # cells with a wire on the ground (power.gd)
+var power := {}           # cell of a wheel, lamp, switch and so on -> how it is
 var towers := {}          # cell of a guard tower -> arrows in it (defence.gd)
 var raid := {}            # the raid that is coming or going on, see raids.gd
 var raid_next := 0        # the day the next one may be announced, 0: not decided yet
@@ -98,6 +100,8 @@ func new_run() -> void:
 	stalls = {}
 	racks = {}
 	sprinklers = {}
+	wires = {}
+	power = {}
 	towers = {}
 	raid = {}
 	raid_next = 0
@@ -169,6 +173,8 @@ func next_island(from_day: int) -> void:
 	stalls = {}
 	racks = {}
 	sprinklers = {}
+	wires = {}
+	power = {}
 	towers = {}
 	raid = {}
 	raid_next = 0
@@ -286,6 +292,8 @@ func save_game() -> bool:
 		"stalls": Keeping.stall_rows(stalls),
 		"racks": Kitchen.to_rows(racks),
 		"sprinklers": FieldThings.to_rows(sprinklers),
+		"wires": Power.wire_rows(wires),
+		"power": Power.to_rows(power),
 		"towers": FieldThings.to_rows(towers),
 		"raid": Raids.to_row(raid),
 		"raid_next": raid_next,
@@ -349,6 +357,8 @@ func load_game() -> String:
 	kept = Keeping.from_rows(data.get("kept", []), stalls)
 	racks = Kitchen.from_rows(data.get("racks", []), places)
 	sprinklers = FieldThings.from_rows(data.get("sprinklers", []), places)
+	wires = Power.wires_from(data.get("wires", []))  # optional (3.2)
+	power = Power.from_rows(data.get("power", []), places)
 	towers = Defence.from_rows(data.get("towers", []), places)  # optional (3.0)
 	can = clampi(int(data.get("can", 0)), 0, int(Balance.num("farm", "can")))
 	seabed = Seabed.from_rows(data.get("seabed", []))  # optional (3.1)

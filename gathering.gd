@@ -22,7 +22,7 @@ func interact() -> void:
 	if GameState.diving:
 		_world.diving.reach(cell)
 		return
-	if _world.beacons.use(cell) or _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell):
+	if _world.beacons.use(cell) or _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.power.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell):
 		return
 	if _world.building.interact(cell) or _world.landmarks.interact(cell) or _world.caves.interact(cell) or _world.lifts.interact(cell) or _world.farm.use(cell):
 		return

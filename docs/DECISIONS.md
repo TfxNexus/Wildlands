@@ -1257,3 +1257,17 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **The fish decides how hard it is, the rod helps.** A player who reacts in 0.2 seconds lands every small fish and about two tuna in three with a plain rod, and nearly every tuna with an iron rod (`fishing_test.gd` measures this). The green part never reaches the ends, so just holding or just waiting does not work.
 - **You learn what it was when it is out of the water.** Only "Something big!" tells you to take care.
 - **Rejected:** bait for every cast (a chore), a line that snaps and must be replaced, a fight for each fish with its own rules.
+
+## D-152: Power is a line that shares, and wires lie beside the map
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.2
+- **Context:** Machines come next. They need something to run on that is easy to understand and can't break a save or the frame rate.
+- **What touches is one line.** No plugs, no directions, no voltage. Everything on a line gets the same share of what it needs, so too little power makes things slow or dim, never dead.
+- **Wires are not tiles.** They lie in a table of their own, like roofs, so they run under walls, machines and furniture and change nothing you built.
+- **Free power first, then batteries, then fire.** A burner uses only what it delivers, so fuel is never wasted, and you needn't switch it off.
+- **Every source has its place:** wheels in rivers, mills on hills, panels under the sky, burners anywhere at a price. What a wheel or mill gives is worked out when you place it.
+- **Batteries were added to the plan,** because solar is pointless for lamps without them.
+- **All lines run all the time,** loaded or not, in half-second steps, and while you sleep. It is sums over a few cells, so nothing has to be caught up later.
+- **Lamps turn themselves on.** Switches are for cutting a line, not a chore each evening.
+- **Rejected:** wind that changes (waits for weather, 3.4), wires that lose power over distance, power that jumps through the air.

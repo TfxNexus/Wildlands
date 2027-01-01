@@ -9,6 +9,7 @@ const PLAYER_ENERGY := 0.5
 const DAY_SHARE := 0.2  # how much of a campfire's glow remains in full daylight
 const NIGHT_LUMINANCE := 0.32  # DayNight's darkest tint
 
+const LAMP_ENERGY := 0.6   # of a torch: they reach further, and a row of them must not blind you
 const TORCH_RADIUS := 56.0
 const HELD_TORCH_RADIUS := 80.0
 
@@ -63,9 +64,19 @@ func remove_torch(cell: Vector2i) -> void:
 
 
 func add_torch(cell: Vector2i) -> void:
+	_add_lamp(cell, TORCH_RADIUS, Color(1.0, 0.82, 0.55))
+
+
+## An electric one (power.gd). `bright`: how much of the power it needs it gets.
+func add_lamp(cell: Vector2i, radius: float, bright: float) -> void:
+	_add_lamp(cell, radius, Color(1.0, 0.95, 0.8))
+	torches[cell].set_meta("bright", bright * LAMP_ENERGY)
+
+
+func _add_lamp(cell: Vector2i, radius: float, tint: Color) -> void:
 	if torches.has(cell):
 		return
-	var light := make_light(TORCH_RADIUS, 0.9, Color(1.0, 0.82, 0.55))
+	var light := make_light(radius, 0.9, tint)
 	light.position = _world.cell_to_world(cell)
 	light.visible = _world.sees(cell)
 	_world.add_child(light)
@@ -90,7 +101,7 @@ func update(delta: float, tint: Color) -> void:
 	if player_light:
 		_update_player_light(dark)
 	for light: PointLight2D in torches.values():
-		light.energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark)
+		light.energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark) * float(light.get_meta("bright", 1.0))
 	for cell: Vector2i in cells:
 		var flicker := 1.0 + 0.05 * sin(_time * 9.0 + cell.x) + 0.03 * sin(_time * 23.0 + cell.y)
 		(cells[cell] as PointLight2D).energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark) * flicker
@@ -111,7 +122,7 @@ func _update_player_light(dark: float) -> void:
 ## True if a placed torch lights this point.
 func torch_lit(pos: Vector2) -> bool:
 	for cell: Vector2i in torches:
-		if pos.distance_to(_world.cell_to_world(cell)) <= TORCH_RADIUS and not _world.apart(Levels.of(cell), _world.cell_to_world(cell)):
+		if pos.distance_to(_world.cell_to_world(cell)) <= torches[cell].texture_scale * TEXTURE_SIZE / 2.0 and not _world.apart(Levels.of(cell), _world.cell_to_world(cell)):
 			return true
 	return false
 

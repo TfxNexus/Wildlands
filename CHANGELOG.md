@@ -10,6 +10,14 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Power (3.2)**
+- **Make power** with a water wheel in a river, a windmill (better up a hill), a solar panel by day, or a burner that takes wood and coal.
+- **Copper wire** carries it: hold right click and drag from one machine to the next. Wires run under walls, over docks and bridges, and from floor to floor. While you hold wire, a green or red dot on each machine shows whether it has power.
+- **Batteries** keep what is left over for the night, and a burner only burns what is missing.
+- **Electric lamps and street lamps** come on by themselves in the dark and reach further than a torch. With too little power they get dimmer.
+- **Switches** cut or join a line. Right click anything to read how its line is doing.
+- Creative mode: "Power around you" and "Full batteries and burners".
+
 **The sea (3.1)**
 - **Fishing is a game of its own now.** Watch the float: when it goes under, click. Then hold the button to pull and let go to give line, and keep your line in the green while the fish pulls. Small fish are easy, a tuna is a real fight, and the iron rod gives you more green and more time.
 - **Island chains** far out at sea, in new worlds: snowy frost isles, green palm isles and black fire isles around a volcano. Each has two creatures that live nowhere else, from penguins to lava crabs.

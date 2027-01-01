@@ -605,6 +605,15 @@
 		{"id": "flippers", "name": "Flippers", "max": 1, "slot": "feet", "swim": 0.4, "info": "Swim under water 40% faster", "hide_empty": true},
 		{"id": "kraken_bait", "name": "Kraken bait", "max": 1, "summons": "kraken", "info": "Right click far out at sea, from a boat, to call the kraken", "hide_empty": true},
 		{"id": "kraken_ring", "name": "Kraken's eye", "max": 1, "slot": "ring", "strength": 3, "hull_guard": 0.4, "info": "+3 damage, and your boat takes 40% less harm", "hide_empty": true},
-		{"id": "kraken_trophy", "name": "Kraken trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"}
+		{"id": "kraken_trophy", "name": "Kraken trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "wire", "name": "Copper wire", "hide_empty": true, "info": "Hold right click and drag to lay it. Hit it to take it up"},
+		{"id": "water_wheel", "name": "Water wheel", "hide_empty": true, "info": "Makes 8 power. Stands in a river, beside the bank"},
+		{"id": "windmill", "name": "Windmill", "hide_empty": true, "info": "Makes 4 power, 2 more for each level uphill"},
+		{"id": "burner", "name": "Burner", "hide_empty": true, "info": "Makes up to 8 power from wood or coal"},
+		{"id": "solar_panel", "name": "Solar panel", "hide_empty": true, "info": "Makes 4 power by day, none at night"},
+		{"id": "battery", "name": "Battery", "hide_empty": true, "info": "Keeps power that is left over for later"},
+		{"id": "power_switch", "name": "Switch", "hide_empty": true, "info": "Right click it to cut or join a line"},
+		{"id": "electric_lamp", "name": "Electric lamp", "hide_empty": true, "info": "Needs 1 power. Comes on in the dark"},
+		{"id": "street_lamp", "name": "Street lamp", "hide_empty": true, "info": "Needs 2 power. Lights a whole yard"}
 ]
 }

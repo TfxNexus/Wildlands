@@ -70,6 +70,11 @@ func attack() -> void:
 		_world.effects.swing(held(), Aim.eight(aim.way()))
 		_world.roofs.strike(roof)
 		return
+	if held() in [Power.WIRE, Hammer.ITEM] and aim.creature(ENEMY_REACH) == null and _world.power.strike(aim.plain_cell()):
+		_world.player.facing = toward(Vector2.ZERO, aim.way())
+		_world.player.point_swipe(Aim.eight(aim.way()))
+		_world.effects.swing(held(), Aim.eight(aim.way()))
+		return
 	var target := aim.hit()
 	var cell := target.cell
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
@@ -129,7 +134,7 @@ func secondary() -> bool:
 		return true
 	if _world.boats.use(cell) or _world.beacons.use(cell):
 		return true
-	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell):
+	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.power.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell):
 		return true
 	if _lay(cell):
 		return true
@@ -144,6 +149,9 @@ func secondary() -> bool:
 		return true
 	if id == Hammer.CELLAR and not _world.player.boating:
 		_world.storeys.cellars.build(cell, _world.building.hammer.kind())
+		return true
+	if id == Power.WIRE and not _world.player.boating:
+		_world.power.place(cell)
 		return true
 	if Roofs.is_roof(id) and not _world.player.boating:
 		_world.roofs.put_on(id, cell)
@@ -212,7 +220,7 @@ func begin_drag(under: Vector2i) -> bool:
 	if _world.is_over() or _world.player.locked or _world.player.boating:
 		return false
 	var cell := target_cell()
-	if aim.is_usable(cell):
+	if aim.is_usable(cell) and not (held() == Power.WIRE and _world.power.is_node(cell)):
 		return false
 	_pressed_at = under
 	return _world.building.drag.start(held_piece(), cell)
