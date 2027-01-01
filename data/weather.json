@@ -1,0 +1,24 @@
+{
+	"about": "What each kind of weather does (weather.gd, D-161). warm: degrees more or less outside. sun: solar panels. wind: windmills and sails, 1 is a normal day. slow: how fast you walk in the open. fire: how big open campfires burn. wets: rain on fields. dries: how fast soil dries. grows: crops in the open. sight: how far animals and enemies notice you. bites: how long fish take. shade: colour of the light. rain, snow, sand, fog, heat: how much of it you see. hides: people go indoors. say: shown the first time.",
+	"kinds": {
+		"clear": {"name": "Clear"},
+		"cloudy": {"name": "Cloudy", "warm": -2, "sun": 0.7, "shade": "e4e9f4"},
+		"rain": {"name": "Rain", "warm": -8, "sun": 0.4, "wind": 1.2, "fire": 0.75, "wets": true, "bites": 0.7, "shade": "bccbe2", "rain": 0.5, "say": "It rains. Your fields get water, and fish bite sooner"},
+		"storm": {"name": "Storm", "warm": -12, "sun": 0.2, "wind": 1.8, "fire": 0.5, "wets": true, "bites": 0.7, "hides": true, "shade": "8d9bbd", "rain": 1.0, "say": "A storm! Get out of a ring of light before lightning strikes. Stay off the open sea"},
+		"fog": {"name": "Fog", "warm": -4, "sun": 0.4, "wind": 0.5, "sight": 0.6, "shade": "e2e8ec", "fog": 1.0, "say": "Fog. Enemies and animals notice you later"},
+		"snow": {"name": "Snow", "warm": -5, "sun": 0.5, "fire": 0.85, "grows": 0.5, "shade": "dfe6f4", "snow": 0.6, "say": "It snows. Crops in the open grow half as fast"},
+		"blizzard": {"name": "Blizzard", "warm": -14, "sun": 0.2, "wind": 1.8, "slow": 0.75, "fire": 0.5, "grows": 0.25, "sight": 0.6, "hides": true, "shade": "b9c6de", "snow": 1.0, "fog": 0.45, "say": "A blizzard! It is bitterly cold and hard to walk. A fire, warm clothes or a roof help"},
+		"sandstorm": {"name": "Sandstorm", "warm": -4, "sun": 0.3, "wind": 1.8, "slow": 0.75, "fire": 0.6, "dries": 1.5, "sight": 0.6, "hides": true, "shade": "f2cf9c", "sand": 1.0, "say": "A sandstorm! It is hard to walk, but nobody sees you coming"},
+		"heat": {"name": "Heat", "warm": 20, "sun": 1.25, "wind": 0.6, "dries": 2.0, "shade": "fff3da", "heat": 1.0, "say": "A hot day. Soil dries twice as fast, and you may need shade"}
+	},
+	"lands": {
+		"snow": {"rain": "snow", "storm": "blizzard"},
+		"desert": {"cloudy": "clear", "rain": "clear", "storm": "sandstorm", "fog": "clear"},
+		"volcano": {"rain": "cloudy", "storm": "cloudy", "fog": "clear"},
+		"mountains": {"heat": "clear"},
+		"forest": {"heat": "clear"},
+		"": {"heat": "clear"}
+	},
+	"lightning": {"every": [5, 12], "warning": 1.1, "radius": 20, "damage": 22, "creatures": 14, "near": 0.4},
+	"sea": {"push": 0.35, "every": 4, "damage": 3, "sail": 0.5}
+}

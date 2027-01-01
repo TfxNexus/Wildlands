@@ -6,6 +6,7 @@ const FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"  # big headings
 const TEXT_FONT_PATH := "res://assets/fonts/wildpixel.fnt"        # everything else
 const SLOT := 20
 const BAR := Vector2(54, 4)
+const SKY := 13            # px, one picture in weather.png
 const MINIMAP_SPACE := 80  # the minimap and coordinates
 const TEXT_COLOR := Color("f4efe6")
 const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
@@ -35,6 +36,7 @@ var _death_title := Label.new()
 var _end_text := Label.new()
 var _end_tint := ColorRect.new()
 var _clock := Label.new()
+var _sky := TextureRect.new()   # the weather
 var _boss_box := VBoxContainer.new()
 var _boss_name: Label
 var _boss_fill := ColorRect.new()
@@ -161,6 +163,11 @@ func set_time(day: int, clock_text: String, night: bool, island: int = 1) -> voi
 		_clock.add_theme_color_override("font_color", Color("9ab4ff") if night else TEXT_COLOR)
 
 
+## The little picture beside the clock.
+func set_weather(kind: String) -> void:
+	(_sky.texture as AtlasTexture).region = Rect2(Weather.kinds().find(kind) * SKY, 0, SKY, SKY)
+
+
 # --- Building the UI ----------------------------------------------------------
 
 static func title_font() -> FontFile:
@@ -277,8 +284,17 @@ func _build_clock() -> void:
 	p.anchor_right = 0.5
 	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	p.offset_top = 4
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	p.add_child(row)
+	_sky.texture = AtlasTexture.new()
+	(_sky.texture as AtlasTexture).atlas = load("res://assets/art/weather.png")
+	_sky.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_sky.custom_minimum_size = Vector2(SKY, 10)
+	_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(_sky)
 	_clock = _label("Day 1  00:00")
-	p.add_child(_clock)
+	row.add_child(_clock)
 	_root.add_child(p)
 
 

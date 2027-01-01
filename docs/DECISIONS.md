@@ -1376,3 +1376,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **In new worlds the places on the surface follow another pattern,** because with five or eight kinds in a land the old steps would put the same one in neighbouring areas.
 - **The Spider Queen lives at the giant nest,** which already stands in the Root caves.
 - **Rejected:** bosses that roam, a health bar for phases, a second boss for the Deeps (dungeons in 3.5 get theirs).
+
+## D-161: Weather follows from the seed, the place and the time
+
+- **Date:** 2027-01-02
+- **Status:** Accepted, built in 3.4
+- **Context:** The world was always fair. The roadmap asks for weather per region that moves across the map and matters.
+- **Decision:** Two slow noises drift over the map. What they give at a place and a time, together with the land there, is the weather. Nothing is saved and nothing runs for far places: `weather.at(cell)` answers for any cell, so far fields and windmills know it too, and in co-op everybody will see the same.
+- **The wind always blows from west to east.** A direction you can learn is worth more than one that changes: you know which way to leave a storm, and sails have a good and a bad way.
+- **Every number is in `data/weather.json`,** also what a land makes of a front (storm, blizzard, sandstorm).
+- **The first day is fair,** so that new players learn one thing at a time.
+- **Nothing is lost to the weather.** Campfires get small but don't go out, crops slow down but don't die. Lightning always shows its ring first.
+- **A roof stops all of it.** One rule for fields, fires, panels and you.
+- **The look is one shader** over the world, on whole pixels, not thousands of particles. It leaves out the room you are in and is thinner round you, so you can always play.
+- **Tests have a clear sky** unless they ask for weather (`Weather.enabled`).
+- **Rejected:** wind that turns; puddles and snow that stays on the ground (that belongs to seasons); broken fences and burnt houses; a switch to turn weather off (seasons will have one).

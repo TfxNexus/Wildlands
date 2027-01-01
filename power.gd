@@ -480,7 +480,10 @@ func _has_reserve(cells: Array[Vector2i], of: String) -> bool:
 func _gives(cell: Vector2i, what: Dictionary, sun: float) -> float:
 	if what["from"] in ["sun", "wind"] and GameState.roofs.has(cell):
 		return 0.0
-	return GameState.power[cell]["makes"] * (sun if what["from"] == "sun" else 1.0)
+	var share := 1.0
+	if _world.weather != null and what["from"] in ["sun", "wind"]:
+		share = _world.weather.effect(cell, what["from"])
+	return GameState.power[cell]["makes"] * share * (sun if what["from"] == "sun" else 1.0)
 
 
 func _fill(batteries: Array[Vector2i], energy: float) -> void:

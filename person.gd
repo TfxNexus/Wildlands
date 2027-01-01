@@ -114,6 +114,14 @@ static func part_at(of: Dictionary, time: float) -> String:
 	return found
 
 
+## What they do at this hour. In a storm they stay inside, if they have an inside.
+func _part_now() -> String:
+	var now := part_at(def, fposmod(_world.clock.time - _late, 1.0))
+	if now != "sleep" and not home.get("i", []).is_empty() and _world.weather.hides(_middle):
+		return "evening"
+	return now
+
+
 ## Where they want to be now.
 func _choose() -> Vector2i:
 	var spots: Array = []
@@ -148,7 +156,7 @@ func place_now() -> void:
 	if following:
 		return
 	away = false
-	part = part_at(def, fposmod(_world.clock.time - _late, 1.0))
+	part = _part_now()
 	_path.clear()
 	_goal = _choose()
 	_wake()
@@ -171,7 +179,7 @@ func _next() -> void:
 
 ## From where they are, with what they should do now.
 func start_over() -> void:
-	part = part_at(def, fposmod(_world.clock.time - _late, 1.0))
+	part = _part_now()
 	_next()
 
 
@@ -248,7 +256,7 @@ func _find_path(to: Vector2i) -> Array[Vector2i]:
 
 func _physics_process(delta: float) -> void:
 	_grid_age -= delta
-	var now := part_at(def, fposmod(_world.clock.time - _late, 1.0))
+	var now := _part_now()
 	if following or away:
 		part = now
 	elif now != part:

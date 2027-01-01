@@ -72,14 +72,14 @@ func _run() -> void:
 	_check(wardrobe.size() == 7, "seven pieces")
 	wardrobe["emerald_ring"] = 1
 	_only(wardrobe)
-	w.clock.color = Color.BLACK
+	w.clock.plain = Color.BLACK
 	var cold: float = w.survival.ambient()
 	w.survival.wear("wool_tunic")
 	_check(is_equal_approx(w.survival.ambient(), cold + 30.0), "wool is the warmest")
 	w.survival.wear("cotton_tunic")
 	_check(cold < 50.0 and is_equal_approx(w.survival.ambient(), lerpf(cold, 50.0, 0.4)), "cotton softens the cold")
 	w.survival.unequip("body")
-	w.clock.color = Color.WHITE
+	w.clock.plain = Color.WHITE
 	w.survival._biome = "desert"
 	var rules: Dictionary = Balance.section("temperature")["biomes"]
 	var before: Dictionary = rules.duplicate()

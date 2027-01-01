@@ -313,7 +313,7 @@ Life and finds:
 ## 2.8 People and places
 - A person has: name, look, home, work, daily routine, likes, and what they think of you (0 to 5 hearts). All in `data/people.json`. *Built (D-126, D-127). Hearts and what they like to get: `favors.gd` and `data/talk.json`.*
 - Routines are simple: home at night, work by day, a meeting place at noon. When you are far away they are placed where they should be, not simulated. *Built (D-126).*
-- Talk is short lines chosen by weather, place, time and hearts. No dialogue trees, no story campaign. *Built (D-127), weather comes with 3.4.*
+- Talk is short lines chosen by weather, place, time and hearts. No dialogue trees, no story campaign. *Built (D-127), lines about the weather since 3.4.*
 - Trade is swapping at first, with coins from 3.0. Stock changes every few days and depends on the biome. *Built (D-127).*
 - Requests: bring, find, build, escort, defeat. One at a time per person, none that expire while you are away. *Built (D-127).*
 - Villages: a square, a well, homes around it, roads to the next. *Built (D-128).*
@@ -444,6 +444,7 @@ Life and finds:
 - Accessories: three slots that take any accessory (built, D-158). Each is one number in `data/items.json` that `Survival.worn_value()` adds up.
 
 ## 3.4 Weather, seasons, companions
+- **Weather (D-161, built):** clear about 55% of the time, rain or snow 20%, clouds 10%, storms of all kinds 6%, fog in the morning (in swamps all day) 5%, heat by day 3%. One kind stays about 45 seconds at a place on average (a day is 240). Lightning every 5 to 12 seconds in a storm, 1.1 seconds of warning, 22 damage to you and 14 to creatures. A storm takes 3 health from a boat on open sea every 4 seconds. Numbers: `data/weather.json`.
 - A season lasts 10 days. Weather is per region and moves across the map.
 - Taming: feed, wait, name. Pets fetch, warn or carry; mounts need a saddle and can jump one-level drops.
 

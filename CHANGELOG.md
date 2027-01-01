@@ -10,6 +10,18 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Weather (3.4)**
+- **Clouds, rain, storms, fog, snow, blizzards, sandstorms and hot days.** Fronts drift over the land from west to east, so you can walk out of one or wait until it has passed. What falls depends on the land: a storm over grass is a blizzard in the snow and a sandstorm in the desert. The first day is always fair. A picture beside the clock shows the weather where you are.
+- **Rain waters your fields** and fish bite sooner. Snow slows crops in the open, heat dries the soil twice as fast. Under a roof or glass none of it matters.
+- **Campfires burn small in rain and storms,** and then keep you safe only close by. Put a roof over them.
+- **Storms bring lightning.** A ring of light on the ground shows where: step out. It hits creatures too.
+- **At sea** a storm pushes you east and batters your boat. Sails are faster with the wind and slower against it.
+- **Windmills** make the most power in a storm and little in fog. **Solar panels** want a clear sky.
+- **Fog and sandstorms hide you** from animals and enemies. Blizzards and sandstorms make walking slow.
+- Rain, snow and storms are cold, a hot day is hot: clothes, a fire and a house help.
+- People talk about the weather, and go indoors in a storm.
+- Creative mode: pick any weather on the page "World".
+
 **A boss for every land (3.3)**
 - **Six new bosses:** the Tide Crab on beaches, the Bog Toad in swamps, the Yeti in snow, the Dune Worm in deserts, the Stone Giant in mountains and the Spider Queen in the caves. The Slime King now leaps too.
 - **Each fights in its own way.** The crab hides in its shell and then shoots all around. The toad leaps and spits venom. The yeti calls down icicles. The worm dives and comes up under you. The giant slams the ground and makes boulders fall. The queen shoots webs that slow you.

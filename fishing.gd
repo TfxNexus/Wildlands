@@ -141,7 +141,7 @@ func cancel() -> void:
 
 func _wait_again() -> void:
 	phase = Phase.WAIT
-	_time_left = randf_range(number("wait_min"), number("wait_max"))
+	_time_left = randf_range(number("wait_min"), number("wait_max")) * _world.weather.here("bites")
 	if _world.water_life != null and _world.water_life.shoal_near(_bobber.position) != null:
 		_time_left = number("wait_min")
 	_nibble_at = _time_left * randf_range(0.3, 0.6)

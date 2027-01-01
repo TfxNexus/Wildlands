@@ -58,10 +58,12 @@ func ambient() -> float:
 	if rules["biomes"].has(biome):
 		_biome = biome
 	var here: Dictionary = rules["biomes"][_biome]
-	var temp: float = float(here["day"]) - float(here["night_drop"]) * CampfireLights.darkness(_world.clock.color) \
+	var temp: float = float(here["day"]) - float(here["night_drop"]) * CampfireLights.darkness(_world.clock.plain) \
 		- float(rules["height_drop"]) * _world.heights.at(_world.world_to_cell(_world.player.position))
 	for id: String in GameState.equipment.values():
 		temp += ItemDefs.value(id, "insulation")
+	if _world.level >= 0 and not _world.in_hill():
+		temp += Weather.of(_world.weather.kind, "warm", 0.0)   # a roof helps against it, see below
 	if is_indoors():
 		var spot: Vector2i = _world.world_to_cell(_world.player.position)
 		var roofed: bool = _world.roofs.covers(spot) or _world.storeys.is_covered(spot)

@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	var to_player: Vector2 = player.global_position - global_position
 	# a long animal reaches further to its sides than up or down the screen
 	var reach := float(def.get("reach", CONTACT_RANGE)) * lerpf(0.7, 1.0, absf(to_player.normalized().x))
-	var near := to_player.length() < float(def["range"])
+	var near: bool = to_player.length() < float(def["range"]) * _world.weather.here("sight")
 	var lured: bool = def.has("tame") and hp == max_hp and _world.keeping.lures(position)
 	var hunting: bool = hunts() and not lured and not player.dead and not _world.in_safe_zone(player.global_position)
 	if _rests(delta, hunting and to_player.length() < float(def.get("sleeps", 0.0)) and not _world.apart(level, global_position)):

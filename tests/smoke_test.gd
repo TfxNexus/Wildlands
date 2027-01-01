@@ -655,7 +655,7 @@ func _test_survival(w, far: Array, spot: Array) -> void:
 	w.player.position = w.ground.map_to_local(ruin["cell"] + Vector2i(0, 1))
 	_check("so does a ruin", surv.is_sheltered())
 	clock.set_clock(1, 0.5)
-	clock.color = DayNight.DAY_COLOR
+	clock.plain = DayNight.DAY_COLOR
 
 	# water
 	var pond := Vector2i(-1, -1)

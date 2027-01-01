@@ -243,6 +243,7 @@ func _build_world() -> void:
 			_creative.next_day(step)
 			_build.call_deferred())
 	_choices(_row(), "Days pass", PACES, "pace")
+	_build_weather(_row())
 	_choices(_row(), "Growing back", GROWTHS, "growth")
 	_choices(_row(), "Danger", DANGERS, "danger")
 	var come := _row()
@@ -250,6 +251,25 @@ func _build_world() -> void:
 	_button(come, "Come by themselves: %s" % ("On" if _creative.spawning else "Off"), _flip.bind("spawning"))
 	_button(come, "Take all away", _creative.clear_enemies)
 	_note("These go back to normal when you load the game again")
+
+
+## One button for each kind of weather, and one for what comes by itself.
+func _build_weather(row: HBoxContainer) -> void:
+	_label(row, "Weather")
+	for which: String in [""] + Weather.kinds():
+		var button := _button(row, "Own" if which == "" else "", func() -> void:
+			_creative.weather = which
+			_creative.apply()
+			_build.call_deferred())
+		button.disabled = _creative.weather == which
+		button.tooltip_text = "As it comes" if which == "" else String(Weather.data()["kinds"][which]["name"])
+		if which != "":
+			button.custom_minimum_size.x = 28
+			var picture := AtlasTexture.new()
+			picture.atlas = load("res://assets/art/weather.png")
+			picture.region = Rect2(Weather.kinds().find(which) * Hud.SKY, 0, Hud.SKY, Hud.SKY)
+			button.icon = picture
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _build_go() -> void:

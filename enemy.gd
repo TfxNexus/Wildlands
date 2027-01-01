@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	elif _detour_time > 0.0:
 		_detour_time -= delta
 		dir = _detour_dir
-	elif not player.dead and dist <= ViewZoom.hunt_range():
+	elif not player.dead and dist <= ViewZoom.hunt_range() * _world.weather.here("sight"):
 		dir = _heading(to_player)
 	if dir != Vector2.ZERO:
 		var from := global_position

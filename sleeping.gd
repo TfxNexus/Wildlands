@@ -64,6 +64,7 @@ func pass_night() -> void:
 	_world.stats.sleep(left, _world.rooms.is_in("bedroom", GameState.bed))
 	_world._gathering.update_regrow(left)
 	for part in ceili(left / FIELD_STEP):   # sprinklers go on all night
+		_world.weather.ahead = part * FIELD_STEP
 		_world.field_things.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
 		_world.farm.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
 		for i in ceili(FIELD_STEP / MACHINE_STEP):
@@ -74,6 +75,7 @@ func pass_night() -> void:
 					_world.machines.advance(minf(1.0, seconds - k))
 					for n in 4:
 						_world.carts.update(0.25)
+	_world.weather.ahead = 0.0
 	_world.keeping.advance(left)
 	_world.seabed.advance(left)
 	_world.kitchen.advance(left)

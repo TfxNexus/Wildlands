@@ -465,7 +465,9 @@ func advance(delta: float) -> void:
 		var field: Dictionary = GameState.farm[cell]
 		var was_wet: bool = field["wet"] > 0.0
 		var changed := false
-		var dries := Balance.num("fields", "glass_dries") if under_glass(cell) else 1.0
+		var dries: float = Balance.num("fields", "glass_dries") if under_glass(cell) else _world.weather.effect(cell, "dries")
+		if field["wet"] < Balance.num("farm", "wet_seconds") and _world.weather.wets(cell):
+			field["wet"] = Balance.num("farm", "wet_seconds")
 		if field["crop"] != "":
 			var before := _stage(field)
 			field["grown"] = minf(float(crops()[field["crop"]]["seconds"]), field["grown"] + (seconds if drinks_itself(field) else minf(seconds, field["wet"] / dries)) * speed(cell))
@@ -491,7 +493,7 @@ func speed(cell: Vector2i) -> float:
 	if not rule(field["crop"]).get("flower", false) and AROUND.any(func(step: Vector2i) -> bool:
 			return is_ripe(cell + step) and rule(crop_at(cell + step)).get("flower", false)):
 		fast += Balance.num("farm", "flower")
-	return fast
+	return fast * _world.weather.effect(cell, "grows")
 
 
 ## A crow ate from it: a share of its time to grow again (field_things.gd).

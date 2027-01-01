@@ -31,6 +31,7 @@ var fast := false
 var noclip := false            # flying
 var frozen := false            # the clock stands still
 var pace := 1.0                # days pass this many times as fast
+var weather := ""              # one kind everywhere, "" = as it comes
 var growth := 1.0              # and plants grow back
 var danger := -1               # difficulty level, -1 = by the days you survived
 var spawning := true           # creatures come by themselves
@@ -91,8 +92,12 @@ func apply() -> void:
 	_world.clock.running = not (on and frozen)
 	_world.clock.pace = pace if on else 1.0
 	if not on:
+		weather = ""
 		growth = 1.0
 		danger = -1
+	if _world.weather != null and _world.weather.forced != weather:
+		_world.weather.forced = weather
+		_world.weather.settle()
 	for spawner: Node in [_world.spawner, _world.animals, _world.water_life]:
 		spawner.enabled = not on or (spawning and not rooms.inside)
 

@@ -105,7 +105,7 @@ func _run() -> void:
 	w.stats.add_poison(9.0)
 	_check(w.stats.poison < 3.2, "emerald: 9 seconds of poison become %.1f" % w.stats.poison)
 	w.stats.cure()
-	w.clock.color = Color.BLACK
+	w.clock.plain = Color.BLACK
 	var cold: float = w.survival.ambient()
 	w.survival.wear("amber_ring")
 	var warm: float = w.survival.ambient()

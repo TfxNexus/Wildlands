@@ -4,8 +4,9 @@ extends Node
 ## (made by tools/generate_audio.py).
 
 const DIR := "res://assets/audio/"
-const SFX_NAMES := ["chop", "mine", "eat", "hurt", "craft", "chime", "splash", "bite"]
+const SFX_NAMES := ["chop", "mine", "eat", "hurt", "craft", "chime", "splash", "bite", "thunder"]
 const TRACK_NAMES := ["day", "night"]
+const AMBIENCE := {"rain": -15.0, "wind": -17.0}   # loops, and how loud they get
 const SFX_DB := -11.0      # raise or lower to taste (0 = full volume)
 const MUSIC_DB := -19.0
 const SILENT_DB := -50.0
@@ -21,6 +22,7 @@ var _voices: Array[AudioStreamPlayer] = []
 var _next_voice := 0
 var _music: AudioStreamPlayer
 var _fade: Tween
+var _around := {}  # name -> its player
 
 
 func _ready() -> void:
@@ -37,6 +39,13 @@ func _ready() -> void:
 		voice.bus = "Effects"
 		add_child(voice)
 		_voices.append(voice)
+	for loop: String in AMBIENCE:
+		var player := AudioStreamPlayer.new()
+		player.stream = _looping(load(DIR + loop + ".wav"))
+		player.volume_db = SILENT_DB
+		player.bus = "Effects"
+		add_child(player)
+		_around[loop] = player
 
 
 ## A copy of the stream that repeats forever.
@@ -58,6 +67,18 @@ func play(sfx_name: String, pitch: float = 1.0) -> void:
 	voice.stream = _sfx[sfx_name]
 	voice.pitch_scale = pitch
 	voice.play()
+
+
+## Rain and wind, from 0 (silent) to 1.
+func set_ambience(loop: String, share: float) -> void:
+	var player: AudioStreamPlayer = _around[loop]
+	if share <= 0.01:
+		if player.playing:
+			player.stop()
+		return
+	player.volume_db = lerpf(AMBIENCE[loop] - 18.0, AMBIENCE[loop], sqrt(minf(share, 1.0)))
+	if not player.playing:
+		player.play()
 
 
 ## Cross-fades to "day" or "night". "" fades to silence.

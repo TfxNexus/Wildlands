@@ -105,6 +105,8 @@ func update(delta: float, tint: Color) -> void:
 	for cell: Vector2i in cells:
 		var flicker := 1.0 + 0.05 * sin(_time * 9.0 + cell.x) + 0.03 * sin(_time * 23.0 + cell.y)
 		(cells[cell] as PointLight2D).energy = CAMPFIRE_ENERGY * lerpf(DAY_SHARE, 1.0, dark) * flicker
+		var size: float = _world.CAMPFIRE_SAFE_RADIUS * burns(cell) / (TEXTURE_SIZE / 2.0)
+		(cells[cell] as PointLight2D).texture_scale = move_toward((cells[cell] as PointLight2D).texture_scale, size, delta * 0.2)
 
 
 ## Your own faint glow, or a flickering torch while you hold one (1.9).
@@ -127,10 +129,15 @@ func torch_lit(pos: Vector2) -> bool:
 	return false
 
 
+## How big a campfire burns: rain and wind make it small, unless there is a roof over it.
+func burns(cell: Vector2i) -> float:
+	return _world.weather.effect(cell, "fire") if _world.weather != null else 1.0
+
+
 ## True if a point is within any campfire's safe radius.
 func covers(pos: Vector2) -> bool:
 	for cell: Vector2i in cells:
-		if pos.distance_to(_world.cell_to_world(cell)) <= _world.CAMPFIRE_SAFE_RADIUS and not _world.apart(Levels.of(cell), _world.cell_to_world(cell)):
+		if pos.distance_to(_world.cell_to_world(cell)) <= _world.CAMPFIRE_SAFE_RADIUS * burns(cell) and not _world.apart(Levels.of(cell), _world.cell_to_world(cell)):
 			return true
 	return _world.landmarks != null and _world.landmarks.places.has_fire(pos)
 

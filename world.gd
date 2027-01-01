@@ -57,6 +57,7 @@ var discoveries: Discoveries
 var fishing: Fishing
 var clock: DayNight
 var spawner: EnemySpawner
+var weather: Weather
 var bosses: BossManager
 var lights: CampfireLights
 var landmarks: Landmarks
@@ -331,6 +332,8 @@ func _ready() -> void:
 	audio = GameAudio.new()
 	add_child(audio)
 	audio.play_music("night" if clock.is_night() else "day")
+	weather = Weather.new(self)
+	add_child(weather)
 	tile_changed.connect(lights.on_tile_changed)
 	animals = AnimalSpawner.new()
 	add_child(animals)

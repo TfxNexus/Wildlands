@@ -662,13 +662,13 @@ func _physics_process(delta: float) -> void:
 	if diving:
 		_swim_way = Vector2i.ZERO if dir == Vector2.ZERO else Vector2i(int(signf(dir.x)), 0) if absf(dir.x) > absf(dir.y) else Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
-	var step := dir * SPEED * speed_scale * climb_scale * (swim_scale if diving else BOAT_SPEED * (SAIL_SPEED if _boat.has_sail else 1.0) if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else float(WeaponDefs.data()["charge_speed"]) if charging else 1.0) * cheat_speed * delta
+	var step: Vector2 = dir * SPEED * speed_scale * climb_scale * (swim_scale if diving else BOAT_SPEED * (SAIL_SPEED * get_parent().weather.sail(dir) if _boat.has_sail else 1.0) if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else float(WeaponDefs.data()["charge_speed"]) if charging else 1.0) * cheat_speed * delta
 	if boating and not diving and _boat.kind != "":
-		_drift = _drift.move_toward(dir * SPEED * _boat.pace * speed_scale * cheat_speed, SPEED * _boat.grip * cheat_speed * delta)
+		_drift = _drift.move_toward(dir * SPEED * _boat.pace * (get_parent().weather.sail(dir) if _boat.kind != "canoe" else 1.0) * speed_scale * cheat_speed, SPEED * _boat.grip * cheat_speed * delta)
 		step = _drift * delta
 	var world := get_parent()
 	if boating and not noclip and not dead:
-		step += world.currents.push() * SPEED * cheat_speed * delta
+		step += (world.currents.push() + world.weather.push()) * SPEED * cheat_speed * delta
 	elif not boating and not noclip and not dead:
 		step += world.machines.push(position) * delta
 	if aim != Vector2i.ZERO and not dead and not locked:

@@ -88,6 +88,30 @@ def effects():
     save("bite", mix((0, tone(sine, 260, 620, 0.10, 0.8, 16)), (0.09, tone(sine, 320, 820, 0.12, 0.8, 14)), (0, noise(0.12, 0.4, 24, 0.6, 31))), 0.65)   # the float goes under
 
 
+
+def loop(seconds, smooth, seed, swell):
+    """Endless noise: the end fades into the beginning. swell 0..1: how much it comes and goes."""
+    rng = random.Random(seed)
+    n, over = int(seconds * RATE), RATE // 2
+    low, out = 0.0, []
+    for i in range(n + over):
+        low = low * smooth + rng.uniform(-1, 1) * (1.0 - smooth)
+        out.append(low)
+    for i in range(over):
+        t = i / over
+        out[i] = out[i] * math.sqrt(t) + out[n + i] * math.sqrt(1.0 - t)
+    return [v * (1.0 - swell * (0.5 + 0.5 * math.cos(2 * math.pi * 2 * i / n)) * 0.7) for i, v in enumerate(out[:n])]
+
+
+def weather():
+    rng = random.Random(77)
+    drops = [(rng.uniform(0, 5.9), tone(sine, rng.uniform(1400, 3600), rng.uniform(900, 1400), 0.02, rng.uniform(0.02, 0.10), 120)) for _ in range(420)]
+    save("rain", mix((0, loop(6.0, 0.35, 71, 0.15)), (0, [v * 2.0 for v in loop(6.0, 0.9, 72, 0.3)]), *drops)[:int(6.0 * RATE)], 0.5)
+    save("wind", mix((0, [v * 4.0 for v in loop(8.0, 0.975, 73, 0.8)]), (0, [v * 0.5 for v in loop(8.0, 0.85, 74, 1.0)])), 0.5)
+    save("thunder", mix((0, noise(0.12, 1.0, 26, 0.2, 75)), (0.03, noise(0.5, 1.2, 7, 0.9, 76)), (0.1, [v * 5 for v in noise(2.4, 1.0, 1.7, 0.985, 78)]),
+                        (0.5, [v * 3 for v in noise(1.8, 1.0, 2.2, 0.98, 79)])), 0.8)
+
+
 # --- Music --------------------------------------------------------------------
 
 def hz(midi):
@@ -133,5 +157,6 @@ def tracks():
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     effects()
+    weather()
     tracks()
     print("Wrote audio to", OUT)

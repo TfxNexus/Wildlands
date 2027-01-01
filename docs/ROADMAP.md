@@ -282,7 +282,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 **Done when:** two players with different gear play noticeably differently.
 
 ## 3.4: Weather, seasons, companions
-- [ ] Rain, fog, storms, snowfall, sandstorms, heat; effects on farming, fire, travel and sailing
+- [x] Rain, fog, storms, snowfall, sandstorms, heat; effects on farming, fire, travel and sailing (D-161)
 - [ ] Four seasons with their own colours, crops and events (can be switched off)
 - [ ] Tame animals: pets that help, mounts, pack animals
 - [ ] World events: meteor, aurora, migration, night of slimes

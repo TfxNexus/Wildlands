@@ -24,6 +24,9 @@ var underground := false
 var glow := CAVE_COLOR    # the light of the caves where you are (cave_regions.gd)
 var deep := 0.0           # how far you are inside a hill: 0 in daylight, 1 in the dark
 
+var plain := DAY_COLOR    # the light without the weather
+
+var _shade := Color.WHITE  # of the clouds (weather.gd)
 var _gradient := Gradient.new()
 
 
@@ -72,10 +75,18 @@ func set_deep(value: float) -> void:
 		_tint()
 
 
+## Clouds take some of the light.
+func set_shade(value: Color) -> void:
+	if value != _shade:
+		_shade = value
+		_tint()
+
+
 func _tint() -> void:
-	color = glow if underground else _gradient.sample(time)
-	if deep > 0.0 and not underground and color.get_luminance() > CAVE_COLOR.get_luminance():
-		color = color.lerp(CAVE_COLOR, deep)
+	plain = glow if underground else _gradient.sample(time)
+	if deep > 0.0 and not underground and plain.get_luminance() > CAVE_COLOR.get_luminance():
+		plain = plain.lerp(CAVE_COLOR, deep)
+	color = plain if underground else plain * Color.WHITE.lerp(_shade, 1.0 - deep)
 
 
 ## The light of the sky at this hour, also while you are below.

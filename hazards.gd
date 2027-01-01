@@ -34,9 +34,9 @@ func advance(delta: float) -> void:
 	var rule: Dictionary = TileDefs.get_def(type).get("hazard", {})
 	if rule.is_empty():
 		_on = -1
-		_world.player.speed_scale = TANGLED if _tangled > 0.0 else 1.0
+		_world.player.speed_scale = (TANGLED if _tangled > 0.0 else 1.0) * _world.weather.here("slow")
 		return
-	_world.player.speed_scale = float(rule["slow"])
+	_world.player.speed_scale = float(rule["slow"]) * _world.weather.here("slow")
 	if type != _on:
 		_on = type
 		_timer = GRACE_SECONDS
