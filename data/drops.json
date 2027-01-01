@@ -341,6 +341,34 @@
 		"crab": [
 			{"item": "crab_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
 		],
+		"thorn": [
+			{"item": "fiber", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"},
+			{"item": "resin", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"},
+			{"item": "herb", "min": 1, "max": 1, "chance": 0.25, "rarity": "uncommon"},
+			{"item": "stone_dagger", "min": 1, "max": 1, "chance": 0.03, "rarity": "rare"},
+			{"item": "iron_spear", "min": 1, "max": 1, "chance": 0.006, "rarity": "epic"}
+		],
+		"frost": [
+			{"item": "ice_block", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
+			{"item": "hide", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"},
+			{"item": "silver_ore", "min": 1, "max": 1, "chance": 0.12, "rarity": "uncommon"},
+			{"item": "stone_spear", "min": 1, "max": 1, "chance": 0.03, "rarity": "rare"},
+			{"item": "frost_staff", "min": 1, "max": 1, "chance": 0.004, "rarity": "epic"}
+		],
+		"dust": [
+			{"item": "cotton", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
+			{"item": "sand_block", "min": 1, "max": 2, "chance": 0.3, "rarity": "common"},
+			{"item": "gold_ore", "min": 1, "max": 1, "chance": 0.1, "rarity": "uncommon"},
+			{"item": "throwing_knife", "min": 2, "max": 4, "chance": 0.05, "rarity": "rare"},
+			{"item": "ember_staff", "min": 1, "max": 1, "chance": 0.004, "rarity": "epic"}
+		],
+		"delve": [
+			{"item": "coal", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
+			{"item": "ore", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"},
+			{"item": "tin_ore", "min": 1, "max": 2, "chance": 0.2, "rarity": "uncommon"},
+			{"item": "iron_ingot", "min": 1, "max": 1, "chance": 0.06, "rarity": "rare"},
+			{"item": "iron_warhammer", "min": 1, "max": 1, "chance": 0.006, "rarity": "epic"}
+		],
 		"slime": [
 			{"item": "gel", "min": 1, "max": 2, "chance": 0.75, "rarity": "common"},
 			{"item": "resin", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"},

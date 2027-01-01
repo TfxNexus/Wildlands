@@ -98,7 +98,7 @@ func status(cell: Vector2i) -> String:
 
 ## Everything that is after you or your things.
 func foes() -> Array:
-	return _world.spawner.enemies() + _world.animals.animals().filter(func(one: Animal) -> bool: return one.hunts() and not one.is_dying())
+	return _world.spawner.enemies().filter(func(one: Enemy) -> bool: return not one.below) + _world.animals.animals().filter(func(one: Animal) -> bool: return one.hunts() and not one.is_dying())
 
 
 func _physics_process(delta: float) -> void:

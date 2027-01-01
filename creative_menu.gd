@@ -371,6 +371,14 @@ func _build_tests() -> void:
 	_button(more, "Powered things", func() -> void:
 		if not _world.power.make_moving(_world.world_to_cell(_world.player.position)):
 			_world.hud.toast("It needs 15 x 6 tiles of open ground. Go to a meadow and try again", 3.0)).tooltip_text = "A cart that goes to and fro by itself, a door with a switch, a door with a pressure plate, and shock traps"
+	_button(more, "A pack near you", func() -> void:
+		var here: Vector2i = _world.world_to_cell(_world.player.position)
+		var family := Families.of_biome(_world.biome_at(here))
+		var came := 0
+		for step: Vector2i in [Vector2i(8, 0), Vector2i(-8, 0), Vector2i(0, 7), Vector2i(0, -7)]:
+			if came == 0:
+				came = _world.spawner.spawn_pack(here + step, family, Families.ROLES).size()
+		_world.hud.toast("%d of the %ss are coming" % [came, String(family["name"]).to_lower()] if came > 0 else "No open ground here")).tooltip_text = "All five roles of the family that lives here. Try it in every biome"
 	_button(more, "Weapons and targets", func() -> void:
 		_world.hud.toast("All weapons are in your bag. %d slimes stand still for you" % _world.weapons.make_targets())).tooltip_text = "One of every kind of weapon. Click to hit, keep the button down for the special move"
 	_button(more, "Full batteries and burners", func() -> void:
@@ -542,7 +550,8 @@ func star_it(key: String) -> bool:
 
 ## Everything alive, from the data: [id, name, kind].
 static func creatures(world: Node2D) -> Array:
-	var all := [["slime", "Slime", "Night"], ["spitter", "Spitter", "Night"], ["raider", "Raider", "Night"], ["raid_chief", "Raid chief", "Night"]]
+	var all := Families.ids().map(func(id: String) -> Array: return [id, Families.name_of(id), "Night"])
+	all.append_array([["raider", "Raider", "Night"], ["raid_chief", "Raid chief", "Night"]])
 	for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
 		all.append([def["id"], String(def["id"]).capitalize(), ("Deeps" if def.get("region", "") in CaveRegions.DEEP_NAMES else "Caves") if def["biome"] == "cave" else "Land"])
 	for def: Dictionary in WaterLife.defs():

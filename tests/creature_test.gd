@@ -25,7 +25,7 @@ func _run() -> void:
 	w.animals.set_process(false)
 
 	print("Sheets")
-	var ids: Array = ["slime", "spitter"]
+	var ids: Array = Families.ids()
 	for path: String in [AnimalSpawner.PATH, "res://data/water_creatures.json", "res://data/bosses.json"]:
 		for def: Dictionary in ItemDefs.load_json(path):
 			ids.append(def["id"])

@@ -200,10 +200,10 @@ func on_animal_killed(creature: Dictionary, elite: bool = false, at: Vector2 = V
 	_give(_loot(creature["id"], elite), at)
 
 
-func on_slime_slain(elite: bool = false, at: Vector2 = Vector2.INF) -> void:
+func on_slime_slain(elite: bool = false, at: Vector2 = Vector2.INF, table: String = "slime") -> void:
 	GameState.slimes_slain += 1
 	GameState.count("slimes")
-	_give(_loot("slime", elite), at)
+	_give(_loot(table, elite), at)
 
 
 ## An elite drops its table twice, plus something from the "elite" table.

@@ -1322,3 +1322,16 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Nothing reaches through walls:** spears, lunges and shadow steps stop there. Fences are low enough to reach over.
 - **Bosses can't be stunned.**
 - **Later in 3.3:** weapons of a kind with their own stats, upgrades and enchantments (A-17).
+
+## D-157: Enemy families, one set of five roles
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.3
+- **Context:** Nights brought the same slimes and spitters in every land, each for itself.
+- **Decision:** Five families (slimes, thornlings, frostlings, dustlings, delvers) share five roles: rusher, shooter, digger, guard, healer. The role decides what one does, the family how it looks and what it drops. All numbers are in `data/families.json`.
+- **Small people, not animals:** wildlife stays what it is, by day too. The families have hands, so a shield, a pipe or a staff tells you the role from afar.
+- **They help each other with simple rules**, not orders from a leader: each looks only at who it came with.
+- **Everything has an answer:** step aside (rusher), walk round or stun (guard), hit (healer), get off the mound or behind a wall or floor (digger), close in or take cover (shooter). Diggers can't pass under rock, water, or anything built.
+- **Slowly harder:** the first night has only rushers and shooters, one at a time. At most one digger, guard and healer in a pack, and always someone to go first.
+- **The number of enemies per night is as before.** They only come together now.
+- **Saves:** a plain slime is saved as before. The others have two more values, kind and pack. Old saves load.

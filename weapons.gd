@@ -94,9 +94,9 @@ func _hurt(one: Creature, amount: float, push: Vector2, id: String, special: boo
 		_mark("cross", one.global_position + Vector2(0, one.bar_y * 0.5), push, 9.0, 0.3, GOLD)
 	var shove := one.knockback
 	one.knockback = shove * WeaponDefs.num(id, "shove", special, WeaponDefs.num(id, "shove", false, 1.0))
+	stun(one, WeaponDefs.num(id, "stun", special))   # first: a dazed guard drops its shield
 	one.hurt(maxi(1, roundi(amount)), push)
 	one.knockback = shove
-	stun(one, WeaponDefs.num(id, "stun", special))
 
 
 ## Who stands in the way of it.
@@ -342,6 +342,11 @@ func advance(delta: float) -> void:
 
 # --- Pictures --------------------------------------------------------------------------------
 
+## A mark for others to leave: "ring", "cross" or "plus".
+func mark(look: String, at: Vector2, size: float, colour: Color) -> void:
+	_mark(look, at, Vector2.RIGHT, size, 0.35, colour)
+
+
 func _mark(look: String, at: Vector2, way: Vector2, size: float, life: float, colour: Color = Color.WHITE) -> void:
 	_marks.append({"look": look, "at": at, "way": way.normalized(), "size": size, "age": 0.0, "life": life, "colour": colour})
 
@@ -401,6 +406,12 @@ func _draw() -> void:
 					var arm := way.rotated(spread) * size * (0.5 + 0.5 * t)
 					draw_line(here - arm, here + arm, Color(INK, colour.a), 4.0)
 					draw_line(here - arm, here + arm, colour, 2.0)
+			"plus":
+				var rise := here - Vector2(0, roundf(8.0 * t))
+				for grown: float in [1.0, 0.0]:
+					draw_rect(Rect2(rise - Vector2(3 + grown, 1 + grown), Vector2(7, 3) + Vector2.ONE * 2.0 * grown), colour if grown == 0.0 else Color(INK, colour.a))
+					draw_rect(Rect2(rise - Vector2(1 + grown, 3 + grown), Vector2(3, 7) + Vector2.ONE * 2.0 * grown), colour if grown == 0.0 else Color(INK, colour.a))
+				draw_rect(Rect2(rise - Vector2(3, 1), Vector2(7, 3)), colour)
 			"ghost":
 				for i in 7:
 					var bit := (here + way * size * i / 6.0 + Vector2(0, (i % 3 - 1) * 4.0)).round()

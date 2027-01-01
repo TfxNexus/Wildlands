@@ -1,0 +1,28 @@
+{
+	"slimes_too": 0.25,
+	"roles": {
+		"rusher": {"from": 0, "weight": 50, "most": 4, "speed": 40, "hp": 0.9, "damage": 1.0, "says": "crouches, then dashes at you in a straight line",
+			"every": 3.5, "windup": 0.55, "from_px": 30, "to_px": 78, "dash_speed": 165, "dash": 0.42},
+		"shooter": {"from": 0, "weight": 25, "most": 2, "speed": 28, "hp": 0.8, "damage": 1.0, "says": "keeps its distance and shoots"},
+		"digger": {"from": 2, "weight": 18, "most": 1, "speed": 30, "hp": 1.0, "damage": 1.2, "says": "comes up from the ground beside you",
+			"every": 5.0, "from_px": 44, "to_px": 170, "under_speed": 74, "longest": 4.0, "warning": 0.75, "reach": 17},
+		"guard": {"from": 3, "weight": 20, "most": 1, "speed": 24, "hp": 1.6, "damage": 1.1, "says": "its shield stops most of what comes from the front",
+			"blocked": 0.75, "turn": 0.55, "front": 0.35, "stands_before": 24},
+		"healer": {"from": 4, "weight": 16, "most": 1, "speed": 30, "hp": 0.8, "damage": 0.7, "says": "heals the others",
+			"every": 4.0, "windup": 1.0, "reach": 96, "share": 0.3, "keep_away": 72}
+	},
+	"pack": {"from": 1, "every": 4, "most": 4, "behind": 22, "wait_from": 70, "wait_speed": 0.45},
+	"families": [
+		{"id": "slime", "name": "Slime", "biomes": ["grassland", "beach"], "loot": "slime", "mound": 0, "glob": "f0862a",
+			"ids": {"rusher": "slime", "shooter": "spitter"},
+			"names": {"rusher": "Slime", "shooter": "Spitter", "digger": "Mud slime", "guard": "Shell slime", "healer": "Kind slime"}},
+		{"id": "thorn", "name": "Thornling", "biomes": ["forest", "swamp"], "loot": "thorn", "mound": 0, "glob": "8cd048",
+			"names": {"rusher": "Thornling", "shooter": "Seed spitter", "digger": "Root digger", "guard": "Bark guard", "healer": "Bloom mother"}},
+		{"id": "frost", "name": "Frostling", "biomes": ["snow", "mountains"], "loot": "frost", "mound": 1, "glob": "84d0ff",
+			"names": {"rusher": "Frostling", "shooter": "Icicle blower", "digger": "Snow digger", "guard": "Ice guard", "healer": "Frost singer"}},
+		{"id": "dust", "name": "Dustling", "biomes": ["desert"], "loot": "dust", "mound": 2, "glob": "ffc45c",
+			"names": {"rusher": "Dustling", "shooter": "Dart blower", "digger": "Sand digger", "guard": "Scarab guard", "healer": "Sun priest"}},
+		{"id": "delve", "name": "Delver", "biomes": ["cave"], "loot": "delve", "mound": 0, "glob": "b8a890",
+			"names": {"rusher": "Delver", "shooter": "Pebble blower", "digger": "Tunneller", "guard": "Plate guard", "healer": "Lamp keeper"}}
+	]
+}

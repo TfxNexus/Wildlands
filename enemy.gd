@@ -16,6 +16,9 @@ const STUCK_MOVE_MIN := 3.0       # moved less than this (px) while blocked = st
 const STUCK_DETOUR_SECONDS := 1.2
 const STUCK_LIMIT := 5            # this many stuck checks in a row: give up and despawn
 
+var speed := SPEED
+var pack: Array = []          # those it came with, itself too
+
 var _hit_cd := 0.0
 var _wall_hit := false
 var _gnawed := NOTHING        # the piece of wood that stops it
@@ -37,6 +40,16 @@ func setup(world) -> void:
 ## Its name in assets/art/creatures/.
 func look() -> String:
 	return "slime"
+
+
+## What it does in a pack (families.gd).
+func role_name() -> String:
+	return Families.role(look())
+
+
+## Where a saved one comes back.
+func rests_at() -> Vector2:
+	return position
 
 
 func _ready() -> void:
@@ -66,9 +79,9 @@ func _physics_process(delta: float) -> void:
 		dir = _heading(to_player)
 	if dir != Vector2.ZERO:
 		var from := global_position
-		_move(dir * SPEED * delta)
+		_move(dir * speed * delta)
 		_gnawed = NOTHING
-		if _detour_time <= 0.0 and global_position.distance_to(from) < SPEED * delta * 0.3:
+		if _detour_time <= 0.0 and global_position.distance_to(from) < speed * dir.length() * delta * 0.3:
 			_gnawed = _world.siege.ahead(self, to_player)
 	elif not is_attacking():
 		_gnawed = NOTHING   # it lost sight of you

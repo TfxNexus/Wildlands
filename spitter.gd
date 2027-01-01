@@ -57,4 +57,4 @@ func _pose(delta: float, moving: bool) -> void:
 
 func _spit() -> void:
 	_cooldown = Balance.num("spitter", "cooldown")
-	_shoot(damage * Balance.num("spitter", "shot_damage"), Balance.num("spitter", "range"))
+	_shoot(damage * Balance.num("spitter", "shot_damage"), Balance.num("spitter", "range"), Color(Families.family(look())["glob"]))

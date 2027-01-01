@@ -10,6 +10,14 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Enemy families (3.3)**
+- **Every land has its own enemies at night:** slimes on grassland and beaches, thornlings in forests and swamps, frostlings in snow and mountains, dustlings in the desert, delvers in the caves. Now and then slimes wander in too.
+- **Five roles.** Rushers crouch and dash at you. Shooters keep their distance. Guards hold a shield that stops most blows from the front. Healers mend the others. Diggers go under the ground and come up beside you.
+- **They come in packs and help each other:** guards stand before shooters and healers, shooters hide behind guards, and rushers wait for the slow ones. The first nights stay simple; diggers, guards and healers come later.
+- **Everything is announced:** a crouch, a light growing in a staff, earth that shakes. A blow breaks off a healing, a stun drops a shield.
+- Each family drops its own things.
+- Creative mode: all 25 under "Life", and "A pack near you" under "Tests".
+
 **Weapons that play differently (3.3)**
 - **Spears** hit far off in a line and over fences. **War hammers** are slow, hit many and stun. **Daggers** are quick and hit 2.5 times as hard in the back. Each in stone, iron and steel.
 - **Crossbow** (shoots arrows at once, then loads), **ember staff** (sparks that burst), **frost staff** (holds enemies still) and **throwing knives** you pick up again.

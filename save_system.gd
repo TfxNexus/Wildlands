@@ -367,9 +367,14 @@ static func _check(data: Variant) -> String:
 			return DAMAGED
 		for row in rows:
 			# a slime has a fourth number if it is an elite (1.3)
-			if not _is_row(row, {"tiles": 6, "regrow": 4, "enemies": 3}[key]) and not (key == "enemies" and _is_row(row, 4)):
+			if not _is_row(row, {"tiles": 6, "regrow": 4, "enemies": 3}[key]) and not (key == "enemies" and (_is_row(row, 4) or _is_foe(row))):
 				return DAMAGED
 	return ""
+
+
+## [x, y, health, flags, kind, number of its pack] per enemy of a family (3.3)
+static func _is_foe(row: Variant) -> bool:
+	return typeof(row) == TYPE_ARRAY and row.size() == 6 and _is_row(row.slice(0, 4), 4) and typeof(row[4]) == TYPE_STRING and _is_number(row[5])
 
 
 ## [x, y, level, type, name, day, been, land] per place you found

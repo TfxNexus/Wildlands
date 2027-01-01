@@ -49,6 +49,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../docks.png` | 256×160 | Cells of 16×40: a column for each set of sides that go on (1 up, 2 right, 4 down, 8 left), four looks. The boards are rows 8 to 23; above stand mooring posts, below are the beam, posts and shade. `tools/draw_docks.py` |
 | `../sea_lighthouse.png` | 224×336 | Cells of 112×168: lamp out, lamp lit; two steps of foam. `tools/draw_docks.py` |
 | `../isle_things.png` | 128×32 | Four rocks of cooled lava. `tools/draw_isles.py`, which also adds row 18 (black sand) to `ground.png` |
+| `../creatures/<family>_<role>.png` | 15×3 cells of 56 px (slimes 48) | As other creatures. One small figure per family in its own skin, and one outline per role: club, pipe, big claws, shield, staff with a light. Keep those outlines when you add a family. `tools/draw_families.py` |
+| `mound.png` | 4×3 cells of 32 px | A digger on its way: 4 steps; rows earth, snow, sand. Same script |
 | `../creatures/kraken.png`, `kraken_arm.png` | 15×3 cells | As other creatures; "die" is sinking, and played backwards it is coming up. `tools/draw_isle_creatures.py` |
 | `../shoal.png` | 64×272 | Pale sand under water, laid out like `water.png` (run it again when the deep patches there change). `tools/draw_seabed.py` |
 | `../cave_plants.png` | 96×288 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |

@@ -218,12 +218,12 @@ func _build_creatures(middle: Vector2i) -> void:
 		_keep(_world.water_life.spawn_at(lake.position + Vector2i(6 + x * 10, 5), def["id"]), def["id"])
 		x += 1
 	var spots: Array[Vector2i] = []
-	for y in [0, 3, 6, 10, 13, 16, 19]:
+	for y in [0, 3, 6, 10, 13, 16, 19, 22, 25]:
 		for i in 13:
 			spots.append(middle + Vector2i(-24 + i * 4, y))
 	var next := 0
-	for kind: String in ["slime", "spitter"]:
-		_keep(_world.spawner.spawn_at(spots[next], false, kind == "spitter"), kind)
+	for kind: String in Families.ids():
+		_keep(_world.spawner.spawn_kind(spots[next], kind), kind)
 		next += 1
 	for kind: String in ["raider", "raid_chief"]:
 		_keep(_world.spawner.add_raider(spots[next], kind == "raid_chief"), kind)

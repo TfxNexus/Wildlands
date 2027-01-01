@@ -183,7 +183,7 @@ func _spawn_one(kind: String) -> Creature:
 				var cell := here + Vector2i(x, y)
 				if cell in taken:
 					continue
-				var made: Creature = _world.people.spawn_at(cell, kind) if person else _world.spawner.spawn_at(cell, elite, kind == "spitter") if kind in ["slime", "spitter"] \
+				var made: Creature = _world.people.spawn_at(cell, kind) if person else _world.spawner.spawn_kind(cell, kind, elite) if Families.has(kind) \
 					else (_world.spawner.add_raider(cell, kind == "raid_chief") if _world.can_spawn_at(cell) else null) if kind in ["raider", "raid_chief"] \
 					else _world.animals.spawn_at(cell, kind, elite)
 				if made != null:

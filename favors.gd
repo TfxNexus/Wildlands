@@ -416,6 +416,8 @@ func fell(one: Creature) -> void:
 	if one is Person:
 		return
 	var id := Creative.kind_of(one)
+	if one is Enemy and Families.family(id).get("id", "") == "slime":
+		id = "slime"   # any of them will do
 	for row: Array in active():
 		var what := rule(row[1])
 		if what["kind"] == "defeat" and what["what"] == id and int(row[1]["have"]) < int(what["amount"]):

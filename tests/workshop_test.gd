@@ -83,7 +83,7 @@ func _lists() -> void:
 	var alive: Array = keys.call("Life")
 	for file in ["creatures", "water_creatures", "bosses"]:
 		_check(missing.call(ids.call("res://data/%s.json" % file, "life:"), alive).is_empty(), "every one of %s is listed" % file)
-	_check("life:slime" in alive and "life:spitter" in alive, "and both slimes")
+	_check(Families.ids().all(func(id: String) -> bool: return "life:" + id in alive), "and every enemy family")
 	var go: Array = keys.call("Go")
 	_check(["biome:forest", "biome:swamp", "site:chest", "site:mine", "site:grotto"].all(func(k: String) -> bool: return k in go),
 		"forest, swamp, chests, mines and grottos can be found")

@@ -3,7 +3,7 @@ extends Node
 ## Spawns slimes just outside the view while `active` (night), keeps the list, resolves player attacks.
 
 signal enemy_touched_player(amount: float, from: Vector2)
-signal enemy_slain(elite: bool, at: Vector2)
+signal enemy_slain(elite: bool, at: Vector2, loot: String)
 
 const SPAWN_TRIES := 12
 const ATTACK_REACH := 12.0      # px in front of the player
@@ -67,9 +67,44 @@ func _try_spawn() -> void:
 			continue  # slimes don't appear in torchlight
 		if _world.settlement.owns(cell):
 			continue  # nor on your own land
-		var spits := randf() < Balance.num("spitter", "share")
-		if spawn_at(cell, Creature.roll_elite(_world.difficulty_level()), spits) != null:
+		var level: int = _world.difficulty_level()
+		var size := mini(Families.pack_size(level), maxi(1, Difficulty.max_slimes(level) - _enemies.size()))
+		if not spawn_pack(cell, Families.pick(_world.biome_at(cell)), Families.pack(size, level)).is_empty():
 			return
+
+
+## Some of one family that come together and help each other. Returns those that found room.
+func spawn_pack(cell: Vector2i, family: Dictionary, roles: Array) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for role: String in roles:
+		for attempt in 6:
+			var at := cell if out.is_empty() and attempt == 0 else cell + Vector2i(randi_range(-2, 2), randi_range(-2, 2))
+			if out.any(func(one: Enemy) -> bool: return _world.cell_of(one) == at) or not _world.settlement.owns(cell) and _world.settlement.owns(at):
+				continue
+			var one := spawn_kind(at, Families.id_of(family, role), Creature.roll_elite(_world.difficulty_level()))
+			if one != null:
+				out.append(one)
+				break
+	for one in out:
+		one.pack = out
+	return out
+
+
+## One of a kind from families.gd, where spawn_at() would put a slime.
+func spawn_kind(cell: Vector2i, id: String, elite: bool = false) -> Enemy:
+	if not _world.can_spawn_at(cell):
+		return null
+	return _add(_world.cell_to_world(cell), elite, false, Levels.of(_world.heights.real(cell)), make(id))
+
+
+static func make(id: String) -> Enemy:
+	if id == "slime" or not Families.has(id):
+		return Enemy.new()
+	if id == "spitter":
+		return Spitter.new()
+	var one := Foe.new()
+	one.id = id
+	return one
 
 
 ## Spawns a slime on a cell if it is open ground, outdoors and not in a safe zone. Returns it, or null.
@@ -81,10 +116,11 @@ func spawn_at(cell: Vector2i, elite: bool = false, spits: bool = false) -> Enemy
 
 
 ## Puts a saved slime back exactly where it was.
-func restore(pos: Vector2, hp: int, elite: bool = false, spits: bool = false, level: int = _world.level) -> void:
-	var e := _add(pos, elite, spits, level)
+func restore(pos: Vector2, hp: int, elite: bool = false, spits: bool = false, level: int = _world.level, id: String = "") -> Enemy:
+	var e := _add(pos, elite, spits, level, make(id) if id != "" else null)
 	e.max_hp = e.hp
 	e.hp = clampi(hp, 1, e.hp)
+	return e
 
 
 ## Someone who comes to rob a settlement (raids.gd), or just you.
@@ -103,6 +139,8 @@ func _add(pos: Vector2, elite: bool, spits: bool = false, on_level: int = 0, mad
 	var level: int = _world.difficulty_level()
 	e.hp = Difficulty.slime_hp(level)
 	e.damage = Enemy.DAMAGE * Difficulty.damage_scale(level)
+	if e is Foe:
+		e.suit_role()
 	if elite:
 		e.make_elite()
 	_world.add_child(e)
@@ -110,7 +148,7 @@ func _add(pos: Vector2, elite: bool, spits: bool = false, on_level: int = 0, mad
 	if e is Raider:
 		e.died.connect(func() -> void: _world.raids.on_slain(e))
 	else:
-		e.died.connect(func() -> void: enemy_slain.emit(e.elite, e.position))
+		e.died.connect(func() -> void: enemy_slain.emit(e.elite, e.position, Families.family(e.look())["loot"]))
 	_enemies.append(e)
 	return e
 

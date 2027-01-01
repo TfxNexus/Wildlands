@@ -25,6 +25,7 @@ var max_hp := 0
 var damage := 0.0
 var night := false         # silver hurts it more
 var elite := false
+var below := false         # under the ground: nothing can hit it
 var mood := ""            # creative mode: "still" or "follow" instead of its own mind
 var level := 0             # which one it is on (levels.gd): its own, as it can be in a tunnel while you aren't
 var body := Vector2(10, 6)  # the box at its feet that walls and trees stop (bodies.gd)

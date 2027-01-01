@@ -940,7 +940,7 @@ func _on_player_attacked(way: Vector2i = player.facing, exactly: Vector2 = Vecto
 ## Every slime, animal and boss that is around.
 func creatures() -> Array:
 	var out: Array = []
-	out.append_array(spawner.enemies())
+	out.append_array(spawner.enemies().filter(func(one: Enemy) -> bool: return not one.below))
 	out.append_array(animals.animals())
 	if water_life != null:
 		out.append_array(water_life.hittable())
