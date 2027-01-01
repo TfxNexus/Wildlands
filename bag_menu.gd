@@ -176,13 +176,13 @@ func refresh() -> void:
 		Hud.mark_slot(_buttons[i], i == _from)
 	for slot_name: String in _gear:
 		var id: String = GameState.equipment.get(slot_name, "")
-		Hud.fill_slot(_gear[slot_name], [id, 1] if id != "" else null)
+		Hud.fill_slot(_gear[slot_name], [id, 1, _world.survival.make_worn(slot_name)] if id != "" else null)
 	_totals.text = "Hit %d  Def %d" % [_world.attack_damage(), _world.survival.defense()]
 	var held: String = _world.inventory.held()
-	Hud.fill_slot(_hand, [held, 1] if held != "" else null)
+	Hud.fill_slot(_hand, [held, 1, _world.inventory.held_make()] if held != "" else null)
 	if _from >= 0 and _world.inventory.slots[_from] == null:
 		_from = -1
-	Hud.fill_slot(_cursor, [_world.inventory.slots[_from][0], _amount] if _from >= 0 else null)
+	Hud.fill_slot(_cursor, [_world.inventory.slots[_from][0], _amount, _world.inventory.make_at(_from)] if _from >= 0 else null)
 	_dim()
 
 
@@ -209,10 +209,10 @@ func _quick(index: int) -> void:
 	var slot := ItemDefs.slot(stack[0])
 	if slot == "":
 		_world.inventory.quick_move(index)
-	elif _world.survival.worn_in(stack[0]) != "":
+	elif _world.survival.wears(stack[0], _world.inventory.make_at(index)):
 		_world.survival.unequip(_world.survival.worn_in(stack[0]))
 	else:
-		_world.survival.wear(stack[0])
+		_world.survival.wear(stack[0], "", _world.inventory.make_at(index))
 
 
 ## A number key swaps the pointed-at stack into that hotbar slot, or brings the hotbar
@@ -315,7 +315,7 @@ func _input(event: InputEvent) -> void:
 		if (slot_name == ItemDefs.slot(id) or slot_name in Survival.EXTRAS and ItemDefs.slot(id) == "ring") and _gear[slot_name].get_global_rect().has_point(at):
 			onto = slot_name
 	if onto != "":
-		_world.survival.wear(id, onto)
+		_world.survival.wear(id, onto, _world.inventory.make_at(start))
 	elif not _panel.get_global_rect().has_point(at):
 		throw_carried()
 		return
@@ -331,18 +331,22 @@ func _process(delta: float) -> void:
 	_cursor.visible = _from >= 0
 	_cursor.position = at - Vector2(10, 10)
 	var id := ""
+	var make := 0
 	var empty := ""
 	for i in Inventory.SIZE:
 		if _buttons[i].get_global_rect().has_point(at) and _world.inventory.slots[i] != null:
 			id = _world.inventory.slots[i][0]
+			make = _world.inventory.make_at(i)
 	for slot_name: String in _gear:
 		if _gear[slot_name].get_global_rect().has_point(at):
 			id = GameState.equipment.get(slot_name, "")
+			make = _world.survival.make_worn(slot_name)
 			if id == "" and slot_name in Survival.EXTRAS:
 				empty = "Accessory\nRings, charms, belts and lamps.\nWear any three"
 	if _hand.get_global_rect().has_point(at):
 		id = _world.inventory.held()
-	_tools.update_tip(ItemStats.describe(id, _world.inventory) if id != "" and _from < 0 else empty,
+		make = _world.inventory.held_make()
+	_tools.update_tip(ItemStats.describe(id, make) if id != "" and _from < 0 else empty,
 		at, _root.size, delta)
 	_model_time += delta
 	var frame := int(_model_time * 4.0) % 4
@@ -383,6 +387,8 @@ func _close_other_screen() -> bool:
 		_world.talk_menu.set_open(false)
 	elif _world.boat_menu.is_open:
 		_world.boat_menu.set_open(false)
+	elif _world.forge_menu.is_open:
+		_world.forge_menu.set_open(false)
 	elif _world.settlement_menu.is_open:
 		_world.settlement_menu.set_open(false)
 	elif _world.journal.is_open:

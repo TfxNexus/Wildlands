@@ -307,6 +307,11 @@ func _build_tests() -> void:
 	more.reparent(scroll, false)
 	_button(more, "Show speed: %s" % ("On" if _creative.speed_check else "Off"), _flip.bind("speed_check")).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Furnish this room", _travel.bind(_creative.furnish)).tooltip_text = "Bed, fire, pot, oven, furnace, anvil, chest and lights"
+	_button(more, "Work on gear", func() -> void:
+		set_open(false)
+		_world.forge_menu.set_open(true)).tooltip_text = "The page of an anvil, wherever you are. Free in creative mode"
+	for one: Dictionary in Gear.data()["sets"]:
+		_button(more, "%s set" % one["name"], _world.forge.dress.bind(one)).tooltip_text = "\n".join(Gear.set_lines(one))
 	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Ripen crops near you", func() -> void:
 		_world.hud.toast("%d crops are ripe" % _world.farm.ripen(_world.world_to_cell(_world.player.position), 12))).tooltip_text = "12 tiles each way"

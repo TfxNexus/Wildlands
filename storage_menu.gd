@@ -227,23 +227,23 @@ func _allowed(id: String) -> int:
 	return cap - _world.inventory.count(id) if cap > 0 else 1_000_000
 
 
-func _gain_quality(id: String, quality: int) -> void:
-	if quality > 0:
-		_world.inventory.set_quality(id, maxi(quality, _world.inventory.quality(id)))
-
-
 ## Moves up to `amount` of an item from the pack into the chest. Returns how many moved.
 func put(id: String, amount: int) -> int:
 	var n: int = mini(amount, _world.inventory.count(id))
 	if n <= 0 or NOT_STORABLE.has(id):
 		return 0
 	var box := slots()
-	n = ChestSlots.add(box, id, n, _world.inventory.quality(id))
-	if n > 0:
-		_world.inventory.remove(id, n)
+	var went := 0
+	for i in range(Inventory.SIZE - 1, -1, -1):
+		var stack: Variant = _world.inventory.slots[i]
+		if went < n and stack != null and stack[0] == id:
+			var fits := ChestSlots.add(box, id, mini(n - went, int(stack[1])), _world.inventory.make_at(i))
+			_world.inventory.take_from(i, fits)
+			went += fits
+	if went > 0:
 		_store(box)
 		_gave_away(id)
-	return n
+	return went
 
 
 ## Moves up to `amount` from the chest into the pack, never past what you can carry.
@@ -252,11 +252,15 @@ func take(id: String, amount: int) -> int:
 	if n <= 0:
 		return 0
 	var box := slots()
-	var taken := ChestSlots.remove(box, id, n)
+	var left := n
+	while left > 0:   # one make at a time, so each piece stays what it is
+		var taken := ChestSlots.remove(box, id, left, true)
+		if taken[0] <= 0:
+			break
+		_world.inventory.add(id, taken[0], taken[1])
+		left -= int(taken[0])
 	_store(box)
-	_world.inventory.add(id, taken[0])
-	_gain_quality(id, taken[1])
-	return taken[0]
+	return n - left
 
 
 func sort_chest() -> void:
@@ -327,7 +331,7 @@ func send(address: int, amount: int, quiet: bool = false) -> int:
 			if not quiet:
 				_world.hud.toast("That stays with you")
 			return 0
-		n = ChestSlots.add(box, id, n, _world.inventory.quality(id))
+		n = ChestSlots.add(box, id, n, _world.inventory.make_at(address))
 		if n == 0:
 			if not quiet:
 				_world.hud.toast("The chest is full")
@@ -343,8 +347,7 @@ func send(address: int, amount: int, quiet: bool = false) -> int:
 			return 0
 		var quality := int(stack[2])
 		_shrink(box, address - CHEST, n)
-		_world.inventory.add(id, n)
-		_gain_quality(id, quality)
+		_world.inventory.add(id, n, quality)
 	if not quiet:
 		_world.audio.play("craft")
 		refresh()
@@ -390,7 +393,7 @@ func move_stack(from: int, to: int, amount: int) -> void:
 		if NOT_STORABLE.has(id):
 			_world.hud.toast("That stays with you")
 			return
-		var quality := inventory.quality(id)
+		var quality := inventory.make_at(from)
 		var j := to - CHEST
 		if target == null or (target[0] == id and int(target[2]) == quality):
 			var there := 0 if target == null else int(target[1])
@@ -404,14 +407,13 @@ func move_stack(from: int, to: int, amount: int) -> void:
 			_swap(from, to)
 	else:
 		var i := from - CHEST
-		if target == null or target[0] == id:
+		if target == null or (target[0] == id and not ItemDefs.is_gear(id)):
 			var there := 0 if target == null else int(target[1])
-			n = mini(n, mini(Inventory.STACK - there, _allowed(id)))
+			n = mini(n, mini(Inventory.limit(id) - there, _allowed(id)))
 			if n > 0:
 				var quality := int(source[2])
 				_shrink(box, i, n)
-				inventory.put_at(to, id, n)
-				_gain_quality(id, quality)
+				inventory.put_at(to, id, n, quality)
 		elif n == int(source[1]):
 			_swap(to, from)
 
@@ -428,13 +430,12 @@ func _swap(pack: int, chest: int) -> void:
 	if NOT_STORABLE.has(mine[0]) or int(mine[1]) > ChestSlots.stack_limit(mine[0]) \
 			or (cap > 0 and carried + int(theirs[1]) > cap):
 		return
-	var quality := inventory.quality(mine[0])
+	var quality := inventory.make_at(pack)
 	inventory.take_from(pack, int(mine[1]))
 	box[chest - CHEST] = [mine[0], mine[1], quality]
 	_store(box)
-	var placed := inventory.put_at(pack, id, int(theirs[1]))
-	inventory.add(id, int(theirs[1]) - placed)
-	_gain_quality(id, int(theirs[2]))
+	var placed := inventory.put_at(pack, id, int(theirs[1]), int(theirs[2]))
+	inventory.add(id, int(theirs[1]) - placed, int(theirs[2]))
 	_gave_away(mine[0])
 
 
@@ -641,7 +642,8 @@ func _redraw() -> void:
 	_title.text = "%s  %d/%d" % [Boats.name_of(boat).to_upper(), Boats.full_slots(boat), box.size()] if not boat.is_empty() else "%s  %d/%d" % ["CHEST" if rule == StoreRules.ANY or not _rule_button.visible else StoreRules.title(rule).to_upper(), box.size() - box.count(null), ChestSlots.SIZE]
 	if _from >= 0 and (stack_at(_from) == null or stack_at(_from)[0] != _from_id):
 		_from = -1
-	Hud.fill_slot(_held, [_from_id, _amount] if _from >= 0 else null)
+	var held: Variant = stack_at(_from) if _from >= 0 else null
+	Hud.fill_slot(_held, [_from_id, _amount, int(held[2]) if held != null and held.size() > 2 else 0] if _from >= 0 else null)
 	_dim()
 
 
@@ -661,12 +663,7 @@ func describe(address: int) -> String:
 	var stack: Variant = stack_at(address)
 	if stack == null:
 		return ""
-	var quality: int = int(stack[2]) if address >= CHEST else _world.inventory.quality(stack[0])
-	var about := ItemStats.lines(stack[0], null, quality)
-	if quality > 0:
-		about.remove_at(0)  # the name already says it
-	var title := ItemStats.quality_prefix(quality) + ItemDefs.display_name(stack[0])
-	return title + ("" if about.is_empty() else "\n" + "\n".join(about))
+	return ItemStats.describe(stack[0], int(stack[2]) if stack.size() > 2 else 0)
 
 
 func _process(delta: float) -> void:

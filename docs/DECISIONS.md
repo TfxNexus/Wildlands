@@ -1347,3 +1347,17 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Swift boots take the place of armoured boots.** Being faster should cost you something.
 - **Three can only be found,** so that families and old chests have something you can't make.
 - **They aren't drawn on your character,** apart from the boots: too small to see.
+
+## D-159: Every piece of gear its own, worked on at the anvil
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.3 (closes A-17)
+- **Context:** Quality belonged to the kind of item and you could own one of each, so no two players' iron swords differed.
+- **Decision:** Each piece has a "make", one number: quality + 10 x upgrades + 100 x the number of its enchantment. It takes the place of the quality that chests, loot, conveyors and saves already carried, so it goes along everywhere and old saves need no change. A bag slot is `[id, amount]`, or `[id, 1, make]` for gear that isn't ordinary.
+- **Gear never stacks, and you carry four of a kind at most.** More would only fill the bag.
+- **What you wear is a kind and a make** (`GameState.equipment` and `worn_makes`). Two pieces with the same make are the same, so it doesn't matter which one you wear.
+- **Found gear no longer improves yours.** It is a piece of its own. What is no better than yours stays behind, as before.
+- **The anvil does it all,** not a second station for enchanting. One enchantment on each piece; a new one replaces the old, so you can change your mind but not have everything.
+- **Never change the number of an enchantment** in `data/gear.json`: saves store it.
+- **Armour:** 5% for each point up to 12, then 1% for each, 75% at most. Without that, upgrades on steel would do nothing.
+- **Not now:** accessories, rods, shovels, hoes and hammers can't be worked on. Gear can't be melted down again.

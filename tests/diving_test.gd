@@ -152,9 +152,9 @@ func _run() -> void:
 	_state.equipment["head"] = "diving_helmet"
 	_state.equipment["feet"] = "flippers"
 	_dive.update(20.0)
-	_check(is_equal_approx(stats.max_air, 120.0) and is_equal_approx(stats.air, 120.0), "a helmet gives 80 seconds more")
+	_check(is_equal_approx(stats.max_air, 150.0) and is_equal_approx(stats.air, 150.0), "a helmet gives 80 seconds more, and the set of both another 30")
 	_dive.dive()
-	_check(is_equal_approx(player.swim_scale, 0.75 * 1.4), "flippers make you faster")
+	_check(is_equal_approx(player.swim_scale, 0.75 * 1.55), "flippers make you faster")
 	_state.equipment.clear()
 	_dive.update(0.0)
 	_check(stats.air <= 40.0, "without the helmet the extra air is gone")

@@ -116,6 +116,8 @@ func drop_loot() -> void:
 
 func give(id: String, amount: int = 1) -> void:
 	var cap := ItemDefs.max_stack(id)
+	if ItemDefs.is_gear(id):
+		amount = mini(amount, 1)   # each piece takes a slot
 	if cap > 0:
 		amount = mini(amount, cap - _world.inventory.count(id))
 	_world.inventory.add(id, amount)
@@ -123,7 +125,8 @@ func give(id: String, amount: int = 1) -> void:
 
 func give_all() -> void:
 	for id in ItemDefs.order():
-		give(id, 99)
+		if not ItemDefs.is_gear(id) or _world.inventory.count(id) == 0:
+			give(id, 99)
 
 
 ## Puts what a bedroom, kitchen, workshop and hall need into the room you are in.

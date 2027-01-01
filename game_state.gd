@@ -54,6 +54,7 @@ var waypoints: Array = []  # places marked on the map, see waypoints.gd
 var play_seconds := 0.0  # run numbers for the win screen
 var slimes_slain := 0
 var rabbits_hunted := 0
+var worn_makes := {}     # slot -> which of several of that kind it is (gear.gd)
 var equipment := {}      # slot ("head", "body", "feet", "off", "ring", "ring2", "ring3") -> item id worn there
 var worn: String:        # the body slot
 	get:
@@ -139,6 +140,7 @@ func new_run() -> void:
 	slimes_slain = 0
 	rabbits_hunted = 0
 	equipment = {}
+	worn_makes = {}
 	totals = {}
 	island = 1
 	boating = false
@@ -286,7 +288,7 @@ func save_game() -> bool:
 		"rested": stats.rested,
 		"worn": worn,
 		"equipment": equipment,
-		"item_data": inventory.data,
+		"worn_makes": worn_makes,
 		"totals": totals,
 		"player": [player_position.x, player_position.y, player_level],
 		"facing": [facing.x, facing.y],
@@ -344,6 +346,9 @@ func load_game() -> String:
 	var boon: Array = data.get("boon", ["", 0.0])   # optional (2.9)
 	stats.give_boon(boon[0], float(boon[1]))
 	worn = String(data["worn"])
+	var makes: Dictionary = data.get("worn_makes", {})   # optional (3.3)
+	for slot in makes:
+		worn_makes[String(slot)] = Gear.checked(int(makes[slot]))
 	var gear: Dictionary = data.get("equipment", {})  # optional: head and feet
 	for slot in gear:
 		equipment[String(slot)] = String(gear[slot])
@@ -356,7 +361,7 @@ func load_game() -> String:
 		inventory.add(String(id), int(data["inventory"][id]))
 	if data.has("slots"):  # optional: where each stack sits
 		inventory.restore_layout(data["slots"], int(data.get("selected", 0)))
-	var made: Dictionary = data.get("item_data", {})  # optional
+	var made: Dictionary = data.get("item_data", {})  # from before every piece was its own
 	for id in made:
 		inventory.set_quality(String(id), int(made[id].get("quality", 0)))
 	places = WorldData.from_rows(data["tiles"])

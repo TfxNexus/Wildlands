@@ -493,6 +493,10 @@ func interact(cell: Vector2i) -> bool:
 		_world.effects.pop(_world._chunks.objects.get(cell))
 		_world.storage_menu.open_chest(cell)
 		return true
+	if type == _world.T.ANVIL:
+		_world.effects.pop(_world._chunks.objects.get(cell))
+		_world.forge_menu.set_open(true)
+		return true
 	if type == _world.T.BED and _world.settlers.sleeper(cell) != "":
 		_world.hud.toast("This is where %s sleeps" % _world.settlers.sleeper(cell))
 		return true

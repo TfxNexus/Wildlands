@@ -44,7 +44,7 @@ Fixed in 2.1 (D-056, `aim.gd`). The causes above describe the old code. Checked 
 | [x] | A-14 | Monsters appear inside a big hall | A room larger than 64 tiles doesn't count as indoors (`Building.ROOM_LIMIT`) | 2.6 |
 | [x] | A-15 | Ruins and wrecks are only scenery | Using one shows a line of text (`landmarks.gd`, `interact()`) | 2.8 |
 | [x] | A-16 | Sleeping doesn't pass the night | A bed only sets where you wake after dying (`building.gd`, `interact()`) | 2.1 |
-| [ ] | A-17 | You can't own two different swords of a kind | Quality is stored per kind of item, and tools are limited to one | 3.3 |
+| [x] | A-17 | You can't own two different swords of a kind | Quality is stored per kind of item, and tools are limited to one | 3.3 |
 | [x] | A-18 | A campfire makes you untouchable | Within 4 tiles creatures can't hurt you, but you can still hit them (`world._on_enemy_touched()`). Plan: fire keeps night creatures away; it doesn't switch off damage | 2.1 |
 | [x] | A-19 | Hits feel unfair | Slimes and animals hurt by touching you, with no wind-up to react to. Only the spitter and the bosses warn you | 2.2 |
 | [ ] | A-23 | Smelting and cooking are instant | The furnace and the fire are only places to stand near; there is no fuel, time or queue | 2.6 |

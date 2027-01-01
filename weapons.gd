@@ -8,6 +8,10 @@ const QUEUE := 0.25        # seconds: a click this early counts as soon as the w
 const BEHIND := 14.0       # px behind a creature that a shadow step lands
 const AWAY := 0.35         # how much it must look away from you to be hit in the back
 const FAN := 0.22          # radians between the shots of a fan
+const BURN_SECONDS := 3.0
+const CHILL_SECONDS := 0.8
+const LEECH := 2.0
+const FIRE := Color("ff8a2e")
 const GOLD := Color("ffd23c")
 const INK := Color(0.07, 0.04, 0.12)
 
@@ -21,6 +25,7 @@ var _cool := 0.0
 var _cool_all := 1.0
 var _queued := 0.0
 var _blow := {}            # a heavy one that is still coming down: {"left", "way", "id", "special"}
+var _burning := {}         # creature -> [seconds left, to the next tick, damage of a tick]
 var _stunned := {}         # creature -> seconds left
 var _marks: Array[Dictionary] = []   # {"look", "at", "way", "size", "age", "life", "colour"}
 
@@ -66,7 +71,7 @@ func strike(way: Vector2, special: bool = false) -> int:
 
 
 func _rest(id: String) -> void:
-	_cool_all = WeaponDefs.wait(id) if WeaponDefs.kind(id) != "" else 0.0
+	_cool_all = WeaponDefs.wait(id) * (1.0 - Gear.value(_world.inventory.held_make(), "quick")) if WeaponDefs.kind(id) != "" else 0.0
 	_cool = _cool_all
 
 
@@ -92,11 +97,14 @@ func _hurt(one: Creature, amount: float, push: Vector2, id: String, special: boo
 	if back > 0.0 and (special or _stunned.has(one) or one.looks_away(push, AWAY)):
 		amount *= back
 		_mark("cross", one.global_position + Vector2(0, one.bar_y * 0.5), push, 9.0, 0.3, GOLD)
+	var make: int = _world.inventory.held_make()
+	amount *= lucky(make, one)
 	var shove := one.knockback
 	one.knockback = shove * WeaponDefs.num(id, "shove", special, WeaponDefs.num(id, "shove", false, 1.0))
 	stun(one, WeaponDefs.num(id, "stun", special))   # first: a dazed guard drops its shield
 	one.hurt(maxi(1, roundi(amount)), push)
 	one.knockback = shove
+	enchanted(one, make)
 
 
 ## Who stands in the way of it.
@@ -178,6 +186,7 @@ func shoot(way: Vector2, special: bool = false) -> Array[Projectile]:
 		shot.pierce = int(WeaponDefs.num(id, "pierce", special))
 		shot.recover = [WeaponDefs.num(id, "recover_miss"), WeaponDefs.num(id, "recover_hit")]
 		shot.burst = ItemDefs.value(id, "burst")
+		shot.make = _world.inventory.held_make()
 		shot.stun = ItemDefs.value(id, "stun")
 		if ItemDefs.field(id, "glow") != "":
 			shot.colour = Color(ItemDefs.field(id, "glow"))
@@ -200,6 +209,47 @@ func burst(at: Vector2, radius: float, amount: int, but: Creature, colour: Color
 		if one != but and not one.is_dying() and not _world.apart(one.level, one.position) \
 				and _world.heights.at(_world.world_to_cell(one.position)) <= from_level and one.position.distance_to(at) <= radius + one.hit_radius:
 			one.hurt(maxi(1, roundi(amount * 0.5)), one.position - at)
+
+
+# --- Enchantments (gear.gd) ------------------------------------------------------------------
+
+## 2 if an enchantment makes this hit count twice, otherwise 1.
+func lucky(make: int, one: Creature) -> float:
+	if randf() >= Gear.value(make, "crit"):
+		return 1.0
+	_mark("cross", one.global_position + Vector2(0, one.bar_y * 0.5), Vector2.RIGHT, 9.0, 0.3, Color(Gear.spell(make)["color"]))
+	return 2.0
+
+
+## What the enchantment of the weapon does to whoever it hit, and to you.
+func enchanted(one: Creature, make: int) -> void:
+	if Gear.enchantment(make) == 0:
+		return
+	var colour := Color(Gear.spell(make)["color"])
+	if Gear.value(make, "burn") > 0.0 and not one.is_dying():
+		_burning[one] = [BURN_SECONDS, 1.0, int(Gear.value(make, "burn"))]
+	if randf() < Gear.value(make, "chill"):
+		stun(one, CHILL_SECONDS)
+		_mark("ring", one.global_position + Vector2(0, one.bar_y * 0.5), Vector2.ZERO, 10.0, 0.4, colour)
+	if randf() < Gear.value(make, "leech"):
+		_world.stats.heal(LEECH)
+		_mark("ring", _world.player.global_position + Projectile.LIFT, Vector2.ZERO, 9.0, 0.35, colour)
+
+
+func _burn(delta: float) -> void:
+	for one: Variant in _burning.keys():
+		if not is_instance_valid(one) or one.is_dying():
+			_burning.erase(one)
+			continue
+		var fire: Array = _burning[one]
+		fire[0] -= delta
+		fire[1] -= delta
+		if fire[1] <= 0.001:
+			fire[1] += 1.0
+			_mark("ring", one.global_position + Vector2(0, one.bar_y * 0.5), Vector2.ZERO, 7.0, 0.3, FIRE)
+			one.hurt(fire[2])
+		if fire[0] <= 0.001:
+			_burning.erase(one)
 
 
 # --- The special move ------------------------------------------------------------------------
@@ -325,6 +375,7 @@ func advance(delta: float) -> void:
 			_blow = {}
 			if held() == blow["id"] and not _world.is_over():
 				_land(blow["way"], blow["id"], blow["special"])
+	_burn(delta)
 	for one: Variant in _stunned.keys():
 		_stunned[one] -= delta
 		if not is_instance_valid(one):
@@ -384,6 +435,15 @@ func _draw() -> void:
 				var star: Vector2 = (one.position + Vector2(cos(turn) * 7.0, one.bar_y - 3.0 + sin(turn) * 2.5)).round()
 				draw_rect(Rect2(star - Vector2(1, 0), Vector2(3, 1)), GOLD)
 				draw_rect(Rect2(star - Vector2(0, 1), Vector2(1, 3)), GOLD)
+	for one: Variant in _burning:
+		if is_instance_valid(one):
+			for i in 3:   # little flames that lick up
+				var t := fmod(Time.get_ticks_msec() * 0.002 + i / 3.0, 1.0)
+				var flame: Vector2 = (one.position + Vector2((i - 1) * 5.0, one.bar_y * (0.2 + 0.6 * t))).round()
+				draw_rect(Rect2(flame - Vector2(2, 3), Vector2(5, 6)), Color(INK, 0.7 * (1.0 - t)))
+				draw_rect(Rect2(flame - Vector2(1, 2), Vector2(3, 4)), Color(FIRE, 1.0 - t * 0.5))
+				draw_rect(Rect2(flame - Vector2(0, 4), Vector2(1, 2)), Color(FIRE, 1.0 - t * 0.5))
+				draw_rect(Rect2(flame, Vector2(1, 2)), Color(GOLD, 1.0 - t * 0.5))
 	for mark in _marks:
 		var t: float = mark["age"] / mark["life"]
 		var here: Vector2 = mark["at"]

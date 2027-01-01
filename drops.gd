@@ -2,7 +2,7 @@ class_name Drops
 extends Node2D
 ## Loot lying in the world (D-043). Items arc into place, bob and glow, stack up, slide to the player inside the pickup
 ## radius, stay put while there is no room for them, and are saved with the run.
-## GameState.drops holds rows of [x, y, level, id, amount, quality, age].
+## GameState.drops holds rows of [x, y, level, id, amount, make (gear.gd), age].
 
 const PICK_DISTANCE := 6.0
 const SLIDE_SPEED := 130.0
@@ -100,8 +100,7 @@ func show_level() -> void:
 
 ## The most one pile can hold.
 static func limit(id: String) -> int:
-	var cap := ItemDefs.max_stack(id)
-	return cap if cap > 0 else Inventory.STACK
+	return ChestSlots.stack_limit(id)
 
 
 ## Puts loot on the ground at, or as near as possible to, `at`, thrown from `from`.
@@ -166,7 +165,7 @@ func throw(index: int, amount: int) -> void:
 	if id == "water":
 		_world.hud.toast("The water stays in your bag")
 		return
-	var quality := inventory.quality(id)
+	var quality := inventory.make_at(index)
 	var taken := inventory.take_from(index, amount)
 	if inventory.count(id) == 0:
 		if id in ["waterskin", "jug"]:
@@ -188,31 +187,28 @@ func room(id: String) -> int:
 		if slot == null:
 			free += 1
 		elif slot[0] == id:
-			partial += Inventory.STACK - int(slot[1])
-	var fits := partial + free * Inventory.STACK
+			partial += Inventory.limit(id) - int(slot[1])
+	var fits := partial + free * Inventory.limit(id)
 	var cap := ItemDefs.max_stack(id)
 	return fits if cap <= 0 else mini(fits, maxi(0, cap - inventory.count(id)))
 
 
-## Moves as much of a drop into the inventory as fits. A better find of gear you
-## already carry upgrades it.
+## Moves as much of a drop into the inventory as fits.
 func _take(drop: Drop) -> void:
 	var inventory: Inventory = _world.inventory
 	var taken := mini(drop.amount, room(drop.id))
-	var upgrade := drop.quality > inventory.quality(drop.id) and inventory.count(drop.id) > 0
-	if taken <= 0 and not upgrade:
+	if taken <= 0:
 		return
-	inventory.add(drop.id, taken)
-	inventory.set_quality(drop.id, drop.quality)
-	_world.hud.toast("+%d %s%s" % [maxi(taken, 1), ItemStats.quality_prefix(drop.quality), ItemDefs.display_name(drop.id)])
+	inventory.add(drop.id, taken, drop.quality)
+	_world.hud.toast("+%d %s" % [taken, ItemStats.named(drop.id, drop.quality)])
 	_world.effects.gained(drop.id)
-	drop.amount -= maxi(taken, 1)
+	drop.amount -= taken
 	if drop.amount <= 0:
 		drop.queue_free()
 
 
 func _wanted(drop: Drop) -> bool:
-	return room(drop.id) > 0 or (_world.inventory.count(drop.id) > 0 and drop.quality > _world.inventory.quality(drop.id))
+	return room(drop.id) > 0
 
 
 func _physics_process(delta: float) -> void:
@@ -260,12 +256,10 @@ func at_point(point: Vector2) -> Drop:
 
 ## What the hover card says about a pile.
 func describe(drop: Drop) -> String:
-	var title := ItemStats.quality_prefix(drop.quality) + ItemDefs.display_name(drop.id)
+	var title := ItemStats.named(drop.id, drop.quality)
 	if drop.amount > 1:
 		title += " x%d" % drop.amount
-	var about := ItemStats.lines(drop.id, null, drop.quality)
-	if drop.quality > 0:
-		about.remove_at(0)  # the name already says it
+	var about := ItemStats.lines(drop.id, drop.quality)
 	return title + "\n" + "\n".join(about.slice(0, 4))
 
 

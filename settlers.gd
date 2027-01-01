@@ -418,7 +418,7 @@ func fetch(town: Vector2i, id: String, amount: int) -> bool:
 
 ## A thief takes something out of one chest: [how many, how good].
 func take_from(cell: Vector2i, id: String, amount: int) -> Array:
-	var got := ChestSlots.remove(GameState.storage[cell], id, amount)
+	var got := ChestSlots.remove(GameState.storage[cell], id, amount, true)
 	_forget_empty(cell)
 	_changed(cell)
 	return got

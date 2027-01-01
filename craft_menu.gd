@@ -412,7 +412,8 @@ func _nearby() -> Array:
 ## Why a recipe can't be used now, short enough for a button. "" if it can.
 static func why_not(recipe: Dictionary, inventory: Inventory, near: Callable) -> String:
 	if Crafting.is_capped(recipe, inventory):
-		return "Owned" if ItemDefs.max_stack(Crafting.output_id(recipe, inventory)) == 1 else "Bag full"
+		var most := ItemDefs.max_stack(Crafting.output_id(recipe, inventory))
+		return "Owned" if most == 1 else "You have %d" % most
 	if not Crafting.can_craft(recipe, inventory):
 		return "Not enough"
 	var station: String = recipe.get("near", "")

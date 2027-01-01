@@ -10,6 +10,15 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Every piece its own: upgrades, enchantments and sets (3.3)**
+- **You can own several of the same tool, weapon or armour,** up to four of a kind, each with its own quality, upgrades and enchantment. Each has its own slot, and keeps what it is in chests, on the ground and on conveyors.
+- **Right click an anvil** to work on your gear. Upgrade a piece to +1, +2 and +3 with the bars it is made of: weapons hit harder, armour protects more, tools bring more and need fewer blows, shields stop more.
+- **14 enchantments,** one on each piece, made with gems. Flaming burns, Frozen freezes, Thirsty heals you, Keen hits twice as hard now and then, Quick is faster. Tools can be Generous, Light or Mighty. Armour can be Warded, Thorny, Mending, Feathered, Snug or Pure. Good finds sometimes come with one.
+- **Six gear sets:** Hunter (hide), Miner (bronze), Guard (iron), Knight (steel), King (gold) and Diver. Two pieces give something, three give more. The description of each piece says what.
+- A better find no longer replaces the one you carry: it lies beside it. Worse ones are still left behind.
+- Armour past 12 points now still helps a little, up to three quarters of a hit.
+- Creative mode: "Work on gear" and a button for each set under "Tests".
+
 **More to wear (3.3)**
 - **Three accessory slots** instead of one ring slot. Rings, charms, belts, a lamp or a quiver: wear any three. With all three full, a new one replaces the one you wore longest.
 - **To craft:** magnet ring (things on the ground come to you), miner's lamp (light with both hands free), quiver (one arrow in three is free, bows draw faster), runner's belt (sprinting tires you half as much), work gloves (one blow less for trees, rocks and digging), and swift boots (12% faster, worn on your feet).

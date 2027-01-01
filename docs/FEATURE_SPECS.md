@@ -436,7 +436,10 @@ Life and finds:
 ## 3.3 Fighting and gear
 - Each weapon has reach, arc, speed, stamina cost and one special move on a held click (built, D-156: numbers in `data/weapons.json`).
 - Enemy families share a role system, so a biome's enemies work together (built, D-157: numbers in `data/families.json`).
-- Every item can be its own object with its own stats, so you may own several swords (A-17).
+- Every piece of gear is its own object with its own stats, so you may own several swords, four of a kind at most (A-17, built, D-159).
+- Upgrades (built, D-159): +1 to +3 at an anvil, for 2, 4 and 6 of the bars it is made of, plus 4 coal for the second and a cut gem for the third. A weapon gains a tenth of its damage each time (at least 1), armour 1 defence, a tool 1 power, a shield 4% and 1 stamina.
+- Enchantments (built, D-159): one on each piece; a new one takes the place of the old. Numbers and costs in `data/gear.json`. Rare and epic finds have one in 35% of cases.
+- Gear sets (built, D-159): head, body and feet. Two worn give the first bonus, three both.
 - Accessories: three slots that take any accessory (built, D-158). Each is one number in `data/items.json` that `Survival.worn_value()` adds up.
 
 ## 3.4 Weather, seasons, companions

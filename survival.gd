@@ -12,6 +12,8 @@ const WARNINGS := {"cold": "You're cold. Find a fire or shelter", "hot": "It's s
 var _world: Node2D
 var _biome := "grassland"  # last biome stood on (some tiles belong to none)
 var _warned := {}
+var _set_for := {}        # the clothes _set_gives was worked out for
+var _set_gives := {}
 
 
 func _init(world: Node2D) -> void:
@@ -158,8 +160,9 @@ func change_clothes() -> void:
 
 
 ## Puts an item in its slot. "" takes off the body piece. An accessory goes to `into`, or else to a
-## free slot. With all three full, the one you wore longest makes room.
-func wear(id: String, into: String = "") -> void:
+## free slot. With all three full, the one you wore longest makes room. `make` says which of several
+## (gear.gd); without it, the best you carry.
+func wear(id: String, into: String = "", make: int = -1) -> void:
 	if id == "":
 		unequip("body")
 		return
@@ -178,8 +181,11 @@ func wear(id: String, into: String = "") -> void:
 			GameState.equipment[EXTRAS[1]] = GameState.equipment[EXTRAS[2]]
 			slot = EXTRAS[2]
 	GameState.equipment[slot] = id
+	GameState.worn_makes[slot] = make if make >= 0 else _world.inventory.quality(id)
 	_world.effects.use("wear", id)
-	_world.hud.toast("Wearing: %s, no longer %s" % [ItemDefs.display_name(id), ItemDefs.display_name(gone)] if gone != "" else ("Shield: %s" if slot == "off" else "Wearing: %s") % ItemStats.title(id, _world.inventory))
+	var one := Gear.set_of(id)
+	var many := Gear.worn_of(one, GameState.equipment) if not one.is_empty() else 0
+	_world.hud.toast("%s set, %d worn: %s" % [one["name"], many, one["words"][many - 2]] if many >= 2 and one["words"][mini(many, 3) - 2] != "" else "Wearing: %s, no longer %s" % [ItemDefs.display_name(id), ItemDefs.display_name(gone)] if gone != "" else ("Shield: %s" if slot == "off" else "Wearing: %s") % ItemStats.named(id, make_worn(slot)))
 	_world.stats.changed.emit()
 
 
@@ -196,6 +202,21 @@ func worn_in(id: String) -> String:
 		if GameState.equipment[slot] == id:
 			return slot
 	return ""
+
+
+## The make of what is in a slot. If that piece is gone, another of its kind takes its place.
+func make_worn(slot: String) -> int:
+	var id := String(GameState.equipment.get(slot, ""))
+	if id == "":
+		return 0
+	var make := int(GameState.worn_makes.get(slot, -1))
+	return make if make >= 0 and _world.inventory.find_piece(id, make) >= 0 else _world.inventory.quality(id)
+
+
+## True if you wear this very piece.
+func wears(id: String, make: int) -> bool:
+	var slot := worn_in(id)
+	return slot != "" and make_worn(slot) == make
 
 
 ## Takes off an item you no longer have, without a message.
@@ -216,15 +237,25 @@ func unequip(slot: String) -> void:
 ## One number of everything you wear added up, such as "strength" of a ring.
 ## Shares ("keep_warm", "resist_poison") may add up to more than all: `worn_share()`.
 func worn_value(key: String) -> float:
-	var total := 0.0
-	for id: String in GameState.equipment.values():
-		total += ItemDefs.value(id, key)
+	var total := float(_of_sets().get(key, 0.0))
+	for slot: String in GameState.equipment:
+		total += ItemDefs.value(GameState.equipment[slot], key)
+		if GameState.worn_makes.get(slot, 100) >= 100:
+			total += Gear.value(make_worn(slot), key)
 	return total
+
+
+## What the sets you wear give, worked out once until you change clothes.
+func _of_sets() -> Dictionary:
+	if _set_for != GameState.equipment:
+		_set_for = GameState.equipment.duplicate()
+		_set_gives = Gear.set_gives(_set_for)
+	return _set_gives
 
 
 ## The best of what you wear, for what doesn't add up: two lights reach no further than one.
 func worn_best(key: String) -> float:
-	var best := 0.0
+	var best := float(_of_sets().get(key, 0.0))
 	for id: String in GameState.equipment.values():
 		best = maxf(best, ItemDefs.value(id, key))
 	return best
@@ -235,15 +266,21 @@ func worn_share(key: String) -> float:
 
 
 func defense() -> int:
-	var total := 0
-	for id: String in GameState.equipment.values():
-		total += ItemDefs.defense(id, _world.inventory.quality(id))
+	var total := int(worn_value("ward"))
+	for slot: String in GameState.equipment:
+		total += ItemDefs.defense(GameState.equipment[slot], make_worn(slot))
 	return total
 
 
-## The share of an attack your armour stops.
+## The share of an attack your armour stops: a lot for each point up to "defense_max", a little for
+## each one past it.
 func damage_blocked() -> float:
-	return minf(defense() * Balance.num("combat", "defense_per_point"), Balance.num("combat", "defense_max"))
+	var points := defense()
+	var each := Balance.num("combat", "defense_per_point")
+	var full := Balance.num("combat", "defense_max")
+	if points * each <= full:
+		return points * each
+	return minf(full + (points - full / each) * Balance.num("combat", "defense_past"), Balance.num("combat", "defense_most"))
 
 
 ## True if this is at least as protective as what is in its slot now.
@@ -252,9 +289,9 @@ func is_upgrade(id: String) -> bool:
 		return worn_in(id) == "" and _free_extra() != ""   # none is better than another: you choose
 	var now := String(GameState.equipment.get(ItemDefs.slot(id), ""))
 	if now != "" and ItemDefs.slot(id) == "off":
-		return ItemDefs.value(id, "block") >= ItemDefs.value(now, "block")
+		return Gear.block(id, _world.inventory.quality(id)) >= Gear.block(now, make_worn("off"))
 	return now == "" or ItemDefs.defense(id, _world.inventory.quality(id)) \
-		>= ItemDefs.defense(now, _world.inventory.quality(now))
+		>= ItemDefs.defense(now, make_worn(ItemDefs.slot(id)))
 
 
 func _check_worn() -> void:

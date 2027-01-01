@@ -834,7 +834,7 @@ static func belts_from(rows: Array) -> Dictionary:
 	var out := {}
 	for row: Array in rows:
 		var id: String = row[4] if ItemDefs.has_item(row[4]) else ""
-		out[Levels.from_row(row)] = {"way": posmod(int(row[3]), 4), "id": id, "quality": clampi(int(row[5]), 0, 2),
+		out[Levels.from_row(row)] = {"way": posmod(int(row[3]), 4), "id": id, "quality": Gear.checked(int(row[5])),
 			"at": clampf(float(row[6]), 0.0, 1.0), "from": posmod(int(row[7]), 4)}
 	return out
 

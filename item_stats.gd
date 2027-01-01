@@ -3,41 +3,36 @@ extends RefCounted
 ## The text that describes an item, worked out from its entry in data/items.json.
 
 
-static func title(id: String, inventory: Inventory = null) -> String:
-	var quality := inventory.quality(id) if inventory != null else 0
-	return quality_prefix(quality) + ItemDefs.display_name(id)
-
-
-static func quality_prefix(quality: int) -> String:
-	return "Superb " if quality >= 2 else ("Fine " if quality == 1 else "")
+## "Fine Flaming Iron sword +2". `make` is what sets this piece apart (gear.gd).
+static func named(id: String, make: int = 0) -> String:
+	return Gear.prefix(make) + ItemDefs.display_name(id) + Gear.suffix(make)
 
 
 ## One line per stat. Every item has at least one.
-## `found` is the quality of one you don't carry (loot on the ground).
-static func lines(id: String, inventory: Inventory = null, found: int = 0) -> PackedStringArray:
+static func lines(id: String, make: int = 0) -> PackedStringArray:
 	var out := PackedStringArray()
-	var quality := inventory.quality(id) if inventory != null else found
 	var slot := ItemDefs.slot(id)
-	if quality > 0:
-		out.append("Epic" if quality >= 2 else "Rare")
 	if slot == "off":
 		out.append("Shield (off hand)")
-		out.append("Blocks %d%%" % roundi(ItemDefs.value(id, "block") * 100.0))
-		out.append("Stamina %d per block" % int(ItemDefs.value(id, "block_cost")))
+		out.append("Blocks %d%%" % roundi(Gear.block(id, make) * 100.0))
+		out.append("Stamina %d per block" % int(Gear.block_cost(id, make)))
 	elif slot == "ring":
 		out.append("Accessory (wear any three)")
 	elif slot != "":
 		out.append("Armour (%s)" % slot)
-		out.append("Defence %d" % ItemDefs.defense(id, quality))
+		out.append("Defence %d" % ItemDefs.defense(id, make))
 		var insulation := int(ItemDefs.value(id, "insulation"))
 		if insulation != 0:
 			out.append("Warmth %+d" % insulation)
 	if ItemDefs.value(id, "damage") > 0.0:
-		out.append("Damage %d" % ItemDefs.damage(id, quality))
+		out.append("Damage %d" % ItemDefs.damage(id, make))
+	if id == "bow" and make > 0:
+		out.append("Arrows hit %+d" % Gear.more_damage(ItemDefs.BOW_DAMAGE, make))
+	var bonus := int(ItemDefs.value(id, "bonus")) + Gear.level(make)
 	match ItemDefs.tool_kind(id):
-		"chop": out.append("Chop power +%d" % int(ItemDefs.value(id, "bonus")))
+		"chop": out.append("Chop power +%d" % bonus)
 		"mine":
-			out.append("Mine power +%d" % int(ItemDefs.value(id, "bonus")))
+			out.append("Mine power +%d" % bonus)
 			out.append("Also digs stone and ice")
 		"fish": out.append("Catches fish")
 	for stat: Array in [["food", "Hunger +%d"], ["drink", "Thirst +%d"], ["heal", "Health +%d"],
@@ -56,9 +51,13 @@ static func lines(id: String, inventory: Inventory = null, found: int = 0) -> Pa
 		out.append("%d%% poison risk" % roundi(ItemDefs.value(id, "risk") * 100.0))
 	if ItemDefs.cures(id):
 		out.append("Cures poison")
+	if Gear.enchantment(make) > 0:
+		out.append("%s: %s" % [Gear.spell(make)["name"], String(Gear.spell(make)["words"]).to_lower()])
 	var info := ItemDefs.info(id)
 	if info != "":
 		out.append(info)
+	if not Gear.set_of(id).is_empty():
+		out.append_array(Gear.set_lines(Gear.set_of(id)))
 	var uses := _uses(id)
 	if not uses.is_empty():
 		if out.is_empty():
@@ -80,14 +79,11 @@ static func _uses(id: String) -> PackedStringArray:
 
 
 ## Name and stats in one block, for tooltips.
-static func describe(id: String, inventory: Inventory = null) -> String:
-	return title(id, inventory) + "\n" + "\n".join(lines(id, inventory))
+static func describe(id: String, make: int = 0) -> String:
+	return named(id, make) + "\n" + "\n".join(lines(id, make))
 
 
 ## The short form shown above the hotbar.
-static func summary(id: String, inventory: Inventory = null) -> String:
-	var parts := lines(id, inventory)
-	var quality := inventory.quality(id) if inventory != null else 0
-	if quality > 0:
-		parts.remove_at(0)  # the name already says it
-	return "%s  %s" % [title(id, inventory), ", ".join(parts.slice(0, 2))]
+static func summary(id: String, make: int = 0) -> String:
+	var parts := lines(id, make)
+	return "%s  %s" % [named(id, make), ", ".join(parts.slice(0, 2))]

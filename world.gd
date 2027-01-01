@@ -68,6 +68,8 @@ var beacons: Beacons
 var isles: Isles
 var currents: Currents
 var boat_menu: BoatMenu
+var forge: Forge                  # upgrades and enchantments (3.3)
+var forge_menu: ForgeMenu
 var lifts: Lifts
 var hazards: Hazards
 var cave_ins: CaveIns
@@ -352,6 +354,11 @@ func _ready() -> void:
 	boat_menu = BoatMenu.new(self)
 	add_child(boat_menu)
 	boat_menu.toggled.connect(_on_storage_toggled)
+	forge = Forge.new(self)
+	add_child(forge)
+	forge_menu = ForgeMenu.new(self)
+	add_child(forge_menu)
+	forge_menu.toggled.connect(_on_storage_toggled)
 	people = People.new(self)
 	add_child(people)
 	small_life = SmallLife.new(self)
@@ -965,7 +972,7 @@ func creatures() -> Array:
 ## What a swing does with the item in your hand.
 func attack_damage() -> int:
 	var held := inventory.held()
-	return ItemDefs.damage(held, inventory.quality(held)) + int(survival.worn_value("strength")) + int(stats.boon_value("strong"))
+	return ItemDefs.damage(held, inventory.held_make()) + int(survival.worn_value("strength")) + int(stats.boon_value("strong"))
 
 
 func _on_died() -> void:

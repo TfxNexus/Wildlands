@@ -116,7 +116,7 @@ func hits_needed(rule: Dictionary, made_of: String = "") -> int:
 	var kind: String = rule.get("sound", "")
 	if ItemDefs.classic_tools or (kind != "chop" and kind != "mine"):
 		return 1
-	return maxi(1, 5 + int(ItemDefs.value(made_of, "hard")) - mini(3, ItemDefs.tool_bonus(kind, _world.inventory)) - int(_world.stats.boon_value("digger")) - int(_world.survival.worn_value("work")))
+	return maxi(1, 5 + int(ItemDefs.value(made_of, "hard")) - mini(3, ItemDefs.tool_bonus(kind, _world.inventory)) - int(_world.stats.boon_value("digger")) - int(_world.survival.worn_value("work")) - (int(Gear.value(_world.inventory.held_make(), "sure")) if ItemDefs.has_tool(kind, _world.inventory) else 0))
 
 
 ## Chopping and mining tire you out; a good tool makes it easier. Picking is free.
@@ -126,7 +126,7 @@ func stamina_cost(rule: Dictionary) -> float:
 		return 0.0
 	var cost := Balance.num("stamina", kind + "_cost")
 	if ItemDefs.has_tool(kind, _world.inventory):
-		cost *= Balance.num("stamina", "tool_cost_factor")
+		cost *= Balance.num("stamina", "tool_cost_factor") * (1.0 - Gear.value(_world.inventory.held_make(), "light_work"))
 	return cost
 
 
@@ -149,22 +149,30 @@ func _give(drops: Array, at: Vector2 = Vector2.INF, pulled: bool = false) -> voi
 		if not Drops.instant:
 			if cap > 0:
 				amount = mini(amount, cap)
-				# already carried and no better: not worth leaving on the ground
-				if _world.inventory.count(id) >= cap and quality <= _world.inventory.quality(id):
+				if not worth_taking(id, quality):   # not worth leaving on the ground
 					continue
 			# spread different items out a little so each one shows
 			_world.drops.spawn(id, amount, quality, at + Vector2.from_angle(randf() * TAU) * randf_range(6, 12), pulled, at)
 			continue
 		if cap > 0:
 			amount = mini(amount, cap - _world.inventory.count(id))
-			# already carried: a better find replaces it, anything else is left behind
-			if amount <= 0 and quality <= _world.inventory.quality(id):
+			if amount <= 0 or not worth_taking(id, quality):
 				continue
-		_world.inventory.add(id, amount)
-		_world.inventory.set_quality(id, quality)
-		parts.append("+%d %s%s" % [maxi(amount, 1), ItemStats.quality_prefix(quality), ItemDefs.display_name(id)])
+		_world.inventory.add(id, amount, quality)
+		parts.append("+%d %s" % [amount, ItemStats.named(id, quality)])
 	if not parts.is_empty():
 		_world.hud.toast(" ".join(parts))
+
+
+## Found gear you carry already is left behind, unless this piece is better or has another
+## enchantment.
+func worth_taking(id: String, make: int) -> bool:
+	var inventory: Inventory = _world.inventory
+	if inventory.count(id) == 0:
+		return true
+	if inventory.count(id) >= ItemDefs.max_stack(id) or inventory.find_piece(id, make) >= 0:
+		return false
+	return Gear.enchantment(make) > 0 or Gear.rank(make) > Gear.rank(inventory.quality(id))
 
 
 func _fish(cell: Vector2i) -> void:

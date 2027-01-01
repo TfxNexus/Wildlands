@@ -23,6 +23,8 @@ extends RefCounted
 ## The order of the entries is the order of the HUD hotbar.
 
 const DATA_PATH := "res://data/items.json"
+const GEAR_CARRIED := 4   # of one kind
+const BOW_DAMAGE := 12    # about what an arrow does: a better bow adds a share of it
 
 static var _items: Dictionary = {}
 static var _order: Array[String] = []
@@ -129,10 +131,17 @@ static func hide_empty(id: String) -> bool:
 	return bool(_items.get(id, {}).get("hide_empty", false))
 
 
-## Most of this item you can carry. 0 means no limit.
+## Most of this item you can carry. 0 means no limit. Of gear it is a few, each in its own slot.
 static func max_stack(id: String) -> int:
 	_load()
-	return int(_items.get(id, {}).get("max", 0))
+	return GEAR_CARRIED if is_gear(id) else int(_items.get(id, {}).get("max", 0))
+
+
+## Tools, weapons and what you wear: every piece is its own (gear.gd).
+static func is_gear(id: String) -> bool:
+	_load()
+	var item: Dictionary = _items.get(id, {})
+	return int(item.get("max", 0)) == 1 and (item.has("damage") or item.has("slot") or item.has("tool"))
 
 
 ## "head", "body", "feet", "off", "ring" (any accessory), or "" if it can't be worn.
@@ -151,14 +160,14 @@ static func info(id: String) -> String:
 	return String(_items.get(id, {}).get("info", ""))
 
 
-## How hard a hit with this in your hand is. `quality` is from found gear.
-static func damage(id: String, quality: int = 0) -> int:
+## How hard a hit with this in your hand is. `make` is what sets the piece apart (gear.gd).
+static func damage(id: String, make: int = 0) -> int:
 	var own := int(value(id, "damage"))
-	return own + quality if own > 0 else int(Balance.num("combat", "hand_damage"))
+	return own + Gear.more_damage(own, make) if own > 0 else int(Balance.num("combat", "hand_damage"))
 
 
-static func defense(id: String, quality: int = 0) -> int:
-	return int(value(id, "defense")) + quality if slot(id) not in ["", "off", "ring"] else 0
+static func defense(id: String, make: int = 0) -> int:
+	return int(value(id, "defense")) + Gear.more_defense(make) if slot(id) not in ["", "off", "ring"] else 0
 
 
 ## "chop", "mine", "fish" or "".
@@ -215,5 +224,6 @@ static func tool_bonus(kind: String, inventory: Inventory) -> int:
 	var best := 0
 	for id: String in _usable(inventory):
 		if tool_kind(id) == kind:
-			best = maxi(best, int(_items[id].get("bonus", 0)))
+			var make := inventory.quality(id) if classic_tools else inventory.held_make()
+			best = maxi(best, int(_items[id].get("bonus", 0)) + Gear.level(make) + int(Gear.value(make, "bonus")))
 	return best

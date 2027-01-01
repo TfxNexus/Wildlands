@@ -276,7 +276,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Weapon kinds that play differently: sword, spear, hammer, dagger, bow, crossbow, staff, throwing (D-156)
 - [x] Enemy families per biome with roles (rusher, guard, shooter, healer, digger), all with clear wind-ups (D-157)
 - [x] More accessory slots: any three of rings, charms, belts, lamp and quiver, and swift boots (D-158)
-- [ ] Upgrades, enchantments, gear sets; several of the same tool with different stats (A-17)
+- [x] Upgrades, enchantments, gear sets; several of the same tool with different stats (A-17, D-159)
 - [ ] A boss per biome, each with a home you find or build
 
 **Done when:** two players with different gear play noticeably differently.

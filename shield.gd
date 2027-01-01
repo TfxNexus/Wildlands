@@ -35,7 +35,7 @@ func worn() -> String:
 func is_raised() -> bool:
 	var player: Player = _world.player
 	return held and worn() != "" and not player.dead and not player.locked and not player.boating \
-		and not player.is_swinging() and not player.drawing and _world.stats.stamina >= ItemDefs.value(worn(), "block_cost")
+		and not player.is_swinging() and not player.drawing and _world.stats.stamina >= _cost()
 
 
 ## A hit from `from` arrives. Returns the share the shield stops (0 to 1) and pays for it.
@@ -46,11 +46,15 @@ func block(from: Vector2) -> float:
 	var way := (from - player.global_position).normalized()
 	if way.dot(Vector2(player.facing)) < Balance.num("combat", "block_arc"):
 		return 0.0  # from the side or behind
-	if not _world.stats.spend_stamina(ItemDefs.value(worn(), "block_cost")):
+	if not _world.stats.spend_stamina(_cost()):
 		return 0.0
 	_flash = FLASH
 	_world.audio.play("mine")
-	return ItemDefs.value(worn(), "block")
+	return Gear.block(worn(), _world.survival.make_worn("off"))
+
+
+func _cost() -> float:
+	return Gear.block_cost(worn(), _world.survival.make_worn("off"))
 
 
 func _process(delta: float) -> void:

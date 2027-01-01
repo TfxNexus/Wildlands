@@ -1,0 +1,40 @@
+{
+	"_about": "Upgrades, enchantments and gear sets (3.3, gear.gd). Never change the \"n\" of an enchantment: saves store it. \"for\": weapon, shot, tool, armour, shield. \"gives\" is added to what the piece does; what is worn adds up over all you wear.",
+	"upgrades": {
+		"most": 3, "damage_share": 0.1, "block": 0.04, "block_cost": 1,
+		"bars": [2, 4, 6],
+		"extra": [{}, {"coal": 4}, {"cut_gem": 1}],
+		"materials": {"king_blade": "steel_ingot", "tusk_armor": "thick_hide", "scale_vest": "scale_hide"}
+	},
+	"found_enchanted": 0.35,
+	"enchantments": [
+		{"n": 1, "id": "flame", "name": "Flaming", "color": "ff7a2e", "for": ["weapon", "shot"], "gives": {"burn": 2}, "words": "Burns for 3 seconds", "inputs": {"ruby_gem": 1, "coal": 6}},
+		{"n": 2, "id": "frost", "name": "Frozen", "color": "6cc8ff", "for": ["weapon", "shot"], "gives": {"chill": 0.25}, "words": "1 in 4 hits freezes", "inputs": {"sapphire_gem": 1, "silver_ingot": 1}},
+		{"n": 3, "id": "leech", "name": "Thirsty", "color": "e0405a", "for": ["weapon"], "gives": {"leech": 0.25}, "words": "1 in 4 hits heals you 2", "inputs": {"ruby_gem": 1, "gel": 10}},
+		{"n": 4, "id": "keen", "name": "Keen", "color": "ffe9a8", "for": ["weapon", "shot"], "gives": {"crit": 0.15}, "words": "1 in 7 hits counts twice", "inputs": {"quartz_gem": 2, "steel_ingot": 1}},
+		{"n": 5, "id": "swift", "name": "Quick", "color": "8fe07a", "for": ["weapon"], "gives": {"quick": 0.2}, "words": "A fifth faster", "inputs": {"emerald_gem": 1, "fiber": 10}},
+		{"n": 6, "id": "rich", "name": "Generous", "color": "8fe07a", "for": ["tool"], "gives": {"bonus": 2}, "words": "2 more from each", "inputs": {"emerald_gem": 1, "gold_ingot": 1}},
+		{"n": 7, "id": "light", "name": "Light", "color": "ffc04a", "for": ["tool"], "gives": {"light_work": 0.5}, "words": "Half as tiring", "inputs": {"amber_gem": 1, "fiber": 10}},
+		{"n": 8, "id": "strong", "name": "Mighty", "color": "e0405a", "for": ["tool"], "gives": {"sure": 1}, "words": "One blow fewer", "inputs": {"ruby_gem": 1, "iron_ingot": 2}},
+		{"n": 9, "id": "ward", "name": "Warded", "color": "6cc8ff", "for": ["armour", "shield"], "gives": {"ward": 2}, "words": "Defence +2", "inputs": {"sapphire_gem": 1, "iron_ingot": 2}},
+		{"n": 10, "id": "thorn", "name": "Thorny", "color": "c98a4a", "for": ["armour", "shield"], "gives": {"thorns": 3}, "words": "Who hits you takes 3", "inputs": {"amber_gem": 1, "iron_ingot": 2}},
+		{"n": 11, "id": "mend", "name": "Mending", "color": "ff9ab8", "for": ["armour", "shield"], "gives": {"mend": 1}, "words": "Heals 1 each 8 seconds", "inputs": {"ruby_gem": 1, "herb": 6}},
+		{"n": 12, "id": "feather", "name": "Feathered", "color": "f4efe6", "for": ["armour", "shield"], "gives": {"save_stamina": 0.25}, "words": "Sprinting tires less", "inputs": {"quartz_gem": 2, "fiber": 10}},
+		{"n": 13, "id": "snug", "name": "Snug", "color": "ffc04a", "for": ["armour"], "gives": {"keep_warm": 0.3, "keep_cool": 0.3}, "words": "Against heat and cold", "inputs": {"amber_gem": 1, "cloth": 2}},
+		{"n": 14, "id": "pure", "name": "Pure", "color": "8fe07a", "for": ["armour"], "gives": {"resist_poison": 0.4}, "words": "Poison hurts less", "inputs": {"emerald_gem": 1, "herb": 6}}
+	],
+	"sets": [
+		{"id": "hunter", "name": "Hunter", "pieces": ["hide_cap", "coat", "plain_vest", "thick_vest", "hide_boots"], "two": {"draw": 0.15}, "three": {"save_arrows": 0.25, "speed": 0.06},
+			"words": ["Draws a bow faster", "Saves arrows, walks faster"]},
+		{"id": "miner", "name": "Miner", "pieces": ["bronze_helmet", "bronze_chestplate", "bronze_boots"], "two": {"save_stamina": 0.2}, "three": {"work": 1},
+			"words": ["Sprinting tires less", "Chops and mines one blow faster"]},
+		{"id": "guard", "name": "Guard", "pieces": ["iron_helmet", "iron_chestplate", "iron_boots"], "two": {"ward": 1}, "three": {"thorns": 4},
+			"words": ["Defence +1", "Who hits you takes 4"]},
+		{"id": "knight", "name": "Knight", "pieces": ["steel_helmet", "steel_chestplate", "steel_boots"], "two": {"ward": 2}, "three": {"strength": 3},
+			"words": ["Defence +2", "Damage +3"]},
+		{"id": "king", "name": "King", "pieces": ["gold_helmet", "gold_chestplate", "gold_boots"], "two": {"luck": 0.15}, "three": {"luck": 0.25, "light": 90},
+			"words": ["More loot", "Much more loot, and it shines"]},
+		{"id": "diver", "name": "Diver", "pieces": ["diving_mask", "diving_helmet", "flippers"], "two": {"air": 30, "swim": 0.15}, "three": {},
+			"words": ["Air +30, swims faster", ""]}
+	]
+}

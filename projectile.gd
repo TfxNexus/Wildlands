@@ -20,6 +20,7 @@ var colour := GLOB         # of a glob or spark
 var pierce := 0            # how many more it goes through
 var burst := 0.0           # px: everyone this close to where it ends gets half
 var stun := 0.0            # seconds whoever it hits stands still
+var make := 0              # of what shot it: its enchantment works on whoever it hits
 var recover: Array = []    # chance to find it again after [a miss, a hit]; empty: as an arrow
 var only: Creature         # shot from a tower at this one: over walls, and it can't miss while that one lives
 var homing := false       # it has one
@@ -91,8 +92,9 @@ func _hit() -> bool:
 	elif from_player:
 		for creature: Creature in _world.creatures():
 			if not creature.is_dying() and not creature in _struck and not _world.apart(creature.level, creature.position) and creature.position.distance_to(position) <= HIT_RADIUS + creature.hit_radius:
-				creature.hurt(damage, velocity)
+				creature.hurt(roundi(damage * _world.weapons.lucky(make, creature)), velocity)
 				_world.weapons.stun(creature, stun)
+				_world.weapons.enchanted(creature, make)
 				_struck.append(creature)
 				if pierce > 0:
 					pierce -= 1

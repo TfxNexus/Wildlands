@@ -440,12 +440,24 @@ static func mark_slot(slot: Button, on: bool) -> void:
 		slot.add_theme_stylebox_override(state, style)
 
 
-## `stack` is null or [item id, amount].
+## `stack` is null or [item id, amount], with the make of gear as a third (gear.gd): upgrades show as
+## "+2", an enchantment as a small gem of its colour.
 static func fill_slot(slot: Button, stack: Variant) -> void:
 	var icon: TextureRect = slot.get_node("Icon")
 	var count: Label = slot.get_node("Count")
 	icon.texture = null
 	count.text = ""
+	var make := int(stack[2]) if stack != null and stack.size() > 2 else 0
+	var gem: TextureRect = slot.get_node_or_null("Gem")
+	if gem == null and Gear.enchantment(make) > 0:
+		gem = TextureRect.new()
+		gem.name = "Gem"
+		gem.position = Vector2(0, 0)
+		gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(gem)
+	if gem != null:
+		gem.visible = Gear.enchantment(make) > 0
+		gem.texture = gem_picture(Color(Gear.spell(make)["color"])) if gem.visible else null
 	if stack == null:
 		return
 	icon.texture = Icons.texture(stack[0])
@@ -453,6 +465,25 @@ static func fill_slot(slot: Button, stack: Variant) -> void:
 		count.text = str(GameState.can)
 	elif int(stack[1]) > 1:
 		count.text = str(stack[1])
+	elif Gear.level(make) > 0:
+		count.text = "+%d" % Gear.level(make)
+
+
+static var _gems := {}
+
+
+## A tiny cut gem: dark edge, light top left.
+static func gem_picture(colour: Color) -> Texture2D:
+	if not _gems.has(colour):
+		var rows: Array[String] = ["..ooo..", ".ollmo.", "ollmmdo", "olmmmdo", "ommmddo", ".omddo.", "..ooo.."]
+		var image := Image.create_empty(7, 7, false, Image.FORMAT_RGBA8)
+		var inks := {"o": Color("1c1422"), "l": colour.lightened(0.55), "m": colour, "d": colour.darkened(0.25)}
+		for y in 7:
+			for x in 7:
+				if inks.has(rows[y][x]):
+					image.set_pixel(x, y, inks[rows[y][x]])
+		_gems[colour] = ImageTexture.create_from_image(image)
+	return _gems[colour]
 
 
 ## Stacked above the hotbar: messages, what you wear, what you hold. Plus the aim help, bottom left.
@@ -521,7 +552,7 @@ func _refresh_inventory() -> void:
 		fill_slot(_hotbar[i], _inventory.slots[i])
 		mark_slot(_hotbar[i], i == _inventory.selected)
 	var id := _inventory.held()
-	_held.text = ItemStats.summary(id, _inventory) if id != "" else ""
+	_held.text = ItemStats.summary(id, _inventory.held_make()) if id != "" else ""
 	_refresh_held()
 
 

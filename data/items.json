@@ -70,7 +70,7 @@
 		{"id": "tuna", "name": "Tuna", "food": 30, "risk": 0.25, "poison": 8, "group": "fish", "cooked": "cooked_tuna", "hide_empty": true, "dries": "dried_fish", "keeps": 3},
 		{"id": "iron_rod", "name": "Iron rod", "max": 1, "tool": "fish", "damage": 2, "good_rod": 1, "hide_empty": true, "info": "Rare fish bite more often"},
 		{"id": "crystal", "name": "Crystal", "group": "rough_gem", "material": "quartz", "hide_empty": true, "info": "Can be cut like quartz"},
-		{"id": "anvil", "name": "Anvil", "info": "Stand by it to forge metal gear", "hide_empty": true},
+		{"id": "anvil", "name": "Anvil", "info": "Stand by it to forge. Right click: upgrade and enchant your gear", "hide_empty": true},
 		{"id": "gold_helmet", "name": "Gold helmet", "max": 1, "hide_empty": true, "slot": "head", "defense": 4},
 		{"id": "gold_chestplate", "name": "Gold chestplate", "max": 1, "hide_empty": true, "slot": "body", "defense": 6},
 		{"id": "gold_boots", "name": "Gold boots", "max": 1, "hide_empty": true, "slot": "feet", "defense": 2},

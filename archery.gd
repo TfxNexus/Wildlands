@@ -57,7 +57,8 @@ func release(way: Vector2) -> Projectile:
 	var arrow := Projectile.new(_world)
 	arrow.position = _world.player.position
 	arrow.velocity = way.normalized() * lerpf(Balance.num("bow", "speed_min"), Balance.num("bow", "speed_max"), strength)
-	arrow.damage = roundi(lerpf(Balance.num("bow", "damage_min"), Balance.num("bow", "damage_max"), strength))
+	arrow.damage = roundi(lerpf(Balance.num("bow", "damage_min"), Balance.num("bow", "damage_max"), strength)) + roundi(Gear.more_damage(ItemDefs.BOW_DAMAGE, _world.inventory.held_make()) * lerpf(0.5, 1.0, strength))
+	arrow.make = _world.inventory.held_make()
 	arrow.lifetime = Balance.num("bow", "range") * lerpf(0.6, 1.0, strength) / arrow.velocity.length()
 	arrow.level = _world.heights.at(_world.world_to_cell(_world.player.position))
 	arrow.lifetime *= 1.0 + Balance.num("bow", "height_range") * arrow.level  # further from a hill
