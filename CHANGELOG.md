@@ -10,6 +10,15 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**A boss for every land (3.3)**
+- **Six new bosses:** the Tide Crab on beaches, the Bog Toad in swamps, the Yeti in snow, the Dune Worm in deserts, the Stone Giant in mountains and the Spider Queen in the caves. The Slime King now leaps too.
+- **Each fights in its own way.** The crab hides in its shell and then shoots all around. The toad leaps and spits venom. The yeti calls down icicles. The worm dives and comes up under you. The giant slams the ground and makes boulders fall. The queen shoots webs that slow you.
+- **You can see every big blow coming:** a ring on the ground fills up, and the blow lands when it is full. Step out of the ring and nothing happens.
+- **Homes to find:** a throne in slime, a den under a fallen trunk, an altar of shells, a stone toad, a cave of ice, a hole with teeth and a giant's seat. They only stand in new worlds. The Spider Queen lives at the giant nests in the Root caves.
+- **Or build a calling stone** (12 stone, 4 gel, 1 crystal). It calls the boss of the land it stands on, also in older worlds.
+- **Nothing comes unasked.** Right click tells you what the boss wants, a second right click calls it. Your offering is only used up when you win.
+- **Prizes:** Yeti fur, Worm's tooth, Toad's eye, Giant's fist, Crab shield and Queen's fang, and a trophy of each.
+
 **Every piece its own: upgrades, enchantments and sets (3.3)**
 - **You can own several of the same tool, weapon or armour,** up to four of a kind, each with its own quality, upgrades and enchantment. Each has its own slot, and keeps what it is in chests, on the ground and on conveyors.
 - **Right click an anvil** to work on your gear. Upgrade a piece to +1, +2 and +3 with the bars it is made of: weapons hit harder, armour protects more, tools bring more and need fewer blows, shields stop more.

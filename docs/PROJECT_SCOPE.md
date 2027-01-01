@@ -40,7 +40,7 @@ Weeks:    camp -> village -> town -> empire, and down from the caves to the Core
 
 ## 5. Where it stands
 
-Built: endless seeded world with seven biomes, survival stats, crafting, simple building, chests, creatures, elites, two bosses, shields, bow, raft, fishing, water life, one cave level with ores and smelting, map with waypoints, creative mode, three save slots.
+Built: endless seeded world with seven biomes, survival stats, crafting, simple building, chests, creatures, elites, a boss for every land, shields, bow, raft, fishing, water life, one cave level with ores and smelting, map with waypoints, creative mode, three save slots.
 
 Not good enough yet, in the owner's words: the art style is inconsistent, building is unsatisfying, the view is cramped, aiming is unintuitive, animations are uneven, and there is little to find underground. `docs/AUDIT.md` lists the causes.
 

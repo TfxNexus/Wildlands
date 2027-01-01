@@ -144,8 +144,8 @@ func _each() -> void:
 		w.controls.primary()
 		if hang.at(_at(0, -3)) != "" or w.inventory.count(price.keys()[0]) != price.values()[0] or w.get_tile(_at(0, -3)) != w.T.WALL or _picture(0, -3) != null:
 			wrong.append("back: " + id)
-	_check(wrong.is_empty() and ids.size() == 16, "16 things go up and come down in one swing, the wall stays %s" % str(wrong))
-	_check(looks.size() == 16, "each with a picture of its own")
+	_check(wrong.is_empty() and ids.size() == 22, "22 things go up and come down in one swing, the wall stays %s" % str(wrong))
+	_check(looks.size() == 22, "each with a picture of its own")
 	_check(Crafting.recipes().any(func(r: Dictionary) -> bool: return r["id"] == "banner"), "banners are crafted")
 
 
@@ -226,7 +226,7 @@ func _trophies() -> void:
 	var tables: Dictionary = ItemDefs.load_json("res://data/drops.json")["tables"]
 	for id: String in hang.TROPHIES:
 		var row: Array = tables[id.trim_suffix("_trophy")].filter(func(r: Dictionary) -> bool: return r["item"] == id)
-		_check(row.size() == 1 and float(row[0]["chance"]) == (1.0 if id in ["great_boar_trophy", "slime_king_trophy", "kraken_trophy"] else 0.1), id)
+		_check(row.size() == 1 and float(row[0]["chance"]) == (1.0 if id not in ["rabbit_trophy", "goat_trophy", "boar_trophy", "wolf_trophy", "shark_trophy"] else 0.1), id)
 
 
 func _saving() -> void:

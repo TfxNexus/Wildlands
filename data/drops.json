@@ -273,6 +273,43 @@
 			{"item": "sapphire_rough", "min": 1, "max": 2, "chance": 0.5, "rarity": "rare"},
 			{"item": "kraken_trophy", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
 		],
+		"yeti": [
+			{"item": "yeti_fur", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "thick_hide", "min": 4, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "sapphire_rough", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "yeti_trophy", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"dune_worm": [
+			{"item": "worm_lance", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ore", "min": 5, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "amber_rough", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "dune_worm_trophy", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"bog_toad": [
+			{"item": "toad_eye", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "gel", "min": 8, "max": 12, "chance": 1.0, "rarity": "common"},
+			{"item": "emerald_rough", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "bog_toad_trophy", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"stone_giant": [
+			{"item": "giants_fist", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "iron_ingot", "min": 5, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "ruby_rough", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "crystal", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "stone_giant_trophy", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"tide_crab": [
+			{"item": "crab_shield", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "crab_meat", "min": 6, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "pearl", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "tide_crab_trophy", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
+		"spider_queen": [
+			{"item": "queens_fang", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "silk", "min": 8, "max": 12, "chance": 1.0, "rarity": "common"},
+			{"item": "quartz_rough", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "spider_queen_trophy", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
+		],
 		"slime_king": [
 			{"item": "king_blade", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
 			{"item": "king_blade", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},

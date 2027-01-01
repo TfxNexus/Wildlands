@@ -29,7 +29,7 @@
 		"trade": "A trader with goods from far away",
 		"work": "A furnace and an anvil that you may use",
 		"camp": "A chest, if you get past its guards",
-		"warm": "Warmth, even in the cold"
+		"boss": "A boss comes here for what it likes best. Mind your health", "warm": "Warmth, even in the cold"
 	},
 	"people": {
 		"farmer": "A farmer lives here, close to the fields.",

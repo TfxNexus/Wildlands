@@ -1361,3 +1361,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Never change the number of an enchantment** in `data/gear.json`: saves store it.
 - **Armour:** 5% for each point up to 12, then 1% for each, 75% at most. Without that, upgrades on steel would do nothing.
 - **Not now:** accessories, rods, shovels, hoes and hammers can't be worked on. Gear can't be melted down again.
+
+## D-160: A boss for every land, called at its home or at a stone
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.3
+- **Context:** There were two bosses on land and the kraken. The roadmap asks for one per biome, each with a home you find or build.
+- **Decision:** Seven lands and the caves have one boss each. Bosses still never come by themselves (D-038). You call one at its home, or at a calling stone, which calls the boss of the land it stands on.
+- **Two steps.** The first right click says what it wants, the second one within six seconds calls it. So nobody starts a fight by accident.
+- **The offering is used up only when you win,** as with lures. Losing costs enough already. The Slime King and the Great Boar keep their lures, which work anywhere as before.
+- **Moves are data.** `data/bosses.json` lists the moves of each boss in the order it does them: charge, slam, leap, volley, rain, dive, shell. A new boss needs a picture and a row, not code.
+- **Every blow on an area shows a ring that fills** (`boss_strike.gd`), and hits when it is full. One sign for all bosses, so you learn it once.
+- **Homes need a new world** (`world_gen` 19), so nothing changes under your feet in an older one. The calling stone is there for those.
+- **In new worlds the places on the surface follow another pattern,** because with five or eight kinds in a land the old steps would put the same one in neighbouring areas.
+- **The Spider Queen lives at the giant nest,** which already stands in the Root caves.
+- **Rejected:** bosses that roam, a health bar for phases, a second boss for the Deeps (dungeons in 3.5 get theirs).

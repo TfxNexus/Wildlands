@@ -23,6 +23,9 @@ STONE = ["4c5068", "74788e", "a0a4b8", "dce0ea"]
 IRON = ["3f6076", "5f8ba0", "90c0ce", "eefafa"]
 STEEL = ["2a3654", "46597f", "7088b0", "c8daf0"]
 EMBER = ["8a1c14", "d8481c", "ff9a34", "fff0a0"]
+TOOTH = ["7a5c48", "b49878", "e0cca6", "fffaea"]
+SAND = ["6a2c28", "a45640", "d08c58", "fadcae"]
+VENOM = ["3c1a5c", "6c34a0", "a868e0", "ecc8ff"]
 FROST = ["1c3c8c", "3c84d8", "7cd0ff", "f0ffff"]
 
 
@@ -178,6 +181,14 @@ for name, metal in (("stone", STONE), ("iron", IRON), ("steel", STEEL)):
 MADE["crossbow"] = (crossbow(1.0), crossbow(0.8))
 MADE["ember_staff"] = (staff(EMBER, GOLD, 12, 10), longest(lambda back: staff(EMBER, GOLD, back, 2, 2.8)))
 MADE["frost_staff"] = (staff(FROST, STEEL, 12, 10), longest(lambda back: staff(FROST, STEEL, back, 2, 2.8)))
+# the prizes of bosses (D-160)
+MADE["worm_lance"] = ([Part(-15, 13, 1.1, SAND), Part(-15, -12, 1.7, TOOTH), Part(8, 13, 1.9, LEATHER), Part(12, 25, point(12, 25, 3.6, 0.15), TOOTH, "blade")],
+                      longest(lambda back: [Part(-back, 2, 1.1, SAND), Part(-back, -back + 2, 1.5, TOOTH), Part(1, 10, point(1, 10, 2.9, 0.2), TOOTH, "blade")]))
+def fist(back, front, half, head):
+    return [Part(-back, front, 1.2, WOOD), Part(-back, -back + 2, 1.7, GOLD), Part(front - 1, front + head, half, STONE, "block"), Part(front + 1, front + head - 1, half * 0.34, EMBER)]
+MADE["giants_fist"] = (fist(6, 9, 6.2, 10), longest(lambda back: fist(back, 0, 4.4, 7)))
+MADE["queens_fang"] = ([Part(-4, 1, 1.2, VENOM), Part(-6, -4, 1.7, GOLD), Part(2, 14, point(2, 14, 2.3, 0.15), TOOTH, "blade"), Part(9.5, 14, point(2, 14, 2.0, 0.15), VENOM, "blade"), Part(0.6, 2.4, 3.4, GOLD)],
+                       [Part(-4, 1, 1.2, VENOM), Part(-5, -4, 1.6, GOLD), Part(2, 11, point(2, 11, 2.2, 0.15), TOOTH, "blade"), Part(7.5, 11, point(2, 11, 1.9, 0.15), VENOM, "blade"), Part(0.6, 2.2, 3.1, GOLD)])
 MADE["throwing_knife"] = (throwing_knife(), throwing_knife())
 
 

@@ -183,7 +183,8 @@
 		{"id": "diving_mask", "tab": "Special", "inputs": {"glass": 2, "hide": 1, "resin": 1}, "output": {"diving_mask": 1}},
 		{"id": "flippers", "tab": "Special", "inputs": {"hide": 2, "resin": 2, "seaweed": 4}, "output": {"flippers": 1}},
 		{"id": "diving_helmet", "tab": "Special", "inputs": {"copper_ingot": 5, "glass": 2, "sponge": 3, "hide": 1}, "output": {"diving_helmet": 1}, "near": "anvil"},
-		{"id": "kraken_bait", "tab": "Special", "inputs": {"shark_meat": 2, "crab_meat": 2, "seaweed": 4, "rope": 1}, "output": {"kraken_bait": 1}}
+		{"id": "kraken_bait", "tab": "Special", "inputs": {"shark_meat": 2, "crab_meat": 2, "seaweed": 4, "rope": 1}, "output": {"kraken_bait": 1}},
+		{"id": "calling_stone", "tab": "Special", "inputs": {"stone": 12, "gel": 4, "crystal": 1}, "output": {"calling_stone": 1}}
 	,
 		{"id": "wire", "tab": "Build", "inputs": {"copper_ingot": 1}, "output": {"wire": 8}, "near": "anvil"},
 		{"id": "water_wheel", "tab": "Build", "inputs": {"wood": 16, "iron_ingot": 2, "wire": 4}, "output": {"water_wheel": 1}, "near": "anvil"},

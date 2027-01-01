@@ -36,6 +36,7 @@ const LIGHTS := {
 	"windmill": [56.0, Vector2(0, -34), Color(1.0, 0.86, 0.55)], "witch_hut": [56.0, Vector2(12, -24), Color(0.8, 1.0, 0.6)],
 	"shrine": [60.0, Vector2(0, -18), Color(1.0, 0.86, 0.55)], "fallen_star": [90.0, Vector2(0, -20), Color(0.8, 0.7, 1.0)],
 	"fairy_stone": [70.0, Vector2(0, -16), Color(0.8, 0.8, 1.0)], "igloo": [44.0, Vector2(0, -4), Color(1.0, 0.8, 0.5)],
+	"giant_seat": [80.0, Vector2(0, -44), Color(1.0, 0.75, 0.4)], "toad_idol": [64.0, Vector2(0, -36), Color(0.5, 1.0, 0.85)], "crab_altar": [60.0, Vector2(0, -26), Color(0.75, 0.85, 1.0)],
 	"spring_pool": [80.0, Vector2(0, -20), Color(0.6, 0.95, 1.0)],
 }
 
@@ -143,10 +144,12 @@ func may_have(area: Vector2i) -> bool:
 
 ## The place for this land. Areas next to each other never get the same one from the same land.
 func which(area: Vector2i, biome: String, other: int) -> String:
-	var here := all().filter(func(def: Dictionary) -> bool: return biome in def["lands"])
+	var here := all().filter(func(def: Dictionary) -> bool: return biome in def["lands"] and int(def.get("gen", GEN)) <= GameState.world_gen)
 	if here.is_empty():
 		return ""
-	return here[posmod(area.x * 5 + area.y * 3 + absi(_world.world_seed) % 1000 + other, here.size())]["id"]
+	# five or eight places in a land would repeat with the steps of older worlds
+	var step := Vector2i(1, 3) if GameState.world_gen >= 19 else Vector2i(5, 3)
+	return here[posmod(area.x * step.x + area.y * step.y + absi(_world.world_seed) % 1000 + other, here.size())]["id"]
 
 
 ## The kind of land there is most of in an area, from a few samples; "" if it is nearly all water.
@@ -286,7 +289,7 @@ func add_picture(site: Dictionary) -> void:
 		s.position = (_corner(site["box"]) + (one["at"] as Vector2) * 16.0).round()
 		s.offset = Vector2(at[2] / 2.0 - at[4], at[3] / 2.0 - at[5])
 		s.visible = _world.level == 0
-		if one["thing"] in ["spring_pool", "fallen_star", "pumpkins", "bone_pile", "ring_mushroom"]:
+		if one["thing"] in ["spring_pool", "fallen_star", "pumpkins", "bone_pile", "ring_mushroom", "slime_pool", "lily_pool", "worm_pit"]:
 			s.z_index = -1   # low enough to stand on
 		_world.add_child(s)
 		var solid: Array = info["solid"]
@@ -299,7 +302,8 @@ func add_picture(site: Dictionary) -> void:
 	_parts[site["cell"]] = parts
 	_marks.pictures.append([parts[0][0], site])
 	var middle: Vector2 = _corner(site["box"]) + Vector2(site["box"].size) * 8.0
-	_marks._big.append([middle, parts.map(func(part: Array) -> Sprite2D: return part[0]), 190.0])
+	var tall := parts.map(func(part: Array) -> Sprite2D: return part[0]).filter(func(s: Sprite2D) -> bool: return s.z_index == 0)
+	_marks._big.append([middle, tall, 190.0])   # you are never behind what lies flat
 	if site["gone"]:
 		_pack(site, true)
 
@@ -329,7 +333,7 @@ func days_left(site: Dictionary) -> int:
 func is_usable(site: Dictionary) -> bool:
 	match site["place"]["use"]:
 		"search", "bless", "brew": return days_left(site) == 0
-		"view", "mark": return true
+		"view", "mark", "boss": return true
 	return false
 
 
@@ -338,6 +342,9 @@ func use(site: Dictionary) -> void:
 	var kind: String = def["use"]
 	if kind in ["search", "bless", "brew"] and days_left(site) > 0:
 		_marks.old.say_empty(site, def["empty"])
+		return
+	if kind == "boss":
+		_world.bosses.offer(def["boss"])
 		return
 	_world.hud.toast(def["say"], 4.0)
 	match kind:

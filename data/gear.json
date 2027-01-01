@@ -4,7 +4,7 @@
 		"most": 3, "damage_share": 0.1, "block": 0.04, "block_cost": 1,
 		"bars": [2, 4, 6],
 		"extra": [{}, {"coal": 4}, {"cut_gem": 1}],
-		"materials": {"king_blade": "steel_ingot", "tusk_armor": "thick_hide", "scale_vest": "scale_hide"}
+		"materials": {"king_blade": "steel_ingot", "tusk_armor": "thick_hide", "scale_vest": "scale_hide", "yeti_fur": "thick_hide", "worm_lance": "steel_ingot", "giants_fist": "steel_ingot", "queens_fang": "steel_ingot", "crab_shield": "iron_ingot"}
 	},
 	"found_enchanted": 0.35,
 	"enchantments": [

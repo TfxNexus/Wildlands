@@ -20,6 +20,9 @@ var colour := GLOB         # of a glob or spark
 var pierce := 0            # how many more it goes through
 var burst := 0.0           # px: everyone this close to where it ends gets half
 var stun := 0.0            # seconds whoever it hits stands still
+var size := 1.0            # of a glob
+var venom := 0.0           # seconds of poison for you, if the hit hurt
+var sticky := 0.0          # seconds you walk slowly, the same way
 var make := 0              # of what shot it: its enchantment works on whoever it hits
 var recover: Array = []    # chance to find it again after [a miss, a hit]; empty: as an arrow
 var only: Creature         # shot from a tower at this one: over walls, and it can't miss while that one lives
@@ -103,7 +106,11 @@ func _hit() -> bool:
 				return true
 	elif not _world.player.dead and _world.player.position.distance_to(position) <= HIT_RADIUS:
 		# "from" lies back along the flight, so a shield facing the shot blocks it
+		var had: float = _world.stats.health
 		_world._take_hit(float(damage), position - velocity.normalized() * 16.0)
+		if _world.stats.health < had:   # a shield keeps it off
+			_world.stats.add_poison(venom)
+			_world.hazards.tangle(sticky)
 		_end(0.0)
 		return true
 	return false
@@ -124,9 +131,9 @@ func _end(recover_chance: float) -> void:
 
 func _draw() -> void:
 	if look == "glob":
-		draw_circle(LIFT, 3.5, Color(0.1, 0.06, 0.04))
-		draw_circle(LIFT, 2.5, colour)
-		draw_circle(LIFT + Vector2(-1, -1), 1.0, colour.lightened(0.6))
+		draw_circle(LIFT, 2.5 * size + 1.0, Color(0.1, 0.06, 0.04))
+		draw_circle(LIFT, 2.5 * size, colour)
+		draw_circle(LIFT + Vector2(-1, -1) * size, size, colour.lightened(0.6))
 		return
 	var way := velocity.normalized()
 	if look == "spark":

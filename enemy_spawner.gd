@@ -108,11 +108,11 @@ static func make(id: String) -> Enemy:
 
 
 ## Spawns a slime on a cell if it is open ground, outdoors and not in a safe zone. Returns it, or null.
-func spawn_at(cell: Vector2i, elite: bool = false, spits: bool = false) -> Enemy:
+func spawn_at(cell: Vector2i, elite: bool = false, spits: bool = false, id: String = "") -> Enemy:
 	var pos: Vector2 = _world.cell_to_world(cell)
 	if not _world.can_spawn_at(cell):
 		return null
-	return _add(pos, elite, spits, Levels.of(_world.heights.real(cell)))
+	return _add(pos, elite, spits, Levels.of(_world.heights.real(cell)), make(id) if id != "" else null)
 
 
 ## Puts a saved slime back exactly where it was.

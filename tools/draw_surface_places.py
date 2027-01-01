@@ -650,6 +650,184 @@ def crate_table(s):
     s.drum((13, -7, 14), 2.6, 2.6, 5, WOOD); s.drum((13, -7, 18.6), 2, 2, 0.8, CREAM); s.tube([(-17, -5, 15), (-9, -3, 15)], 0.8, 0.6, IRON)
 
 
+# --- The homes of bosses (3.3, D-160) --------------------------------------------------------------
+SLIME = ramp("26154a 45278c 5f3ab4 7e54d2 a07cea cbb2fa")
+MUD = ramp("20161a 3c2a26 5a4234 785c46 98785c ba9a78")
+TIDE = ramp("10283c 1a4a68 2a6e8c 4496aa 78bec4 b8e6dc")
+
+
+def puddle(s, x, y, wide, deep, colours, tone=0.0):
+    s.ball((x, y, 0), (wide, deep, 1.8), colours, look=lambda q: tone + grain(0.05, 3)(q))
+
+
+@thing(88, 92, (44, 18), 1, 9)
+def slime_throne(s):
+    """A chair of stone that slime runs down, with a crown on its back."""
+    puddle(s, 0, -8, 40, 15, SLIME)
+    s.box((0, -12, 4), (44, 24, 8), STONE, None, bricks(9, 5)); s.box((0, -13, 11), (32, 19, 7), STONE, None, bricks(9, 5))
+    s.box((0, -20, 34), (30, 7, 42), STONE, None, bricks(9, 6)); s.box((0, -16.2, 34), (21, 2, 34), PURPLE, None, grain(0.08))
+    s.box((0, -11, 16), (21, 13, 4), PURPLE, None, grain(0.08), soft=1.6)
+    for x in (-13, 13):
+        s.box((x, -12, 20), (6, 17, 4), STONE, None, grain(0.06)); s.box((x, -5, 15), (6, 4, 11), STONE, None, grain(0.06)); s.ball((x, -4, 22.6), 3.2, GOLD)
+        s.drum((x * 1.12, -20, 52), 2.6, 0.6, 9, STONE)
+    for k in range(5):                                          # the crown
+        x = (k - 2) * 5
+        s.box((x, -20, 57.4), (5.4, 5, 5), GOLD); s.tube([(x, -20, 59), (x, -20, 66 - abs(k - 2) * 1.4)], 2.0, 0.5, GOLD); s.ball((x, -17.4, 57.6), 1.3, RED if k % 2 else BLUE)
+    for x, y, z, l in ((-11, -15, 50, 15), (-5, -15, 52, 8), (9, -15, 51, 20), (14, -3, 21, 12), (-15, -3, 20, 9), (4, -4, 15, 9)):   # slime that runs down
+        s.tube([(x, y, z), (x, y + 0.6, z - l)], 2.0, 2.6, SLIME); s.ball((x, y + 0.6, z - l), 3.0, SLIME)
+    for x, y, r in ((-25, -2, 4.6), (27, -6, 5.6), (-19, 2, 2.8), (19, 3, 2.4)):
+        s.ball((x, y, r * 0.6), (r, r, r * 0.9), SLIME)
+
+
+@thing(60, 36, (0, 0))
+def slime_pool(s):
+    puddle(s, 0, -8, 25, 11, SLIME); puddle(s, 13, -2, 11, 6, SLIME)
+    for x, y, r in ((-9, -9, 4.0), (4, -11, 5.2), (11, -5, 2.8), (-2, -4, 2.2)):
+        s.ball((x, y, 1), (r, r, r * 0.8), SLIME)
+    s.tube([(-14, -5, 2), (-6, -3, 2.4)], 1.1, 1.1, BONE); s.ball((-15, -5, 2), 1.7, BONE); s.ball((-5, -3, 2.4), 1.7, BONE)
+
+
+@thing(112, 90, (76, 22), 1, 11)
+def boar_den(s):
+    """Under a fallen trunk, with a mud bath before it and tusks on both sides."""
+    hole = lambda p: _ball(p, (0, 2, 4), (17, 17, 17))
+    for x, y, z, r in ((-27, -18, 6, 17), (27, -18, 6, 17), (-12, -24, 20, 17), (13, -24, 20, 17), (0, -28, 14, 22)):
+        s.ball((x, y, z), (r, r * 0.9, r * 0.9), EARTH, look=grain(0.14, 3), cut=hole)
+    for x, y, z, r in ((-28, -20, 17, 12), (27, -21, 17, 12), (-10, -27, 32, 12), (12, -27, 32, 12), (0, -29, 34, 11)):
+        s.ball((x, y, z), (r, r * 0.9, r * 0.55), MOSS, look=grain(0.16, 2.5))
+    s.ball((0, -10, 5), (16, 12, 15), SOOT, look=lambda q: -0.9 + 0 * q[0])
+    s.tube([(-44, -6, 24), (-10, -7, 31), (40, -12, 36)], 6.4, 5.0, BARK, rings(5, 0, 0.14)); s.ball((-44, -6, 24), (1.6, 5.8, 5.8), STRAW, look=rings(2, 1, 0.2))
+    s.tube([(18, -9, 35), (24, -4, 46), (30, -4, 52)], 2.2, 1.0, BARK); s.tube([(-22, -6, 29), (-28, -2, 40)], 2.0, 0.9, BARK)
+    for x in (-1, 1):                                            # tusks
+        s.tube([(x * 21, 0, 0), (x * 26, 2, 12), (x * 22, 3, 23), (x * 14, 3, 29)], 3.6, 0.8, BONE, rings(5, 2, 0.08))
+    puddle(s, 3, 3, 21, 7, MUD, -0.1)
+    for x, y in ((-7, 2), (2, 5), (12, 2)):
+        s.ball((x, y, 1), (3, 1.8, 1.2), MUD)
+    tufts(s, ((-38, 2, 9), (-33, 4, 7), (38, 0, 9), (33, 3, 6)))
+
+
+@thing(80, 64, (44, 18))
+def crab_altar(s):
+    """A slab on two shells, with a pearl in the middle and weed hanging from it."""
+    for x in (-15, 15):
+        for k in range(4):
+            s.drum((x, -11, k * 4), 8.4 - k * 0.7, 7.6 - k * 0.7, 4.4, CREAM if k % 2 else ROSE, rings(3, 0, 0.1))
+    s.box((0, -11, 19), (48, 20, 6), DUSK, None, grain(0.1, 2.4), soft=2)
+    s.box((0, -11, 23), (38, 14, 2.4), SAND, None, grain(0.1))
+    s.ball((0, -11, 26), (10, 8, 4.6), CREAM, look=rings(3, 0, 0.16)); s.ball((0, -11, 30.5), 4.4, LILAC, glow=0.25)
+    for k in range(5):
+        a = (k - 2) * 0.5
+        s.tube([(math.sin(a) * 6, -15, 26), (math.sin(a) * 15, -18, 37 - abs(k - 2) * 2)], 2.6, 3.6, CREAM if k % 2 else ROSE)
+    for x, l in ((-21, 12), (-12, 7), (-2, 10), (9, 8), (20, 13)):
+        s.tube([(x, -0.6, 19), (x + 1, 0.4, 19 - l)], 1.5, 0.7, WEED)
+    for x, y, c in ((-20, -6, RED), (21, -8, RED)):
+        s.tube([(x, y, 22), (x + 1, y, 31)], 1.5, 1.0, c); s.tube([(x, y, 25), (x - 4, y, 30)], 1.3, 0.9, c); s.tube([(x + 1, y, 27), (x + 5, y, 33)], 1.2, 0.8, c)
+    for x, y, r in ((-29, 0, 2.6), (27, 2, 2.2), (-24, 3, 1.8)):
+        s.ball((x, y, 1), (r, r * 0.8, r * 0.8), ROSE, look=rings(1.4, 0, 0.2))
+
+
+@thing(44, 50, (22, 9))
+def giant_shell(s):
+    for k in range(7):                                           # a tower shell, leaning
+        u = k / 6
+        s.ball((-2 + u * 7, -8, 7 + u * 27), (12.4 * (1 - u) + 1.6, 9.4 * (1 - u) + 1.4, 6.2 - u * 2.6), ROSE if k % 2 else CREAM, look=grain(0.05))
+    s.ball((-7, 0, 6), (5.6, 2.4, 5.4), SOOT, look=lambda q: -0.7 + 0 * q[0]); s.tube([(-13, 0, 4), (-9, 1, 12), (-2, 1, 12)], 1.5, 1.5, CREAM)
+    s.ball((12, 0, 1.4), (3, 2.4, 2), SAND, look=grain(0.1))
+
+
+@thing(88, 88, (46, 18), 1, 9)
+def toad_idol(s):
+    """A toad of stone on a step, mossy, with wet eyes and a bowl between its feet."""
+    s.box((0, -13, 3), (52, 26, 6), ROCK, None, bricks(10, 6)); s.box((0, -14, 8), (42, 20, 5), ROCK, None, bricks(10, 5))
+    s.ball((0, -18, 26), (19, 13, 17), WEED, look=grain(0.12, 2.5)); s.ball((0, -11, 22), (13, 9, 12), STONE, look=rings(5, 2, 0.14))
+    for x in (-1, 1):
+        s.ball((x * 18, -15, 16), (8, 9, 8), WEED, look=grain(0.12)); s.ball((x * 19, -6, 11.6), (6, 5, 2.8), WEED, look=grain(0.1))
+        s.tube([(x * 11, -9, 24), (x * 12, -4, 12)], 3.6, 3.0, WEED, grain(0.1)); s.ball((x * 12, -2, 11.6), (4.4, 3.4, 2.4), WEED)
+        s.ball((x * 11, -13, 47), (6.4, 6, 6.4), WEED, look=grain(0.1)); s.ball((x * 11.4, -8.4, 47.4), (4.2, 3, 4.2), GLOW, glow=0.5); s.box((x * 11.4, -5.2, 47.4), (1.6, 1.2, 5), SOOT)
+    s.ball((0, -13, 40), (20, 12, 9), WEED, look=grain(0.12, 2.5)); s.box((0, -2.4, 37), (27, 3, 1.6), SOOT, soft=0.3)
+    s.ball((0, -14, 48), (8, 7, 4), MOSS, look=grain(0.2)); s.ball((-15, -12, 31), (6, 6, 3.4), MOSS, look=grain(0.2))
+    s.drum((0, 1, 0), 7, 9, 7, STONE, rings(4, 2, 0.1)); s.ball((0, 1, 7), (7.6, 7.6, 1.2), WATER)
+    for x, y, h in ((-32, 1, 20), (-29, 3, 14), (32, 0, 18), (28, 3, 12)):
+        s.tube([(x, y, 0), (x + 1, y, h)], 0.9, 0.7, LEAF); s.tube([(x + 1, y, h - 1), (x + 1, y, h + 5)], 1.7, 1.5, BARK)
+
+
+@thing(64, 40, (0, 0))
+def lily_pool(s):
+    puddle(s, 0, -9, 28, 13, WATER, -0.25)
+    for x, y, r, flower in ((-11, -12, 7.6, True), (6, -6, 9, False), (15, -14, 5.6, False), (-8, -2, 5, False), (20, -5, 4, True)):
+        s.drum((x, y, 1.4), r, r, 1.4, LEAF, grain(0.08), flat=0.8); s.box((x + r * 0.5, y + r * 0.55, 2.8), (r * 0.9, 1.5, 1.2), WATER, spin(38))
+        if flower:
+            for k in range(6):
+                a = k / 6 * math.tau
+                s.ball((x + math.cos(a) * 2, y + math.sin(a) * 1.8, 4), (1.5, 1.5, 2), ROSE)
+            s.ball((x, y, 5), 1.3, GOLD)
+
+
+@thing(124, 96, (84, 24), 1, 10)
+def ice_den(s):
+    """A cave of ice and snow. Something big goes in and out."""
+    hole = lambda p: _ball(p, (0, 2, 6), (19, 19, 19))
+    for x, y, z, r in ((-30, -20, 8, 19), (31, -20, 8, 19), (-14, -26, 24, 19), (15, -26, 25, 19), (0, -30, 20, 24)):
+        s.ball((x, y, z), (r, r * 0.9, r), ICE, look=grain(0.12, 4), cut=hole)
+    for x, y, z, r in ((-32, -23, 20, 14), (33, -23, 20, 14), (-14, -29, 39, 14), (14, -29, 40, 14), (0, -31, 43, 12), (-43, -14, 5, 9), (44, -14, 5, 9)):
+        s.ball((x, y, z), (r, r * 0.9, r * 0.6), SNOW, look=grain(0.05))
+    s.ball((0, -10, 6), (18, 12, 17), BLUE, look=lambda q: -0.9 + 0 * q[0])
+    for x, l in ((-14, 9), (-9, 14), (-3, 10), (3, 8), (8, 13), (13, 9)):       # icicles over the way in
+        z = 6 + math.sqrt(max(0, 19 * 19 - x * x)) + 1
+        s.tube([(x, -3, z), (x, -2, z - l)], 2.3, 0.3, FROST)
+    for x, h in ((-22, 30), (22, 27)):                            # claw marks in the ice
+        for k in range(3):
+            s.tube([(x + k * 3 - 3, -4, h), (x + k * 3 - 5, -2, h - 11)], 0.9, 0.5, BLUE)
+
+
+@thing(44, 48, (24, 9))
+def ice_spikes(s):
+    for x, y, a, h, r in ((0, -10, 2, 36, 7), (-9, -7, -5, 24, 5.4), (9, -7, 5, 27, 5.6), (-3, -2, -3, 14, 4), (6, -1, 4, 11, 3.4)):
+        s.tube([(x, y, 0), (x + a, y, h)], r, 0.4, ICE, rings(6, 2, 0.1))
+    s.ball((0, -6, 0), (17, 9, 3.4), SNOW, look=grain(0.05))
+
+
+@thing(112, 64, (46, 24), 1, 10)
+def worm_pit(s):
+    """A funnel in the sand with a ring of teeth."""
+    s.ball((0, -18, 0), (50, 27, 5.6), SAND, look=grain(0.08, 3))
+    for k, (wide, tone) in enumerate(((39, -0.10), (32, -0.24), (25, -0.40), (18, -0.62))):
+        s.ball((0, -17 + k, 1.6 + k * 1.1), (wide, wide * 0.56, 4.4), SAND, look=lambda q, tone=tone: tone + grain(0.06, 2)(q))
+    s.ball((0, -13, 5.6), (12, 7, 3.2), SOOT, look=lambda q: -0.9 + 0 * q[0])
+    for k in range(14):
+        a = k / 14 * math.tau
+        x, y = math.cos(a) * 20, -14 + math.sin(a) * 12
+        s.tube([(x, y, 4), (x * 0.92, y * 0.95 - 0.5, 11), (x * 0.66, -14 + math.sin(a) * 7.6, 15)], 2.6, 0.4, BONE)
+    for x, y, r in ((-41, -8, 5), (40, -12, 6), (34, -1, 3.4), (-32, -1, 3)):
+        s.ball((x, y, 1), (r, r * 0.8, r * 0.7), SAND, look=grain(0.14))
+
+
+@thing(44, 44, (24, 9))
+def worm_teeth(s):
+    """Teeth that somebody set up as a warning."""
+    for x, y, h, lean in ((-11, -6, 24, 3), (0, -9, 34, -2), (11, -6, 21, -4)):
+        s.tube([(x, y, 0), (x + lean, y, h * 0.6), (x + lean * 2.6, y, h)], 4.4, 0.5, BONE, rings(5, 2, 0.1)); s.ball((x, y, 1), (6, 5, 2.6), SAND, look=grain(0.1))
+    s.tube([(-9, -3, 9), (1, -4, 12), (9, -3, 8)], 1.0, 1.0, RED)
+
+
+@thing(128, 124, (78, 24), 1, 7)
+def giant_seat(s):
+    """A seat of whole rocks, with signs that glow."""
+    for x in (-1, 1):
+        s.box((x * 27, -19, 20), (17, 30, 40), ROCK, spin(x * 4), grain(0.12, 5), soft=3); s.ball((x * 27, -17, 41), (9, 14, 4), MOSS, look=grain(0.18))
+        s.box((x * 46, -12, 8), (16, 16, 17), DUSK, spin(x * 17), grain(0.1, 4), soft=3)
+    s.box((0, -17, 13), (40, 26, 26), DUSK, None, grain(0.1, 5), soft=2.4)
+    s.box((0, -31, 46), (46, 13, 78), ROCK, None, grain(0.12, 6), soft=4)
+    for x, z, h in ((-17, 84, 17), (-5, 86, 23), (8, 86, 20), (18, 83, 13)):
+        s.box((x, -31, z), (11, 11, h), ROCK, spin(x), grain(0.1, 4), soft=2.4)
+    s.ball((-10, -29, 97), (7, 6, 3), MOSS, look=grain(0.2)); s.ball((14, -27, 88), (9, 6, 3.4), MOSS, look=grain(0.2)); s.ball((-20, -24, 70), (4, 3, 8), MOSS, look=grain(0.2))
+    for line in (((-7, 62), (0, 70), (7, 62), (0, 54), (-7, 62)), ((0, 70), (0, 78)), ((0, 54), (0, 44)), ((-12, 50), (-7, 46)), ((12, 50), (7, 46))):
+        s.tube([(x, -24, z) for x, z in line], 1.3, 1.3, FIRE, glow=0.55)
+    for x in (-27, 27):
+        s.tube([(x - 4, -3.4, 24), (x, -3.2, 30), (x + 4, -3.4, 24)], 1.1, 1.1, FIRE, glow=0.5)
+    rubble(s, 8, 9, (-54, 54, -1, 3), (1.6, 3.6), ROCK)
+
+
 def picture(job):
     name, frame = job
     draw, wide, high, _solid, frames, foot = THINGS[name]

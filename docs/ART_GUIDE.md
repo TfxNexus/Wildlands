@@ -51,6 +51,9 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../isle_things.png` | 128×32 | Four rocks of cooled lava. `tools/draw_isles.py`, which also adds row 18 (black sand) to `ground.png` |
 | `../creatures/<family>_<role>.png` | 15×3 cells of 56 px (slimes 48) | As other creatures. One small figure per family in its own skin, and one outline per role: club, pipe, big claws, shield, staff with a light. Keep those outlines when you add a family. `tools/draw_families.py` |
 | `mound.png` | 4×3 cells of 32 px | A digger on its way: 4 steps; rows earth, snow, sand. Same script |
+| `../creatures/<boss>.png` | 15×3 cells of 104 to 136 | Yeti, dune worm, bog toad, stone giant, tide crab, spider queen: `tools/draw_bosses.py` |
+| `../boss_things.png` | 4×3 cells of 48 | Icicle, boulder (falling, then three steps of breaking), moving sand (4 steps). Foot at three quarters of the cell. `tools/draw_bosses.py` |
+| `../calling_stone.png` | 48×64 | `tools/draw_boss_prizes.py`, with the icons of the prizes |
 | `../creatures/kraken.png`, `kraken_arm.png` | 15×3 cells | As other creatures; "die" is sinking, and played backwards it is coming up. `tools/draw_isle_creatures.py` |
 | `../shoal.png` | 64×272 | Pale sand under water, laid out like `water.png` (run it again when the deep patches there change). `tools/draw_seabed.py` |
 | `../cave_plants.png` | 96×288 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
@@ -268,7 +271,7 @@ The mine head and the well set this look; the wreck, ruins, houses, furniture, c
 | Player and people | 30, about 16 wide |
 | Small creature (slime, crab, hare) | 14 to 20 |
 | Large creature (boar, wolf, goat) | 24 to 32 |
-| Boss | 48 to 96, drawn at that size |
+| Boss | 48 to 136, drawn at that size |
 | Wall | 16 for the top plus 16 for the face |
 | Door | Same height and frame as its wall |
 | Tree | 40 to 64 |

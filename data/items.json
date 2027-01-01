@@ -647,6 +647,19 @@
 		{"id": "electric_door", "name": "Electric door", "hide_empty": true, "info": "Needs 1 power. Opens with it, shuts without. Use a switch", "material": "iron"},
 		{"id": "pressure_plate", "name": "Pressure plate", "hide_empty": true, "info": "Joins a line while anyone stands on it"},
 		{"id": "electric_rails", "name": "Electric rails", "hide_empty": true, "info": "Need 2 power. Drive carts on. Without power they stop"},
-		{"id": "shock_trap", "name": "Shock trap", "hide_empty": true, "info": "Needs 3 power to charge. Hurts and stuns enemies"}
+		{"id": "shock_trap", "name": "Shock trap", "hide_empty": true, "info": "Needs 3 power to charge. Hurts and stuns enemies"},
+		{"id": "calling_stone", "name": "Calling stone", "hide_empty": true, "info": "Lay down what the boss of this land wants, and it comes"},
+		{"id": "yeti_fur", "name": "Yeti fur", "max": 1, "slot": "body", "defense": 6, "insulation": 26, "info": "The warmest coat there is, and a strong one", "hide_empty": true},
+		{"id": "worm_lance", "name": "Worm's tooth", "max": 1, "weapon": "spear", "art": 23, "damage": 13, "info": "Hits far off in a line, over fences too. Hold: lunge", "hide_empty": true},
+		{"id": "toad_eye", "name": "Toad's eye", "max": 1, "slot": "ring", "resist_poison": 1.0, "strength": 1, "info": "Poison does nothing to you, and +1 damage", "hide_empty": true},
+		{"id": "giants_fist", "name": "Giant's fist", "max": 1, "weapon": "warhammer", "art": 24, "damage": 22, "info": "Slow, hits many and stuns. Hold: slam the ground", "hide_empty": true},
+		{"id": "crab_shield", "name": "Crab shield", "max": 1, "hide_empty": true, "slot": "off", "block": 0.92, "block_cost": 7},
+		{"id": "queens_fang", "name": "Queen's fang", "max": 1, "weapon": "dagger", "art": 25, "damage": 9, "info": "Quick. 2.5 times as hard in the back. Hold: step behind", "hide_empty": true},
+		{"id": "yeti_trophy", "name": "Yeti trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "dune_worm_trophy", "name": "Dune Worm trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "bog_toad_trophy", "name": "Bog Toad trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "stone_giant_trophy", "name": "Stone Giant trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "tide_crab_trophy", "name": "Tide Crab trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "spider_queen_trophy", "name": "Spider Queen trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"}
 ]
 }

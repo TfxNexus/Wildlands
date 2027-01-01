@@ -53,7 +53,8 @@ def small(icon, longest=SMALL, wide=None):
 
 
 SHIELDS = {"wood_shield": ((122, 84, 50), (84, 54, 34), (52, 32, 22)),     # the back: rim, boards, straps
-           "iron_shield": ((122, 130, 152), (82, 88, 110), (74, 46, 26))}
+           "iron_shield": ((122, 130, 152), (82, 88, 110), (74, 46, 26)),
+           "crab_shield": ((78, 190, 196), (38, 104, 136), (26, 60, 92))}
 SHIELD_CELL = 14
 
 

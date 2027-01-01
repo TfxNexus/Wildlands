@@ -36,6 +36,8 @@ SHEETS = {
     "creatures/slime": (32, True), "creatures/spitter": (32, True), "creatures/rabbit": (48, True), "creatures/boar": (56, True),
     "creatures/wolf": (64, True), "creatures/goat": (72, True), "creatures/scorpion": (48, True), "creatures/snake": (48, True),
     "creatures/crab": (40, True), "creatures/bat": (40, True), "creatures/spider": (40, True), "creatures/slime_king": (96, True),
+    "creatures/yeti": (120, True), "creatures/dune_worm": (120, True), "creatures/bog_toad": (104, True), "creatures/stone_giant": (136, True),
+    "creatures/tide_crab": (112, True), "creatures/spider_queen": (112, True),
     "creatures/great_boar": (104, True), "creatures/shark": (80, False), "creatures/turtle": (48, False),
     "creatures/jellyfish": (64, False), "creatures/shoal": (40, False),
     "creatures/stone_beetle": (48, True), "creatures/rock_golem": (56, True), "creatures/root_rat": (48, True), "creatures/centipede": (56, True),

@@ -1,5 +1,19 @@
 [
-	{"id": "slime_king", "night": true, "name": "Slime King", "lure": "slime_crown", "hit_radius": 20, "hp": 90, "damage": 16, "speed": 26, "charge_speed": 100, "charge_every": 3.5, "minions": 3},
-	{"id": "great_boar", "name": "Great Boar", "lure": "boar_bait", "hit_radius": 22, "hp": 130, "damage": 22, "speed": 34, "charge_speed": 150, "charge_every": 3.0, "minions": 0},
+	{"id": "slime_king", "night": true, "name": "Slime King", "biome": "grassland", "lure": "slime_crown", "hit_radius": 20, "hp": 90, "damage": 16, "speed": 26, "charge_speed": 100, "charge_every": 3.5, "minions": 3,
+		"colour": "b06ae0", "moves": ["charge", "leap"], "leap": {"radius": 32}},
+	{"id": "great_boar", "name": "Great Boar", "biome": "forest", "lure": "boar_bait", "hit_radius": 22, "hp": 130, "damage": 22, "speed": 34, "charge_speed": 150, "charge_every": 3.0, "minions": 0, "angry": 0.6,
+		"moves": ["charge"]},
+	{"id": "tide_crab", "name": "Tide Crab", "biome": "beach", "offering": {"crab_meat": 4, "coconut": 2}, "hit_radius": 24, "hp": 150, "damage": 18, "speed": 30, "charge_speed": 125, "charge_every": 3.0, "minions": 2, "minion": "crab",
+		"colour": "7ad8f0", "shield": 0.7, "moves": ["charge", "shell", "slam"], "shell": {"shots": 12}, "slam": {"radius": 50, "windup": 0.9}},
+	{"id": "bog_toad", "name": "Bog Toad", "biome": "swamp", "offering": {"mushroom": 6, "gel": 8}, "hit_radius": 24, "hp": 150, "damage": 18, "speed": 22, "charge_speed": 100, "charge_every": 2.4, "minions": 2, "minion": "thorn_rusher",
+		"colour": "a4e048", "venom": 5, "moves": ["leap", "volley", "leap", "leap"], "leap": {"radius": 34}, "volley": {"shots": 3, "spread": 50}},
+	{"id": "yeti", "name": "Yeti", "biome": "snow", "offering": {"wolf_meat": 3, "ice_block": 4}, "hit_radius": 22, "hp": 170, "damage": 20, "speed": 32, "charge_speed": 130, "charge_every": 2.8, "minions": 2, "minion": "frost_rusher",
+		"colour": "9adcff", "moves": ["volley", "slam", "rain"], "volley": {"shots": 3, "spread": 36}, "slam": {"radius": 52, "windup": 0.9}, "rain": {"thing": "icicle", "count": 5, "radius": 17}},
+	{"id": "dune_worm", "name": "Dune Worm", "biome": "desert", "offering": {"scorpion_meat": 3, "snake_meat": 2}, "hit_radius": 20, "hp": 170, "damage": 22, "speed": 14, "charge_speed": 0, "charge_every": 2.2, "angry": 0.6, "minions": 2, "minion": "scorpion",
+		"colour": "ffc45c", "moves": ["dive", "volley", "dive"], "dive": {"speed": 92, "radius": 36}, "volley": {"shots": 5, "spread": 80}},
+	{"id": "stone_giant", "name": "Stone Giant", "biome": "mountains", "offering": {"gold_ore": 3, "crystal": 2}, "hit_radius": 24, "hp": 230, "damage": 26, "speed": 20, "charge_speed": 90, "charge_every": 2.6, "minions": 0,
+		"colour": "ffb45a", "moves": ["slam", "rain", "charge"], "slam": {"radius": 62, "windup": 1.0}, "rain": {"thing": "boulder", "count": 6, "radius": 20}},
+	{"id": "spider_queen", "name": "Spider Queen", "biome": "cave", "offering": {"silk": 4, "rabbit_meat": 2}, "hit_radius": 22, "hp": 160, "damage": 18, "speed": 42, "charge_speed": 140, "charge_every": 2.6, "minions": 3, "minion": "spider",
+		"colour": "e8e4f4", "sticky": 2.5, "shot_share": 0.35, "moves": ["volley", "leap", "volley", "charge"], "volley": {"shots": 4, "spread": 60}, "leap": {"radius": 28}},
 	{"id": "kraken", "name": "Kraken", "sea": true, "lure": "kraken_bait", "hit_radius": 24, "hp": 220, "damage": 18, "speed": 0, "charge_speed": 0, "charge_every": 0, "minions": 0}
 ]

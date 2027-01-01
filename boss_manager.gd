@@ -1,15 +1,21 @@
 class_name BossManager
 extends Node
-## Summons bosses with their lure item, one at a time, and hands out the reward. The lure
-## is only used up when the boss dies, so running away, dying or quitting costs nothing.
+## Summons bosses, one at a time, and hands out the reward. Some come to a lure item that you make.
+## Every boss of the land has a home (surface_places.json, "boss"; the spider queen's is the giant
+## nest in the caves), and a calling stone that you build calls the boss of the land it stands in
+## (3.3, D-160). There you lay down an offering. Lure and offering are only used up when the boss
+## dies, so running away, dying or quitting costs nothing.
 
 const PATH := "res://data/bosses.json"
 const LEASH := 420.0   # px: run this far and the boss gives up
+const SURE := 6.0      # seconds to use the place again, which calls it
 
 var boss: Boss
 
 var _world: Node2D
 var _defs := {}  # id -> entry of bosses.json
+var _asked := ""      # the boss you were asked about last
+var _asked_at := -1000.0
 
 
 func _init(world: Node2D) -> void:
@@ -45,6 +51,68 @@ func at_sea() -> bool:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	return _world.map != null and _world.player.boating and not GameState.diving and _world.level == 0 and _world.seabed.is_sea(here) \
 		and BuildTools.filled(Rect2i(-1, -1, 3, 3)).all(func(step: Vector2i) -> bool: return Kraken.is_deep(_world, here + step * 5))
+
+
+# --- Its home, or a calling stone ----------------------------------------------------------------
+
+func def_of(id: String) -> Dictionary:
+	return _defs.get(id, {})
+
+
+## The boss of a kind of land, or "".
+func of_land(biome: String) -> String:
+	for id: String in _defs:
+		if biome != "" and _defs[id].get("biome", "") == biome:
+			return id
+	return ""
+
+
+## What it wants to come: {item: how many}.
+func offering(id: String) -> Dictionary:
+	var def := def_of(id)
+	return def["offering"] if def.has("offering") else {def["lure"]: 1}
+
+
+func _words(things: Dictionary) -> String:
+	var out := PackedStringArray()
+	for item: String in things:
+		out.append(("%d %s" % [things[item], ItemDefs.display_name(item).to_lower()]) if things[item] > 1 else ItemDefs.display_name(item).to_lower())
+	return " and ".join(out)
+
+
+## Use on a calling stone or the giant nest. Returns true if this was one.
+func use(cell: Vector2i) -> bool:
+	var calls: String = TileDefs.get_def(_world.get_tile(cell)).get("calls", "")
+	if calls == "":
+		return false
+	if calls == "land":
+		calls = of_land(_world.biome_at(cell))
+	if calls == "":
+		_world.hud.toast("Nothing answers here. Stand the stone on the bare ground of a land", 3.0)
+	else:
+		offer(calls)
+	return true
+
+
+## First it says what the boss wants; used again with all of it in your bag, the boss comes.
+func offer(id: String) -> void:
+	if alive():
+		_world.hud.toast("One boss at a time")
+		return
+	var wants := offering(id)
+	var has_all: bool = Crafting.costless or wants.keys().all(func(item: String) -> bool: return _world.inventory.count(item) >= int(wants[item]))
+	if not has_all:
+		_asked = ""
+		_world.hud.toast("The %s comes for %s" % [display_name(id), _words(wants)], 4.0)
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if _asked != id or now - _asked_at > SURE:
+		_asked = id
+		_asked_at = now
+		_world.hud.toast("You have %s. Use it again to call the %s" % [_words(wants), display_name(id)], SURE)
+		return
+	_asked = ""
+	summon(id)
 
 
 ## Calls a boss near the player. Returns true if it came.
@@ -93,14 +161,23 @@ func _call_minions(who: Boss) -> void:
 	var here: Vector2i = _world.cell_of(who)
 	for x in range(-2, 3):
 		for y in range(-2, 3):
-			if left > 0 and Vector2i(x, y) != Vector2i.ZERO and _world.spawner.spawn_at(here + Vector2i(x, y)) != null:
+			if left > 0 and Vector2i(x, y) != Vector2i.ZERO and _add_minion(String(who.def.get("minion", "slime")), here + Vector2i(x, y)):
 				left -= 1
+
+
+## One of an enemy family, or an animal.
+func _add_minion(kind: String, cell: Vector2i) -> bool:
+	if Families.has(kind):
+		return _world.spawner.spawn_at(cell, false, false, kind) != null
+	return _world.animals.spawn_at(cell, kind) != null
 
 
 func _on_died(who: Boss) -> void:
 	boss = null
 	var id: String = who.def["id"]
-	_world.inventory.remove(String(who.def["lure"]), 1)
+	var given := offering(id)
+	for item: String in given:
+		_world.inventory.remove(item, mini(int(given[item]), _world.inventory.count(item)))
 	GameState.count("bosses")
 	_world._gathering.give(DropTables.roll(id), who.position)
 	_world.hud.toast("%s is defeated!" % display_name(id), 3.0)
