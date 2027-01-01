@@ -10,6 +10,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**More to wear (3.3)**
+- **Three accessory slots** instead of one ring slot. Rings, charms, belts, a lamp or a quiver: wear any three. With all three full, a new one replaces the one you wore longest.
+- **To craft:** magnet ring (things on the ground come to you), miner's lamp (light with both hands free), quiver (one arrow in three is free, bows draw faster), runner's belt (sprinting tires you half as much), work gloves (one blow less for trees, rocks and digging), and swift boots (12% faster, worn on your feet).
+- **Only to find:** ice pendant (keeps out half the heat), thorn pendant (hurts whoever hits you), lucky scarab (one kill in four drops twice as much). Enemy families and old chests have them.
+- Creative mode: "All accessories" under "Tests".
+
 **Enemy families (3.3)**
 - **Every land has its own enemies at night:** slimes on grassland and beaches, thornlings in forests and swamps, frostlings in snow and mountains, dustlings in the desert, delvers in the caves. Now and then slimes wander in too.
 - **Five roles.** Rushers crouch and dash at you. Shooters keep their distance. Guards hold a shield that stops most blows from the front. Healers mend the others. Diggers go under the ground and come up beside you.

@@ -51,7 +51,8 @@ func release(way: Vector2) -> Projectile:
 	if not _world.stats.spend_stamina(Balance.num("bow", "stamina")):
 		_world.hud.toast("Too tired. Rest a moment")
 		return null
-	if not Crafting.costless and not _world.inventory.remove("arrow", 1):
+	var free: bool = Crafting.costless or randf() < _world.survival.worn_share("save_arrows")
+	if not free and not _world.inventory.remove("arrow", 1):
 		return null
 	var arrow := Projectile.new(_world)
 	arrow.position = _world.player.position
@@ -61,7 +62,7 @@ func release(way: Vector2) -> Projectile:
 	arrow.level = _world.heights.at(_world.world_to_cell(_world.player.position))
 	arrow.lifetime *= 1.0 + Balance.num("bow", "height_range") * arrow.level  # further from a hill
 	arrow.pierce = 1 if strength >= 1.0 else 0   # a full draw goes through the first one
-	arrow.item = "" if Crafting.costless else "arrow"
+	arrow.item = "" if free else "arrow"
 	_world.add_child(arrow)
 	_world.audio.play("chop")
 	return arrow
@@ -88,7 +89,7 @@ func _process(delta: float) -> void:
 	if not _can_hold():
 		stop()  # a menu, another item or the raft lowers the bow
 		return
-	drawn += delta
+	drawn += delta * (1.0 + _world.survival.worn_value("draw"))
 	_world.player.drawing = true
 	_world.player.draw_power = power()
 	var down := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) if _mouse else Input.is_action_pressed("attack")

@@ -41,6 +41,7 @@
 		"steel_chestplate": {"shirt": ["36466a", "56709c", "8cacd4"], "chest": "plate", "accent": "222c46"},
 		"gold_chestplate": {"shirt": ["b8761c", "e4a428", "ffd860"], "chest": "plate", "accent": "8a4a18"},
 		"hide_boots": {"boots": ["74492a", "a87444", "eadcc0"]},
+		"swift_boots": {"boots": ["1c6a6a", "34a894", "f4d878"]},
 		"iron_boots": {"boots": ["626a82", "9aa4b8", "e4e9f4"]},
 		"bronze_boots": {"boots": ["6e4418", "a87034", "e8bc84"]},
 		"steel_boots": {"boots": ["36466a", "56709c", "a8c4e4"]},

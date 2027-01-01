@@ -57,7 +57,7 @@ func dig(cell: Vector2i, quiet: bool = false) -> bool:
 		why = "%s needs a %s" % [ItemDefs.display_name(_world.blocks.next_block(cell)), TOOLS[_world.blocks.tool_for(cell)]]
 	var need := 1
 	if kind == "mine":
-		need = maxi(1, STONE_STRIKES - ItemDefs.tool_bonus("mine", _world.inventory) - int(_world.stats.boon_value("digger")))
+		need = maxi(1, STONE_STRIKES - ItemDefs.tool_bonus("mine", _world.inventory) - int(_world.stats.boon_value("digger")) - int(_world.survival.worn_value("work")))
 	if why == "" and not _world.stats.spend_stamina(Balance.num("stamina", "dig_cost") / need):
 		why = "Too tired. Rest a moment"
 	if why != "":

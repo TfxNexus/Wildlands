@@ -381,6 +381,12 @@ func _build_tests() -> void:
 		_world.hud.toast("%d of the %ss are coming" % [came, String(family["name"]).to_lower()] if came > 0 else "No open ground here")).tooltip_text = "All five roles of the family that lives here. Try it in every biome"
 	_button(more, "Weapons and targets", func() -> void:
 		_world.hud.toast("All weapons are in your bag. %d slimes stand still for you" % _world.weapons.make_targets())).tooltip_text = "One of every kind of weapon. Click to hit, keep the button down for the special move"
+	_button(more, "All accessories", func() -> void:
+		for id: String in ItemDefs.order():
+			if (ItemDefs.slot(id) == "ring" or id == "swift_boots") and _world.inventory.count(id) == 0:
+				_world.inventory.add(id, 1)
+		_world.drops.show_off()
+		_world.hud.toast("In your bag. Wear three, and walk past the things on the ground")).tooltip_text = "One of each, and things on the ground around you to try the magnet ring with"
 	_button(more, "Full batteries and burners", func() -> void:
 		_world.hud.toast("%d are full" % _world.power.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
 	_button(more, "Send crows to your crops", func() -> void:

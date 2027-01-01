@@ -1335,3 +1335,15 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Slowly harder:** the first night has only rushers and shooters, one at a time. At most one digger, guard and healer in a pack, and always someone to go first.
 - **The number of enemies per night is as before.** They only come together now.
 - **Saves:** a plain slime is saved as before. The others have two more values, kind and pack. Old saves load.
+
+## D-158: Three accessory slots that take anything
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.3
+- **Context:** D-082 left one ring slot and planned two more for 3.3.
+- **Decision:** Three equal slots, not one each for ring, neck and belt. Any three accessories go together, so you choose between fighting, mining, travelling and collecting. In the data they all have the slot `ring`, and you wear them in `ring`, `ring2` and `ring3`; old saves keep their ring.
+- **A fourth replaces the one you wore longest** when you put it on yourself. Crafting or finding one never pushes another out.
+- **Nothing is worn twice,** and lights don't add up: the best one counts.
+- **Swift boots take the place of armoured boots.** Being faster should cost you something.
+- **Three can only be found,** so that families and old chests have something you can't make.
+- **They aren't drawn on your character,** apart from the boots: too small to see.

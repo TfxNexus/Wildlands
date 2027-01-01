@@ -87,9 +87,12 @@ func _run() -> void:
 	var plain: int = w.attack_damage()
 	w.survival.wear("ruby_ring")
 	_check(w.attack_damage() == plain + 2, "ruby: 2 more damage")
-	_check(not w.survival.is_upgrade("amber_ring"), "a new ring doesn't push out the one you chose")
+	w.survival.wear("sapphire_ring")
+	w.survival.wear("emerald_ring")
+	_check(not w.survival.is_upgrade("amber_ring"), "a new ring doesn't push out the ones you chose")
 	var water := []
 	for id: String in ["ruby_ring", "sapphire_ring"]:
+		root.get_node("GameState").equipment.clear()
 		w.survival.wear(id)
 		w.stats.thirst = 50.0
 		w.stats.warmth = 50.0
@@ -111,8 +114,8 @@ func _run() -> void:
 	var small: float = w.lights.player_light.texture_scale
 	w.survival.wear("quartz_ring")
 	w.lights.update(0.1, Color.BLACK)
-	_check(w.lights.player_light.texture_scale > small * 1.5 and String(root.get_node("GameState").equipment.get("ring", "")) == "quartz_ring", "quartz: it glows")
-	w.survival.unequip("ring")
+	_check(w.lights.player_light.texture_scale > small * 1.5 and w.survival.worn_in("quartz_ring") != "", "quartz: it glows")
+	w.survival.unequip(w.survival.worn_in("quartz_ring"))
 	_check(w.survival.worn_value("light") == 0.0, "off again")
 
 	SaveSystem.delete()

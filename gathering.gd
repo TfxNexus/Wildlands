@@ -116,7 +116,7 @@ func hits_needed(rule: Dictionary, made_of: String = "") -> int:
 	var kind: String = rule.get("sound", "")
 	if ItemDefs.classic_tools or (kind != "chop" and kind != "mine"):
 		return 1
-	return maxi(1, 5 + int(ItemDefs.value(made_of, "hard")) - mini(3, ItemDefs.tool_bonus(kind, _world.inventory)) - int(_world.stats.boon_value("digger")))
+	return maxi(1, 5 + int(ItemDefs.value(made_of, "hard")) - mini(3, ItemDefs.tool_bonus(kind, _world.inventory)) - int(_world.stats.boon_value("digger")) - int(_world.survival.worn_value("work")))
 
 
 ## Chopping and mining tire you out; a good tool makes it easier. Picking is free.
@@ -209,6 +209,8 @@ func on_slime_slain(elite: bool = false, at: Vector2 = Vector2.INF, table: Strin
 ## An elite drops its table twice, plus something from the "elite" table.
 func _loot(table: String, elite: bool) -> Array:
 	var drops := DropTables.roll(table)
+	if randf() < _world.survival.worn_share("luck"):
+		drops.append_array(DropTables.roll(table))
 	if elite:
 		GameState.count("elites")
 		drops.append_array(DropTables.roll(table))

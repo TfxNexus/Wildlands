@@ -21,6 +21,7 @@ class Drop extends Sprite2D:
 	var quality := 0
 	var age := 0.0
 	var wait := 0.0      # seconds before it can be picked up (you just dropped it)
+	var thrown := false  # by you: a magnet ring leaves it there
 	var pulled := false  # flies to the player from any distance (fishing)
 	var toss := 0.0      # seconds left of the arc it was thrown in
 	var toss_from := Vector2.ZERO  # where the arc starts, relative to the drop
@@ -173,7 +174,9 @@ func throw(index: int, amount: int) -> void:
 		_world.survival.forget(id)  # you can't wear what you gave up
 	var ahead: Vector2 = _world.player.position + Vector2(_world.player.facing) * 24.0
 	_world.effects.use("toss", id)
-	spawn(id, taken, quality, ahead, false, _world.player.position, _num("drop_delay"))
+	var made := spawn(id, taken, quality, ahead, false, _world.player.position, _num("drop_delay"))
+	if made != null:
+		made.thrown = true
 
 
 ## How many of an item the player can still take.
@@ -235,7 +238,8 @@ func _physics_process(delta: float) -> void:
 		if not drop.landed():
 			continue
 		var away := drop.position.distance_to(target)
-		if not (drop.pulled or away <= _world.stats.pickup_radius) or not _wanted(drop):
+		var pull: float = 0.0 if drop.thrown else _world.survival.worn_value("pull")
+		if not (drop.pulled or away <= _world.stats.pickup_radius + pull) or not _wanted(drop):
 			continue
 		drop.position = drop.position.move_toward(target, SLIDE_SPEED * delta)
 		if drop.position.distance_to(target) <= PICK_DISTANCE:
@@ -354,3 +358,11 @@ func restore(rows: Array) -> void:
 				drop.level = int(row[2])
 				drop.position = at
 				drop.visible = _world.sees(_world.cell_on(at, drop.level))
+
+
+## Creative mode: things in a ring around you, to try a magnet ring with.
+func show_off() -> void:
+	for i in 10:
+		var at: Vector2 = _world.player.position + Vector2.from_angle(i * TAU / 10.0) * (56.0 + 14.0 * (i % 3))
+		if _world.can_move_to(at):
+			spawn(["gel", "shell", "coal", "fiber"][i % 4], 1, 0, at, false, at, 1.0)

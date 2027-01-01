@@ -3,7 +3,9 @@ extends Node
 ## Ties the stats to the world: temperature from the surroundings, sprinting, drinking
 ## and clothing. The rules that don't need the world are in SurvivalStats.
 
-const SLOTS: Array[String] = ["head", "body", "feet", "off", "ring"]
+const SLOTS: Array[String] = ["head", "body", "feet", "off", "ring", "ring2", "ring3"]
+## Three for accessories: items whose slot is "ring" (rings, charms, belts, lamps) fit any of them (D-158).
+const EXTRAS: Array[String] = ["ring", "ring2", "ring3"]
 const WARNINGS := {"cold": "You're cold. Find a fire or shelter", "hot": "It's scorching. Watch your thirst",
 	"thirsty": "You're thirsty. Find fresh water", "hungry": "You're hungry", "tired": "Out of breath"}
 
@@ -26,7 +28,7 @@ func advance(delta: float) -> void:
 		return
 	var stats: SurvivalStats = _world.stats
 	var sprinting: bool = stats.can_sprint() and _world.player.wants_sprint()
-	_world.player.sprint_scale = (Balance.num("stamina", "sprint_speed") if sprinting else 1.0) * (Balance.num("boons", "swift") if stats.boon == "swift" else 1.0)
+	_world.player.sprint_scale = (Balance.num("stamina", "sprint_speed") if sprinting else 1.0) * (Balance.num("boons", "swift") if stats.boon == "swift" else 1.0) * (1.0 + worn_value("speed"))
 	_check_worn()
 	stats.water_saved = minf(1.0, worn_share("save_water") + stats.boon_value("quenched"))
 	stats.stamina_saved = minf(1.0, worn_share("save_stamina") + stats.boon_value("tireless"))
@@ -155,18 +157,45 @@ func change_clothes() -> void:
 	wear(choices[(choices.find(GameState.worn) + 1) % choices.size()])
 
 
-## Puts an item in its slot. "" takes off the body piece.
-func wear(id: String) -> void:
+## Puts an item in its slot. "" takes off the body piece. An accessory goes to `into`, or else to a
+## free slot. With all three full, the one you wore longest makes room.
+func wear(id: String, into: String = "") -> void:
 	if id == "":
 		unequip("body")
 		return
 	var slot := ItemDefs.slot(id)
 	if slot == "":
 		return
+	var gone := ""
+	if slot == EXTRAS[0]:
+		for other in EXTRAS:
+			if GameState.equipment.get(other, "") == id:
+				GameState.equipment.erase(other)
+		slot = into if into in EXTRAS else _free_extra()
+		if slot == "":
+			gone = GameState.equipment[EXTRAS[0]]
+			GameState.equipment[EXTRAS[0]] = GameState.equipment[EXTRAS[1]]
+			GameState.equipment[EXTRAS[1]] = GameState.equipment[EXTRAS[2]]
+			slot = EXTRAS[2]
 	GameState.equipment[slot] = id
 	_world.effects.use("wear", id)
-	_world.hud.toast(("Shield: %s" if slot == "off" else "Wearing: %s") % ItemStats.title(id, _world.inventory))
+	_world.hud.toast("Wearing: %s, no longer %s" % [ItemDefs.display_name(id), ItemDefs.display_name(gone)] if gone != "" else ("Shield: %s" if slot == "off" else "Wearing: %s") % ItemStats.title(id, _world.inventory))
 	_world.stats.changed.emit()
+
+
+func _free_extra() -> String:
+	for slot in EXTRAS:
+		if GameState.equipment.get(slot, "") == "":
+			return slot
+	return ""
+
+
+## The slot you wear this in, or "".
+func worn_in(id: String) -> String:
+	for slot: String in GameState.equipment:
+		if GameState.equipment[slot] == id:
+			return slot
+	return ""
 
 
 ## Takes off an item you no longer have, without a message.
@@ -178,8 +207,9 @@ func forget(id: String) -> void:
 
 
 func unequip(slot: String) -> void:
+	var id: String = GameState.equipment.get(slot, "")
 	GameState.equipment.erase(slot)
-	_world.hud.toast("Put your shield away" if slot == "off" else "Took off your ring" if slot == "ring" else "Took off your %s gear" % slot)
+	_world.hud.toast("Put your shield away" if slot == "off" else "Took off: %s" % ItemDefs.display_name(id) if slot in EXTRAS else "Took off your %s gear" % slot)
 	_world.stats.changed.emit()
 
 
@@ -190,6 +220,14 @@ func worn_value(key: String) -> float:
 	for id: String in GameState.equipment.values():
 		total += ItemDefs.value(id, key)
 	return total
+
+
+## The best of what you wear, for what doesn't add up: two lights reach no further than one.
+func worn_best(key: String) -> float:
+	var best := 0.0
+	for id: String in GameState.equipment.values():
+		best = maxf(best, ItemDefs.value(id, key))
+	return best
 
 
 func worn_share(key: String) -> float:
@@ -210,9 +248,9 @@ func damage_blocked() -> float:
 
 ## True if this is at least as protective as what is in its slot now.
 func is_upgrade(id: String) -> bool:
+	if ItemDefs.slot(id) == EXTRAS[0]:
+		return worn_in(id) == "" and _free_extra() != ""   # none is better than another: you choose
 	var now := String(GameState.equipment.get(ItemDefs.slot(id), ""))
-	if now != "" and ItemDefs.slot(id) == "ring":
-		return false   # none is better than another: you choose
 	if now != "" and ItemDefs.slot(id) == "off":
 		return ItemDefs.value(id, "block") >= ItemDefs.value(now, "block")
 	return now == "" or ItemDefs.defense(id, _world.inventory.quality(id)) \

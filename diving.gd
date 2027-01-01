@@ -338,7 +338,7 @@ func _follow(delta: float) -> void:
 	_draw_map(_world.world_to_cell(middle))
 	for one: Node2D in [_floor, _murk]:
 		(one.material as ShaderMaterial).set_shader_parameter("eye", player.position + Player.CHEST)
-	(_murk.material as ShaderMaterial).set_shader_parameter("glow", _world.survival.worn_value("light"))
+	(_murk.material as ShaderMaterial).set_shader_parameter("glow", _world.survival.worn_best("light"))
 	var gap := player.position - _raft_at
 	if gap.length() > RAFT_BEHIND:
 		_raft_at = _raft_at.lerp(player.position - gap.normalized() * RAFT_BEHIND, 1.0 - exp(-3.0 * delta))

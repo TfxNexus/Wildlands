@@ -72,16 +72,22 @@ func _ready() -> void:
 	list.columns = 2
 	list.add_theme_constant_override("v_separation", 1)
 	gear.add_child(list)
+	var extras := HBoxContainer.new()
+	extras.add_theme_constant_override("separation", 0)
+	extras.alignment = BoxContainer.ALIGNMENT_CENTER
 	for slot_name: String in Survival.SLOTS:
-		var slot := _gear_slot(list)
+		var slot := _gear_slot(extras if slot_name in Survival.EXTRAS else list)
 		slot.pressed.connect(func() -> void:
 			if _from < 0 and GameState.equipment.has(slot_name):
 				_world.survival.unequip(slot_name)
 				refresh())
 		_gear[slot_name] = slot
-		list.add_child(_centered("Shield" if slot_name == "off" else slot_name.capitalize()))
+		if not slot_name in Survival.EXTRAS:
+			list.add_child(_centered("Shield" if slot_name == "off" else slot_name.capitalize()))
 	_hand = _gear_slot(list)
 	list.add_child(_centered("Hand"))
+	gear.add_child(_centered("Accessories"))
+	gear.add_child(extras)
 	gear.add_child(_totals)
 	columns.add_child(VSeparator.new())
 
@@ -171,7 +177,7 @@ func refresh() -> void:
 	for slot_name: String in _gear:
 		var id: String = GameState.equipment.get(slot_name, "")
 		Hud.fill_slot(_gear[slot_name], [id, 1] if id != "" else null)
-	_totals.text = "Damage %d\nDefence %d" % [_world.attack_damage(), _world.survival.defense()]
+	_totals.text = "Hit %d  Def %d" % [_world.attack_damage(), _world.survival.defense()]
 	var held: String = _world.inventory.held()
 	Hud.fill_slot(_hand, [held, 1] if held != "" else null)
 	if _from >= 0 and _world.inventory.slots[_from] == null:
@@ -203,8 +209,8 @@ func _quick(index: int) -> void:
 	var slot := ItemDefs.slot(stack[0])
 	if slot == "":
 		_world.inventory.quick_move(index)
-	elif GameState.equipment.get(slot, "") == stack[0]:
-		_world.survival.unequip(slot)
+	elif _world.survival.worn_in(stack[0]) != "":
+		_world.survival.unequip(_world.survival.worn_in(stack[0]))
 	else:
 		_world.survival.wear(stack[0])
 
@@ -304,9 +310,12 @@ func _input(event: InputEvent) -> void:
 			click(i)
 			return
 	var id: String = _world.inventory.slots[start][0]
-	var onto: Button = _gear.get(ItemDefs.slot(id))
-	if onto != null and onto.get_global_rect().has_point(at):
-		_world.survival.wear(id)
+	var onto := ""
+	for slot_name: String in _gear:
+		if (slot_name == ItemDefs.slot(id) or slot_name in Survival.EXTRAS and ItemDefs.slot(id) == "ring") and _gear[slot_name].get_global_rect().has_point(at):
+			onto = slot_name
+	if onto != "":
+		_world.survival.wear(id, onto)
 	elif not _panel.get_global_rect().has_point(at):
 		throw_carried()
 		return
@@ -322,15 +331,18 @@ func _process(delta: float) -> void:
 	_cursor.visible = _from >= 0
 	_cursor.position = at - Vector2(10, 10)
 	var id := ""
+	var empty := ""
 	for i in Inventory.SIZE:
 		if _buttons[i].get_global_rect().has_point(at) and _world.inventory.slots[i] != null:
 			id = _world.inventory.slots[i][0]
 	for slot_name: String in _gear:
 		if _gear[slot_name].get_global_rect().has_point(at):
 			id = GameState.equipment.get(slot_name, "")
+			if id == "" and slot_name in Survival.EXTRAS:
+				empty = "Accessory\nRings, charms, belts and lamps.\nWear any three"
 	if _hand.get_global_rect().has_point(at):
 		id = _world.inventory.held()
-	_tools.update_tip(ItemStats.describe(id, _world.inventory) if id != "" and _from < 0 else "",
+	_tools.update_tip(ItemStats.describe(id, _world.inventory) if id != "" and _from < 0 else empty,
 		at, _root.size, delta)
 	_model_time += delta
 	var frame := int(_model_time * 4.0) % 4

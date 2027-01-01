@@ -166,6 +166,7 @@ func shoot(way: Vector2, special: bool = false) -> Array[Projectile]:
 		return out
 	_rest(id)
 	var amount: float = _world.attack_damage() * WeaponDefs.num(id, "damage", special, 1.0) if special else float(_world.attack_damage())
+	var paid := 0
 	for i in shots:
 		var shot := Projectile.new(_world)
 		shot.position = _world.player.position
@@ -180,12 +181,13 @@ func shoot(way: Vector2, special: bool = false) -> Array[Projectile]:
 		shot.stun = ItemDefs.value(id, "stun")
 		if ItemDefs.field(id, "glow") != "":
 			shot.colour = Color(ItemDefs.field(id, "glow"))
-		if ammo != "" and not Crafting.costless:
+		if ammo != "" and not Crafting.costless and not (ammo == "arrow" and randf() < _world.survival.worn_share("save_arrows")):
 			shot.item = ammo
+			paid += 1
 		out.append(shot)
 		_world.add_child(shot)
-	if ammo != "" and not Crafting.costless:
-		_world.inventory.remove(ammo, shots)   # last, as it may be the last one in your hand
+	if paid > 0:
+		_world.inventory.remove(ammo, paid)   # last, as it may be the last one in your hand
 	_world.effects.wield(id, way, WeaponDefs.word(id, "motion", special))
 	_world.audio.play("chop", {"staff": 1.8, "throwing": 1.5}.get(WeaponDefs.kind(id), 0.8))
 	return out

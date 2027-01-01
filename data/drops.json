@@ -342,6 +342,7 @@
 			{"item": "crab_meat", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"}
 		],
 		"thorn": [
+			{"item": "thorn_pendant", "min": 1, "max": 1, "chance": 0.03, "rarity": "rare"},
 			{"item": "fiber", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"},
 			{"item": "resin", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"},
 			{"item": "herb", "min": 1, "max": 1, "chance": 0.25, "rarity": "uncommon"},
@@ -349,6 +350,7 @@
 			{"item": "iron_spear", "min": 1, "max": 1, "chance": 0.006, "rarity": "epic"}
 		],
 		"frost": [
+			{"item": "ice_pendant", "min": 1, "max": 1, "chance": 0.03, "rarity": "rare"},
 			{"item": "ice_block", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
 			{"item": "hide", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"},
 			{"item": "silver_ore", "min": 1, "max": 1, "chance": 0.12, "rarity": "uncommon"},
@@ -356,6 +358,7 @@
 			{"item": "frost_staff", "min": 1, "max": 1, "chance": 0.004, "rarity": "epic"}
 		],
 		"dust": [
+			{"item": "lucky_scarab", "min": 1, "max": 1, "chance": 0.02, "rarity": "epic"},
 			{"item": "cotton", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
 			{"item": "sand_block", "min": 1, "max": 2, "chance": 0.3, "rarity": "common"},
 			{"item": "gold_ore", "min": 1, "max": 1, "chance": 0.1, "rarity": "uncommon"},
@@ -363,6 +366,7 @@
 			{"item": "ember_staff", "min": 1, "max": 1, "chance": 0.004, "rarity": "epic"}
 		],
 		"delve": [
+			{"item": "miners_lamp", "min": 1, "max": 1, "chance": 0.02, "rarity": "rare"},
 			{"item": "coal", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
 			{"item": "ore", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"},
 			{"item": "tin_ore", "min": 1, "max": 2, "chance": 0.2, "rarity": "uncommon"},
@@ -551,18 +555,22 @@
 			{"item": "stone_sword", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
 		],
 		"chest_forest": [
+			{"item": "thorn_pendant", "min": 1, "max": 1, "chance": 0.12, "rarity": "rare"},
 			{"item": "mushroom", "min": 3, "max": 4, "chance": 1.0, "rarity": "common"},
 			{"item": "wood", "min": 8, "max": 12, "chance": 1.0, "rarity": "common"},
 			{"item": "axe", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
 			{"item": "axe", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
 		],
 		"chest_desert": [
+			{"item": "ice_pendant", "min": 1, "max": 1, "chance": 0.12, "rarity": "rare"},
+			{"item": "lucky_scarab", "min": 1, "max": 1, "chance": 0.08, "rarity": "epic"},
 			{"item": "fiber", "min": 4, "max": 7, "chance": 1.0, "rarity": "common"},
 			{"item": "stone", "min": 3, "max": 5, "chance": 1.0, "rarity": "common"},
 			{"item": "iron_sword", "min": 1, "max": 1, "chance": 0.2, "rarity": "rare"},
 			{"item": "iron_sword", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
 		],
 		"chest_snow": [
+			{"item": "swift_boots", "min": 1, "max": 1, "chance": 0.1, "rarity": "rare"},
 			{"item": "resin", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
 			{"item": "wool", "min": 2, "max": 4, "chance": 0.6, "rarity": "common"},
 			{"item": "hide", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},

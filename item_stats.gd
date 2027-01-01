@@ -25,7 +25,7 @@ static func lines(id: String, inventory: Inventory = null, found: int = 0) -> Pa
 		out.append("Blocks %d%%" % roundi(ItemDefs.value(id, "block") * 100.0))
 		out.append("Stamina %d per block" % int(ItemDefs.value(id, "block_cost")))
 	elif slot == "ring":
-		out.append("Ring")
+		out.append("Accessory (wear any three)")
 	elif slot != "":
 		out.append("Armour (%s)" % slot)
 		out.append("Defence %d" % ItemDefs.defense(id, quality))

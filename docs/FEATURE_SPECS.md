@@ -437,7 +437,7 @@ Life and finds:
 - Each weapon has reach, arc, speed, stamina cost and one special move on a held click (built, D-156: numbers in `data/weapons.json`).
 - Enemy families share a role system, so a biome's enemies work together (built, D-157: numbers in `data/families.json`).
 - Every item can be its own object with its own stats, so you may own several swords (A-17).
-- Accessories: three slots. Examples: magnet ring, swift boots, miner's lamp, warm charm, quiver.
+- Accessories: three slots that take any accessory (built, D-158). Each is one number in `data/items.json` that `Survival.worn_value()` adds up.
 
 ## 3.4 Weather, seasons, companions
 - A season lasts 10 days. Weather is per region and moves across the map.

@@ -9,6 +9,7 @@ const MAP_H := 192
 const OCEAN_COLOR := Color("215590")
 const CAMPFIRE_SAFE_RADIUS := 64.0   # px (4 tiles): no enemy damage, slimes keep out
 const PLAYER_LIGHT_RADIUS := 44.0
+const THORN_REACH := 40.0        # px: a shot from further off pricks nobody
 const DIRS4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 ## Tile ids used by code. Properties (walkable, art, ...) are in data/tiles.json.
@@ -926,6 +927,18 @@ func _take_hit(amount: float, from: Vector2) -> void:
 		impacts.shake(Impacts.HURT_SHAKE)
 		audio.play("hurt")
 	stats.damage(amount * (1.0 - blocked) * (1.0 - survival.damage_blocked()) * (1.0 - stats.boon_value("tough")), "attack")
+	_prick(from)
+
+
+## Thorns you wear hurt whoever stands where the blow came from.
+func _prick(from: Vector2) -> void:
+	var thorns := int(survival.worn_value("thorns"))
+	if thorns <= 0:
+		return
+	for one: Creature in creatures():
+		if not one.is_dying() and one.global_position.distance_to(from) < 8.0 and from.distance_to(player.position) < THORN_REACH:
+			one.hurt(thorns, from - player.position)
+			return
 
 
 ## Hits every creature on the side of the swing (`way`, one of eight directions). Returns how

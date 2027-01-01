@@ -135,7 +135,7 @@ static func max_stack(id: String) -> int:
 	return int(_items.get(id, {}).get("max", 0))
 
 
-## "head", "body", "feet", "off", "ring", or "" if it can't be worn.
+## "head", "body", "feet", "off", "ring" (any accessory), or "" if it can't be worn.
 static func slot(id: String) -> String:
 	_load()
 	return String(_items.get(id, {}).get("slot", ""))
