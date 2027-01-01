@@ -78,8 +78,8 @@ func shown() -> Dictionary:
 			return _square(wall, _world.building.hammer.stock(held) > 0).merged({"hang": held})
 		if held != Hangings.TORCH:   # that one can stand on the ground too
 			return _square(plain, false)
-	if held == Power.WIRE:
-		var can: bool = _world.power.wire_problem(plain) == "" and _world.building.hammer.stock(held) > 0
+	if Building.is_line(held):
+		var can: bool = _world.building.line(held).line_problem(plain) == "" and _world.building.hammer.stock(held) > 0
 		return _square(plain, can).merged({"plan": {plain: BuildDrag.OK if can else BuildDrag.BAD}, "piece": held})
 	if Building.PIECES.has(held):
 		var spot: Vector2i = _world.building.spot_for(held, plain)
@@ -219,8 +219,8 @@ func _draw_plan(plan: Dictionary, piece: String) -> void:
 
 
 func _draw_piece(cell: Vector2i, id: String, also: Dictionary, good: bool, planned: bool = false) -> void:
-	if id == Power.WIRE:
-		var wire: Dictionary = _world.power.wire_picture(cell, true, also)
+	if Building.is_line(id):
+		var wire: Dictionary = _world.building.line(id).line_picture(cell, true, also)
 		draw_texture_rect_region(wire["texture"], wire["area"], wire["region"], GHOST if good else GHOST_BAD)
 		return
 	var type := TileDefs.id_of(Building.PIECES[id])

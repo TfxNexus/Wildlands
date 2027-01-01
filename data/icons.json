@@ -746,5 +746,12 @@
 	"street_lamp",
 	"water_wheel",
 	"windmill",
-	"wire"
+	"wire",
+	"auto_furnace",
+	"auto_miner",
+	"conveyor",
+	"electric_sprinkler",
+	"harvester",
+	"hopper",
+	"sawmill"
 ]

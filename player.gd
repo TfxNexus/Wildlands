@@ -655,6 +655,8 @@ func _physics_process(delta: float) -> void:
 	var world := get_parent()
 	if boating and not noclip and not dead:
 		step += world.currents.push() * SPEED * cheat_speed * delta
+	elif not boating and not noclip and not dead:
+		step += world.machines.push(position) * delta
 	if aim != Vector2i.ZERO and not dead and not locked:
 		facing = aim
 	var before := position

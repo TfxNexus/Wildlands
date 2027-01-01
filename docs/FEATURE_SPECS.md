@@ -422,6 +422,9 @@ Life and finds:
 - While an area is not loaded, machines are worked out as output over time, limited by fuel and storage.
 - **Sources (D-152, built):** water wheel 8 (on running water beside the bank; in caves any water runs), windmill 4 and 2 more per level of height (4 tiles apart), solar panel 4 in daylight, burner up to 8. Windmill and panel need open sky.
 - **Lines (D-152, built):** wires and machines that touch are one line. Free power goes first, then batteries (600 each), then burners; what is left over fills the batteries. With too little, everything gets the same share: lamps dim, and later machines slow down.
+- **Conveyors (D-153, built):** 2 tiles a second, one thing on each, no power. They lead into chests, machines, burners and each other, not over slopes. What lies on them rides along; they carry you at 26 px a second.
+- **Hoppers (D-153, built):** one thing a second, no power. They take from what lies behind them (a chest, a machine, the ground) and give to what lies ahead. They can let only one kind of thing through.
+- **Machines (D-153, built):** auto-miner (3 power, 2 tiles, one ore or coal in 8 s), sawmill (2 power, 3 tiles, one log in 8 s), both at full speed from 4 rocks or trees on, which are never used up, and no gems; auto-furnace (4 power, 6 s, every furnace recipe but jugs); harvester (2 power, 3 tiles, one field in 2 s, sows again); electric sprinkler (1 power, 3 tiles). Six things wait inside, then a machine stops.
 - **Burner (D-152, built):** a tank of 1200. Wood 60, charred log 120, coal 240. It uses only what it delivers.
 - **Lamps (D-152, built):** electric lamp 1 power, 5 tiles; street lamp 2 power, 8 tiles. They use power only when it is dark around them.
 - **Wires (D-152, built):** they lie beside the map's tiles, so under walls and machines too, but not on water, chasms or holes, or in other people's homes. A wire joins the one right above or below it.

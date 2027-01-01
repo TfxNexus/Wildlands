@@ -55,6 +55,7 @@
 	"defence": {"every": 1.5, "damage": 4, "speed": 240, "low": 5, "refill": 20, "spikes": 4, "spikes_every": 1.0, "sticky": 0.3},
 	"fishing": {"wait_min": 1.8, "wait_max": 5, "bite": 1.0, "good_rod_bite": 0.4, "green": 0.34, "good_rod_green": 0.14,
 		"start": 0.35, "gain": 0.4, "loss": 0.24, "tighten": 0.85, "slacken": 0.7},
+	"machines": {"miner": 8, "saw": 8, "furnace": 6, "harvest": 2, "hopper": 1, "full": 4},
 	"power": {"wind_higher": 2, "wind_room": 3, "tank": 1200,
 		"fuel": {"wood": 60, "birch_log": 60, "pine_log": 60, "palm_log": 60, "mangrove_log": 60, "charred_log": 120, "coal": 240}},
 	"siege": {"from_level": 5, "bites": 8, "elite_bite": 2},

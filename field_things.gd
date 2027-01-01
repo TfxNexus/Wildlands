@@ -12,7 +12,7 @@ const FULL := 4                # columns with water in the tank, then one withou
 const CELL := 48               # px, one picture in field_things.png
 const SPRAY := 3.0             # seconds
 const TURN := 0.12             # seconds for each picture of the turning head
-const NOZZLE := {"sprinkler": 19.0, "large_sprinkler": 25.0}   # px over the ground
+const NOZZLE := {"sprinkler": 19.0, "large_sprinkler": 25.0, "electric_sprinkler": 22.0}   # px over the ground
 const DROPS := 26              # for each tile of reach
 const CROW := "crow"
 
@@ -70,7 +70,7 @@ func is_guarded(cell: Vector2i) -> bool:
 
 ## Right click or the use key: fills a sprinkler, or tells how it is. False if there is none here.
 func use(cell: Vector2i) -> bool:
-	if _world.player.boating or not is_sprinkler(_world.get_tile(cell)):
+	if _world.player.boating or not is_sprinkler(_world.get_tile(cell)) or GameState.machines.has(cell):   # machines.gd has those with power
 		return false
 	var held: String = _world.inventory.held()
 	var pours: bool = ItemDefs.tool_kind(held) == "pour"
@@ -139,7 +139,8 @@ func _water_round(cell: Vector2i) -> void:
 		return
 	for near in dry:
 		_world.farm.wet(near)
-	GameState.sprinklers[cell] -= 1
+	if not GameState.machines.has(cell):
+		GameState.sprinklers[cell] -= 1
 	if _in_sight(cell):
 		_sprays[cell] = SPRAY
 	if GameState.sprinklers[cell] == 0:
@@ -262,7 +263,8 @@ func _on_tile_changed(cell: Vector2i, _old: int, new: int) -> void:
 
 func fill_all() -> int:
 	for cell: Vector2i in GameState.sprinklers:
-		_fill(cell, 1000)
+		if not GameState.machines.has(cell):
+			_fill(cell, 1000)
 	return GameState.sprinklers.size()
 
 

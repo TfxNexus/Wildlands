@@ -335,6 +335,8 @@ static func _check(data: Variant) -> String:
 		var rows: Variant = data.get(part[0], [])
 		if typeof(rows) != TYPE_ARRAY or not rows.all(func(row: Variant) -> bool: return _is_row(row, part[1])):
 			return DAMAGED
+	if not _are_machines(data.get("belts", []), data.get("machines", [])):
+		return DAMAGED
 	var towers: Variant = data.get("towers", [])   # optional (3.0)
 	if typeof(towers) != TYPE_ARRAY or not towers.all(func(row: Variant) -> bool: return _is_row(row, 4)):
 		return DAMAGED
@@ -467,6 +469,13 @@ static func _is_boats(rows: Variant) -> bool:
 ## An animal you keep: its kind and name, then numbers (keeping.gd).
 static func _is_animal(row: Variant) -> bool:
 	return typeof(row) == TYPE_ARRAY and row.size() == 13 and typeof(row[0]) == TYPE_STRING and typeof(row[1]) == TYPE_STRING and _is_row(row.slice(2), 11)
+
+
+## Conveyors: [x, y, level, way, item, quality, how far, where from]. Machines: [x, y, level, all about it].
+static func _are_machines(belts: Variant, machines: Variant) -> bool:
+	return typeof(belts) == TYPE_ARRAY and typeof(machines) == TYPE_ARRAY \
+		and belts.all(func(row: Variant) -> bool: return typeof(row) == TYPE_ARRAY and row.size() == 8 and typeof(row[4]) == TYPE_STRING and _is_row(row.slice(0, 4) + row.slice(5), 7)) \
+		and machines.all(func(row: Variant) -> bool: return typeof(row) == TYPE_ARRAY and row.size() == 4 and typeof(row[3]) == TYPE_DICTIONARY and _is_row(row.slice(0, 3), 3))
 
 
 ## True if value is an array of exactly `size` numbers.

@@ -6,6 +6,7 @@ extends RefCounted
 const NEAR := 128.0         # px: an enemy this close keeps you awake
 const FADE_SECONDS := 0.7
 const DARK_SECONDS := 0.5
+const MACHINE_STEP := 5.0     # and so do machines and the power they run on
 const FIELD_STEP := 60.0      # seconds: fields and what waters them take turns
 
 var asleep := false
@@ -65,7 +66,11 @@ func pass_night() -> void:
 	for part in ceili(left / FIELD_STEP):   # sprinklers go on all night
 		_world.field_things.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
 		_world.farm.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
-		_world.power.advance(minf(FIELD_STEP, left - part * FIELD_STEP))
+		for i in ceili(FIELD_STEP / MACHINE_STEP):
+			var seconds := minf(MACHINE_STEP, left - part * FIELD_STEP - i * MACHINE_STEP)
+			if seconds > 0.0:
+				_world.power.advance(seconds)
+				_world.machines.advance(seconds)
 	_world.keeping.advance(left)
 	_world.seabed.advance(left)
 	_world.kitchen.advance(left)

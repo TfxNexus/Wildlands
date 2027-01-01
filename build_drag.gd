@@ -12,6 +12,7 @@ enum {OK, SAME, SHORT, BAD}   # fits; stays as it is; not enough pieces; no room
 
 var id := ""              # what is being dragged, "" when nothing is
 var from := Vector2i.ZERO
+var path: Array = []      # the cells of the last drag, from its start on
 
 var _world: Node2D
 var _to := Vector2i.ZERO
@@ -31,7 +32,7 @@ func _init(world: Node2D) -> void:
 
 ## Walls, fences, floors and rails. Paths are drawn freely instead, and the rest goes one at a time.
 static func can_drag(piece: String) -> bool:
-	if piece == Power.WIRE:
+	if Building.is_line(piece):
 		return true
 	if not Building.PIECES.has(piece):
 		return false
@@ -47,7 +48,7 @@ func start(piece: String, cell: Vector2i) -> bool:
 	if not piece in [Hammer.HOUSE, Hammer.PLAN, Hammer.COPY]:
 		if not can_drag(piece) and not (_world.building.hammer.is_held() and Building.is_cover(piece)):
 			return false
-		if not _world.building.can_place(piece, cell) and not (piece == Power.WIRE and _world.power.is_node(cell)):
+		if not _world.building.can_place(piece, cell) and not (Building.is_line(piece) and _world.building.line(piece).is_node(_world.heights.real(cell))):
 			return false
 	id = piece
 	from = cell
@@ -78,7 +79,7 @@ func move(cell: Vector2i) -> void:
 static func shape(piece: String, a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var box := Rect2i(a.min(b), (a - b).abs() + Vector2i.ONE)
 	var cells: Array[Vector2i]
-	if piece in ["rails", Power.WIRE]:   # there and round one corner, the long way first
+	if piece == "rails" or Building.is_line(piece):   # there and round one corner, the long way first
 		var corner := Vector2i(b.x, a.y) if box.size.x >= box.size.y else Vector2i(a.x, b.y)
 		cells = BuildTools.filled(Rect2i(a.min(corner), (a - corner).abs() + Vector2i.ONE))
 		for cell in BuildTools.filled(Rect2i(b.min(corner), (b - corner).abs() + Vector2i.ONE)):
@@ -116,7 +117,8 @@ func _look() -> void:
 		return
 	_plan = {}
 	var left: int = _world.building.hammer.stock(id)
-	for cell in shape(id, from, _to):
+	path = shape(id, from, _to)
+	for cell in path:
 		var state := BAD
 		if _stays(cell):
 			state = SAME
@@ -268,8 +270,8 @@ func _finish_house() -> int:
 
 ## The same piece, or a door, gate or window in the way of a wall or fence: those are meant to be there.
 func _stays(cell: Vector2i) -> bool:
-	if id == Power.WIRE:
-		return _world.power.is_node(_world.heights.real(cell))
+	if Building.is_line(id):
+		return _world.building.line(id).is_node(_world.heights.real(cell))
 	var there: String = _world.building.piece_at(cell)
 	if _world.storeys.is_gap(cell):
 		return false
@@ -298,19 +300,24 @@ func finish() -> int:
 	var cells := _plan.keys().filter(func(cell: Vector2i) -> bool: return _plan[cell] == OK)
 	var short: bool = _plan.values().has(SHORT)
 	cancel()
+	var turned: Array = _world.machines.redirect(path) if piece == Machines.BELT else []
+	if cells.is_empty() and not turned.is_empty():
+		note(turned)
+		_world.audio.play("click")
+		return 0
 	if cells.is_empty():
 		if short:
 			_world.hud.toast(_world.building.hammer.short_of(piece), 1.6)
-		elif piece == Power.WIRE:   # a plain click on a machine
-			_world.power.use(from)
+		elif Building.is_line(piece) and not _world.building.line(piece).use(from):   # a plain click on something
+			_world.building.interact(from)
 		return 0
-	if piece != Power.WIRE:
+	if not Building.is_line(piece):
 		GameState.build_choice = piece
 	var step := []
 	_world.change_together(func() -> void:
 		for cell: Vector2i in cells:
 			step.append(_world.building.put(piece, cell)))
-	note(step)
+	note(turned + step)
 	for i in mini(cells.size(), 12):    # a cloud here and there, not hundreds
 		_world.effects.puff(cells[i * cells.size() / mini(cells.size(), 12)])
 	_world.audio.play(_world.building.best_tool(piece))
@@ -349,7 +356,7 @@ func _take_back(made: Dictionary) -> bool:
 	if made.has("storey"):
 		return _world.storeys.undo(made)
 	if made.has("wired"):
-		return _world.power.undo(made)
+		return _world.building.line(made["id"]).undo(made)
 	if made.has("hung"):
 		return _world.hangings.undo(made)
 	if made.has("back"):

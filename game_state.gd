@@ -20,6 +20,8 @@ var racks := {}           # cell -> what hangs there to dry (kitchen.gd)
 var sprinklers := {}      # cell -> water left in it (field_things.gd)
 var wires := {}           # cells with a wire on the ground (power.gd)
 var power := {}           # cell of a wheel, lamp, switch and so on -> how it is
+var belts := {}           # conveyors and what lies on them (machines.gd)
+var machines := {}        # cell of a machine or hopper -> how it is
 var towers := {}          # cell of a guard tower -> arrows in it (defence.gd)
 var raid := {}            # the raid that is coming or going on, see raids.gd
 var raid_next := 0        # the day the next one may be announced, 0: not decided yet
@@ -102,6 +104,8 @@ func new_run() -> void:
 	sprinklers = {}
 	wires = {}
 	power = {}
+	belts = {}
+	machines = {}
 	towers = {}
 	raid = {}
 	raid_next = 0
@@ -175,6 +179,8 @@ func next_island(from_day: int) -> void:
 	sprinklers = {}
 	wires = {}
 	power = {}
+	belts = {}
+	machines = {}
 	towers = {}
 	raid = {}
 	raid_next = 0
@@ -294,6 +300,8 @@ func save_game() -> bool:
 		"sprinklers": FieldThings.to_rows(sprinklers),
 		"wires": Power.wire_rows(wires),
 		"power": Power.to_rows(power),
+		"belts": Machines.belt_rows(belts),
+		"machines": Machines.to_rows(machines),
 		"towers": FieldThings.to_rows(towers),
 		"raid": Raids.to_row(raid),
 		"raid_next": raid_next,
@@ -359,6 +367,8 @@ func load_game() -> String:
 	sprinklers = FieldThings.from_rows(data.get("sprinklers", []), places)
 	wires = Power.wires_from(data.get("wires", []))  # optional (3.2)
 	power = Power.from_rows(data.get("power", []), places)
+	belts = Machines.belts_from(data.get("belts", []))
+	machines = Machines.from_rows(data.get("machines", []), places)
 	towers = Defence.from_rows(data.get("towers", []), places)  # optional (3.0)
 	can = clampi(int(data.get("can", 0)), 0, int(Balance.num("farm", "can")))
 	seabed = Seabed.from_rows(data.get("seabed", []))  # optional (3.1)

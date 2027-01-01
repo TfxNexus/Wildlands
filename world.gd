@@ -85,6 +85,7 @@ var diving: Diving        # under water
 var seabed: Seabed        # what lies on the bottom of clear water
 var kitchen: Kitchen
 var field_things: FieldThings
+var machines: Machines    # conveyors, hoppers and what runs on power
 var power: Power          # wheels, mills, wires and lamps
 var settlement: Settlement
 var settlement_menu: SettlementMenu
@@ -168,6 +169,7 @@ func _ready() -> void:
 	field_things = FieldThings.new(self)
 	add_child(field_things)
 	power = Power.new(self)
+	machines = Machines.new(self)
 	settlers = Settlers.new(self)
 	settlement = Settlement.new(self)
 	add_child(settlement)
@@ -241,6 +243,7 @@ func _ready() -> void:
 	inside.start()
 	storeys.start()
 	power.start()
+	machines.start()
 	landmarks.rivers.start()
 	bridges = Bridges.new(self)
 	carts = Carts.new(self)
@@ -451,6 +454,7 @@ func _process(delta: float) -> void:
 	_gathering.update_regrow(delta * creative.growth)
 	field_things.advance(delta * creative.growth)
 	power.advance(delta)
+	machines.advance(delta)
 	farm.advance(delta * creative.growth)
 	keeping.advance(delta * creative.growth)
 	seabed.advance(delta * creative.growth)

@@ -17,6 +17,7 @@ Scripts live in the project root. `title.tscn` is the start scene and `main.tscn
 | Kept animals | `keeping.gd` (`world.keeping`: houses, troughs, hives, feeding, young, taming; `GameState.kept` and `GameState.stalls`), `data/keeping.json`, `pet.gd` (the picture of one near you), `bees.gd`; tiles with "keep" show what `keeping.column()` says |
 | Kitchen | `kitchen.gd` (`world.kitchen`: pot and oven open the crafting menu, drying racks in `GameState.racks`, `spoil()` at dawn if the setting `food_spoils` is on); meals are recipes on the tab "Meals" with a "shelf"; what they do is "boon" in `data/items.json`, kept in `SurvivalStats.boon` |
 | Power | `power.gd` (`world.power`: what makes, carries, keeps and uses power; wires in `GameState.wires`, machines in `GameState.power`; `advance()` runs for all lines wherever you are and while you sleep; `share(cell)` is how much of its need something gets). "power" in `data/tiles.json` says what a tile does. Lamps shine through `campfire_lights.gd` |
+| Machines | `machines.gd` (`world.machines`: conveyors in `GameState.belts`, machines and hoppers in `GameState.machines`; `advance()` runs in steps of 0.25 s for all of them wherever you are; `hand_to()` puts one thing into a conveyor, chest, machine or burner). "machine" and "reach" in `data/tiles.json`. Wires and conveyors are both "lines": `building.line(id)` gives who lays them (`lay`, `undo`, `place`, `line_problem`, `line_picture`, `is_node`, `use`) |
 | Help for fields | `field_things.gd` (`world.field_things`: sprinklers with their water in `GameState.sprinklers`, scarecrows, the crows they keep away, drawn as `critter.gd`). Glass is a wall and a roof (`roofs.gd`); what it does for a crop is `farm.under_glass()` |
 | Settlement | `settlement.gd` (`world.settlement`: land, ranks, the border; `Settlement.at()` and `owns()` for any cell; `GameState.settlements` and `rolled_up`), `settlement_menu.gd` (its page), `data/settlement.json` (ranks, needs, names) |
 | Settlers | `settlers.gd` (`world.settlers`: moving in, beds, needs, the chests of a town, time, one map for walking; `GameState.folk`), `jobs.gd` (one function per job, works on saved things only), `settler.gd` (a `Person` who goes to where the job is), `settler_card.gd` (needs and job buttons, in `settlement_menu.gd` and `talk_menu.gd`), `data/jobs.json`. `people.everyone()` is every home with someone in it, settlers included; ask that, not `homes.all`, where someone lives |
@@ -153,7 +154,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 | 2.8 | `person.gd`, `data/people.json`, `surface_places.gd` |
 | 2.9 | Built: `farm.gd` with crops, trees, flowers and soils; `keeping.gd` with animals, bees and what they give; `kitchen.gd` with racks, spoiling and the meals' stations. `field_things.gd` with sprinklers, scarecrows and crows |
 | 3.0 | Built: `settlement.gd`, `settlers.gd`, `jobs.gd`, `moods.gd`, `store_rules.gd`, `defence.gd`, `raids.gd`, `trade.gd`, `works.gd`, `holdings.gd`. No `away_work.gd`: work far away follows the same rules (D-139) |
-| 3.2 | Begun: `power.gd`. Next `machine.gd`, which runs at `world.power.share(cell)` |
+| 3.2 | Begun: `power.gd`, `machines.gd` |
 | 3.3 to 3.5 | items as objects in `inventory.gd`; `weather.gd` |
 | 3.6, 3.7 | `cloud_save.gd`; input separated from simulation |
 

@@ -1271,3 +1271,17 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **All lines run all the time,** loaded or not, in half-second steps, and while you sleep. It is sums over a few cells, so nothing has to be caught up later.
 - **Lamps turn themselves on.** Switches are for cutting a line, not a chore each evening.
 - **Rejected:** wind that changes (waits for weather, 3.4), wires that lose power over distance, power that jumps through the air.
+
+## D-153: Machines pass things on by touch, and never use up the land
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.2
+- **Context:** Machines should feed a town without becoming a puzzle of pipes, and must work the same when you are far away.
+- **Touching is enough.** A machine puts what it makes onto a conveyor or into a chest beside it. A miner and a chest are a whole mine; conveyors come when you want more.
+- **Conveyors and hoppers need no power.** Only what makes something does, and only while it works.
+- **A furnace passes on what it can't use.** A belt with mixed things on it never jams, which is the usual trouble with such lines.
+- **Ore and trees around a machine are worked, not used up.** Settlers work the same way (D-139). A mine that runs dry would be a chore, and digging tiles far away would mean loading that land. The speed depends on how much is around, so a good place still matters. Mine the ore yourself and the machine has less.
+- **Gems stay hand work,** so that exploring keeps its prize.
+- **Conveyors lie beside the map,** like wires (D-152), but not under anything: you must see what they carry.
+- **No catching up.** Everything runs all the time in steps of a quarter second, loaded or not, and while you sleep.
+- **Rejected:** planks as a new material for the sawmill (every wood recipe would need them), splitters and filters as pieces of their own (a hopper does both jobs), two lanes on a belt.

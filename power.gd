@@ -149,7 +149,7 @@ func problem(id: String, cell: Vector2i) -> String:
 
 
 ## "" if a wire can lie there. Under walls and machines is fine.
-func wire_problem(cell: Vector2i) -> String:
+func line_problem(cell: Vector2i) -> String:
 	if _world.storeys.is_gap(cell):
 		return "There is no floor here. Lay one first"
 	cell = _world.heights.real(cell)
@@ -207,7 +207,7 @@ func strike(cell: Vector2i) -> bool:
 
 ## One wire, with the place key or a plain click.
 func place(cell: Vector2i) -> bool:
-	var why := wire_problem(cell)
+	var why := line_problem(cell)
 	if why == "" and _world.building.hammer.stock(WIRE) <= 0:
 		why = _world.building.hammer.short_of(WIRE)
 	if why != "":
@@ -244,18 +244,18 @@ func _forget(cell: Vector2i) -> void:
 
 ## What lies on the next cell, as you would walk there: into a tunnel and out of it too. NONE if
 ## there is nothing to join.
-func next_to(cell: Vector2i, step: Vector2i) -> Vector2i:
+func next_to(cell: Vector2i, step: Vector2i, joins: Callable = is_node) -> Vector2i:
 	var next := cell + step
-	if is_node(next):
+	if joins.call(next):
 		return next
 	if _world.storeys.has(cell):
 		return NONE
 	if Levels.is_inside(cell):
 		var out := Levels.flat(next)
-		return out if is_node(out) and _world.heights.at(out) == Levels.of(cell) - 1 else NONE
+		return out if joins.call(out) and _world.heights.at(out) == Levels.of(cell) - 1 else NONE
 	if Levels.of(cell) == 0 and _world.heights.at(cell) + 1 <= Levels.HIGHEST:
 		var inner := Levels.on(next, _world.heights.at(cell) + 1)
-		return inner if is_node(inner) and not _world.storeys.has(inner) else NONE
+		return inner if joins.call(inner) and not _world.storeys.has(inner) else NONE
 	return NONE
 
 
@@ -358,7 +358,7 @@ func _share_out(net: Net, seconds: float, sun: float, burning: Dictionary) -> vo
 	for cell in net.devices:
 		var what := device(cell)
 		if what.has("needs"):
-			net.asked += float(what["needs"]) if not what.has("radius") or is_dark(cell) else 0.0
+			net.asked += float(what["needs"]) if (_world.machines.has_work(cell) if GameState.machines.has(cell) else is_dark(cell)) else 0.0
 		elif what.has("holds"):
 			batteries.append(cell)
 		elif what.get("from", "") == "fuel":
@@ -462,6 +462,14 @@ func _stoke(cell: Vector2i) -> void:
 	_world.hud.toast(status(cell), 2.5)
 
 
+## A conveyor or hopper brings fuel. False if that is no burner, or it is full.
+func feed(cell: Vector2i, id: String) -> bool:
+	if device(cell).get("from", "") != "fuel" or GameState.power[cell]["fuel"] + fuel_of(id) > Balance.num("power", "tank"):
+		return false
+	GameState.power[cell]["fuel"] += fuel_of(id)
+	return true
+
+
 ## In words: what it does, and how its line is doing.
 func status(cell: Vector2i) -> String:
 	var what := device(cell)
@@ -504,11 +512,15 @@ func column(cell: Vector2i) -> int:
 		return int(GameState.power[cell]["on"])
 	if what.has("holds"):
 		return ceili(LEVELS * clampf(GameState.power[cell]["charge"] / float(what["holds"]) - 0.01, 0.0, 1.0))
+	if GameState.machines.has(cell):
+		return _world.machines.column(cell)
 	return int(_burning.has(cell) or _lit.has(cell))
 
 
 ## Does its picture move?
 func is_moving(cell: Vector2i) -> bool:
+	if GameState.machines.has(cell):
+		return _world.machines.is_working(cell)
 	var from: String = device(cell).get("from", "")
 	return _burning.has(cell) if from == "fuel" else from in ["water", "wind"] and GameState.power[cell]["makes"] > 0.0
 
@@ -533,7 +545,7 @@ func _mask(cell: Vector2i, also: Dictionary = {}) -> int:
 
 
 ## Where the picture of a wire is: {"texture", "region", "area" in the world}.
-func wire_picture(cell: Vector2i, live: bool, also: Dictionary = {}) -> Dictionary:
+func line_picture(cell: Vector2i, live: bool, also: Dictionary = {}) -> Dictionary:
 	return {"texture": _sheet, "region": Rect2(_mask(cell, also) * TILE, TILE if live else 0, TILE, TILE),
 		"area": Rect2(_world.cell_to_world(cell) - Vector2(8, 8 + _lift(cell)), Vector2(TILE, TILE))}
 
@@ -548,14 +560,14 @@ func _seen() -> Array:
 
 func _draw() -> void:
 	for cell: Vector2i in _seen():
-		var look := wire_picture(cell, _net_of.has(cell) and _net_of[cell].live)
+		var look := line_picture(cell, _net_of.has(cell) and _net_of[cell].live)
 		draw_texture_rect_region(look["texture"], look["area"], look["region"])
 
 
 ## While you lay wires you see them through walls, and which machines have power.
 func _draw_over() -> void:
 	for cell: Vector2i in _seen():
-		var look := wire_picture(cell, _net_of.has(cell) and _net_of[cell].live)
+		var look := line_picture(cell, _net_of.has(cell) and _net_of[cell].live)
 		_over.draw_texture_rect_region(look["texture"], look["area"], look["region"], Color(1, 1, 1, 0.75))
 	for cell: Vector2i in GameState.power:
 		if not _world.sees(cell) or not _world._chunks.objects.has(cell):
@@ -583,7 +595,7 @@ func make_line(around: Vector2i) -> bool:
 	for step: Vector2i in spots:
 		if not _world.building.can_place(spots[step], around + step):
 			return false
-	if not wires.all(func(step: Vector2i) -> bool: return wire_problem(around + step) == ""):
+	if not wires.all(func(step: Vector2i) -> bool: return line_problem(around + step) == ""):
 		return false
 	for step: Vector2i in spots:
 		_world.building.put(spots[step], around + step)

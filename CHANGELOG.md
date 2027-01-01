@@ -10,6 +10,16 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Machines (3.2)**
+- **Conveyors:** drag them the way they should run. They carry whatever you throw on them, go round corners, and carry you too. R turns one.
+- **Hoppers** take things out of a chest or machine and hand them on. Right click with an item to let only that through.
+- **Auto-miner** digs the ore and coal around it, and a **sawmill** saws logs from the trees around it, without using them up.
+- **Auto-furnace** smelts what conveyors bring, and passes on what it can't use, so a line never jams.
+- **Harvester** reaps and sows your fields, and an **electric sprinkler** waters them without a can.
+- Machines put what they make into a chest or onto a conveyor that touches them. They take power only while they work, run slower when there is too little, and go on while you are away or asleep.
+- Conveyors also bring fuel to burners, and chests that are only for some things take only those.
+- Creative mode: "Machine line around you".
+
 **Power (3.2)**
 - **Make power** with a water wheel in a river, a windmill (better up a hill), a solar panel by day, or a burner that takes wood and coal.
 - **Copper wire** carries it: hold right click and drag from one machine to the next. Wires run under walls, over docks and bridges, and from floor to floor. While you hold wire, a green or red dot on each machine shows whether it has power.

@@ -108,9 +108,9 @@ func _run() -> void:
 	_put("wall", _at(2, 0))
 	_check(_power.place(_at(2, 0)) and _world.get_tile(_at(2, 0)) == _world.T.WALL, "under a wall, which stays")
 	_world.set_tile(_at(3, 0), _world.T.WATER)
-	_check(_power.wire_problem(_at(3, 0)).begins_with("Not on water"), "not on water")
+	_check(_power.line_problem(_at(3, 0)).begins_with("Not on water"), "not on water")
 	_put("dock", _at(3, 0))
-	_check(_power.wire_problem(_at(3, 0)) == "", "but on a dock")
+	_check(_power.line_problem(_at(3, 0)) == "", "but on a dock")
 	_power.place(_at(0, 1))
 	_world.player.facing = Vector2i.DOWN
 	_world.controls.attack()

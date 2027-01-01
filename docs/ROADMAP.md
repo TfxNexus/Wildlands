@@ -266,7 +266,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 
 ## 3.2: Power and automation
 - [x] Water wheel, windmill, burner, solar, battery; wires, switches, lamps (D-152)
-- [ ] Conveyors, hoppers, auto-miner, sawmill, auto-furnace, sprinkler, harvester
+- [x] Conveyors, hoppers, auto-miner, sawmill, auto-furnace, sprinkler, harvester (D-153)
 - [ ] Doors, lifts, carts and traps run on the same power
 - [ ] Machines catch up correctly when their area was not loaded (D-050)
 

@@ -614,6 +614,13 @@
 		{"id": "battery", "name": "Battery", "hide_empty": true, "info": "Keeps power that is left over for later"},
 		{"id": "power_switch", "name": "Switch", "hide_empty": true, "info": "Right click it to cut or join a line"},
 		{"id": "electric_lamp", "name": "Electric lamp", "hide_empty": true, "info": "Needs 1 power. Comes on in the dark"},
-		{"id": "street_lamp", "name": "Street lamp", "hide_empty": true, "info": "Needs 2 power. Lights a whole yard"}
+		{"id": "street_lamp", "name": "Street lamp", "hide_empty": true, "info": "Needs 2 power. Lights a whole yard"},
+		{"id": "conveyor", "name": "Conveyor", "hide_empty": true, "info": "Hold right click and drag the way it should run"},
+		{"id": "hopper", "name": "Hopper", "hide_empty": true, "info": "Takes things out of a chest and hands them on"},
+		{"id": "auto_miner", "name": "Auto-miner", "hide_empty": true, "info": "Needs 3 power. Digs ore and coal within 2 tiles"},
+		{"id": "sawmill", "name": "Sawmill", "hide_empty": true, "info": "Needs 2 power. Saws logs from trees within 3 tiles"},
+		{"id": "auto_furnace", "name": "Auto-furnace", "hide_empty": true, "info": "Needs 4 power. Smelts what conveyors bring"},
+		{"id": "harvester", "name": "Harvester", "hide_empty": true, "info": "Needs 2 power. Reaps and sows within 3 tiles"},
+		{"id": "electric_sprinkler", "name": "Electric sprinkler", "hide_empty": true, "info": "Needs 1 power. Waters within 3 tiles"}
 ]
 }

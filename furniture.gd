@@ -83,6 +83,8 @@ func turn(cell: Vector2i) -> bool:
 	var wall: Vector2i = _world.hangings.aimed()
 	if wall != Hangings.NONE and _world.hangings.turn(wall):
 		return true
+	if _world.machines.turn(cell):
+		return true
 	if not _world.storeys.is_gap(cell) and turns(_world.get_tile(cell)):
 		if _world.player.is_seated():
 			_world.player.stand_up()

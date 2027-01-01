@@ -35,6 +35,11 @@ func held_piece() -> String:
 	return _world.building.hammer.piece() if held() == Hammer.ITEM else held()
 
 
+## With a wire or conveyor in your hand you take up that, with the hammer what lies on top.
+func _take_up_line(cell: Vector2i) -> bool:
+	return (held() != Power.WIRE and _world.machines.strike(cell)) or (held() != Machines.BELT and _world.power.strike(cell))
+
+
 ## Where the mouse points in the world, or null while the keys aim.
 func pointer() -> Variant:
 	return _world.get_global_mouse_position() if mouse_aim else null
@@ -70,7 +75,7 @@ func attack() -> void:
 		_world.effects.swing(held(), Aim.eight(aim.way()))
 		_world.roofs.strike(roof)
 		return
-	if held() in [Power.WIRE, Hammer.ITEM] and aim.creature(ENEMY_REACH) == null and _world.power.strike(aim.plain_cell()):
+	if (Building.is_line(held()) or held() == Hammer.ITEM) and aim.creature(ENEMY_REACH) == null and _take_up_line(aim.plain_cell()):
 		_world.player.facing = toward(Vector2.ZERO, aim.way())
 		_world.player.point_swipe(Aim.eight(aim.way()))
 		_world.effects.swing(held(), Aim.eight(aim.way()))
@@ -134,7 +139,7 @@ func secondary() -> bool:
 		return true
 	if _world.boats.use(cell) or _world.beacons.use(cell):
 		return true
-	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.power.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell):
+	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.machines.use(cell) or _world.power.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell):
 		return true
 	if _lay(cell):
 		return true
@@ -150,8 +155,8 @@ func secondary() -> bool:
 	if id == Hammer.CELLAR and not _world.player.boating:
 		_world.storeys.cellars.build(cell, _world.building.hammer.kind())
 		return true
-	if id == Power.WIRE and not _world.player.boating:
-		_world.power.place(cell)
+	if Building.is_line(id) and not _world.player.boating:
+		_world.building.line(id).place(cell)
 		return true
 	if Roofs.is_roof(id) and not _world.player.boating:
 		_world.roofs.put_on(id, cell)
@@ -220,7 +225,7 @@ func begin_drag(under: Vector2i) -> bool:
 	if _world.is_over() or _world.player.locked or _world.player.boating:
 		return false
 	var cell := target_cell()
-	if aim.is_usable(cell) and not (held() == Power.WIRE and _world.power.is_node(cell)):
+	if aim.is_usable(cell) and not (Building.is_line(held()) and _world.building.line(held()).is_node(_world.heights.real(cell))):
 		return false
 	_pressed_at = under
 	return _world.building.drag.start(held_piece(), cell)
