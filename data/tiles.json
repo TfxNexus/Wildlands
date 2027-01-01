@@ -384,5 +384,7 @@
 	{"id": 382, "name": "MARKET", "work": "market", "walkable": false, "terrain": 5, "biome": "", "map": "d8604c", "built": true, "object": {"sheet": "works", "row": 1, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
 	{"id": 383, "name": "GREAT_HALL", "work": "great_hall", "walkable": false, "terrain": 5, "biome": "", "map": "c05848", "built": true, "object": {"sheet": "works", "row": 2, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
 	{"id": 384, "name": "LIGHTHOUSE", "work": "lighthouse", "walkable": false, "terrain": 5, "biome": "", "map": "f4e4c0", "built": true, "object": {"sheet": "works", "row": 3, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
-	{"id": 385, "name": "DOCK", "slot": "cover", "dock": true, "walkable": true, "terrain": 5, "biome": "", "map": "b0875c", "built": true}
+	{"id": 385, "name": "DOCK", "slot": "cover", "dock": true, "walkable": true, "terrain": 5, "biome": "", "map": "b0875c", "built": true},
+	{"id": 386, "name": "BLACK_SAND", "till": "sand", "dig_next": "DIG_1", "block": "sand_block", "soil": ["sand_block", "gravel_block", "gravel_block"], "walkable": true, "terrain": 18, "biome": "volcano", "map": "4a4450"},
+	{"id": 387, "name": "LAVA_ROCK", "walkable": false, "terrain": 18, "biome": "volcano", "map": "7a4a3c", "object": {"sheet": "isle_things", "row": 0, "col": 0, "variants": 4, "solid": [20, 11, 2]}, "harvest": {"becomes": "BLACK_SAND", "sound": "mine", "tool": "mine", "missing_tool": "Need a pickaxe (C to craft)", "drops": [{"item": "basalt_chunk", "min": 1, "max": 2, "bonus": "mine"}, {"item": "coal", "min": 1, "max": 2, "chance": 0.35}, {"item": "ruby_rough", "min": 1, "max": 1, "chance": 0.05, "rarity": "rare"}]}}
 ]

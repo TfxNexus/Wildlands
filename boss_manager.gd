@@ -30,6 +30,23 @@ func alive() -> bool:
 	return is_instance_valid(boss) and not boss.is_queued_for_deletion()
 
 
+## What a swing or an arrow can hit.
+func targets() -> Array:
+	return boss.targets() if alive() else []
+
+
+## One that lives in the sea comes only there, to someone in a boat.
+func is_of_sea(id: String) -> bool:
+	return _defs.get(id, {}).has("sea")
+
+
+## Is this the deep sea, with room around for the kraken?
+func at_sea() -> bool:
+	var here: Vector2i = _world.world_to_cell(_world.player.position)
+	return _world.map != null and _world.player.boating and not GameState.diving and _world.level == 0 and _world.seabed.is_sea(here) \
+		and BuildTools.filled(Rect2i(-1, -1, 3, 3)).all(func(step: Vector2i) -> bool: return Kraken.is_deep(_world, here + step * 5))
+
+
 ## Calls a boss near the player. Returns true if it came.
 func summon(id: String) -> bool:
 	if not _defs.has(id) or _world.is_over():
@@ -37,6 +54,12 @@ func summon(id: String) -> bool:
 	if alive():
 		_world.hud.toast("One boss at a time")
 		return false
+	if is_of_sea(id):
+		if not at_sea():
+			_world.hud.toast("It lives in the deep. Call it from a boat, far out on the sea", 3.0)
+			return false
+		_spawn(id, _world.player.position)
+		return true
 	if _world.player.boating or _world.level > 0 or _world.survival.near_fire() or _world.survival.is_indoors():
 		_world.hud.toast("Summon it out in the open, away from fires", 2.0)
 		return false
@@ -53,7 +76,7 @@ func summon(id: String) -> bool:
 
 
 func _spawn(id: String, pos: Vector2) -> void:
-	boss = Boss.new()
+	boss = Kraken.new() if is_of_sea(id) else Boss.new()
 	boss.setup(_world, _defs[id])
 	boss.damage *= Difficulty.damage_scale(_world.difficulty_level())
 	boss.position = pos
@@ -87,11 +110,14 @@ func _on_died(who: Boss) -> void:
 ## Sends the boss away without a reward.
 func dismiss() -> void:
 	if alive():
-		boss.queue_free()
+		boss.leave()
 	boss = null
 
 
 func _process(_delta: float) -> void:
+	if alive() and boss is Kraken and (boss as Kraken).gone:
+		_world.hud.toast("The %s lets you go" % display_name(boss.def["id"]).to_lower(), 2.5)
+		dismiss()
 	if alive() and boss.position.distance_to(_world.player.position) > LEASH:
 		_world.hud.toast("%s lost interest" % display_name(boss.def["id"]), 2.0)
 		dismiss()

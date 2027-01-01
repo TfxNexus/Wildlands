@@ -7,6 +7,7 @@ const CHUNK := 16
 const CACHE_LIMIT := 200000  # cells; caches only save time, so they can be dropped any time
 
 var heights: Heights
+var chains: IslandChains
 var _caves: CaveGenerator
 var _seed: int
 var _rules: Dictionary
@@ -25,6 +26,7 @@ var _kept := {}    # cell -> true if its object stays
 
 func _init(world_seed: int, world_gen: int = 5) -> void:
 	_seed = world_seed
+	chains = IslandChains.new(world_seed, world_gen)
 	heights = Heights.new(self, world_seed, world_gen)
 	_caves = CaveGenerator.new(world_seed)
 	_caves.kinds = CaveKinds.new(world_seed, _wild)
@@ -124,6 +126,11 @@ func _raw_tile(cell: Vector2i) -> int:
 	var x := cell.x
 	var y := cell.y
 	var h := _height.get_noise_2d(x, y) * 0.8 + _continent.get_noise_2d(x, y) * 0.7 + 0.08
+	var chain := chains.near(cell)
+	var isle := -1
+	if not chain.is_empty():
+		h = chains.shaped(chain, cell, h)
+		isle = chains.isle_at(cell)
 	var tile: String = _rules["highest"]
 	for band: Dictionary in _rules["elevation"]:
 		if h < float(band["below"]):
@@ -132,7 +139,9 @@ func _raw_tile(cell: Vector2i) -> int:
 	var temp := warmth(cell)
 	var chance := WorldGenerator.cell_rand(_seed, cell, 7) % 100
 	var name := tile
-	if _rules["mountains"].has(tile):
+	if isle >= 0:
+		name = WorldGenerator._pick(_rules["isles"][IslandChains.NAMES[isle]].get(tile, []), tile, chance)
+	elif _rules["mountains"].has(tile):
 		name = WorldGenerator._pick(_rules["mountains"][tile], tile, chance)
 	elif _rules["beach"].has(tile) and temp >= float(_rules["biomes"][0]["temperature_below"]):
 		name = WorldGenerator._pick(_rules["beach"][tile], tile, chance)

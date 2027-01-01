@@ -71,20 +71,24 @@ static func _mean(art: Image, part: Rect2i) -> Color:
 	return Color(sum.x, sum.y, sum.z)
 
 
+static func _blends(terrain: int) -> bool:
+	return terrain > 0 and terrain <= LAST_WILD or terrain == TileArt.BLACK
+
+
 ## The material for the layer of one terrain, or null if it doesn't blend.
 func material_for(terrain: int) -> ShaderMaterial:
-	if terrain > LAST_WILD:
+	if not _blends(terrain):
 		return null
 	var paint := ShaderMaterial.new()
 	paint.shader = _shader
 	paint.set_shader_parameter("land", picture)
 	paint.set_shader_parameter("own", Vector3(_means[terrain].r, _means[terrain].g, _means[terrain].b))
-	paint.set_shader_parameter("lowest", terrain == TileArt.ORDER[0])
+	paint.set_shader_parameter("lowest", terrain in [TileArt.ORDER[0], TileArt.BLACK])
 	return paint
 
 
 func note(cell: Vector2i, terrain: int) -> void:
-	var colour := _means[terrain] if terrain > 0 and terrain <= LAST_WILD else Color(0, 0, 0, 0)
+	var colour := _means[terrain] if _blends(terrain) else Color(0, 0, 0, 0)
 	_image.set_pixel(cell.x & (SIZE - 1), cell.y & (SIZE - 1), colour)
 	_changed = true
 

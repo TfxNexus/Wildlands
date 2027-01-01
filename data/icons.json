@@ -734,5 +734,8 @@
 	"canoe",
 	"cargo_ship",
 	"sailing_boat",
-	"dock"
+	"dock",
+	"kraken_bait",
+	"kraken_ring",
+	"kraken_trophy"
 ]

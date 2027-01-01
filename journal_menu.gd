@@ -7,6 +7,7 @@ extends CanvasLayer
 signal toggled(open: bool)
 
 const NOWHERE := Vector2i.MAX
+const SHOWN := 5              # people of a village by name; the others when you point there
 const LIST := Vector2(206, 170)
 const PAPER := Vector2(214, 66)      # the picture of a place
 const LONGEST := 150                 # rows shown at once; the search finds the rest
@@ -317,7 +318,11 @@ func _now(one: Dictionary) -> void:
 		for made: Dictionary in _world.discoveries.homes_of(one["name"]):
 			living.append("%s (%s)" % [made["name"], made["person"]])
 		if not living.is_empty():
-			_line("Here live " + ", ".join(living) + ".")
+			var text := "Here live " + ", ".join(living.slice(0, SHOWN)) + (" and %d more." % (living.size() - SHOWN) if living.size() > SHOWN else ".")
+			var line := _note(_page, text, CraftMenu.TEXT_COLOR)
+			line.custom_minimum_size.x = PAPER.x
+			line.mouse_filter = Control.MOUSE_FILTER_STOP
+			line.tooltip_text = "\n".join(living)
 	elif type.ends_with(Discoveries.HOME):
 		var area := Vector2i((Vector2(picked) / Villages.SIZE).floor())
 		if not GameState.people.has(area):

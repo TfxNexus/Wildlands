@@ -21,7 +21,7 @@ const HIGH_RINGS := 22      # chunks looked at for a hill or a peak
 const PLACE_RINGS := 40       # areas of cave_places.gd
 const HOME_RINGS := 12       # areas of the map
 const HOME_MSEC := 4000      # and no longer than this in one go
-const PLACE_AREAS := 10       # areas of the map each way
+const PLACE_AREAS := [10, 20] # areas of the map each way: first the near ones, then further out
 const PLACE_MSEC := 6000
 const SITE_RINGS := 8          # areas searched around you for a landmark
 
@@ -322,6 +322,15 @@ func find_biome(biome: String) -> bool:
 			return false
 		_world.caves.toggle()
 		return true
+	if biome == "volcano":   # its sand, not the rock in the middle
+		if not _find_isles("fire isles"):
+			return false
+		var sand: int = TileDefs.id_of("BLACK_SAND")
+		for step in BuildTools.filled(Rect2i(-14, -14, 29, 29)):
+			if _world.map.generator.tile_at(_above() + step) == sand and _world.is_open(_above() + step):
+				teleport(_above() + step)
+				return true
+		return false
 	# start a little way out, so pressing again from inside a biome still moves you
 	for ring in range(8, SEARCH_REACH / SEARCH_STEP):
 		var points := ring * 6
@@ -351,7 +360,7 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + SurfacePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock", "reef", "sunken ship", "sea floor", "sea rocks", Beacons.KIND, "current"])
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + SurfacePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock", "reef", "sunken ship", "sea floor", "sea rocks", Beacons.KIND, "current"] + IslandChains.NAMES)
 	for one: Dictionary in Homes.people()["people"]:
 		found.append(String(one["id"]) + "'s home")
 	found.append("village")
@@ -525,6 +534,32 @@ func _find_seabed(kind: String) -> bool:
 	return true
 
 
+## Calls a boss. For one of the sea you first go far out on it, in a boat.
+func call_boss(id: String) -> bool:
+	if _world.bosses.is_of_sea(id) and not _world.bosses.alive() and not _world.bosses.at_sea():
+		var at: Vector2i = _world.seabed.nearest_deep(_above())
+		if at == Seabed.NOWHERE:
+			_world.hud.toast("No deep sea found")
+			return false
+		teleport(at)
+		_world.level = 0
+		_world.player.position = _world.cell_to_world(at)
+		GameState.boating = true
+		_world.player.set_boating(true)
+		_world.refresh_view()
+	return _world.bosses.summon(id)
+
+
+## On the biggest island of the nearest chain of a kind; once more from there for the next one.
+func _find_isles(kind: String) -> bool:
+	var at: Variant = _world.isles.nearest(_above(), kind)
+	if at == null:
+		_world.hud.toast("Island chains lie in new worlds only" if GameState.world_gen < IslandChains.GEN else "No %s found" % kind)
+		return false
+	teleport(at)
+	return true
+
+
 ## Beside the nearest shaft from the caves to the Deeps.
 func _find_shaft() -> bool:
 	var here := Levels.on(_above(), Levels.CAVES)
@@ -576,6 +611,8 @@ func find_site(type: String) -> bool:
 		return _find_cut(CUTS[type])
 	if type in ["reef", "sunken ship", "sea floor", "sea rocks", Beacons.KIND, "current"]:
 		return _find_seabed(type)
+	if type in IslandChains.NAMES:
+		return _find_isles(type)
 	if type == "deep shaft":
 		return _find_shaft()
 	if type == "cracked rock":
@@ -639,14 +676,25 @@ func _find_home(type: String) -> bool:
 ## One of the places on the surface that is near. The likely areas are worked out first, as that
 ## takes a while.
 func _find_surface(id: String) -> bool:
+	for i in PLACE_AREAS.size() if _world.map != null else 0:
+		var found: Variant = _look_for_place(id, PLACE_AREAS[i], PLACE_AREAS[i - 1] if i > 0 else -1)
+		if found != null:
+			return found
+	_world.hud.toast("None near here. New worlds have them", 2.0)
+	return false
+
+
+## True when it took you there, false when it ran out of time, null if there is none between `from`
+## and `to` areas away.
+func _look_for_place(id: String, to: int, from: int) -> Variant:
 	var here := _above()
 	var size := Landmarks.REGION * WorldMap.CHUNK
 	var center := Vector2i((Vector2(here) / size).floor())
 	var places: SurfacePlaces = _world.landmarks.places
 	var areas := []
-	for x in range(-PLACE_AREAS, PLACE_AREAS + 1 if _world.map != null else 0):
-		for y in range(-PLACE_AREAS, PLACE_AREAS + 1):
-			if places.wanted(center + Vector2i(x, y)) == id:
+	for x in range(-to, to + 1):
+		for y in range(-to, to + 1):
+			if maxi(absi(x), absi(y)) > from and places.wanted(center + Vector2i(x, y)) == id:
 				areas.append([Vector2(x, y).length(), center + Vector2i(x, y)])
 	areas.sort()
 	var until := Time.get_ticks_msec() + PLACE_MSEC
@@ -659,8 +707,7 @@ func _find_surface(id: String) -> bool:
 			if site["type"] == id and site.get("area") == entry[1] and not site["gone"] and Vector2(site["cell"] - here).length() > 8.0:
 				_visit(site["cell"])
 				return true
-	_world.hud.toast("None near here. New worlds have them", 2.0)
-	return false
+	return null
 
 
 ## To the first open ground below a cell.

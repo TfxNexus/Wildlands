@@ -602,6 +602,9 @@
 		{"id": "sponge", "name": "Sponge", "hide_empty": true, "info": "From deep water. Seals a diving helmet"},
 		{"id": "diving_mask", "name": "Diving mask", "max": 1, "slot": "head", "air": 25, "info": "25 more seconds of air", "hide_empty": true},
 		{"id": "diving_helmet", "name": "Diving helmet", "max": 1, "slot": "head", "defense": 2, "air": 80, "info": "80 more seconds of air", "hide_empty": true},
-		{"id": "flippers", "name": "Flippers", "max": 1, "slot": "feet", "swim": 0.4, "info": "Swim under water 40% faster", "hide_empty": true}
+		{"id": "flippers", "name": "Flippers", "max": 1, "slot": "feet", "swim": 0.4, "info": "Swim under water 40% faster", "hide_empty": true},
+		{"id": "kraken_bait", "name": "Kraken bait", "max": 1, "summons": "kraken", "info": "Right click far out at sea, from a boat, to call the kraken", "hide_empty": true},
+		{"id": "kraken_ring", "name": "Kraken's eye", "max": 1, "slot": "ring", "strength": 3, "hull_guard": 0.4, "info": "+3 damage, and your boat takes 40% less harm", "hide_empty": true},
+		{"id": "kraken_trophy", "name": "Kraken trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"}
 ]
 }

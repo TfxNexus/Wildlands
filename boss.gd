@@ -80,6 +80,15 @@ func _physics_process(delta: float) -> void:
 		_show("strike", 0.0)
 
 
+## What you can hit of it now.
+func targets() -> Array:
+	return [self]
+
+
+func leave() -> void:
+	queue_free()
+
+
 func _enter(phase: String) -> void:
 	_phase = phase
 	_clock = 0.0

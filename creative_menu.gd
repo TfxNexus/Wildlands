@@ -663,7 +663,7 @@ func _on_creature(id: String, kind: String) -> void:
 	if _removing:
 		_world.hud.toast("%d taken away" % _creative.clear_kind(id))
 	elif kind == "Bosses":
-		_travel(_world.bosses.summon.bind(id))
+		_travel(_creative.call_boss.bind(id))
 	else:
 		_creative.spawn(id)
 

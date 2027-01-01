@@ -48,7 +48,7 @@ const BESIDE: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)
 const DOWNS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 ## Plain ground for the cliffs and the ends of a ramp, where nothing may grow.
 const PLAIN := {"beach": "SAND", "grassland": "GRASS", "forest": "FOREST_FLOOR", "desert": "DESERT",
-	"snow": "SNOW", "swamp": "SWAMP", "mountains": "MOUNTAIN"}
+	"snow": "SNOW", "swamp": "SWAMP", "mountains": "MOUNTAIN", "volcano": "BLACK_SAND"}
 
 const NO_RAMP := [Vector2i.ZERO, 0, 0]
 
@@ -450,6 +450,9 @@ func prepare(chunk: Vector2i) -> bool:
 
 ## About how high the land is at a cell, from the noise alone: quick, without its water and edges.
 func roughly(cell: Vector2i) -> int:
+	var map: EndlessGenerator = _map.get_ref()
+	if map.chains.lowers(cell):
+		return 0
 	var relief := _low.get_noise_2d(cell.x, cell.y) * 0.13 + _continent.get_noise_2d(cell.x, cell.y) * 0.45 + _hills.get_noise_2d(cell.x, cell.y) * 0.5
 	return clampi(floori((relief - RIDGE_FROM) / RIDGE_STEP) + 1, 0, TOP)
 
@@ -468,6 +471,9 @@ func _raw_chunk(chunk: Vector2i) -> PackedInt32Array:
 			if flat or map.is_water(cell) or map.is_water(cell + Vector2i.ONE) \
 					or map.is_water(cell + Vector2i.RIGHT) or map.is_water(cell + Vector2i.DOWN):
 				out[i] = -1
+				continue
+			if map.chains.lowers(cell):   # no hills on small islands
+				out[i] = 0
 				continue
 			var relief := _low.get_noise_2d(cell.x, cell.y) * 0.13 + _continent.get_noise_2d(cell.x, cell.y) * 0.45 \
 				+ _hills.get_noise_2d(cell.x, cell.y) * 0.5

@@ -64,6 +64,7 @@ var bridges: Bridges
 var carts: Carts
 var boats: Boats
 var beacons: Beacons
+var isles: Isles
 var currents: Currents
 var boat_menu: BoatMenu
 var lifts: Lifts
@@ -229,6 +230,8 @@ func _ready() -> void:
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
 	seabed = Seabed.new(self)
 	beacons = Beacons.new(self)
+	isles = Isles.new(self)
+	add_child(isles)
 	currents = Currents.new(self)
 	seabed.add_child(currents)
 	add_child(beacons)
@@ -924,7 +927,7 @@ func _on_player_attacked(way: Vector2i = player.facing) -> int:
 	hits += water_life.attack(player.global_position, way, hit)
 	if bosses.alive():
 		var at := player.global_position
-		hits += Creature.hit_all([bosses.boss], at, at + Vector2(way).normalized() * EnemySpawner.ATTACK_REACH, EnemySpawner.ATTACK_RADIUS, hit)
+		hits += Creature.hit_all(bosses.targets(), at, at + Vector2(way).normalized() * EnemySpawner.ATTACK_REACH, EnemySpawner.ATTACK_RADIUS, hit)
 	return hits
 
 
@@ -935,8 +938,8 @@ func creatures() -> Array:
 	out.append_array(animals.animals())
 	if water_life != null:
 		out.append_array(water_life.hittable())
-	if bosses.alive():
-		out.append(bosses.boss)
+	if bosses != null:
+		out.append_array(bosses.targets())
 	return out
 
 

@@ -11,6 +11,8 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
 **The sea (3.1)**
+- **Island chains** far out at sea, in new worlds: snowy frost isles, green palm isles and black fire isles around a volcano. Each has two creatures that live nowhere else, from penguins to lava crabs.
+- **The kraken:** make a bait, sail far out and call it. Its arms rise from the foam and slam your boat; cut them, and shoot the head when it comes up. It leaves the Kraken's eye, pearls, gold and a trophy.
 - **Docks:** boards on posts that you drag out over the water. Put chests and torches on them and moor your boats beside them.
 - **Harbours look after your boats:** at the harbour or boat landing of your settlement one click unloads the hold into the town's chests, and a harbour mends your boats for free.
 - **Old lighthouses at sea**, on rocks that wreck boats. Bring resin and a torch to light one: it shows the sea around it, leads you to the next one and keeps sharks away.
@@ -25,7 +27,7 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - **Reach in from the raft or the shore:** right click takes seaweed, coral, shells and, with luck, a pearl from a giant clam. They grow back after some days.
 - **Sunken ships** lie on sandbanks. Each holds three hauls of cargo: ship fittings, metal, rope, sometimes gold.
 - **New things to make:** dried seaweed, compost from seaweed and shells, and a pearl ring that brings rare fish to any rod. Traders pay well for coral and pearls.
-- Creative mode: "Nearest reef", "Nearest sunken ship", "Nearest sea floor", "Nearest sea rocks", "Nearest sea lighthouse" and "Nearest current".
+- Creative mode: "Nearest reef", "Nearest sunken ship", "Nearest sea floor", "Nearest sea rocks", "Nearest sea lighthouse", "Nearest current" and the three kinds of isles.
 
 **Your own settlement (3.0)**
 - **Settlement banner:** plant it on open ground and the land around it is yours. It gets a name, which you can change, and a flag in one of six colours.

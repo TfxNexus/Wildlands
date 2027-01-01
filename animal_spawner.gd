@@ -29,9 +29,12 @@ func setup(world) -> void:
 
 ## A creature that lives in a biome, or "" if none does. In the caves and the Deeps every region
 ## has its own (D-121); caves without regions, as on old islands, have those marked "old_caves".
-func kind_for(biome: String, region: String = "") -> String:
+## So has every kind of island chain (D-150).
+func kind_for(biome: String, region: String = "", isle: String = "") -> String:
 	var kinds: Array = _defs.keys().filter(func(id: String) -> bool:
 		var def: Dictionary = _defs[id]
+		if isle != "":
+			return def.get("isle", "") == isle
 		return (def["biome"] == biome or biome in def.get("also", [])) and (not def.has("region") or (def["region"] == region if region != "" else def.has("old_caves"))))
 	return "" if kinds.is_empty() else String(kinds.pick_random())
 
@@ -76,7 +79,7 @@ func _process(delta: float) -> void:
 		cell = _world.world_to_cell(_world.player.global_position)  # a cell nothing can spawn on
 	if under and _world.lights.torch_lit(_world.cell_to_world(cell)):
 		return
-	var kind := kind_for(_world.biome_at(cell), region_at(cell))
+	var kind := kind_for(_world.biome_at(cell), region_at(cell), _world.isles.kind_at(cell))
 	if kind != "":
 		# only hunters come as elites
 		var elite: bool = _defs[kind]["behaviour"] != "flee" and Creature.roll_elite(_world.difficulty_level())

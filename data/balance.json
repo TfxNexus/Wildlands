@@ -18,6 +18,7 @@
 			"swamp": {"day": 56, "night_drop": 14},
 			"beach": {"day": 58, "night_drop": 14},
 			"desert": {"day": 86, "night_drop": 46},
+			"volcano": {"day": 74, "night_drop": 12},
 			"cave": {"day": 40, "night_drop": 0}
 		},
 		"fire_heat": 45, "fire_max": 60, "shelter_share": 0.5, "room_share": 0.8, "roof_share": 0.95, "shelter_tiles": 2.5, "ruin_tiles": 4.5

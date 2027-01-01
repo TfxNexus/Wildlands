@@ -112,7 +112,7 @@ def shelf(name, filling):
     return finish(out)
 
 
-TROPHIES = ["rabbit", "goat", "boar", "wolf", "shark", "great_boar", "slime_king"]
+TROPHIES = ["rabbit", "goat", "boar", "wolf", "shark", "great_boar", "slime_king", "kraken"]
 FURS = {
     "rabbit": ("3a2620", "5c4034", "80604a", "a48464", "c8aa86", "ecd8b8"),
     "goat": ("4a4450", "857c84", "b0a8a8", "d2ccc4", "ece8dc", "fffdf4"),
@@ -120,7 +120,8 @@ FURS = {
     "wolf": ("1e2434", "36405a", "55637e", "7c8ca4", "a8b6c6", "dde6ee"),
     "shark": ("1c3440", "2c5260", "47787f", "72a2a2", "a8c8c0", "e4f0e8"),
     "great_boar": ("1e0e16", "3a1a24", "562a34", "744048", "965c60", "ba8480"),
-    "slime_king": ("35164e", "57248a", "7c3cb4", "a45cd2", "c88cec", "ecc4ff")}
+    "slime_king": ("35164e", "57248a", "7c3cb4", "a45cd2", "c88cec", "ecc4ff"),
+    "kraken": ("2a1030", "521e46", "7a2e54", "a24860", "c86c6e", "eca294")}
 MORE = {"K": rgb("120c14"), "W": rgb("fffdf4"), "I": rgb("d8c8a0"), "O": rgb("ff7040"), "Y": rgb("ffd040"), "P": rgb("e08a80"), "H": rgb("8a6c3c"),
         "J": rgb("c8a868"), "R": rgb("8a2430"), "G": BRASS[1], "g": BRASS[2], "D": rgb("4a1018")}
 # the left half, 7 px, with the middle of the face on the right
@@ -131,7 +132,8 @@ HEADS = {
     "wolf": (".2.....", ".32....", ".3P2...", ".3PP322", ".333333", "..33343", "..3KY34", ".443344", "4544445", ".555455", "..4555K", "...555K", "....445"),
     "shark": ("....223", "..22333", ".233333", ".2K3333", "2333334", "23WRWRW", "2WRDDDD", "2RDDDDD", "2WDDDDD", "2RDDDDD", "3WRDDDD", ".3WRWRW", "..44444"),
     "great_boar": (".....RR", ".22.RRR", "23P2.RR", "2333223", ".233333", ".233334", "..3KO34", "W.23344", "WI23445", "WI22555", ".WII5PP", "..I255K", "....255"),
-    "slime_king": (".g..g..", ".G..G.g", ".GG.GGG", ".GgGGgR", "..GGGGG", "..34555", ".344444", ".34KK44", "3344KW4", "2333444", "23333KK", "2233333", ".222222")}
+    "slime_king": (".g..g..", ".G..G.g", ".GG.GGG", ".GgGGgR", "..GGGGG", "..34555", ".344444", ".34KK44", "3344KW4", "2333444", "23333KK", "2233333", ".222222"),
+    "kraken": (".3..233", ".33.344", "..33444", "...3444", "...2344", "...2344", "...2334", "..33333", ".344233", "..KYY33", "..YKY23", "..33334", ".3.3343", "34.343K", "3..3.3H", "33.3..3", ".3.33..")}
 
 
 def trophy(name):
@@ -164,7 +166,7 @@ def trophy(name):
 def main():
     rows = [[torch(i) for i in range(4)], [banner(i) for i in range(6)]] + [[shelf(name, i) for i in range(4)] for name in WOODS]
     rows.append([trophy(name) for name in TROPHIES])
-    sheet = Image.new("RGBA", (7 * 24, len(rows) * HIGH))
+    sheet = Image.new("RGBA", (len(TROPHIES) * 24, len(rows) * HIGH))
     for y, row in enumerate(rows):
         for x, cell in enumerate(row):
             sheet.paste(cell, (x * 24, y * HIGH))

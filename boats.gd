@@ -259,7 +259,7 @@ func takes(amount: float) -> bool:
 	var boat := mine()
 	if boat.is_empty() or GameState.diving:
 		return false
-	hurt(boat, amount)
+	hurt(boat, amount * (1.0 - _world.survival.worn_share("hull_guard")))
 	return true
 
 

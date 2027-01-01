@@ -1233,3 +1233,16 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **A lit lamp changes the sea for good:** the map around it, and no sharks. Rocks stay: you can see those.
 - **Currents carry, they never trap.** They are slower than any boat and never push you onto a rock hard enough to harm it. White lines show them, so nothing happens without a reason you can see. With a rod in hand you lie still, or fishing would be a fight.
 - **Rejected:** currents that change with the time of day (can't be learned), fuel that runs out (a chore far from home).
+
+## D-150: Islands worth the journey, and a boss you fight from a boat
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.1
+- **Context:** The sea had tools, wrecks and lighthouses, but no land that you can only reach by boat, and no fight of its own.
+- **A chain brings its own sea.** Only about a fifth of the land is water, so waiting for a big enough sea would make chains very rare. The generator lowers the land around them instead. This changes the map, so it needs `world_gen` 18; older worlds keep their land.
+- **Six islands on a bent line, all flat.** You see the next one from the last. Small hills would leave no room to walk.
+- **Three kinds, two creatures each, found nowhere else.** One harmless, one that fights. They give what is scarce on land (thick and scaly hide, basalt, rubies), not new materials, so nothing in the game depends on finding them.
+- **The kraken hits the boat, not you,** so the health of your boat and its plates matter. Every blow is shown a second before; a boat that keeps moving is hard to hit.
+- **Its arms can be cut.** A sword works as well as a bow, so you need no special weapon.
+- **It is called, like the other bosses.** Nobody loses a ship with a full hold by surprise.
+- **Rejected:** a kraken that roams by itself; hills and caves on the islands; a boss for each kind of island (one good fight first).

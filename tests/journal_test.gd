@@ -120,8 +120,11 @@ func _run() -> void:
 	var inside: Array = state.found.values().filter(func(one: Dictionary) -> bool: return String(one["type"]).ends_with("home"))
 	_check(inside.is_empty() and w.discoveries.homes_of(state.found[village]["name"]).size() >= 3, "its homes don't, the village knows them")
 
-	w.creative.find_site("farmer's home")
-	await _go(w.world_to_cell(w.player.position))
+	for who: String in ["farmer", "fisher", "smith", "healer", "trader", "explorer", "hermit", "guard"]:   # some live in the village
+		w.creative.find_site(who + "'s home")
+		await _go(w.world_to_cell(w.player.position))
+		if state.found.values().any(func(one: Dictionary) -> bool: return String(one["type"]).ends_with("home")):
+			break
 	inside = state.found.values().filter(func(one: Dictionary) -> bool: return String(one["type"]).ends_with("home"))
 	_check(not inside.is_empty() and inside[0]["name"] != "", "a lone home goes in with who lives there")
 

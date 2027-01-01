@@ -1,4 +1,5 @@
 [
 	{"id": "slime_king", "night": true, "name": "Slime King", "lure": "slime_crown", "hit_radius": 20, "hp": 90, "damage": 16, "speed": 26, "charge_speed": 100, "charge_every": 3.5, "minions": 3},
-	{"id": "great_boar", "name": "Great Boar", "lure": "boar_bait", "hit_radius": 22, "hp": 130, "damage": 22, "speed": 34, "charge_speed": 150, "charge_every": 3.0, "minions": 0}
+	{"id": "great_boar", "name": "Great Boar", "lure": "boar_bait", "hit_radius": 22, "hp": 130, "damage": 22, "speed": 34, "charge_speed": 150, "charge_every": 3.0, "minions": 0},
+	{"id": "kraken", "name": "Kraken", "sea": true, "lure": "kraken_bait", "hit_radius": 24, "hp": 220, "damage": 18, "speed": 0, "charge_speed": 0, "charge_every": 0, "minions": 0}
 ]

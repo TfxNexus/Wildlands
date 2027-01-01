@@ -11,7 +11,7 @@ const FLAME_MSEC := 130
 const TORCH := "torch"
 const BANNER := "banner"
 const SHELF := "shelf"
-const TROPHIES: Array[String] = ["rabbit_trophy", "goat_trophy", "boar_trophy", "wolf_trophy", "shark_trophy", "great_boar_trophy", "slime_king_trophy"]
+const TROPHIES: Array[String] = ["rabbit_trophy", "goat_trophy", "boar_trophy", "wolf_trophy", "shark_trophy", "great_boar_trophy", "slime_king_trophy", "kraken_trophy"]
 ## How many looks there are to go through with R, and what they are called.
 const LOOKS := {BANNER: ["Red", "Blue", "Green", "Golden", "Purple", "Grey"], SHELF: ["Books", "Jars", "Plants", "Treasure"]}
 

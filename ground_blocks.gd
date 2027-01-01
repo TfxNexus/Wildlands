@@ -31,7 +31,7 @@ static func is_block(id: String) -> bool:
 	if _grounds.is_empty():
 		for tile in TileDefs.names():
 			var block: String = TileDefs.get_def(TileDefs.id_of(tile)).get("block", "")
-			if block != "":
+			if block != "" and not _grounds.has(block):   # black sand gives sand too, but sand comes first
 				_grounds[block] = tile
 	return _grounds.has(id)
 

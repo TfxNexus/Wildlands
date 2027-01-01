@@ -57,6 +57,9 @@ ICONS = {
     "old quarry": "nnnnnn... n....N... n....s... nn..sss.. nN..sst.. n....t... ssst..... ssttsst.. ssttsstt.",
     "white lighthouse": "...RRR... hh.ggg.hh hhhgwghhh ...RRR... ...www... ...rrr... ...www... ..rrrrr.. .ttttttt.",
     "sea lighthouse": "...RRR... hh.ggg.hh hhhgwghhh ...RRR... ...www... ...rrr... ..wwwww.. .ttttttt. bBwbBbwBb",
+    "frost isles": "....w.... ...www... ..wwwww.. .wwwwwww. wwwwwwwww .ttttttt. bBwbBbwBb BbwBwBwbB .........",
+    "palm isles": "..ll.LL.. .lllLLLL. ll.nn.LL. l..nn..L. ...nn.... ..yyyyy.. .yyyyyyy. bBwbBbwBb BbwBwBwbB",
+    "fire isles": "....R.... ...RoR... ...nRn... ..nnonn.. ..nNRnn.. .nnnRnnn. nnNnonnNn bBwbBbwBb BbwBwBwbB",
     # people
     "home": "....r.... ...rrr..n ..rrrrr.n .rrrrrrrn rrrrrrrrr .yyyyyyy. .yNNybby. .yNNybby. .yNNyyyy.",
     "raiders": "s.......s ss.....ss .ss...ss. ..ss.ss.. ...srs... ..rr.rr.. nrr...rrn .nn...nn. n.n...n.n",

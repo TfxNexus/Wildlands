@@ -259,7 +259,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Diving down to the seabed, with air to manage (D-147)
 - [x] Boats: canoe, sailing boat, cargo ship; each can be upgraded and has health (D-148)
 - [x] Docks, harbours, lighthouses, currents (D-149)
-- [ ] Island chains with their own creatures; a sea boss
+- [x] Island chains with their own creatures; a sea boss (D-150)
 
 **Done when:** a sea journey is something you prepare for, and coming back with a full hold pays off.
 
