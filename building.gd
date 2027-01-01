@@ -6,7 +6,7 @@ extends RefCounted
 ## Items that can be placed, and the tile each one becomes.
 const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "door": "DOOR",
 	"floor": "FLOOR", "bed": "BED", "storage": "STORAGE", "furnace": "FURNACE", "torch": "TORCH",
-	"anvil": "ANVIL", "stepping_stones": "STEPPING_STONES", "boardwalk": "BOARDWALK", "cobbles": "COBBLES",
+	"anvil": "ANVIL", "stepping_stones": "STEPPING_STONES", "boardwalk": "BOARDWALK", "dock": "DOCK", "cobbles": "COBBLES",
 	"bricks": "BRICKS", "ladder": "LADDER", "stairs": "STAIRS", "rope": "HANGING_ROPE", "bridge": "BRIDGE", "mine_shaft": "MINE_SHAFT",
 	"rails": "RAILS", "mine_cart": "MINE_CART", "chest_cart": "CHEST_CART", "lift": "LIFT", "signpost": "SIGNPOST",
 	"hen_house": "HEN_HOUSE", "goat_shed": "GOAT_SHED", "trough": "TROUGH", "hive": "HIVE",
@@ -19,7 +19,7 @@ const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "doo
 static var PIECES: Dictionary = _all_pieces()
 ## Hits to break each piece by hand, so one stray swing doesn't wreck a base.
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
-	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4, "mine_shaft": 5,
+	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "dock": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4, "mine_shaft": 5,
 	"rails": 2, "mine_cart": 3, "chest_cart": 3, "lift": 5, "signpost": 2, "hen_house": 4, "goat_shed": 5, "trough": 3, "hive": 3, "cooking_pot": 3, "oven": 5, "drying_rack": 3,
 	"scarecrow": 2, "sprinkler": 3, "large_sprinkler": 4, "settlement_banner": 6, "guard_tower": 7, "spike_trap": 3, "sticky_trap": 2, "trading_post": 5, "boat_landing": 5, "harbour": 14, "market": 14, "great_hall": 14, "lighthouse": 14,
 	"window": 3, "halfwall": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
@@ -255,6 +255,10 @@ func why_not(id: String, cell: Vector2i) -> String:
 		return _world.works.spot_problem(id, cell)
 	if _world.works.at(cell) != Works.NONE:
 		return "The %s stands here" % String(Works.def(_world.works.piece_at(cell))["name"]).to_lower()
+	if id == Docks.ITEM:
+		return Docks.problem(_world, cell)
+	if Docks.is_dock(_world, cell) and Docks.holds(id) != "":
+		return Docks.holds(id)
 	if id == "boat_landing" and _world.trade.landing_problem(cell) != "":
 		return _world.trade.landing_problem(cell)
 	if id == "mine_shaft" and _world.caves.shaft_problem(cell) != "":
@@ -351,6 +355,8 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 		why = "Empty the chest first" if id == "storage" else "Empty it first"
 	elif id == "bridge" and _world.bridges.is_used(_world.bridges.whole(cell)):
 		why = "Someone is on it"
+	elif id == Docks.ITEM and not is_free(cell):
+		why = "Someone stands on it"
 	elif _world.world_to_cell(_world.player.position) == cell and not is_cover(id):
 		why = "Step out of it first"
 	else:

@@ -1221,3 +1221,15 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Five views, eight directions.** Sails turn less than the hull, so they never look like a thin line. A sail in front of you is thin around you.
 - **One page for all of it,** on the button you already use for things: right click the boat. It opens on open water too, so nobody has to search for it.
 - **Rejected:** wind (nothing in the game shows it yet; 3.4 brings weather), boats that hit each other (annoying in a harbour), harm while a boat lies at anchor (you would come home to a wreck).
+
+## D-149: The sea gets places to start from and places to reach
+
+- **Date:** 2027-01-01
+- **Status:** Accepted, built in 3.1
+- **Context:** Boats can go anywhere, but there was nowhere to moor them, and little reason to choose one way over another.
+- **A dock is a floor on the water,** not land. So everything that stands on a floor stands on a dock, and the sea below keeps its depth. It begins at the shore and grows board by board, which also keeps it from being a cheap bridge in the middle of nowhere.
+- **Harbours use what the town has already:** the boat landing and the harbour of 3.0, no new building. Unloading is one click, because carrying 45 slots by hand is no fun. Mending is the gift of the harbour alone, so the great work is worth it.
+- **Lighthouses are found, not built.** The town has one to build (D-144). Those at sea are old, dark and far apart; lighting one is the goal of a journey, and each names the next. They come from the seed, so old worlds have them.
+- **A lit lamp changes the sea for good:** the map around it, and no sharks. Rocks stay: you can see those.
+- **Currents carry, they never trap.** They are slower than any boat and never push you onto a rock hard enough to harm it. White lines show them, so nothing happens without a reason you can see. With a rod in hand you lie still, or fishing would be a fight.
+- **Rejected:** currents that change with the time of day (can't be learned), fuel that runs out (a chore far from home).

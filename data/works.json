@@ -8,7 +8,7 @@
 	"works": [
 		{"id": "harbour", "name": "Harbour", "icon": "harbour", "row": 0, "size": [7, 3], "solid": [[-55, -44, 110, 42]], "labour": 100,
 			"needs": {"wood": 120, "stone": 100, "rope": 20, "iron_ingot": 12},
-			"where": "Beside the water", "how": "Two more trade routes. Boats start here, and carry twice as much"},
+			"where": "Beside the water", "how": "Two more trade routes, and boats carry twice as much. Your own boats are mended here"},
 		{"id": "market", "name": "Market", "icon": "market", "row": 1, "size": [7, 5], "solid": [[-55, -76, 110, 30], [-52, -22, 30, 20], [22, -22, 30, 20], [-10, -30, 20, 15]], "labour": 100,
 			"parts": [[18, 0, 142, 111, -46], [67, 108, 93, 142, -14], [22, 104, 69, 156, -2], [91, 104, 138, 156, -2]],
 			"needs": {"stone": 120, "wood": 100, "cotton_cloth": 16, "copper_ingot": 10},

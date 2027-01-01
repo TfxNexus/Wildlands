@@ -189,6 +189,16 @@ func _add(cell: Vector2i, type: String, land: String, been: bool, fresh: Array[V
 	fresh.append(cell)
 
 
+## Something that isn't a site of landmarks.gd, such as a lighthouse at sea.
+func note(cell: Vector2i, type: String, been: bool) -> void:
+	if GameState.found.has(cell):
+		GameState.found[cell]["been"] = GameState.found[cell]["been"] or been
+		return
+	var fresh: Array[Vector2i] = []
+	_add(cell, type, "", been, fresh)
+	_say(fresh)
+
+
 ## The home with its door on a cell, or {}.
 func home_at(cell: Vector2i) -> Dictionary:
 	for made: Dictionary in _world.landmarks.homes.all.values():

@@ -108,13 +108,14 @@ static func _has_room(kept: Dictionary, cell: Vector2i, reach: Vector2) -> bool:
 static func water_depths(grid: Dictionary) -> Dictionary:
 	var water := TileDefs.id_of("WATER")
 	var sides: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	var dock := TileDefs.id_of("DOCK")   # water goes on under it
 	var depth := {}
 	var queue: Array[Vector2i] = []
 	for cell: Vector2i in grid:
-		if grid[cell] != water:
+		if grid[cell] != water and grid[cell] != dock:
 			continue
 		for side in sides:
-			if grid.get(cell + side, water) != water:
+			if not grid.get(cell + side, water) in [water, dock]:
 				depth[cell] = 1
 				queue.append(cell)
 				break
@@ -126,7 +127,7 @@ static func water_depths(grid: Dictionary) -> Dictionary:
 			continue
 		for side in sides:
 			var n := c + side
-			if grid.has(n) and grid[n] == water and not depth.has(n):
+			if grid.has(n) and (grid[n] == water or grid[n] == dock) and not depth.has(n):
 				depth[n] = int(depth[c]) + 1
 				queue.append(n)
 	return depth

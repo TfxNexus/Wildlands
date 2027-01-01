@@ -25,6 +25,7 @@ var _frame := Control.new()
 var _bar := ColorRect.new()
 var _facts := CraftMenu.text()
 var _hold: Button
+var _unload: Button
 var _repair: Button
 var _take: Button
 var _why := CraftMenu.text(HINT_COLOR)
@@ -85,10 +86,17 @@ func _ready() -> void:
 	back.add_child(_bar)
 	beside.add_child(back)
 	beside.add_child(_facts)
-	_hold = _button(beside, "Open the hold", func() -> void:
+	var both := HBoxContainer.new()
+	both.add_theme_constant_override("separation", 3)
+	beside.add_child(both)
+	_hold = _button(both, "Open the hold", func() -> void:
 		var of := boat
 		set_open(false)
 		_world.storage_menu.open_hold(of))
+	_hold.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_unload = _button(both, "Unload", func() -> void:
+		_world.boats.unload(boat)
+		refresh())
 	_repair = _button(beside, "", func() -> void:
 		_world.boats.repair(boat)
 		refresh())
@@ -167,7 +175,11 @@ func refresh() -> void:
 	_repair.disabled = share >= 1.0 or not _world.boats.can_pay(costs)
 	var why: String = _world.boats.why_keep(boat)
 	_take.disabled = why != ""
-	_why.text = why
+	var town: Vector2i = _world.boats.haven(boat)
+	_unload.visible = town != Trade.NONE
+	_unload.disabled = Boats.full_slots(boat) == 0
+	_unload.tooltip_text = "Into the chests of %s" % Trade.name_of(town) if town != Trade.NONE else ""
+	_why.text = "The harbour mends it" if share < 1.0 and _world.boats.is_cared_for(boat) else why
 	for part: String in _cards:
 		var card: Button = _cards[part]
 		var there: bool = part in boat["parts"]

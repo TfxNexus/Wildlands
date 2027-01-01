@@ -46,7 +46,7 @@ func _ready() -> void:
 static func fits(world: Node2D, cell: Vector2i) -> bool:
 	for x in range(-ROOM.x, ROOM.x + 1):
 		for y in range(-ROOM.y, ROOM.y + 1):
-			if not world._grid.has(cell + Vector2i(x, y)) or world.get_tile(cell + Vector2i(x, y)) != world.T.WATER or world.seabed.rock_at(cell + Vector2i(x, y)):
+			if not world._grid.has(cell + Vector2i(x, y)) or world.get_tile(cell + Vector2i(x, y)) != world.T.WATER or world.seabed.rock_at(cell + Vector2i(x, y)) or world.seabed.blocks(world.cell_to_world(cell + Vector2i(x, y))):
 				return false
 	return true
 

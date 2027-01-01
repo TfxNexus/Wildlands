@@ -566,14 +566,20 @@ func _light(cell: Vector2i) -> void:
 		return
 	var glow: PointLight2D = _world.lights.make_light(150.0, 1.0, Color(1.0, 0.86, 0.6))
 	glow.position = LAMP
-	var beam := PointLight2D.new()
-	beam.texture = _make_beam()
-	beam.texture_scale = BEAM * 2.0 / beam.texture.get_width()
-	beam.color = Color(1.0, 0.92, 0.72)
+	var beam := make_beam()
 	beam.position = Vector2(LAMP.x, -30)
 	for light: PointLight2D in [glow, beam]:
 		(_pictures[cell] as Node2D).add_child(light)
 	_lamps[cell] = [glow, beam]
+
+
+## Two beams from one lamp, which process() or beacons.gd turn.
+static func make_beam() -> PointLight2D:
+	var beam := PointLight2D.new()
+	beam.texture = _make_beam()
+	beam.texture_scale = BEAM * 2.0 / beam.texture.get_width()
+	beam.color = Color(1.0, 0.92, 0.72)
+	return beam
 
 
 static func _make_beam() -> Texture2D:

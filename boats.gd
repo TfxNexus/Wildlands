@@ -16,6 +16,8 @@ const LAUNCH := 7               # tiles: how far out a big boat may have to lie
 const STEP_OFF := 34.0          # px from the hull to the land you step on
 const MOST := 20                # in a save
 const LIGHT := 96.0             # px
+const HAVEN := 260.0           # px from a harbour or landing
+const CARE := 2.0               # seconds for 1 health in a harbour
 const UNDER := Color(0.55, 0.78, 1.0, 0.42)
 const SUNK := Color(0.76, 0.9, 0.96)
 const TILT := 0.16
@@ -24,6 +26,7 @@ var _world: Node2D
 var _shown := {}                # id -> Lying
 var _pause := 0.0               # after a bump
 var _leaks := false
+var _care := 0.0
 var _my_light: PointLight2D
 
 
@@ -104,7 +107,7 @@ static func _across(far: float) -> Array:
 
 func _is_free(at: Vector2) -> bool:
 	var cell: Vector2i = _world.cell_on(at, 0)
-	return _world.get_tile(cell) == _world.T.WATER and not _world.heights.is_cliff(cell) and not _world.seabed.is_rock(at)
+	return _world.get_tile(cell) == _world.T.WATER and not _world.heights.is_cliff(cell) and not _world.seabed.blocks(at)
 
 
 # --- Getting on and off ------------------------------------------------------------------------------
@@ -139,16 +142,7 @@ func launch(kind: String, cell: Vector2i) -> bool:
 		_world.hud.toast("You have too many boats")
 		return false
 	var size := Vector2(BoatDefs.def(kind)["half"][0], BoatDefs.def(kind)["half"][1])
-	var spot := Vector2.INF
-	var middle: Vector2 = _world.cell_to_world(cell)
-	for ring in range(0, LAUNCH):
-		for x in range(-ring, ring + 1):
-			for y in range(-ring, ring + 1):
-				var at := middle + Vector2(x, y) * 8.0
-				if maxi(absi(x), absi(y)) == ring and fits(at, size) and (spot == Vector2.INF or at.distance_to(middle) < spot.distance_to(middle)):
-					spot = at
-		if spot != Vector2.INF:
-			break
+	var spot := _free_spot(_world.cell_to_world(cell), size)
 	if spot == Vector2.INF:
 		_world.hud.toast("Not enough water here for a %s" % ItemDefs.display_name(kind).to_lower())
 		return false
@@ -158,6 +152,20 @@ func launch(kind: String, cell: Vector2i) -> bool:
 	_world.audio.play("splash")
 	board(boat)
 	return true
+
+
+## The closest place with room for a hull, INF if there is none.
+func _free_spot(middle: Vector2, size: Vector2) -> Vector2:
+	var spot := Vector2.INF
+	for ring in range(0, LAUNCH):
+		for x in range(-ring, ring + 1):
+			for y in range(-ring, ring + 1):
+				var at := middle + Vector2(x, y) * 8.0
+				if maxi(absi(x), absi(y)) == ring and fits(at, size) and (spot == Vector2.INF or at.distance_to(middle) < spot.distance_to(middle)):
+					spot = at
+		if spot != Vector2.INF:
+			break
+	return spot
 
 
 static func make(kind: String, at: Vector2, way: Vector2i) -> Dictionary:
@@ -173,6 +181,9 @@ static func make(kind: String, at: Vector2, way: Vector2i) -> Dictionary:
 
 func board(boat: Dictionary) -> void:
 	leave()
+	if not fits(boat["at"], BoatDefs.half(boat)):   # something was built there, or a rock is new
+		var spot := _free_spot(boat["at"], BoatDefs.half(boat))
+		boat["at"] = spot if spot != Vector2.INF else boat["at"]
 	_world.fishing.cancel()
 	_world.player.stand_up()
 	GameState.boating = true
@@ -314,7 +325,7 @@ func can_pay(inputs: Dictionary) -> bool:
 	return Crafting.costless or not Crafting._bill(_bill(inputs), _world.inventory, 1).is_empty()
 
 
-func _pay(inputs: Dictionary) -> bool:
+func pay(inputs: Dictionary) -> bool:
 	if not can_pay(inputs):
 		_world.hud.toast("Not enough materials")
 		return false
@@ -326,7 +337,7 @@ func _pay(inputs: Dictionary) -> bool:
 
 
 func repair(boat: Dictionary) -> bool:
-	if boat["health"] >= BoatDefs.most_health(boat) or not _pay(BoatDefs.data()["repair"]["inputs"]):
+	if boat["health"] >= BoatDefs.most_health(boat) or not pay(BoatDefs.data()["repair"]["inputs"]):
 		return false
 	boat["health"] = minf(BoatDefs.most_health(boat), boat["health"] + float(BoatDefs.data()["repair"]["part"]))
 	_leaks = boat["health"] < BoatDefs.most_health(boat) * LOW
@@ -336,7 +347,7 @@ func repair(boat: Dictionary) -> bool:
 
 
 func build_in(boat: Dictionary, part: String) -> bool:
-	if part in boat["parts"] or not _pay(BoatDefs.def(boat["kind"])["parts"][part]["inputs"]):
+	if part in boat["parts"] or not pay(BoatDefs.def(boat["kind"])["parts"][part]["inputs"]):
 		return false
 	boat["parts"].append(part)
 	if part == "room":
@@ -349,6 +360,60 @@ func build_in(boat: Dictionary, part: String) -> bool:
 	_world.audio.play("craft")
 	_world.stats.changed.emit()
 	return true
+
+
+## The town whose harbour or landing a boat lies at, or NONE.
+func haven(boat: Dictionary) -> Vector2i:
+	for town: Vector2i in GameState.settlements:
+		var stand := Trade.stand(town, "boat")
+		if stand != Trade.NONE and _world.cell_to_world(stand).distance_to(boat["at"]) <= HAVEN:
+			return town
+	return Trade.NONE
+
+
+## A finished harbour looks after the boats that lie there.
+func is_cared_for(boat: Dictionary) -> bool:
+	var town := haven(boat)
+	return town != Trade.NONE and Works.has(town, "harbour")
+
+
+## Mends boats in a harbour, also while you are away or asleep.
+func advance(seconds: float) -> void:
+	_care += seconds
+	if _care < CARE:
+		return
+	var much := floorf(_care / CARE)
+	_care -= much * CARE
+	for boat in GameState.boats:
+		if not boat["sunk"] and boat["health"] < BoatDefs.most_health(boat) and is_cared_for(boat):
+			boat["health"] = minf(BoatDefs.most_health(boat), boat["health"] + much)
+			if boat["id"] == GameState.boat:
+				_leaks = boat["health"] < BoatDefs.most_health(boat) * LOW
+				_world.stats.changed.emit()
+
+
+## Brings the hold into the chests of the town it lies at. Returns how many things went.
+func unload(boat: Dictionary) -> int:
+	var town := haven(boat)
+	if town == Trade.NONE:
+		return 0
+	_world.settlers.look(town)   # also a chest you put down just now
+	var went := 0
+	var hold: Array = boat["hold"]
+	for i in hold.size():
+		if hold[i] == null:
+			continue
+		var some: int = _world.settlers.store(town, hold[i][0], hold[i][1], hold[i][2])
+		went += some
+		hold[i][1] -= some
+		if hold[i][1] <= 0:
+			hold[i] = null
+	var left := full_slots(boat)
+	_world.hud.toast("The chests of %s take none of it" % Trade.name_of(town) if went == 0 else "%d brought into %s%s" % [went, Trade.name_of(town), ", the rest didn't fit" if left > 0 else ""], 2.5)
+	if went > 0:
+		_world.audio.play("craft")
+		_world.stats.changed.emit()
+	return went
 
 
 ## Why you can't take your boat out of the water, "" if you can.

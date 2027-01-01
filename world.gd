@@ -63,6 +63,8 @@ var inside: Interior        # tunnels in the hills
 var bridges: Bridges
 var carts: Carts
 var boats: Boats
+var beacons: Beacons
+var currents: Currents
 var boat_menu: BoatMenu
 var lifts: Lifts
 var hazards: Hazards
@@ -226,6 +228,10 @@ func _ready() -> void:
 	player.set_boat(boats.mine() if player.boating else {})
 	ViewZoom.watch(get_tree().root)  # before anything is drawn or spawned
 	seabed = Seabed.new(self)
+	beacons = Beacons.new(self)
+	currents = Currents.new(self)
+	seabed.add_child(currents)
+	add_child(beacons)
 	_chunks = ChunkRenderer.new(self)
 	inside.start()
 	storeys.start()
@@ -443,6 +449,7 @@ func _process(delta: float) -> void:
 	kitchen.advance(delta * creative.growth)
 	settlers.advance(delta * creative.growth)
 	trade.advance(delta * creative.growth)
+	boats.advance(delta * creative.growth)
 	blocks.update()
 	blocks.creep(delta * creative.growth)
 	if fishing.active and ((not controls.mouse_aim and target_cell() != fishing.cell) or player.position.distance_to(fishing.position) > 2.0):
@@ -592,13 +599,23 @@ func water_depth(cell: Vector2i) -> int:
 	return int(_depth.get(cell, 99))
 
 
+## Water, also where a dock stands over it.
+func is_wet(cell: Vector2i) -> bool:
+	return get_tile(cell) == T.WATER or Docks.is_dock(self, cell)
+
+
+## For chunk_renderer.gd, which must not depend on docks.gd.
+func dock_picture(cell: Vector2i) -> Vector2i:
+	return Docks.picture(self, cell)
+
+
 func _measure_depth(cell: Vector2i) -> int:
-	if get_tile(cell) != T.WATER:
+	if not is_wet(cell):
 		return 99
 	for reach in range(1, 4):
 		for x in range(-reach, reach + 1):
 			var y := reach - absi(x)
-			if get_tile(cell + Vector2i(x, y)) != T.WATER or get_tile(cell + Vector2i(x, -y)) != T.WATER:
+			if not is_wet(cell + Vector2i(x, y)) or not is_wet(cell + Vector2i(x, -y)):
 				return reach
 	return 99
 
@@ -763,7 +780,7 @@ func can_stand(world_pos: Vector2, minds_rocks: bool = true) -> bool:
 	if player.diving:
 		return diving.can_swim(cell) or diving.can_land(cell)
 	if player.boating:
-		return get_tile(cell) == T.WATER and not heights.is_cliff(cell) and not (minds_rocks and seabed.is_rock(world_pos))
+		return get_tile(cell) == T.WATER and not heights.is_cliff(cell) and not (minds_rocks and seabed.blocks(world_pos))
 	return TileDefs.is_walkable(get_tile(cell)) and not heights.is_cliff(cell)
 
 

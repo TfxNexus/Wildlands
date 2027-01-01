@@ -87,6 +87,8 @@ func _process(delta: float) -> void:
 		# one look at the size of this water per spawn, as the search can be long
 		var water := "sea" if _world._actions.reaches_open_sea(cell) else "pond"
 		var choices := options(water, _world.water_depth(cell))
+		if _world.beacons.shines_on(cell):   # no sharks in the light of a lighthouse
+			choices = choices.filter(func(e: Dictionary) -> bool: return e["behaviour"] != "chase")
 		if rises:
 			choices = choices.filter(func(e: Dictionary) -> bool: return e["behaviour"] == "shoal")
 		var kind := pick(choices)

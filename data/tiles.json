@@ -383,5 +383,6 @@
 	{"id": 381, "name": "HARBOUR", "work": "harbour", "walkable": false, "terrain": 5, "biome": "", "map": "6a8cc8", "built": true, "object": {"sheet": "works", "row": 0, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
 	{"id": 382, "name": "MARKET", "work": "market", "walkable": false, "terrain": 5, "biome": "", "map": "d8604c", "built": true, "object": {"sheet": "works", "row": 1, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
 	{"id": 383, "name": "GREAT_HALL", "work": "great_hall", "walkable": false, "terrain": 5, "biome": "", "map": "c05848", "built": true, "object": {"sheet": "works", "row": 2, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
-	{"id": 384, "name": "LIGHTHOUSE", "work": "lighthouse", "walkable": false, "terrain": 5, "biome": "", "map": "f4e4c0", "built": true, "object": {"sheet": "works", "row": 3, "col": 3, "variants": 1, "solid": [16, 8, 1]}}
+	{"id": 384, "name": "LIGHTHOUSE", "work": "lighthouse", "walkable": false, "terrain": 5, "biome": "", "map": "f4e4c0", "built": true, "object": {"sheet": "works", "row": 3, "col": 3, "variants": 1, "solid": [16, 8, 1]}},
+	{"id": 385, "name": "DOCK", "slot": "cover", "dock": true, "walkable": true, "terrain": 5, "biome": "", "map": "b0875c", "built": true}
 ]

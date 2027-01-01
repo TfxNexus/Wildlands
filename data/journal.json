@@ -4,6 +4,7 @@
 		"village": {"name": "Village", "group": "People", "about": "Houses round a square with a well.", "good": "Trade, requests and gifts"},
 		"ruin": {"name": "Old ruin", "group": "Places", "about": "Broken walls. Wake the rune stones round them in the right order.", "good": "An old building plan and treasure, once"},
 		"wreck": {"name": "Shipwreck", "group": "Places", "about": "A ship that the sea threw on the beach.", "good": "Salvage from the ship"},
+		"sea lighthouse": {"name": "Old lighthouse at sea", "group": "Places", "about": "A lighthouse on a rock in the sea, among others that wreck boats.", "good": "Light its lamp: it shows the sea around and keeps sharks away"},
 		"waterfall": {"name": "Waterfall", "group": "Places", "about": "A river falls down a cliff here.", "good": "Fresh water, and a sign to find your way by"},
 		"cave": {"name": "Mine head", "group": "Ways down", "about": "A shaft with a wooden frame over it.", "good": "A way down into the caves"},
 		"sinkhole": {"name": "Sinkhole", "group": "Ways down", "about": "The ground fell in and left a hole with a rope.", "good": "A way down into the caves"},

@@ -351,7 +351,7 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + SurfacePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock", "reef", "sunken ship", "sea floor", "sea rocks"])
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + SurfacePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock", "reef", "sunken ship", "sea floor", "sea rocks", Beacons.KIND, "current"])
 	for one: Dictionary in Homes.people()["people"]:
 		found.append(String(one["id"]) + "'s home")
 	found.append("village")
@@ -506,13 +506,15 @@ func _find_cracks() -> bool:
 
 ## On a raft beside the nearest sunken ship or over the nearest coral reef, or under water in deep sea.
 func _find_seabed(kind: String) -> bool:
-	var at: Vector2i = _world.seabed.nearest_deep(_above()) if kind == "sea floor" else _world.seabed.nearest_rocks(_above()) if kind == "sea rocks" else _world.seabed.nearest(kind, _above())
+	var at: Vector2i = _world.seabed.nearest_deep(_above()) if kind == "sea floor" else _world.seabed.nearest_rocks(_above()) if kind == "sea rocks" else _world.beacons.nearest(_above()) if kind == Beacons.KIND else _world.currents.nearest(_above()) if kind == "current" else _world.seabed.nearest(kind, _above())
 	if at == Seabed.NOWHERE:
 		_world.hud.toast("No %s found" % kind)
 		return false
 	teleport(at)
 	if kind in ["sunken ship", "sea rocks"]:
 		at += Vector2i(0, 2)
+	elif kind == Beacons.KIND:
+		at += Vector2i(0, 3)
 	_world.level = 0
 	_world.player.position = _world.cell_to_world(at)
 	GameState.boating = true
@@ -572,7 +574,7 @@ func find_site(type: String) -> bool:
 		return _find_region(CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES), _world.deep_regions, Levels.DEEPS)
 	if CUTS.has(type):
 		return _find_cut(CUTS[type])
-	if type in ["reef", "sunken ship", "sea floor", "sea rocks"]:
+	if type in ["reef", "sunken ship", "sea floor", "sea rocks", Beacons.KIND, "current"]:
 		return _find_seabed(type)
 	if type == "deep shaft":
 		return _find_shaft()

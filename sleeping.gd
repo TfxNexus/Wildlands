@@ -70,6 +70,7 @@ func pass_night() -> void:
 	_world.kitchen.advance(left)
 	_world.settlers.advance(left)
 	_world.trade.advance(left)
+	_world.boats.advance(left)
 	_world.blocks.creep(left)
 	_world.clock.advance(left)  # last: dawn sends the slimes away and saves the game
 

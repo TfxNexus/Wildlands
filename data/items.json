@@ -122,6 +122,7 @@
 		{"id": "rock_block", "name": "Rocky ground", "hide_empty": true, "info": "Right click to lay it"},
 		{"id": "stone_block", "name": "Stone ground", "hide_empty": true, "info": "Right click to lay it"},
 		{"id": "stepping_stones", "name": "Stepping stones", "hide_empty": true, "info": "Flat stones to walk on. The ground shows between them"},
+		{"id": "dock", "name": "Dock", "hide_empty": true, "info": "Boards over the water. Hold right click and drag out from the shore"},
 		{"id": "boardwalk", "name": "Boardwalk", "hide_empty": true, "info": "Weathered planks for a path"},
 		{"id": "ladder", "name": "Ladder", "hide_empty": true, "info": "A way up any edge of a hill. Slow, and creatures can't climb it"},
 		{"id": "stairs", "name": "Stairs", "hide_empty": true, "info": "A quick way up any edge of a hill. Creatures can use it too"},

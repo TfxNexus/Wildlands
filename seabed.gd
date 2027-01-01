@@ -265,7 +265,8 @@ func is_sea(cell: Vector2i) -> bool:
 # --- Rocks that stick out ---------------------------------------------------------------------
 
 func rock_at(cell: Vector2i) -> bool:
-	if _world.map == null or Levels.of(cell) != 0 or _reef.get_noise_2d(cell.x, cell.y) < ROCKS or not _stands_out(cell, 2) or _rand(cell, 52) % 100 >= 45:
+	if _world.map == null or Levels.of(cell) != 0 or not _stands_out(cell, 2) or _rand(cell, 52) % 100 >= 45 \
+			or (_reef.get_noise_2d(cell.x, cell.y) < ROCKS and not _world.beacons.has_rocks(cell)) or _world.beacons.is_free(cell):
 		return false
 	if not _is_rock.has(cell):
 		_is_rock[cell] = _world.get_tile(cell) == _world.T.WATER and _world.water_depth(cell) >= ROCK_DEPTH and is_sea(cell) \
@@ -285,6 +286,11 @@ func is_rock(at: Vector2) -> bool:
 				if away.x < ROCK_BODY.x and away.y < ROCK_BODY.y:
 					return true
 	return false
+
+
+## Does something stick out of the water here? A lighthouse stops you, but does no harm.
+func blocks(at: Vector2) -> bool:
+	return is_rock(at) or (_world.map != null and _world.level == 0 and _world.beacons.is_in(at))
 
 
 func _draw_rocks(chunk: Vector2i) -> void:

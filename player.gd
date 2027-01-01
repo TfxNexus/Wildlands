@@ -650,6 +650,8 @@ func _physics_process(delta: float) -> void:
 		_drift = _drift.move_toward(dir * SPEED * _boat.pace * speed_scale * cheat_speed, SPEED * _boat.grip * cheat_speed * delta)
 		step = _drift * delta
 	var world := get_parent()
+	if boating and not noclip and not dead:
+		step += world.currents.push() * SPEED * cheat_speed * delta
 	if aim != Vector2i.ZERO and not dead and not locked:
 		facing = aim
 	var before := position
@@ -677,7 +679,7 @@ func _physics_process(delta: float) -> void:
 	if diving:
 		_swim(dir, delta)
 	elif boating:
-		_ride(dir, position != before, delta)
+		_ride(dir, position != before and (dir != Vector2.ZERO or _drift.length() > 4.0), delta)
 	elif position != before:
 		walked.emit(position.distance_to(before) / 16.0)
 

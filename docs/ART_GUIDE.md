@@ -39,6 +39,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../sea_floor.png` | 256×128 | The ground under water, two pieces that repeat without a seam: pale sand, dark silt. `diving.gd` mixes them by how much light gets down. `tools/draw_diving.py` (also the icons of the gear) |
 | `../boat_<kind>.png` | 5 × 7 cells of 56, 88 or 120 px | A boat from five sides (right, down right, down, up right, up; the rest are mirrored), a row for each layer: foam, hull, near side, both with copper plates, sail up, sail rolled up. The middle of the water line lies `seat` px above the lower edge (`data/boats.json`). `tools/draw_boats.py` |
 | `../sea_rocks.png` | 192×112 | 48 x 56 px cells: four rocks in the sea, two steps of foam. `tools/draw_boats.py` |
+| `../docks.png` | 256×160 | Cells of 16×40: a column for each set of sides that go on (1 up, 2 right, 4 down, 8 left), four looks. The boards are rows 8 to 23; above stand mooring posts, below are the beam, posts and shade. `tools/draw_docks.py` |
+| `../sea_lighthouse.png` | 224×336 | Cells of 112×168: lamp out, lamp lit; two steps of foam. `tools/draw_docks.py` |
 | `../shoal.png` | 64×272 | Pale sand under water, laid out like `water.png` (run it again when the deep patches there change). `tools/draw_seabed.py` |
 | `../cave_plants.png` | 96×288 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
 | `../prison.png` | 32×32 | 16×32 px cells: a piece of prison bars that joins its neighbours, an open cell door (`draw_prison.py`) |

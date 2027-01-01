@@ -258,7 +258,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Seabed you can see through clear water: sand, weed, coral, wrecks; things to collect from the boat (D-146)
 - [x] Diving down to the seabed, with air to manage (D-147)
 - [x] Boats: canoe, sailing boat, cargo ship; each can be upgraded and has health (D-148)
-- [ ] Docks, harbours, lighthouses, currents
+- [x] Docks, harbours, lighthouses, currents (D-149)
 - [ ] Island chains with their own creatures; a sea boss
 
 **Done when:** a sea journey is something you prepare for, and coming back with a full hold pays off.

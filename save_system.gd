@@ -341,6 +341,9 @@ static func _check(data: Variant) -> String:
 	var bottom: Variant = data.get("seabed", [])   # optional (3.1)
 	if typeof(bottom) != TYPE_ARRAY or not bottom.all(func(row: Variant) -> bool: return _is_row(row, 4)):
 		return DAMAGED
+	var lamps: Variant = data.get("beacons", [])   # optional (3.1)
+	if typeof(lamps) != TYPE_ARRAY or not lamps.all(func(row: Variant) -> bool: return _is_row(row, 2)):
+		return DAMAGED
 	var works: Variant = data.get("works", [])   # optional (3.0)
 	if typeof(works) != TYPE_ARRAY or not works.all(_is_work):
 		return DAMAGED

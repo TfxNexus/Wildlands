@@ -34,7 +34,7 @@ static func can_drag(piece: String) -> bool:
 	if not Building.PIECES.has(piece):
 		return false
 	var shape := piece.get_slice("_", piece.get_slice_count("_") - 1)
-	return shape in ["wall", "halfwall", "fence", "floor", "table", "counter", "bench", "rails"]
+	return shape in ["wall", "halfwall", "fence", "floor", "table", "counter", "bench", "rails", "dock"]
 
 
 func is_active() -> bool:
@@ -118,10 +118,19 @@ func _look() -> void:
 		var state := BAD
 		if _stays(cell):
 			state = SAME
-		elif _world.building.can_place(id, cell):
+		elif _world.building.can_place(id, cell) or (id == Docks.ITEM and Docks.problem(_world, cell, _held_up()) == ""):
 			state = OK if left > 0 else SHORT
 			left -= 1
 		_plan[cell] = state
+
+
+## The boards of this drag that are sure to go in: others can follow them.
+func _held_up() -> Dictionary:
+	var out := {}
+	for cell: Vector2i in _plan:
+		if _plan[cell] != BAD:
+			out[cell] = true
+	return out
 
 
 # --- A whole house (hammer.gd) -------------------------------------------------------------
@@ -342,6 +351,8 @@ func _take_back(made: Dictionary) -> bool:
 	if _world.data.at(cell) != made["after"] or Levels.of(cell) != Levels.of(_world.world_to_cell(_world.player.position)) \
 			or (made["before"].is_empty() and _world.world_to_cell(_world.player.position) == cell):
 		return false     # something else happened there since, or you are on another level
+	if made["id"] == Docks.ITEM and not _world.building.is_free(cell):
+		return false     # someone would fall in
 	if _world.cell_to_world(cell).distance_to(_world.player.position) > FAR * TileArt.TILE:
 		return false
 	if not GameState.storage.get(cell, {}).is_empty():

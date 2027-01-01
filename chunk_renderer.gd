@@ -551,6 +551,9 @@ func _lay_ground(cell: Vector2i, def: Dictionary, onto: Sheets) -> void:
 
 ## A floor or path. Paths have an edge on the sides where nothing is laid.
 func _draw_cover(cell: Vector2i, onto: Sheets = _open) -> void:
+	if TileDefs.get_def(_world.cover_at(cell)).has("dock"):
+		onto.decor.set_cell(Levels.flat(cell), 6, _world.dock_picture(cell))
+		return
 	onto.decor.set_cell(Levels.flat(cell), 4 if TileDefs.get_def(_world.cover_at(cell)).has("cover") else 2, _cover_at(cell))
 
 

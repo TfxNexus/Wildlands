@@ -65,6 +65,7 @@ var look := {}           # how you look: names from data/characters.json (charac
 var diving := false      # under water (diving.gd); then boating is true as well
 var boating := false     # on the raft or a boat (endless map)
 var boats: Array[Dictionary] = []   # yours, wherever they lie (boats.gd)
+var beacons: Array[Vector2i] = []    # lighthouses at sea that you lit (beacons.gd)
 var boat := 0            # the one you are on, 0 on the raft
 var riding := false      # in a mine cart (carts.gd)
 var creative := false    # creative mode (creative.gd)
@@ -133,6 +134,7 @@ func new_run() -> void:
 	island = 1
 	boating = false
 	boats = []
+	beacons = []
 	boat = 0
 	diving = false
 	riding = false
@@ -233,6 +235,7 @@ func save_game() -> bool:
 		"diving": diving,
 		"boats": Boats.to_rows(),
 		"boat": boat,
+		"beacons": Beacons.to_rows(),
 		"air": stats.air,
 		"riding": riding,
 		"slots": inventory.layout(),
@@ -389,6 +392,7 @@ func load_game() -> String:
 	diving = boating and bool(data.get("diving", false))  # optional (3.1)
 	stats.air = clampf(float(data.get("air", stats.air)), 0.0, 1000.0)
 	boats = Boats.from_rows(data.get("boats", []))   # optional (3.1)
+	beacons = Beacons.from_rows(data.get("beacons", []))
 	boat = int(data.get("boat", 0)) if boating and not diving else 0
 	riding = bool(data.get("riding", false))  # optional (2.7)
 	creative = bool(data.get("creative", false))

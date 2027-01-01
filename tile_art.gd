@@ -172,6 +172,14 @@ static func decor_tileset() -> TileSet:
 		for y in CaveRegions.NAMES.size() - 1 + CaveRegions.DEEP_NAMES.size():
 			lying.create_tile(Vector2i(x, y))
 	tiles.add_source(lying, 5)
+	var docks := TileSetAtlasSource.new()  # source 6: docks, with their posts below the tile (docks.gd)
+	docks.texture = load("res://assets/art/docks.png")
+	docks.texture_region_size = Vector2i(16, 40)
+	for x in 16:
+		for y in 4:
+			docks.create_tile(Vector2i(x, y))
+			docks.get_tile_data(Vector2i(x, y), 0).texture_origin = Vector2i(0, -4)
+	tiles.add_source(docks, 6)   # the numbers stand here: docks.gd loads too late for some scripts
 	return tiles
 
 
