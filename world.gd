@@ -293,6 +293,9 @@ func _ready() -> void:
 	craft_menu.near_oven = survival.near_oven
 	craft_menu.near_core_forge = survival.near_core_forge
 	craft_menu.setup(inventory)
+	var pinned := PinnedRecipe.new(inventory)
+	pinned.ready_now.connect(func(named: String) -> void: hud.toast("You have everything for: %s. %s opens crafting" % [named, Keybinds.name_of("craft")], 3.0))
+	hud.add_below_map(pinned)
 	craft_menu.toggled.connect(_on_craft_menu_toggled)
 	craft_menu.craft_requested.connect(_actions.craft)
 	# after the other menus, so it hears Esc and C first

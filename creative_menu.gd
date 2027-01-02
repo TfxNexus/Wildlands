@@ -2,44 +2,68 @@ class_name CreativeMenu
 extends CanvasLayer
 ## The creative panel (B, or from the Esc menu). Mouse driven. UI only: see creative.gd,
 ## build_tools.gd and showrooms.gd. Every list comes from the data files, so new items, tiles,
-## creatures and places appear by themselves (D-063).
+## creatures and places appear by themselves (D-063). Things to try are in creative_tries.gd.
+## The window keeps its size on every page, and its last line explains what you point at (D-166).
 
 signal toggled(open: bool)
 
-const TABS := ["Things", "Build", "Life", "World", "Go", "Tests", "You"]
-## The first two are the same everywhere. A tab without a list here has no filter.
+const TABS := ["Items", "Build", "Blueprints", "Creatures", "World", "Travel", "Try out", "Cheats"]
+## What you do on each page, said at the bottom until you point at something.
+const ABOUT := {
+	"Items": "Click a thing to put it in your bag. Right click marks it with a star.",
+	"Build": "Click a tile, then draw with the mouse in the world. Right click marks it with a star.",
+	"Blueprints": "Put down whole buildings, or save your own to use again.",
+	"Creatures": "Click a creature and it appears next to you. Right click marks it with a star.",
+	"World": "Change the time, the weather and how the world behaves. All of it is normal again after loading.",
+	"Travel": "Click a place and you are there: the nearest one. You can also click on the map (%s).",
+	"Try out": "Click a line and it happens right where you stand.",
+	"Cheats": "What you can do that a normal player can't. Click a line to switch it.",
+}
+## The first three are the same everywhere. A page without a list here has no filter.
 const KINDS := {
-	"Things": ["All", "Starred", "Tools", "Wear", "Food", "Build", "Home", "Other"],
-	"Build": ["All", "Starred", "Ground", "Nature", "Caves", "Hazards", "Floors", "Walls", "Home", "Camp"],
-	"Life": ["All", "Starred", "Night", "Land", "Caves", "Deeps", "Core", "Water", "People", "Bosses"],
+	"Items": ["All", "Starred", "Recent", "Tools", "Wear", "Food", "Build", "Home", "Other"],
+	"Build": ["All", "Starred", "Recent", "Ground", "Nature", "Caves", "Hazards", "Floors", "Walls", "Home", "Camp"],
+	"Creatures": ["All", "Starred", "Recent", "Night", "Land", "Caves", "Deeps", "Core", "Water", "People", "Bosses"],
+	"Travel": ["All", "Starred", "Recent", "Lands", "Surface", "Caves", "Deeps", "Core", "Sea", "People", "Marked"],
+	"Try out": ["All", "Starred", "Recent", "Rooms", "Gear", "Farm", "Animals", "Settlement", "Machines", "Fights", "Other"],
 }
 const PACES := {"Stopped": 0.0, "Slow": 0.25, "Normal": 1.0, "Fast": 6.0, "Very fast": 30.0}
 const GROWTHS := {"Stopped": 0.0, "Normal": 1.0, "10x": 10.0, "100x": 100.0}
 const DANGERS := {"By the day": -1, "0": 0, "5": 5, "10": 10, "20": 20, "40": 40}
 const MOODS := {"Wild": "", "Stand still": "still", "Follow you": "follow"}
 const AMOUNTS := {"1": 1, "3": 3, "10": 10}
+const GIFTS := {"1": 1, "10": 10, "99": 99}
 const CARD := 40          # px, one picture you can click
-const CARDS_ACROSS := 10
-const WIDE := CARDS_ACROSS * (CARD + 1) + 10
-const AROUND := 106       # px: what is above and below a field of pictures
+const PAGE := Vector2(346, 186)   # at least; larger where the screen has room
+const LARGEST := Vector2(428, 262)
+const AROUND := Vector2(122, 84)  # px, what is beside and above a page
+const LABEL := 74
+const RECENT := 20
 const GOLD := Color("ffd23c")
 
 var is_open := false
 
 var _creative: Creative
 var _world: Node2D
+var _tries: CreativeTries
 var _root := Control.new()
+var _rail := VBoxContainer.new()
 var _body := VBoxContainer.new()
+var _search := LineEdit.new()
+var _count := CraftMenu.text(CraftMenu.HINT_COLOR)
+var _told := CraftMenu.text(CraftMenu.TITLE_COLOR)     # the name of what you point at
+var _about := CraftMenu.text(CraftMenu.HINT_COLOR)     # and what it is or does
 var _tab := 0
-var _plans := false       # Build shows the blueprints instead of the tiles
-var _removing := false    # a click on Life takes away instead of adding
-var _sure := ""           # the blueprint whose delete button was pressed once
+var _gift := 10           # how many of an item a click gives
+var _removing := false    # a click on a creature takes it away instead of adding it
+var _sure := ""           # what was clicked once and asks "Sure?"
 var _query := ""          # what is typed in the search box
 var _kind := 0            # which of KINDS the pictures are narrowed to
-var _cards: Array[Dictionary] = []   # {"card", "words", "kind", "key"} on the open tab
-var _under_mouse := Label.new()      # names the picture you point at
+var _recent: Array[String] = []      # keys of what was used last, the newest first
+var _cards: Array[Dictionary] = []   # {"card", "words", "kind", "key"} on the open page
 var _bar: BuildBar
 var _speed := Label.new()
+var _star := SlotTools.draw_icon(["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..#####..", ".##...##.", ".#.....#."])
 
 
 func _init(world: Node2D) -> void:
@@ -49,6 +73,7 @@ func _init(world: Node2D) -> void:
 
 func _ready() -> void:
 	layer = 11
+	_tries = CreativeTries.new(_world, self)
 	var beside := Control.new()  # the tools next to the world
 	beside.theme = Hud.make_theme()
 	beside.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -79,9 +104,93 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Hud.panel_style(8))
 	center.add_child(panel)
-	_body.custom_minimum_size = Vector2(WIDE, 0)
-	_body.add_theme_constant_override("separation", 4)
-	panel.add_child(_body)
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override("separation", 4)
+	panel.add_child(all)
+	_build_top(all)
+	var halves := HBoxContainer.new()
+	halves.add_theme_constant_override("separation", 6)
+	all.add_child(halves)
+	_rail.add_theme_constant_override("separation", 1)
+	halves.add_child(_rail)
+	for i in TABS.size():
+		var button := MenuParts.rail_button(_page_picture(TABS[i]), TABS[i], _show_tab.bind(i))
+		_rail.add_child(button)
+		_tell(button, TABS[i], about(TABS[i]))
+	_body.add_theme_constant_override("separation", 3)
+	_body.clip_contents = true
+	halves.add_child(_body)
+	all.add_child(HSeparator.new())
+	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_about.max_lines_visible = 2
+	_about.custom_minimum_size = Vector2(0, 22)
+	_about.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_told.clip_text = true
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	words.add_child(_told)
+	words.add_child(_about)
+	all.add_child(words)
+	_root.resized.connect(func() -> void:
+		_fit()
+		if is_open:
+			_build.call_deferred())
+	_fit()
+
+
+func _fit() -> void:
+	_body.custom_minimum_size = (_root.size - AROUND).clamp(PAGE, LARGEST).floor()
+
+
+## Title, search box and the cross.
+func _build_top(into: Control) -> void:
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 4)
+	top.custom_minimum_size = Vector2(0, 18)   # the same with and without the search box
+	into.add_child(top)
+	top.add_child(CraftMenu.text(CraftMenu.TITLE_COLOR, "CREATIVE MODE"))
+	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_count.clip_text = true
+	top.add_child(_count)
+	_search.placeholder_text = "Search this page"
+	_search.right_icon = SlotTools.picture("search")
+	_search.clear_button_enabled = true
+	_search.add_theme_icon_override("clear", SlotTools.picture("close"))
+	_search.context_menu_enabled = false
+	_search.custom_minimum_size = Vector2(130, 0)
+	_search.add_theme_stylebox_override("normal", UiStyle.box("field", 4, 1))
+	_search.add_theme_stylebox_override("focus", UiStyle.box("focus", 4, 1))
+	_search.text_changed.connect(func(typed: String) -> void:
+		_query = typed
+		_filter())
+	_search.text_submitted.connect(func(_typed: String) -> void: _search.release_focus())
+	top.add_child(_search)
+	var close := MenuParts.chip(top, "", false, set_open.bind(false), SlotTools.picture("close"))
+	_tell(close, "Close", "%s or Esc does the same." % Keybinds.name_of("creative"))
+
+
+static func _page_picture(page: String) -> Texture2D:
+	match page:
+		"Items": return Icons.texture("storage")
+		"Build": return Icons.texture("bricks")
+		"Blueprints": return Icons.texture("hammer")
+		"Creatures": return CreativePictures.creature("slime")
+		"World": return _sky("res://assets/art/weather.png", 0)
+		"Travel": return Icons.texture("signpost")
+		"Try out": return Icons.texture("torch")
+	return Icons.texture("gold_helmet")
+
+
+static func _sky(path: String, which: int) -> AtlasTexture:
+	var picture := AtlasTexture.new()
+	picture.atlas = load(path)
+	picture.region = Rect2(which * Hud.SKY, 0, Hud.SKY, Hud.SKY)
+	return picture
+
+
+static func about(page: String) -> String:
+	return ABOUT[page] % Keybinds.name_of("map") if "%s" in ABOUT[page] else ABOUT[page]
 
 
 func set_open(value: bool) -> void:
@@ -90,15 +199,15 @@ func set_open(value: bool) -> void:
 	is_open = value
 	_root.visible = value
 	_sure = ""
+	_search.release_focus()
 	if value:
 		_build()
 	toggled.emit(value)
 
 
-## Opens on the Build tab, with its tiles or its blueprints.
+## Opens on the tiles or the blueprints.
 func show_build(plans: bool) -> void:
-	_tab = TABS.find("Build")
-	_plans = plans
+	_tab = TABS.find("Blueprints" if plans else "Build")
 	_kind = 0
 	set_open(true)
 
@@ -112,120 +221,139 @@ func _process(_delta: float) -> void:
 			_world._chunks.loaded_count(), _world.get_child_count()]
 
 
-## Room for a field of pictures, so the panel fits every interface size.
-func _height(rows_below: int = 0) -> float:
-	return clampf(_root.size.y - AROUND - rows_below * 22, 82.0, 210.0)
-
-
 func _build() -> void:
 	_cards.clear()
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
-	var tabs := _row()
 	for i in TABS.size():
-		_button(tabs, TABS[i], _show_tab.bind(i)).disabled = i == _tab
+		MenuParts.light_rail(_rail.get_child(i), i == _tab)
+	_say("", "")
+	_count.text = ""
+	_search.visible = KINDS.has(TABS[_tab])
+	if _search.text != _query:
+		_search.text = _query
+	if _search.visible:
+		_build_kinds()
 	match TABS[_tab]:
-		"Things": _build_things()
-		"Build": _build_build()
-		"Life": _build_life()
+		"Items": _build_items()
+		"Build": _build_tiles()
+		"Blueprints": _build_plans()
+		"Creatures": _build_creatures()
 		"World": _build_world()
-		"Go": _build_go()
-		"Tests": _build_tests()
-		"You": _build_you()
+		"Travel": _build_travel()
+		"Try out": _build_tries()
+		"Cheats": _build_cheats()
+	if _search.visible:
+		_filter()
 
 
-func _build_things() -> void:
-	_button(_search_box(), "Give all", _creative.give_all).tooltip_text = "99 of everything"
-	var grid := _card_grid(_height())
+# --- The pages ----------------------------------------------------------------------------
+
+func _build_items() -> void:
+	var row := _line("A click gives")
+	for named: String in GIFTS:
+		_tell(_chip(row, named, _gift == GIFTS[named], func() -> void:
+			_gift = GIFTS[named]
+			_build.call_deferred()), "%s of it" % named, "Tools, weapons and clothes always come one at a time.")
+	_tell(_chip(row, "One bag of everything", false, _creative.give_all), "One bag of everything", "99 of every thing in the game, and one of each tool.")
+	_tell(_chip(row, "Sure?" if _sure == "bag" else "Empty my bag", false, _ask.bind("bag", _creative.empty_bag)), "Empty my bag",
+		"Everything in it is gone, and what you hold. What you wear stays on.")
+	var grid := _card_grid()
 	for id in ItemDefs.order():
-		_card(grid, Icons.texture(id), ItemDefs.display_name(id), "item:" + id, _creative.give.bind(id, 10), kind_of(id)) \
-			.tooltip_text = ItemStats.describe(id)
-	_note("Click: 10 of it. Right click: star it. %s closes" % Keybinds.name_of("creative"))
+		_card(grid, Icons.texture(id), ItemDefs.display_name(id), "item:" + id, func() -> void: _creative.give(id, _gift), kind_of(id),
+			func() -> String: return ", ".join(ItemStats.lines(id)))   # 700 of these take long
 
 
-func _build_build() -> void:
-	if _plans:
-		_build_plans()
-		return
-	_button(_search_box(), "Blueprints", _show_plans.bind(true))
-	var grid := _card_grid(_height())
+func _build_tiles() -> void:
+	var grid := _card_grid()
 	for tile in TileDefs.names():
-		if TileDefs.get_def(TileDefs.id_of(tile)).get("hidden", false):
+		var type := TileDefs.id_of(tile)
+		if TileDefs.get_def(type).get("hidden", false):
 			continue   # only the room that a big thing takes up
-		_card(grid, CreativePictures.tile(TileDefs.id_of(tile)), tile.capitalize(), "tile:" + tile, _pick_brush.bind(tile), kind_of_tile(tile))
-	_note("Click a tile and build with the mouse. Right click: star it")
+		_card(grid, CreativePictures.tile(type), tile.capitalize(), "tile:" + tile, _pick_brush.bind(tile), kind_of_tile(tile),
+			"Left button draws, right button takes it away. Esc when you are done.")
 
 
 func _build_plans() -> void:
-	var top := _row()
+	var top := _line("Save your own", "Pick an area of your world, then give it a name.")
 	if _creative.tools.selection.has_area():
 		var size: Vector2i = _creative.tools.selection.size
 		var box := LineEdit.new()
-		box.placeholder_text = "Name for your %d x %d selection" % [size.x, size.y]
+		box.placeholder_text = "Name for your %d x %d tiles" % [size.x, size.y]
 		box.max_length = Blueprint.NAME_MAX
-		box.custom_minimum_size = Vector2(210, 0)
+		box.custom_minimum_size = Vector2(170, 0)
 		box.text_submitted.connect(func(text: String) -> void: _save_plan(text))
 		top.add_child(box)
-		_button(top, "Save", func() -> void: _save_plan(box.text))
+		_chip(top, "Save", true, func() -> void: _save_plan(box.text))
 		box.grab_focus.call_deferred()
 	else:
-		_button(top, "Select something to save", _pick_tool.bind("select"))
-	_button(top, "Open folder", _open_folder).tooltip_text = "Share the files, or put in those of others"
-	_button(top, "Tiles", _show_plans.bind(false))
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(WIDE, _height(-1))
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_body.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	scroll.add_child(grid)
+		_tell(_chip(top, "Mark an area in the world", true, _pick_tool.bind("select")), "Mark an area",
+			"Drag over what you want to save, then click the save button in the tool bar.")
+	_tell(_chip(top, "Open the folder", false, _open_folder), "Open the folder", "Blueprints are files. Share yours, or put in those of others.")
 	var own := Blueprint.own()
-	for plan: Blueprint in own + Blueprint.ready_made():
-		var row := HBoxContainer.new()
-		row.custom_minimum_size = Vector2(WIDE / 2 - 8, 0)
-		grid.add_child(row)
-		var use := _button(row, "  %s  %dx%d" % [plan.title, plan.size.x, plan.size.y], _use_plan.bind(plan))
-		use.icon = plan.picture()
-		use.expand_icon = true
-		use.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		use.custom_minimum_size = Vector2(0, 24)
-		use.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if plan in own:
-			_button(row, "Sure?" if _sure == plan.title else "Delete", _delete_plan.bind(plan.title))
-	_note("Click one, then click in the world. R turns it, T mirrors it")
+	var into := _scroll_box()
+	for group: Array in [["Yours", own], ["Ready to use", Blueprint.ready_made()]]:
+		if group[1].is_empty():
+			continue
+		into.add_child(MenuParts.heading(group[0]))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 2)
+		grid.add_theme_constant_override("v_separation", 1)
+		into.add_child(grid)
+		for plan: Blueprint in group[1]:
+			var row := HBoxContainer.new()
+			row.custom_minimum_size = Vector2(floorf(_wide() / 2.0) - 2, 0)
+			row.add_theme_constant_override("separation", 1)
+			grid.add_child(row)
+			var use := _chip(row, plan.title, false, _use_plan.bind(plan), plan.picture())
+			use.expand_icon = true
+			use.clip_text = true
+			use.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			use.custom_minimum_size = Vector2(0, 26)
+			use.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_tell(use, "%s, %d x %d tiles" % [plan.title, plan.size.x, plan.size.y], "Click it, then click in the world. R turns it, T mirrors it.")
+			if plan in own:
+				_tell(_chip(row, "Sure?" if _sure == plan.title else "Delete", false, _delete_plan.bind(plan.title)), "Delete %s" % plan.title, "The file is gone then. What you built with it stays.")
 
 
-func _build_life() -> void:
-	_button(_search_box(), "Click: %s" % ("take away" if _removing else "add"), func() -> void:
-		_removing = not _removing
-		_build.call_deferred())
-	var grid := _card_grid(_height(4))
-	for entry: Array in creatures(_world):
-		_card(grid, CreativePictures.creature(entry[0]), entry[1], "life:" + entry[0], _on_creature.bind(entry[0], entry[2]), entry[2])
-	var how := _row()
-	_choices(how, "Add", AMOUNTS, "amount")
-	_button(how, "Elite: %s" % ("On" if _creative.elite else "Off"), _flip.bind("elite"))
-	_choices(_row(), "New ones", MOODS, "mood")
-	var all := _row()
-	_label(all, "All here")
+func _build_creatures() -> void:
+	var does := _line("A click")
+	for off: bool in [false, true]:
+		_tell(_chip(does, "takes it away" if off else "adds it", _removing == off, func() -> void:
+			_removing = off
+			_build.call_deferred()), "Take away" if off else "Add", "Takes every one of that kind away." if off else "It appears next to you.")
+	if not _removing:
+		for named: String in AMOUNTS:
+			_chip(does, named, _creative.amount == AMOUNTS[named], _pick.bind("amount", AMOUNTS[named]))
+		_tell(MenuParts.tick_box(does, "Elite", _creative.elite, _flip.bind("elite")), "Elite", "Larger and stronger, and it leaves more.")
+		_choices("It will", MOODS, "mood", "Wild: as in the game. Stand still and Follow you are good for looking at them.")
+	var all := _line("All here")
 	for named: String in MOODS:
-		_button(all, named, _creative.set_all_moods.bind(MOODS[named]))
-	_button(all, "Take away", _creative.clear_enemies)
-	var people := _row()
-	_label(people, "People near you")
-	_button(people, "+1 heart", _creative.to_people.bind("more_hearts"))
-	_button(people, "New goods", _creative.to_people.bind("new_stock"))
-	_button(people, "New request", _creative.to_people.bind("new_request"))
+		_tell(_chip(all, named, false, _creative.set_all_moods.bind(MOODS[named])), "All creatures here: " + named.to_lower(), "For those that are here already.")
+	_tell(_chip(all, "Take all away", false, _creative.clear_enemies), "Take all away", "Every creature, also the animals.")
+	if _kinds()[_kind] == "People":
+		var people := _line("People here")
+		_tell(_chip(people, "+1 heart", false, _creative.to_people.bind("more_hearts")), "+1 heart", "People in sight like you more.")
+		_tell(_chip(people, "New goods", false, _creative.to_people.bind("new_stock")), "New goods", "They have other things to swap.")
+		_tell(_chip(people, "New request", false, _creative.to_people.bind("new_request")), "New request", "They ask you for something else.")
+	var grid := _card_grid()
+	for entry: Array in creatures(_world):
+		_card(grid, CreativePictures.creature(entry[0]), entry[1], "life:" + entry[0], _on_creature.bind(entry[0], entry[2]), entry[2],
+			"Takes you to an arena with it." if entry[2] == "Bosses" else "")
 
 
 func _build_world() -> void:
+	var page := _scroll_box()
 	var clock: DayNight = _world.clock
-	var time := _row()
-	var shown := _label(time, clock.clock_text())
+	page.add_child(MenuParts.heading("Time"))
+	var time := _line("Time of day", "", page)
+	var shown := CraftMenu.text(CraftMenu.TITLE_COLOR, clock.clock_text())
+	shown.custom_minimum_size = Vector2(28, 0)
+	time.add_child(shown)
 	var slider := HSlider.new()
-	slider.custom_minimum_size = Vector2(150, 12)
-	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.custom_minimum_size = Vector2(90, 14)
 	slider.focus_mode = Control.FOCUS_NONE
 	slider.max_value = 0.99
 	slider.step = 1.0 / 96.0
@@ -235,374 +363,334 @@ func _build_world() -> void:
 		shown.text = clock.clock_text())
 	time.add_child(slider)
 	for entry: Array in [["Morning", Creative.DAWN], ["Noon", Creative.NOON], ["Night", Creative.NIGHT]]:
-		_button(time, entry[0], func() -> void: slider.value = entry[1])
-	var day := _row()
-	_label(day, "Day %d" % clock.day)
+		_chip(time, entry[0], false, func() -> void: slider.value = entry[1])
+	var day := _line("Day %d" % clock.day, "", page)
 	for step: int in [-10, -1, 1, 10]:
-		_button(day, "%+d" % step, func() -> void:
+		_tell(_chip(day, "%+d" % step, false, func() -> void:
 			_creative.next_day(step)
-			_build.call_deferred())
-	_choices(_row(), "Days pass", PACES, "pace")
-	_build_seasons(_row())
-	_build_weather(_row())
-	_build_events(_row())
-	_choices(_row(), "Growing back", GROWTHS, "growth")
-	_choices(_row(), "Danger", DANGERS, "danger")
-	var come := _row()
-	_label(come, "Creatures")
-	_button(come, "Come by themselves: %s" % ("On" if _creative.spawning else "Off"), _flip.bind("spawning"))
-	_button(come, "Take all away", _creative.clear_enemies)
-	_note("These go back to normal when you load the game again")
+			_build.call_deferred()), "%+d days" % step, "Creatures get stronger and seasons change with the day.")
+	_choices("Days pass", PACES, "pace", "How fast the clock runs.", page)
 
-
-## One button for each season, one for what the day says, and the special day of it.
-func _build_seasons(row: HBoxContainer) -> void:
-	_label(row, "Season")
+	page.add_child(MenuParts.heading("Season and weather"))
+	var season := _line("Season", "", page)
 	for which: String in [""] + Seasons.names():
-		_button(row, "Own" if which == "" else Seasons.title(which), func() -> void:
-			_creative.season = which
-			_creative.apply()
-			_build.call_deferred()).disabled = _creative.season == which
-	_button(row, "Special day: %s" % ("On" if _creative.feast else "Off"), func() -> void:
-		_creative.feast = not _creative.feast
-		_creative.apply()
-		_build.call_deferred())
-
-
-## One button for each kind of weather, and one for what comes by itself.
-func _build_weather(row: HBoxContainer) -> void:
-	_label(row, "Weather")
+		_tell(_chip(season, "Natural" if which == "" else Seasons.title(which), _creative.season == which, _pick.bind("season", which)),
+			"Natural" if which == "" else Seasons.title(which), "Follows the day: ten days each." if which == "" else "Stays until you choose Natural.")
+	_tell(MenuParts.tick_box(season, "Its special day", _creative.feast, _flip.bind("feast")), "Its special day", "Blossom Day, Midsummer, the Harvest Feast or the Long Night.")
+	var weather := _line("Weather", "", page)
 	for which: String in [""] + Weather.kinds():
-		var button := _button(row, "Own" if which == "" else "", func() -> void:
-			_creative.weather = which
-			_creative.apply()
-			_build.call_deferred())
-		button.disabled = _creative.weather == which
-		button.tooltip_text = "As it comes" if which == "" else String(Weather.data()["kinds"][which]["name"])
-		if which != "":
-			button.custom_minimum_size.x = 28
-			var picture := AtlasTexture.new()
-			picture.atlas = load("res://assets/art/weather.png")
-			picture.region = Rect2(Weather.kinds().find(which) * Hud.SKY, 0, Hud.SKY, Hud.SKY)
-			button.icon = picture
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-
-
-## One button for each world event: it begins at once.
-func _build_events(row: HBoxContainer) -> void:
-	_label(row, "Event")
-	_button(row, "Own", func() -> void:
-		_creative.start_event("")
-		_build.call_deferred()).disabled = _world.events.forced == ""
-	for which: String in WorldEvents.kinds():
-		var button := _button(row, String(WorldEvents.rule(which)["short"]), func() -> void:
+		var named := "Natural" if which == "" else String(Weather.data()["kinds"][which]["name"])
+		_tell(_chip(weather, "Natural" if which == "" else "", _creative.weather == which, _pick.bind("weather", which),
+			null if which == "" else _sky("res://assets/art/weather.png", Weather.kinds().find(which))), named, "Comes and goes by itself." if which == "" else "Everywhere, until you choose Natural.")
+	var event := _line("Event", "", page)
+	for which: String in [""] + WorldEvents.kinds():
+		var rule: Dictionary = WorldEvents.rule(which) if which != "" else {}
+		_tell(_chip(event, "Natural" if which == "" else String(rule["short"]), _world.events.forced == which, func() -> void:
 			_creative.start_event(which)
-			_build.call_deferred())
-		button.tooltip_text = WorldEvents.rule(which)["name"]
-		var picture := AtlasTexture.new()
-		picture.atlas = load(WorldEvents.SHEET)
-		picture.region = Rect2(WorldEvents.kinds().find(which) * Hud.SKY, 0, Hud.SKY, Hud.SKY)
-		button.icon = picture
+			_build.call_deferred(), null if which == "" else _sky(WorldEvents.SHEET, WorldEvents.kinds().find(which))),
+			"Natural" if which == "" else String(rule["name"]), "About one day in three has one." if which == "" else "Begins at once.")
+
+	page.add_child(MenuParts.heading("Nature and danger"))
+	_choices("Plants grow", GROWTHS, "growth", "How fast what you picked or chopped comes back.", page)
+	_choices("Danger", DANGERS, "danger", "How strong creatures are. By the day: as in the game, 0 is the first day, 40 is very hard.", page)
+	var come := _line("Creatures", "", page)
+	_tell(MenuParts.tick_box(come, "Come by themselves", _creative.spawning, _flip.bind("spawning")), "Creatures come by themselves", "Off: only those you add.")
+	_tell(_chip(come, "Take all away", false, _creative.clear_enemies), "Take all away", "Every creature, also the animals.")
+	var back := _line("", "", page)
+	_tell(_chip(back, "Everything on this page back to normal", false, func() -> void:
+		_creative.back_to_normal()
+		_build.call_deferred()), "Back to normal", "All of the above but the day and the hour.")
 
 
-func _build_go() -> void:
-	var biomes := _card_grid(CARD + 4)
-	for biome in Creative.biomes():
-		_card(biomes, CreativePictures.biome(biome), "Nearest " + biome, "biome:" + biome, _travel.bind(_creative.find_biome.bind(biome)))
-	var sites := _card_grid(CARD + 4)
-	for site in Creative.sites():
-		_card(sites, CreativePictures.site(site), "Nearest " + String(Landmarks.CALLED.get(site, site)), "site:" + site, _travel.bind(_creative.find_site.bind(site)))
-	_under_mouse = Label.new()
-	_under_mouse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_under_mouse.text = "Biomes above, places below"
-	_body.add_child(_under_mouse)
-	var more := _row()
-	_button(more, "Start", _travel.bind(_creative.go_home))
-	_button(more, "Up a level", _travel.bind(_creative.change_level.bind(false))).tooltip_text = "Page Up"
-	_button(more, "Down a level", _travel.bind(_creative.change_level.bind(true))).tooltip_text = "Page Down"
-	_button(more, "Reveal map", _creative.reveal_map).tooltip_text = "Also puts the places on it in the journal"
-	_button(more, "Into a hill", _travel.bind(_creative.dig_tunnel)).tooltip_text = "Digs a tunnel into the nearest hillside"
-	var to := _row()
+func _build_travel() -> void:
+	var row := _line("")
+	for entry: Array in [["Start", "Where your game began.", _creative.go_home],
+			["Up", "One level up: caves to surface. Page Up does the same.", _creative.change_level.bind(false)],
+			["Down", "One level down: caves, Deeps, Core. Page Down does the same.", _creative.change_level.bind(true)],
+			["Into a hill", "Digs a tunnel into the nearest hillside.", _creative.dig_tunnel]]:
+		_tell(_chip(row, entry[0], false, _travel.bind(entry[2])), entry[0], entry[1])
+	_tell(_chip(row, "Show the map", false, _creative.reveal_map), "Show the map", "Everything around you is on the map then, and its places in the journal.")
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
 	var box := LineEdit.new()
 	box.text = "%d %d" % [here.x, here.y]
-	box.custom_minimum_size = Vector2(110, 0)
+	box.custom_minimum_size = Vector2(60, 0)
+	box.add_theme_stylebox_override("normal", UiStyle.box("field", 4, 1))
 	box.text_submitted.connect(func(_text: String) -> void: _go_to(box.text))
-	to.add_child(box)
-	_button(to, "Go to this spot", func() -> void: _go_to(box.text))
-	if not GameState.waypoints.is_empty():
-		var scroll := ScrollContainer.new()
-		scroll.custom_minimum_size = Vector2(WIDE, 40)
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		_body.add_child(scroll)
-		var marks := GridContainer.new()
-		marks.columns = 4
-		scroll.add_child(marks)
-		for point: Dictionary in GameState.waypoints:
-			_button(marks, String(point["name"]), _travel.bind(_creative.teleport.bind(point["cell"]))) \
-				.custom_minimum_size = Vector2(WIDE / 4 - 6, 0)
-	_note("Or click on the map (%s)" % Keybinds.name_of("map"))
-
-
-func _build_tests() -> void:
-	_note("Rooms with one of everything, far away from what you built")
-	var grid := _grid(3)
-	for i in Showrooms.ROOMS.size():
-		_button(grid, Showrooms.ROOMS[i], _travel.bind(_creative.rooms.visit.bind(i))).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
-	_button(grid, "Back to where you were", _travel.bind(_creative.rooms.leave)).disabled = not _creative.rooms.inside
-	_note("Things to try where you stand")
-	var scroll := ScrollContainer.new()   # there will be more of them
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(WIDE, 132)
-	_body.add_child(scroll)
-	var more := _grid(3)
-	more.add_theme_constant_override("h_separation", 1)
-	more.reparent(scroll, false)
-	_button(more, "Show speed: %s" % ("On" if _creative.speed_check else "Off"), _flip.bind("speed_check")).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
-	_button(more, "Furnish this room", _travel.bind(_creative.furnish)).tooltip_text = "Bed, fire, pot, oven, furnace, anvil, chest and lights"
-	_button(more, "Work on gear", func() -> void:
-		set_open(false)
-		_world.forge_menu.set_open(true)).tooltip_text = "The page of an anvil, wherever you are. Free in creative mode"
-	for one: Dictionary in Gear.data()["sets"]:
-		_button(more, "%s set" % one["name"], _world.forge.dress.bind(one)).tooltip_text = "\n".join(Gear.set_lines(one))
-	_button(more, "Drop test loot", _creative.drop_loot).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
-	_button(more, "Ripen crops near you", func() -> void:
-		_world.hud.toast("%d crops are ripe" % _world.farm.ripen(_world.world_to_cell(_world.player.position), 12))).tooltip_text = "12 tiles each way"
-	_button(more, "A small farm around you", func() -> void:
-		if not _world.keeping.make_farm(_world.world_to_cell(_world.player.position)):
-			_world.hud.toast("No open ground here. Go to a meadow and try again")).tooltip_text = "Three hens, two goats, bees and a full trough"
-	_button(more, "Tame animals for you", func() -> void:
-		var many: int = _world.companions.make()
-		_world.hud.toast("%d animals came to you, ready to go" % many if many > 0 else "You have one of each already")).tooltip_text = "Fox, wolf, horse, donkey and camel, with saddle and bags"
-	_button(more, "A day for your animals", func() -> void:
-		_world.keeping.advance(DayNight.DAY_SECONDS)
-		_world.hud.toast("A day went by for %d animals" % GameState.kept.size())).tooltip_text = "Eggs, milk, honey and young come sooner"
-	_button(more, "A greenhouse near you", func() -> void:
-		if not _world.field_things.make_greenhouse(_world.world_to_cell(_world.player.position)):
-			_world.hud.toast("It needs 13 x 9 tiles of open ground. Go to a meadow and try again", 3.0)).tooltip_text = "Glass house, two sprinklers, a field and a scarecrow"
-	_button(more, "A camp around you", func() -> void:
-		var here: Vector2i = _world.world_to_cell(_world.player.position)
-		var why: String = _world.settlement.problem(here + Vector2i(0, -2))
-		if why != "" or not _world.settlement.make_camp(here):
-			_world.hud.toast(why if why != "" else "No open ground here. Go to a meadow and try again")).tooltip_text = "Settlement banner, fire, bed and chest"
-	_button(more, "5 settlers more", func() -> void:
-		var many: int = _world.settlement.settle_more(5, true)
-		_world.hud.toast("%d settlers live here" % many if many > 0 else "Plant a settlement banner first")).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
-	_button(more, "Three chests, mixed up", func() -> void:
-		if not _world.settlers.mix_up(_world.world_to_cell(_world.player.position)):
-			_world.hud.toast("No open ground here. Go to a meadow and try again")).tooltip_text = "On your land: say what each is for, and let a hauler sort it"
-	_button(more, "Settlers work a day", func() -> void:
-		_world.settlers.advance(DayNight.DAY_SECONDS)
-		_world.hud.toast("%d settlers worked a day. Look into the chests" % GameState.folk.size())).tooltip_text = "What they make goes into chests on your land"
-	_button(more, "Change their mood", func() -> void:
-		_world.hud.toast("All settlers are %s" % _world.settlers.next_mood() if not GameState.folk.is_empty() else "No settlers yet")).tooltip_text = "Settlers: happy, content, unhappy, about to leave"
-	_button(more, "Raise your settlement", func() -> void:
-		var cell: Vector2i = _world.settlement.mine()
-		if cell == Settlement.NONE:
-			_world.hud.toast("Plant a settlement banner first")
-		else:
-			_world.settlement.raise(cell)).tooltip_text = "To the next rank, whatever it still needs"
-	_button(more, "Defences around you", func() -> void:
-		_world.hud.toast("%d towers and traps" % _world.defence.make(_world.world_to_cell(_world.player.position)), 2.5)).tooltip_text = "Two loaded guard towers, spike traps and sticky traps"
-	_button(more, "Raid tomorrow night", _raid.bind(false)).tooltip_text = "On your settlement, announced as usual"
-	_button(more, "Raid right now", _raid.bind(true)).tooltip_text = "On your settlement, at any hour"
-	_button(more, "A trading post here", func() -> void:
-		_world.hud.toast(_world.trade.make(_world.world_to_cell(_world.player.position)), 3.5)).tooltip_text = "Trading post, and a landing if there is water; goods, and the nearest village on your map"
-	_button(more, "Carts arrive now", func() -> void:
-		_world.hud.toast("%d routes went on to their next stop" % _world.trade.hurry())).tooltip_text = "Every trade route, by road and by boat"
-	_button(more, "An outpost around you", func() -> void:
-		if not _world.settlement.make_outpost(_world.world_to_cell(_world.player.position)):
-			_world.hud.toast("No open ground here. Go to a meadow and try again")
-		else:
-			_world.hud.toast("It is on the map now: M, then Yours", 3.0)).tooltip_text = "Bed, chest, furnace, fire and a small field. Far from your settlement it is a place of its own"
-	_button(more, "Plans for great works", func() -> void:
-		_world.hud.toast(_world.works.hand_out(), 4.0)).tooltip_text = "Makes your settlement a town. A plan for each work it hasn't got, and materials in its chests"
-	_button(more, "Finish what is built", func() -> void:
-		var done: String = _world.works.finish_now(_world.settlement.mine())
-		if done == "":
-			_world.hud.toast("No great work is being built")).tooltip_text = "The great work of your settlement"
-	_button(more, "Fill the sprinklers", func() -> void:
-		_world.hud.toast("%d sprinklers are full" % _world.field_things.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
-	_button(more, "Power around you", func() -> void:
-		if not _world.power.make_line(_world.world_to_cell(_world.player.position)):
-			_world.hud.toast("It needs 11 x 7 tiles of open ground. Go to a meadow and try again", 3.0)).tooltip_text = "Windmill, solar panel, burner, battery, switch and lamps, all wired up. A water wheel needs a river: look for a waterfall under Go"
-	_button(more, "Machine line around you", func() -> void:
-		if not _world.machines.make_line(_world.world_to_cell(_world.player.position)):
-			_world.hud.toast("It needs 14 x 12 tiles of open ground. Go to a meadow and try again", 3.0)).tooltip_text = "Auto-miner and sawmill feed a furnace by conveyor, which fills a chest. Beside it a field with harvester and sprinkler"
-	_button(more, "Powered things", func() -> void:
-		if not _world.power.make_moving(_world.world_to_cell(_world.player.position)):
-			_world.hud.toast("It needs 15 x 6 tiles of open ground. Go to a meadow and try again", 3.0)).tooltip_text = "A cart that goes to and fro by itself, a door with a switch, a door with a pressure plate, and shock traps"
-	_button(more, "A pack near you", func() -> void:
-		var here: Vector2i = _world.world_to_cell(_world.player.position)
-		var family := Families.of_biome(_world.biome_at(here))
-		var came := 0
-		for step: Vector2i in [Vector2i(8, 0), Vector2i(-8, 0), Vector2i(0, 7), Vector2i(0, -7)]:
-			if came == 0:
-				came = _world.spawner.spawn_pack(here + step, family, Families.ROLES).size()
-		_world.hud.toast("%d of the %ss are coming" % [came, String(family["name"]).to_lower()] if came > 0 else "No open ground here")).tooltip_text = "All five roles of the family that lives here. Try it in every biome"
-	_button(more, "Weapons and targets", func() -> void:
-		_world.hud.toast("All weapons are in your bag. %d slimes stand still for you" % _world.weapons.make_targets())).tooltip_text = "One of every kind of weapon. Click to hit, keep the button down for the special move"
-	_button(more, "All accessories", func() -> void:
-		for id: String in ItemDefs.order():
-			if (ItemDefs.slot(id) == "ring" or id == "swift_boots") and _world.inventory.count(id) == 0:
-				_world.inventory.add(id, 1)
-		_world.drops.show_off()
-		_world.hud.toast("In your bag. Wear three, and walk past the things on the ground")).tooltip_text = "One of each, and things on the ground around you to try the magnet ring with"
-	_button(more, "Full batteries and burners", func() -> void:
-		_world.hud.toast("%d are full" % _world.power.fill_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
-	_button(more, "Send crows to your crops", func() -> void:
-		_world.hud.toast("%d crows are on their way" % _world.field_things.send_crows())).tooltip_text = "Only to 6 crops or more, half grown, in sight, under the open sky, with no scarecrow near"
-	_button(more, "A kitchen around you", func() -> void:
-		if not _world.kitchen.make_kitchen(_world.world_to_cell(_world.player.position)):
-			_world.hud.toast("No room here. Go to open ground and try again")).tooltip_text = "Cooking pot, oven, drying rack and table"
-	_button(more, "Dry what hangs on racks", func() -> void:
-		_world.hud.toast("Dry on %d racks" % _world.kitchen.dry_all())).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
-	_button(more, "Let your food go bad", func() -> void:
-		_world.hud.toast("%d food went bad" % _world.kitchen.spoil())).tooltip_text = "What one dawn does with \"Food goes bad\" on"
-	_button(more, "Solve the ruin near you", _travel.bind(_solve_ruin)).custom_minimum_size = Vector2(WIDE / 3 - 4, 0)
-	_button(more, "Reset the ground around you", _reset_around).tooltip_text = "10 tiles each way, as the world was made. Undo works"
-
-
-func _raid(now: bool) -> void:
-	var town: Vector2i = _world.settlement.mine()
-	if town == Settlement.NONE:
-		_world.hud.toast("Plant a settlement banner first")
-	elif _world.raids.is_on():
-		_world.hud.toast("Raiders are here already")
-	elif now:
-		_world.raids.come_now(town)
-	else:
-		_world.raids.announce(town)
-
-
-func _solve_ruin() -> void:
-	if not _world.landmarks.old.solve_near(_world.world_to_cell(_world.player.position)):
-		_world.hud.toast("No ruin nearby that still holds something. Go has a button for one")
-
-
-func _build_you() -> void:
-	var grid := _grid(2)
-	for entry: Array in [["god", "Nothing hurts"], ["costless", "Free craft and place"], ["fast", "Fast walk"], ["noclip", "Fly"]]:
-		var key: String = entry[0]
-		_button(grid, "%s: %s" % [entry[1], "On" if _creative.get(key) else "Off"], _flip.bind(key)).custom_minimum_size = Vector2(170, 0)
-	_button(grid, "Free camera: %s" % ("On" if _creative.roaming else "Off"), func() -> void:
-		_creative.roam(not _creative.roaming)
-		_build.call_deferred())
-	_button(grid, "Hide roofs (H): %s" % ("On" if _world.roofs.unseen else "Off"), func() -> void:
-		_creative.hide_roofs(not _world.roofs.unseen)
-		_build.call_deferred())
-	_button(grid, "Character: %s" % _person_name(), _next_person)
-	_note("")
-	_note("%s twice: fly or land" % Keybinds.name_of("attack"))
-	_note("Page Up and Page Down: surface and caves")
-	_note("Free camera: the move keys move the view, you stay")
-	_note("%s or Esc closes" % Keybinds.name_of("creative"))
-
-
-## A label and one button per choice; the chosen one is pressed in. `key` is in creative.gd.
-func _choices(row: HBoxContainer, title: String, choices: Dictionary, key: String) -> void:
-	_label(row, title)
-	for named: String in choices:
-		_button(row, named, func() -> void:
-			_creative.set(key, choices[named])
-			_creative.apply()
-			_build.call_deferred()).disabled = _creative.get(key) == choices[named]
-
-
-func _label(row: HBoxContainer, text: String) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.custom_minimum_size = Vector2(76, 0)
-	row.alignment = BoxContainer.ALIGNMENT_BEGIN  # rows with a label line up
-	row.add_child(label)
-	return label
-
-
-## The box you type in, kept between tabs so you can look the same word up in each.
-func _search_box() -> HBoxContainer:
-	var row := _row()
-	var box := LineEdit.new()
-	box.placeholder_text = "Search"
-	box.text = _query
-	box.clear_button_enabled = true
-	box.custom_minimum_size = Vector2(130, 0)
-	box.text_changed.connect(func(text: String) -> void:
-		_query = text
-		_filter())
 	row.add_child(box)
-	_under_mouse = Label.new()
-	_under_mouse.custom_minimum_size = Vector2(180, 0)
-	_under_mouse.clip_text = true
-	row.add_child(_under_mouse)
-	_filter.call_deferred()
-	var kinds := _row()
-	kinds.add_theme_constant_override("separation", 1)
+	_tell(box, "Where you are", "Type two numbers, as under the small map, and press Enter.")
+	_tell(_chip(row, "Go", false, func() -> void: _go_to(box.text)), "Go to these numbers", "As under the small map: first east, then south.")
+	var grid := _card_grid(maxi(2, int(_wide() / 112.0)))
+	for biome in Creative.biomes():
+		_named_card(grid, CreativePictures.biome(biome), biome.capitalize(), "biome:" + biome, _travel.bind(_creative.find_biome.bind(biome)), "Lands", "To the nearest one.")
+	for site in Creative.sites():
+		var named := String(Landmarks.CALLED.get(site, site))
+		_named_card(grid, CreativePictures.site(site), named.left(1).to_upper() + named.substr(1), "site:" + site, _travel.bind(_creative.find_site.bind(site)), kind_of_site(site), "To the nearest one.")
+	for i in GameState.waypoints.size():
+		var point: Dictionary = GameState.waypoints[i]
+		_named_card(grid, Discoveries.picture_of("settlement"), String(point["name"]), "mark:%s" % point["cell"], _travel.bind(_creative.teleport.bind(point["cell"])), "Marked", "A mark you put on the map.")
+
+
+func _build_tries() -> void:
+	var grid := _card_grid(1)
+	var last := ""
+	for one: Dictionary in _tries.all():
+		if one["kind"] != last:
+			last = one["kind"]
+			var heading := MenuParts.heading(CreativeTries.HEADINGS[last])
+			heading.custom_minimum_size.x = _wide()
+			grid.add_child(heading)
+			_cards.append({"card": heading, "words": "", "kind": last, "key": "", "heading": true})
+		var button := _list_line(grid, one["name"], one["about"], _use.bind("try:" + one["name"], one["action"]))
+		button.disabled = one.get("off", false)
+		_enlist(button, one["name"], "try:" + one["name"], one["kind"], one["about"])
+
+
+func _build_cheats() -> void:
+	var page := _scroll_box()
+	page.add_child(MenuParts.heading("You"))
+	for entry: Array in [["god", "Nothing hurts", "No damage, hunger, thirst or cold."], ["costless", "Everything is free", "Crafting and building take nothing out of your bag."],
+			["fast", "Run fast", "Four times as fast."], ["noclip", "Fly", "Through walls and over water. %s twice does the same." % Keybinds.name_of("attack")]]:
+		_list_line(page, entry[1], entry[2], _flip.bind(entry[0]), _creative.get(entry[0]))
+	page.add_child(MenuParts.heading("What you see"))
+	_list_line(page, "Free camera", "The move keys move the view, and you stay where you are.", func() -> void:
+		_creative.roam(not _creative.roaming)
+		_build.call_deferred(), _creative.roaming)
+	_list_line(page, "Hide roofs", "Look into every house. H does the same.", func() -> void:
+		_creative.hide_roofs(not _world.roofs.unseen)
+		_build.call_deferred(), _world.roofs.unseen)
+	_list_line(page, "Show speed", "Frames a second, in the corner.", _flip.bind("speed_check"), _creative.speed_check)
+	page.add_child(MenuParts.heading("Who you are"))
+	var who := _line("Character", "", page)
+	for person: Dictionary in CharacterArt.people():
+		_chip(who, person["name"], person["look"] == GameState.look, func() -> void:
+			GameState.look = person["look"].duplicate()
+			_build.call_deferred())
+	page.add_child(MenuParts.heading("Good to know"))
+	for line: String in ["%s opens and closes this panel, Esc closes it too." % Keybinds.name_of("creative"), "Page Up and Page Down: one level up or down.",
+			"Ctrl+Z takes back what you drew.", "The Esc menu switches creative mode off."]:
+		page.add_child(CraftMenu.text(CraftMenu.HINT_COLOR, line))
+
+
+# --- Pieces ---------------------------------------------------------------------------------
+
+## The last lines of the window. Without a name: what this page is for.
+func _say(named: String, what: Variant) -> void:
+	_told.text = named if named != "" else TABS[_tab]
+	if what is Callable:
+		what = (what as Callable).call()
+	_about.text = what if named != "" else about(TABS[_tab])
+
+
+## Explains a button at the bottom while the mouse is on it. `what` is a text, or makes one.
+func _tell(on: Control, named: String, what: Variant) -> void:
+	on.mouse_entered.connect(_say.bind(named, what))
+	on.mouse_exited.connect(func() -> void:
+		if _told.text == named:
+			_say("", ""))
+
+
+func _wide() -> float:
+	return _body.custom_minimum_size.x - 10
+
+
+func _chip(row: Control, words: String, on: bool, action: Callable, picture: Texture2D = null) -> Button:
+	return MenuParts.chip(row, words, on, action, picture)
+
+
+## A name and room behind it for choices, which go on below when there are many.
+func _line(named: String, what := "", into: Control = _body) -> HFlowContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	into.add_child(row)
+	if named != "":
+		var label := CraftMenu.text(CraftMenu.TEXT_COLOR, named)
+		label.custom_minimum_size = Vector2(LABEL, 14)
+		label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(label)
+		if what != "":
+			label.mouse_filter = Control.MOUSE_FILTER_PASS
+			_tell(label, named, what)
+	var flow := HFlowContainer.new()
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.add_theme_constant_override("h_separation", 2)
+	flow.add_theme_constant_override("v_separation", 1)
+	row.add_child(flow)
+	return flow
+
+
+## One chip per choice; the chosen one is lit. `key` is in creative.gd.
+func _choices(title: String, choices: Dictionary, key: String, what: String, into: Control = _body) -> void:
+	var row := _line(title, what, into)
+	for named: String in choices:
+		_tell(_chip(row, named, _creative.get(key) == choices[named], _pick.bind(key, choices[named])), "%s: %s" % [title, named.to_lower()], what)
+
+
+func _pick(key: String, value: Variant) -> void:
+	_creative.set(key, value)
+	_creative.apply()
+	_build.call_deferred()
+
+
+func _flip(key: String) -> void:
+	_pick(key, not _creative.get(key))
+
+
+## A whole line to click: its name, and what it does. With `on` it is a tick box.
+func _list_line(into: Control, named: String, what: String, action: Callable, on: Variant = null) -> Button:
+	var button := Button.new()
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(_wide(), 16)
+	button.pressed.connect(action)
+	UiStyle.dress(button, "slot", "button_lit", "button_down", 3, 1)
+	into.add_child(button)
+	var line := HBoxContainer.new()
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 1)
+	line.offset_left = 4
+	line.add_theme_constant_override("separation", 4)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(line)
+	if on != null:
+		line.add_child(MenuParts.small_picture(SlotTools.picture("ticked" if on else "box"), 9))
+	var title := CraftMenu.text(CraftDetails.GOOD if on == true else CraftMenu.TEXT_COLOR, named)
+	title.custom_minimum_size = Vector2(112 if on == null else 90, 0)
+	line.add_child(title)
+	var more := CraftMenu.text(CraftMenu.HINT_COLOR, what)
+	more.modulate.a = 0.75
+	more.clip_text = true
+	more.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	more.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(more)
+	_tell(button, named, what)
+	return button
+
+
+## A page that scrolls.
+func _scroll_box() -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.add_child(scroll)
+	var page := VBoxContainer.new()
+	page.custom_minimum_size = Vector2(_wide(), 0)
+	page.add_theme_constant_override("separation", 2)
+	scroll.add_child(page)
+	return page
+
+
+## The chips that narrow a page down.
+func _build_kinds() -> void:
+	var row := _line("")
 	for i in _kinds().size():
-		_button(kinds, _kinds()[i], _show_kind.bind(i)).disabled = i == _kind
-	return row
+		_tell(_chip(row, _kinds()[i], i == _kind, _show_kind.bind(i)), _kinds()[i], ["Everything on this page.", "What you marked with a right click.", "What you used last."][i] if i < 3 else "Only these.")
 
 
 func _kinds() -> Array:
-	return KINDS.get(TABS[_tab], ["All", "Starred"])
+	return KINDS.get(TABS[_tab], ["All", "Starred", "Recent"])
 
 
-## A scrolling field of pictures.
-func _card_grid(height: float) -> GridContainer:
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(WIDE, height)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_body.add_child(scroll)
+## A scrolling field of pictures that takes the room that is left.
+func _card_grid(columns: int = 0) -> GridContainer:
 	var grid := GridContainer.new()
-	grid.columns = CARDS_ACROSS
+	grid.columns = columns if columns > 0 else int(_wide() / (CARD + 1))
 	grid.add_theme_constant_override("h_separation", 1)
 	grid.add_theme_constant_override("v_separation", 1)
-	scroll.add_child(grid)
+	_scroll_box().add_child(grid)
 	return grid
 
 
-func _card(grid: GridContainer, picture: Texture2D, title: String, key: String, action: Callable, kind := "") -> Button:
-	var card := _button(grid, "", action)
+func _card(grid: GridContainer, picture: Texture2D, title: String, key: String, action: Callable, kind := "", what: Variant = "") -> Button:
+	var card := Button.new()
+	card.focus_mode = Control.FOCUS_NONE
 	card.custom_minimum_size = Vector2(CARD, CARD)
-	var image := TextureRect.new()
-	image.texture = picture
-	image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	card.pressed.connect(_use.bind(key, action))
+	UiStyle.dress(card, "slot", "button_lit", "button_down", 2, 2)
+	grid.add_child(card)
+	var image := MenuParts.small_picture(picture)
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
-	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(image)
-	var star := TextureRect.new()
-	star.texture = SlotTools.draw_icon(["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..#####..", ".##...##.", ".#.....#."])
-	star.modulate = GOLD
-	star.position = Vector2(2, 2)
-	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	star.visible = key in GameSettings.favourites
-	card.add_child(star)
-	card.mouse_entered.connect(func() -> void: _under_mouse.text = title)
-	if kind != "":
-		card.gui_input.connect(func(event: InputEvent) -> void:
-			var click := event as InputEventMouseButton
-			if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT:
-				star.visible = star_it(key))
-	var words := key.get_slice(":", 1)
-	if key.begins_with("item:"):  # "wood" also finds birch, which has another name
-		words += " " + ItemDefs.group(words)
-	_cards.append({"card": card, "words": (title + " " + words).to_lower(), "kind": kind, "key": key})
+	card.tooltip_text = title
+	_enlist(card, title, key, kind, what)
 	return card
 
 
-## Shows only the pictures that match the search and, for items, the chosen kind.
+## A smaller picture with its name next to it.
+func _named_card(grid: GridContainer, picture: Texture2D, title: String, key: String, action: Callable, kind: String, what: String) -> void:
+	var card := _card(grid, picture, title, key, action, kind, what)
+	card.custom_minimum_size = Vector2(floorf(_wide() / grid.columns) - 1, 24)
+	var image: TextureRect = card.get_child(0)
+	image.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE, Control.PRESET_MODE_MINSIZE, 2)
+	image.offset_right = 24
+	var label := CraftMenu.text(CraftMenu.TEXT_COLOR, title)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.offset_left = 27
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	card.add_child(label)
+
+
+## Makes a button findable, and lets a right click star it.
+func _enlist(card: Button, title: String, key: String, kind: String, what: Variant) -> void:
+	var star := TextureRect.new()
+	star.texture = _star
+	star.modulate = GOLD
+	star.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 2)
+	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	star.visible = key in GameSettings.favourites
+	card.add_child(star)
+	if card.mouse_entered.get_connections().is_empty():
+		_tell(card, title, what if what is Callable or what != "" else "Click to use it, right click to star it.")
+	card.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT:
+			star.visible = star_it(key))
+	var words := key.get_slice(":", 1)
+	if key.begins_with("item:"):  # "wood" also finds birch, which has another name
+		words += " " + ItemDefs.group(words)
+	_cards.append({"card": card, "words": (title + " " + words + " " + (String(what) if key.begins_with("try:") else "")).to_lower(), "kind": kind, "key": key})
+
+
+## Does what a card does, and remembers it under Recent.
+func _use(key: String, action: Callable) -> void:
+	_recent.erase(key)
+	_recent.push_front(key)
+	if _recent.size() > RECENT:
+		_recent.resize(RECENT)
+	action.call()
+
+
+## The first click asks, the second does it.
+func _ask(what: String, action: Callable) -> void:
+	if _sure == what:
+		_sure = ""
+		action.call()
+	else:
+		_sure = what
+	_build.call_deferred()
+
+
+## Shows only what matches the search and the chosen kind.
 func _filter() -> void:
 	var words := _query.to_lower().strip_edges().split(" ", false)
 	var found := 0
+	var named: String = _kinds()[_kind]
 	for entry in _cards:
-		var fits: bool = _kind == 0 or entry["kind"] == _kinds()[_kind] \
-			or (_kind == 1 and entry["key"] in GameSettings.favourites)
+		var fits: bool = _kind == 0 or entry["kind"] == named or (_kind == 1 and entry["key"] in GameSettings.favourites) \
+			or (_kind == 2 and entry["key"] in _recent)
+		if entry.has("heading"):
+			(entry["card"] as Control).visible = fits and words.is_empty()
+			continue
 		for word in words:
 			fits = fits and String(entry["words"]).contains(word)
-		(entry["card"] as Button).visible = fits
+		(entry["card"] as Control).visible = fits
 		found += 1 if fits else 0
-	_under_mouse.text = ("Right click a picture to star it" if _kind == 1 and _query == "" else "Nothing called that") if found == 0 else "%d to pick from" % found
+	_count.text = "%d shown" % found
+	if found > 0:
+		if _told.text == "Nothing here":
+			_say("", "")
+	elif _query != "":
+		_say("Nothing here", "Nothing on this page is called \"%s\"%s. Empty the search box to see everything." % [_query, "" if _kind == 0 else " under %s" % named])
+	else:
+		_say("Nothing here", "Right click a picture to mark it with a star. It is listed here then." if _kind == 1 else "What you use is listed here." if _kind == 2 else "Nothing of this kind.")
 
 
 ## Stars a picture, or takes the star off. Returns whether it has one now.
@@ -670,66 +758,42 @@ static func kind_of(id: String) -> String:
 	return "Other"
 
 
-func _show_kind(kind: int) -> void:
-	_kind = kind
+## Where a place is, for KINDS.
+static func kind_of_site(site: String) -> String:
+	for named: String in CaveRegions.NAMES + CaveRegions.DEEP_NAMES + CaveRegions.CORE_NAMES:
+		if named.to_lower() == site:
+			return ["Surface", "Caves", "Deeps", "Core"][-CaveRegions.level_of(named)]
+	if site in CavePlaces.ids():
+		return ["Surface", "Caves", "Deeps", "Core"][maxi(1, -CaveRegions.level_of(CavePlaces.def_of(site).get("region", "")))]
+	if CaveGenerator.PLACES.has(site) or Creative.CUTS.has(site) or site in ["cracked rock", "deep shaft"]:
+		return "Caves"
+	if site == "core shaft":
+		return "Deeps"
+	if site in ["reef", "sunken ship", "sea floor", "sea rocks", "current", "wreck", Beacons.KIND] or site in IslandChains.NAMES:
+		return "Sea"
+	return "People" if site == "village" or site.ends_with("'s home") else "Surface"
+
+
+# --- What the buttons do ----------------------------------------------------------------------
+
+func _show_tab(i: int) -> void:
+	if i != _tab:
+		_kind = 0
+		_query = ""
+	_tab = i
+	_sure = ""
 	_build.call_deferred()
 
 
-func _person_name() -> String:
-	for person: Dictionary in CharacterArt.people():
-		if person["look"] == GameState.look:
-			return person["name"]
-	return "Own"
+func _show_kind(kind: int) -> void:
+	_kind = kind
+	_build.call_deferred()
 
 
 func _next_person() -> void:
 	var people := CharacterArt.people()
 	var now := people.find_custom(func(person: Dictionary) -> bool: return person["look"] == GameState.look)
 	GameState.look = people[(now + 1) % people.size()]["look"].duplicate()
-	_build.call_deferred()
-
-
-func _row() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_body.add_child(row)
-	return row
-
-
-func _grid(columns: int) -> GridContainer:
-	var grid := GridContainer.new()
-	grid.columns = columns
-	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_body.add_child(grid)
-	return grid
-
-
-func _button(parent: Control, text: String, action: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(38, 0)
-	button.focus_mode = Control.FOCUS_NONE  # game keys must not press buttons
-	button.pressed.connect(action)
-	parent.add_child(button)
-	return button
-
-
-func _note(text: String) -> void:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_body.add_child(label)
-
-
-func _show_tab(i: int) -> void:
-	_tab = i
-	_kind = 0
-	_build.call_deferred()
-
-
-func _flip(key: String) -> void:
-	_creative.set(key, not _creative.get(key))
-	_creative.apply()
 	_build.call_deferred()
 
 
@@ -757,11 +821,6 @@ func _on_creature(id: String, kind: String) -> void:
 		_creative.spawn(id)
 
 
-func _show_plans(on: bool) -> void:
-	_plans = on
-	_build.call_deferred()
-
-
 func _use_plan(plan: Blueprint) -> void:
 	set_open(false)
 	_creative.tools.hold_blueprint(plan)
@@ -780,14 +839,8 @@ func _save_plan(named: String) -> void:
 	_build.call_deferred()
 
 
-## The first press asks.
 func _delete_plan(named: String) -> void:
-	if _sure == named:
-		Blueprint.remove(named)
-		_sure = ""
-	else:
-		_sure = named
-	_build.call_deferred()
+	_ask(named, Blueprint.remove.bind(named))
 
 
 func _open_folder() -> void:
@@ -804,12 +857,6 @@ func _go_to(text: String) -> void:
 	_travel(_creative.teleport.bind(Vector2i(parts[0].to_int(), parts[1].to_int())))
 
 
-func _reset_around() -> void:
-	set_open(false)
-	_creative.tools.reset(BuildTools.square(_world.world_to_cell(_world.player.position), 21))
-	_world.hud.toast("As the world was made. %s" % "Ctrl+Z while building brings it back", 2.0)
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	var toggle: bool = key != null and key.pressed and not key.echo and event.is_action_pressed("creative")
@@ -817,6 +864,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_open(not is_open)
 	elif event.is_action_pressed("ui_cancel") and is_open:
 		set_open(false)
+	elif is_open and key != null and key.pressed and not key.echo and not _search.has_focus() and key.physical_keycode > KEY_0 and key.physical_keycode <= KEY_0 + TABS.size():
+		_show_tab(key.physical_keycode - KEY_1)
 	elif event.is_action_pressed("ui_cancel") and _creative.tools.active:
 		_creative.tools.stop()
 	else:

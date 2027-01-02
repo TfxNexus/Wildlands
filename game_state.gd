@@ -35,6 +35,7 @@ var seabed := {}         # Vector2i -> seconds until it grows back; below zero: 
 var finds := {}          # block of the map -> where its plant of the season stands (seasons.gd)
 var finds_of := -1       # the season they belong to
 var star_day := -1       # the last night a star fell (world_events.gd)
+var pinned := ""         # the recipe kept on the screen (pinned_recipe.gd)
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
 var time := DayNight.START_TIME
@@ -114,6 +115,7 @@ func new_run() -> void:
 	finds = {}
 	finds_of = -1
 	star_day = -1
+	pinned = ""
 	wires = {}
 	power = {}
 	belts = {}
@@ -194,6 +196,7 @@ func next_island(from_day: int) -> void:
 	finds = {}
 	finds_of = -1
 	star_day = -1
+	pinned = ""
 	wires = {}
 	power = {}
 	belts = {}
@@ -321,6 +324,7 @@ func save_game() -> bool:
 		"finds": Seasons.to_rows(finds),
 		"finds_of": finds_of,
 		"star_day": star_day,
+		"pinned": pinned,
 		"wires": Power.wire_rows(wires),
 		"power": Power.to_rows(power),
 		"belts": Machines.belt_rows(belts),
@@ -396,6 +400,7 @@ func load_game() -> String:
 	finds = Seasons.from_rows(data.get("finds", []))   # optional (3.4)
 	finds_of = int(data.get("finds_of", -1))
 	star_day = int(data.get("star_day", -1))
+	pinned = str(data.get("pinned", ""))
 	wires = Power.wires_from(data.get("wires", []))  # optional (3.2)
 	power = Power.from_rows(data.get("power", []), places)
 	belts = Machines.belts_from(data.get("belts", []))

@@ -112,11 +112,12 @@ func _run() -> void:
 	menu.set_open(false)
 	_kitchen.use(oven)
 	_check(menu._cards.size() > 8 and menu._cards.all(func(card: Dictionary) -> bool: return card["recipe"]["near"] == "oven"), "and what the oven bakes (%d)" % menu._cards.size())
-	menu._place = 0
-	menu._step_place(0)
+	menu.set_place(0)
+	menu.show_names(false)
 	menu.show_tab(menu._tabs.find("Meals"))
 	await _frames(2)
 	_check(menu._cards.size() == 36 and menu._list.get_combined_minimum_size().y <= menu._scroll.custom_minimum_size.y, "the tab shows them all without scrolling (%d, %s)" % [menu._cards.size(), menu._list.get_combined_minimum_size()])
+	menu.show_names(true)
 	menu.show_tab(0)
 	menu._search.text = "pie"
 	menu._on_typed("pie")

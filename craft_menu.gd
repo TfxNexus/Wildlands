@@ -1,9 +1,9 @@
 class_name CraftMenu
 extends CanvasLayer
-## Crafting window (toggle with C): everything you can make on the left, the chosen recipe on
-## the right (craft_details.gd). Mouse or keys. UI only: using a recipe emits craft_requested
-## and the world does the crafting. Recipes come from Crafting (data/recipes.json).
-## The game keeps running while the menu is open.
+## Crafting window (toggle with C). On the left the kinds of things, in the middle what you can
+## make, sorted by what is missing, on the right the chosen recipe (craft_details.gd).
+## Mouse or keys. UI only: using a recipe emits craft_requested and the world does the crafting.
+## Recipes come from Crafting (data/recipes.json). The game keeps running while it is open.
 
 signal toggled(open: bool)
 signal craft_requested(recipe: Dictionary, times: int)
@@ -15,18 +15,23 @@ const LACKING_COLOR := Color("ff7a86")
 const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
 const LACKING_ALPHA := 0.38
 const ALL := "All"
-const LIST := Vector2(292, 164)   # at least; larger where the screen has room
-const TALLEST := 252.0
-const AROUND := 106.0     # px, everything above and below the list
+const MEALS := "Meals"    # they have rows of their own, by "shelf"
+const LIST := Vector2(196, 206)   # at least; larger where the screen has room
+const LARGEST := Vector2(364, 262)
+const AROUND := Vector2(284, 62)  # px, everything beside and above the list
 const CARD := 18          # px, a picture without a name
-const LOW := 18           # px, how high it is: all rows fit without scrolling
-const ACROSS := 13        # pictures in a row, on the smallest view
-const SPARE := 6          # and up to so many more on a wider one
-const HEADING := 52       # px, the name in front of a row
-const NAMED := 22         # this few recipes also show their names
+const WORDY := 90         # px, at least this much for one with its name
+const HEADING := 52       # px, the name in front of a row of pictures
 const PLACES: Array[String] = ["", "hand", "fire", "pot", "oven", "furnace", "anvil", "core_forge"]
-const PLACE_NAMES: Array[String] = ["any", "none", "campfire", "pot", "oven", "furnace", "anvil", "ancient forge"]
-const MEALS := "Meals"     # they have a tab of their own, in rows by "shelf"
+const PLACE_NAMES: Array[String] = ["any", "your hands", "campfire", "pot", "oven", "furnace", "anvil", "ancient forge"]
+const PLACE_ICONS: Array[String] = ["", "work_gloves", "campfire", "cooking_pot", "oven", "furnace", "anvil", "machine_heart"]
+## The picture of each tab.
+const TAB_ICONS := {ALL: "hammer", "Tools": "iron_pickaxe", "Build": "wall", "Weapons": "iron_sword", "Armour": "iron_chestplate",
+	"Food": "cooked_meat", MEALS: "stew", "Camp": "campfire", "Materials": "iron_ingot", "Special": "raft"}
+## How close you are to making something, and what the list calls it.
+enum State { READY, STATION, MISSING, OWNED }
+const STATES := ["You can make these now", "Only a place to work is missing", "Something is missing", "You have these already"]
+const STATE_COLORS: Array[Color] = [Color("9be08a"), Color("ffd23c"), HINT_COLOR, HINT_COLOR]
 
 var is_open := false
 ## Set to false (e.g. when the player is dead) to stop the menu from opening.
@@ -38,23 +43,27 @@ var near_furnace := Callable()
 var near_anvil := Callable()
 var near_pot := Callable()
 var near_oven := Callable()
-var across := ACROSS   # pictures in a row now
 var near_core_forge := Callable()
+var across := 8           # pictures without a name in a row now
 
 var _inventory: Inventory
 var _tabs: Array[String] = []
 var _tab := 0
 var _place := 0           # which of PLACES the list is narrowed to
-var _cards: Array[Dictionary] = []   # {"recipe", "button", "icon", "name", "tick", "frame"}
+var _cards: Array[Dictionary] = []   # {"recipe", "button", "icon", "name", "tick", "frame", "state"}
+var _states := {}         # recipe id -> State
+var _stale := false       # something moved to another group since the list was built
 var _chosen := {}         # the recipe on the right
+var _before: Array[Dictionary] = []   # the recipes you came from by clicking on ingredients
 var _stations := []       # what was nearby when the list was last drawn
 var _tools := SlotTools.new()
 var _details := CraftDetails.new(_tools)
 var _root := Control.new()
 var _search := LineEdit.new()
-var _ready_only := Button.new()
-var _place_button := Button.new()
-var _tab_row := HBoxContainer.new()
+var _back := Button.new()
+var _place_row := HBoxContainer.new()
+var _names_button: Button
+var _tab_row := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _list := VBoxContainer.new()
 var _count := text(HINT_COLOR)
@@ -80,57 +89,83 @@ func _ready() -> void:
 	body.add_theme_constant_override("separation", 4)
 	panel.add_child(body)
 	_build_top(body)
-	_tab_row.add_theme_constant_override("separation", 1)
-	body.add_child(_tab_row)
 
 	var halves := HBoxContainer.new()
 	halves.add_theme_constant_override("separation", 5)
 	body.add_child(halves)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 3)
-	halves.add_child(left)
-	_scroll.custom_minimum_size = LIST
+	_tab_row.add_theme_constant_override("separation", 1)
+	halves.add_child(_tab_row)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(_scroll)
-	_list.add_theme_constant_override("separation", 0)
+	halves.add_child(_scroll)
+	_list.add_theme_constant_override("separation", 1)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_list)
-	left.add_child(_count)
 	halves.add_child(VSeparator.new())
 	_details.is_near = is_near
 	_details.make.connect(func(recipe: Dictionary, times: int) -> void: craft_requested.emit(recipe, times))
-	_details.look_up.connect(look_up)
+	_details.look_up.connect(_follow)
 	_details.kind_changed.connect(_refresh)
+	_details.pin.connect(_pin)
 	halves.add_child(_details)
 
-	body.add_child(text(HINT_COLOR, "%s%s%s%s Choose   1-%d Tab   %s Other kind   %s Craft   %s Close" % [
+	var foot := HBoxContainer.new()
+	body.add_child(foot)
+	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_count.clip_text = true
+	foot.add_child(_count)
+	foot.add_child(text(HINT_COLOR, "Click twice to craft   %s%s%s%s Choose   %s Craft   %s Close" % [
 		Keybinds.name_of("move_up"), Keybinds.name_of("move_left"), Keybinds.name_of("move_down"), Keybinds.name_of("move_right"),
-		(Crafting.tabs().size() + 1) % 10, Keybinds.name_of("drop"), Keybinds.name_of("interact"), Keybinds.name_of("craft")]))
+		Keybinds.name_of("interact"), Keybinds.name_of("craft")]))
 	_root.add_child(_tools.tip)
 	_root.resized.connect(_fit)
 	_fit()
 
 
+## As large as the screen has room for.
 func _fit() -> void:
-	var more := clampi(int((_root.size.x - 480.0) / CARD), 0, SPARE)
-	var other := across != ACROSS + more
-	across = ACROSS + more
-	_scroll.custom_minimum_size = Vector2(LIST.x + more * CARD, clampf(_root.size.y - AROUND, LIST.y, TALLEST))
+	var size := (_root.size - AROUND).clamp(LIST, LARGEST).floor()
+	var other := size != _scroll.custom_minimum_size
+	_scroll.custom_minimum_size = size
+	across = int((size.x - HEADING - 8) / CARD)
 	if other and is_open:
 		_fill_list()
 
 
-## Title, search box, the two filters and the close button.
+## Title, the way back, the places to work at, the search box and the close button.
 func _build_top(body: Control) -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 3)
 	body.add_child(top)
-	var title := text(TITLE_COLOR, "CRAFTING")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title)
+	top.add_child(text(TITLE_COLOR, "CRAFTING"))
+	_back.focus_mode = Control.FOCUS_NONE
+	_back.icon = SlotTools.picture("left")
+	_back.clip_text = true
+	_back.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_back.pressed.connect(go_back)
+	UiStyle.dress(_back, "button", "button_lit", "button_down", 3, 1)
+	var room := HBoxContainer.new()   # keeps its width when there is no way back
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.add_child(_back)
+	top.add_child(room)
+	top.add_child(text(HINT_COLOR, "Made at"))
+	_place_row.add_theme_constant_override("separation", 0)
+	top.add_child(_place_row)
+	for i in range(1, PLACES.size()):
+		var button := _tools.button(_place_row, "box", func() -> String:
+			return "Show everything again" if _place == i else "Show only what is made at: %s%s" % [PLACE_NAMES[i], "" if i == 1 or not is_near(PLACES[i]) else " (one is near you)"],
+			func() -> void: set_place(0 if _place == i else i))
+		button.icon = null
+		button.custom_minimum_size = Vector2(18, 18)
+		var picture := MenuParts.small_picture(Icons.texture(PLACE_ICONS[i]))
+		picture.position = Vector2(1, 1)
+		button.add_child(picture)
 	_search.placeholder_text = "Search"
 	_search.right_icon = SlotTools.picture("search")
 	_search.context_menu_enabled = false
-	_search.custom_minimum_size = Vector2(110, 0)
+	_search.custom_minimum_size = Vector2(88, 0)
+	_search.add_theme_stylebox_override("normal", UiStyle.box("field", 4, 1))
+	_search.add_theme_stylebox_override("focus", UiStyle.box("focus", 4, 1))
 	_search.text_changed.connect(_on_typed)
 	_search.text_submitted.connect(func(_text: String) -> void: _search.release_focus())
 	_search.gui_input.connect(func(event: InputEvent) -> void:
@@ -140,24 +175,9 @@ func _build_top(body: Control) -> void:
 			_fill_list()
 			_search.accept_event())
 	top.add_child(_search)
-	_ready_only.text = "Can make now"
-	_ready_only.icon = SlotTools.picture("box")
-	_ready_only.toggle_mode = true
-	_ready_only.toggled.connect(func(on: bool) -> void:
-		_ready_only.icon = SlotTools.picture("ticked" if on else "box")
-		_fill_list())
-	_place_button.custom_minimum_size = Vector2(106, 0)
-	_place_button.gui_input.connect(func(event: InputEvent) -> void:
-		var click := event as InputEventMouseButton
-		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT:
-			_step_place(-1))
-	_place_button.pressed.connect(_step_place.bind(1))
-	for button: Button in [_ready_only, _place_button]:
-		button.focus_mode = Control.FOCUS_NONE
-		UiStyle.dress(button, "button", "button_lit", "button_down", 4, 2)
-		top.add_child(button)
-	_ready_only.add_theme_color_override("font_pressed_color", CraftDetails.GOOD)
-	_step_place(0)
+	_names_button = _tools.button(top, "sort", func() -> String: return "Show names" if GameSettings.craft_pictures else "Show only pictures: more at a glance", func() -> void:
+		show_names(GameSettings.craft_pictures)
+		GameSettings.save())
 	_tools.button(top, "close", func() -> String: return "Close", set_open.bind(false))
 
 
@@ -166,15 +186,9 @@ func setup(inventory: Inventory) -> void:
 	_details.setup(inventory)
 	_tabs.assign([ALL] + Crafting.tabs())
 	for i in _tabs.size():
-		var button := Button.new()
-		button.text = _tabs[i]
-		button.toggle_mode = true
-		button.focus_mode = Control.FOCUS_NONE
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		UiStyle.dress(button, "chip", "button_lit", "button_lit", 4, 2)
-		button.pressed.connect(show_tab.bind(i))
-		_tab_row.add_child(button)
+		_tab_row.add_child(MenuParts.rail_button(Icons.texture(TAB_ICONS.get(_tabs[i], "hammer")), _tabs[i], show_tab.bind(i)))
 	_inventory.changed.connect(_refresh)
+	show_names(not GameSettings.craft_pictures)
 	show_tab(0)
 
 
@@ -188,6 +202,7 @@ func set_open(value: bool) -> void:
 	_search.text = ""
 	_search.release_focus()
 	_tools.tip.visible = false
+	_before.clear()
 	if value:
 		Crafting.forget_missing(_inventory)
 		_fill_list()
@@ -199,9 +214,8 @@ func set_open(value: bool) -> void:
 func open_for(station: String) -> void:
 	set_open(true)
 	if is_open:
-		_place = 0
-		_step_place(PLACES.find(station))
-		show_tab(_tabs.find(MEALS))
+		_tab = 0
+		set_place(PLACES.find(station))
 
 
 func show_tab(index: int) -> void:
@@ -213,17 +227,24 @@ func show_tab(index: int) -> void:
 	_fill_list()
 
 
+## Lists with names and groups, or every picture at once.
+func show_names(on: bool) -> void:
+	GameSettings.craft_pictures = not on
+	_names_button.icon = SlotTools.picture("all" if on else "sort")
+	_fill_list()
+
+
 func _on_typed(typed: String) -> void:
 	if typed.strip_edges() != "":
 		_tab = 0  # a search looks everywhere
 	_fill_list()
 
 
-func _step_place(by: int) -> void:
-	_place = posmod(_place + by, PLACES.size())
-	_place_button.text = "Station: " + PLACE_NAMES[_place]
-	if _inventory != null:
-		_fill_list()
+## Only what is made at one of PLACES; 0 for everything.
+func set_place(place: int) -> void:
+	_place = place
+	_scroll.scroll_vertical = 0
+	_fill_list()
 
 
 func choose(recipe: Dictionary) -> void:
@@ -232,24 +253,60 @@ func choose(recipe: Dictionary) -> void:
 	_mark()
 
 
+## A click on an ingredient or a station: to its recipe, and the way back stays open.
+func _follow(item: String) -> void:
+	var from := _chosen
+	look_up(item)
+	if _chosen != from:
+		_before.append(from)
+		_mark()
+
+
+func go_back() -> void:
+	if not _before.is_empty():
+		_show(_before.pop_back())
+
+
 ## Shows how to make an item, if it can be made.
 func look_up(item: String) -> void:
-	for recipe in Crafting.listed():
-		var ways := Crafting.ways(recipe).filter(func(way: Dictionary) -> bool: return item in Crafting.outputs(way))
-		if not ways.is_empty():
-			Crafting.pick_for(ways[0], item, _inventory)
-			if not _cards.any(func(card: Dictionary) -> bool: return card["recipe"] == recipe):
-				_place = 0
-				_step_place(0)
-				_ready_only.button_pressed = false
-				show_tab(_tabs.find(MEALS) if recipe["tab"] == MEALS else 0)
-			choose(recipe)
-			return
+	var recipe := Sources.recipe_for(item)
+	if recipe.is_empty():
+		return
+	for way in Crafting.ways(recipe):
+		if item in Crafting.outputs(way):
+			Crafting.pick_for(way, item, _inventory)
+			break
+	_show(recipe)
+
+
+func _show(recipe: Dictionary) -> void:
+	if not _cards.any(func(card: Dictionary) -> bool: return card["recipe"] == recipe):
+		_place = 0
+		show_tab(_tabs.find(recipe["tab"]))
+	choose(recipe)
+	for card in _cards:
+		if card["recipe"] == recipe:
+			_reveal.call_deferred(card["button"])
+
+
+## Later, when the list has its size; it may have been built again by then.
+func _reveal(button: Variant) -> void:
+	if is_instance_valid(button) and _list.is_ancestor_of(button):
+		_scroll.ensure_control_visible(button)
 
 
 func _on_card(recipe: Dictionary) -> void:
+	_before.clear()
 	if recipe != _chosen:
 		choose(recipe)
+	else:
+		_mark()
+
+
+## Keeps a recipe on the screen while you play (pinned_recipe.gd), or takes it off.
+func _pin(recipe: Dictionary) -> void:
+	GameState.pinned = "" if GameState.pinned == recipe["id"] else String(recipe["id"])
+	_details.refresh()
 
 
 # --- The list ---------------------------------------------------------------------------
@@ -259,11 +316,9 @@ func _wanted(recipe: Dictionary) -> bool:
 	var near: String = recipe.get("near", "")
 	if _tab > 0 and recipe["tab"] != _tabs[_tab]:
 		return false
-	if recipe["tab"] == MEALS and _shows_everything():
+	if recipe["tab"] == MEALS and GameSettings.craft_pictures and _shows_everything():
 		return false
 	if _place > 0 and PLACES[_place] != (near if near != "" else "hand"):
-		return false
-	if _ready_only.button_pressed and not _can_make(recipe):
 		return false
 	var words := PackedStringArray([recipe["tab"], CraftDetails.STATIONS[near][0] if near != "" else ""])
 	for way in Crafting.ways(recipe):
@@ -276,71 +331,108 @@ func _wanted(recipe: Dictionary) -> bool:
 	return true
 
 
-## Nothing narrows the list down: then meals would only crowd it.
+## Nothing narrows the list down.
 func _shows_everything() -> bool:
-	return _tab == 0 and _place == 0 and not _ready_only.button_pressed and _search.text.strip_edges() == ""
+	return _tab == 0 and _place == 0 and _search.text.strip_edges() == ""
 
 
 func _can_make(recipe: Dictionary) -> bool:
-	return Crafting.ways(recipe).any(func(way: Dictionary) -> bool: return why_not(way, _inventory, is_near) == "")
+	return state_of(recipe) == State.READY
 
 
-## Builds the list again. Only for a new tab, search or filter, so that nothing moves away
-## under the mouse while you craft.
-func _fill_list() -> void:
-	if _inventory == null:
-		return
+## The best that any way of making it allows.
+func state_of(recipe: Dictionary) -> State:
+	if Crafting.is_capped(recipe, _inventory):
+		return State.OWNED
+	var best := State.MISSING
+	for way in Crafting.ways(recipe):
+		if Crafting.can_craft(way, _inventory):
+			if _stations.is_empty() or way.get("near", "") == "" or _stations[CraftDetails.STATIONS.keys().find(way["near"])]:
+				return State.READY
+			best = State.STATION
+	return best
+
+
+## Looks at every recipe once, for the groups and for the numbers on the left.
+func _look() -> void:
+	_stations = _nearby()
+	_states.clear()
+	var ready := {}
+	for recipe in Crafting.listed():
+		var state := state_of(recipe)
+		_states[recipe["id"]] = state
+		if state == State.READY:
+			ready[recipe["tab"]] = int(ready.get(recipe["tab"], 0)) + 1
+			ready[ALL] = int(ready.get(ALL, 0)) + 1
 	for i in _tab_row.get_child_count():
-		(_tab_row.get_child(i) as Button).set_pressed_no_signal(i == _tab)
+		MenuParts.set_badge(_tab_row.get_child(i), str(ready.get(_tabs[i], "")))
+
+
+## [name, colour, recipes] for each group, in the order they are shown.
+func _groups(found: Array[Dictionary]) -> Array:
+	var out := []
+	if GameSettings.craft_pictures:   # by kind, so that everything keeps its place
+		var key := "shelf" if _tabs[_tab] == MEALS else "tab"
+		for recipe in found:
+			if not out.any(func(group: Array) -> bool: return group[0] == recipe[key]):
+				out.append([recipe[key], HINT_COLOR, found.filter(func(r: Dictionary) -> bool: return r.get(key, "") == recipe[key])])
+		out.sort_custom(func(a: Array, b: Array) -> bool: return _tabs.find(a[0]) < _tabs.find(b[0])) if key == "tab" else null
+		return out
+	for state: int in STATES.size():
+		var here := found.filter(func(r: Dictionary) -> bool: return _states[r["id"]] == state)
+		if not here.is_empty():
+			out.append(["%s (%d)" % [STATES[state], here.size()], STATE_COLORS[state], here])
+	return out
+
+
+## Builds the list again. Only for a new tab, search or filter, or when the mouse is elsewhere,
+## so that nothing moves away under it while you craft.
+func _fill_list() -> void:
+	if not is_open or _inventory == null:
+		return
+	_look()
+	_stale = false
+	for i in _tab_row.get_child_count():
+		MenuParts.light_rail(_tab_row.get_child(i), i == _tab)
+	for i in _place_row.get_child_count():
+		UiStyle.dress(_place_row.get_child(i), "button_lit" if i + 1 == _place else "slot", "button_lit", "button_down", 1, 1)
+		_place_row.get_child(i).get_child(0).modulate.a = 1.0 if _place in [0, i + 1] else 0.5
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
 	_cards.clear()
-	var found := Crafting.listed().filter(_wanted)
-	if found.size() <= NAMED:
-		var grid := _grid(2)
-		_list.add_child(grid)
-		for recipe: Dictionary in found:
-			_add_card(grid, recipe, true)
-	else:
-		var rows := _tabs.slice(1)
-		if _tabs[_tab] == MEALS:
-			rows.clear()
-			for recipe: Dictionary in found:
-				if not recipe["shelf"] in rows:
-					rows.append(recipe["shelf"])
-		for tab: String in rows:
-			var here := found.filter(func(r: Dictionary) -> bool: return tab == r["shelf" if _tabs[_tab] == MEALS else "tab"])
-			if not here.is_empty():
-				var row := HBoxContainer.new()
-				row.add_theme_constant_override("separation", 0)
-				_list.add_child(row)
-				var heading := text(HINT_COLOR, tab)
-				heading.custom_minimum_size = Vector2(HEADING, LOW)
-				row.add_child(heading)
-				var grid := _grid(across)
-				row.add_child(grid)
-				for recipe: Dictionary in here:
-					_add_card(grid, recipe, false)
+	var found: Array[Dictionary] = []
+	found.assign(Crafting.listed().filter(_wanted))
+	for group: Array in _groups(found):
+		var into: Control = _list
+		var grid := GridContainer.new()
+		grid.columns = across
+		for side in ["h_separation", "v_separation"]:
+			grid.add_theme_constant_override(side, 0)
+		if GameSettings.craft_pictures:
+			into = HBoxContainer.new()
+			into.add_theme_constant_override("separation", 0)
+			_list.add_child(into)
+			var heading := text(group[1], group[0])
+			heading.custom_minimum_size = Vector2(HEADING, CARD)
+			into.add_child(heading)
+		else:
+			_list.add_child(MenuParts.heading(group[0], group[1]))
+			grid.columns = maxi(1, int((_scroll.custom_minimum_size.x - 8) / WORDY))
+		into.add_child(grid)
+		for recipe: Dictionary in group[2]:
+			_add_card(grid, recipe, not GameSettings.craft_pictures)
 	if found.is_empty():
-		_list.add_child(text(LACKING_COLOR, "Nothing to make here right now" if _search.text == "" else "Nothing called that"))
+		_list.add_child(text(LACKING_COLOR, "Nothing like that. Look for a thing or what it is made of" if _search.text != "" else "Nothing here"))
 	elif not _chosen in found:
-		choose(found[0])
+		choose(_cards[0]["recipe"])
 	_refresh()
-
-
-func _grid(columns: int) -> GridContainer:
-	var grid := GridContainer.new()
-	grid.columns = columns
-	grid.add_theme_constant_override("h_separation", 0 if columns > 2 else 2)
-	grid.add_theme_constant_override("v_separation", 0 if columns > 2 else 1)
-	return grid
 
 
 func _add_card(grid: GridContainer, recipe: Dictionary, named: bool) -> void:
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2((_scroll.custom_minimum_size.x - 12) / 2.0 if named else float(CARD), CARD if named else LOW)
+	button.custom_minimum_size = Vector2(floorf((_scroll.custom_minimum_size.x - 8) / grid.columns) if named else float(CARD), CARD)
 	button.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton
 		if click != null and click.double_click and click.button_index == MOUSE_BUTTON_LEFT:
@@ -348,11 +440,8 @@ func _add_card(grid: GridContainer, recipe: Dictionary, named: bool) -> void:
 	button.button_down.connect(_on_card.bind(recipe))
 	grid.add_child(button)
 	var line := HBoxContainer.new()
-	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
-	if not named:
-		line.offset_top = 1
-		line.offset_bottom = -1
-	line.add_theme_constant_override("separation", 4)
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 1)
+	line.add_theme_constant_override("separation", 3)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(line)
 	var icon := icon_rect()
@@ -361,6 +450,7 @@ func _add_card(grid: GridContainer, recipe: Dictionary, named: bool) -> void:
 	label.visible = named
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_child(label)
 	var tick := TextureRect.new()   # you own it and can't carry another
 	tick.texture = SlotTools.picture("tick")
@@ -373,30 +463,28 @@ func _add_card(grid: GridContainer, recipe: Dictionary, named: bool) -> void:
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(frame)
-	_cards.append({"recipe": recipe, "button": button, "icon": icon, "name": label, "tick": tick, "frame": frame})
+	_cards.append({"recipe": recipe, "button": button, "icon": icon, "name": label, "tick": tick, "frame": frame, "state": _states[recipe["id"]]})
 
 
-## Updates pictures and colours in place.
+## Updates pictures, colours and numbers in place.
 func _refresh() -> void:
 	if not is_open or _inventory == null:
 		return
-	_stations = _nearby()
-	var able := 0
+	_look()
 	for card in _cards:
 		var recipe: Dictionary = card["recipe"]
+		var state: State = _states[recipe["id"]]
+		_stale = _stale or state != card["state"]
 		var made := Crafting.output_id(recipe, _inventory)
-		var can := _can_make(recipe)
-		able += 1 if can else 0
-		var owned := Crafting.is_capped(recipe, _inventory)
 		card["icon"].texture = Icons.texture(made)
 		card["name"].text = ItemDefs.display_name(made)
-		card["tick"].visible = owned
-		# bright on wood: ready. Bright on dark: only the station is missing. Faint: materials are.
-		var close := Crafting.ways(recipe).any(func(way: Dictionary) -> bool: return Crafting.can_craft(way, _inventory))
-		card["icon"].modulate.a = 1.0 if close else LACKING_ALPHA
-		card["name"].modulate.a = 1.0 if close else 0.6
-		UiStyle.dress(card["button"], "button" if can else "slot", "button_lit", "button_down", 0, 0)
-	_count.text = "" if _cards.is_empty() else "%d of %d ready to make%s" % [able, _cards.size(), ". Meals have their own tab" if _shows_everything() else ""]
+		card["tick"].visible = state == State.OWNED
+		card["icon"].modulate.a = LACKING_ALPHA if state == State.MISSING else 1.0
+		card["name"].modulate.a = 0.65 if state == State.MISSING else 1.0
+		if card.get("dressed", -1) != state:
+			card["dressed"] = state
+			UiStyle.dress(card["button"], "button" if state == State.READY else "slot", "button_lit", "button_down", 0, 0)
+	_count.text = "Bright: you can make it" if GameSettings.craft_pictures else ""
 	_mark()
 	_details.refresh()
 
@@ -404,6 +492,9 @@ func _refresh() -> void:
 func _mark() -> void:
 	for card in _cards:
 		card["frame"].visible = card["recipe"] == _chosen
+	_back.visible = not _before.is_empty()
+	if _back.visible:
+		_back.text = "Back to " + Crafting.display_name(_before[-1], _inventory).to_lower()
 
 
 # --- Stations ---------------------------------------------------------------------------
@@ -445,6 +536,10 @@ func _process(delta: float) -> void:
 	if _nearby() != _stations:
 		_refresh()
 	var at := _root.get_global_mouse_position()
+	if _stale and not GameSettings.craft_pictures and not _scroll.get_global_rect().has_point(at):
+		var down := _scroll.scroll_vertical
+		_fill_list()
+		_scroll.set_deferred("scroll_vertical", down)
 	var tip := ""
 	for card in _cards:
 		if card["button"].get_global_rect().has_point(at) and _scroll.get_global_rect().has_point(at):

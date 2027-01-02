@@ -39,12 +39,22 @@ func _run() -> void:
 	_only({"wood": 30, "birch_log": 4, "stone": 9, "fiber": 9})
 	_key(KEY_C)
 	await _frames()
-	_check(menu.is_open and menu._cards.size() == Crafting.listed().filter(func(r: Dictionary) -> bool: return r["tab"] != "Meals").size(), "C opens it on every recipe at once, but the meals")
+	_check(menu.is_open and menu._cards.size() == Crafting.listed().size(), "C opens it on every recipe")
+	_check(menu._cards.all(func(c: Dictionary) -> bool: return c["name"].visible and c["name"].text != ""), "each with its name")
+	var states: Array = menu._cards.map(func(c: Dictionary) -> int: return c["state"])
+	var sorted := states.duplicate()
+	sorted.sort()
+	_check(states == sorted and states[0] == 0 and states.has(2), "what you can make comes first, what is missing something last")
+	_check(menu._tab_row.get_child(0).get_child(0).get_child(2).text == str(states.count(0)), "the number on All says how many you can make (%d)" % states.count(0))
+	menu.show_names(false)
+	await _frames()
+	_check(menu._cards.size() == Crafting.listed().filter(func(r: Dictionary) -> bool: return r["tab"] != "Meals").size(), "with pictures only it shows every recipe at once, but the meals")
 	_check(menu._list.get_combined_minimum_size().y <= menu._scroll.custom_minimum_size.y, "all of them without scrolling (%s)" % menu._list.get_combined_minimum_size())
+	menu.show_names(true)
 	_check(not w.hud._held.visible, "the line about what you hold is out of the way")
 	for tab in menu._tabs.size():
 		await _click(menu._tab_row.get_child(tab))
-		var wanted := Crafting.listed().filter(func(r: Dictionary) -> bool: return r["tab"] == menu._tabs[tab] or (tab == 0 and r["tab"] != "Meals")).size()
+		var wanted := Crafting.listed().filter(func(r: Dictionary) -> bool: return tab == 0 or r["tab"] == menu._tabs[tab]).size()
 		_check(menu._cards.size() == wanted, "a click on %s shows its %d" % [menu._tabs[tab], wanted])
 	_key(KEY_1)
 	await _frames()
@@ -62,6 +72,8 @@ func _run() -> void:
 		for way in Crafting.ways(recipe).size():
 			menu._details._step_way(1)
 			await process_frame
+			if panel.get_combined_minimum_size().y > 270:
+				print("    ", recipe["id"], " ", panel.get_combined_minimum_size().y, " ", menu._details._hint.text)
 			biggest = biggest.max(panel.get_combined_minimum_size())
 	_check(biggest.x <= 480 and biggest.y <= 270, "every recipe fits the smallest view (%s)" % biggest)
 	GameSettings.interface_size = 1
@@ -77,6 +89,7 @@ func _run() -> void:
 	await _frames()
 	_check(menu._details._craft.disabled and menu._details._craft.text == "You have 4", "and four are enough")
 	inv.remove("pickaxe", 3)
+	await _frames()
 	await _click(_card("arrow"), true)
 	_check(inv.count("arrow") == 8, "two clicks make it (%d)" % inv.count("arrow"))
 	await _click(menu._details._max)
@@ -143,21 +156,55 @@ func _run() -> void:
 	menu._on_typed("zzz")
 	_check(menu._cards.is_empty(), "nonsense finds nothing")
 	menu.show_tab(0)
-	await _click(menu._ready_only)
-	_check(menu._cards.size() > 0 and menu._cards.all(func(c: Dictionary) -> bool: return menu._can_make(c["recipe"])), "the filter leaves what you can make (%d)" % menu._cards.size())
-	await _click(menu._ready_only)
-	for i in menu.PLACES.find("anvil"):
-		await _click(menu._place_button)
-	_check(menu._cards.all(func(c: Dictionary) -> bool: return c["recipe"]["near"] == "anvil"), "and by station")
+	var anvil: Control = menu._place_row.get_child(menu.PLACES.find("anvil") - 1)
+	await _click(anvil)
+	_check(menu._cards.size() > 0 and menu._cards.all(func(c: Dictionary) -> bool: return c["recipe"].get("near", "") == "anvil"), "a click on the anvil shows what is made there")
+	await _click(anvil)
+	_check(menu._cards.size() == Crafting.listed().size(), "and a second click shows everything again")
 	menu.choose(_recipe("iron_sword"))
 	await _frames()
 	await _click(menu._details._rows[1]["button"])
 	_check(menu._chosen["id"] == "iron_ingot", "a click on an ingredient shows how to make that")
 	await _frames()
 	_check(menu._details._craft.text == "No furnace" and menu._details._craft.disabled, "it says a furnace is missing")
+	_check(menu._details._hint.text.contains("furnace"), "and what to do about it: %s" % menu._details._hint.text)
+	_check(menu._back.visible and menu._back.text == "Back to iron sword", "there is a way back")
+	await _click(menu._back)
+	_check(menu._chosen["id"] == "iron_sword" and not menu._back.visible, "which leads to the sword")
+	_check(menu._details._hint.text.begins_with("You need "), "it says what is missing first: %s" % menu._details._hint.text)
+	menu.choose(_recipe("iron_ingot"))
 	w.set_tile(w.world_to_cell(w.player.position) + Vector2i.RIGHT, TileDefs.id_of("FURNACE"))
 	await _frames()
 	_check(not menu._details._craft.disabled, "and notices one")
+
+	print("Where things come from")
+	var unknown := {}
+	for recipe in Crafting.recipes():
+		for id: String in recipe["inputs"]:
+			for kind: String in Crafting.takes(recipe, id):
+				if Sources.recipe_for(kind).is_empty() and Sources.where(kind) == "":
+					unknown[kind] = true
+	_check(unknown.is_empty(), "every ingredient you can't make says where to find it (%s)" % ", ".join(unknown.keys()))
+
+	print("Pin")
+	_only({"wood": 1, "stone": 1})
+	menu.choose(_recipe("stone_sword"))
+	await _frames()
+	await _click(menu._details._pin)
+	var state := root.get_node("GameState")
+	_check(state.pinned == "stone_sword", "the pin keeps a recipe")
+	state.save_game()
+	_check(SaveSystem.read()["data"].get("pinned", "") == "stone_sword", "also in the save")
+	menu.set_open(false)
+	await _frames()
+	var note: Control = w.hud.find_children("*", "PanelContainer", true, false).filter(func(c: Node) -> bool: return c.get_script() == load("res://pinned_recipe.gd"))[0]
+	_check(note.visible and not note._complete and note._lines.get_child_count() == 1 + _recipe("stone_sword")["inputs"].size(), "and what it needs is on the screen")
+	_only({"wood": 50, "stone": 50, "fiber": 50, "rope": 20})
+	_check(note._complete, "it notices when you have everything")
+	menu.set_open(true)
+	menu.choose(_recipe("stone_sword"))
+	await _click(menu._details._pin)
+	_check(state.pinned == "" and not note.visible, "a second click takes it off")
 
 	print("Keys")
 	menu.show_tab(0)
@@ -165,10 +212,11 @@ func _run() -> void:
 	await _frames()
 	_key(KEY_S)
 	await _frames()
-	_check(menu._chosen == menu._cards[menu.across]["recipe"], "S goes down")
+	var wide: int = menu._cards[0]["button"].get_parent().columns
+	_check(menu._chosen == menu._cards[wide]["recipe"], "S goes down")
 	_key(KEY_D)
 	await _frames()
-	_check(menu._chosen == menu._cards[menu.across + 1]["recipe"], "D goes right")
+	_check(menu._chosen == menu._cards[wide + 1]["recipe"], "D goes right")
 	await _click(menu._root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool:
 		return b.has_meta("about") and (b.get_meta("about") as Callable).call() == "Close")[0])
 	_check(not menu.is_open and not w.player.locked and w.hud._held.visible == (inv.held() != ""), "the cross closes it")

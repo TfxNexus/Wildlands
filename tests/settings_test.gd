@@ -55,8 +55,9 @@ func _initialize() -> void:
 				row.step(-1)
 			_check(GameSettings.read(row.named) != before, "%s: %s changes" % [page, row.named])
 			row.put(before)
+	# these two have a button of their own, on the small map and in the crafting window
 	for named: String in GameSettings.SAVED:
-		_check(seen.has(named) or named == "minimap_zoom", "%s is in the menu" % named)
+		_check(seen.has(named) or named in ["minimap_zoom", "craft_pictures"], "%s is in the menu" % named)
 
 	panel.show_page("Sound")
 	var row = panel.row_of("music")

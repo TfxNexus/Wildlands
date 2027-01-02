@@ -69,24 +69,44 @@ func _lists() -> void:
 		menu._kind = 0
 		menu._build()
 		for entry in menu._cards:
-			if entry["card"].get_child(0).texture == null:
+			if tab != "Try out" and entry["card"].get_child(0).texture == null:
 				_check(false, "%s has a picture" % entry["key"])
 			if menu.KINDS.has(tab):
 				_check(entry["kind"] in menu._kinds(), "%s is under a filter" % entry["key"]) if not entry["kind"] in menu._kinds() else null
-		return menu._cards.map(func(e: Dictionary) -> String: return e["key"])
+		return menu._cards.filter(func(e: Dictionary) -> bool: return not e.has("heading")).map(func(e: Dictionary) -> String: return e["key"])
 	var ids := func(path: String, prefix: String, key: String = "id") -> Array:
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		return (data["items"] if data is Dictionary else data).map(func(e: Dictionary) -> String: return prefix + String(e[key]))
 	var missing := func(wanted: Array, shown: Array) -> Array: return wanted.filter(func(k: String) -> bool: return not k in shown)
-	_check(missing.call(ids.call("res://data/items.json", "item:"), keys.call("Things")).is_empty(), "every item is listed")
+	_check(missing.call(ids.call("res://data/items.json", "item:"), keys.call("Items")).is_empty(), "every item is listed")
 	_check(missing.call(ids.call("res://data/tiles.json", "tile:", "name").filter(func(k: String) -> bool: return not TileDefs.get_def(TileDefs.id_of(k.trim_prefix("tile:"))).get("hidden", false)), keys.call("Build")).is_empty(), "every tile is listed")
-	var alive: Array = keys.call("Life")
+	var alive: Array = keys.call("Creatures")
 	for file in ["creatures", "water_creatures", "bosses"]:
 		_check(missing.call(ids.call("res://data/%s.json" % file, "life:"), alive).is_empty(), "every one of %s is listed" % file)
 	_check(Families.ids().all(func(id: String) -> bool: return "life:" + id in alive), "and every enemy family")
-	var go: Array = keys.call("Go")
+	var go: Array = keys.call("Travel")
 	_check(["biome:forest", "biome:swamp", "site:chest", "site:mine", "site:grotto"].all(func(k: String) -> bool: return k in go),
 		"forest, swamp, chests, mines and grottos can be found")
+	var tries: Array = keys.call("Try out")
+	_check(tries.size() > 40 and not tries.any(func(k: String) -> bool: return tries.count(k) > 1), "%d things to try, each with a name of its own" % tries.size())
+	_check(menu._tries.all().all(func(one: Dictionary) -> bool: return one["about"] != "" and one["kind"] in menu._kinds()), "all explained, and in a group")
+	menu.set_open(false)
+	menu.set_open(true)
+	_check(menu.about("Travel").contains("(M)"), "the key for the map is in the explanation")
+	keys.call("Items")
+	menu._use("item:rope", func() -> void: pass)
+	menu._kind = 2
+	menu._filter()
+	_check(menu._cards.filter(func(e: Dictionary) -> bool: return e["card"].visible).map(func(e: Dictionary) -> String: return e["key"]) == ["item:rope"], "what you used is under Recent")
+	w.creative.pace = 6.0
+	w.creative.season = "winter"
+	w.creative.back_to_normal()
+	_check(w.clock.pace == 1.0 and w.seasons.forced == "", "one button puts the world back to normal")
+	w.inventory.add("rope", 3)
+	menu._ask("bag", w.creative.empty_bag)
+	_check(w.inventory.count("rope") > 0, "emptying the bag asks first")
+	menu._ask("bag", w.creative.empty_bag)
+	_check(w.inventory.all().is_empty(), "and then does it")
 	keys.call("Build")
 	menu.star_it("tile:WALL")
 	menu._kind = 1

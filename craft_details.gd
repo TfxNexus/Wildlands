@@ -6,6 +6,8 @@ extends VBoxContainer
 signal make(recipe: Dictionary, times: int)
 ## An ingredient or station was clicked: show how to make that.
 signal look_up(item: String)
+## The pin was clicked: keep this recipe on the screen, or stop that.
+signal pin(recipe: Dictionary)
 ## Another kind was picked, so what the recipe makes may have changed.
 signal kind_changed
 
@@ -33,6 +35,9 @@ var _owned := CraftMenu.text(CraftMenu.HINT_COLOR)
 var _about := CraftMenu.text(CraftMenu.HINT_COLOR)
 var _way_row := HBoxContainer.new()
 var _way_name := CraftMenu.text(CraftMenu.TITLE_COLOR)
+var _pin: Button
+var _needs := HBoxContainer.new()
+var _hint := CraftMenu.text(CraftMenu.HINT_COLOR)   # what to do next
 var _rows: Array[Dictionary] = []   # {"box", "button", "icon", "name", "amount", "left", "right", "id", "part"}
 var _station := Button.new()
 var _station_icon: TextureRect
@@ -69,9 +74,12 @@ func _init(tools: SlotTools) -> void:
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	names.add_child(_name)
 	names.add_child(_owned)
+	_pin = _small(head, "pin", "", func() -> void: pin.emit(_listed))
+	_pin.size_flags_vertical = SIZE_SHRINK_BEGIN
+	_pin.set_meta("about", func() -> String: return "Take it off the screen" if GameState.pinned == _listed["id"] else "Keep what it needs on the screen while you play")
 
 	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_about.max_lines_visible = 3
+	_about.max_lines_visible = 2
 	_about.custom_minimum_size = Vector2(WIDTH, 0)
 	add_child(_about)
 
@@ -81,6 +89,9 @@ func _init(tools: SlotTools) -> void:
 	_small(_way_row, "left", "Another way to make it", _step_way.bind(-1))
 	_small(_way_row, "right", "Another way to make it", _step_way.bind(1))
 
+	_needs = MenuParts.heading("What it needs")
+	_needs.add_child(CraftMenu.text(CraftMenu.HINT_COLOR, "have / need"))
+	add_child(_needs)
 	for i in ROWS:
 		_rows.append(_make_row(i))
 	add_child(_station)
@@ -92,6 +103,9 @@ func _init(tools: SlotTools) -> void:
 	_best.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_best)
 
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.custom_minimum_size = Vector2(WIDTH, 0)
+	add_child(_hint)
 	var gap := Control.new()   # keeps the buttons in the same place for every recipe
 	gap.size_flags_vertical = SIZE_EXPAND_FILL
 	gap.mouse_filter = MOUSE_FILTER_IGNORE
@@ -258,10 +272,11 @@ func refresh() -> void:
 			_fill(row, recipe)
 	var near: String = recipe.get("near", "")
 	_station.visible = near != ""
+	_about.max_lines_visible = 1 if ids.size() + int(near != "") > 3 else 2   # room for what it needs
 	if near != "":
 		var here: bool = is_near.call(near)
 		_station_icon.texture = Icons.texture(STATIONS[near][1])
-		_station_name.text = "%s %s" % [STATIONS[near][0], "nearby" if here else "needed nearby"]
+		_station_name.text = "%s is near you" % STATIONS[near][0] if here else "No %s near you" % STATIONS[near][0].to_lower()
 		_station_name.add_theme_color_override("font_color", GOOD if here else CraftMenu.LACKING_COLOR)
 		_station.set_meta("item", STATIONS[near][1])
 	_best.text = "Best: " + Crafting.best_text(recipe) if recipe.has("best") else ""
@@ -274,8 +289,33 @@ func refresh() -> void:
 	_max.disabled = _times >= most
 	var why := CraftMenu.why_not(recipe, _inventory, is_near)
 	_craft.disabled = why != ""
+	UiStyle.dress(_craft, "button_lit" if why == "" else "button", "button_lit", "button_down", 4, 2)
+	_pin.icon = SlotTools.picture("pin")
+	_pin.modulate = CraftMenu.TITLE_COLOR if GameState.pinned == _listed["id"] else Color(1, 1, 1, 0.7)
+	UiStyle.dress(_pin, "button_lit" if GameState.pinned == _listed["id"] else "button", "button_lit", "button_down", 2, 2)
 	_craft.text = why if why != "" else ("Craft" if _times == 1 else "Craft %d" % _times)
 	_turn()
+	var tip := next_step(recipe)
+	_hint.text = tip[0]
+	_hint.add_theme_color_override("font_color", tip[1])
+
+
+## What to do to get it, in plain words: [words, colour].
+func next_step(recipe: Dictionary) -> Array:
+	if Crafting.is_capped(recipe, _inventory):
+		return ["You can't carry more of these.", CraftMenu.HINT_COLOR]
+	for row in _rows:
+		if row["box"].visible and row["part"]["have"] < row["part"]["need"] and not Crafting.costless:
+			var item: String = row["part"]["item"]
+			var missing := "%d more %s" % [row["part"]["need"] - row["part"]["have"], String(row["name"].text).trim_prefix("Any ").to_lower()]
+			var where := "Click it to see how." if not Sources.recipe_for(item).is_empty() else Sources.where(item)
+			return ["You need %s. %s" % [missing, where], CraftMenu.TITLE_COLOR]
+	var near: String = recipe.get("near", "")
+	if near == "core_forge" and not is_near.call(near):
+		return ["Look for an ancient forge in the Core, and wake it with a machine heart.", CraftMenu.TITLE_COLOR]
+	if not is_near.call(near):
+		return ["Stand next to %s %s. Click it to see how to make one." % ["an" if STATIONS[near][0][0] in "AO" else "a", STATIONS[near][0].to_lower()], CraftMenu.TITLE_COLOR]
+	return ["You have everything.", GOOD]
 
 
 func _fill(row: Dictionary, recipe: Dictionary) -> void:

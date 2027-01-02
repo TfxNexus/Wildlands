@@ -61,6 +61,9 @@ var _found_tween: Tween
 var _asked := PackedStringArray()
 
 
+var _below_map: VBoxContainer   # what is listed under the corner map
+
+
 func _ready() -> void:
 	layer = 10
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -366,6 +369,7 @@ func _build_hint_panel() -> void:
 	_requests.add_theme_constant_override("separation", 1)
 	_requests.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_requests)
+	_below_map = column
 	_found.add_theme_stylebox_override("panel", UiStyle.box("chip", 3, 1))
 	_found.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_found.visible = false
@@ -409,6 +413,11 @@ func _fill_help() -> void:
 	for row: Array in rows:
 		_help_grid.add_child(_label(row[0], 8, Color("ffd870")))
 		_help_grid.add_child(_label(row[1]))
+
+
+func add_below_map(part: Control) -> void:
+	_below_map.add_child(part)
+	_below_map.move_child(part, _requests.get_index() + 1)
 
 
 ## What you said you would do for people, below the map.

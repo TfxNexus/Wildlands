@@ -1447,3 +1447,15 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Lights are sparse** (one in eight tiles, magma every six): Godot shows only 16 lights on one piece of ground.
 - **Not built:** the way down through a volcano that the plan mentions.
 - **Rejected:** magma that kills at once (one slip would cost a whole trip); a forge you can build at home (nobody would need to stay in the Core).
+
+## D-166: Crafting window and creative panel share one shape
+
+- **Date:** 2027-01-02
+- **Status:** Accepted, built (replaces the layout of D-080; its picture view stays as a choice)
+- **Context:** The owner still got confused in both. Crafting showed small pictures without names and never said why something could not be made. The creative panel changed its size from page to page, had vague names ("Things", "Life", "Go") and 45 unsorted test buttons.
+- **Decision:** Both are one window of a fixed size: title, search and cross at the top, pages with picture and name on the left, content in the middle, an explanation in words where you look next.
+- **Crafting sorts by what is missing,** not by kind: ready, only a place to work, something missing, owned. The list is built again only when the mouse is not over it, so nothing moves away while you click.
+- **Words for beginners:** `data/sources.json` says where to find each thing that can't be crafted. `crafting_test.gd` fails when an ingredient has neither a recipe nor a line there.
+- **One line per thing to try:** a new feature adds a line to `creative_tries.gd` with its group and explanation; the list and the search come by themselves.
+- **Explanations in a line at the bottom,** not only in tooltips: you see them at once, and nobody has to know that tooltips exist.
+- **Rejected:** a guide you have to click through (people skip it); larger picture cards with names for all 700 items (too much scrolling, the name shows when you point).

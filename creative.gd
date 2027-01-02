@@ -144,6 +144,26 @@ func give_all() -> void:
 			give(id, 99)
 
 
+## Everything in your bag is gone. What you wear stays on.
+func empty_bag() -> void:
+	for id: String in _world.inventory.all().keys():
+		_world.inventory.remove(id, _world.inventory.count(id))
+
+
+## What the World page changes, as it was. The day and the hour stay.
+func back_to_normal() -> void:
+	frozen = false
+	pace = 1.0
+	growth = 1.0
+	danger = -1
+	season = ""
+	feast = false
+	weather = ""
+	spawning = true
+	_world.events.start("")
+	apply()
+
+
 ## Puts what a bedroom, kitchen, workshop and hall need into the room you are in.
 func furnish() -> void:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)

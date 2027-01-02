@@ -26,8 +26,19 @@
 ## Owner check list
 Built and passing the tests, but not confirmed by hand. The owner has seen everything since the slopes (2.5) only in pictures, not in the game (2026-12-29).
 
+**New menus (off the roadmap, asked for on 2027-01-02)**
+- [ ] **Crafting (C), as a beginner:** open it with a few things in your bag. Is it clear what you can make, what needs a furnace or anvil, and what you still need?
+- [ ] **What to do next:** choose something you can't make yet. Does the line under the ingredients help? Click an ingredient, then "Back to ..."
+- [ ] **Pin:** the pin next to a recipe keeps what it needs under the small map while you play. In the way, or useful?
+- [ ] **Made at:** click the little campfire, pot, oven, furnace or anvil at the top: only what is made there. Click it again for everything
+- [ ] **Names or pictures:** the button next to the cross switches to the old view with every picture at once. Which do you like better?
+- [ ] **Creative panel (B), every page:** Items, Build, Blueprints, Creatures, World, Travel, Try out, Cheats. Do you find everything without thinking? Point at something and read the bottom line
+- [ ] **Recent and Starred:** what you used last, and what you marked with a right click
+- [ ] **Try out:** the old "Tests" page as a list with explanations. The five settlement steps in order, from a camp to a great work
+- [ ] **World:** "Everything on this page back to normal" after you changed a lot
+
 **3.5**
-- [ ] **The Core, try it fast:** creative mode, tab "World": go to the magma fields, obsidian halls, silent foundry, or a place such as the ancient forge
+- [ ] **The Core, try it fast:** creative mode, page "Travel": go to the magma fields, obsidian halls, silent foundry, or a place such as the ancient forge
 - [ ] **The way down:** do you notice the shaft with the red light in the Deeps? Is a mine shaft from the Deeps clear enough?
 - [ ] **How it looks:** magma, rock, machines. Too dark anywhere, too orange?
 - [ ] **Magma:** is it clear that it burns, and can you get out in time? Cool some with water
@@ -38,13 +49,13 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **An older save:** the Deeps unchanged, and the Core reached by your own shaft
 
 **3.4**
-- [ ] **World events, try them fast:** creative mode, tab "World", row "Event": Stars, Lights, Herds, Slimes. "Own" goes back to what comes by itself
+- [ ] **World events, try them fast:** creative mode, page "World", row "Event": Stars, Lights, Herds, Slimes. "Natural" goes back to what comes by itself
 - [ ] **Falling star:** does it look good as it flies, do you find where it came down, is digging it up worth the walk?
 - [ ] **Northern lights:** pretty, or in the way? Too bright, too dim?
 - [ ] **Herds:** do they walk past nicely, do they get stuck? Win a horse over from one
 - [ ] **Night of slimes:** fun, or too much? Try it on a later day too
 - [ ] **How often:** play about ten days. Too many events, too few?
-- [ ] **Animals, try them fast:** creative mode, tab "Tests", "Tame animals for you" brings a fox, wolf, horse, donkey and camel, ready to go
+- [ ] **Animals, try them fast:** creative mode, page "Try out", "Tame animals for you" brings a fox, wolf, horse, donkey and camel, ready to go
 - [ ] **Win one over yourself:** hold a carrot or an apple near a wild horse, meat near a wolf. Is it clear what to do? Too quick, too slow?
 - [ ] **Riding:** H on and off. Does it look right from every side, does the speed feel good? Gallop over the edge of a hill
 - [ ] **Fighting and working from the saddle:** swing a sword, chop a tree
@@ -52,7 +63,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Fox and wolf:** do you notice that they help? Is the growl too loud?
 - [ ] **Bags:** donkey and camel, and what is in them after saving and loading
 - [ ] **Their page** (right click): name, wait here, let it go
-- [ ] **Seasons, try them fast:** creative mode, tab "World", row "Season": pick one, and "Special day". "Own" follows the day
+- [ ] **Seasons, try them fast:** creative mode, page "World", row "Season": pick one, and "Its special day". "Natural" follows the day
 - [ ] **How each season looks** in grassland, forest and swamp. Is winter too white, autumn too orange? Can you still see everything well?
 - [ ] **The change:** go from day 10 to day 11 and wait: does the land turn gently, and do trees get their snow bit by bit?
 - [ ] **Crops:** point at a field to see if it grows well now. Is ten days a good length? Is winter too hard for a farm?
@@ -60,7 +71,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Special days** on day 6, 16, 26 and 36. Do you notice them, are they fun?
 - [ ] **Warmth in winter:** too cold without good clothes?
 - [ ] **Settings, page "World":** "Four seasons" off: everything is green again
-- [ ] **Weather, try it fast:** creative mode, tab "World", row "Weather": nine pictures, and "Own" for what comes by itself
+- [ ] **Weather, try it fast:** creative mode, page "World", row "Weather": nine pictures, and "Natural" for what comes by itself
 - [ ] **How it looks:** rain, storm, fog, snow, blizzard, sandstorm, heat, by day and at night. Too much, too little, does one hide too much of the game?
 - [ ] **In a house:** does it stay dry inside while you see it rain outside?
 - [ ] **How often:** play from day 2 on. Does the weather change too fast, rain too much?
@@ -72,29 +83,29 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Warmth:** do you need a fire or clothes in a storm at night? Too harsh?
 
 **3.3**
-- [ ] **Bosses, start a new world** (homes only stand in new worlds). Creative mode, tab "Go": slime court, boar den, crab altar, toad pond, yeti den, worm pit, giant seat, and "giant nest" for the Spider Queen. Does each home look like something lives there?
+- [ ] **Bosses, start a new world** (homes only stand in new worlds). Creative mode, page "Travel": slime court, boar den, crab altar, toad pond, yeti den, worm pit, giant seat, and "giant nest" for the Spider Queen. Does each home look like something lives there?
 - [ ] **Calling one:** right click the home. It says what it wants. Take that from the creative panel, and right click twice. Is that clear without reading this?
 - [ ] **Rings on the ground:** is there time to step out of each one? Too easy, too hard?
-- [ ] **Each boss:** does it feel different from the others? Which one is unfair, which one is dull? All of them are also under "Life", "Bosses"
+- [ ] **Each boss:** does it feel different from the others? Which one is unfair, which one is dull? All of them are also under "Creatures", "Bosses"
 - [ ] **Tide Crab:** hit it from the front, from behind, and while it is in its shell. Is it clear when to hit?
 - [ ] **Dune Worm:** can you follow the sand that moves while it is under the ground?
-- [ ] **Calling stone:** build one (creative, tab "Build") in two different lands. Does the right boss come?
+- [ ] **Calling stone:** build one (creative, page "Build") in two different lands. Does the right boss come?
 - [ ] **Losing or running away:** do you keep your offering?
 - [ ] **Prizes:** try the three weapons, the fur, the ring and the shield. Worth the fight?
-- [ ] **Gear, try it fast:** creative mode, tab "Tests", "Work on gear": the page of an anvil, free of cost. Or right click a real anvil
+- [ ] **Gear, try it fast:** creative mode, page "Try out", "Work on gear": the page of an anvil, free of cost. Or right click a real anvil
 - [ ] **Several of one kind:** make two iron swords and enchant one. Is it clear which is which, in the bag, in a chest and on the ground?
 - [ ] **Upgrades:** take a sword and an axe to +3. Is the price fair, and do you feel the difference?
 - [ ] **Enchantments:** Flaming and Frozen on a sword, Generous on a pickaxe, Mending on armour. Which would you never take?
-- [ ] **Sets:** the six set buttons under "Tests". Put one on, then look at a piece in the bag (E): does it say clearly what the set gives?
+- [ ] **Sets:** the six set buttons under "Try out". Put one on, then look at a piece in the bag (E): does it say clearly what the set gives?
 - [ ] **Your old save:** is all your gear still there, and did Fine and Superb pieces stay what they were?
-- [ ] **Accessories, try it fast:** creative mode, tab "Tests", "All accessories": one of each in your bag. Open the bag (E), shift click three of them
+- [ ] **Accessories, try it fast:** creative mode, page "Try out", "All accessories": one of each in your bag. Open the bag (E), shift click three of them
 - [ ] **Three slots:** put a fourth on and the oldest comes off. Is that what you expect? Dragging onto a slot chooses which one goes
 - [ ] **Magnet ring:** things on the ground fly to you from 5 tiles, but not what you threw away. Too strong?
 - [ ] **Miner's lamp** in a cave: light enough to do without a torch?
 - [ ] **Swift boots, runner's belt, work gloves, quiver:** do you notice each of them?
 - [ ] **Thorn pendant, ice pendant, lucky scarab:** found on enemies and in old chests only. Worth looking for?
 - [ ] **The new icons,** and the boots on your feet
-- [ ] **Enemy families, try it fast:** creative mode on open grass, tab "Tests", "A pack near you": all five roles of the family that lives where you stand. Do it in a forest, in snow, in a desert and in a cave too
+- [ ] **Enemy families, try it fast:** creative mode on open grass, page "Try out", "A pack attacks": all five roles of the family that lives where you stand. Do it in a forest, in snow, in a desert and in a cave too
 - [ ] **Telling them apart:** can you see at once who is the guard, the shooter, the healer and the digger?
 - [ ] **Rusher:** crouches, then dashes in a straight line. Is there time to step aside?
 - [ ] **Guard:** hit it from the front, then from behind, then stun it with a war hammer. Is it clear that the shield stops you, and how to get past it?
@@ -102,7 +113,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Digger:** the mound comes towards you and shakes, then it jumps out. Can you get away in time?
 - [ ] **Packs at night:** too many, too few? The first night has only rushers and shooters, diggers come at danger 2, guards at 3, healers at 4
 - [ ] **What they drop:** resin and herbs, ice and silver, cotton and gold, coal and tin. Worth the fight?
-- [ ] **Weapons, try it fast:** creative mode on open grass, tab "Tests", "Weapons and targets": one of every kind is in your bag, and six slimes stand still for you
+- [ ] **Weapons, try it fast:** creative mode on open grass, page "Try out", "Weapons and targets": one of every kind is in your bag, and six slimes stand still for you
 - [ ] **Special moves:** click hits at once. Keep the button down until the bar over your head is gold, then let go. Is that clear without being told? Does it ever come when you don't want it?
 - [ ] **Sword** (whirl), **spear** (far, through two in a line, over fences; lunge), **war hammer** (slow, stuns; slam), **dagger** (quick, 2.5 times in the back; steps behind the enemy): do they feel different? Which is too strong or too weak?
 - [ ] **Crossbow:** shoots arrows at once, then loads (blue bar). Held: a bolt through everyone
@@ -115,7 +126,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Crafting page:** raw poultry and goat meat are under "Materials" now, so that everything fits. Found them?
 
 **3.2**
-- [ ] **Powered things, try it fast:** creative mode on open grass, tab "Tests", "Powered things": a cart that goes to and fro between two chests, a door with a switch, a door with a pressure plate and two shock traps
+- [ ] **Powered things, try it fast:** creative mode on open grass, page "Try out", "Powered doors, cart and traps": a cart that goes to and fro between two chests, a door with a switch, a door with a pressure plate and two shock traps
 - [ ] **Electric door:** opens with power, shuts without. Put a switch in its line. Right click the door to turn that round. Does it ever shut on you? Is it clear that it's a door?
 - [ ] **Pressure plate:** step on it, the line goes on, and off 3 seconds after you left. Anyone can set it off, raiders too. Long enough to walk through?
 - [ ] **Electric rails:** a cart that stands on one sets off by itself, comes back from the end of the track, and waits while hoppers fill or empty it (at most 20 seconds). Cut the power: it stops there
@@ -126,7 +137,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Save and load while a cart is on its way** (also the autosave): it should go on as if nothing happened
 - [ ] **A big factory:** is the game still smooth with a hundred conveyors or more?
 - [ ] **Crafting page:** harvester, electric sprinkler and guard tower are under "Camp" now, next to the sprinklers and the banner. Found them?
-- [ ] **Machines, try it fast:** creative mode on open grass, tab "Tests", "Machine line around you": a miner and a sawmill feed a furnace by conveyor, and the ingots go into a chest. Beside it a field with harvester and sprinkler. Watch it for a minute. Is it clear what does what?
+- [ ] **Machines, try it fast:** creative mode on open grass, page "Try out", "A machine line": a miner and a sawmill feed a furnace by conveyor, and the ingots go into a chest. Beside it a field with harvester and sprinkler. Watch it for a minute. Is it clear what does what?
 - [ ] **Conveyors:** hold one, then hold right click and drag the way it should run. R turns one. Drag from the end of a line to go on round a corner. Hit one with the hammer or a conveyor in hand to take it up. Walk on one: does it carry you nicely?
 - [ ] **Hopper:** between two chests it moves things over. Right click it with an item in your hand to let only that through, again to let all through. Is the arrow easy to read?
 - [ ] **Auto-miner** beside ore or coal and **sawmill** near trees, each with a chest or conveyor touching it. They don't use up the ore and trees: does that feel right, or too easy?
@@ -135,9 +146,9 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Go far away or sleep,** and come back: did the machines go on?
 - [ ] **Speed and price:** too fast, too slow, too dear? (auto-miner 2 steel and 3 bronze; 6 conveyors for 2 wood and 1 iron)
 - [ ] **Crafting page:** the pictures on "All" stand a little closer so that everything still fits. Still easy to read?
-- [ ] **Power, try it fast:** creative mode on open grass, tab "Tests", "Power around you": a windmill, solar panel, burner, battery, switch and three lamps, all wired up. Make it night: do the lamps come on by themselves? Is the light nice, too bright or too dark?
+- [ ] **Power, try it fast:** creative mode on open grass, page "Try out", "Ways to make power": a windmill, solar panel, burner, battery, switch and three lamps, all wired up. Make it night: do the lamps come on by themselves? Is the light nice, too bright or too dark?
 - [ ] **Wires:** hold copper wire, then hold right click and drag from one machine to another. They run under walls and into a house. Green dots have power, red ones don't. Hit a wire with wire or the hammer in hand to take it up; Ctrl+Z takes back the last drag
-- [ ] **Water wheel:** Go, "Nearest waterfall", and put it on the river beside the bank. On a lake or the sea it says why not
+- [ ] **Water wheel:** Go, "Waterfall", and put it on the river beside the bank. On a lake or the sea it says why not
 - [ ] **Burner:** right click with wood, charred logs or coal in your hand. It burns only when wheel, mill, sun and battery are not enough
 - [ ] **Switch:** right click cuts the line, again joins it
 - [ ] **Too little power:** hang many lamps on one windmill. They should get dimmer, not go out. Right click a machine: does the text tell you enough?
@@ -145,7 +156,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **How it looks:** wheel, windmill, burner, panel, battery, switch and both lamps, by day and by night
 
 **3.0**
-- [ ] **Try it fast:** creative mode, tab "Tests", "A camp around you" on open grass. "5 settlers more" (with beds) and "Raise your settlement" let it grow, "Settlers work a day" fills the chests
+- [ ] **Try it fast:** creative mode, page "Try out", "A camp" on open grass. "Five more settlers" (with beds) and "The next rank" let it grow, "Settlers work a day" fills the chests
 - [ ] **Settlement banner** (6 wood, 5 stone, 2 cloth): plant it on open ground. A green square shows your land before you place it, a dashed line afterwards
 - [ ] **Right click the banner:** name, colour, and what the next rank needs. Is it clear what to do next?
 - [ ] **Camp** needs a fire and a bed. **Village** and beyond need settlers
@@ -157,7 +168,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Cook and smith** take from the chests. Is it annoying when they use something you wanted to keep?
 - [ ] **What a chest is for:** open a chest on your land and click the first button at the top (a chest). Choose food, wood, ore ... or "Only mine". Clear enough?
 - [ ] **A whole store room at once:** tick "Also the others in this room" in that window, then choose
-- [ ] **Hauler:** "Three chests, mixed up" on the Tests tab, give each chest a kind, make someone a hauler: everything ends up where it belongs
+- [ ] **Hauler:** "Three mixed-up chests" on the Tests tab, give each chest a kind, make someone a hauler: everything ends up where it belongs
 - [ ] **"Stores"** on the banner's page: all you own, with filters and search. A click locks something; settlers then never use it up
 - [ ] **Mood:** a face on everyone's picture (banner, "People") and over their head when you are close. Green happy, yellow content, red unhappy, blue about to leave. "Change their mood" on the Tests tab goes through all four
 - [ ] **The reason:** click someone, then point at the face or at Bed, Food, Safe. Is it clear what to do?
@@ -166,7 +177,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Food:** each eats one thing a day, a meal if there is one, the plainest first, nothing raw. With empty chests they work half as fast
 - [ ] **Guard:** fights slimes that walk onto your land, by day and night
 - [ ] **Go away for a few days** and come back: did the work go on?
-- [ ] **Try a raid fast:** creative mode, tab "Tests": "A camp around you", "Defences around you", then "Raid right now". "Raid tomorrow night" shows the warning
+- [ ] **Try a raid fast:** creative mode, page "Try out": "A camp", "Towers and traps", then "Raid right now". "Raid tomorrow night" shows the warning
 - [ ] **Guard tower** (14 wood, 10 stone, 2 iron ingots, 1 rope, at an anvil): right click it to load arrows. It shoots 8 tiles far, over walls, and takes more arrows from your chests by itself
 - [ ] **Spike trap** (1 iron ingot, 2 wood give 2) and **sticky trap** (2 wood, 1 resin give 2): you and your people walk over them unharmed
 - [ ] **The warning:** at dawn, one day before: how many and from which side, with crossed swords on the map. Is it noticed, and enough time?
@@ -178,35 +189,35 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] Look of tower, traps, raiders and their chief
 - [ ] **Dive:** on the raft, or on the shore facing the water, press H. H again brings you up. Does it look and feel like being under water? Do you find your way back to land?
 - [ ] **Air:** the bar with the bubble runs out in 40 seconds, warns you near the end, then you drown. Is that enough time? A diving mask (glass, hide, resin) gives 25 seconds more, a diving helmet (copper, glass, sponges) 80 more, flippers make you faster
-- [ ] **What only divers find:** out where the water is dark: sponges, sea fans, old chests, bubble springs you can breathe from, and the hold of a sunken ship. Fast: creative mode, tab "Go", "Nearest sea floor"
+- [ ] **What only divers find:** out where the water is dark: sponges, sea fans, old chests, bubble springs you can breathe from, and the hold of a sunken ship. Fast: creative mode, page "Travel", "Sea floor"
 - [ ] **Fishing:** hold a rod and right click water. Don't click at the small twitch; click when the float goes under with a "!". Then hold the button to pull and let go to give line, so your line stays in the green. Is it fun, too easy or too hard? Try a tuna in deep sea, with a plain rod and with an iron rod
-- [ ] **Island chains (new world):** creative mode, tab "Go", "Nearest frost isles", "palm isles" and "fire isles". Do they look different enough, and are they worth the journey? Sail to one without creative mode too
+- [ ] **Island chains (new world):** creative mode, page "Travel", "Frost isles", "Palm isles" and "fire isles". Do they look different enough, and are they worth the journey? Sail to one without creative mode too
 - [ ] **Island creatures:** penguins, seals, giant tortoises, coconut crabs, iguanas and lava crabs. Do any look or behave wrong?
 - [ ] **Kraken:** creative mode, creatures, Kraken (it takes you out to sea). Better with a boat of your own and a good sword or bow. Can you see where the arms come up? Too hard or too easy?
 - [ ] **Docks:** craft them (2 wood, tab "Build"), hold right click on the water at a beach and drag out. Chest and torches on it, a boat beside it: does it look and feel like a harbour?
 - [ ] **Harbour:** with a boat at the boat landing or harbour of your settlement, open its page and click "Unload". A damaged boat at a finished harbour mends by itself
-- [ ] **Old lighthouse:** creative mode, tab "Go", "Nearest sea lighthouse". Right click it from your boat with 6 resin and a torch. See it at night too. Is the next one on your map?
-- [ ] **Currents:** creative mode, "Nearest current". White lines show where the water goes: too strong, too weak, easy to see?
+- [ ] **Old lighthouse:** creative mode, page "Travel", "Sea lighthouse". Right click it from your boat with 6 resin and a torch. See it at night too. Is the next one on your map?
+- [ ] **Currents:** creative mode, "Current". White lines show where the water goes: too strong, too weak, easy to see?
 - [ ] **Sail a boat:** make a canoe, sailing boat or cargo ship (craft menu, "Special"), hold it and right click water. It speeds up and slows down by itself: does steering feel good? Creative mode has all three as items
 - [ ] **Getting on and off:** right click land to go ashore, the boat waits there; right click the boat to board it. Do you find it again (a small boat on the maps)?
 - [ ] **The page of the boat:** aboard, right click the boat itself or open water: its hold, repairs, taking it out of the water, four things to build in. Is it clear?
-- [ ] **Rocks and sharks:** rocks stick out of the sea (creative mode, tab "Go", "Nearest sea rocks"). Running into one at speed hurts the boat, a shark too, you stay unhurt. Too much, too little?
+- [ ] **Rocks and sharks:** rocks stick out of the sea (creative mode, page "Travel", "Sea rocks"). Running into one at speed hurts the boat, a shark too, you stay unhurt. Too much, too little?
 - [ ] **Sinking:** a boat without health goes down and you float on its planks. Dive (H) and right click the wreck: is everything from the hold there?
 - [ ] Look of the boats from all sides, with sails up and rolled up, with copper plates, at night with a lantern
 - [ ] **Look into the water:** near the coast and on light sandbanks further out you see sand, weed, coral, shells and stones on the bottom. Do they look as if they lie under water?
 - [ ] **Take something:** on the raft, right click coral, weed, shells or a giant clam beside you (a white square shows it). From the shore it works too. With a rod in your hand you fish instead. Is it clear what you can take and what not?
-- [ ] **Sunken ships:** right click one three times for its cargo. Fast: creative mode, tab "Go", "Nearest sunken ship" and "Nearest reef" put you there on a raft
+- [ ] **Sunken ships:** right click one three times for its cargo. Fast: creative mode, page "Travel", "Sunken ship" and "Reef" put you there on a raft
 - [ ] **What it is for:** dry seaweed on a rack, seaweed and a shell make compost, a pearl and gold (or silver) make a ring for better fish, coral sells well
 - [ ] **Everything you own:** open the map (M) and click "Yours". Your settlements, outposts and trade routes are listed; a click moves the map there and says how things are. A red "!" means something is wrong. Clear without explanation?
-- [ ] **Outposts:** put a bed and a chest far from home, also in a cave: they are in the list. A waypoint you put there gives it its name. Fast: creative mode, "Tests", "An outpost around you"
+- [ ] **Outposts:** put a bed and a chest far from home, also in a cave: they are in the list. A waypoint you put there gives it its name. Fast: creative mode, page "Try out", "An outpost"
 - [ ] **Icons on the map:** beds, chests, workplaces, fields, animals, towers, trade, great works. The small buttons hide one kind. Too crowded?
-- [ ] **Try great works fast:** creative mode, tab "Tests", "A camp around you", "5 settlers more", then "Plans for great works" (makes it a town, with materials and plans). Put a plan down on open ground, then "Finish what is built"
+- [ ] **Try great works fast:** creative mode, page "Try out", "A camp", "Five more settlers", then "Plans for great works" (makes it a town, with materials and plans). Put a plan down on open ground, then "Finish the great work"
 - [ ] **Without creative mode:** right click the banner of a town, page "Works", choose one, "Take the plan", right click where it should stand. Clear without explanation?
 - [ ] **Watch it grow:** marked ground, walls, roof, finished. Settlers with the job Builder stand around it; hits with your hammer help. About two days with a few settlers: too fast or slow?
 - [ ] **Harbour** (beside water), **market** (two traders by day, walk between the stalls), **great hall** (room for 10 more), **lighthouse** (look at it by night, and at your map)
 - [ ] **Town wall:** begin it on the page. Does it go round well, with gates where you need them?
 - [ ] Look of all four buildings in every stage
-- [ ] **Try trade fast:** creative mode, tab "Tests", "A camp around you", then "A trading post here" (makes it a town, with goods and the nearest village on your map). Right click the post, "New route". "Carts arrive now" goes on to the next stop
+- [ ] **Try trade fast:** creative mode, page "Try out", "A camp", then "A trading post" (makes it a town, with goods and the nearest village on your map). Right click the post, "New route". "Carts arrive now" goes on to the next stop
 - [ ] **Trading post** (12 wood, 2 cotton cloth, 2 rope, 1 copper ingot) and **boat landing** (16 wood, 4 stone, 3 rope, 1 iron ingot, beside water)
 - [ ] **New route:** choose a place, by cart or by boat, what to send and what to bring back. Clear without explanation?
 - [ ] **Prices:** a village sells what its land has and pays a quarter more for one kind of goods. Fair?
@@ -221,14 +232,14 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] Look of the banner in six colours, waving
 
 **2.9**
-- [ ] **Try it fast:** creative mode, tab "Tests", "A greenhouse near you" on open ground (13 x 9 tiles): a glass house with crops and a large sprinkler, a field with a small one, and a scarecrow
+- [ ] **Try it fast:** creative mode, page "Try out", "A greenhouse" on open ground (13 x 9 tiles): a glass house with crops and a large sprinkler, a field with a small one, and a scarecrow
 - [ ] **Glass** (3 sand, 1 wood at the furnace give 3). **Glass wall** and **glass roof** (1 glass, 1 wood each): build walls with a door, till at least 4 tiles inside, right click with the roof in hand
 - [ ] **Greenhouse:** every crop loves it there (grows half as fast again), its soil dries half as fast, no crow gets in
 - [ ] **Sprinkler** (2 copper ingots, 2 stone) waters 3 x 3 tiles, **large sprinkler** (3 iron ingots, 2 copper ingots, 3 wood) 5 x 5. Right click with a watering can or water to fill it. A green square shows how far it reaches
-- [ ] **Crows** come by day to 6 crops or more that are half grown. Walk up to chase them off, or they set a crop back a quarter. "Send crows to your crops" on the Tests tab. Fair, or annoying?
+- [ ] **Crows** come by day to 6 crops or more that are half grown. Walk up to chase them off, or they set a crop back a quarter. "Send crows" on the Tests tab. Fair, or annoying?
 - [ ] **Scarecrow** (3 wood, 6 fiber, 1 cloth) keeps them off, 8 tiles each way. Three looks
 - [ ] **Food pictures** redrawn with more depth: bowls, pies, cakes, jars, bread, corn, egg, milk, cheese
-- [ ] **Try the kitchen fast:** creative mode, tab "Tests", "A kitchen around you" on open ground: cooking pot, oven, drying rack and table. All food is under Items
+- [ ] **Try the kitchen fast:** creative mode, page "Try out", "A kitchen" on open ground: cooking pot, oven, drying rack and table. All food is under Items
 - [ ] **Cooking pot** (4 iron ore, 4 wood, 4 stone) and **oven** (6 clay, 8 stone, 2 wood): right click one to see what you can cook there. Is it easy to find a meal?
 - [ ] **Meals tab** in crafting (C): 30 meals in rows. Meals are not on the All tab, but a search there finds them. The arrows beside an ingredient show what else can go in
 - [ ] **Effects:** each meal does one more thing for a few minutes (under the bars): stronger, faster, warmer and so on. The last meal counts. Are they worth cooking for?
@@ -236,7 +247,7 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Jam and pickles** in the pot
 - [ ] **Food goes bad** is off. Switch it on in Settings, tab Play: a part of your fresh food spoils every morning, half as much in chests. What is dried, in a jar, cheese and honey keeps. Spoiled food makes compost. Fair, or too harsh?
 - [ ] Look of pot, oven, rack and all meals
-- [ ] **Try it fast:** creative mode, tab "Tests", "A small farm around you" on open grass: a hen house, a goat shed, a full trough, a beehive, three hens and two goats. "A day for your animals" lets a day go by
+- [ ] **Try it fast:** creative mode, page "Try out", "A small farm" on open grass: a hen house, a goat shed, a full trough, a beehive, three hens and two goats. "A day for your farm animals" lets a day go by
 - [ ] **Houses:** hen house (10 wood, 8 fiber, room for 4), goat shed (16 wood, 10 fiber, room for 3), trough (6 wood). All within 8 tiles of each other. Is it clear what an animal is missing from the picture above its head?
 - [ ] **Hens** come from farmers: set one down near its house. **Goats** too, or tame a wild one in the mountains by feeding it. It no longer attacks while you hold feed
 - [ ] **Trough:** right click it with grain, seeds, vegetables or fiber, then with a full watering can. Is filling it every few days too much or too little work?
@@ -253,10 +264,10 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Look of the plants** (redrawn after your notes): fruit trees made from the game's own trees, saplings and crops with more depth. Can you make out each plant in a full field?
 - [ ] An **axe** fells a fruit tree (you get the sapling back); a normal hit on a tree with fruit only picks it
 - [ ] **Flowers** bloom again after picking, are good gifts, and make crops beside them grow faster
-- [ ] Creative mode: all seeds and saplings are under Items; "Ripen crops near you" also works on trees
+- [ ] Creative mode: all seeds and saplings are under Items; "Ripen crops" under "Try out" also works on trees
 - [ ] **Till:** craft a hoe (4 wood, 2 stone) and swing it at grass or dirt, or hold the button. Sometimes seeds turn up in the grass. Often enough?
 - [ ] **Plant and water:** right click with seeds, then with a watering can (5 wood, 1 rope; fill it at a pond or river). Hold the button to work along a row
-- [ ] **Growth:** crops only grow in dark, wet soil, and wait when it is dry. Is watering about once a day too much work? Creative mode, tab "World": "Growing back" makes it faster, "Ripen crops near you" finishes it
+- [ ] **Growth:** crops only grow in dark, wet soil, and wait when it is dry. Is watering about once a day too much work? Creative mode, page "World": "Plants grow" makes it faster, "Ripen crops" under "Try out" finishes it
 - [ ] **Harvest** with any click on a ripe crop. Can you tell at a glance that wheat, carrots, potatoes and pumpkins are ripe?
 - [ ] A shovel makes a field grass again; an empty dry field goes back by itself after two days
 - [ ] Bread, baked potatoes and pumpkin soup by a fire. Farmers sell seeds
@@ -268,27 +279,27 @@ Built and passing the tests, but not confirmed by hand. The owner has seen every
 - [ ] **Birds, butterflies and frogs:** birds fly in, peck, and fly up when you come near; frogs jump into the water. Enough of them, or too many?
 - [ ] **On the road:** by day a trader with a mule, an explorer or a guard walks along the roads between villages (new world needed for roads). Talk to them with a right click
 - [ ] **Fishing boats** on lakes and the sea by day. Go up to one on your raft and talk
-- [ ] **Places** (new world; creative mode, tab "Go": 24 new pictures, from "shrine" to "white lighthouse"): do they fit the land, and do you come across one often enough while walking?
+- [ ] **Places** (new world; creative mode, page "Travel": 24 new pictures, from "shrine" to "white lighthouse"): do they fit the land, and do you come across one often enough while walking?
 - [ ] **Search** the windmill, farm, oak, dock, logging camp, graveyard, bones, fallen star and quarry with a right click. They fill up again after 20 days
 - [ ] **Once a day:** the shrine, the old king and the mushroom ring heal and rest you; the brew at the witch's hut cures poison
 - [ ] **Lookouts:** the watchtower and the lighthouse draw the land around them on your map. Standing stones, totem poles and the obelisk mark another place
 - [ ] **Bandits** guard the chest in their camp. Is the fight fair?
 - [ ] **The travelling merchant** is there on 4 of 6 days, and only comes or goes while you are far away
 - [ ] The hot spring and the igloo warm you; the old workshop works as a furnace and an anvil
-- [ ] **Ruins** (new world; creative mode, tab "Go", "ruin"): right click the four stones. There are two kinds of puzzle. Is it clear what to do, and are they fun?
+- [ ] **Ruins** (new world; creative mode, page "Travel", "ruin"): right click the four stones. There are two kinds of puzzle. Is it clear what to do, and are they fun?
 - [ ] A solved ruin teaches an **old plan**. Hold a hammer, page "Plans": do the six new buildings look good?
 - [ ] **Wrecks:** right click one for salvage. Two ship fittings make a **sail** (tab "Special"): carry it on the raft. Is it fast enough?
-- [ ] Chests and wrecks have something again after 20 days (creative mode, tab "World", day +10 twice)
-- [ ] **A village** (new world; creative mode, tab "Go", "village"; again for the next one): does it feel lived in, and do the houses suit the land?
+- [ ] Chests and wrecks have something again after 20 days (creative mode, page "World", day +10 twice)
+- [ ] **A village** (new world; creative mode, page "Travel", "village"; again for the next one): does it feel lived in, and do the houses suit the land?
 - [ ] At noon everyone meets at the square; at night they go home to sleep
 - [ ] **Roads:** follow one from village to village, over bridges and slopes. Do any end oddly or look out of place?
 - [ ] **Signposts:** right click one. You can make your own too (4 wood, tab "Camp")
 - [ ] A village you walk into says its name and goes on your map
-- [ ] New world: someone lives not far from the start (creative mode, tab "Go": any of the eight homes)
-- [ ] They work by day, sit at the fire at noon, go in at dusk and sleep in their bed at night (creative mode, tab "World": move the clock and watch)
+- [ ] New world: someone lives not far from the start (creative mode, page "Travel": any of the eight homes)
+- [ ] They work by day, sit at the fire at noon, go in at dusk and sleep in their bed at night (creative mode, page "World": move the clock and watch)
 - [ ] Right click on someone: they turn, wave, say who they are, and a window opens
 - [ ] **Trade:** swap something; are the prices fair, and are there goods you want? New ones come every 3 days
-- [ ] **Request:** say yes to one, follow the star on the map, come back for the thanks (creative mode, tab "Life", "New request" until you like it)
+- [ ] **Request:** say yes to one, follow the star on the map, come back for the thanks (creative mode, page "Creatures", "New request" until you like it)
 - [ ] **Walk with someone** who asks for it (healer, trader or explorer): do they keep up, and is it fun?
 - [ ] **Gift:** once a day; each kind of person has favourites. Hearts bring better prices and one more thing to trade
 - [ ] Their house can't be broken, slept in or rebuilt; in creative mode it can

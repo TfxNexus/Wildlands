@@ -10,6 +10,16 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Clearer menus**
+- **Crafting, rebuilt.** Every recipe now has its name, and what you can make right now comes first, then what only needs a campfire, furnace or other place, then what is missing something. The kinds are listed on the left with a number for how many you can make.
+- **It tells you what to do next:** how many more you need and where to find them, or which place to stand at. Click an ingredient to see how it is made, and "Back to ..." returns you.
+- **Pin a recipe** and what it needs stays on the screen under the small map. You are told when you have everything.
+- Click the pictures of hand, campfire, pot, oven, furnace, anvil or ancient forge to see only what is made there. The old view with all pictures at once is one click away.
+- **Creative panel, rebuilt.** One window that keeps its size, pages with names and pictures on the left, a search box and a cross at the top, and a line at the bottom that explains whatever you point at.
+- New in it: **Recent** next to Starred, 1, 10 or 99 of an item per click, "Empty my bag", clicks that take creatures away, your map marks under Travel, "Back to normal" for the world, and keys 1 to 8 for the pages.
+- The unsorted test buttons are now the page **Try out**: a list in groups, each line explained, and searchable. Blueprints have a page of their own, and cheats are tick boxes.
+- Both windows react faster to what you pick up or craft.
+
 **The Core (3.5)**
 - **A third level below ground,** under the Deeps. Look for a shaft with a red light in the floor of the Deeps (on the map once found), dig a mine shaft there, take a lift on down, or jump into a chasm.
 - **Magma fields, obsidian halls and the silent foundry,** each with its own rock, floor, plant, light, two special places and three creatures: ember hound, magma slug and cinder bat; obsidian golem, glass crawler and shade; sentinel, automaton and clockwork beetle.

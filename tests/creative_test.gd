@@ -37,7 +37,7 @@ func _initialize() -> void:
 	_check(true, "every tab builds")
 	var menu = w.creative_menu
 	menu.set_open(true)
-	menu._tab = menu.TABS.find("Things")
+	menu._tab = menu.TABS.find("Items")
 	menu._build()
 	var shown := func() -> int: return menu._cards.filter(func(e: Dictionary) -> bool: return e["card"].visible).size()
 	menu._filter()

@@ -47,14 +47,22 @@ static func listed() -> Array[Dictionary]:
 
 ## A recipe and the other ways to make the same thing.
 static func ways(recipe: Dictionary) -> Array[Dictionary]:
-	return recipes().filter(func(r: Dictionary) -> bool:
-		return r["id"] == recipe["id"] or r.get("way_of", "") == recipe["id"])
+	if _ways.is_empty():
+		for r in recipes():
+			var first: String = r.get("way_of", r["id"])
+			if not _ways.has(first):
+				var none: Array[Dictionary] = []
+				_ways[first] = none
+			_ways[first].append(r)
+	var none: Array[Dictionary] = []
+	return _ways.get(recipe["id"], none)
 
 
 # --- What goes in -------------------------------------------------------------------
 
 ## The kind picked for an ingredient, by `_key`. Nothing picked: the game chooses.
 static var picked := {}
+static var _ways := {}   # recipe id -> it and its other ways, looked up often by the window
 
 
 ## Walls, doors and floors share a pick, so a house comes out in one wood.
