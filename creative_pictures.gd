@@ -94,6 +94,8 @@ static func site(kind: String) -> Texture2D:
 		"chest": return tile(TileDefs.id_of("CAVE_CHEST"))
 		"hill": return _part("res://assets/art/hill_sites.png", Rect2(0, 0, 32, 32))
 		"peak": return _part("res://assets/art/hill_sites.png", Rect2(32, 0, 32, 32))
+		"drowned temple": return tile(TileDefs.id_of("TEMPLE_GATE"))
+		"clockwork vault": return tile(TileDefs.id_of("VAULT_GATE"))
 		"deep shaft": return tile(TileDefs.id_of("DEEP_SHAFT"))
 		"core shaft": return tile(TileDefs.id_of("CORE_SHAFT"))
 		"reef": return _part("res://assets/art/seabed.png", Rect2(0, 128, 32, 32))

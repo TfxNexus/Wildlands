@@ -1,7 +1,8 @@
 class_name Levels
 extends RefCounted
 ## The level of a place (2.5, D-089): 0 is the surface, -1 the caves right below it, -2 the
-## Deeps below those (D-116) and -3 the Core (D-165). Hills
+## Deeps below those (D-116) and -3 the Core (D-165). -4 holds the dungeons (D-167): it is not really
+## below the Core, as their entrances lie anywhere, but there they are in nobody's way. Hills
 ## are part of the surface (heights.gd). 1 to 3 are the insides of hills (D-097): on level 1
 ## you walk on ground of height 0, on level 2 of height 1, and so on. There only the cells
 ## under a higher top are places of their own; any other is the surface: Heights.real().
@@ -17,7 +18,8 @@ const EDGE := 16384    # every row from here on is a cave, and before -EDGE insi
 const CAVES := -1
 const DEEPS := -2
 const CORE := -3
-const LOWEST := -3
+const DUNGEONS := -4
+const LOWEST := -4
 const HIGHEST := 4     # one above Heights.TOP: a bridge between two peaks
 
 
@@ -55,11 +57,16 @@ static func is_deep(cell: Vector2i) -> bool:
 	return cell.y >= EDGE + DEPTH
 
 
+## In the Core, or in a dungeon: ask is_dungeon() first where that matters.
 static func is_core(cell: Vector2i) -> bool:
 	return cell.y >= EDGE + DEPTH * 2
 
 
-## Which of the maps a place is on: the surface with its hills (0), the caves, the Deeps or the Core.
+static func is_dungeon(cell: Vector2i) -> bool:
+	return cell.y >= EDGE + DEPTH * 3
+
+
+## Which of the maps a place is on: the surface with its hills (0), the caves, the Deeps, the Core or the dungeons.
 static func layer(cell: Vector2i) -> int:
 	return mini(of(cell), 0)
 

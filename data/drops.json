@@ -705,6 +705,88 @@
 			{"item": "stone", "min": 4, "max": 8, "chance": 1.0, "rarity": "common"},
 			{"item": "iron_pickaxe", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"},
 			{"item": "iron_pickaxe", "min": 1, "max": 1, "chance": 0.05, "rarity": "epic"}
+		],
+		"bone_walker": [
+			{"item": "coal", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"},
+			{"item": "silver_ore", "min": 1, "max": 2, "chance": 0.4, "rarity": "common"}
+		],
+		"bone_archer": [
+			{"item": "arrow", "min": 2, "max": 5, "chance": 0.8, "rarity": "common"},
+			{"item": "silver_ore", "min": 1, "max": 1, "chance": 0.3, "rarity": "common"}
+		],
+		"bone_knight": [
+			{"item": "silver_ingot", "min": 1, "max": 2, "chance": 1, "rarity": "common"},
+			{"item": "steel_ingot", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"}
+		],
+		"temple_guard": [
+			{"item": "coral", "min": 1, "max": 1, "chance": 0.5, "rarity": "common"},
+			{"item": "scale_hide", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"}
+		],
+		"temple_priest": [
+			{"item": "pearl", "min": 1, "max": 1, "chance": 0.3, "rarity": "uncommon"},
+			{"item": "coral", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"}
+		],
+		"crypt_chest": [
+			{"item": "silver_ingot", "min": 3, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "salve", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 3, "chance": 0.6, "rarity": "common"},
+			{"item": "emerald_rough", "min": 1, "max": 2, "chance": 0.5, "rarity": "uncommon"},
+			{"item": "steel_sword", "min": 1, "max": 1, "chance": 0.35, "rarity": "rare"},
+			{"item": "steel_helmet", "min": 1, "max": 1, "chance": 0.3, "rarity": "rare"}
+		],
+		"temple_chest": [
+			{"item": "pearl", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "coral", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "salve", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "sapphire_rough", "min": 1, "max": 2, "chance": 0.6, "rarity": "uncommon"},
+			{"item": "steel_spear", "min": 1, "max": 1, "chance": 0.35, "rarity": "rare"},
+			{"item": "steel_boots", "min": 1, "max": 1, "chance": 0.3, "rarity": "rare"}
+		],
+		"vault_chest": [
+			{"item": "old_gear", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "wire", "min": 4, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "machine_heart", "min": 1, "max": 1, "chance": 0.35, "rarity": "rare"},
+			{"item": "amber_rough", "min": 1, "max": 2, "chance": 0.5, "rarity": "uncommon"},
+			{"item": "steel_chestplate", "min": 1, "max": 1, "chance": 0.3, "rarity": "rare"},
+			{"item": "steel_warhammer", "min": 1, "max": 1, "chance": 0.35, "rarity": "rare"}
+		],
+		"crypt_hoard": [
+			{"item": "gold_ingot", "min": 4, "max": 7, "chance": 1.0, "rarity": "common"},
+			{"item": "silver_ingot", "min": 5, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "emerald_rough", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "ruby_rough", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "steel_chestplate", "min": 1, "max": 1, "chance": 0.6, "rarity": "rare"},
+			{"item": "steel_sword", "min": 1, "max": 1, "chance": 0.5, "rarity": "epic"}
+		],
+		"temple_hoard": [
+			{"item": "gold_ingot", "min": 5, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "pearl", "min": 3, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "sapphire_rough", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "steel_spear", "min": 1, "max": 1, "chance": 0.6, "rarity": "epic"},
+			{"item": "steel_helmet", "min": 1, "max": 1, "chance": 0.6, "rarity": "rare"}
+		],
+		"vault_hoard": [
+			{"item": "machine_heart", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "adamant_ore", "min": 5, "max": 9, "chance": 1.0, "rarity": "common"},
+			{"item": "nightsteel_ore", "min": 4, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "ruby_rough", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "adamant_helmet", "min": 1, "max": 1, "chance": 0.4, "rarity": "rare"},
+			{"item": "steel_warhammer", "min": 1, "max": 1, "chance": 0.5, "rarity": "epic"}
+		],
+		"bone_king": [
+			{"item": "kings_signet", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "silver_ingot", "min": 5, "max": 8, "chance": 1.0, "rarity": "common"},
+			{"item": "emerald_rough", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"}
+		],
+		"tide_priest": [
+			{"item": "tide_amulet", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "pearl", "min": 3, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "sapphire_rough", "min": 2, "max": 3, "chance": 1.0, "rarity": "common"}
+		],
+		"iron_warden": [
+			{"item": "wardens_spring", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "machine_heart", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "steel_ingot", "min": 6, "max": 10, "chance": 1.0, "rarity": "common"}
 		]
 	}
 }

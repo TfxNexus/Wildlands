@@ -137,7 +137,8 @@ func _build_side() -> void:
 		GameSettings.save()
 		refresh(), "The icons of what you found, on both maps")
 	_layer = _button(box, "", func() -> void:
-		view.centre.y += Levels.DEPTH if _layer_seen() > Levels.LOWEST else Levels.DEPTH * Levels.LOWEST
+		var lowest := Levels.DUNGEONS if _world.level == Levels.DUNGEONS else Levels.CORE   # their map only while you are in one
+		view.centre.y += Levels.DEPTH * (1 if _layer_seen() > lowest else _layer_seen())
 		refresh(), "Look at the surface, the caves, the Deeps or the Core")
 	_layer.visible = _world.map != null
 	var journal := _button(box, "Journal (%s)" % Keybinds.name_of("journal"), open_journal, "Everything you found")
@@ -191,7 +192,7 @@ func refresh() -> void:
 	holdings.visible = view.shows_yours
 	if view.shows_yours:
 		holdings.refresh()
-	_layer.text = ["Map: Surface", "Map: Caves", "Map: Deeps", "Map: Core"][-_layer_seen()]
+	_layer.text = ["Map: Surface", "Map: Caves", "Map: Deeps", "Map: Core", "Map: Dungeon"][-_layer_seen()]
 	_places.text = "Found places: %s" % ("On" if GameSettings.places else "Off")
 	_coords.text = "Coordinates: %s" % ("On" if GameSettings.coordinates else "Off")
 	for child in _list.get_children():

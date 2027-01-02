@@ -88,6 +88,9 @@ func tile_at(cell: Vector2i) -> int:
 		return TileDefs.id_of("CAVE_EXIT")
 	if core.shaft_in(CoreGenerator.shaft_region(cell)) == cell:
 		return TileDefs.id_of("CORE_SHAFT")
+	var gate := _caves.dungeons.gate_tile(cell)
+	if gate != "":
+		return TileDefs.id_of(gate)
 	var place := CaveGenerator.place_at(_seed, cell)
 	if not place.is_empty() and place[0] == "grotto":
 		return TileDefs.id_of(CaveGenerator.KEY[place[1]])

@@ -183,7 +183,7 @@ func _build_houses(middle: Vector2i) -> void:
 
 
 func _build_nature(middle: Vector2i) -> void:
-	var spots := _spots(middle, Vector2i(4, 4))
+	var spots := _spots(middle, Vector2i(4, 3))
 	var next := 0
 	for tile in TileDefs.names():
 		var type := TileDefs.id_of(tile)
@@ -218,7 +218,7 @@ func _build_creatures(middle: Vector2i) -> void:
 		_keep(_world.water_life.spawn_at(lake.position + Vector2i(6 + x * 10, 5), def["id"]), def["id"])
 		x += 1
 	var spots: Array[Vector2i] = []
-	for y in [0, 3, 6, 10, 13, 16, 19, 22, 25]:
+	for y in [0, 3, 6, 10, 13, 16, 19, 22, 25, -18]:   # the last one north of the lake
 		for i in 15:
 			spots.append(middle + Vector2i(-27 + i * 4 - int(i == 14), y))
 	var next := 0

@@ -121,4 +121,4 @@ func _ride(cell: Vector2i, by: int) -> void:
 	_world.audio.play("chop")
 	_world.caves.arrive(Levels.on(cell, to) + Vector2i.DOWN)
 	var waits: bool = not GameState.machines.get(Levels.on(cell, to), {}).get("out", []).is_empty()
-	_world.hud.toast(["The surface", "The caves", "The Deeps", "The Core"][-to] + (". Goods wait in the lift: put a chest or conveyor beside it" if waits else ""), 3.5 if waits else 2.0)
+	_world.hud.toast(["The surface", "The caves", "The Deeps", "The Core", "A dungeon"][-to] + (". Goods wait in the lift: put a chest or conveyor beside it" if waits else ""), 3.5 if waits else 2.0)

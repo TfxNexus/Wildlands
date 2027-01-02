@@ -6,6 +6,8 @@ extends Node
 ## (3.3, D-160). There you lay down an offering. Lure and offering are only used up when the boss
 ## dies, so running away, dying or quitting costs nothing.
 
+signal beaten(id: String)
+
 const PATH := "res://data/bosses.json"
 const LEASH := 420.0   # px: run this far and the boss gives up
 const SURE := 6.0      # seconds to use the place again, which calls it
@@ -70,7 +72,7 @@ func of_land(biome: String) -> String:
 ## What it wants to come: {item: how many}.
 func offering(id: String) -> Dictionary:
 	var def := def_of(id)
-	return def["offering"] if def.has("offering") else {def["lure"]: 1}
+	return def["offering"] if def.has("offering") else {def["lure"]: 1} if def.has("lure") else {}   # one of a dungeon wants nothing
 
 
 func _words(things: Dictionary) -> String:
@@ -143,6 +145,12 @@ func summon(id: String) -> bool:
 	return false
 
 
+## One that waits in its hall (dungeons.gd).
+func wake(id: String, cell: Vector2i) -> void:
+	if not alive():
+		_spawn(id, _world.cell_to_world(cell))
+
+
 func _spawn(id: String, pos: Vector2) -> void:
 	boss = Kraken.new() if is_of_sea(id) else Boss.new()
 	boss.setup(_world, _defs[id])
@@ -182,6 +190,7 @@ func _on_died(who: Boss) -> void:
 	_world._gathering.give(DropTables.roll(id), who.position)
 	_world.hud.toast("%s is defeated!" % display_name(id), 3.0)
 	_world.audio.play("craft")
+	beaten.emit(id)
 
 
 ## Sends the boss away without a reward.

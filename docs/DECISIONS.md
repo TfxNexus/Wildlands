@@ -1459,3 +1459,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **One line per thing to try:** a new feature adds a line to `creative_tries.gd` with its group and explanation; the list and the search come by themselves.
 - **Explanations in a line at the bottom,** not only in tooltips: you see them at once, and nobody has to know that tooltips exist.
 - **Rejected:** a guide you have to click through (people skip it); larger picture cards with names for all 700 items (too much scrolling, the name shows when you point).
+
+---
+
+## D-167: Dungeons on a level of their own, solvable by how they are built
+
+- **Date:** 2027-01-02
+- **Status:** Accepted, built
+- **Context:** 3.5 asks for dungeons made of rooms, with keys, traps and a boss, and a way back out. They must fit an endless world that is made from a seed, without digging up what is there already.
+- **Decision:** They lie on level -4, which is solid rock apart from them, at most one in each area of 64 tiles. Nothing but their own door leads there: an old crypt on the surface, a gate in the caves, a door in the Deeps. So they can be as large as they like without cutting through a cave, and no shaft or pick gets you past a lock.
+- **Built in three parts, one behind the other.** The copper key lies in the first part and opens the second, and so on to the hall of the boss. There is no plan that can't be finished, so none has to be thrown away. `dungeon_test.gd` checks it on 60 of them.
+- **Rooms are text** in `data/dungeons.json`: one letter for each tile, 13 by 9, the hall 28 by 20. The same rooms serve all three kinds; the kind decides rock, things, guards, boss and treasure. A new room is nine lines of text. The middle three tiles of every side stay free, because that is where ways lead in.
+- **Keys belong to the dungeon,** not to your bag: they can't be lost, sold or taken into another one.
+- **You keep what you did:** open doors, beaten rooms. Only 20 days after its boss fell, a dungeon is as it was at first.
+- **Older worlds:** everything depends on `world_gen` 21. In older saves nothing changes, and there are no dungeons.
+- **Rejected:** dungeons cut into the caves (they collide with rivers, chasms and special places, and you could dig past every door); a new dungeon at each visit (you could not come back for what you left); keys as items.

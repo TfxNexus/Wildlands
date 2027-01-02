@@ -455,7 +455,7 @@ func settle_more(many: int, beds: bool = false) -> int:
 static func to_rows() -> Array:
 	var rows := GameState.settlements.keys().map(func(cell: Vector2i) -> Array: return Levels.to_row(cell) + _tail(GameState.settlements[cell]))
 	if not GameState.rolled_up.is_empty():
-		rows.append([0, 0, Levels.LOWEST] + _tail(GameState.rolled_up))
+		rows.append([0, 0, Levels.CORE] + _tail(GameState.rolled_up))
 	return rows
 
 
@@ -476,5 +476,5 @@ static func from_rows(rows: Array) -> void:
 		var cell := Levels.from_row(line)
 		if GameState.settlements.has(cell):
 			GameState.settlements[cell] = one
-		elif int(line[2]) == Levels.LOWEST:
+		elif int(line[2]) <= Levels.DEEPS:
 			GameState.rolled_up = {"name": one["name"], "colour": one["colour"], "projects": one["projects"]}

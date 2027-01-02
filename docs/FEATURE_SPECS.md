@@ -452,7 +452,7 @@ Life and finds:
 ## 3.5 The Core
 - **The level (D-165, built):** reached by shafts in the Deeps, your own mine shaft, a lift or a chasm. Heat replaces cold as the danger. Magma fields, obsidian halls, silent foundry; adamant and nightsteel, melted only in an ancient forge woken with a machine heart.
 - Planned, not built: a way straight down through the volcano.
-- Dungeons are built from room blueprints and always have a way back out.
+- **Dungeons (D-167, built):** built from the room blueprints in `data/dungeons.json`, always with a way back out. Thirteen rooms: entry, three with a key, one with treasure, the rest fights and traps, and the hall of the boss. Keys: copper, silver, great, each behind the door of the one before. Strength on top of the day: crypt +4, temple +5, vault +7. Spikes: 16 damage, out 0.7 of every 2.6 seconds, with 0.3 seconds of warning. Statues: 12 damage, every 2.2 seconds. A beaten one rests 20 days. Numbers: "dungeons" in `data/balance.json`.
 
 ## 3.6 Cloud saves
 Free options checked on 2026-12-25 (check again before building):

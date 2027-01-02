@@ -87,6 +87,9 @@ ICONS = {
     "grotto": "....c.... ...cic... .c.cic.b. .cicib.bb .cicibpb. cciccbppb ccicbbppb .TTTTTTT. TTTTTTTTT",
     "cave place": "....t.... ...ttt... ...khk... ..khghk.. ..kgogk.. ..khghk.. ...khk... ...ttt... ..ttttt..",
     "core shaft": ".TTTTTTT. TtttttttT TtrrrrrtT TtrooortT TtroyortT TtrooortT TtrrrrrtT TtttttttT .TTTTTTT.",
+    "old crypt": "....T.... ..ttttt.. .ttwwwtt. ttwkwkwtt twwwwwwwt .tkkkkkt. .tkkkkkt. .tkkkkkt. tttkkkttt",
+    "drowned temple": "..ttttt.. .ttttttt. ttttttttt .tbbbbbt. .tbbbbbt. .tbbwbbt. .tbbbbbt. .tbbbbbt. ttbbbbbtt",
+    "clockwork vault": ".yyyyyyy. yoooooooy yotytytoy yooytyooy yoytttyoy yooytyooy yotytytoy yoooooooy yyyyyyyyy",
     "cave house": "......... .TTTTTTT. TTtttttTT TtttttttT TtgtkktgT TttkkkktT TttkkkktT TttkkkktT .........",
 }
 

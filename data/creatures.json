@@ -57,5 +57,10 @@
 	{"id": "shade", "region": "Obsidian halls", "biome": "cave", "hp": 14, "wander": 18, "speed": 44, "behaviour": "spit", "range": 120, "damage": 14, "shadow": 12, "reach": 13, "night": true, "shot": "c87cf0", "glow": [46, "a45cf0"]},
 	{"id": "sentinel", "region": "Silent foundry", "biome": "cave", "hp": 22, "wander": 14, "speed": 36, "behaviour": "spit", "range": 140, "damage": 16, "shadow": 14, "reach": 14, "shot": "ffb03a", "glow": [40, "ff9a50"]},
 	{"id": "automaton", "region": "Silent foundry", "biome": "cave", "hp": 40, "wander": 10, "speed": 38, "behaviour": "chase", "range": 90, "damage": 24, "shadow": 24, "reach": 21, "sleeps": 44, "heavy": true},
-	{"id": "clockwork_beetle", "region": "Silent foundry", "biome": "cave", "hp": 10, "wander": 14, "speed": 54, "behaviour": "flee", "range": 44, "damage": 0, "shadow": 14, "reach": 13}
+	{"id": "clockwork_beetle", "region": "Silent foundry", "biome": "cave", "hp": 10, "wander": 14, "speed": 54, "behaviour": "flee", "range": 44, "damage": 0, "shadow": 14, "reach": 13},
+	{"id": "bone_walker", "region": "Forgotten crypt", "biome": "cave", "hp": 18, "wander": 10, "speed": 44, "behaviour": "chase", "range": 140, "damage": 14, "shadow": 16, "reach": 17},
+	{"id": "bone_archer", "region": "Forgotten crypt", "biome": "cave", "hp": 12, "wander": 14, "speed": 38, "behaviour": "spit", "range": 150, "damage": 12, "shadow": 14, "reach": 14, "shot": "ece0c0"},
+	{"id": "bone_knight", "region": "Forgotten crypt", "biome": "cave", "hp": 40, "wander": 8, "speed": 34, "behaviour": "chase", "range": 140, "damage": 22, "shadow": 22, "reach": 21, "heavy": true, "glow": [40, "8cf0a0"]},
+	{"id": "temple_guard", "region": "Drowned temple", "biome": "cave", "hp": 26, "wander": 12, "speed": 48, "behaviour": "chase", "range": 140, "damage": 18, "shadow": 18, "reach": 20},
+	{"id": "temple_priest", "region": "Drowned temple", "biome": "cave", "hp": 18, "wander": 14, "speed": 36, "behaviour": "spit", "range": 150, "damage": 15, "shadow": 14, "reach": 14, "shot": "5ad0e0", "glow": [46, "5ad0e0"]}
 ]

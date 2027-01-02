@@ -53,7 +53,7 @@ func shaft_problem(cell: Vector2i) -> String:
 func update() -> void:
 	var now: bool = _world.level < 0
 	_world.spawner.underground = now
-	if _world.level < mini(_told_deep, Levels.CAVES):
+	if _world.level < mini(_told_deep, Levels.CAVES) and _world.level != Levels.DUNGEONS:
 		_told_deep = _world.level
 		_world.hud.toast("The Deeps. Better ore, and stronger creatures" if _told_deep == Levels.DEEPS else "The Core. It is as hot as an oven: wear what keeps you cool", 4.0)
 	if now != _world.clock.underground or now:
@@ -107,6 +107,8 @@ func whole_place_at(cell: Vector2i) -> Array:
 
 ## The drop table of a chest underground.
 func _loot_of(cell: Vector2i) -> String:
+	if Levels.is_dungeon(cell):
+		return _world.dungeons.loot_of(cell)
 	var place := place_at(cell)
 	if place.is_empty():
 		return "mine_chest"
@@ -168,6 +170,8 @@ func fall(cell: Vector2i) -> void:
 
 ## Climbs the ladder on this cell. Returns true if there was one.
 func interact(cell: Vector2i) -> bool:
+	if _world.dungeons.interact(cell):
+		return true
 	if _world.get_tile(cell) in [_world.T.DUG_HOLE, _world.T.CAVE_STAIRS, TileDefs.id_of("DEEP_SHAFT"), TileDefs.id_of("CORE_SHAFT"), TileDefs.id_of(SHAFT)]:
 		enter(cell)
 		return true
@@ -308,7 +312,9 @@ func _view() -> Image:
 ## Creative mode: straight down from here, or a level back up.
 func toggle() -> void:
 	var here: Vector2i = _world.world_to_cell(_world.player.position)
-	if Levels.is_cave(here):
+	if Levels.is_dungeon(here):
+		_world.dungeons.leave()
+	elif Levels.is_cave(here):
 		arrive(Levels.on(here, Levels.of(here) + 1))
 	else:
 		enter(here)

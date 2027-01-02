@@ -19,6 +19,8 @@ const KEEP_CLOSE := 26.0       # px: how near a follower comes
 const FOLLOW_SPEED := 60.0
 const HIGH_RINGS := 22      # chunks looked at for a hill or a peak
 const PLACE_RINGS := 40       # areas of cave_places.gd
+const GATES: Array[String] = ["drowned temple", "clockwork vault"]   # the way into a crypt is a place on the surface
+const GATE_RINGS := 12
 const HOME_RINGS := 12       # areas of the map
 const HOME_MSEC := 4000      # and no longer than this in one go
 const PLACE_AREAS := [10, 20] # areas of the map each way: first the near ones, then further out
@@ -411,6 +413,7 @@ static func sites() -> Array[String]:
 	for one: Dictionary in Homes.people()["people"]:
 		found.append(String(one["id"]) + "'s home")
 	found.append("village")
+	found.append_array(GATES)
 	found.append_array(CUTS.keys())
 	for region in CaveRegions.NAMES + CaveRegions.DEEP_NAMES + CaveRegions.CORE_NAMES:
 		found.append(region.to_lower())
@@ -427,7 +430,7 @@ func _above() -> Vector2i:
 func change_level(down: bool) -> void:
 	if _world.map == null:
 		_world.hud.toast("No caves on this island")
-	elif down and _world.level > Levels.LOWEST:
+	elif down and _world.level > Levels.CORE:
 		_world.caves.enter(_world.world_to_cell(_world.player.position))
 	elif not down and _world.level < 0:
 		_world.caves.toggle()
@@ -623,6 +626,30 @@ func _find_shaft(to_core: bool = false) -> bool:
 	return true
 
 
+## In front of the nearest gate to a dungeon of this kind.
+func _find_gate(kind: String) -> bool:
+	var found: Variant = nearest_gate(kind)
+	if found == null:
+		_world.hud.toast("None here. New worlds have them")
+		return false
+	teleport(found + Vector2i.DOWN)
+	return true
+
+
+func nearest_gate(kind: String) -> Variant:
+	var dungeons: DungeonGenerator = _world.map.generator.dungeons() if _world.map != null else null
+	var here := _above()
+	var best: Variant = null
+	for step in BuildTools.filled(Rect2i(Vector2i.ONE * -GATE_RINGS, Vector2i.ONE * (GATE_RINGS * 2 + 1))) if dungeons != null else []:
+		var area := DungeonGenerator.area_of(here) + step
+		if dungeons.kind_in(area).get("id", "") != kind or (best != null and (step.length() - 1.5) * DungeonGenerator.AREA > (Levels.flat(best) - here).length()):
+			continue
+		var gate: Variant = dungeons.gate_in(area)
+		if gate != null and (Levels.flat(gate) - here).length() > 4.0 and (best == null or (Levels.flat(gate) - here).length() < (Levels.flat(best) - here).length()):
+			best = gate
+	return best
+
+
 ## The foot of the nearest ramp, or the nearest place on the highest level.
 func _find_high(kind: String) -> bool:
 	var center := WorldMap.chunk_of(_above())
@@ -656,6 +683,8 @@ func find_site(type: String) -> bool:
 		return _find_region(CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES), _world.deep_regions, Levels.DEEPS)
 	if CaveRegions.kind_named(type, CaveRegions.CORE_NAMES) >= 0:
 		return _find_region(CaveRegions.kind_named(type, CaveRegions.CORE_NAMES), _world.core_regions, Levels.CORE)
+	if type in GATES:
+		return _find_gate(type)
 	if CUTS.has(type):
 		return _find_cut(CUTS[type])
 	if type in ["reef", "sunken ship", "sea floor", "sea rocks", Beacons.KIND, "current"]:

@@ -100,6 +100,17 @@ func all() -> Array[Dictionary]:
 		_toast("%d towers and traps" % _world.defence.make(_here()), 2.5))
 	_add("Fights", "Raid right now", "On your settlement, at any hour.", _raid.bind(true))
 	_add("Fights", "Raid tomorrow night", "On your settlement, announced as usual.", _raid.bind(false))
+	_add("Fights", "Into the nearest dungeon", "Old crypt, drowned temple or clockwork vault, whichever is nearest. Travel has them one by one.", _into_dungeon)
+	_add("Fights", "All keys of this dungeon", "Every locked door in it opens for you.", func() -> void:
+		for key in DungeonPlan.KEYS if _in_dungeon() else []:
+			_world.dungeons.take_key(key))
+	_add("Fights", "To the boss of this dungeon", "Into its hall, past every door.", func() -> void:
+		if _in_dungeon():
+			_creative.teleport(_world.dungeons.here().lair + Vector2i(0, 6)))
+	_add("Fights", "Wake this dungeon up again", "As after %d days: guards, doors, chests and the boss are back." % int(Balance.num("dungeons", "rest_days")), func() -> void:
+		if _in_dungeon():
+			_world.dungeons.start_over()
+			_toast("Everyone in here is awake again"))
 	_add("Fights", "Drop test loot", "On the ground around you, one of every rarity.", _creative.drop_loot)
 
 	_add("Other", "Furnish this room", "Bed, fire, pot, oven, furnace, anvil, chest and lights. Stand inside a house.", _leave_for(_creative.furnish))
@@ -161,6 +172,20 @@ func _accessories() -> void:
 			_world.inventory.add(id, 1)
 	_world.drops.show_off()
 	_toast("In your bag. Wear three, and walk past the things on the ground")
+
+
+func _in_dungeon() -> bool:
+	if _world.dungeons.here() == null:
+		_toast("Go into a dungeon first")
+		return false
+	return true
+
+
+func _into_dungeon() -> void:
+	if _world.dungeons.here() != null:
+		_toast("You are in one")
+	elif not _world.dungeons.enter_nearest(_here()):
+		_toast("None near here. New worlds have them")
 
 
 func _pack() -> void:

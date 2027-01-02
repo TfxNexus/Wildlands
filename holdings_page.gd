@@ -80,7 +80,7 @@ func refresh() -> void:
 	_show_kinds()
 	var rows := []
 	for one in places:
-		var note: String = Waypoints.bearing(here, one.cell) + ["", ", caves", ", the Deeps", ", the Core"][-Levels.layer(one.cell)]
+		var note: String = Waypoints.bearing(here, one.cell) + ["", ", caves", ", the Deeps", ", the Core", ", a dungeon"][-Levels.layer(one.cell)]
 		if one.is_town:
 			note = "%s, %s" % [Settlement.rank(GameState.settlements[one.cell]["rank"])["name"], note]
 		var lines := Holdings.news(_world, one)

@@ -28,6 +28,7 @@ SNOW = ramp("6a7c9c 94a8c4 b8cade d6e4f0 ecf4fa ffffff")
 PURPLE = ramp("231634 42285c 66408a 8c62b0 b48cd0 dcc0ec")
 WATER = ramp("1c4a6c 2c7a9c 48a4bc 78c8cc ace4dc e4fbf2")
 EARTH = ramp("2c2020 503a30 6e5240 8c6c52 a88868 c8aa86")
+GHOST = ramp("1c3a24 347a3c 5cb84c 98e46c d0fc9c ffffe0")
 STRIPE = ramp("3c1c24 7c3034 a84440 c8604e de8264 f0aa86")
 
 THINGS = {}
@@ -200,6 +201,30 @@ def crypt(s):
     for x, y, z, r in ((-24, -2, 37, 4), (-18, 0, 35, 3), (25, -9, 37, 4), (-27, 0, 4, 4), (27, -1, 3, 3)):
         s.ball((x, y, z), (r, r * 0.7, r * 0.6), MOSS, look=grain(0.15))
     s.box((0, 1, 1), (22, 7, 2), ROCK, None, grain(0.08))
+
+
+@thing(96, 84, (64, 26))
+def crypt_gate(s):
+    """The way down into a dungeon (dungeons.gd): the door of this one stands open."""
+    door = lambda p: _box(p, (0, -10, 13), (17, 44, 30))
+    s.box((0, -20, 2), (78, 42, 4), ROCK, None, bricks(10, 8))
+    s.box((0, -24, 20), (62, 32, 34), STONE, None, bricks(9, 6), cut=door)
+    for i in range(5):                                       # steps down, into green light
+        s.box((0, -6 - i * 3, 9 - i * 2.4), (17, 3.4, 2), ROCK if i % 2 else DUSK)
+    s.box((0, -24, 14), (18, 2, 30), GHOST, None, lambda p: 0.1 - p[2] * 0.02, glow=0.3)
+    for x in (-1, 1):
+        s.box((x * 12.5, -7, 17), (6, 7, 28), MARBLE, None, rings(7, 2, 0.2)); s.box((x * 12.5, -6.6, 32), (8, 9, 3), MARBLE)
+        s.drum((x * 30, -7, 3), 4.6, 4, 32, MARBLE, rings(4, 0, 0.13)); s.box((x * 30, -7, 5), (11, 10, 3), MARBLE); s.box((x * 30, -7, 36), (11, 10, 3), MARBLE)
+        s.ball((x * 30, -7, 42), (4.6, 4.2, 4.8), BONE); s.dot((x * 30 - 2, -2.6, 42.6), {(0, 0): SOOT[0], (1, 0): SOOT[0], (3, 0): SOOT[0], (4, 0): SOOT[0]})
+        s.drum((x * 21, -1, 0), 2.6, 3.8, 9, IRON); flame(s, (x * 21, -1, 9), 8, 11 + x, 0.8)
+    s.box((0, -22, 38), (72, 42, 4), MARBLE, None, grain(0.07))
+    for i in range(5):
+        s.box((0, -22, 41 + i * 2.8), (62 - i * 12, 38, 3.2), STONE, None, grain(0.09))
+    s.ball((0, -1.4, 44.6), (5.4, 3, 5.8), BONE); s.ball((0, -0.6, 40.6), (3.4, 2.4, 2.4), BONE)
+    s.dot((-3, 1.6, 45.4), {(0, 0): SOOT[0], (1, 0): SOOT[0], (0, 1): SOOT[0], (1, 1): SOOT[0], (4, 0): SOOT[0], (5, 0): SOOT[0], (4, 1): SOOT[0], (5, 1): SOOT[0]})
+    for x, y, z, r in ((-34, -2, 40, 5), (-26, 0, 38, 3.4), (33, -9, 40, 4.4), (-36, 0, 4, 4), (35, -1, 3, 4)):
+        s.ball((x, y, z), (r, r * 0.7, r * 0.6), MOSS, look=grain(0.15))
+    s.tube([(33, 0, 39), (34.4, 0.6, 30), (33.4, 0.8, 22)], 1.3, 0.5, MOSS); s.tube([(-33, 0, 39), (-34.4, 0.6, 33), (-33, 0.8, 27)], 1.3, 0.5, MOSS)
 
 
 @thing(104, 84, (76, 18))

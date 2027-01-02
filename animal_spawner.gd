@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 		if a.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
 			a.queue_free()
 	_timer += delta
-	if not enabled or _timer < SPAWN_INTERVAL or _crowd() >= ViewZoom.crowd(MAX_ANIMALS):
+	if not enabled or _world.level == Levels.DUNGEONS or _timer < SPAWN_INTERVAL or _crowd() >= ViewZoom.crowd(MAX_ANIMALS):
 		return
 	_timer = 0.0
 	var under: bool = Levels.is_cave(_world.world_to_cell(_world.player.global_position))

@@ -17,6 +17,7 @@ The world has seven levels, from -3 to 3. A hill is solid ground up to its top. 
   -1   Caves, cellars                  [ | hall ]      |cellar|
   -2   Deeps                             [ | sunless sea ]
   -3   the Core                             [ magma ]
+  -4   dungeons, each on its own, reached only through its door (D-167)
 ```
 
 | Level | Natural | Built |
@@ -28,6 +29,7 @@ The world has seven levels, from -3 to 3. A hill is solid ground up to its top. 
 | -1 | Caves, also under the sea (the seabed you dive to belongs to level 0, D-147) | Cellars, mines |
 | -2 | Deeps | Deep bases, lifts |
 | -3 | The Core | Late game (built, D-165) |
+| -4 | Dungeons | Nothing, only torches. Not below the Core in any way you can walk: a door on the surface, in the caves or in the Deeps leads there (D-167) |
 
 ## 2. How you move between levels
 

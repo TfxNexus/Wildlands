@@ -9,6 +9,7 @@ const PATH := "res://data/surface_places.json"
 const THINGS := "res://data/place_things.json"
 const SHEET := "res://assets/art/surface_places.png"
 const GEN := 17
+const CRYPT := "old crypt"     # where the seed put a dungeon under the area (dungeon_generator.gd)
 const PERCENT := 85
 const TRIES := 280
 const EDGE := 4
@@ -36,7 +37,7 @@ const LIGHTS := {
 	"windmill": [56.0, Vector2(0, -34), Color(1.0, 0.86, 0.55)], "witch_hut": [56.0, Vector2(12, -24), Color(0.8, 1.0, 0.6)],
 	"shrine": [60.0, Vector2(0, -18), Color(1.0, 0.86, 0.55)], "fallen_star": [90.0, Vector2(0, -20), Color(0.8, 0.7, 1.0)],
 	"fairy_stone": [70.0, Vector2(0, -16), Color(0.8, 0.8, 1.0)], "igloo": [44.0, Vector2(0, -4), Color(1.0, 0.8, 0.5)],
-	"giant_seat": [80.0, Vector2(0, -44), Color(1.0, 0.75, 0.4)], "toad_idol": [64.0, Vector2(0, -36), Color(0.5, 1.0, 0.85)], "crab_altar": [60.0, Vector2(0, -26), Color(0.75, 0.85, 1.0)],
+	"giant_seat": [80.0, Vector2(0, -44), Color(1.0, 0.75, 0.4)], "crypt_gate": [70.0, Vector2(0, -12), Color(0.72, 0.95, 0.6)], "toad_idol": [64.0, Vector2(0, -36), Color(0.5, 1.0, 0.85)], "crab_altar": [60.0, Vector2(0, -26), Color(0.75, 0.85, 1.0)],
 	"spring_pool": [80.0, Vector2(0, -20), Color(0.6, 0.95, 1.0)],
 }
 
@@ -144,7 +145,9 @@ func may_have(area: Vector2i) -> bool:
 
 ## The place for this land. Areas next to each other never get the same one from the same land.
 func which(area: Vector2i, biome: String, other: int) -> String:
-	var here := all().filter(func(def: Dictionary) -> bool: return biome in def["lands"] and int(def.get("gen", GEN)) <= GameState.world_gen)
+	if _world.map != null and _world.map.generator.dungeons().kind_in(area).get("from", -1) == 0 and biome in def_of(CRYPT)["lands"]:
+		return CRYPT
+	var here := all().filter(func(def: Dictionary) -> bool: return biome in def["lands"] and not def.has("dungeon") and int(def.get("gen", GEN)) <= GameState.world_gen)
 	if here.is_empty():
 		return ""
 	# five or eight places in a land would repeat with the steps of older worlds
@@ -333,7 +336,7 @@ func days_left(site: Dictionary) -> int:
 func is_usable(site: Dictionary) -> bool:
 	match site["place"]["use"]:
 		"search", "bless", "brew": return days_left(site) == 0
-		"view", "mark", "boss": return true
+		"view", "mark", "boss", "dungeon": return true
 	return false
 
 
@@ -345,6 +348,9 @@ func use(site: Dictionary) -> void:
 		return
 	if kind == "boss":
 		_world.bosses.offer(def["boss"])
+		return
+	if kind == "dungeon":
+		_world.dungeons.enter(site["cell"])
 		return
 	_world.hud.toast(def["say"], 4.0)
 	match kind:

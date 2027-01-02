@@ -20,6 +20,17 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - The unsorted test buttons are now the page **Try out**: a list in groups, each line explained, and searchable. Blueprints have a page of their own, and cheats are tick boxes.
 - Both windows react faster to what you pick up or craft.
 
+**Dungeons (3.5)**
+- **Three kinds of dungeon**, each built by the world out of rooms, so no two are alike: the **forgotten crypt** (look for an old crypt on the surface), the **drowned temple** (a gate with blue light in the caves) and the **clockwork vault** (a brass door in the Deeps). They need a new world.
+- **Keys and locked doors.** The copper key opens the way to the silver one, that one the way to the great key, and the great key opens the hall of the boss. The keys you have show under the small map. They belong to the dungeon, so you can't lose them.
+- **Guards** stand up when you step into their room. The chest with the key stays shut until they have fallen.
+- **Traps:** spikes that come out of the floor after a short warning, and stone heads that spit arrows, water or bolts by turns. Nobody digs through the walls or builds in there, only torches hold.
+- **You can always leave:** the stairs at the entrance take you out at any time, and what you opened stays open.
+- **Three new bosses** with a treasure of their own: the **Bone King**, the **High Priest of the Tide** and the **Iron Warden**. Each drops something to wear that nothing else gives. Run from the hall and the boss rests and heals.
+- **Five new creatures:** bone walker, bone archer, bone knight, temple guard and temple priest.
+- Night creatures that come as a pack no longer pop up at the very edge of your view.
+- After about 20 days a beaten dungeon wakes up again, with new treasure.
+
 **The Core (3.5)**
 - **A third level below ground,** under the Deeps. Look for a shaft with a red light in the floor of the Deeps (on the map once found), dig a mine shaft there, take a lift on down, or jump into a chasm.
 - **Magma fields, obsidian halls and the silent foundry,** each with its own rock, floor, plant, light, two special places and three creatures: ember hound, magma slug and cinder bat; obsidian golem, glass crawler and shade; sentinel, automaton and clockwork beetle.

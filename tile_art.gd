@@ -17,15 +17,16 @@ extends RefCounted
 ## objects.png is no longer drawn; what stands on the ground comes from assets/art/pack/.
 
 const TILE := 16
-const TERRAINS := 19  # land terrains; "terrain" in tiles.json is 0 for water, 1-16 and 18 for these
+const TERRAINS := 20  # land terrains; "terrain" in tiles.json is 0 for water, 1-16 and 18 for these
 const CAVE := 9
 const DEEP := 17      # the cave floor of level -2 (chunk_renderer.gd)
 const CORE := 19      # and that of level -3
+const DUNGEON := 20   # and that of level -4
 const BLACK := 18     # the black sand of the fire isles: edges like those of sand
 ## The terrains from the lowest to the highest: where two meet, the higher one lies over the
 ## lower. The ones you dig up (10 dirt, 11 clay, 12 mud, 13 gravel, 14 ice, 15 and 16
 ## white and blue clay) fit in between.
-const ORDER: Array[int] = [1, 18, 2, 3, 13, 11, 15, 16, 12, 10, 4, 5, 6, 7, 8, 14, 9, 17, 19]
+const ORDER: Array[int] = [1, 18, 2, 3, 13, 11, 15, 16, 12, 10, 4, 5, 6, 7, 8, 14, 9, 17, 19, 20]
 const DUG_SOILS := 9  # rows of digging.png: only natural ground has soil of its own
 const PATHS := 15       # kinds in paths.png ("cover" in tiles.json)
 const FLOOR_PATH := "res://assets/art/pack/floor.png"
@@ -86,6 +87,8 @@ static func object_sheet(sheet: String) -> Dictionary:
 		"cave_rock": return {"texture": load("res://assets/art/pack/cave_rock.png"), "cell": 24}
 		"deep_rock": return {"texture": load("res://assets/art/pack/deep_rock.png"), "cell": 24}
 		"core_rock": return {"texture": load("res://assets/art/pack/core_rock.png"), "cell": 24}
+		"dungeon_rock": return {"texture": load("res://assets/art/pack/dungeon_rock.png"), "cell": 24}
+		"dungeon_things": return {"texture": load("res://assets/art/dungeon_things.png"), "cell": 48, "high": 64}
 		"deeps", "glowcaps": return {"texture": load("res://assets/art/deeps.png"), "cell": 48}
 		"carts": return {"texture": load("res://assets/art/carts.png"), "cell": 32}
 		"lift": return {"texture": load("res://assets/art/lift.png"), "cell": 48, "high": 72}

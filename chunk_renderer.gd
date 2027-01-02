@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "core_rock", "deeps", "deep_things", "core_things", "fallen_star", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "power_big", "power_small", "machines", "electric_sprinkler", "settlement", "guard_tower", "defence", "calling_stone", "signals", "electric_door", "trade", "works", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "core_rock", "dungeon_rock", "dungeon_things", "deeps", "deep_things", "core_things", "fallen_star", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "power_big", "power_small", "machines", "electric_sprinkler", "settlement", "guard_tower", "defence", "calling_stone", "signals", "electric_door", "trade", "works", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const RAILS := 6         # "cover" of the rails, which only join each other (carts.gd)
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
@@ -122,6 +122,7 @@ func _init(world: Node2D) -> void:
 		_open.terrain[TileArt.ORDER.find(TileArt.CAVE)].material = _world.regions.floor_paint
 		_open.terrain[TileArt.ORDER.find(TileArt.DEEP)].material = _world.deep_regions.floor_paint
 		_open.terrain[TileArt.ORDER.find(TileArt.CORE)].material = _world.core_regions.floor_paint
+		_open.terrain[TileArt.ORDER.find(TileArt.DUNGEON)].material = _world.dungeon_regions.floor_paint
 	if _world.heights.hilly:
 		cliffs = Cliffs.new(_world)
 		holder.add_child(cliffs)
@@ -422,6 +423,7 @@ func animate(delta: float) -> void:
 		_world.regions.update()
 		_world.deep_regions.update()
 		_world.core_regions.update()
+		_world.dungeon_regions.update()
 	_time += delta
 	for cell: Vector2i in _animated:
 		var s: Sprite2D = objects[cell]
@@ -473,7 +475,7 @@ func _terrain(cell: Vector2i) -> int:
 	var terrain := int(TileDefs.get_def(_world.ground_type(cell))["terrain"])
 	if terrain != TileArt.CAVE or not Levels.is_deep(cell):
 		return terrain
-	return TileArt.CORE if Levels.is_core(cell) else TileArt.DEEP
+	return TileArt.DUNGEON if Levels.is_dungeon(cell) else TileArt.CORE if Levels.is_core(cell) else TileArt.DEEP
 
 
 ## Which plain picture to use: grass (terrain 5) sometimes has flowers, in columns 5-7.
@@ -688,7 +690,7 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		col = rock % 16 + 16 * posmod(cell.x, 4)  # the pattern repeats every four tiles, two down
 		row = rock / 16 + 16 * posmod(cell.y, 2)
 		if Levels.is_deep(cell):
-			look = "core_rock" if Levels.is_core(cell) else "deep_rock"
+			look = "dungeon_rock" if Levels.is_dungeon(cell) else "core_rock" if Levels.is_core(cell) else "deep_rock"
 		if _world.regions_of(cell) != null:
 			paint = _world.regions_of(cell).rock_paint
 	elif sheet_name == "climbs":  # a picture for each side of a hill
@@ -907,7 +909,7 @@ func _spread_light(ore: Vector2i, kind: int) -> void:
 				continue
 			_lit[cell][ore] = kind
 			var s: Sprite2D = objects.get(cell)
-			if s != null and s.texture in [_sheet("cave_rock")["texture"], _sheet("deep_rock")["texture"], _sheet("core_rock")["texture"]] and int(s.region_rect.position.x / s.region_rect.size.x) & 4:  # its mask
+			if s != null and s.texture in [_sheet("cave_rock")["texture"], _sheet("deep_rock")["texture"], _sheet("core_rock")["texture"], _sheet("dungeon_rock")["texture"]] and int(s.region_rect.position.x / s.region_rect.size.x) & 4:  # its mask
 				_light_rock(s, cell, ore, kind)
 
 

@@ -82,6 +82,8 @@ var minimap: Minimap
 var regions: CaveRegions      # what the caves look like; null on old islands
 var deep_regions: CaveRegions
 var core_regions: CaveRegions
+var dungeon_regions: CaveRegions
+var dungeons: Dungeons
 var survival: Survival
 var stats_screen: StatsScreen
 var building: Building
@@ -144,6 +146,7 @@ func regions_of(cell: Vector2i) -> CaveRegions:
 		Levels.CAVES: return regions
 		Levels.DEEPS: return deep_regions
 		Levels.CORE: return core_regions
+		Levels.DUNGEONS: return dungeon_regions
 	return null
 
 
@@ -211,6 +214,7 @@ func _ready() -> void:
 		regions = CaveRegions.new(self)
 		deep_regions = CaveRegions.new(self, Levels.DEEPS)
 		core_regions = CaveRegions.new(self, Levels.CORE)
+		dungeon_regions = CaveRegions.new(self, Levels.DUNGEONS)
 		map.spawn = map.find_spawn()
 	else:
 		heights = Heights.new(null, world_seed, GameState.world_gen)
@@ -389,6 +393,9 @@ func _ready() -> void:
 	add_child(hazards)
 	cave_ins = CaveIns.new(self)
 	add_child(cave_ins)
+	dungeons = Dungeons.new(self)
+	add_child(dungeons)
+	hud.add_below_map(DungeonKeys.new(self))
 	minimap = Minimap.new(self)
 	add_child(minimap)
 	minimap.toggled_editing.connect(_on_storage_toggled)
@@ -623,6 +630,8 @@ func cover_at(cell: Vector2i) -> int:
 func difficulty_level() -> int:
 	if creative != null and creative.danger >= 0:
 		return creative.danger
+	if level == Levels.DUNGEONS:
+		return Difficulty.level(clock.day, GameState.island) + dungeons.harder()
 	return Difficulty.level(clock.day, GameState.island) + (int(Balance.num("deeps", "harder" if level == Levels.DEEPS else "core")) if level <= Levels.DEEPS else 0)
 
 

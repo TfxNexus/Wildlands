@@ -26,7 +26,7 @@ func setup(world) -> void:
 
 func _process(delta: float) -> void:
 	_prune()
-	if not enabled or not (active or underground) or _world.player.dead:
+	if not enabled or _world.level == Levels.DUNGEONS or not (active or underground) or _world.player.dead:
 		return
 	if _world.seasons.is_feast_of("summer") and _world.level == 0:
 		return   # Midsummer: a quiet night
@@ -83,11 +83,14 @@ func _most(level: int) -> int:
 ## Some of one family that come together and help each other. Returns those that found room.
 func spawn_pack(cell: Vector2i, family: Dictionary, roles: Array) -> Array[Enemy]:
 	var out: Array[Enemy] = []
+	var unseen := not _in_view(cell)
 	for role: String in roles:
 		for attempt in 6:
 			var at := cell if out.is_empty() and attempt == 0 else cell + Vector2i(randi_range(-2, 2), randi_range(-2, 2))
 			if out.any(func(one: Enemy) -> bool: return _world.cell_of(one) == at) or not _world.settlement.owns(cell) and _world.settlement.owns(at):
 				continue
+			if unseen and _in_view(at):
+				continue   # nobody pops up before your eyes
 			var one := spawn_kind(at, Families.id_of(family, role), Creature.roll_elite(_world.difficulty_level()))
 			if one != null:
 				out.append(one)
@@ -95,6 +98,12 @@ func spawn_pack(cell: Vector2i, family: Dictionary, roles: Array) -> Array[Enemy
 	for one in out:
 		one.pack = out
 	return out
+
+
+func _in_view(cell: Vector2i) -> bool:
+	var away: Vector2 = (_world.cell_to_world(cell) - ViewZoom.centre_of(_world)).abs()
+	var half := ViewZoom.half_view()
+	return away.x <= half.x and away.y <= half.y
 
 
 ## One of a kind from families.gd, where spawn_at() would put a slime.

@@ -688,6 +688,9 @@
 		{"id": "adamant_chestplate", "name": "Adamant chestplate", "max": 1, "slot": "body", "defense": 9, "keep_cool": 0.25, "info": "Cool to the touch", "hide_empty": true},
 		{"id": "adamant_boots", "name": "Adamant boots", "max": 1, "slot": "feet", "defense": 4, "keep_cool": 0.2, "info": "Cool to the touch. Magma burns you less", "hide_empty": true},
 		{"id": "nightsteel_sword", "name": "Nightsteel sword", "info": "Hold: hit everyone around you", "weapon": "sword", "art": 26, "max": 1, "damage": 16, "hide_empty": true},
-		{"id": "nightsteel_warhammer", "name": "Nightsteel war hammer", "info": "Slow, hits many and stuns. Hold: slam the ground", "weapon": "warhammer", "art": 27, "max": 1, "damage": 27, "hide_empty": true}
-]
+		{"id": "nightsteel_warhammer", "name": "Nightsteel war hammer", "info": "Slow, hits many and stuns. Hold: slam the ground", "weapon": "warhammer", "art": 27, "max": 1, "damage": 27, "hide_empty": true},
+		{"id": "kings_signet", "name": "Signet of the dead king", "max": 1, "slot": "ring", "strength": 4, "thorns": 5, "info": "+4 damage, and whoever hits you close up is hurt for 5", "hide_empty": true},
+		{"id": "tide_amulet", "name": "Tide amulet", "max": 1, "slot": "ring", "save_water": 0.5, "resist_poison": 0.66, "luck": 0.2, "strength": 2, "info": "+2 damage, half the thirst, a third of the poison, and some luck", "hide_empty": true},
+		{"id": "wardens_spring", "name": "Warden's spring", "max": 1, "slot": "ring", "strength": 3, "save_stamina": 0.5, "work": 1, "info": "+3 damage, sprinting tires you half as much, and work takes one blow less", "hide_empty": true}
+	]
 }

@@ -23,8 +23,8 @@ const ABOUT := {
 const KINDS := {
 	"Items": ["All", "Starred", "Recent", "Tools", "Wear", "Food", "Build", "Home", "Other"],
 	"Build": ["All", "Starred", "Recent", "Ground", "Nature", "Caves", "Hazards", "Floors", "Walls", "Home", "Camp"],
-	"Creatures": ["All", "Starred", "Recent", "Night", "Land", "Caves", "Deeps", "Core", "Water", "People", "Bosses"],
-	"Travel": ["All", "Starred", "Recent", "Lands", "Surface", "Caves", "Deeps", "Core", "Sea", "People", "Marked"],
+	"Creatures": ["All", "Starred", "Recent", "Night", "Land", "Caves", "Deeps", "Core", "Dungeons", "Water", "People", "Bosses"],
+	"Travel": ["All", "Starred", "Recent", "Lands", "Surface", "Caves", "Deeps", "Core", "Dungeons", "Sea", "People", "Marked"],
 	"Try out": ["All", "Starred", "Recent", "Rooms", "Gear", "Farm", "Animals", "Settlement", "Machines", "Fights", "Other"],
 }
 const PACES := {"Stopped": 0.0, "Slow": 0.25, "Normal": 1.0, "Fast": 6.0, "Very fast": 30.0}
@@ -708,7 +708,7 @@ static func creatures(world: Node2D) -> Array:
 	var all := Families.ids().map(func(id: String) -> Array: return [id, Families.name_of(id), "Night"])
 	all.append_array([["raider", "Raider", "Night"], ["raid_chief", "Raid chief", "Night"]])
 	for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
-		all.append([def["id"], String(def["id"]).capitalize(), ["Land", "Caves", "Deeps", "Core"][maxi(1, -CaveRegions.level_of(def.get("region", "")))] if def["biome"] == "cave" else "Land"])
+		all.append([def["id"], String(def["id"]).capitalize(), ["Land", "Caves", "Deeps", "Core", "Dungeons"][maxi(1, -CaveRegions.level_of(def.get("region", "")))] if def["biome"] == "cave" else "Land"])
 	for def: Dictionary in WaterLife.defs():
 		all.append([def["id"], String(def["id"]).capitalize(), "Water"])
 	for def: Dictionary in SmallLife.kinds():
@@ -760,6 +760,8 @@ static func kind_of(id: String) -> String:
 
 ## Where a place is, for KINDS.
 static func kind_of_site(site: String) -> String:
+	if site == SurfacePlaces.CRYPT or not DungeonPlan.kind_of(site).is_empty():
+		return "Dungeons"
 	for named: String in CaveRegions.NAMES + CaveRegions.DEEP_NAMES + CaveRegions.CORE_NAMES:
 		if named.to_lower() == site:
 			return ["Surface", "Caves", "Deeps", "Core"][-CaveRegions.level_of(named)]

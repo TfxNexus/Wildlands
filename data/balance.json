@@ -1,5 +1,6 @@
 {
 	"deeps": {"harder": 3, "core": 7},
+	"dungeons": {"rest_days": 20, "spike_damage": 16, "shot_damage": 12, "shot_every": 2.2},
 	"chasm": {"push_seconds": 1.1, "damage": 22},
 	"health": {"regen": 0.8, "regen_min_hunger": 60, "regen_min_thirst": 40},
 	"hunger": {"drain": 0.30, "starve_damage": 2.0, "cold_multiplier": 1.4},

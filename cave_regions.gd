@@ -9,20 +9,24 @@ extends RefCounted
 const NAMES: Array[String] = ["Granite caves", "Root caves", "Ice caves", "Sandstone halls", "Fungus bogs", "Sea caves"]
 const DEEP_NAMES: Array[String] = ["Glowcap forest", "Crystal fields", "Sunless sea", "Buried city"]
 const CORE_NAMES: Array[String] = ["Magma fields", "Obsidian halls", "Silent foundry"]
-const LEVELS := [NAMES, DEEP_NAMES, CORE_NAMES]   # of level -1, -2 and -3
+const DUNGEON_NAMES: Array[String] = ["Forgotten crypt", "Drowned temple", "Clockwork vault"]
+const LEVELS := [NAMES, DEEP_NAMES, CORE_NAMES, DUNGEON_NAMES]   # of level -1, -2, -3 and -4
 const WEIGHT: Array[int] = [6, 11, 6, 6, 14, 4]   # forest and swamp lie in small pieces between sea and rock
 ## On the map: floor and rock.
 const MAP := [["2c2438", "5a4f6a"], ["3a281c", "6e5238"], ["3c6890", "9cc8e4"], ["7a5430", "c8965a"], ["28341e", "5c7040"], ["2c4a50", "6c9494"]]
 const DEEP_MAP := [["2e2446", "7a68a0"], ["464183", "a3a4da"], ["3e4c5a", "7e9aa2"], ["4e464f", "b0a496"]]
 const CORE_MAP := [["4a3436", "a06e5c"], ["2e264a", "5a4d8c"], ["3e3e46", "8a8688"]]
-const MAPS := [MAP, DEEP_MAP, CORE_MAP]
+const DUNGEON_MAP := [["3a3644", "857c84"], ["1e4650", "5a9a90"], ["4a4038", "a8845c"]]
+const MAPS := [MAP, DEEP_MAP, CORE_MAP, DUNGEON_MAP]
 ## The light that is there without any lamp, all about as strong.
 const LIGHT: Array[String] = ["858099", "998274", "7690b4", "a88a72", "7c9474", "6e92a0"]
 const DEEP_LIGHT: Array[String] = ["628a9c", "7872b4", "5c7c9e", "8c7a7e"]
 const CORE_LIGHT: Array[String] = ["9c6e62", "7468a6", "8c7c72"]
-const LIGHTS := [LIGHT, DEEP_LIGHT, CORE_LIGHT]
+const DUNGEON_LIGHT: Array[String] = ["6c6a8e", "5a8496", "8c7868"]
+const LIGHTS := [LIGHT, DEEP_LIGHT, CORE_LIGHT, DUNGEON_LIGHT]
 ## Rock and floor, and the row of ground.png that the floor belongs to.
-const SHEETS := [["pack/region_rock", "region_floor", TileArt.CAVE], ["pack/deep_region_rock", "deep_region_floor", TileArt.DEEP], ["pack/core_region_rock", "core_region_floor", TileArt.CORE]]
+const SHEETS := [["pack/region_rock", "region_floor", TileArt.CAVE], ["pack/deep_region_rock", "deep_region_floor", TileArt.DEEP], ["pack/core_region_rock", "core_region_floor", TileArt.CORE],
+	["pack/dungeon_region_rock", "dungeon_region_floor", TileArt.DUNGEON]]
 const SIZE := 256      # tiles across before the map starts again: more than is ever drawn
 
 const PICK := """shader_type canvas_item;
@@ -124,6 +128,7 @@ func at(cell: Vector2i) -> int:
 	match _level:
 		Levels.DEEPS: return generator.deep_region(Levels.on(cell, _level))
 		Levels.CORE: return generator.core_region(Levels.on(cell, _level))
+		Levels.DUNGEONS: return generator.dungeons().region_at(cell)
 	return generator.cave_kind(cell)
 
 

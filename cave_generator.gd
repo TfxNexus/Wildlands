@@ -33,6 +33,7 @@ const PLANT_PERCENT := 90
 const HALL := 0.36   # noise above this is a great hall, from Chasms.GEN on
 
 var deeps: DeepGenerator   # the level below
+var dungeons: DungeonGenerator
 var chasms: Chasms
 var cracks: Cracks
 var kinds: CaveKinds       # set by the endless map; without it all caves are alike
@@ -50,6 +51,7 @@ var _veins := {}  # tile name -> [noise, threshold]
 func _init(world_seed: int) -> void:
 	_seed = world_seed
 	deeps = DeepGenerator.new(world_seed, self)
+	dungeons = DungeonGenerator.new(world_seed, self)
 	chasms = Chasms.new(world_seed, func(cell: Vector2i) -> bool: return is_plain(cell),
 		func(_cell: Vector2i, _what: String) -> bool: return true)
 	places = CavePlaces.new(world_seed, CaveRegions.NAMES, func(cell: Vector2i) -> int: return kinds.at(cell),
@@ -106,6 +108,8 @@ func any_place_at(cell: Vector2i) -> Array:
 func tile_at(cell: Vector2i) -> int:
 	if deeps.shaft_in(DeepGenerator.region_of(cell)) == cell:
 		return TileDefs.id_of("DEEP_SHAFT")
+	if Levels.of(cell) == Levels.CAVES and dungeons.gate_tile(cell) != "":
+		return TileDefs.id_of(dungeons.gate_tile(cell))
 	if deeps.is_landing(cell):
 		return TileDefs.id_of("CAVE_FLOOR")
 	var place := place_at(_seed, cell)

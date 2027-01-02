@@ -18,6 +18,8 @@
 		"river cave": {"name": "River cave", "group": "Ways down", "about": "A river runs out of the hill. You can walk in beside it.", "good": "Shelter and fresh water, inside the hill"},
 		"deep shaft": {"name": "Shaft to the Deeps", "group": "Caves", "about": "A shaft in the floor of the caves. It is dark down there.", "good": "A way down to the Deeps"},
 		"core shaft": {"name": "Shaft to the Core", "group": "Caves", "about": "A shaft in the floor of the Deeps. Hot air comes up, and a red light.", "good": "A way down to the Core"},
+		"drowned temple": {"name": "Drowned temple", "group": "Caves", "about": "A gate in the caves with blue light behind it. Whoever prayed there is still down there.", "good": "A dungeon: keys, traps, a boss and its treasure"},
+		"clockwork vault": {"name": "Clockwork vault", "group": "Caves", "about": "A door of brass in the Deeps. Something behind it ticks.", "good": "A dungeon: keys, traps, a boss and its treasure"},
 		"mine": {"name": "Abandoned mine", "group": "Caves", "about": "A room held up by beams. The miners left in a hurry.", "good": "A chest, iron and coal"},
 		"grotto": {"name": "Crystal grotto", "group": "Caves", "about": "Crystals round a pool of clear water.", "good": "A chest, crystals and fresh water"}
 	},
@@ -30,7 +32,7 @@
 		"trade": "A trader with goods from far away",
 		"work": "A furnace and an anvil that you may use",
 		"camp": "A chest, if you get past its guards",
-		"boss": "A boss comes here for what it likes best. Mind your health", "warm": "Warmth, even in the cold"
+		"dungeon": "A dungeon: keys, traps, a boss and its treasure", "boss": "A boss comes here for what it likes best. Mind your health", "warm": "Warmth, even in the cold"
 	},
 	"people": {
 		"farmer": "A farmer lives here, close to the fields.",

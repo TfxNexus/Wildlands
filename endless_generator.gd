@@ -75,8 +75,15 @@ func core_shaft_in(region: Vector2i) -> Variant:
 	return _caves.deeps.core.shaft_in(region)
 
 
+## The level of the dungeons, and the gates that lead there.
+func dungeons() -> DungeonGenerator:
+	return _caves.dungeons
+
+
 ## What makes the level underground that a cell is on.
 func _level_of(cell: Vector2i) -> RefCounted:
+	if Levels.is_dungeon(cell):
+		return _caves.dungeons
 	return _caves.deeps.core if Levels.is_core(cell) else _caves.deeps if Levels.is_deep(cell) else _caves
 
 

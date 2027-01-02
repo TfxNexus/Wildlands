@@ -5,14 +5,15 @@ extends RefCounted
 
 const VERSION := 8      # save format: when it changes, add a step to _migrate()
 const OLDEST := 2       # older saves used a different map and can't be converted
-const WORLD_GEN := 20   # bump if a seed would produce a different map (1: packed, 2: no moisture,
+const WORLD_GEN := 21   # bump if a seed would produce a different map (1: packed, 2: no moisture,
                         # 3: fixed island with climate, 4: endless, 6: hills, 7: ramps on every side,
                         # 8: broad hills with tall cliffs, 9: slopes that climb, more hills,
                         # 10: more ways down into the caves, 11: rivers,
                         # 12: shafts down to the Deeps, 13: chasms and rivers in the caves,
                         # 14: people and their homes, 15: villages and roads,
                         # 16: rune stones around ruins, 17: places on the surface,
-                        # 18: island chains, 19: homes of bosses, 20: shafts down to the Core)
+                        # 18: island chains, 19: homes of bosses, 20: shafts down to the Core,
+                        # 21: dungeons)
 
 const SLOTS := 3
 
@@ -334,6 +335,8 @@ static func _check(data: Variant) -> String:
 	var finds: Variant = data.get("finds", [])   # optional (3.4)
 	if typeof(finds) != TYPE_ARRAY or not finds.all(func(row: Variant) -> bool: return _is_row(row, 2)) or not _is_number(data.get("finds_of", -1)) or not _is_number(data.get("star_day", -1)):
 		return DAMAGED
+	if not _are_dungeons(data.get("dungeons", [])):   # optional (3.5)
+		return DAMAGED
 	var sprinklers: Variant = data.get("sprinklers", [])
 	if typeof(sprinklers) != TYPE_ARRAY or not sprinklers.all(func(row: Variant) -> bool: return _is_row(row, 4)):
 		return DAMAGED
@@ -429,6 +432,13 @@ static func _is_folk(value: Variant) -> bool:
 			and ["mood", "leaves"].all(func(key: String) -> bool: return _is_number(row.get(key, 0))) \
 			and ["meal", "liked"].all(func(key: String) -> bool: return typeof(row.get(key, false)) == TYPE_BOOL) \
 			and ["town", "bed"].all(func(key: String) -> bool: return row.get(key) == [] or _is_row(row.get(key), 3)))
+
+
+## [area x, area y, x, y, level, keys, rooms, day] per dungeon
+static func _are_dungeons(value: Variant) -> bool:
+	return typeof(value) == TYPE_ARRAY and value.all(func(row: Variant) -> bool:
+		return typeof(row) == TYPE_ARRAY and row.size() == 8 and _is_row(row.slice(0, 5), 5) and typeof(row[5]) == TYPE_ARRAY and _is_number(row[7]) \
+			and typeof(row[6]) == TYPE_ARRAY and row[6].all(func(at: Variant) -> bool: return _is_row(at, 2)))
 
 
 ## [x, y, level, name, colour, rank, settlers, projects, day] per settlement

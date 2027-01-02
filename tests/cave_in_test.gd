@@ -121,6 +121,7 @@ func _fall(level: int) -> void:
 	var falling: Dictionary = w.cave_ins._falls[0].cells
 	var under: Vector2i = falling.keys().filter(func(c: Vector2i) -> bool: return not falling[c] and w.bodies.has_room(w.cell_to_world(c)))[0]
 	w.player.position = w.cell_to_world(under)
+	seed(1)   # which floor gets rubble is luck
 	_wait(0.5)
 	_check(patch.all(func(c: Vector2i) -> bool: return _type(c) in ["CAVE_FLOOR", "RUBBLE"]), "it is all down")
 	_check(w.stats.health < health and w.stats.last_cause == "cave_in", "and it hurts who stands below (%d)" % (health - w.stats.health))

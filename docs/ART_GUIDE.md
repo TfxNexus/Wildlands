@@ -65,6 +65,9 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../shoal.png` | 64×272 | Pale sand under water, laid out like `water.png` (run it again when the deep patches there change). `tools/draw_seabed.py` |
 | `core_rock.png`, `core_region_rock.png`, `../core_region_floor.png` | as `cave_rock.png`, one or two times | The Core: magma fields, then obsidian and foundry (`draw_core.py`, which also adds row 19 of `ground.png` and rows 11 and 12 of `veins.png`: adamant, nightsteel) |
 | `../core_things.png` | 432×64 | 48×64 cells, the tile at the bottom in the middle: two glowing rocks, two obsidian spires, engine, press, lamp, scrap, shaft (`draw_core.py`) |
+| `dungeon_rock.png`, `dungeon_region_rock.png`, `../dungeon_region_floor.png` | as `cave_rock.png`, one or two times | Dungeons: the crypt, then temple and vault (`draw_dungeons.py`, which also adds row 20 of `ground.png`) |
+| `../dungeon_things.png` | 624×64 | 48×64 cells, the tile at the bottom in the middle: two gates, stairs out, three locked doors, statue, key chest shut and open, tomb, candles, idol, lamp (`draw_dungeons.py`) |
+| `../spikes.png`, `../keys.png` | 64×24, 48×16 | Spikes: 16×24, holes, points, half out, out. Keys: 16×16, copper, silver, great (`draw_dungeons.py`) |
 | `../magma.png` | 256×256 | Not a picture: 16 px tiles for `magma.gdshader`. Red is the distance to the shore, green marks a shore above. Column: magma to the N, E, S, W; row: to the NE, SE, SW, NW (`draw_core.py`) |
 | `../cave_plants.png` | 96×384 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
 | `../prison.png` | 32×32 | 16×32 px cells: a piece of prison bars that joins its neighbours, an open cell door (`draw_prison.py`) |

@@ -291,7 +291,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 
 ## 3.5: The Core
 - [x] Level -3: magma, obsidian, ancient machines, its own metals and creatures (D-165)
-- [ ] Dungeons made of rooms, with keys, traps and a boss
+- [x] Dungeons made of rooms, with keys, traps and a boss (D-167)
 - [ ] Portals between places you have built
 - [ ] A collection book: fish, plants, creatures, places, blueprints
 

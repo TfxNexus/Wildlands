@@ -69,6 +69,8 @@ func next_block(cell: Vector2i) -> String:
 
 ## "" if this block can go on a cell, otherwise why not.
 func why_not(id: String, cell: Vector2i) -> String:
+	if Levels.is_dungeon(cell) and not GameState.creative:
+		return Building.NOT_IN_DUNGEONS
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
 	if _world.heights.is_slope(cell):

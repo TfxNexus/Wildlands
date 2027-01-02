@@ -261,8 +261,13 @@ func can_place(id: String, cell: Vector2i) -> bool:
 	return why_not(id, cell) == ""
 
 
+const NOT_IN_DUNGEONS := "Nothing but a torch holds in a dungeon"
+
+
 ## "" if it can go there, otherwise what is in the way, in words you can act on.
 func why_not(id: String, cell: Vector2i) -> String:
+	if Levels.is_dungeon(cell) and id != "torch" and not GameState.creative:
+		return NOT_IN_DUNGEONS
 	if is_line(id):
 		return line(id).line_problem(cell)
 	if PIECES.has(id) and not is_cover(id) and GameState.belts.has(_world.heights.real(cell)):

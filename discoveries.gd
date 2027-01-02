@@ -169,7 +169,12 @@ func _look_below(here: Vector2i, fresh: Array[Vector2i]) -> void:
 	var spot: Array = _world.caves.whole_place_at(here)
 	if not spot.is_empty() and not GameState.found.has(spot[1]):
 		_add(spot[1], spot[0], "", true, fresh)
-	if _world.map == null or Levels.is_core(here):
+	if _world.map == null:
+		return
+	var gate: Variant = _world.map.generator.dungeons().gate_in(DungeonGenerator.area_of(here))
+	if gate != null and Levels.of(gate) == Levels.of(here) and not GameState.found.has(gate) and Vector2(gate - here).length() < SHAFT_NEAR:
+		_add(gate, _world.map.generator.dungeons().kind_in(DungeonGenerator.area_of(here))["id"], "", true, fresh)
+	if Levels.is_core(here):
 		return
 	var on: bool = Levels.is_deep(here)   # the next shaft leads to the Core
 	var shaft: Variant = _world.map.generator.core_shaft_in(CoreGenerator.shaft_region(here)) if on else _world.map.generator.shaft_in(DeepGenerator.region_of(here))
