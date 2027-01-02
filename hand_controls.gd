@@ -165,7 +165,7 @@ func secondary() -> bool:
 		return true
 	if _world.boats.use(cell) or _world.beacons.use(cell):
 		return true
-	if _world.people.greet(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.machines.use(cell) or _world.power.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell) or _world.bosses.use(cell):
+	if _world.people.greet(cell) or _world.companions.use(cell) or _world.keeping.use(cell) or _world.kitchen.use(cell) or _world.field_things.use(cell) or _world.machines.use(cell) or _world.power.use(cell) or _world.defence.use(cell) or _world.trade.use(cell) or _world.works.use(cell) or _world.bosses.use(cell):
 		return true
 	if _lay(cell):
 		return true

@@ -363,6 +363,9 @@ static func _check(data: Variant) -> String:
 	var last: Variant = data.get("raid_last", [])
 	if typeof(last) != TYPE_ARRAY or not (last.is_empty() or (last.size() == 3 and _is_number(last[0]) and typeof(last[1]) == TYPE_BOOL and typeof(last[2]) == TYPE_STRING)):
 		return DAMAGED
+	var company: Variant = data.get("company", [])   # optional (3.4)
+	if not _is_company(company) or not _is_number(data.get("mounted", -1)):
+		return DAMAGED
 	for key: String in ["kept", "stalls"]:  # optional (2.9)
 		var rows: Variant = data.get(key, [])
 		if typeof(rows) != TYPE_ARRAY or not rows.all(func(row: Variant) -> bool: return _is_row(row, 9) if key == "stalls" else _is_animal(row)):
@@ -475,6 +478,13 @@ static func _is_boats(rows: Variant) -> bool:
 		if not row[3].all(func(slot: Variant) -> bool: return slot == null or (typeof(slot) == TYPE_ARRAY and slot.size() == 3 and typeof(slot[0]) == TYPE_STRING and _is_row(slot.slice(1), 2))):
 			return false
 	return true
+
+
+## Animals that come along: kind, name, eight numbers (companions.gd), and the slots of their bags.
+static func _is_company(rows: Variant) -> bool:
+	return typeof(rows) == TYPE_ARRAY and rows.all(func(row: Variant) -> bool:
+		return typeof(row) == TYPE_ARRAY and row.size() == 4 and typeof(row[0]) == TYPE_STRING and typeof(row[1]) == TYPE_STRING and _is_row(row[2], 8) and typeof(row[3]) == TYPE_ARRAY \
+			and row[3].all(func(slot: Variant) -> bool: return slot == null or (typeof(slot) == TYPE_ARRAY and slot.size() == 3 and typeof(slot[0]) == TYPE_STRING and _is_row(slot.slice(1), 2))))
 
 
 ## An animal you keep: its kind and name, then numbers (keeping.gd).

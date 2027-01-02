@@ -32,7 +32,7 @@ func advance(delta: float) -> void:
 	_tangled = maxf(0.0, _tangled - delta)
 	var type: int = _world.get_tile(_world.world_to_cell(_world.player.position))
 	var rule: Dictionary = TileDefs.get_def(type).get("hazard", {})
-	if rule.is_empty():
+	if rule.is_empty() or _world.companions.is_steady(TileDefs.get_def(type)["name"]):
 		_on = -1
 		_world.player.speed_scale = (TANGLED if _tangled > 0.0 else 1.0) * _world.weather.here("slow")
 		return

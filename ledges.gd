@@ -36,8 +36,9 @@ func push(way: Vector2i, stuck: bool, delta: float) -> void:
 		_pushed = 0.0
 		return
 	_pushed += delta
+	var galloping: bool = _world.companions.is_riding() and _world.player.sprint_scale > 1.2   # it knows what it is doing
 	var up: bool = _pushed >= STEP_SECONDS and _world.bodies.player_height() < _height_of(landing(way))
-	if _pushed >= PUSH_SECONDS or up:
+	if _pushed >= PUSH_SECONDS or galloping or up:
 		_pushed = 0.0
 		hop(way)
 

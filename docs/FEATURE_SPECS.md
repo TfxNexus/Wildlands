@@ -446,7 +446,7 @@ Life and finds:
 ## 3.4 Weather, seasons, companions
 - **Weather (D-161, built):** clear about 55% of the time, rain or snow 20%, clouds 10%, storms of all kinds 6%, fog in the morning (in swamps all day) 5%, heat by day 3%. One kind stays about 45 seconds at a place on average (a day is 240). Lightning every 5 to 12 seconds in a storm, 1.1 seconds of warning, 22 damage to you and 14 to creatures. A storm takes 3 health from a boat on open sea every 4 seconds. Numbers: `data/weather.json`.
 - **Seasons (D-162, built):** 10 days each. A crop out of season grows at half speed, in winter not at all where snow falls. Warmth: summer +4, autumn -4, winter -14 (half in mild lands). Picked plants: 1.5 times as fast in spring, 0.3 in winter. Special day: the 6th. Numbers: `data/seasons.json`, seasons of crops in `data/crops.json`.
-- Taming: feed, wait, name. Pets fetch, warn or carry; mounts need a saddle and can jump one-level drops.
+- **Companions (D-163, built):** 3 or 4 meals with 6 seconds of chewing after each. Horse 1.6 times your speed, camel 1.35; galloping costs half the stamina. Donkey 18 slots, camel 9. The wolf warns from 150 px, goes for what is within 76 px of you and bites for 4 every 1.1 seconds. The fox fetches from 150 px. Numbers: `data/companions.json`, "companion" in `data/balance.json`.
 
 ## 3.5 The Core
 - Reached by the deepest shafts and the volcano. Heat replaces cold as the danger.

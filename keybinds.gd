@@ -25,7 +25,7 @@ const ACTIONS := [
 	["inventory", "Inventory", KEY_E], ["craft", "Craft", KEY_C],
 	["map", "Map", KEY_M], ["map_zoom", "Map zoom", KEY_X], ["journal", "Journal", KEY_J],
 	["view_in", "Zoom in", KEY_EQUAL], ["view_out", "Zoom out", KEY_MINUS],
-	["smart_aim", "Aim help", KEY_Z], ["dive", "Dive / come up", KEY_H],
+	["smart_aim", "Aim help", KEY_Z], ["dive", "Dive / ride", KEY_H],
 	["eat", "Eat", KEY_NONE], ["drink", "Sip", KEY_NONE],
 	["heal", "Heal", KEY_NONE], ["clothes", "Wear", KEY_NONE],
 	["cycle", "Pick piece", KEY_NONE],

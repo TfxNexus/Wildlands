@@ -81,6 +81,7 @@ func _sail(cell: Vector2i) -> void:
 
 func on_died() -> void:
 	_stop_the_world()
+	_world.companions.get_off()
 	_world.carts.leave()
 	_world.player.carried = null
 	_world.player.set_dead()
@@ -166,6 +167,7 @@ func _stop_the_world() -> void:
 	_world.talk_menu.set_open(false)
 	_world.settlement_menu.set_open(false)
 	_world.boat_menu.set_open(false)
+	_world.companion_menu.set_open(false)
 	_world.forge_menu.set_open(false)
 	_world.journal.set_open(false)
 	_world.pause_menu.enabled = false

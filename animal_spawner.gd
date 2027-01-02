@@ -36,7 +36,15 @@ func kind_for(biome: String, region: String = "", isle: String = "") -> String:
 		if isle != "":
 			return def.get("isle", "") == isle
 		return (def["biome"] == biome or biome in def.get("also", [])) and (not def.has("region") or (def["region"] == region if region != "" else def.has("old_caves"))))
-	return "" if kinds.is_empty() else String(kinds.pick_random())
+	var all := 0.0
+	for id: String in kinds:
+		all += float(_defs[id].get("often", 1.0))   # some are rarer than others
+	var at := randf() * all
+	for id: String in kinds:
+		at -= float(_defs[id].get("often", 1.0))
+		if at <= 0.0:
+			return id
+	return ""
 
 
 ## Some never come alone: "herd" says how many follow, and which kind leads them.

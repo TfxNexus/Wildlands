@@ -60,7 +60,7 @@ func _homes() -> void:
 	for i in 80:
 		old[w.animals.kind_for("cave")] = true
 	_check(old.size() == 2 and old.has("bat") and old.has("spider"), "caves without regions keep bats and spiders")
-	_check(w.animals.kind_for("grassland") in ["rabbit", "stag"] and w.animals.kind_for("snow") == "wolf", "nothing changed on the surface")
+	_check(w.animals.kind_for("grassland") in ["rabbit", "stag", "horse"] and w.animals.kind_for("snow") == "wolf", "nothing changed on the surface")
 
 
 func _spawning() -> void:

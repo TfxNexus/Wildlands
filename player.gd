@@ -78,6 +78,19 @@ var noclip := false:       # flying: over and through everything
 var cheat_speed := 1.0
 ## The slope you are hidden behind (bodies.gd), or null. You show through it, as through a tree.
 var _running := false        # with GameSettings.run_toggle: until you stand still
+## On the back of an animal (companions.gd): how fast it is, its pictures, and where it is going.
+var riding := false:
+	set(value):
+		riding = value
+		heading = facing
+		_sit_cut.set_shader_parameter("ahead", 0.0)
+		_sprite.material = _sit_cut if value else null
+		_shadow.visible = not value and not boating
+		_sprite.position = _rest()
+var pace := 1.0
+var ridden: Array[CanvasItem] = []
+var heading := Vector2i(0, 1)
+var was_at := Vector2.ZERO     # at the start of this step
 var behind: Slope = null:
 	set(value):
 		if value == behind:
@@ -85,8 +98,8 @@ var behind: Slope = null:
 		behind = value
 		if value != null:
 			_veil.set_shader_parameter("line", Vector4(value.origin.x, value.origin.y, value.way.x * value.sink / value.run, 0.0))
-		for part: CanvasItem in [_sprite, _shadow]:
-			part.material = _veil if value != null else null
+		for part: CanvasItem in [_sprite, _shadow] + ridden:
+			part.material = _veil if value != null else _sit_cut if riding and part == _sprite else null
 var _veil := _make_veil()
 var _sit_cut := _make_sit_cut()
 var _hop_from := Vector2.ZERO   # jumping down a ledge (ledges.gd)
@@ -259,6 +272,7 @@ static func pose_frame(pose: String, t: float, count: int) -> int:
 
 
 func _update_animation(moving: bool) -> void:
+	moving = moving and not riding   # its legs do the walking
 	# paddling, you look where the raft goes; otherwise where you face
 	var look := _swim_way if _swim_way != Vector2i.ZERO and _pose_left <= 0.0 else _boat.looks() if boating and _boat.paddling and _pose_left <= 0.0 else facing
 	var dir_name := "down"
@@ -309,6 +323,8 @@ func is_seated() -> bool:
 
 ## On a chair, stool or bench: `middle` of its tile. Any step gets you up again.
 func sit_down(middle: Vector2, way: Vector2i, has_back: bool) -> void:
+	if riding:
+		get_parent().companions.get_off()
 	_rose_from = position
 	facing = way
 	# seen from behind, the back of a chair is in front of you
@@ -619,6 +635,7 @@ func flash_hurt() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	was_at = position
 	_update_hit_recovery(delta)  # before the lock check: open menus don't stop it
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_pose_left = maxf(0.0, _pose_left - delta)
@@ -659,10 +676,12 @@ func _physics_process(delta: float) -> void:
 			facing = Vector2i(int(signf(dir.x)), 0)
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
+	if dir != Vector2.ZERO:
+		heading = facing
 	if diving:
 		_swim_way = Vector2i.ZERO if dir == Vector2.ZERO else Vector2i(int(signf(dir.x)), 0) if absf(dir.x) > absf(dir.y) else Vector2i(0, int(signf(dir.y)))
 	_update_animation(dir != Vector2.ZERO and not boating)
-	var step: Vector2 = dir * SPEED * speed_scale * climb_scale * (swim_scale if diving else BOAT_SPEED * (SAIL_SPEED * get_parent().weather.sail(dir) if _boat.has_sail else 1.0) if boating else sprint_scale) * (Balance.num("combat", "block_speed") if guarding or drawing else float(WeaponDefs.data()["charge_speed"]) if charging else 1.0) * cheat_speed * delta
+	var step: Vector2 = dir * SPEED * speed_scale * climb_scale * (swim_scale if diving else BOAT_SPEED * (SAIL_SPEED * get_parent().weather.sail(dir) if _boat.has_sail else 1.0) if boating else sprint_scale * pace) * (Balance.num("combat", "block_speed") if guarding or drawing else float(WeaponDefs.data()["charge_speed"]) if charging else 1.0) * cheat_speed * delta
 	if boating and not diving and _boat.kind != "":
 		_drift = _drift.move_toward(dir * SPEED * _boat.pace * (get_parent().weather.sail(dir) if _boat.kind != "canoe" else 1.0) * speed_scale * cheat_speed, SPEED * _boat.grip * cheat_speed * delta)
 		step = _drift * delta
@@ -722,6 +741,11 @@ func hop(to: Vector2, height: float, seconds: float) -> void:
 	_hop_height = height
 	_hop_time = seconds
 	_hop_left = seconds
+
+
+## How high you are in a jump, in px.
+func in_the_air() -> float:
+	return maxf(0.0, _rest().y - _sprite.position.y)
 
 
 func _fly_on(delta: float) -> void:

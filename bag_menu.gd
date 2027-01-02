@@ -387,6 +387,8 @@ func _close_other_screen() -> bool:
 		_world.talk_menu.set_open(false)
 	elif _world.boat_menu.is_open:
 		_world.boat_menu.set_open(false)
+	elif _world.companion_menu.is_open:
+		_world.companion_menu.set_open(false)
 	elif _world.forge_menu.is_open:
 		_world.forge_menu.set_open(false)
 	elif _world.settlement_menu.is_open:

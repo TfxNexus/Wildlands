@@ -86,6 +86,8 @@ def effects():
     save("splash", mix((0, noise(0.5, 1.0, 9, 0.72, 21)), (0.05, noise(0.3, 0.5, 14, 0.4, 22)),
                        *[(0.22 + k * 0.09, tone(sine, 300 + k * 90, 560 + k * 140, 0.09, 0.28, 22)) for k in range(4)]), 0.6)   # and bubbles
     save("bite", mix((0, tone(sine, 260, 620, 0.10, 0.8, 16)), (0.09, tone(sine, 320, 820, 0.12, 0.8, 14)), (0, noise(0.12, 0.4, 24, 0.6, 31))), 0.65)   # the float goes under
+    save("growl", mix(*[(k * 0.05, tone(square, 96 - k * 3, 78 - k * 2, 0.09, 0.5, 14)) for k in range(9)], (0, noise(0.5, 0.5, 5, 0.85, 51))), 0.5)   # a wolf that means it
+    save("whistle", mix((0, tone(sine, 1500, 2350, 0.16, 0.7, 5)), (0.18, tone(sine, 2350, 1750, 0.34, 0.7, 6)), (0, noise(0.3, 0.06, 8, 0.2, 52))), 0.5)
 
 
 

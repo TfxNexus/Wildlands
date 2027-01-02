@@ -15,6 +15,8 @@ var turned := {}         # Vector2i -> which way furniture faces that you turned
 var hung := {}           # Vector2i of a wall -> [item id, look], see hangings.gd
 var farm := {}           # Vector2i -> what grows on tilled soil, see farm.gd
 var kept: Array = []      # animals you keep (keeping.gd)
+var company: Array = []   # animals that come along, and which of them you ride (companions.gd)
+var mounted := -1
 var stalls := {}          # cell -> what is in a house, trough or hive of theirs
 var racks := {}           # cell -> what hangs there to dry (kitchen.gd)
 var sprinklers := {}      # cell -> water left in it (field_things.gd)
@@ -103,6 +105,8 @@ func new_run() -> void:
 	hung = {}
 	farm = {}
 	kept = []
+	company = []
+	mounted = -1
 	stalls = {}
 	racks = {}
 	sprinklers = {}
@@ -306,6 +310,8 @@ func save_game() -> bool:
 		"farm": Farm.to_rows(farm),
 		"can": can,
 		"kept": Keeping.to_rows(kept),
+		"company": Companions.to_rows(),
+		"mounted": mounted,
 		"stalls": Keeping.stall_rows(stalls),
 		"racks": Kitchen.to_rows(racks),
 		"sprinklers": FieldThings.to_rows(sprinklers),
@@ -379,6 +385,8 @@ func load_game() -> String:
 	farm = Farm.from_rows(data.get("farm", []), places)  # optional (2.9)
 	stalls = Keeping.stalls_from(data.get("stalls", []), places)  # optional (2.9)
 	kept = Keeping.from_rows(data.get("kept", []), stalls)
+	company = Companions.from_rows(data.get("company", []))  # optional (3.4)
+	mounted = int(data.get("mounted", -1)) if int(data.get("mounted", -1)) < company.size() else -1
 	racks = Kitchen.from_rows(data.get("racks", []), places)
 	sprinklers = FieldThings.from_rows(data.get("sprinklers", []), places)
 	finds = Seasons.from_rows(data.get("finds", []))   # optional (3.4)

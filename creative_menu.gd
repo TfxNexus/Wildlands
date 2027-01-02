@@ -353,6 +353,9 @@ func _build_tests() -> void:
 	_button(more, "A small farm around you", func() -> void:
 		if not _world.keeping.make_farm(_world.world_to_cell(_world.player.position)):
 			_world.hud.toast("No open ground here. Go to a meadow and try again")).tooltip_text = "Three hens, two goats, bees and a full trough"
+	_button(more, "Tame animals for you", func() -> void:
+		var many: int = _world.companions.make()
+		_world.hud.toast("%d animals came to you, ready to go" % many if many > 0 else "You have one of each already")).tooltip_text = "Fox, wolf, horse, donkey and camel, with saddle and bags"
 	_button(more, "A day for your animals", func() -> void:
 		_world.keeping.advance(DayNight.DAY_SECONDS)
 		_world.hud.toast("A day went by for %d animals" % GameState.kept.size())).tooltip_text = "Eggs, milk, honey and young come sooner"

@@ -98,6 +98,11 @@ func _run() -> void:
 	_fits(w.boat_menu, "page of a boat")
 	w.boat_menu.set_open(false)
 	w.boats.leave()
+	w.companion_menu.open(w.companions.add("camel", w.player.position))
+	for i in 3:
+		await process_frame
+	_fits(w.companion_menu, "page of a camel")
+	w.companion_menu.set_open(false)
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))
 	quit(0 if _failed == 0 else 1)

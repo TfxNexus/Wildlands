@@ -8,7 +8,7 @@
 		{"id": "stone", "name": "Stone and earth", "icon": "stone", "how": "Stone, clay, sand, bricks and glass", "ids": ["stone", "bricks", "glass"], "groups": ["stone", "clay_block"], "ends": ["_block", "_chunk", "_bricks"]},
 		{"id": "metal", "name": "Ore and metal", "title": "Metal", "icon": "iron_ingot", "how": "Ore, ingots, coal and gems", "ids": ["ore", "coal"], "groups": ["rough_gem", "cut_gem"], "ends": ["_ore", "_ingot"]},
 		{"id": "cloth", "name": "Cloth and hides", "icon": "cotton_cloth", "how": "Fibre, wool, cloth, hides and rope", "ids": ["fiber", "hide", "rope"], "groups": ["fiber", "hide", "cloth"]},
-		{"id": "gear", "name": "Tools and armour", "icon": "iron_pickaxe", "how": "What you hold and wear, and arrows", "ids": ["arrow"]},
+		{"id": "gear", "name": "Tools and armour", "icon": "iron_pickaxe", "how": "What you hold and wear, and arrows", "ids": ["arrow", "saddle", "pack_bags", "whistle"]},
 		{"id": "built", "name": "Building", "icon": "hammer", "how": "Walls, roofs, furniture and other pieces", "ids": ["roof", "dock", "raft", "canoe", "sailing_boat", "cargo_ship", "jug", "banner", "shelf", "sail", "ship_fittings"], "ends": ["_roof", "_shelf", "_trophy"]},
 		{"id": "mine", "name": "Only mine", "title": "Mine", "icon": "ruby_gem", "how": "Settlers never touch this one"}
 	]

@@ -1,0 +1,13 @@
+{
+	"about": "Animals that come along (companions.gd, D-163). looks: their sheets in assets/art/creatures, with _tame and _ready added. likes: items or groups of items it eats while you tame it. trust: meals until it is yours, with `chews` seconds after each. gear: what it has to wear before you can ride it or load it. ride: times your walking speed. hold: slots of its bags. job: guard growls and bites, fetch brings what lies about. steady: ground that doesn't slow it down.",
+	"most": 8,
+	"chews": 6.0,
+	"kinds": {
+		"fox": {"name": "Fox", "looks": ["fox"], "body": [8, 4], "shadow": 13, "speed": 92, "trust": 3, "likes": ["meat", "fish", "berries", "raspberry", "egg"], "job": "fetch", "does": "Runs to what lies about and sends it into your bag."},
+		"wolf": {"name": "Wolf", "looks": ["wolf"], "body": [12, 6], "shadow": 22, "speed": 98, "trust": 4, "likes": ["meat"], "job": "guard", "bite": 4, "does": "Growls when danger comes near, and bites what hunts you."},
+		"horse": {"name": "Horse", "looks": ["horse", "horse_grey"], "body": [14, 6], "shadow": 28, "speed": 110, "trust": 4, "likes": ["apple", "carrot", "wheat", "corn", "pear"], "gear": ["saddle"], "ride": 1.6, "height": 10, "does": "Carries you. Hold %s to gallop: it jumps off ledges without a stop."},
+		"donkey": {"name": "Donkey", "looks": ["donkey"], "body": [12, 6], "shadow": 22, "speed": 92, "trust": 3, "likes": ["carrot", "cabbage", "wheat", "corn", "beetroot", "fiber"], "gear": ["pack_bags"], "hold": 18, "does": "Carries 18 stacks for you, wherever you go."},
+		"camel": {"name": "Camel", "looks": ["camel"], "body": [14, 6], "shadow": 30, "speed": 104, "trust": 4, "likes": ["melon", "wheat", "corn", "rice", "fiber"], "gear": ["saddle", "pack_bags"], "ride": 1.35, "hold": 9, "height": 12, "steady": ["QUICKSAND"], "does": "Carries you and 9 stacks, and quicksand doesn't hold it."}
+	},
+	"names": ["Rusty", "Bandit", "Star", "Comet", "Shadow", "Copper", "Luna", "Scout", "Dusty", "Misty", "Storm", "Cinder", "Bramble", "Echo", "Rocky", "Sunny", "Whisper", "Pip", "Amber", "Flint"]
+}

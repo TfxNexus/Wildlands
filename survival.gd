@@ -33,7 +33,7 @@ func advance(delta: float) -> void:
 	_world.player.sprint_scale = (Balance.num("stamina", "sprint_speed") if sprinting else 1.0) * (Balance.num("boons", "swift") if stats.boon == "swift" else 1.0) * (1.0 + worn_value("speed"))
 	_check_worn()
 	stats.water_saved = minf(1.0, worn_share("save_water") + stats.boon_value("quenched"))
-	stats.stamina_saved = minf(1.0, worn_share("save_stamina") + stats.boon_value("tireless"))
+	stats.stamina_saved = minf(1.0, worn_share("save_stamina") + stats.boon_value("tireless") + (Balance.num("companion", "spares") if _world.companions.is_riding() else 0.0))
 	stats.poison_resisted = minf(1.0, worn_share("resist_poison") + stats.boon_value("cleansing"))
 	stats.seated = _world.player.is_seated()
 	stats.regen_scale = Balance.num("rooms", "hall_regen") if _world.rooms.here("hall") or _world.landmarks.places.is_at("warm") else 1.0

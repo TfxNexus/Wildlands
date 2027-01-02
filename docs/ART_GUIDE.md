@@ -54,6 +54,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../season_finds.png` | 3 × 4 cells of 32 | The plant of each season. `tools/draw_seasons.py` |
 | `../seasons.png` | 4 × 2 cells of 13 | The season beside the clock; below with a star for the special day |
 | `../weather.png` | 9 cells of 13 | The weather beside the clock, in the order of `data/weather.json`. `tools/draw_weather.py` |
+| `../creatures/<animal>_tame.png`, `_ready.png` | 15×3 cells | An animal of yours with collar or halter, and with saddle or bags. `tools/draw_companions.py` |
+| `../<mount>_front.png` | 15 cells in one row | Head and neck of a mount that looks at you, drawn over the rider |
 | `../creatures/<boss>.png` | 15×3 cells of 104 to 136 | Yeti, dune worm, bog toad, stone giant, tide crab, spider queen: `tools/draw_bosses.py` |
 | `../boss_things.png` | 4×3 cells of 48 | Icicle, boulder (falling, then three steps of breaking), moving sand (4 steps). Foot at three quarters of the cell. `tools/draw_bosses.py` |
 | `../calling_stone.png` | 48×64 | `tools/draw_boss_prizes.py`, with the icons of the prizes |

@@ -1407,3 +1407,17 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **The switch is a setting,** not part of a world: off means summer without effects, the game as it was.
 - **Time:** `clock.days()` counts on without a jump. `day` only goes up at sunrise, so `day + time` runs back at midnight: never use that.
 - **Rejected:** withered crops; frozen lakes (boats, fishing and swimming would all need rules); other day lengths; fish by season (maybe with the collection book).
+
+## D-163: Companions: five animals, each with one clear use
+
+- **Date:** 2027-01-02
+- **Status:** Accepted, built in 3.4
+- **Context:** The plan asked for pets that help, mounts and pack animals, won over by feeding, waiting and naming.
+- **Decision:** One animal per use and land: fox (fetches), wolf (guards), horse (ride), donkey (carry), camel (both). What they are is in `data/companions.json`; a new kind needs a row there, a row in `creatures.json` with "comes", and its sheets.
+- **Nothing can hurt them, and they need no food.** Losing a named friend to a slime, or having to feed five animals, is no fun. Animals on the farm (D-135) stay a thing of their own.
+- **They follow you, and never get lost.** One that is too far, on another floor or wedged turns up beside you. Big ones don't go below ground or indoors by themselves.
+- **You ride with the key for diving (H).** On land it did nothing. A right click always opens the page, for every animal.
+- **The rider is the player:** the animal is a picture under you (and its head in front of you), not a second body. So walls, slopes, fights and saving work as on foot.
+- **At a gallop you jump off ledges at once;** at a walk you push against the edge for a moment, as on foot. Jumping up or over fences is not possible: gates and slopes would lose their use.
+- **At most 8.**
+- **Rejected:** health and death of companions; stamina of a mount apart from yours (one bar more); breeding mounts; animals on boats.

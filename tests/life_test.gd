@@ -76,7 +76,7 @@ func _run() -> void:
 	for i in 200:
 		kinds[_world.animals.kind_for("grassland")] = true
 		kinds[_world.animals.kind_for("forest")] = true
-	_check(kinds.size() == 3 and kinds.has("stag") and not kinds.has("deer"), "stags live in meadows and forests: %s" % [kinds.keys()])
+	_check(kinds.size() == 5 and kinds.has("stag") and not kinds.has("deer"), "stags live in meadows and forests: %s" % [kinds.keys()])
 	_check(ItemDefs.food_value("cooked_venison") > ItemDefs.food_value("venison"), "venison can be cooked")
 
 	print("Small life")

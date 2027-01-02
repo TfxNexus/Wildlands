@@ -70,6 +70,8 @@ var beacons: Beacons
 var isles: Isles
 var currents: Currents
 var boat_menu: BoatMenu
+var companions: Companions        # animals that come along (3.4)
+var companion_menu: CompanionMenu
 var forge: Forge                  # upgrades and enchantments (3.3)
 var forge_menu: ForgeMenu
 var lifts: Lifts
@@ -253,6 +255,8 @@ func _ready() -> void:
 	landmarks.rivers.start()
 	bridges = Bridges.new(self)
 	carts = Carts.new(self)
+	companions = Companions.new(self)
+	add_child(companions)
 	lifts = Lifts.new(self)
 	refresh_view()
 	player.interacted.connect(_gathering.interact)
@@ -358,6 +362,9 @@ func _ready() -> void:
 	boat_menu = BoatMenu.new(self)
 	add_child(boat_menu)
 	boat_menu.toggled.connect(_on_storage_toggled)
+	companion_menu = CompanionMenu.new(self)
+	add_child(companion_menu)
+	companion_menu.toggled.connect(_on_storage_toggled)
 	forge = Forge.new(self)
 	add_child(forge)
 	forge_menu = ForgeMenu.new(self)
@@ -406,10 +413,13 @@ func _ready() -> void:
 	if restoring:
 		_saver.restore_campfires_and_slimes()
 		carts.restore()
+		companions.restore()
 		works.restore()
 	diving = Diving.new(self)
 	add_child(diving)
-	player.dived.connect(diving.toggle)
+	player.dived.connect(func() -> void:
+		if not companions.ride_key():
+			diving.toggle())
 	if GameState.arrived:
 		GameState.arrived = false
 		hud.toast("Island %d. Your old base stayed behind" % GameState.island, 4.0)

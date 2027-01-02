@@ -639,7 +639,7 @@ func _redraw() -> void:
 	var rule := StoreRules.rule(cell)
 	_rule_button.visible = boat.is_empty() and Settlement.owns(cell)
 	_rule_button.icon = Icons.texture(StoreRules.kind(rule)["icon"])
-	_title.text = "%s  %d/%d" % [Boats.name_of(boat).to_upper(), Boats.full_slots(boat), box.size()] if not boat.is_empty() else "%s  %d/%d" % ["CHEST" if rule == StoreRules.ANY or not _rule_button.visible else StoreRules.title(rule).to_upper(), box.size() - box.count(null), ChestSlots.SIZE]
+	_title.text = "%s  %d/%d" % [(Boats.name_of(boat) if not boat.has("ready") else "%s's bags" % boat["name"]).to_upper(), Boats.full_slots(boat), box.size()] if not boat.is_empty() else "%s  %d/%d" % ["CHEST" if rule == StoreRules.ANY or not _rule_button.visible else StoreRules.title(rule).to_upper(), box.size() - box.count(null), ChestSlots.SIZE]
 	if _from >= 0 and (stack_at(_from) == null or stack_at(_from)[0] != _from_id):
 		_from = -1
 	var held: Variant = stack_at(_from) if _from >= 0 else null

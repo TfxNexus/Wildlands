@@ -15,10 +15,14 @@ const WAKE_SECONDS := 0.5
 const HEAVY_KNOCKBACK := 2.0
 const STRAY := 46.0           # px from its leader before one of a herd goes back
 const HEARS := 130.0
+const LURED_SPEED := 32.0
 const CLOSE := 20.0           # px from you when it follows what you hold
 
 var def: Dictionary
 var asleep := false
+var trust := 0             # meals it took from your hand (companions.gd)
+var chews := 0.0           # seconds until it wants more
+var look_id := 0           # which of its looks it has
 var herd: Array = []       # all of them, the leader first; shared by the whole herd
 var _waking := 0.0         # seconds until it is up
 var _dir := Vector2.ZERO
@@ -40,7 +44,9 @@ func setup(world, creature: Dictionary) -> void:
 
 
 func _ready() -> void:
-	_dress(String(def["id"]))
+	var looks: Array = _world.companions.kinds()[def["comes"]]["looks"] if def.has("comes") else [def["id"]]
+	look_id = randi() % looks.size()
+	_dress(String(looks[look_id]))
 	var size: Array = def.get("body", [10, 6])
 	body = Vector2(size[0], size[1])
 	add_child(ContactShadow.new(int(def.get("shadow", 14)), 1.0))
@@ -64,14 +70,18 @@ func _physics_process(delta: float) -> void:
 	# a long animal reaches further to its sides than up or down the screen
 	var reach := float(def.get("reach", CONTACT_RANGE)) * lerpf(0.7, 1.0, absf(to_player.normalized().x))
 	var near: bool = to_player.length() < float(def["range"]) * _world.weather.here("sight")
-	var lured: bool = def.has("tame") and hp == max_hp and _world.keeping.lures(position)
-	var hunting: bool = hunts() and not lured and not player.dead and not _world.in_safe_zone(player.global_position)
+	chews = maxf(0.0, chews - delta)
+	var lured: bool = hp == max_hp and (def.has("tame") and _world.keeping.lures(position) or def.has("comes") and _world.companions.lures(self))
+	var calm := lured or trust > 0
+	if calm:
+		_scared = 0.0
+	var hunting: bool = hunts() and not calm and not player.dead and not _world.in_safe_zone(player.global_position)
 	if _rests(delta, hunting and to_player.length() < float(def.get("sleeps", 0.0)) and not _world.apart(level, global_position)):
 		return
 	_hit_cd = maxf(0.0, _hit_cd - delta)
 	_think -= delta
 	var speed := float(def["wander"])
-	if def["behaviour"] == "flee" and near:
+	if def["behaviour"] == "flee" and near and not calm:
 		_startle()
 	if _scared > 0.0 and def["behaviour"] == "flee":
 		_scared -= delta
@@ -99,7 +109,10 @@ func _physics_process(delta: float) -> void:
 			_face(to_player)
 			_dir = Vector2.ZERO
 			_start_attack()
+	elif chews > 0.0:
+		_dir = Vector2.ZERO
 	elif lured:   # comes to what you hold, see keeping.gd
+		speed = maxf(speed, LURED_SPEED)
 		_dir = to_player.normalized() if to_player.length() > CLOSE else Vector2.ZERO
 		_face(to_player)
 	elif _think <= 0.0:
@@ -116,7 +129,10 @@ func _physics_process(delta: float) -> void:
 			touched_player.emit(damage, global_position)
 	_move(_dir * speed * delta)
 	_face(_dir)
-	_pose(delta, _dir != Vector2.ZERO)
+	if chews > 0.0 and not is_attacking():
+		_show("windup", 0.3 if fmod(chews, 0.5) > 0.25 else 0.9)   # its head goes up and down
+	else:
+		_pose(delta, _dir != Vector2.ZERO)
 
 
 ## Sleeps until something wakes it, and then takes a moment to get up. True meanwhile.
@@ -160,6 +176,7 @@ func _shows_bar() -> bool:
 func _on_hurt() -> void:
 	if asleep:
 		_wake()
+	trust = 0   # and you start again
 	_startle()
 	_think = 0.0
 

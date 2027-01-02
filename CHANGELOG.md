@@ -10,6 +10,19 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Animals that come along (3.4)**
+- **Win wild animals over:** hold food they like, let them come, and feed them a few times with a right click. Wait while they chew. A hit, and you start again. Then give them a name.
+- **Fox** (forests): runs to loot that lies far away and sends it into your bag.
+- **Wolf** (snow): growls with a sign above its head when danger comes near, and bites what hunts you.
+- **Horse** (grassland, brown or grey): you ride it, 1.6 times your speed. Galloping costs half the stamina, and it jumps off ledges without a stop. Needs a saddle.
+- **Donkey** (mountains): carries 18 stacks. Needs pack bags.
+- **Camel** (desert): carries you and 9 stacks, and doesn't mind quicksand. Needs both.
+- H gets you on and off a mount. On the water it still dives.
+- A right click on your animal opens its page: name, gear, bags, wait here or come along, let it go.
+- A whistle calls all of them to you. One that gets lost finds you by itself. Nothing can hurt them. Horses, donkeys and camels wait above when you go below ground.
+- New: saddle and pack bags (crafting, Tools) and a whistle (Special). Two new sounds.
+- Creative mode: "Tame animals for you" on the page "Tests"; the wild ones are on the page "Life".
+
 **Four seasons (3.4)**
 - **Spring, summer, autumn and winter,** ten days each, beginning with spring. The land turns within a day: blossom and little flowers, green summer, red and gold leaves, and snow on ground and trees. Beaches, deserts and volcanoes stay mild. A picture beside the clock shows the season.
 - **Every crop has its seasons.** At other times it grows half as fast, and in winter only hardy ones (potato, cabbage, onion, beetroot) grow where snow falls. Nothing dies. Under glass everything grows all year, and settlers sow what suits the season.

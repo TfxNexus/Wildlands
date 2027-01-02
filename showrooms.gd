@@ -219,8 +219,8 @@ func _build_creatures(middle: Vector2i) -> void:
 		x += 1
 	var spots: Array[Vector2i] = []
 	for y in [0, 3, 6, 10, 13, 16, 19, 22, 25]:
-		for i in 13:
-			spots.append(middle + Vector2i(-24 + i * 4, y))
+		for i in 15:
+			spots.append(middle + Vector2i(-27 + i * 4 - int(i == 14), y))
 	var next := 0
 	for kind: String in Families.ids():
 		_keep(_world.spawner.spawn_kind(spots[next], kind), kind)

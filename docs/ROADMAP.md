@@ -284,7 +284,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 ## 3.4: Weather, seasons, companions
 - [x] Rain, fog, storms, snowfall, sandstorms, heat; effects on farming, fire, travel and sailing (D-161)
 - [x] Four seasons with their own colours, crops and events (can be switched off) (D-162)
-- [ ] Tame animals: pets that help, mounts, pack animals
+- [x] Tame animals: pets that help, mounts, pack animals (D-163)
 - [ ] World events: meteor, aurora, migration, night of slimes
 
 **Done when:** the same valley is worth visiting in every season.
