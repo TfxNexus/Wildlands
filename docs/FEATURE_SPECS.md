@@ -445,7 +445,7 @@ Life and finds:
 
 ## 3.4 Weather, seasons, companions
 - **Weather (D-161, built):** clear about 55% of the time, rain or snow 20%, clouds 10%, storms of all kinds 6%, fog in the morning (in swamps all day) 5%, heat by day 3%. One kind stays about 45 seconds at a place on average (a day is 240). Lightning every 5 to 12 seconds in a storm, 1.1 seconds of warning, 22 damage to you and 14 to creatures. A storm takes 3 health from a boat on open sea every 4 seconds. Numbers: `data/weather.json`.
-- A season lasts 10 days. Weather is per region and moves across the map.
+- **Seasons (D-162, built):** 10 days each. A crop out of season grows at half speed, in winter not at all where snow falls. Warmth: summer +4, autumn -4, winter -14 (half in mild lands). Picked plants: 1.5 times as fast in spring, 0.3 in winter. Special day: the 6th. Numbers: `data/seasons.json`, seasons of crops in `data/crops.json`.
 - Taming: feed, wait, name. Pets fetch, warn or carry; mounts need a saddle and can jump one-level drops.
 
 ## 3.5 The Core

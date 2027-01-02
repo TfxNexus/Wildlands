@@ -10,6 +10,17 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**Four seasons (3.4)**
+- **Spring, summer, autumn and winter,** ten days each, beginning with spring. The land turns within a day: blossom and little flowers, green summer, red and gold leaves, and snow on ground and trees. Beaches, deserts and volcanoes stay mild. A picture beside the clock shows the season.
+- **Every crop has its seasons.** At other times it grows half as fast, and in winter only hardy ones (potato, cabbage, onion, beetroot) grow where snow falls. Nothing dies. Under glass everything grows all year, and settlers sow what suits the season.
+- **Four plants you find in one season only:** wild garlic, raspberries, chestnuts and winterberries, each with a dish: garlic bread, raspberry cooler, roast chestnuts and winter punch.
+- **One special day in each season,** announced the day before: Blossom Day (everything grows fast), Midsummer (a night without creatures), the Harvest Feast (double harvest) and the Long Night (more creatures, double loot).
+- Winter is cold and brings snow instead of rain, summer hot days, autumn fog and rain. Picked plants grow back faster in spring and slowly in winter.
+- People talk about the season.
+- **Settings:** a new page "World" with the rules of the world. "Four seasons" off means it is always summer.
+- Creative mode: pick a season and its special day on the page "World".
+- Fixed: the weather jumped at midnight and at sunrise.
+
 **Weather (3.4)**
 - **Clouds, rain, storms, fog, snow, blizzards, sandstorms and hot days.** Fronts drift over the land from west to east, so you can walk out of one or wait until it has passed. What falls depends on the land: a storm over grass is a blizzard in the snow and a sandstorm in the desert. The first day is always fair. A picture beside the clock shows the weather where you are.
 - **Rain waters your fields** and fish bite sooner. Snow slows crops in the open, heat dries the soil twice as fast. Under a roof or glass none of it matters.

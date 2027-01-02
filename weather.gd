@@ -95,7 +95,7 @@ func _ready() -> void:
 
 ## Seconds since the world began.
 func now() -> float:
-	return (_world.clock.day + _world.clock.time) * DayNight.DAY_SECONDS + ahead
+	return _world.clock.days() * DayNight.DAY_SECONDS + ahead
 
 
 ## Which weather a cell on the surface has. Its answer for a cave is that of the land above.
@@ -123,12 +123,18 @@ func _work_out(patch: Vector2i, time: float) -> String:
 	if day < 2.0:
 		return "clear"   # the first day is always fair
 	var spot := (Vector2(patch) + Vector2(0.5, 0.5)) * PATCH - DRIFT * time
-	return kind_for(land_of(patch), _noise.get_noise_3d(spot.x, spot.y, time * CHANGE), _mist.get_noise_3d(spot.x, spot.y, time * CHANGE), fposmod(day, 1.0))
+	return kind_for(land_of(patch), _noise.get_noise_3d(spot.x, spot.y, time * CHANGE), _mist.get_noise_3d(spot.x, spot.y, time * CHANGE), fposmod(day, 1.0), _world.seasons)
 
 
-## `wet`, `mist`: from -1 to 1. `hour`: 0 to 1, as on the clock.
-static func kind_for(land: String, wet: float, mist: float, hour: float) -> String:
+## `wet`, `mist`: from -1 to 1. `hour`: 0 to 1, as on the clock. `year`: the season makes some
+## of it likelier, and in winter rain falls as snow.
+static func kind_for(land: String, wet: float, mist: float, hour: float, year: Seasons = null) -> String:
 	var found := "clear"
+	var hot := HEAT
+	if year != null:
+		wet += year.value("wet")
+		mist += year.value("mist")
+		hot += year.value("heat") + year.value("wet")
 	if wet > STORM:
 		found = "storm"
 	elif wet > RAIN:
@@ -137,9 +143,12 @@ static func kind_for(land: String, wet: float, mist: float, hour: float) -> Stri
 		found = "fog"
 	elif wet > CLOUDS:
 		found = "cloudy"
-	elif wet < HEAT and hour > 0.35 and hour < 0.72:
+	elif wet < hot and hour > 0.35 and hour < 0.72:
 		found = "heat"
-	return data()["lands"].get(land, {}).get(found, found)
+	found = data()["lands"].get(land, {}).get(found, found)
+	if year != null and year.is_snowy(land):
+		found = {"rain": "snow", "storm": "blizzard"}.get(found, found)
+	return found
 
 
 ## The land there is most of in a patch.

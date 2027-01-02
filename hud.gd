@@ -37,6 +37,7 @@ var _end_text := Label.new()
 var _end_tint := ColorRect.new()
 var _clock := Label.new()
 var _sky := TextureRect.new()   # the weather
+var _year := TextureRect.new()  # the season
 var _boss_box := VBoxContainer.new()
 var _boss_name: Label
 var _boss_fill := ColorRect.new()
@@ -168,6 +169,12 @@ func set_weather(kind: String) -> void:
 	(_sky.texture as AtlasTexture).region = Rect2(Weather.kinds().find(kind) * SKY, 0, SKY, SKY)
 
 
+## The picture of the season, with a star on its special day; -1: none.
+func set_season(which: int, feast: bool) -> void:
+	_year.visible = which >= 0
+	(_year.texture as AtlasTexture).region = Rect2(maxi(0, which) * SKY, SKY if feast else 0, SKY, SKY)
+
+
 # --- Building the UI ----------------------------------------------------------
 
 static func title_font() -> FontFile:
@@ -295,6 +302,13 @@ func _build_clock() -> void:
 	row.add_child(_sky)
 	_clock = _label("Day 1  00:00")
 	row.add_child(_clock)
+	_year.texture = AtlasTexture.new()
+	(_year.texture as AtlasTexture).atlas = load(Seasons.SHEET)
+	_year.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_year.custom_minimum_size = Vector2(SKY, 10)
+	_year.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_year.hide()
+	row.add_child(_year)
 	_root.add_child(p)
 
 

@@ -1,5 +1,5 @@
 extends SceneTree
-## Pot, oven, thirty meals and what they do, drying, and food that goes bad (2.9, D-136).
+## Pot, oven, thirty-four meals and what they do, drying, and food that goes bad (2.9, D-136).
 ## Run: godot --headless --path . -s tests/kitchen_test.gd
 
 var _failures := 0
@@ -52,7 +52,7 @@ func _run() -> void:
 
 	print("Data")
 	var meals := Crafting.recipes().filter(func(r: Dictionary) -> bool: return r["tab"] == "Meals" and r["shelf"] != "Keeps")
-	_check(meals.size() == 30, "thirty meals (%d)" % meals.size())
+	_check(meals.size() == 34, "thirty-four meals (%d)" % meals.size())
 	var bad := []
 	var used := {}
 	for recipe: Dictionary in meals:
@@ -116,7 +116,7 @@ func _run() -> void:
 	menu._step_place(0)
 	menu.show_tab(menu._tabs.find("Meals"))
 	await _frames(2)
-	_check(menu._cards.size() == 32 and menu._list.get_combined_minimum_size().y <= menu._scroll.custom_minimum_size.y, "the tab shows them all without scrolling")
+	_check(menu._cards.size() == 36 and menu._list.get_combined_minimum_size().y <= menu._scroll.custom_minimum_size.y, "the tab shows them all without scrolling (%d, %s)" % [menu._cards.size(), menu._list.get_combined_minimum_size()])
 	menu.show_tab(0)
 	menu._search.text = "pie"
 	menu._on_typed("pie")

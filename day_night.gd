@@ -98,6 +98,16 @@ func is_night() -> bool:
 	return time >= NIGHT_START or time < NIGHT_END
 
 
+## Share of a day since the last sunrise, when `day` went up.
+func since_dawn() -> float:
+	return fposmod(time - NIGHT_END, 1.0)
+
+
+## Days since the world began. Unlike `day` and `time` it never jumps back.
+func days() -> float:
+	return day + NIGHT_END + since_dawn()
+
+
 ## Jumps to a saved moment without firing the night/dawn signals.
 func set_clock(new_day: int, new_time: float) -> void:
 	day = maxi(1, new_day)

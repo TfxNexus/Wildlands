@@ -243,6 +243,7 @@ func _build_world() -> void:
 			_creative.next_day(step)
 			_build.call_deferred())
 	_choices(_row(), "Days pass", PACES, "pace")
+	_build_seasons(_row())
 	_build_weather(_row())
 	_choices(_row(), "Growing back", GROWTHS, "growth")
 	_choices(_row(), "Danger", DANGERS, "danger")
@@ -251,6 +252,20 @@ func _build_world() -> void:
 	_button(come, "Come by themselves: %s" % ("On" if _creative.spawning else "Off"), _flip.bind("spawning"))
 	_button(come, "Take all away", _creative.clear_enemies)
 	_note("These go back to normal when you load the game again")
+
+
+## One button for each season, one for what the day says, and the special day of it.
+func _build_seasons(row: HBoxContainer) -> void:
+	_label(row, "Season")
+	for which: String in [""] + Seasons.names():
+		_button(row, "Own" if which == "" else Seasons.title(which), func() -> void:
+			_creative.season = which
+			_creative.apply()
+			_build.call_deferred()).disabled = _creative.season == which
+	_button(row, "Special day: %s" % ("On" if _creative.feast else "Off"), func() -> void:
+		_creative.feast = not _creative.feast
+		_creative.apply()
+		_build.call_deferred())
 
 
 ## One button for each kind of weather, and one for what comes by itself.

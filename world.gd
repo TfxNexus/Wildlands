@@ -58,6 +58,7 @@ var fishing: Fishing
 var clock: DayNight
 var spawner: EnemySpawner
 var weather: Weather
+var seasons := Seasons.new(self)
 var bosses: BossManager
 var lights: CampfireLights
 var landmarks: Landmarks
@@ -464,6 +465,7 @@ func _process(delta: float) -> void:
 	settlement.update(delta)
 	settlers.update()
 	raids.update(delta)
+	seasons.update(delta)
 	lights.update(delta, clock.color)
 	_gathering.update_regrow(delta * creative.growth)
 	field_things.advance(delta * creative.growth)
@@ -900,6 +902,10 @@ func _on_dawn_started() -> void:
 		return
 	var worse := Difficulty.max_slimes(level) > Difficulty.max_slimes(maxi(0, level - 1)) \
 		and level % 4 == 0 or Difficulty.slime_hp(level) > Difficulty.slime_hp(maxi(0, level - 1))
+	if seasons.news() != "" and bad == 0:
+		hud.toast(seasons.news(), 5.0)
+		flow.autosave()
+		return
 	hud.toast("Day %d begins%s%s" % [clock.day, ". The nights grow worse" if worse else "", ". %d food went bad" % bad if bad > 0 else ""],
 		2.0 if worse or bad > 0 else 0.9)
 	flow.autosave()

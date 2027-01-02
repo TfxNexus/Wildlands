@@ -1,0 +1,24 @@
+{
+	"about": "The four seasons (seasons.gd, D-162). days: how long one lasts. mild: lands where no snow falls in winter. For each season: warm: degrees more or less outside. wet, mist, heat: how much likelier rain, fog and hot days are (weather.gd adds them to its noise). regrow: how fast picked plants grow back. feast: one day of it is special: name, and what it says that morning. say: on its first day. find: the plant you only find then, and on which ground.",
+	"days": 10,
+	"feast_day": 6,
+	"mild": ["beach", "desert", "volcano", "cave", ""],
+	"order": ["spring", "summer", "autumn", "winter"],
+	"seasons": {
+		"spring": {"name": "Spring", "warm": 0, "wet": 0.04, "mist": 0.0, "heat": -0.15, "regrow": 1.5, "find": "WILD_GARLIC",
+			"say": "Spring begins. Picked plants grow back faster",
+			"feast": {"name": "Blossom Day", "say": "It is Blossom Day. Everything grows much faster until tomorrow"}},
+		"summer": {"name": "Summer", "warm": 4, "wet": -0.05, "mist": -0.06, "heat": 0.12, "regrow": 1.0, "find": "RASPBERRIES",
+			"say": "Summer begins. Hot days come more often",
+			"feast": {"name": "Midsummer", "say": "It is Midsummer. Tonight no creature dares to come near"}},
+		"autumn": {"name": "Autumn", "warm": -4, "wet": 0.07, "mist": 0.10, "heat": -0.3, "regrow": 1.0, "find": "CHESTNUTS",
+			"say": "Autumn begins. Bring in your harvest: in winter only hardy crops grow under the open sky",
+			"feast": {"name": "the Harvest Feast", "say": "It is the Harvest Feast. Every field you harvest today gives double"}},
+		"winter": {"name": "Winter", "warm": -14, "wet": 0.03, "mist": 0.0, "heat": -1.0, "regrow": 0.3, "find": "WINTERBERRIES",
+			"say": "Winter begins. Dress warmly. Fields rest under the snow, but not on beaches, in deserts or under glass",
+			"feast": {"name": "the Long Night", "say": "Tonight is the Long Night. More creatures come, and they carry twice as much"}}
+	},
+	"crops": {"out": 0.5, "winter": 0.0, "blossom": 2.0},
+	"blossom_regrow": 8,
+	"finds": {"block": 11, "chance": 0.5}
+}

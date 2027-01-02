@@ -85,7 +85,10 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	if rule.has("regrow_seconds"):
 		_world.regrow_timers[cell] = randf_range(rule["regrow_seconds"], rule.get("regrow_seconds_max", rule["regrow_seconds"]))
 	var drops := Materials.sort_drops(rule["drops"], _world, cell, _world._chunks.look_of(cell))
-	_world.set_tile(cell, TileDefs.id_of(rule["becomes"]))
+	if TileDefs.get_def(_world.get_tile(cell)).has("find"):
+		_world.seasons.clear(cell)   # the ground it stood on
+	else:
+		_world.set_tile(cell, TileDefs.id_of(rule["becomes"]))
 	if rule.has("sound"):
 		_world.audio.play(rule["sound"])
 	if rule.get("sound", "") == "chop":
@@ -217,7 +220,7 @@ func on_slime_slain(elite: bool = false, at: Vector2 = Vector2.INF, table: Strin
 ## An elite drops its table twice, plus something from the "elite" table.
 func _loot(table: String, elite: bool) -> Array:
 	var drops := DropTables.roll(table)
-	if randf() < _world.survival.worn_share("luck"):
+	if randf() < _world.survival.worn_share("luck") or (table != "elite" and _world.seasons.is_feast_of("winter") and _world.clock.is_night()):
 		drops.append_array(DropTables.roll(table))
 	if elite:
 		GameState.count("elites")
@@ -235,7 +238,7 @@ func give(drops: Array, at: Vector2 = Vector2.INF, pulled: bool = false) -> void
 func update_regrow(delta: float) -> void:
 	var timers: Dictionary = _world.regrow_timers
 	for cell: Vector2i in timers.keys():
-		timers[cell] -= delta
+		timers[cell] -= delta * _world.seasons.pace(cell)
 		if timers[cell] > 0.0:
 			continue
 		var original: int = _world.original_tile(cell)

@@ -63,6 +63,7 @@ func ambient() -> float:
 	for id: String in GameState.equipment.values():
 		temp += ItemDefs.value(id, "insulation")
 	if _world.level >= 0 and not _world.in_hill():
+		temp += _world.seasons.warmth(_biome)
 		temp += Weather.of(_world.weather.kind, "warm", 0.0)   # a roof helps against it, see below
 	if is_indoors():
 		var spot: Vector2i = _world.world_to_cell(_world.player.position)

@@ -32,6 +32,8 @@ var noclip := false            # flying
 var frozen := false            # the clock stands still
 var pace := 1.0                # days pass this many times as fast
 var weather := ""              # one kind everywhere, "" = as it comes
+var season := ""               # one of the four, "" = by the day
+var feast := false             # the special day of the season
 var growth := 1.0              # and plants grow back
 var danger := -1               # difficulty level, -1 = by the days you survived
 var spawning := true           # creatures come by themselves
@@ -93,8 +95,15 @@ func apply() -> void:
 	_world.clock.pace = pace if on else 1.0
 	if not on:
 		weather = ""
+		season = ""
+		feast = false
 		growth = 1.0
 		danger = -1
+	if _world.seasons.forced != season or _world.seasons.forced_feast != feast:
+		_world.seasons.forced = season
+		_world.seasons.forced_feast = feast
+		_world.seasons.settle()
+		_world.weather.settle()
 	if _world.weather != null and _world.weather.forced != weather:
 		_world.weather.forced = weather
 		_world.weather.settle()

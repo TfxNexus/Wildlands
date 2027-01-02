@@ -28,7 +28,9 @@ func _process(delta: float) -> void:
 	_prune()
 	if not enabled or not (active or underground) or _world.player.dead:
 		return
-	_timer += delta
+	if _world.seasons.is_feast_of("summer") and _world.level == 0:
+		return   # Midsummer: a quiet night
+	_timer += delta * (2.0 if _world.seasons.is_feast_of("winter") else 1.0)
 	var level: int = _world.difficulty_level()
 	if _timer >= Difficulty.spawn_seconds(level):
 		_timer = 0.0

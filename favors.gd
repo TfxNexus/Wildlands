@@ -134,6 +134,8 @@ func say(one: Person) -> String:
 	for line: Variant in kind["lines"] + data()["lines"]:
 		var when: Dictionary = {} if line is String else line[1]
 		if (not when.has("part") or one.part in when["part"]) and (not when.has("biome") or one.home.get("biome", "") in when["biome"]) \
+				and (not when.has("season") or (_world.seasons.is_on() and _world.seasons.now() in when["season"])) \
+				and (not when.has("feast") or _world.seasons.is_feast()) \
 				and (not when.has("weather") or _world.weather.at(Levels.flat(_world.world_to_cell(one.position))) in when["weather"]) \
 				and hearts(one) >= int(when.get("hearts", 0)) and bool(when.get("settler", settler)) == settler:
 			fitting.append(line if line is String else line[0])

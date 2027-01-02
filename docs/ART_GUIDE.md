@@ -51,6 +51,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../isle_things.png` | 128×32 | Four rocks of cooled lava. `tools/draw_isles.py`, which also adds row 18 (black sand) to `ground.png` |
 | `../creatures/<family>_<role>.png` | 15×3 cells of 56 px (slimes 48) | As other creatures. One small figure per family in its own skin, and one outline per role: club, pipe, big claws, shield, staff with a light. Keep those outlines when you add a family. `tools/draw_families.py` |
 | `mound.png` | 4×3 cells of 32 px | A digger on its way: 4 steps; rows earth, snow, sand. Same script |
+| `../season_finds.png` | 3 × 4 cells of 32 | The plant of each season. `tools/draw_seasons.py` |
+| `../seasons.png` | 4 × 2 cells of 13 | The season beside the clock; below with a star for the special day |
 | `../weather.png` | 9 cells of 13 | The weather beside the clock, in the order of `data/weather.json`. `tools/draw_weather.py` |
 | `../creatures/<boss>.png` | 15×3 cells of 104 to 136 | Yeti, dune worm, bog toad, stone giant, tide crab, spider queen: `tools/draw_bosses.py` |
 | `../boss_things.png` | 4×3 cells of 48 | Icicle, boulder (falling, then three steps of breaking), moving sand (4 steps). Foot at three quarters of the cell. `tools/draw_bosses.py` |
@@ -184,6 +186,10 @@ What makes it ours:
 5. **Texture is quiet.** A few short marks of one shade up or down. If the texture is the first thing you see, remove half of it.
 6. **Natural things are uneven, built things are straight.** Leaves, rock and ground have no straight lines or repeats; planks and bricks do.
 7. **No ground in the picture.** Grass, sand, snow and mud come from the tile below. A thing only brings a see-through shadow.
+
+### Seasons
+
+Draw every plant and ground for **summer**. `season.gdshaderinc` turns green pixels (more green than red and blue) red and gold in autumn and white in winter, and leaves all other colours alone (D-162). So: make leaves clearly green, and keep green out of anything that must not change on the same picture. Light green becomes snow first, dark green stays as shade.
 
 ### Colours per material
 Dark to light. The first is the outline. Take these first, then the rest of `tools/palette.gpl`.

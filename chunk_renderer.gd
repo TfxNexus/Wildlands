@@ -44,7 +44,10 @@ var cliffs: Cliffs                    # null in a world without hills
 var _faded: Array[Sprite2D] = []
 var _low := {}                        # walls between you and the room you are in: drawn knee high
 var _low_for := []                    # where you stood when that was worked out
-static var _wind := _make_wind()  # shared by every tree and bush
+static var _wind := _make_wind()  # shared by every plant that looks the same all year
+static var _tree := _make_wind("season_plant(COLOR.rgb, own, int(UV.x * 4.0) == 1, true)")   # column 1 is the one with needles
+static var _bush := _make_wind("season_plant(COLOR.rgb, own, false, false)")
+static var _tufts := _make_wind("season_ground(COLOR.rgb, world)", false)
 
 
 ## The layers that the ground is drawn on: these here, and another set for the inside of a hill.
@@ -76,25 +79,32 @@ class Sheets:
 			layer.erase_cell(at)
 
 
-static func _make_wind() -> ShaderMaterial:
+## `colour`: what the season makes of it (season.gdshaderinc).
+static func _make_wind(colour: String = "", moves: bool = true) -> ShaderMaterial:
 	var shader := Shader.new()
 	shader.code = """shader_type canvas_item;
-uniform float sway = 1.0;
+""" + ('#include "res://season.gdshaderinc"\n' if colour != "" else "") + """uniform float sway = 1.0;
+varying flat float own;
+varying vec2 world;
 void vertex() {
+	own = fract(sin(dot(floor(MODEL_MATRIX[3].xy), vec2(12.9898, 78.233))) * 43758.5453);
+	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	// only the upper vertices move, in whole pixels; position gives each plant its own phase
 	float top = step(VERTEX.y, -16.0);
 	float phase = MODEL_MATRIX[3].x * 0.05 + MODEL_MATRIX[3].y * 0.03;
 	// a steady breeze plus a slower gust
 	VERTEX.x += sway * top * round(sin(TIME * 1.4 + phase) + 0.6 * sin(TIME * 0.45 + phase * 0.3));
 }
-"""
+""" + ("void fragment() {\n	COLOR.rgb = %s;\n}\n" % colour if colour != "" else "")
 	var material := ShaderMaterial.new()
 	material.shader = shader
+	material.set_shader_parameter("sway", 1.0 if moves else 0.0)
 	return material
 
 
 static func set_sway(on: bool) -> void:
-	_wind.set_shader_parameter("sway", 1.0 if on else 0.0)
+	for paint: ShaderMaterial in [_wind, _tree, _bush]:
+		paint.set_shader_parameter("sway", 1.0 if on else 0.0)
 
 
 func _init(world: Node2D) -> void:
@@ -116,6 +126,7 @@ func _init(world: Node2D) -> void:
 		holder.move_child(_world.seabed, _open.deep.get_index() + 1)
 	holder.add_child(_world.shore)   # over the ground, under everything that lies on it, such as a low bridge
 	_open.decor.z_index = -1
+	_open.decor.material = _tufts
 	_world.add_child(_open.decor)
 
 
@@ -647,6 +658,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 					arms |= [0, 1, 0, 2][i]
 	elif sheet_name == "rubble":
 		row = rubble_row(cell)
+	elif _world.seasons.in_snow and _world.seasons.turns_white(_world.get_tile(cell)):
+		row = _world.seasons.TREE_ROW
 	elif sheet_name == "stones":  # a row for each stone
 		row += Materials.ROCKS.find(Materials.stone_at(_world, cell))
 	elif sheet_name == "cave_rock":
@@ -715,7 +728,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 	if _is_nudged(sheet_name):
 		s.flip_h = _rand(cell, 8) % 2 == 0
 	if art.get("sway", false):
-		s.material = _wind
+		var land: String = def.get("biome", "")
+		s.material = _wind if row == _world.seasons.TREE_ROW or not land in ["forest", "grassland", "swamp"] else _tree if sheet_name == "trees" else _bush
 	if art.has("frames") and (not def.has("power") or _world.power.is_moving(cell)):
 		_animated[cell] = [col, int(art["frames"])]
 	if art.get("flat", false):

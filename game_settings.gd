@@ -24,6 +24,7 @@ const SAVED := {
 	"colour_help": ["colour", 100, 0, STEPS], "flashes": ["colour", false],
 	"aim_help": ["input", 1, 0, 2], "run_toggle": ["input", false], "pause_away": ["input", false],
 	"break_walls": ["game", true], "food_spoils": ["game", false], "raids": ["game", 1, 0, 2],
+	"seasons": ["game", true],
 }
 
 static var path := "user://settings.cfg"  # a variable so the tests can use their own
@@ -59,6 +60,7 @@ static var pause_away := false  # pause when another window comes to the front
 static var break_walls := true  # slimes gnaw through wood, see siege.gd
 static var food_spoils := false # fresh food goes bad, see kitchen.gd
 static var raids := 1           # in RAIDS, see raids.gd
+static var seasons := true      # off: always summer, see seasons.gd
 static var favourites := []     # what is starred in the creative panel: "item:wood", "tile:WALL"
 static var keys := {}  # action -> physical keycode, only the rebound ones (see keybinds.gd)
 static var _loaded := false

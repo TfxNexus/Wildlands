@@ -1391,3 +1391,19 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **The look is one shader** over the world, on whole pixels, not thousands of particles. It leaves out the room you are in and is thinner round you, so you can always play.
 - **Tests have a clear sky** unless they ask for weather (`Weather.enabled`).
 - **Rejected:** wind that turns; puddles and snow that stays on the ground (that belongs to seasons); broken fences and burnt houses; a switch to turn weather off (seasons will have one).
+
+## D-162: Seasons recolour everything green
+
+- **Date:** 2027-01-02
+- **Status:** Accepted, built in 3.4
+- **Context:** Four seasons need the whole land to look different. Drawing every plant and ground four times is a lot of art, and each new plant would need it again.
+- **Decision:** One shader include (`season.gdshaderinc`) changes green pixels only. Trunks, berries, flowers, sand and rock stay. New plants in the green lands get their seasons for free. Trees of the forest use the snow trees we already have in winter: the same four shapes.
+- **The season follows from the day.** Only the finds that are standing are saved. So old saves work and begin in the season of their day.
+- **Ten days each,** spring first. The land turns during the first day of a season.
+- **Nothing dies.** A crop out of season waits or grows slowly, as with the weather (D-161). Winter is a reason to build a greenhouse or to farm on a beach, not a punishment.
+- **Mild lands:** beach, desert and volcano have no snow. So there is always somewhere to go in winter.
+- **Finds** stand on a place worked out from the seed, one chance in each block of 11 tiles, and never appear while you look. What you don't pick is gone when the season is over.
+- **Special days are one rule each,** on day 6 of the season, and are announced. World events (meteor, aurora, migration) are a task of their own.
+- **The switch is a setting,** not part of a world: off means summer without effects, the game as it was.
+- **Time:** `clock.days()` counts on without a jump. `day` only goes up at sunrise, so `day + time` runs back at midnight: never use that.
+- **Rejected:** withered crops; frozen lakes (boats, fishing and swimming would all need rules); other day lengths; fish by season (maybe with the collection book).

@@ -30,6 +30,8 @@ var routes: Array[Dictionary] = []   # trade routes, see trade.gd
 var raid_last := []       # what became of the last one: [day, won, words]
 var can := 0             # how many tiles the watering can still wets
 var seabed := {}         # Vector2i -> seconds until it grows back; below zero: taken for good (seabed.gd)
+var finds := {}          # block of the map -> where its plant of the season stands (seasons.gd)
+var finds_of := -1       # the season they belong to
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
 var day := 1
 var time := DayNight.START_TIME
@@ -104,6 +106,8 @@ func new_run() -> void:
 	stalls = {}
 	racks = {}
 	sprinklers = {}
+	finds = {}
+	finds_of = -1
 	wires = {}
 	power = {}
 	belts = {}
@@ -181,6 +185,8 @@ func next_island(from_day: int) -> void:
 	stalls = {}
 	racks = {}
 	sprinklers = {}
+	finds = {}
+	finds_of = -1
 	wires = {}
 	power = {}
 	belts = {}
@@ -303,6 +309,8 @@ func save_game() -> bool:
 		"stalls": Keeping.stall_rows(stalls),
 		"racks": Kitchen.to_rows(racks),
 		"sprinklers": FieldThings.to_rows(sprinklers),
+		"finds": Seasons.to_rows(finds),
+		"finds_of": finds_of,
 		"wires": Power.wire_rows(wires),
 		"power": Power.to_rows(power),
 		"belts": Machines.belt_rows(belts),
@@ -373,6 +381,8 @@ func load_game() -> String:
 	kept = Keeping.from_rows(data.get("kept", []), stalls)
 	racks = Kitchen.from_rows(data.get("racks", []), places)
 	sprinklers = FieldThings.from_rows(data.get("sprinklers", []), places)
+	finds = Seasons.from_rows(data.get("finds", []))   # optional (3.4)
+	finds_of = int(data.get("finds_of", -1))
 	wires = Power.wires_from(data.get("wires", []))  # optional (3.2)
 	power = Power.from_rows(data.get("power", []), places)
 	belts = Machines.belts_from(data.get("belts", []))

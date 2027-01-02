@@ -108,8 +108,13 @@ func field_to_do(town: Vector2i) -> Vector2i:
 func _seed(town: Vector2i) -> String:
 	var best := ""
 	var there := _folk.stock(town)
+	var most := 0.0
 	for id: String in there:
-		if Farm.is_seed(id) and not Farm.rule(Farm.crop_of(id)).get("tree", false) and (best == "" or there[id] > there[best]):
+		if not Farm.is_seed(id) or Farm.rule(Farm.crop_of(id)).get("tree", false):
+			continue
+		var worth: float = there[id] * (1.0 if _world.seasons.now() in Farm.rule(Farm.crop_of(id))["seasons"] else 0.001)   # first what grows now
+		if worth > most:
+			most = worth
 			best = id
 	return best
 

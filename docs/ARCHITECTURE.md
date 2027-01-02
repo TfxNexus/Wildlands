@@ -156,7 +156,7 @@ Not built. Behaviour is in `docs/FEATURE_SPECS.md` and `docs/WORLD_LAYERS.md`. N
 | 2.9 | Built: `farm.gd` with crops, trees, flowers and soils; `keeping.gd` with animals, bees and what they give; `kitchen.gd` with racks, spoiling and the meals' stations. `field_things.gd` with sprinklers, scarecrows and crows |
 | 3.0 | Built: `settlement.gd`, `settlers.gd`, `jobs.gd`, `moods.gd`, `store_rules.gd`, `defence.gd`, `raids.gd`, `trade.gd`, `works.gd`, `holdings.gd`. No `away_work.gd`: work far away follows the same rules (D-139) |
 | 3.2 | Begun: `power.gd`, `machines.gd` |
-| 3.4 | Begun: `weather.gd` (`world.weather`), `lightning.gd`, `weather.gdshader`, `data/weather.json`. Ask `at(cell)` for the kind, `effect(cell, "wind")` for what it does to a cell (1 under a roof), `here("slow")` for where you stand. `clock.plain` is the light without clouds: use it for warmth, `clock.color` for how things look |
+| 3.4 | Seasons: `seasons.gd` (`world.seasons`), `season.gdshaderinc`, `data/seasons.json`. Ask `now()`, `is_feast_of("autumn")`, `value("warm")`. The shader gets the global uniform `season` (project.godot, `[shader_globals]`); plants in green lands use `ChunkRenderer._tree` or `_bush`. Weather: `weather.gd` (`world.weather`), `lightning.gd`, `weather.gdshader`, `data/weather.json`. Ask `at(cell)` for the kind, `effect(cell, "wind")` for what it does to a cell (1 under a roof), `here("slow")` for where you stand. `clock.plain` is the light without clouds: use it for warmth, `clock.color` for how things look |
 | 3.6, 3.7 | `cloud_save.gd`; input separated from simulation |
 
 ### The order inside 2.3 matters

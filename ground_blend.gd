@@ -10,6 +10,7 @@ const LAST_WILD := 8       # terrains that blend; soils you lay, clay or ice kee
 const PLAIN := Rect2i(16 * 16, 0, 64, 16)  # the plain pictures in ground.png, for terrain 1
 
 const CODE := """shader_type canvas_item;
+#include "res://season.gdshaderinc"
 uniform sampler2D land : filter_linear, repeat_enable;
 uniform vec3 own;
 uniform bool lowest = false;     // sand: its edges are coasts and stay as drawn
@@ -42,6 +43,7 @@ void fragment() {
 		}
 		COLOR.rgb = clamp(sum.rgb / sum.a + grain, 0.0, 1.0);
 	}
+	COLOR.rgb = season_ground(COLOR.rgb, world);
 }
 """
 

@@ -93,7 +93,7 @@ func likes(id: String, cell: Vector2i) -> int:
 ## "Likes sand, desert and beach"
 static func liking(id: String) -> String:
 	var lands: Array = rule(id)["lands"].map(func(land: String) -> String: return LAND_NAMES.get(land, land))
-	return "Likes %s, %s" % [SOIL_NAMES[rule(id)["soil"]], " and ".join(PackedStringArray(lands))]
+	return "Likes %s, %s, %s" % [SOIL_NAMES[rule(id)["soil"]], " and ".join(PackedStringArray(lands)), Seasons.words_for(id)]
 
 
 ## Under a roof of glass every crop feels at home, and the soil dries slowly (D-137).
@@ -232,6 +232,8 @@ func status(cell: Vector2i) -> String:
 	var field: Dictionary = GameState.farm[cell]
 	var done := int(100.0 * field["grown"] / float(crops()[field["crop"]]["seconds"]))
 	var where: String = ["", ". Likes it here", ". Loves it here"][liked(cell)]
+	var year: float = _world.seasons.grows(field["crop"], cell)
+	where += ". Rests until spring" if year == 0.0 else ". Slow now, its time: %s" % Seasons.words_for(field["crop"]) if year < 1.0 else ""
 	return "%s: %d%% grown%s%s%s" % [ItemDefs.display_name(field["crop"]), done, where, ["", ". Manure in the soil", ". Compost in the soil"][int(field["rich"])], "" if field["wet"] > 0.0 or drinks_itself(field) else ". Needs water"]
 
 
@@ -413,7 +415,8 @@ func harvest(cell: Vector2i) -> void:
 	GameState.count("harvests")
 	_world.effects.use("pick", "", _world.cell_to_world(cell) - _world.player.position)
 	_world.audio.play("chop")
-	_world._gathering.give(crop["gives"], _world.cell_to_world(cell))
+	for i in 2 if _world.seasons.is_feast_of("autumn") else 1:
+		_world._gathering.give(crop["gives"], _world.cell_to_world(cell))
 
 
 ## Takes what is ripe off a field, without giving it to anyone.
@@ -493,7 +496,7 @@ func speed(cell: Vector2i) -> float:
 	if not rule(field["crop"]).get("flower", false) and AROUND.any(func(step: Vector2i) -> bool:
 			return is_ripe(cell + step) and rule(crop_at(cell + step)).get("flower", false)):
 		fast += Balance.num("farm", "flower")
-	return fast * _world.weather.effect(cell, "grows")
+	return fast * _world.weather.effect(cell, "grows") * _world.seasons.grows(field["crop"], cell)
 
 
 ## A crow ate from it: a share of its time to grow again (field_things.gd).

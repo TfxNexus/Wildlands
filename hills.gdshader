@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://season.gdshaderinc"
 // Paints the hills of one chunk over the ground (cliffs.gd, D-090). The hill is one smooth
 // shape, worked out for each pixel of the art, not a row of tiles:
 //   - rock on every side: tall towards you, a band to the east and west, a thin one behind
@@ -139,7 +140,7 @@ vec3 mixed(vec2 p, int column, bool of_rock) {
 		int row = cell_at(p + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * 14.0).a;
 		sum += texelFetch(colours, ivec2(column, of_rock ? row % 16 : row / 16), 0).rgb;
 	}
-	return sum / 9.0;
+	return of_rock ? sum / 9.0 : season_ground(sum / 9.0, origin + p);
 }
 
 // The ridge at or right beside this point. x px from its left or upper side at the crest, y px

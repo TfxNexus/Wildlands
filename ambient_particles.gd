@@ -56,7 +56,9 @@ func _update() -> void:
 	_fit()
 	position = _world.player.position
 	var found := shares(_world.world_to_cell(_world.player.position))
-	leaves.emitting = found["forest"] >= LEAF_SHARE
+	var season: String = _world.seasons.now()
+	leaves.texture = load("res://assets/art/%s.png" % {"spring": "petal", "autumn": "leaf_dry"}.get(season, "leaf"))
+	leaves.emitting = found["forest"] >= LEAF_SHARE * (0.5 if season == "autumn" else 1.0) and season != "winter"
 	snow.emitting = found["snow"] >= BIOME_SHARE
 	sand.emitting = found["desert"] >= BIOME_SHARE
 

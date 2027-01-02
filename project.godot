@@ -49,3 +49,10 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 lights_and_shadows/multi_bounce_occlusion/enabled=true
 2d/snap/snap_2d_vertices_to_pixel=true
+
+[shader_globals]
+
+season={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
