@@ -43,6 +43,7 @@ var _gems: FastNoiseLite
 var chasms: Chasms
 var cracks: Cracks
 var places: CavePlaces
+var core: CoreGenerator   # the level below
 var _regions := FastNoiseLite.new()
 var _known := {}   # cell -> region
 var _open := {}    # cell -> is_open()
@@ -67,6 +68,7 @@ func _init(world_seed: int, caves: CaveGenerator) -> void:
 	cracks = Cracks.new(world_seed + 500, func(cell: Vector2i) -> bool: return region_at(cell) != CITY and not is_open(cell) \
 			and _is_free_of_places(cell) and _rock_at(cell) == TileDefs.id_of("CAVE_WALL") and not _near_shaft(cell),
 		func(cell: Vector2i) -> bool: return is_open(cell) and not _is_lake(cell) and not chasms.is_gap(cell) and _is_free_of_places(cell))
+	core = CoreGenerator.new(world_seed, self)
 	_regions.seed = world_seed + 49
 	_regions.noise_type = FastNoiseLite.TYPE_CELLULAR
 	_regions.fractal_type = FastNoiseLite.FRACTAL_NONE
@@ -84,6 +86,8 @@ func tile_at(cell: Vector2i) -> int:
 	var above := Levels.on(cell, Levels.CAVES)
 	if shaft_in(region_of(above)) == above:
 		return TileDefs.id_of("CAVE_EXIT")
+	if core.shaft_in(CoreGenerator.shaft_region(cell)) == cell:
+		return TileDefs.id_of("CORE_SHAFT")
 	var place := CaveGenerator.place_at(_seed, cell)
 	if not place.is_empty() and place[0] == "grotto":
 		return TileDefs.id_of(CaveGenerator.KEY[place[1]])
@@ -180,8 +184,17 @@ func _is_lit(cell: Vector2i) -> bool:
 		and WorldGenerator.cell_rand(_seed, region, 51) % 100 < GLOW_PERCENT and _has_floor(cell, 1) and not _near_shaft(cell)
 
 
-## In the landing of a shaft?
+## In the landing of a shaft, or round one that leads on to the Core?
 func _near_shaft(cell: Vector2i) -> bool:
+	return _near_ladder(cell) or core.is_near_shaft(cell)
+
+
+## Can there be a shaft to the Core here? Not next to the ladder up.
+func has_room_for_shaft(cell: Vector2i) -> bool:
+	return region_at(cell) != CITY and _has_floor(cell, 2) and not _near_ladder(cell)
+
+
+func _near_ladder(cell: Vector2i) -> bool:
 	var top := Levels.on(cell, Levels.CAVES)
 	var shaft: Variant = shaft_in(region_of(top))
 	return shaft != null and maxi(absi(shaft.x - top.x), absi(shaft.y - top.y)) <= 2

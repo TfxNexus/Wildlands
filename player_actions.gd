@@ -129,6 +129,9 @@ func craft(recipe: Dictionary, times: int = 1) -> void:
 	if recipe.get("near", "") == "furnace" and not Crafting.costless and not _world.survival.near_furnace():
 		_world.hud.toast("Stand by a furnace to smelt")
 		return
+	if recipe.get("near", "") == "core_forge" and not Crafting.costless and not _world.survival.near_core_forge():
+		_world.hud.toast("Only an ancient forge melts this. Look for one in the silent foundry of the Core", 4.0)
+		return
 	if recipe.get("near", "") == "anvil" and not Crafting.costless and not _world.survival.near_anvil():
 		_world.hud.toast("Stand by an anvil to forge")
 		return

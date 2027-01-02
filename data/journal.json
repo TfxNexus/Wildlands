@@ -17,6 +17,7 @@
 		"hillside": {"name": "Hillside cave", "group": "Ways down", "about": "An opening in the side of a hill.", "good": "Shelter and stone, right inside the hill"},
 		"river cave": {"name": "River cave", "group": "Ways down", "about": "A river runs out of the hill. You can walk in beside it.", "good": "Shelter and fresh water, inside the hill"},
 		"deep shaft": {"name": "Shaft to the Deeps", "group": "Caves", "about": "A shaft in the floor of the caves. It is dark down there.", "good": "A way down to the Deeps"},
+		"core shaft": {"name": "Shaft to the Core", "group": "Caves", "about": "A shaft in the floor of the Deeps. Hot air comes up, and a red light.", "good": "A way down to the Core"},
 		"mine": {"name": "Abandoned mine", "group": "Caves", "about": "A room held up by beams. The miners left in a hurry.", "good": "A chest, iron and coal"},
 		"grotto": {"name": "Crystal grotto", "group": "Caves", "about": "Crystals round a pool of clear water.", "good": "A chest, crystals and fresh water"}
 	},

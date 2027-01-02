@@ -84,7 +84,7 @@ func _problem(top: Vector2i) -> String:
 	var kind: String = _world._gathering.kind_at(cell, rule)
 	var tier: int = _world._gathering.tier_needed(rule, kind)
 	if rule.has("tool") and _best_pick() < tier:
-		return "There is ore in the rock below. Bring %s pickaxe" % ["a", "a copper", "an iron"][tier]
+		return "There is ore in the rock below. Bring %s pickaxe" % ["a", "a copper", "an iron", "a steel", "an adamant"][tier]
 	return ""
 
 

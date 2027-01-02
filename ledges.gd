@@ -54,8 +54,8 @@ func _push_into_chasm(way: Vector2i, stuck: bool, delta: float) -> void:
 	var before := _pushed
 	_pushed += delta
 	if before < PUSH_SECONDS and _pushed >= PUSH_SECONDS:
-		_world.hud.toast("A long way down. Keep walking to jump" if not Levels.is_deep(here) else "You can't see the bottom")
-	if _pushed >= Balance.num("chasm", "push_seconds") and not Levels.is_deep(here):
+		_world.hud.toast("A long way down. Keep walking to jump" if not Levels.is_deep(here) else "Hot air comes up. Keep walking to jump into the Core")
+	if _pushed >= Balance.num("chasm", "push_seconds"):
 		_pushed = 0.0
 		_world.caves.fall(here + way)
 

@@ -1,5 +1,5 @@
 {
-	"deeps": {"harder": 3},
+	"deeps": {"harder": 3, "core": 7},
 	"chasm": {"push_seconds": 1.1, "damage": 22},
 	"health": {"regen": 0.8, "regen_min_hunger": 60, "regen_min_thirst": 40},
 	"hunger": {"drain": 0.30, "starve_damage": 2.0, "cold_multiplier": 1.4},
@@ -21,6 +21,7 @@
 			"volcano": {"day": 74, "night_drop": 12},
 			"cave": {"day": 40, "night_drop": 0}
 		},
+		"core": {"Magma fields": 132, "Obsidian halls": 110, "Silent foundry": 99},
 		"fire_heat": 45, "fire_max": 60, "shelter_share": 0.5, "room_share": 0.8, "roof_share": 0.95, "shelter_tiles": 2.5, "ruin_tiles": 4.5
 	},
 	"elite": {"from_level": 1, "chance": 0.06, "chance_per_level": 0.005, "chance_max": 0.2, "hp": 3.0, "damage": 1.5},

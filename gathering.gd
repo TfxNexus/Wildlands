@@ -64,7 +64,7 @@ func strike(cell: Vector2i, quiet: bool = false) -> void:
 	if ItemDefs.tool_tier("mine", _world.inventory) < tier:
 		if not quiet:
 			var what := ItemDefs.display_name(kind) + " is too" if ItemDefs.value(kind, "tier") >= tier else "Too"
-			_world.hud.toast("%s hard. Needs %s pick" % [what, ["a copper", "a copper", "an iron"][tier]])
+			_world.hud.toast("%s hard. Needs %s pick" % [what, ["a copper", "a copper", "an iron", "a steel", "an adamant"][tier]])
 		return
 	var need := hits_needed(rule, kind)
 	var cost := stamina_cost(rule) / need

@@ -10,6 +10,19 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**The Core (3.5)**
+- **A third level below ground,** under the Deeps. Look for a shaft with a red light in the floor of the Deeps (on the map once found), dig a mine shaft there, take a lift on down, or jump into a chasm.
+- **Magma fields, obsidian halls and the silent foundry,** each with its own rock, floor, plant, light, two special places and three creatures: ember hound, magma slug and cinder bat; obsidian golem, glass crawler and shade; sentinel, automaton and clockwork beetle.
+- **It is as hot as an oven.** Without things that keep you cool you lose health. The foundry is the mildest part. Cinder melons grow there and keep the heat off for a while.
+- **Magma** burns and holds you. Right click it with water to turn it into ground and a piece of obsidian.
+- **Ancient machines** can be taken apart for old gears and metal.
+- **Ancient forges** stand cold in the foundry. A machine heart wakes one: find it in chests and machines, or make it at an anvil from 6 old gears, 2 obsidian and a ruby. Only such a forge melts the two new metals.
+- **Adamant** (steel pickaxe needed): pickaxe, axe, helmet, chestplate and boots that keep you cool. **Nightsteel** (adamant pickaxe needed): the strongest sword and war hammer.
+- Chasms in the Deeps now drop you into the Core instead of only stopping you.
+- Older worlds keep their Deeps as they are: get down with a mine shaft of your own.
+- The crafting page shows up to six more pictures in a row where the screen has room, so "All" still fits without scrolling.
+- Creative mode: the three regions, the shaft and all six places can be visited, and the creatures are under "Life", "Core".
+
 **World events (3.4)**
 - One day in three or so, from day 3, something special happens. You are told when it begins, and a small picture beside the clock shows it.
 - **Falling stars:** small ones cross the night sky, and one comes down a walk away from you. It shines in its crater and is on your map. Dig it up with a copper pickaxe or better for **star iron**. If you slept through it, it is there in the morning.

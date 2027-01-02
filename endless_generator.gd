@@ -46,7 +46,7 @@ func _init(world_seed: int, world_gen: int = 5) -> void:
 ## The finished tile at any cell, however far away.
 func tile_at(cell: Vector2i) -> int:
 	if Levels.is_cave(cell):
-		return _caves.deeps.tile_at(cell) if Levels.is_deep(cell) else _caves.tile_at(cell)
+		return _level_of(cell).tile_at(cell)
 	if Levels.is_inside(cell):  # solid until you dig; the outermost rock is plain
 		return _caves.rock_at(cell) if heights.real(cell) == cell and not heights.is_edge(Levels.flat(cell)) else _rock
 	return heights.cleared(cell, _wild(cell))
@@ -70,19 +70,29 @@ func shaft_in(region: Vector2i) -> Variant:
 	return _caves.deeps.shaft_in(region)
 
 
+## The natural shaft in a part of the Deeps, or null (core_generator.gd).
+func core_shaft_in(region: Vector2i) -> Variant:
+	return _caves.deeps.core.shaft_in(region)
+
+
+## What makes the level underground that a cell is on.
+func _level_of(cell: Vector2i) -> RefCounted:
+	return _caves.deeps.core if Levels.is_core(cell) else _caves.deeps if Levels.is_deep(cell) else _caves
+
+
 ## The chasms and rivers of the level a cell is on.
 func chasms_of(cell: Vector2i) -> Chasms:
-	return _caves.deeps.chasms if Levels.is_deep(cell) else _caves.chasms
+	return _level_of(cell).chasms
 
 
 ## Where the rock of the level a cell is on is cracked.
 func cracks_of(cell: Vector2i) -> Cracks:
-	return _caves.deeps.cracks if Levels.is_deep(cell) else _caves.cracks
+	return _level_of(cell).cracks
 
 
 ## The special places of the level a cell is on.
 func places_of(cell: Vector2i) -> CavePlaces:
-	return _caves.deeps.places if Levels.is_deep(cell) else _caves.places
+	return _level_of(cell).places
 
 
 ## The kind of cave below a cell: a place in CaveRegions.NAMES.
@@ -93,6 +103,11 @@ func cave_kind(cell: Vector2i) -> int:
 ## The region of the Deeps at a cell of theirs: a place in CaveRegions.DEEP_NAMES.
 func deep_region(cell: Vector2i) -> int:
 	return _caves.deeps.region_at(cell)
+
+
+## The region of the Core at a cell of it: a place in CaveRegions.CORE_NAMES.
+func core_region(cell: Vector2i) -> int:
+	return _caves.deeps.core.region_at(cell)
 
 
 ## The climate: below -0.35 is snow, above 0.35 desert.

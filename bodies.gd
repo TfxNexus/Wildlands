@@ -129,7 +129,7 @@ func in_the_way(one: Creature, step: Vector2) -> Array[Vector2i]:
 
 func _open_tile(cell: Vector2i) -> bool:
 	var type: int = _world.get_tile(cell)
-	return not _world.heights.is_cliff(cell) and TileDefs.is_walkable(type) and not TileDefs.is_door(type)
+	return not _world.heights.is_cliff(cell) and TileDefs.is_walkable(type) and not TileDefs.is_door(type) and not TileDefs.get_def(type).has("deadly")
 
 
 func _fits(at: Vector2, size: Vector2, foot: float, creature: bool, behind: Slope = null, level: int = 0, ground: int = NONE) -> bool:
@@ -252,6 +252,8 @@ func _fence_box(cell: Vector2i, middle: Vector2) -> Rect2:
 func solid_box(cell: Vector2i, creature: bool = false) -> Rect2:
 	var type: int = _world.get_tile(cell)
 	var def := TileDefs.get_def(type)
+	if creature and def.has("deadly"):   # nobody but you would walk into magma
+		return Rect2(_world.cell_to_world(cell) - TILE / 2.0, TILE)
 	if def["walkable"] and not (creature and TileDefs.is_door(type)):
 		return Rect2()
 	var middle: Vector2 = _world.cell_to_world(cell)

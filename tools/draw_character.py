@@ -7,7 +7,7 @@ with our own faces, hair, helmets and clothes on top.
 Writes in assets/art/character/ (cells are POSES wide, rows are down, side, up):
   body.png    48 px cells. Not a picture: each pixel says WHICH PART of the character it is.
               red = area code (see AREAS), green = the same with a skirt on, blue = place on the chest
-  tools.png   64 px cells, the swinging poses only: 9 materials x 3 rows for axe, pickaxe, sword
+  tools.png   64 px cells, the swinging poses only: 11 materials x 3 rows for axe, pickaxe, sword
   shovel.png  64 px cells, the digging pose only: 4 steps x 3 rows, without the pixels under the hands
   heads.png   21 x 26 cells: faces, hair and helmets, 3 columns (down, side, up); two rows
               for each style: in front of the body, behind it
@@ -80,7 +80,9 @@ MATERIALS = [[rgb(c) for c in row] for row in (
     ("4a2a78", "7a48b8", "b48cf0", "f0e0ff"),    # the king's blade
     ("70401e", "a0642f", "c98d52", "ecc592"),    # bronze
     ("3a4a6c", "5a7098", "88a0c4", "c8daf0"),    # steel
-    ("8a88a8", "b6b6d0", "dcdcee", "ffffff"))]   # silver
+    ("8a88a8", "b6b6d0", "dcdcee", "ffffff"),    # silver
+    ("125250", "24897e", "58c8b0", "c4fae2"),    # adamant
+    ("451d70", "7434a8", "ab62d8", "ecb8fc"))]   # nightsteel
 AROUND4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 AROUND8 = AROUND4 + ((1, 1), (-1, -1), (1, -1), (-1, 1))
 
@@ -492,6 +494,24 @@ def main(source):
     save_parts(places)
 
 
+def more_tools():
+    """The rows of new MATERIALS in tools.png, from the last one that is there."""
+    path = os.path.join(OUT, "tools.png")
+    old = Image.open(path).convert("RGBA")
+    there = old.height // 192
+    if there >= len(MATERIALS):
+        return
+    sheet = Image.new("RGBA", (old.width, 192 * len(MATERIALS)))
+    sheet.paste(old, (0, 0))
+    last = old.crop((0, 192 * (there - 1), old.width, old.height))
+    for m in range(there, len(MATERIALS)):
+        new = dict(zip(MATERIALS[there - 1], MATERIALS[m]))
+        row = last.copy()
+        row.putdata([new.get(c[:3], c[:3]) + (c[3],) for c in last.get_flattened_data()])
+        sheet.paste(row, (0, 192 * m))
+    sheet.save(path)
+
+
 def save_parts(places):
     """The hand-drawn heads and chests, and their names."""
     grey = {"#": (0, 0, 0, 255), "d": (64, 64, 64, 255), "b": (128, 128, 128, 255), "l": (192, 192, 192, 255),
@@ -510,6 +530,7 @@ def save_parts(places):
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         main(sys.argv[1])
-    else:                                      # only the parts typed in character_parts.py; needs no pack
+    else:                                      # the parts typed in character_parts.py and new metals; needs no pack
+        more_tools()
         with open(os.path.join(ROOT, "data", "character_poses.json")) as poses:
             save_parts(json.load(poses))

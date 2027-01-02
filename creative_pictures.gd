@@ -76,6 +76,10 @@ static func site(kind: String) -> Texture2D:
 		1: return tile(TileDefs.id_of("CRYSTAL_SPIRE"))
 		2: return _part("res://assets/art/pack/deep_region_rock.png", Rect2(0, 768, 24, 24))
 		3: return tile(TileDefs.id_of("CITY_LAMP"))
+	match CaveRegions.kind_named(kind, CaveRegions.CORE_NAMES):
+		0: return tile(TileDefs.id_of("GLOWING_ROCK"))
+		1: return tile(TileDefs.id_of("OBSIDIAN_SPIRE"))
+		2: return tile(TileDefs.id_of("OLD_ENGINE"))
 	match kind:
 		"chasm": return _part("res://assets/art/chasm.png", Rect2(6 * 16, 0, 16, 16))
 		"underground river": return tile(TileDefs.id_of("WATER"))
@@ -91,6 +95,7 @@ static func site(kind: String) -> Texture2D:
 		"hill": return _part("res://assets/art/hill_sites.png", Rect2(0, 0, 32, 32))
 		"peak": return _part("res://assets/art/hill_sites.png", Rect2(32, 0, 32, 32))
 		"deep shaft": return tile(TileDefs.id_of("DEEP_SHAFT"))
+		"core shaft": return tile(TileDefs.id_of("CORE_SHAFT"))
 		"reef": return _part("res://assets/art/seabed.png", Rect2(0, 128, 32, 32))
 		"sea rocks": return _part("res://assets/art/sea_rocks.png", Rect2(0, 0, 48, 56))
 		"sea lighthouse": return _part("res://assets/art/sea_lighthouse.png", Rect2(112, 8, 112, 152))

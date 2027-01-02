@@ -15,16 +15,17 @@ const LACKING_COLOR := Color("ff7a86")
 const SHADOW_COLOR := Color(0.07, 0.04, 0.12, 0.9)
 const LACKING_ALPHA := 0.38
 const ALL := "All"
-const LIST := Vector2(292, 164)   # at least; taller where the screen has room
+const LIST := Vector2(292, 164)   # at least; larger where the screen has room
 const TALLEST := 252.0
 const AROUND := 106.0     # px, everything above and below the list
 const CARD := 18          # px, a picture without a name
 const LOW := 18           # px, how high it is: all rows fit without scrolling
-const ACROSS := 13        # pictures in a row
+const ACROSS := 13        # pictures in a row, on the smallest view
+const SPARE := 6          # and up to so many more on a wider one
 const HEADING := 52       # px, the name in front of a row
 const NAMED := 22         # this few recipes also show their names
-const PLACES: Array[String] = ["", "hand", "fire", "pot", "oven", "furnace", "anvil"]
-const PLACE_NAMES: Array[String] = ["any", "none", "campfire", "pot", "oven", "furnace", "anvil"]
+const PLACES: Array[String] = ["", "hand", "fire", "pot", "oven", "furnace", "anvil", "core_forge"]
+const PLACE_NAMES: Array[String] = ["any", "none", "campfire", "pot", "oven", "furnace", "anvil", "ancient forge"]
 const MEALS := "Meals"     # they have a tab of their own, in rows by "shelf"
 
 var is_open := false
@@ -37,6 +38,8 @@ var near_furnace := Callable()
 var near_anvil := Callable()
 var near_pot := Callable()
 var near_oven := Callable()
+var across := ACROSS   # pictures in a row now
+var near_core_forge := Callable()
 
 var _inventory: Inventory
 var _tabs: Array[String] = []
@@ -108,7 +111,12 @@ func _ready() -> void:
 
 
 func _fit() -> void:
-	_scroll.custom_minimum_size = Vector2(LIST.x, clampf(_root.size.y - AROUND, LIST.y, TALLEST))
+	var more := clampi(int((_root.size.x - 480.0) / CARD), 0, SPARE)
+	var other := across != ACROSS + more
+	across = ACROSS + more
+	_scroll.custom_minimum_size = Vector2(LIST.x + more * CARD, clampf(_root.size.y - AROUND, LIST.y, TALLEST))
+	if other and is_open:
+		_fill_list()
 
 
 ## Title, search box, the two filters and the close button.
@@ -310,7 +318,7 @@ func _fill_list() -> void:
 				var heading := text(HINT_COLOR, tab)
 				heading.custom_minimum_size = Vector2(HEADING, LOW)
 				row.add_child(heading)
-				var grid := _grid(ACROSS)
+				var grid := _grid(across)
 				row.add_child(grid)
 				for recipe: Dictionary in here:
 					_add_card(grid, recipe, false)
@@ -332,7 +340,7 @@ func _grid(columns: int) -> GridContainer:
 func _add_card(grid: GridContainer, recipe: Dictionary, named: bool) -> void:
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2((LIST.x - 12) / 2.0 if named else float(CARD), CARD if named else LOW)
+	button.custom_minimum_size = Vector2((_scroll.custom_minimum_size.x - 12) / 2.0 if named else float(CARD), CARD if named else LOW)
 	button.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton
 		if click != null and click.double_click and click.button_index == MOUSE_BUTTON_LEFT:
@@ -401,7 +409,7 @@ func _mark() -> void:
 # --- Stations ---------------------------------------------------------------------------
 
 func is_near(station: String) -> bool:
-	var check: Callable = {"fire": near_fire, "furnace": near_furnace, "anvil": near_anvil, "pot": near_pot, "oven": near_oven}.get(station, Callable())
+	var check: Callable = {"fire": near_fire, "furnace": near_furnace, "anvil": near_anvil, "pot": near_pot, "oven": near_oven, "core_forge": near_core_forge}.get(station, Callable())
 	return station == "" or Crafting.costless or (check.is_valid() and check.call())
 
 

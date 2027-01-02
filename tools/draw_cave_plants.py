@@ -1,11 +1,11 @@
-"""Draws the plants of the caves and the Deeps, one for each region, and what you pick. All original.
+"""Draws the plants of the caves, the Deeps and the Core, one for each region, and what you pick. All original.
 
 Usage (from the project folder):   python tools/draw_cave_plants.py      Requires Pillow.
 Run it after draw_deep_things.py, before build_icons.py. It writes:
   assets/art/cave_plants.png   32 px cells, the tile is the 16 px square at (8, 16). Three pictures
                                across; rows: pale cap, sweet root, frost bell, stone pear, puffball,
-                               sea grapes, glass lily, moon reed, ghost orchid
-  tools/icons/<item>.png       one for each but the moon reed, which gives fibre
+                               sea grapes, glass lily, moon reed, ghost orchid; cinder melon, glass thorn, wire vine
+  tools/icons/<item>.png       one for each but the moon reed, the glass thorn and the wire vine, which give something else
 """
 import math
 import os
@@ -283,6 +283,63 @@ def ghost_orchid(v):
     return img
 
 
+CINDER = hexed("170f14", "33242a", "523c3c", "7a5c52", "a88670", "dcc0a0")
+EMBER = hexed("5a1414", "a42c14", "e05a1c", "fa9a34", "ffd470", "fff6cc")
+GLASS = hexed("0a0714", "1c1634", "352a5e", "5c4c92", "9c8cd0", "f0eaff")
+BRASS = hexed("3a2620", "6b4a30", "a07840", "d0aa5c", "f2dc98", "fff4cc")
+COPPER = hexed("3a1a14", "74331f", "b0582f", "de8a50", "f8bc84", "ffe8c4")
+
+
+def melon(one, x, y, r):
+    """Black rind with glowing seams, like the ground it grows from."""
+    ball(one, x, y, r, r * 0.9, CINDER)
+    for i in range(-1, 2):
+        for k in range(-int(r), int(r) + 1):
+            px = x + i * r * 0.55 * math.sqrt(max(0, 1 - (k / r) ** 2))
+            if math.hypot((px - x) / r, k / r) < 0.86:
+                put(one, px, y + k * 0.86, EMBER[4 if k < -r * 0.2 else 3 if k < r * 0.4 else 2])
+
+
+def cinder_melon(v):
+    img = Image.new("RGBA", (C, C))
+    for turn, long in ((-70, 12), (68, 12), (-34, 10), (38, 10)):
+        layer(img, lambda one: leaf(one, 16, 27, turn, long, 4.8, CINDER, turn * 0.5), CINDER[0])
+    for x, y, r in ([(10, 24, 4), (21, 23.5, 5)], [(16, 22, 6.2)], [(9, 25, 3.4), (16, 20.5, 4.4), (23, 25, 4)])[v]:
+        layer(img, lambda one: melon(one, x + 0.5, y, r), CINDER[0])
+        layer(img, lambda one: stalk(one, x, round(y - r), x + 1, round(y - r) - 2, 0.0, CINDER), CINDER[0])
+    return img
+
+
+def glass_thorn(v):
+    """A thorn bush that turned to glass."""
+    img = Image.new("RGBA", (C, C))
+    for turn, long in ([(-64, 13), (60, 13), (-38, 16), (34, 17), (-8, 21), (14, 12)], [(-52, 15), (66, 12), (24, 20), (-18, 18), (4, 12)], [(-68, 12), (52, 15), (-28, 20), (2, 17), (28, 13)])[v]:
+        layer(img, lambda one: leaf(one, 16, 29, turn, long, 3.4, GLASS, -turn * 0.2), GLASS[0])
+    for x, y in ([(7, 19), (22, 12), (15, 9)], [(23, 13), (11, 14)], [(10, 13), (17, 14), (25, 20)])[v]:    # drops of light in it
+        for a, b, c in ((0, 0, 5), (1, 0, 4), (0, 1, 4), (-1, 0, 4), (0, -1, 4)):
+            put(img, x + a, y + b, LILAC[c])
+    return img
+
+
+def wire_vine(v):
+    """It grew out of the old cables, or they out of it."""
+    img = Image.new("RGBA", (C, C))
+    for x0, x1, top, bend in ([(12, 6, 13, -3), (20, 26, 11, 3), (16, 15, 5, 2)], [(13, 9, 7, -4), (19, 24, 12, 3)], [(11, 7, 16, -2), (17, 20, 6, 3), (21, 26, 17, 2)])[v]:
+        layer(img, lambda one: stalk(one, x0, 30, x1, top, 0.5, COPPER, bend), COPPER[0])
+        for y, way in ((top + 4, 1), (top + 9, -1), (top + 13, 1)):
+            x = x0 + (x1 - x0) * (30 - y) / (30 - top)
+            if y < 28:
+                layer(img, lambda one: leaf(one, x, y, 62 * way, 6, 3.2, LEAF, 20 * way), LEAF[0])
+
+        def bulb(one):
+            ball(one, x1 + 0.5, top - 1.5, 2.6, 2.8, EMBER, 1.0)
+            for a in (-1, 0, 1):
+                put(one, x1 + a, top + 1, BRASS[3 - a])
+        layer(img, bulb, BRASS[0])
+    layer(img, lambda one: soil(one, 16, 30, 8, CINDER[:4]), CINDER[0])
+    return img
+
+
 # --- What you pick --------------------------------------------------------------------------
 
 def icons():
@@ -349,11 +406,15 @@ def icons():
     for turn, long in ((-90, 6), (90, 6), (-35, 6.4), (35, 6.4), (180, 6)):
         layer(a, lambda one: leaf(one, 7.5, 8, turn, long, 4, ROSE), ROSE[0])
     layer(a, lambda one: ball(one, 8, 8.5, 1.9, 1.9, PLUM, 0.4), ROSE[1])
+    a = out["cinder_melon"] = new()
+    layer(a, lambda one: melon(one, 8, 9, 5.8), CINDER[0])
+    layer(a, lambda one: stalk(one, 8, 3, 10, 1, 0.0, LEAF), LEAF[0])
+    layer(a, lambda one: leaf(one, 8, 3, -70, 5, 2.6, LEAF), LEAF[0])
     return out
 
 
 if __name__ == "__main__":
-    rows = [pale_cap, sweet_root, frost_bell, stone_pear, puffball, sea_grapes, glass_lily, moon_reed, ghost_orchid]
+    rows = [pale_cap, sweet_root, frost_bell, stone_pear, puffball, sea_grapes, glass_lily, moon_reed, ghost_orchid, cinder_melon, glass_thorn, wire_vine]
     sheet = Image.new("RGBA", (C * 3, C * len(rows)))
     for y, make in enumerate(rows):
         for v in range(3):

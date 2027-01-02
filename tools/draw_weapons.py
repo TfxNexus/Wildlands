@@ -22,6 +22,7 @@ GOLD = ["7a3f10", "b8701a", "e8a428", "ffe07c"]
 STONE = ["4c5068", "74788e", "a0a4b8", "dce0ea"]
 IRON = ["3f6076", "5f8ba0", "90c0ce", "eefafa"]
 STEEL = ["2a3654", "46597f", "7088b0", "c8daf0"]
+NIGHT = ["2a1048", "5a2490", "9a4cd0", "ecb8fc"]
 EMBER = ["8a1c14", "d8481c", "ff9a34", "fff0a0"]
 TOOTH = ["7a5c48", "b49878", "e0cca6", "fffaea"]
 SAND = ["6a2c28", "a45640", "d08c58", "fadcae"]
@@ -178,6 +179,7 @@ for name, metal in (("stone", STONE), ("iron", IRON), ("steel", STEEL)):
     MADE[name + "_spear"] = (spear(metal, 14, 13), longest(lambda back: spear(metal, back, 2, 7.5, 2.3)))
     MADE[name + "_warhammer"] = (war_hammer(metal, 6, 9, 5.0), longest(lambda back: war_hammer(metal, back, 0, 4.0, 6)))
     MADE[name + "_dagger"] = (dagger(metal, 12), dagger(metal, 10.5))
+MADE["nightsteel_warhammer"] = (war_hammer(NIGHT, 6, 9, 5.6, 9), longest(lambda back: war_hammer(NIGHT, back, 0, 4.2, 6)))
 MADE["crossbow"] = (crossbow(1.0), crossbow(0.8))
 MADE["ember_staff"] = (staff(EMBER, GOLD, 12, 10), longest(lambda back: staff(EMBER, GOLD, back, 2, 2.8)))
 MADE["frost_staff"] = (staff(FROST, STEEL, 12, 10), longest(lambda back: staff(FROST, STEEL, back, 2, 2.8)))

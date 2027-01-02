@@ -450,7 +450,8 @@ Life and finds:
 - **Companions (D-163, built):** 3 or 4 meals with 6 seconds of chewing after each. Horse 1.6 times your speed, camel 1.35; galloping costs half the stamina. Donkey 18 slots, camel 9. The wolf warns from 150 px, goes for what is within 76 px of you and bites for 4 every 1.1 seconds. The fox fetches from 150 px. Numbers: `data/companions.json`, "companion" in `data/balance.json`.
 
 ## 3.5 The Core
-- Reached by the deepest shafts and the volcano. Heat replaces cold as the danger.
+- **The level (D-165, built):** reached by shafts in the Deeps, your own mine shaft, a lift or a chasm. Heat replaces cold as the danger. Magma fields, obsidian halls, silent foundry; adamant and nightsteel, melted only in an ancient forge woken with a machine heart.
+- Planned, not built: a way straight down through the volcano.
 - Dungeons are built from room blueprints and always have a way back out.
 
 ## 3.6 Cloud saves

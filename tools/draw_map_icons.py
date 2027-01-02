@@ -86,6 +86,7 @@ ICONS = {
     "mine": "...sss... .ss.n.ss. s...n...s ....n.... ....n.... .kkkkkkk. .oTgTToT. .kTTTTTk. ..s...s..",
     "grotto": "....c.... ...cic... .c.cic.b. .cicib.bb .cicibpb. cciccbppb ccicbbppb .TTTTTTT. TTTTTTTTT",
     "cave place": "....t.... ...ttt... ...khk... ..khghk.. ..kgogk.. ..khghk.. ...khk... ...ttt... ..ttttt..",
+    "core shaft": ".TTTTTTT. TtttttttT TtrrrrrtT TtrooortT TtroyortT TtrooortT TtrrrrrtT TtttttttT .TTTTTTT.",
     "cave house": "......... .TTTTTTT. TTtttttTT TtttttttT TtgtkktgT TttkkkktT TttkkkktT TttkkkktT .........",
 }
 

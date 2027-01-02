@@ -17,7 +17,7 @@ from sculpt_big import Sculpture, grain, ramp, spin
 CELL, T = 24, 16
 WIDE, HIGH = 64, 32
 DEEP, LIT, PALE = (10, 8, 16, 235), (255, 246, 230, 150), (232, 222, 206, 52)
-KINDS = [("cave_rock", 1), ("region_rock", 5), ("deep_rock", 1), ("deep_region_rock", 3)]   # sheets and how many each holds
+KINDS = [("cave_rock", 1), ("region_rock", 5), ("deep_rock", 1), ("deep_region_rock", 3), ("core_rock", 1), ("core_region_rock", 2)]   # sheets and how many each holds
 
 
 def network():

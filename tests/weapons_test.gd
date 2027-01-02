@@ -56,7 +56,7 @@ func _data_is_whole() -> void:
 		_check(row > 0 and not rows.has(row) and row * PlayerLook.WEAPON_CELL <= sheet.get_height(), "%s has its own row of pictures" % id)
 		rows[row] = true
 		_check(_motions[WeaponDefs.word(id, "motion")] <= WeaponDefs.wait(id), "%s: the motion ends before the next" % id)
-	_check(rows.size() == 25, "25 weapons beside the bow")
+	_check(rows.size() == 27, "27 weapons beside the bow")
 
 
 ## Nothing around but these, `steps` px from you. Each has a lot of health and stands still.

@@ -1,11 +1,14 @@
 class_name Caves
 extends RefCounted
-## Going down and up (roadmap 1.4, D-099). From the caves a shaft leads on to the Deeps (D-116).
+## Going down and up (roadmap 1.4, D-099). From the caves a shaft leads on to the Deeps (D-116),
+## and from there to the Core (D-165).
 ## Every way down (landmarks.gd, a hole you dug, the
 ## steps in a hillside cave) leads to a ladder right below it, and the ladder leads back. They
 ## only exist on the endless map. Where a hole is open to the sky, daylight falls in.
 
 const SHAFT := "MINE_SHAFT"   # the one you build
+const FORGE := "CORE_FORGE"
+const HEART := "machine_heart"
 const REGION_SECONDS := 4.0
 const SINK_SECONDS := 0.5
 const SINK_ZOOM := 1.35      # how much what you leave grows as you go down past it
@@ -19,7 +22,7 @@ var _guards: PlaceGuards
 var under := false  # the player is underground
 var _place := ""    # the underground place you are in
 var _told_water := false  # the drinking hint has been shown
-var _told_deep := false
+var _told_deep := 0    # the lowest level you have been told about
 var _region := ""         # the kind of cave you are in
 var _region_for := 0.0    # seconds
 var _named := {}
@@ -36,9 +39,11 @@ func _init(world: Node2D) -> void:
 
 ## Why a mine shaft can't be built on this cell, or "".
 func shaft_problem(cell: Vector2i) -> String:
-	if Levels.of(cell) != Levels.CAVES:
-		return "Only in the caves: it leads down to the Deeps" if not Levels.is_deep(cell) else "The rock is too hard here"
-	var below := Levels.on(cell, Levels.DEEPS)
+	if not Levels.is_cave(cell):
+		return "Only in the caves: it leads down to the Deeps"
+	if Levels.is_core(cell):
+		return "The rock is too hard here"
+	var below := Levels.on(cell, Levels.of(cell) - 1)
 	_world.map.ensure(below)
 	var type: int = _world.get_tile(below)
 	return "Something is in the way below" if TileDefs.get_def(type).get("built", false) or type == _world.T.CAVE_CHEST else ""
@@ -48,9 +53,9 @@ func shaft_problem(cell: Vector2i) -> String:
 func update() -> void:
 	var now: bool = _world.level < 0
 	_world.spawner.underground = now
-	if _world.level == Levels.DEEPS and not _told_deep:
-		_told_deep = true
-		_world.hud.toast("The Deeps. Better ore, and stronger creatures", 4.0)
+	if _world.level < mini(_told_deep, Levels.CAVES):
+		_told_deep = _world.level
+		_world.hud.toast("The Deeps. Better ore, and stronger creatures" if _told_deep == Levels.DEEPS else "The Core. It is as hot as an oven: wear what keeps you cool", 4.0)
 	if now != _world.clock.underground or now:
 		var at: Vector2i = _world.world_to_cell(_world.player.position)
 		var regions: CaveRegions = _world.regions_of(at)
@@ -79,7 +84,7 @@ func update() -> void:
 
 ## The place underground that covers a cell, as [kind, letter], or [].
 func place_at(cell: Vector2i) -> Array:
-	var place := CaveGenerator.place_at(GameState.world_seed, cell)
+	var place := CaveGenerator.place_at(GameState.world_seed, cell) if not Levels.is_core(cell) else []
 	if Levels.is_deep(cell) and not place.is_empty() and place[0] == "mine":
 		place = []   # there are no mines in the Deeps
 	if not place.is_empty() or _world.map == null or not Levels.is_cave(cell):
@@ -131,7 +136,7 @@ func enter(mouth: Vector2i, words: String = "") -> void:
 		return
 	var ladder := Levels.on(mouth, Levels.layer(mouth) - 1)
 	if words == "":
-		words = "Down into the Deeps" if Levels.is_deep(ladder) else "Down into the dark"
+		words = ["Down into the dark", "Down into the Deeps", "Down into the Core"][-Levels.of(ladder) - 1]
 	if _world.get_tile(ladder) != _world.T.CAVE_EXIT:
 		dig_landing(ladder, _world.T.CAVE_EXIT)
 	arrive(ladder + Vector2i.DOWN)
@@ -152,19 +157,22 @@ func dig_landing(foot: Vector2i, type: int) -> void:
 	_world.set_tile(foot, type)
 
 
-## Down a chasm of the caves: you land in the Deeps right below, and it hurts.
+## Down a chasm: you land a level below, and it hurts.
 func fall(cell: Vector2i) -> void:
-	arrive(Levels.on(cell, Levels.DEEPS))
+	arrive(Levels.on(cell, Levels.of(cell) - 1))
 	_world.effects.puff(_world.world_to_cell(_world.player.position))
 	_world.stats.damage(Balance.num("chasm", "damage"), "chasm")
 	if not _world.is_over():
-		_world.hud.toast("You fell into the Deeps. Look for a ladder up", 3.0)
+		_world.hud.toast("You fell into the %s. Look for a ladder up" % ("Core" if _world.level == Levels.CORE else "Deeps"), 3.0)
 
 
 ## Climbs the ladder on this cell. Returns true if there was one.
 func interact(cell: Vector2i) -> bool:
-	if _world.get_tile(cell) in [_world.T.DUG_HOLE, _world.T.CAVE_STAIRS, TileDefs.id_of("DEEP_SHAFT"), TileDefs.id_of(SHAFT)]:
+	if _world.get_tile(cell) in [_world.T.DUG_HOLE, _world.T.CAVE_STAIRS, TileDefs.id_of("DEEP_SHAFT"), TileDefs.id_of("CORE_SHAFT"), TileDefs.id_of(SHAFT)]:
 		enter(cell)
+		return true
+	if _world.get_tile(cell) == TileDefs.id_of(FORGE):
+		_wake(cell)
 		return true
 	if _world.get_tile(cell) == _world.T.CAVE_CHEST:
 		_world.set_tile(cell, _world.T.CAVE_CHEST_OPEN)
@@ -177,10 +185,32 @@ func interact(cell: Vector2i) -> bool:
 	return true
 
 
-## Where a ladder comes out: in the caves above the Deeps, in the hillside cave above it, or under the open sky.
+## The forge of the people before burns again once a machine heart is in it (D-165).
+func _wake(cell: Vector2i) -> void:
+	if not Crafting.costless and not _world.inventory.remove(HEART, 1):
+		_world.hud.toast("A great forge, gone cold. Something round belongs in the middle: a machine heart", 4.0)
+		return
+	_world.set_tile(cell, TileDefs.id_of(FORGE + "_LIT"))
+	_world.audio.play("craft")
+	_world.effects.puff(cell + Vector2i.DOWN)
+	_world.hud.toast("The forge wakes up. It is hot enough for the metals of the Core", 4.0)
+
+
+## Water on magma: it turns into black glass, and you can walk there.
+func cool(cell: Vector2i) -> void:
+	if not _world.inventory.remove("water", 1):
+		_world.hud.toast("No water left to cool it")
+		return
+	_world.set_tile(cell, _world.T.CAVE_FLOOR)
+	_world.audio.play("splash")
+	_world.effects.puff(cell)
+	_world._gathering.give([{"item": "obsidian", "min": 1, "max": 1}], _world.cell_to_world(cell))
+
+
+## Where a ladder comes out: on the level above in the Deeps and the Core, in the hillside cave above it, or under the open sky.
 func _above(ladder: Vector2i) -> Vector2i:
 	if Levels.is_deep(ladder):
-		return Levels.on(ladder, Levels.CAVES)
+		return Levels.on(ladder, Levels.of(ladder) + 1)
 	for level in range(1, Heights.TOP + 1):
 		if _world.landmarks.hollow.has(Levels.on(ladder, level)):
 			return Levels.on(ladder, level)

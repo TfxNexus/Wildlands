@@ -1433,3 +1433,17 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **Star iron comes from stars only.** It makes a pendant, and the strongest enchantment for weapons, which is never found on loot.
 - **None on a special day of a season:** that day has its own.
 - **Rejected:** a meteor that destroys buildings (a loss you can't prevent is no fun); events that are announced a day before (the surprise is the point).
+
+## D-165: The Core is ruled by heat, and its forge is part of it
+
+- **Date:** 2027-01-02
+- **Status:** Accepted, built in 3.5
+- **Context:** The plan asked for level -3 with magma, obsidian, ancient machines, metals and creatures of its own, where somebody with the best surface gear still has to be careful.
+- **Decision:** One more level below the Deeps (`levels.gd`, `core_generator.gd`) with three regions: magma fields, obsidian halls, silent foundry. Shafts in the Deeps lead there, from world gen 20. Your own mine shaft, a lift and the chasms of the Deeps do so in every endless world.
+- **Heat is the danger, not darkness:** the land has enough light of its own, but the warmth is far above what you can bear (`temperature.core` in `data/balance.json`). Gear that keeps you cool, food and water are how you stay longer.
+- **Magma is ground you can step on,** not a wall. It hurts a lot and slows you, so a mistake costs health but is seldom the end. Creatures don't walk into it. Water turns it into ground and obsidian.
+- **The new metals melt only in an ancient forge** down there, woken with a machine heart. So the gear needs a real stay in the Core, not one quick trip for ore.
+- **Adamant first, then nightsteel:** a steel pickaxe breaks adamant ore, an adamant pickaxe breaks nightsteel. Adamant is for tools and cool armour, nightsteel for weapons: each has one clear use.
+- **Lights are sparse** (one in eight tiles, magma every six): Godot shows only 16 lights on one piece of ground.
+- **Not built:** the way down through a volcano that the plan mentions.
+- **Rejected:** magma that kills at once (one slip would cost a whole trip); a forge you can build at home (nobody would need to stay in the Core).

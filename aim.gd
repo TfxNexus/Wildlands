@@ -9,7 +9,7 @@ const REACH := 2           # tiles, for everything your hands do
 const HELP_NAMES: Array[String] = ["Off", "Light", "Strong"]
 const PICTURE_REACH := Vector2i(3, 5)  # tiles: how far a picture sticks out from its tile
 const CREATURE_SIZE := 14.0            # px around a creature that count as pointing at it
-const USABLE: Array[String] = ["STORAGE", "BED", "DUG_HOLE", "CAVE_CHEST", "CAVE_EXIT", "CAVE_STAIRS", "DEEP_SHAFT", "MINE_SHAFT", "MINE_CART", "LIFT", "LIFT_END"]
+const USABLE: Array[String] = ["STORAGE", "BED", "DUG_HOLE", "CAVE_CHEST", "CAVE_EXIT", "CAVE_STAIRS", "DEEP_SHAFT", "CORE_SHAFT", "CORE_FORGE", "MINE_SHAFT", "MINE_CART", "LIFT", "LIFT_END"]
 
 ## "ok": your hands can act on it. "bad": they would need another tool.
 class Target:
@@ -131,7 +131,7 @@ func judge(cell: Vector2i) -> Target:
 	var tier: int = _world._gathering.tier_needed(rule, _world._gathering.kind_at(cell, rule))
 	if (rule.has("tool") and not ItemDefs.has_tool(rule["tool"], _world.inventory)) \
 			or ItemDefs.tool_tier("mine", _world.inventory) < tier:
-		return Target.new(cell, "bad", ["pickaxe", "copper_pickaxe", "iron_pickaxe"][tier])
+		return Target.new(cell, "bad", ["pickaxe", "copper_pickaxe", "iron_pickaxe", "steel_pickaxe", "adamant_pickaxe"][tier])
 	return Target.new(cell, "ok")
 
 

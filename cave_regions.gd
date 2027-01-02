@@ -1,20 +1,28 @@
 class_name CaveRegions
 extends RefCounted
 ## The kinds of cave (2.7, D-117), and the regions of the Deeps (D-118), which follow their own
-## map (deep_generator.gd). For the caves, what lies above decides (cave_kinds.gd). This is their
+## map (deep_generator.gd), like those of the Core (D-165, core_generator.gd). For the caves, what lies above decides (cave_kinds.gd). This is their
 ## look, light and colours on the map; what grows and lies there is up to the generators.
 ## Rock and floor of every region have the same outline. A shader picks the region for each
 ## pixel from a small map with one pixel per tile, and lets the line between two run ragged.
 
 const NAMES: Array[String] = ["Granite caves", "Root caves", "Ice caves", "Sandstone halls", "Fungus bogs", "Sea caves"]
 const DEEP_NAMES: Array[String] = ["Glowcap forest", "Crystal fields", "Sunless sea", "Buried city"]
+const CORE_NAMES: Array[String] = ["Magma fields", "Obsidian halls", "Silent foundry"]
+const LEVELS := [NAMES, DEEP_NAMES, CORE_NAMES]   # of level -1, -2 and -3
 const WEIGHT: Array[int] = [6, 11, 6, 6, 14, 4]   # forest and swamp lie in small pieces between sea and rock
 ## On the map: floor and rock.
 const MAP := [["2c2438", "5a4f6a"], ["3a281c", "6e5238"], ["3c6890", "9cc8e4"], ["7a5430", "c8965a"], ["28341e", "5c7040"], ["2c4a50", "6c9494"]]
 const DEEP_MAP := [["2e2446", "7a68a0"], ["464183", "a3a4da"], ["3e4c5a", "7e9aa2"], ["4e464f", "b0a496"]]
+const CORE_MAP := [["4a3436", "a06e5c"], ["2e264a", "5a4d8c"], ["3e3e46", "8a8688"]]
+const MAPS := [MAP, DEEP_MAP, CORE_MAP]
 ## The light that is there without any lamp, all about as strong.
 const LIGHT: Array[String] = ["858099", "998274", "7690b4", "a88a72", "7c9474", "6e92a0"]
 const DEEP_LIGHT: Array[String] = ["628a9c", "7872b4", "5c7c9e", "8c7a7e"]
+const CORE_LIGHT: Array[String] = ["9c6e62", "7468a6", "8c7c72"]
+const LIGHTS := [LIGHT, DEEP_LIGHT, CORE_LIGHT]
+## Rock and floor, and the row of ground.png that the floor belongs to.
+const SHEETS := [["pack/region_rock", "region_floor", TileArt.CAVE], ["pack/deep_region_rock", "deep_region_floor", TileArt.DEEP], ["pack/core_region_rock", "core_region_floor", TileArt.CORE]]
 const SIZE := 256      # tiles across before the map starts again: more than is ever drawn
 
 const PICK := """shader_type canvas_item;
@@ -61,10 +69,9 @@ func _init(world: Node2D, level: int = Levels.CAVES) -> void:
 	_world = world
 	_level = level
 	_picture = ImageTexture.create_from_image(_image)
-	var deep := level == Levels.DEEPS
-	_dress(rock_paint, load("res://assets/art/pack/deep_region_rock.png" if deep else "res://assets/art/pack/region_rock.png"), "")
-	_dress(floor_paint, load("res://assets/art/deep_region_floor.png" if deep else "res://assets/art/region_floor.png"),
-		"from.y = from.y * %d.0 - %d.0;" % [TileArt.TERRAINS, (TileArt.DEEP if deep else TileArt.CAVE) - 1])   # one row of ground.png
+	var sheets: Array = SHEETS[-level - 1]
+	_dress(rock_paint, load("res://assets/art/%s.png" % sheets[0]), "")
+	_dress(floor_paint, load("res://assets/art/%s.png" % sheets[1]), "from.y = from.y * %d.0 - %d.0;" % [TileArt.TERRAINS, int(sheets[2]) - 1])   # one row of ground.png
 	floor_paint.set_shader_parameter("loose", true)
 
 
@@ -77,17 +84,33 @@ func _dress(paint: ShaderMaterial, kinds: Texture2D, change: String) -> void:
 
 
 func names() -> Array[String]:
-	return DEEP_NAMES if _level == Levels.DEEPS else NAMES
+	return LEVELS[-_level - 1]
 
 
 ## Floor and rock on the map.
 func map_colours(cell: Vector2i) -> Array:
-	return (DEEP_MAP if _level == Levels.DEEPS else MAP)[at(cell)]
+	return MAPS[-_level - 1][at(cell)]
 
 
 ## Which row of region_decor.png lies about here, -1 for that of plain caves.
 func decor_row(cell: Vector2i) -> int:
-	return at(cell) + (NAMES.size() - 1 if _level == Levels.DEEPS else -1)
+	return at(cell) - 1 + first_row(_level)
+
+
+## How many regions there are on the levels above one.
+static func first_row(level: int) -> int:
+	var rows := 0
+	for i in -level - 1:
+		rows += (LEVELS[i] as Array).size()
+	return rows
+
+
+## The level that a region of this name is on ("Glowcap forest"), or 0.
+static func level_of(name: String) -> int:
+	for i in LEVELS.size():
+		if name in LEVELS[i]:
+			return -i - 1
+	return 0
 
 
 ## The place in NAMES (or DEEP_NAMES) of a name in small letters, -1 if there is none.
@@ -98,12 +121,15 @@ static func kind_named(name: String, among: Array[String] = NAMES) -> int:
 ## The region of a cell of this level: a place in names().
 func at(cell: Vector2i) -> int:
 	var generator: EndlessGenerator = _world.map.generator
-	return generator.deep_region(Levels.on(cell, _level)) if _level == Levels.DEEPS else generator.cave_kind(cell)
+	match _level:
+		Levels.DEEPS: return generator.deep_region(Levels.on(cell, _level))
+		Levels.CORE: return generator.core_region(Levels.on(cell, _level))
+	return generator.cave_kind(cell)
 
 
 ## The light down here (D-120).
 func light(cell: Vector2i) -> Color:
-	return Color(String((DEEP_LIGHT if _level == Levels.DEEPS else LIGHT)[at(cell)]))
+	return Color(String(LIGHTS[-_level - 1][at(cell)]))
 
 
 ## A cell of the caves is drawn: puts its region on the map of the shader.

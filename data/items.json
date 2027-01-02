@@ -479,7 +479,7 @@
 		{"id": "iron_staircase", "name": "Iron staircase", "hide_empty": true, "info": "Leads to the floor above", "material": "iron"},
 		{"id": "iron_halfwall", "name": "Iron half wall", "hide_empty": true, "info": "You look and shoot over it. For a yard, a porch or a balcony", "material": "iron"},
 		{"id": "iron_roof", "name": "Iron roof", "hide_empty": true, "info": "Covers a closed room, one piece per tile inside", "material": "iron"},
-		{"id": "mine_shaft", "name": "Mine shaft", "hide_empty": true, "info": "Place it in the caves: a way down to the Deeps"},
+		{"id": "mine_shaft", "name": "Mine shaft", "hide_empty": true, "info": "Place it in the caves for a way down to the Deeps, or there for one to the Core"},
 		{"id": "rails", "name": "Rails", "hide_empty": true, "info": "Hold right click and drag. They join up by themselves"},
 		{"id": "mine_cart", "name": "Mine cart", "hide_empty": true, "info": "Place it on rails, then right click it to ride"},
 		{"id": "chest_cart", "name": "Chest cart", "hide_empty": true, "info": "A chest on rails. Walk against it to push it"},
@@ -673,6 +673,21 @@
 		{"id": "bog_toad_trophy", "name": "Bog Toad trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
 		{"id": "stone_giant_trophy", "name": "Stone Giant trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
 		{"id": "tide_crab_trophy", "name": "Tide Crab trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
-		{"id": "spider_queen_trophy", "name": "Spider Queen trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"}
+		{"id": "spider_queen_trophy", "name": "Spider Queen trophy", "hide_empty": true, "info": "Hang it on a wall and tell the story"},
+		{"id": "adamant_ore", "name": "Adamant ore", "info": "From the Core. Only an ancient forge melts it", "tier": 3, "hide_empty": true},
+		{"id": "nightsteel_ore", "name": "Nightsteel ore", "info": "From the Core. Only an ancient forge melts it", "tier": 4, "hide_empty": true},
+		{"id": "adamant_ingot", "name": "Adamant ingot", "info": "Never gets hot. For tools and armour", "hide_empty": true},
+		{"id": "nightsteel_ingot", "name": "Nightsteel ingot", "info": "Holds the sharpest edge there is", "hide_empty": true},
+		{"id": "obsidian", "name": "Obsidian", "info": "Black glass. Water on magma makes it too", "hide_empty": true},
+		{"id": "old_gear", "name": "Old gear", "info": "From machines nobody remembers building", "hide_empty": true},
+		{"id": "machine_heart", "name": "Machine heart", "info": "Warm, and it ticks. Wakes an ancient forge in the Core", "hide_empty": true},
+		{"id": "cinder_melon", "name": "Cinder melon", "food": 14, "drink": 22, "boon": "cool", "boon_for": 150, "keeps": 10, "info": "Cold inside, of all things. Keeps the heat off you for a while", "hide_empty": true},
+		{"id": "adamant_pickaxe", "name": "Adamant pickaxe", "max": 1, "tool": "mine", "tier": 4, "bonus": 7, "damage": 8, "hide_empty": true},
+		{"id": "adamant_axe", "name": "Adamant axe", "max": 1, "tool": "chop", "bonus": 7, "damage": 9, "hide_empty": true},
+		{"id": "adamant_helmet", "name": "Adamant helmet", "max": 1, "slot": "head", "defense": 5, "keep_cool": 0.15, "info": "Cool to the touch", "hide_empty": true},
+		{"id": "adamant_chestplate", "name": "Adamant chestplate", "max": 1, "slot": "body", "defense": 9, "keep_cool": 0.25, "info": "Cool to the touch", "hide_empty": true},
+		{"id": "adamant_boots", "name": "Adamant boots", "max": 1, "slot": "feet", "defense": 4, "keep_cool": 0.2, "info": "Cool to the touch. Magma burns you less", "hide_empty": true},
+		{"id": "nightsteel_sword", "name": "Nightsteel sword", "info": "Hold: hit everyone around you", "weapon": "sword", "art": 26, "max": 1, "damage": 16, "hide_empty": true},
+		{"id": "nightsteel_warhammer", "name": "Nightsteel war hammer", "info": "Slow, hits many and stuns. Hold: slam the ground", "weapon": "warhammer", "art": 27, "max": 1, "damage": 27, "hide_empty": true}
 ]
 }

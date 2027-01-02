@@ -184,7 +184,7 @@ func _bottom() -> void:
 	w.ledges.push(Vector2i.RIGHT, true, 0.0)
 	for i in 5:
 		w.ledges.push(Vector2i.RIGHT, true, 0.5)
-	_check(w.level == -2 and w.stats.health == health, "nothing below: you stay where you are")
+	_check(w.level == -3 and w.stats.health < health, "it drops you into the Core")
 
 
 func _sites() -> void:

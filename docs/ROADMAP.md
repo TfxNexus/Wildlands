@@ -290,7 +290,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 **Done when:** the same valley is worth visiting in every season.
 
 ## 3.5: The Core
-- [ ] Level -3: magma, obsidian, ancient machines, its own metals and creatures
+- [x] Level -3: magma, obsidian, ancient machines, its own metals and creatures (D-165)
 - [ ] Dungeons made of rooms, with keys, traps and a boss
 - [ ] Portals between places you have built
 - [ ] A collection book: fish, plants, creatures, places, blueprints

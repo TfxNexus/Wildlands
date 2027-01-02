@@ -33,6 +33,8 @@
 			"words": ["Defence +1", "Who hits you takes 4"]},
 		{"id": "knight", "name": "Knight", "pieces": ["steel_helmet", "steel_chestplate", "steel_boots"], "two": {"ward": 2}, "three": {"strength": 3},
 			"words": ["Defence +2", "Damage +3"]},
+		{"id": "smith", "name": "Forge smith", "pieces": ["adamant_helmet", "adamant_chestplate", "adamant_boots"], "two": {"keep_cool": 0.1}, "three": {"ward": 3},
+			"words": ["Keeps you cooler", "Defence +3"]},
 		{"id": "king", "name": "King", "pieces": ["gold_helmet", "gold_chestplate", "gold_boots"], "two": {"luck": 0.15}, "three": {"luck": 0.25, "light": 90},
 			"words": ["More loot", "Much more loot, and it shines"]},
 		{"id": "diver", "name": "Diver", "pieces": ["diving_mask", "diving_helmet", "flippers"], "two": {"air": 30, "swim": 0.15}, "three": {},

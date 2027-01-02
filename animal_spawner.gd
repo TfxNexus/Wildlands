@@ -67,7 +67,7 @@ func region_at(cell: Vector2i) -> String:
 	var regions: CaveRegions = _world.regions_of(cell)
 	if regions == null:
 		return ""
-	return (CaveRegions.DEEP_NAMES if Levels.is_deep(cell) else CaveRegions.NAMES)[regions.at(cell)]
+	return regions.names()[regions.at(cell)]
 
 
 func _process(delta: float) -> void:

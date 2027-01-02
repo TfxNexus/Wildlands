@@ -234,7 +234,7 @@ func _add_row(cell: Vector2i) -> void:
 func _where(cell: Vector2i) -> String:
 	var note := Waypoints.bearing(_here(), cell)
 	if Levels.layer(cell) != Levels.layer(_here()):
-		note += ["", ", in the caves", ", in the Deeps"][-Levels.layer(cell)] if Levels.layer(cell) < 0 else ", above"
+		note += ["", ", in the caves", ", in the Deeps", ", in the Core"][-Levels.layer(cell)] if Levels.layer(cell) < 0 else ", above"
 	if not GameState.found[cell]["been"]:
 		note += ", not visited"
 	elif _world.discoveries.days_left(cell) == 0:

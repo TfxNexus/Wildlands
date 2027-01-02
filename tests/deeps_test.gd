@@ -240,7 +240,7 @@ func _ground_rules() -> void:
 	print("What goes down here")
 	var free := _here() + Vector2i.RIGHT
 	w.set_tile(free, w.T.CAVE_FLOOR)
-	_check(w.building.why_not("mine_shaft", free) == "The rock is too hard here", "no shaft below the Deeps")
+	_check(w.building.why_not("mine_shaft", free) == "", "a shaft can go on to the Core")
 	_check("mine shaft" in w.storeys.stairs_problem(free, "staircase").to_lower(), "no house stairs either")
 	_check(w.building.can_place("campfire", free) and w.building.can_place("wall", free), "a camp and walls are fine")
 	w.inventory.add("campfire", 1)
@@ -253,7 +253,10 @@ func _own_shaft() -> void:
 	print("Your own shaft")
 	var deep := _here()
 	w.creative.change_level(true)
-	_check(w.level == -2, "nothing below")
+	_check(w.level == -3, "the Core is below")
+	w.creative.change_level(false)
+	_check(w.level == -2, "one level up")
+	deep = _here()
 	w.creative.change_level(false)
 	_check(w.level == -1, "one level up")
 	var here := _here()
@@ -301,7 +304,7 @@ func _points(map: Node) -> void:
 	for i in 4:
 		names.append(map.screen._layer.text)
 		map.screen._layer.pressed.emit()
-	_check(names == ["Map: Deeps", "Map: Surface", "Map: Caves", "Map: Deeps"], "the button goes through all three %s" % [names])
+	_check(names == ["Map: Deeps", "Map: Core", "Map: Surface", "Map: Caves"], "the button goes through all four %s" % [names])
 	map.set_full(false)
 
 

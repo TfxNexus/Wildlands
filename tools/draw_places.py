@@ -1,5 +1,5 @@
 """Draws the middle of every place underground (data/cave_places.json): two for each kind of cave and
-each region of the Deeps. All original, sculpted with sculpt_big.py.
+each region of the Deeps and the Core. All original, sculpted with sculpt_big.py.
 
     python tools/draw_places.py            all of them
     python tools/draw_places.py forge      only this one, the others stay
@@ -557,9 +557,72 @@ def hoard(s):
     s.drum((27, -1, 0), 4.6, 3, 2, BRONZE); s.drum((27, -1, 2), 1.4, 1.4, 5, BRONZE); s.drum((27, -1, 6), 2, 4.6, 6, BRONZE)                        # a cup
 
 
+def core_forge(s, lit=False):
+    """A furnace of the people before, as big as a house. `lit`: with a machine heart in it."""
+    fire, warm = (MOLTEN, 0.35) if lit else (SOOT, 0.0)
+    s.box((0, -24, 4), (74, 42, 8), SOOT, None, bricks(12, 8)); s.box((0, -6, 2), (40, 14, 4), IRON, None, grain(0.05))
+    mouth = lambda p: _box(p, (0, -6, 24), (22, 24, 22))
+    s.drum((0, -27, 8), 25, 21, 36, IRON, rings(9, 2, 0.34), flat=0.72, cut=mouth); s.ball((0, -27, 43), (21, 15, 10), RUST, look=grain(0.1))
+    s.ball((0, -18, 20), (11, 8, 9), fire, glow=warm); s.ring((0, -9, 24), 12.5, 2, BRONZE, spin(roll=78))
+    for i in range(8):
+        a = i / 8 * math.tau
+        s.ball((math.cos(a) * 12.5, -7.4, 24 + math.sin(a) * 12.5), 1.5, BRONZE)
+    for side in (-1, 1):
+        s.drum((side * 29, -25, 8), 7, 7, 38, RUST, rings(7, 2, 0.34)); s.ball((side * 29, -25, 46), (7, 7, 4), BRONZE)
+        s.tube([(side * 29, -25, 48), (side * 29, -25, 57), (side * 14, -27, 60), (side * 12, -27, 50)], 2.5, 2.5, BRONZE)
+        s.tube([(side * 29, -18, 15), (side * 20, -12, 15)], 2.2, 2.2, BRONZE)
+        s.box((side * 29, -17.6, 30), (6, 2, 12), SOOT); s.box((side * 29, -16.8, 30), (3, 2, 9), fire, glow=warm)
+    s.drum((0, -29, 50), 8, 6.5, 30, SOOT, rings(8, 2, 0.3)); s.drum((0, -29, 78), 8.4, 8.4, 4, BRONZE)
+    if lit:
+        for x, z in ((-5, 30), (1, 33), (5, 29)):
+            s.tube([(x, -12, 18), (x + 1, -12, z)], 3, 0.5, MOLTEN, lambda q: -q[2] * 0.03 + 0.2, glow=0.5)
+    else:
+        s.ring((0, -12, 21), 4.6, 1.1, BRONZE, spin(roll=80))          # where the heart belongs
+
+
+def obsidian_gate(s):
+    """A door that leads nowhere any more."""
+    s.box((0, -18, 2), (70, 34, 4), OBSIDIAN, None, bricks(13, 9)); s.box((0, -20, 6), (54, 24, 4), OBSIDIAN, None, bricks(13, 9))
+    for side in (-1, 1):
+        s.box((side * 22, -22, 34), (12, 12, 56), OBSIDIAN, None, lambda q: 0.5 * (abs((q[0] - q[2] * 0.35) % 13) < 1.5) - 0.06)
+        s.box((side * 22, -22, 64), (16, 15, 5), OBSIDIAN); s.shard((side * 22, -22, 66), (side * 23, -22, 84), 4.4, OBSIDIAN, 0.1)
+        s.shard((side * 34, -12, 0), (side * 39, -10, 22), 4, OBSIDIAN, 0.1)
+        for z in (20, 34, 48):                                         # signs that still glow
+            s.ball((side * 22, -15.6, z), (2.2, 1, 2.8), VIOLET, glow=0.4)
+    s.box((0, -22, 66), (36, 11, 9), OBSIDIAN, None, lambda q: 0.4 * (abs((q[0] + q[2]) % 15) < 1.5)); s.ball((0, -16, 66), (4, 2, 4), VIOLET, glow=0.35)
+    s.box((0, -25, 34), (33, 1.5, 54), VIOLET, None, lambda q: 0.28 * np_sin(q[0] * 0.35 + np_sin(q[2] * 0.22) * 2.2) - 0.40)
+
+
+def np_sin(v):
+    import numpy as np
+    return np.sin(v)
+
+
+def magma_heart(s):
+    """A hill of cooled lava that still beats."""
+    r = random.Random(33)
+    s.ball((0, -22, 8), (30, 20, 22), MOLTEN, glow=0.15); s.ball((0, -22, 24), (17, 13, 20), MOLTEN, glow=0.2)
+    for i in range(60):
+        a, h = r.uniform(0, math.tau), r.uniform(-0.1, 1.0)
+        w = math.sqrt(max(0.0, 1 - h * h * 0.75))
+        z = 6 + h * 36
+        k = 1 - 0.5 * h
+        s.ball((math.cos(a) * 30 * w * k, -22 + math.sin(a) * 20 * w * k, z), (r.uniform(5, 8), r.uniform(4, 7), r.uniform(4, 7)), CINDER, look=grain(0.16))
+    s.drum((0, -22, 38), 12, 9, 7, CINDER, grain(0.16), cut=lambda p: _drum(p, (0, -22, 45), 6.4, 10)); s.ball((0, -22, 40), (7, 6, 3.4), MOLTEN, glow=0.6)
+    for points in ([(4, -14, 43), (9, -6, 30), (7, -1, 14), (12, 2, 1)], [(-6, -15, 42), (-13, -7, 24), (-11, -2, 8), (-16, 1, 1)]):
+        s.tube(points, 2.2, 3.2, MOLTEN, glow=0.3)
+    rubble(s, 7, 7, (-36, 36, -3, 4), (4, 7), CINDER)
+
+
+OBSIDIAN = ramp("07050e 120d22 211a3c 372d60 6a5ca6 e0d6ff")
+MOLTEN = ramp("3a0f12 86200f c8420f ee7418 ffb03a ffe48c")
+VIOLET = ramp("2a0f4a 5a2490 9440cc c87cf0 eebcff fff0ff")
+CINDER = ramp("120c12 2a1c20 46302f 654842 8a6858 b8927a")
+
 PLACES = {"mine": mine, "forge": forge, "tent": tent, "nest": nest, "ice_ship": ice_ship, "ice_altar": ice_altar, "tomb": tomb, "market": market, "hut": hut,
           "toadstool": toadstool, "crates": crates, "wreck": wreck, "shroom_house": shroom_house, "spring": spring, "shelves": shelves, "geode": geode,
-          "lighthouse": lighthouse, "bones": bones, "throne": throne, "hoard": hoard}
+          "lighthouse": lighthouse, "bones": bones, "throne": throne, "hoard": hoard,
+          "core_forge": core_forge, "core_forge_lit": lambda s: core_forge(s, True), "obsidian_gate": obsidian_gate, "magma_heart": magma_heart}
 
 
 def draw(name):

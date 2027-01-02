@@ -42,7 +42,8 @@
 			"steel": ["222c46", "3a4a6c", "5a7098", "88a0c4", "c8daf0"],
 			"silver": ["5c5878", "8a88a8", "b6b6d0", "dcdcee", "ffffff"],
 			"gold": ["7a3f10", "b8701a", "e8a428", "ffd352", "fff4b0"],
-			"deep": ["2a1048", "4a1e78", "7434a8", "a85cd4", "e4a8f8"]
+			"nightsteel": ["2a1048", "4a1e78", "7434a8", "a85cd4", "e4a8f8"],
+			"adamant": ["0c3638", "145e5a", "28988a", "5cccb4", "c4fae2"]
 		}},
 		{"id": "fibre", "shapes": ["thread", "cloth", "tunic"], "materials": {
 			"plant": ["33501c", "527c2a", "78a63e", "a4cc62", "d4f09c"],
@@ -64,5 +65,5 @@
 		}}
 	],
 	"_ores": "metals you find in rock",
-	"ores": ["copper", "tin", "iron", "silver", "gold", "deep"]
+	"ores": ["copper", "tin", "iron", "silver", "gold", "nightsteel", "adamant"]
 }

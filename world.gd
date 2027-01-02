@@ -81,6 +81,7 @@ var cave_ins: CaveIns
 var minimap: Minimap
 var regions: CaveRegions      # what the caves look like; null on old islands
 var deep_regions: CaveRegions
+var core_regions: CaveRegions
 var survival: Survival
 var stats_screen: StatsScreen
 var building: Building
@@ -142,6 +143,7 @@ func regions_of(cell: Vector2i) -> CaveRegions:
 	match Levels.of(cell):
 		Levels.CAVES: return regions
 		Levels.DEEPS: return deep_regions
+		Levels.CORE: return core_regions
 	return null
 
 
@@ -208,6 +210,7 @@ func _ready() -> void:
 		heights = map.generator.heights
 		regions = CaveRegions.new(self)
 		deep_regions = CaveRegions.new(self, Levels.DEEPS)
+		core_regions = CaveRegions.new(self, Levels.CORE)
 		map.spawn = map.find_spawn()
 	else:
 		heights = Heights.new(null, world_seed, GameState.world_gen)
@@ -288,6 +291,7 @@ func _ready() -> void:
 	craft_menu.near_anvil = survival.near_anvil
 	craft_menu.near_pot = survival.near_pot
 	craft_menu.near_oven = survival.near_oven
+	craft_menu.near_core_forge = survival.near_core_forge
 	craft_menu.setup(inventory)
 	craft_menu.toggled.connect(_on_craft_menu_toggled)
 	craft_menu.craft_requested.connect(_actions.craft)
@@ -612,11 +616,11 @@ func cover_at(cell: Vector2i) -> int:
 	return data.cover(heights.real(cell))
 
 
-## Grows with days survived and islands reached, and is higher in the Deeps.
+## Grows with days survived and islands reached, and is higher in the Deeps and the Core.
 func difficulty_level() -> int:
 	if creative != null and creative.danger >= 0:
 		return creative.danger
-	return Difficulty.level(clock.day, GameState.island) + (int(Balance.num("deeps", "harder")) if level <= Levels.DEEPS else 0)
+	return Difficulty.level(clock.day, GameState.island) + (int(Balance.num("deeps", "harder" if level == Levels.DEEPS else "core")) if level <= Levels.DEEPS else 0)
 
 
 ## The tile that was generated here, before any changes.
@@ -826,12 +830,13 @@ func can_stand(world_pos: Vector2, minds_rocks: bool = true) -> bool:
 
 ## Slimes and animals can't use doors.
 func is_open_to_creatures(world_pos: Vector2) -> bool:
-	return is_walkable(world_pos) and heights.creatures_fit(world_to_cell(world_pos)) and not TileDefs.is_door(get_tile(world_to_cell(world_pos)))
+	return is_walkable(world_pos) and heights.creatures_fit(world_to_cell(world_pos)) and not TileDefs.is_door(get_tile(world_to_cell(world_pos))) \
+		and not TileDefs.get_def(get_tile(world_to_cell(world_pos))).has("deadly")
 
 
 ## Open ground outdoors, away from campfires.
 func can_spawn_at(cell: Vector2i) -> bool:
-	return is_open(cell) and heights.creatures_fit(cell) and not TileDefs.is_door(get_tile(cell)) \
+	return is_open(cell) and heights.creatures_fit(cell) and not TileDefs.is_door(get_tile(cell)) and not TileDefs.get_def(get_tile(cell)).has("deadly") \
 		and not in_safe_zone(cell_to_world(cell)) and not works.is_lit(cell) and not building.is_enclosed(cell)
 
 

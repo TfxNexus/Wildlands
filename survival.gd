@@ -59,7 +59,9 @@ func ambient() -> float:
 	if rules["biomes"].has(biome):
 		_biome = biome
 	var here: Dictionary = rules["biomes"][_biome]
-	var temp: float = float(here["day"]) - float(here["night_drop"]) * CampfireLights.darkness(_world.clock.plain) \
+	var deep: Dictionary = rules["core"] if _world.level == Levels.CORE else {}   # by region, far too hot without help
+	var day := float(deep[_world.animals.region_at(_world.world_to_cell(_world.player.position))]) if not deep.is_empty() else float(here["day"])
+	var temp: float = day - float(here["night_drop"]) * CampfireLights.darkness(_world.clock.plain) \
 		- float(rules["height_drop"]) * _world.heights.at(_world.world_to_cell(_world.player.position))
 	for id: String in GameState.equipment.values():
 		temp += ItemDefs.value(id, "insulation")
@@ -109,6 +111,11 @@ func _in_kitchen(tile: int) -> bool:
 ## A furnace within a couple of tiles, or anywhere in your workshop.
 func near_furnace() -> bool:
 	return _near(_world.T.FURNACE) or _world.rooms.here("workshop") or _world.landmarks.places.is_at("work")
+
+
+## The woken forge of the people before (caves.gd): nothing else melts the metals of the Core.
+func near_core_forge() -> bool:
+	return _near(TileDefs.id_of("CORE_FORGE_LIT"))
 
 
 func near_anvil() -> bool:

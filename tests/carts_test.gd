@@ -269,7 +269,7 @@ func _lift() -> void:
 	w.lifts.carry(Vector2.ZERO, STEP)
 	w.lifts.carry(Vector2.DOWN, STEP)
 	_check(w.level == -2 and w.player.carried == null, "the Deeps")
-	_check(w.building.why_not("lift", low) == "The rock is too hard here", "no further")
+	_check(w.building.why_not("lift", Levels.on(low, -3)) == "The rock is too hard here", "no further than the Core")
 	w.lifts.interact(low)
 	_check(w.level == -1, "up again")
 	w.lifts.interact(mid)

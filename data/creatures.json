@@ -48,5 +48,14 @@
 	{"id": "fire_crab", "isle": "fire isles", "biome": "isle", "hp": 13, "wander": 10, "speed": 34, "behaviour": "chase", "range": 70, "damage": 14, "shadow": 18, "reach": 14, "glow": [30, "ff9040"]},
 	{"id": "bandit", "biome": "camp", "hp": 12, "wander": 14, "speed": 44, "behaviour": "chase", "range": 84, "damage": 11, "shadow": 14, "reach": 20},
 	{"id": "wisp", "region": "Buried city", "biome": "cave", "hp": 8, "wander": 18, "speed": 34, "behaviour": "spit", "range": 120, "damage": 9, "shadow": 12, "reach": 13, "night": true, "shot": "66e6d2", "glow": [48, "86f0da"]},
-	{"id": "grave_hound", "region": "Buried city", "biome": "cave", "hp": 10, "wander": 20, "speed": 60, "behaviour": "chase", "range": 100, "damage": 12, "shadow": 22, "reach": 22, "night": true, "body": [14, 6]}
+	{"id": "grave_hound", "region": "Buried city", "biome": "cave", "hp": 10, "wander": 20, "speed": 60, "behaviour": "chase", "range": 100, "damage": 12, "shadow": 22, "reach": 22, "night": true, "body": [14, 6]},
+	{"id": "ember_hound", "region": "Magma fields", "biome": "cave", "hp": 20, "wander": 20, "speed": 66, "behaviour": "chase", "range": 110, "damage": 18, "shadow": 22, "reach": 22, "body": [14, 6], "glow": [46, "ff8a3c"]},
+	{"id": "magma_slug", "region": "Magma fields", "biome": "cave", "hp": 24, "wander": 5, "speed": 14, "behaviour": "spit", "range": 110, "damage": 15, "shadow": 18, "reach": 13, "shot": "ff9a3c", "glow": [44, "ff7a34"]},
+	{"id": "cinder_bat", "region": "Magma fields", "biome": "cave", "hp": 9, "wander": 30, "speed": 70, "behaviour": "chase", "range": 100, "damage": 13, "shadow": 10, "reach": 12, "glow": [30, "ff8a3c"]},
+	{"id": "obsidian_golem", "region": "Obsidian halls", "biome": "cave", "hp": 44, "wander": 8, "speed": 28, "behaviour": "chase", "range": 80, "damage": 26, "shadow": 28, "reach": 22, "sleeps": 44, "heavy": true},
+	{"id": "glass_crawler", "region": "Obsidian halls", "biome": "cave", "hp": 18, "wander": 12, "speed": 46, "behaviour": "chase", "range": 70, "damage": 16, "shadow": 18, "reach": 14},
+	{"id": "shade", "region": "Obsidian halls", "biome": "cave", "hp": 14, "wander": 18, "speed": 44, "behaviour": "spit", "range": 120, "damage": 14, "shadow": 12, "reach": 13, "night": true, "shot": "c87cf0", "glow": [46, "a45cf0"]},
+	{"id": "sentinel", "region": "Silent foundry", "biome": "cave", "hp": 22, "wander": 14, "speed": 36, "behaviour": "spit", "range": 140, "damage": 16, "shadow": 14, "reach": 14, "shot": "ffb03a", "glow": [40, "ff9a50"]},
+	{"id": "automaton", "region": "Silent foundry", "biome": "cave", "hp": 40, "wander": 10, "speed": 38, "behaviour": "chase", "range": 90, "damage": 24, "shadow": 24, "reach": 21, "sleeps": 44, "heavy": true},
+	{"id": "clockwork_beetle", "region": "Silent foundry", "biome": "cave", "hp": 10, "wander": 14, "speed": 54, "behaviour": "flee", "range": 44, "damage": 0, "shadow": 14, "reach": 13}
 ]

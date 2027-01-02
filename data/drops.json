@@ -129,6 +129,74 @@
 			{"item": "hide", "min": 1, "max": 1, "chance": 0.6, "rarity": "common"},
 			{"item": "silver_ore", "min": 1, "max": 2, "chance": 0.5, "rarity": "common"}
 		],
+		"ember_hound": [
+			{"item": "coal", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "thick_hide", "min": 1, "max": 1, "chance": 0.6, "rarity": "common"}
+		],
+		"magma_slug": [
+			{"item": "gel", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},
+			{"item": "coal", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"},
+			{"item": "ruby_rough", "min": 1, "max": 1, "chance": 0.2, "rarity": "uncommon"}
+		],
+		"cinder_bat": [
+			{"item": "coal", "min": 1, "max": 1, "chance": 0.8, "rarity": "common"},
+			{"item": "hide", "min": 1, "max": 1, "chance": 0.4, "rarity": "common"}
+		],
+		"obsidian_golem": [
+			{"item": "obsidian", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "nightsteel_ore", "min": 1, "max": 2, "chance": 0.35, "rarity": "uncommon"},
+			{"item": "emerald_rough", "min": 1, "max": 1, "chance": 0.2, "rarity": "rare"}
+		],
+		"glass_crawler": [
+			{"item": "obsidian", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "crystal", "min": 1, "max": 2, "chance": 0.4, "rarity": "common"}
+		],
+		"shade": [
+			{"item": "silk", "min": 1, "max": 3, "chance": 0.8, "rarity": "common"},
+			{"item": "nightsteel_ore", "min": 1, "max": 1, "chance": 0.3, "rarity": "uncommon"}
+		],
+		"sentinel": [
+			{"item": "old_gear", "min": 1, "max": 2, "chance": 1.0, "rarity": "common"},
+			{"item": "wire", "min": 1, "max": 3, "chance": 0.6, "rarity": "common"},
+			{"item": "machine_heart", "min": 1, "max": 1, "chance": 0.06, "rarity": "rare"}
+		],
+		"automaton": [
+			{"item": "old_gear", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "steel_ingot", "min": 1, "max": 2, "chance": 0.7, "rarity": "common"},
+			{"item": "machine_heart", "min": 1, "max": 1, "chance": 0.15, "rarity": "rare"}
+		],
+		"clockwork_beetle": [
+			{"item": "old_gear", "min": 1, "max": 1, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ingot", "min": 1, "max": 1, "chance": 0.15, "rarity": "uncommon"}
+		],
+		"magma_fields_chest": [
+			{"item": "adamant_ingot", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"},
+			{"item": "steel_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ingot", "min": 2, "max": 4, "chance": 0.9, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 3, "chance": 0.9, "rarity": "common"},
+			{"item": "cinder_melon", "min": 1, "max": 3, "chance": 0.9, "rarity": "common"},
+			{"item": "ruby_rough", "min": 1, "max": 3, "chance": 0.7, "rarity": "uncommon"},
+			{"item": "machine_heart", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"}
+		],
+		"obsidian_halls_chest": [
+			{"item": "adamant_ingot", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"},
+			{"item": "steel_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ingot", "min": 2, "max": 4, "chance": 0.9, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 3, "chance": 0.9, "rarity": "common"},
+			{"item": "cinder_melon", "min": 1, "max": 3, "chance": 0.9, "rarity": "common"},
+			{"item": "obsidian", "min": 2, "max": 5, "chance": 1.0, "rarity": "common"},
+			{"item": "nightsteel_ingot", "min": 1, "max": 2, "chance": 0.35, "rarity": "rare"},
+			{"item": "machine_heart", "min": 1, "max": 1, "chance": 0.25, "rarity": "rare"}
+		],
+		"silent_foundry_chest": [
+			{"item": "adamant_ingot", "min": 1, "max": 2, "chance": 0.6, "rarity": "common"},
+			{"item": "steel_ingot", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
+			{"item": "gold_ingot", "min": 2, "max": 4, "chance": 0.9, "rarity": "common"},
+			{"item": "salve", "min": 1, "max": 3, "chance": 0.9, "rarity": "common"},
+			{"item": "cinder_melon", "min": 1, "max": 3, "chance": 0.9, "rarity": "common"},
+			{"item": "old_gear", "min": 3, "max": 6, "chance": 1.0, "rarity": "common"},
+			{"item": "machine_heart", "min": 1, "max": 1, "chance": 0.7, "rarity": "uncommon"}
+		],
 		"granite_caves_chest": [
 			{"item": "torch", "min": 2, "max": 4, "chance": 1.0, "rarity": "common"},
 			{"item": "iron_ingot", "min": 1, "max": 3, "chance": 1.0, "rarity": "common"},

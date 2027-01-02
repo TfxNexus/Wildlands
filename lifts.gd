@@ -1,6 +1,6 @@
 class_name Lifts
 extends RefCounted
-## Lifts between levels (2.7, D-124): from the surface to the caves and on to the Deeps, up as well
+## Lifts between levels (2.7, D-124): from the surface to the caves, the Deeps and the Core, up as well
 ## as down. You build one from above, and it digs its own station below: LIFT is a station with
 ## a shaft under it, LIFT_END the lowest one. Build on that one to go a level deeper.
 ## You ride it by hand. With power it also takes goods: what a conveyor or hopper puts in comes out
@@ -35,7 +35,7 @@ func _is_top(cell: Vector2i) -> bool:
 func problem(cell: Vector2i) -> String:
 	if _world.map == null:
 		return "There are no caves below this island"
-	if Levels.is_deep(cell):
+	if Levels.is_core(cell):
 		return "The rock is too hard here"
 	if Levels.of(cell) > 0:
 		return "Not inside a hill or upstairs"
@@ -121,4 +121,4 @@ func _ride(cell: Vector2i, by: int) -> void:
 	_world.audio.play("chop")
 	_world.caves.arrive(Levels.on(cell, to) + Vector2i.DOWN)
 	var waits: bool = not GameState.machines.get(Levels.on(cell, to), {}).get("out", []).is_empty()
-	_world.hud.toast(["The surface", "The caves", "The Deeps"][-to] + (". Goods wait in the lift: put a chest or conveyor beside it" if waits else ""), 3.5 if waits else 2.0)
+	_world.hud.toast(["The surface", "The caves", "The Deeps", "The Core"][-to] + (". Goods wait in the lift: put a chest or conveyor beside it" if waits else ""), 3.5 if waits else 2.0)

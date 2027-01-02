@@ -329,7 +329,7 @@ func _move_near(cell: Vector2i) -> void:
 				if maxi(absi(x), absi(y)) != reach:
 					continue
 				var at: Vector2i = _world.heights.real(cell + Vector2i(x, y))
-				if _world.in_bounds(at) and _world.is_open(at):
+				if _world.in_bounds(at) and _world.is_open(at) and not TileDefs.get_def(_world.get_tile(at)).has("deadly"):
 					_world.level = Levels.of(at)
 					_world.player.position = _world.cell_to_world(at)
 					return
@@ -387,12 +387,12 @@ static func biomes() -> Array[String]:
 ## Every kind of place, on the surface and below.
 static func sites() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + SurfacePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "cracked rock", "reef", "sunken ship", "sea floor", "sea rocks", Beacons.KIND, "current"] + IslandChains.NAMES)
+	found.assign(Landmarks.FOOTPRINT.keys() + CaveGenerator.PLACES.keys() + CavePlaces.ids() + SurfacePlaces.ids() + ["hillside", "river cave", "waterfall", "hill", "peak", "deep shaft", "core shaft", "cracked rock", "reef", "sunken ship", "sea floor", "sea rocks", Beacons.KIND, "current"] + IslandChains.NAMES)
 	for one: Dictionary in Homes.people()["people"]:
 		found.append(String(one["id"]) + "'s home")
 	found.append("village")
 	found.append_array(CUTS.keys())
-	for region in CaveRegions.NAMES + CaveRegions.DEEP_NAMES:
+	for region in CaveRegions.NAMES + CaveRegions.DEEP_NAMES + CaveRegions.CORE_NAMES:
 		found.append(region.to_lower())
 	return found
 
@@ -478,7 +478,7 @@ func _find_below(kind: String) -> bool:
 
 ## In front of the nearest one of the places that belong to a region.
 func _find_place(id: String) -> bool:
-	var here := Levels.on(_above(), Levels.DEEPS if CavePlaces.def_of(id)["region"] in CaveRegions.DEEP_NAMES else Levels.CAVES)
+	var here := Levels.on(_above(), CaveRegions.level_of(CavePlaces.def_of(id)["region"]))
 	var place: Dictionary = {} if _world.map == null else _world.map.generator.places_of(here).nearest(id, here, PLACE_RINGS)
 	if place.is_empty():
 		_world.hud.toast("None here. New worlds have them")
@@ -494,7 +494,7 @@ func _find_place(id: String) -> bool:
 	return true
 
 
-## The nearest cave or part of the Deeps of a kind, a place in the names of its level.
+## The nearest cave or part of the Deeps or the Core of a kind, a place in the names of its level.
 func _find_region(kind: int, regions: CaveRegions, level: int) -> bool:
 	var here := _above()
 	for ring in range(2, SEARCH_REACH / 12 if regions != null else 0):
@@ -587,17 +587,17 @@ func _find_isles(kind: String) -> bool:
 	return true
 
 
-## Beside the nearest shaft from the caves to the Deeps.
-func _find_shaft() -> bool:
-	var here := Levels.on(_above(), Levels.CAVES)
+## Beside the nearest shaft from the caves to the Deeps, or from there to the Core.
+func _find_shaft(to_core: bool = false) -> bool:
+	var here := Levels.on(_above(), Levels.DEEPS if to_core else Levels.CAVES)
 	var best: Variant = null
 	if _world.map != null:
 		for step in BuildTools.filled(Rect2i(-3, -3, 7, 7)):
-			var shaft: Variant = _world.map.generator.shaft_in(DeepGenerator.region_of(here) + step)
+			var shaft: Variant = _world.map.generator.core_shaft_in(CoreGenerator.shaft_region(here) + step) if to_core else _world.map.generator.shaft_in(DeepGenerator.region_of(here) + step)
 			if shaft != null and (shaft - here).length() > 4.0 and (best == null or (shaft - here).length() < (best - here).length()):
 				best = shaft
 	if best == null:
-		_world.hud.toast("No shaft found. You can build one from the caves")
+		_world.hud.toast("No shaft found. You can build one from the %s" % ("Deeps" if to_core else "caves"))
 		return false
 	teleport(best + Vector2i.DOWN)
 	return true
@@ -634,14 +634,16 @@ func find_site(type: String) -> bool:
 		return _find_region(CaveRegions.kind_named(type), _world.regions, Levels.CAVES)
 	if CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES) >= 0:
 		return _find_region(CaveRegions.kind_named(type, CaveRegions.DEEP_NAMES), _world.deep_regions, Levels.DEEPS)
+	if CaveRegions.kind_named(type, CaveRegions.CORE_NAMES) >= 0:
+		return _find_region(CaveRegions.kind_named(type, CaveRegions.CORE_NAMES), _world.core_regions, Levels.CORE)
 	if CUTS.has(type):
 		return _find_cut(CUTS[type])
 	if type in ["reef", "sunken ship", "sea floor", "sea rocks", Beacons.KIND, "current"]:
 		return _find_seabed(type)
 	if type in IslandChains.NAMES:
 		return _find_isles(type)
-	if type == "deep shaft":
-		return _find_shaft()
+	if type in ["deep shaft", "core shaft"]:
+		return _find_shaft(type == "core shaft")
 	if type == "cracked rock":
 		return _find_cracks()
 	if type == "hill" or type == "peak":

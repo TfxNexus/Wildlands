@@ -15,7 +15,8 @@ const TURN := 0.9         # seconds each kind is shown when any will do
 const GOOD := Color("9be08a")
 ## How a recipe's "near" is called, and the item you place to get one.
 const STATIONS := {"fire": ["Campfire", "campfire"], "furnace": ["Furnace", "furnace"], "anvil": ["Anvil", "anvil"],
-	"pot": ["Cooking pot", "cooking_pot"], "oven": ["Oven", "oven"]}
+	"pot": ["Cooking pot", "cooking_pot"], "oven": ["Oven", "oven"],
+	"core_forge": ["Ancient forge", "machine_heart"]}
 
 ## Returns true if a station (a key of STATIONS) is close enough.
 var is_near := Callable()

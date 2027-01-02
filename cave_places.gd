@@ -1,6 +1,6 @@
 class_name CavePlaces
 extends RefCounted
-## The special places of every kind of cave and every region of the Deeps (2.7, D-122). What they
+## The special places of every kind of cave and every region of the Deeps and the Core (2.7, D-122). What they
 ## are is in data/cave_places.json: rows of letters, with KEY for what they mean. Like all land they
 ## come from the seed alone. Places with rooms have a "blueprint" instead of rows: one of
 ## data/cave_blueprints.json, the same files that the creative panel makes (blueprint.gd, D-123).
@@ -16,13 +16,15 @@ const CHEST := "C"
 ## A space leaves the cave as it is. X is the place's own thing, % the rest of the room it takes up.
 const KEY := {".": "CAVE_FLOOR", "g": "CAVE_FLOOR", "%": "PLACE_PART", "C": "CAVE_CHEST", "W": "CAVE_WALL", "#": "SUPPORT", "O": "OLD_PILLAR",
 	"L": "CITY_LAMP", "G": "GLOWCAP", "*": "CRYSTAL", "S": "CRYSTAL_SPIRE", "w": "WATER", "T": "GREAT_TOADSTOOL", "t": "TABLE", "s": "STOOL", "h": "CHAIR",
-	"b": "BARREL", "u": "CUPBOARD", "k": "BOOKSHELF", "e": "BED", "f": "FURNACE", "a": "ANVIL"}
+	"b": "BARREL", "u": "CUPBOARD", "k": "BOOKSHELF", "e": "BED", "f": "FURNACE", "a": "ANVIL",
+	"E": "OLD_ENGINE", "P": "OLD_PRESS", "j": "SCRAP_HEAP", "l": "CORE_LAMP", "I": "OBSIDIAN_SPIRE", "R": "GLOWING_ROCK", "M": "MAGMA"}
 const PLANT := "p"           # the plant of the region, and its ore
 const ORE := "o"
 
 static var _all: Array = []
 static var _plans := {}      # blueprint -> {"size", "tops": spot -> tile name, "covers": spot -> type}
 
+var always := false          # also in worlds from before there were places
 var _seed: int
 var _names: Array[String]    # of the regions on this level
 var _region_at: Callable     # cell -> a place in _names
@@ -129,7 +131,7 @@ static func tile_for(id: String, letter: String, plant: String, ore: String) -> 
 
 ## The place in an area: {"def", "at": its corner}, or {}.
 func in_area(area: Vector2i) -> Dictionary:
-	if CaveGenerator.rules < Chasms.GEN:
+	if CaveGenerator.rules < Chasms.GEN and not always:
 		return {}
 	if not _known.has(area):
 		_known[area] = {}   # what is asked while looking for it finds nothing

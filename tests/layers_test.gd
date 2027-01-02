@@ -61,6 +61,8 @@ func _run() -> void:
 	screen._layer.pressed.emit()
 	_check(screen._layer.text == "Map: Deeps" and Levels.is_deep(Vector2i(screen.view.centre)), "then the Deeps")
 	screen._layer.pressed.emit()
+	_check(screen._layer.text == "Map: Core" and Levels.is_core(Vector2i(screen.view.centre)), "then the Core")
+	screen._layer.pressed.emit()
 	_check(screen._layer.text == "Map: Surface" and not Levels.is_cave(Vector2i(screen.view.centre)), "and can show the surface")
 
 	SaveSystem.delete()

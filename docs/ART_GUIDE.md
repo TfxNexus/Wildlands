@@ -63,7 +63,10 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../calling_stone.png` | 48×64 | `tools/draw_boss_prizes.py`, with the icons of the prizes |
 | `../creatures/kraken.png`, `kraken_arm.png` | 15×3 cells | As other creatures; "die" is sinking, and played backwards it is coming up. `tools/draw_isle_creatures.py` |
 | `../shoal.png` | 64×272 | Pale sand under water, laid out like `water.png` (run it again when the deep patches there change). `tools/draw_seabed.py` |
-| `../cave_plants.png` | 96×288 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
+| `core_rock.png`, `core_region_rock.png`, `../core_region_floor.png` | as `cave_rock.png`, one or two times | The Core: magma fields, then obsidian and foundry (`draw_core.py`, which also adds row 19 of `ground.png` and rows 11 and 12 of `veins.png`: adamant, nightsteel) |
+| `../core_things.png` | 432×64 | 48×64 cells, the tile at the bottom in the middle: two glowing rocks, two obsidian spires, engine, press, lamp, scrap, shaft (`draw_core.py`) |
+| `../magma.png` | 256×256 | Not a picture: 16 px tiles for `magma.gdshader`. Red is the distance to the shore, green marks a shore above. Column: magma to the N, E, S, W; row: to the NE, SE, SW, NW (`draw_core.py`) |
+| `../cave_plants.png` | 96×384 | 32 px cells, the tile at (8, 16). Three pictures across, a row per plant (`draw_cave_plants.py`, which also makes their icons) |
 | `../prison.png` | 32×32 | 16×32 px cells: a piece of prison bars that joins its neighbours, an open cell door (`draw_prison.py`) |
 | `../carts.png` | 128×64 | 32 px cells. Rows: mine cart, chest cart. Columns: across, up and down, then their near sides that go over the rider (`draw_mine_things.py`) |
 | `../lift.png` | 48×72 | a station of the lift, its tile at the bottom in the middle (`draw_mine_things.py`) |
@@ -74,7 +77,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../fishing_boat.png` | 4 × 2 cells of 64×32 px | Above what is behind the fisher, below what is in front; at rest, then three strokes of the oar (`draw_small_life.py`) |
 | `../sail.png` | 96×48 | the sail of the raft going down, up and right; the mast stands 4 px above the lower edge |
 | `../cracks.png` | 96×96 | 24 px cells over `cave_rock.png`: one see-through crack network, 4 across and 2 down; rows 0-1 solid rock, 2-3 a face (`draw_cracks.py`) |
-| `../rubble.png` | 128×320 | 32 px cells: 3 heaps and a falling stone, a row for each kind of cave, then each region of the Deeps (`draw_cracks.py`) |
+| `../rubble.png` | 128×416 | 32 px cells: 3 heaps and a falling stone, a row for each kind of cave, then each region of the Deeps and the Core (`draw_cracks.py`) |
 | `../cave_places.png` | 1920×96 | 96×96 px cells, the tile at the bottom in the middle: the big thing of each special place underground, in the order of `PLACES` in `draw_places.py`, which sculpts them with `sculpt_big.py` (boxes, tubes, balls, crystals; light from the top left, six colours per material) |
 | `../deep_things.png` | 480×64 | 48×64 px cells, the tile at the bottom in the middle: crystals ×3, crystal spires ×2, giant glowcaps ×2, old pillars ×2, city lamp (`draw_deep_things.py`). Crystals are clean prisms with three faces and one bright ridge, soft blue and lilac, standing in rock; nothing floats |
 | `../region_floor.png` | 896×80 | Rows like those of `ground.png`, same order |
@@ -152,7 +155,7 @@ Since 1.7 the game loads these from `pack/`, not the script-drawn versions above
 |---|---|
 | `walls.png`, `furniture.png`, `floor.png`, `props.png`, `structures.png` | Same layout as the script-drawn sheet of the same name |
 | `cave_rock.png` | 768×384, 24 px cells: cave rock for every set of rock neighbours. The set is a number (1 N, 2 E, 4 S, 8 W, 16 NE, 32 SE, 64 SW, 128 NW; a corner only counts when both sides beside it do). Column = number % 16, row = number / 16; the right half is the same for odd columns of the map. 47 are used |
-| `veins.png` | 24 px cells drawn over the rock. Rows: copper, coal, iron, gold, tin, silver, quartz, amber, ruby, sapphire, emerald. Columns: two for the face of a wall, four for the top of the rock (`draw_rock.py`) |
+| `veins.png` | 24 px cells drawn over the rock. Rows: copper, coal, iron, gold, tin, silver, quartz, amber, ruby, sapphire, emerald, adamant, nightsteel. Columns: two for the face of a wall, four for the top of the rock (`draw_rock.py`) |
 | `ore_glow.png` | 80 px cells, one per ore: the rock around it, faintly lit. Laid over the 25 tiles around the ore, only on solid rock |
 | `cave.png` | 24 px cells: columns 0-6 no longer used, then ladder, furnace ×2, torch ×2, anvil, cave chest closed and open, mine support, crystal (no longer used, see `deep_things.png`) |
 

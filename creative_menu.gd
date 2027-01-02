@@ -11,7 +11,7 @@ const TABS := ["Things", "Build", "Life", "World", "Go", "Tests", "You"]
 const KINDS := {
 	"Things": ["All", "Starred", "Tools", "Wear", "Food", "Build", "Home", "Other"],
 	"Build": ["All", "Starred", "Ground", "Nature", "Caves", "Hazards", "Floors", "Walls", "Home", "Camp"],
-	"Life": ["All", "Starred", "Night", "Land", "Caves", "Deeps", "Water", "People", "Bosses"],
+	"Life": ["All", "Starred", "Night", "Land", "Caves", "Deeps", "Core", "Water", "People", "Bosses"],
 }
 const PACES := {"Stopped": 0.0, "Slow": 0.25, "Normal": 1.0, "Fast": 6.0, "Very fast": 30.0}
 const GROWTHS := {"Stopped": 0.0, "Normal": 1.0, "10x": 10.0, "100x": 100.0}
@@ -620,7 +620,7 @@ static func creatures(world: Node2D) -> Array:
 	var all := Families.ids().map(func(id: String) -> Array: return [id, Families.name_of(id), "Night"])
 	all.append_array([["raider", "Raider", "Night"], ["raid_chief", "Raid chief", "Night"]])
 	for def: Dictionary in ItemDefs.load_json(AnimalSpawner.PATH):
-		all.append([def["id"], String(def["id"]).capitalize(), ("Deeps" if def.get("region", "") in CaveRegions.DEEP_NAMES else "Caves") if def["biome"] == "cave" else "Land"])
+		all.append([def["id"], String(def["id"]).capitalize(), ["Land", "Caves", "Deeps", "Core"][maxi(1, -CaveRegions.level_of(def.get("region", "")))] if def["biome"] == "cave" else "Land"])
 	for def: Dictionary in WaterLife.defs():
 		all.append([def["id"], String(def["id"]).capitalize(), "Water"])
 	for def: Dictionary in SmallLife.kinds():

@@ -27,7 +27,7 @@ The world has seven levels, from -3 to 3. A hill is solid ground up to its top. 
 | 0 | Ground, water surface, inside of hills | Houses, roads |
 | -1 | Caves, also under the sea (the seabed you dive to belongs to level 0, D-147) | Cellars, mines |
 | -2 | Deeps | Deep bases, lifts |
-| -3 | The Core | Late game |
+| -3 | The Core | Late game (built, D-165) |
 
 ## 2. How you move between levels
 
@@ -90,7 +90,7 @@ Built in 2.5 (D-099): hillside cave, sinkhole, hollow tree, crevasse, well, mine
 |---|---|---|
 | -1 Caves | Root caves, ice caves, sandstone halls, fungus bogs, sea caves, granite caves | Close, damp, first ores. A torch is enough |
 | -2 Deeps | Glowcap forest, crystal fields, sunless sea, buried city | Huge and strange, lit by its own plants. Needs a base camp |
-| -3 the Core | Magma fields, obsidian halls, ancient machines | Hostile. Needs prepared gear |
+| -3 the Core | Magma fields, obsidian halls, ancient machines | Hostile. Needs prepared gear. Built (D-165) |
 
 Each region needs, before it counts as finished: floor and wall set, two decorations, one plant, one ore, three creatures, two places, a light colour and a sound.
 

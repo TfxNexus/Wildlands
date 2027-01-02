@@ -91,7 +91,7 @@ func _run() -> void:
 	for def: Dictionary in ItemDefs.load_json("res://data/creatures.json"):
 		if def.get("night", false):
 			night.append(def["id"])
-	_check(night == ["bat", "spider", "wisp", "grave_hound"], "so do bats, spiders and the dead of the city")
+	_check(night == ["bat", "spider", "wisp", "grave_hound", "shade"], "so do bats, spiders, the dead of the city and shades")
 
 	SaveSystem.delete()
 	print("RESULT: %s" % ("PASS" if _failed == 0 else "FAIL (%d)" % _failed))

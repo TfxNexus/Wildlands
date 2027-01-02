@@ -217,6 +217,8 @@ func secondary() -> bool:
 	elif id in ["water", "waterskin", "jug"]:
 		if _world.get_tile(cell) == _world.T.WATER:
 			_world._gathering.interact()
+		elif _world.get_tile(cell) == TileDefs.id_of("MAGMA"):
+			_world.caves.cool(cell)
 		else:
 			_world.survival.drink()
 	elif ItemDefs.heal_value(id) > 0.0:

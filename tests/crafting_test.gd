@@ -165,10 +165,10 @@ func _run() -> void:
 	await _frames()
 	_key(KEY_S)
 	await _frames()
-	_check(menu._chosen == menu._cards[menu.ACROSS]["recipe"], "S goes down")
+	_check(menu._chosen == menu._cards[menu.across]["recipe"], "S goes down")
 	_key(KEY_D)
 	await _frames()
-	_check(menu._chosen == menu._cards[menu.ACROSS + 1]["recipe"], "D goes right")
+	_check(menu._chosen == menu._cards[menu.across + 1]["recipe"], "D goes right")
 	await _click(menu._root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool:
 		return b.has_meta("about") and (b.get_meta("about") as Callable).call() == "Close")[0])
 	_check(not menu.is_open and not w.player.locked and w.hud._held.visible == (inv.held() != ""), "the cross closes it")

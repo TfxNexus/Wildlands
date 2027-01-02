@@ -1,4 +1,4 @@
-"""Draws the creatures of the caves and the Deeps, two or three for each region, and the bandits of
+"""Draws the creatures of the caves, the Deeps and the Core, two or three for each region, and the bandits of
 the surface (original art).
 
     python tools/draw_cave_creatures.py            all of them
@@ -48,6 +48,9 @@ NEW = {
     "raidhood": "161c30 2a3858 3e5480 5c78a6 86a2c6 b8cce0", "raidcoat": "1e1a22 3a3240 564a58 746672 968894 bcb0b8", "raidplate": "24262e 4a505e 6e7686 949cac bcc4d0 e8eef4",
     "leather": "2a1c1e 4c3430 6c4c3c 8e6a4e b08c68 d0b08a", "hood": "2a1420 5a2030 82303a a84848 c86c5c e49c80",
     "skin": "4a2a28 94604c bc846a d8a688 ecc4a4 fae0c6", "steel": "1e2230 48506a 717c94 9ca8ba c4ced8 f0f6fa", "trousers": "1c1c2c 30344a 464c64 5e667e 7a8498 a0aab8",
+    "cinder": "140e14 2c2026 46343a 64504e 8a7068 b89c8a", "hot": "5a1414 a42c14 e05a1c fa9a34 ffd470 fff6cc",
+    "obsidian": "08060f 191430 2c2450 483c7c 7a6cb8 d4caff", "obsidianlight": "120d22 2a2148 463a78 6a5ca6 a498dc f4f0ff",
+    "void": "1a0a30 3c1c68 6a34a4 a060d8 d4a4f8 faecff", "gun": "14161e 2c303c 464c5a 666e7e 8e98a6 c0c8d0", "brass": "3a2620 6b4a30 a07840 d0aa5c f2dc98 fff4cc",
     "bone": "3a3038 807270 a89a90 c8bcaa e2d8c2 f8f2e0", "bonedark": "241c28 4a3e48 6a5c60 8a7c78 a89a90 c8bcaa",
 }
 base.RAMPS.update({k: [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in v.split()] for k, v in NEW.items()})
@@ -366,6 +369,31 @@ def worm(f, state, t):
     f.egg((0, 0, 0.6 + down * 1.0), (4.6, 4.6, 1.3 + 1.6 * down), "sandstripe" if down < 0.8 else "sand", "mound", tone=-0.1, grain=0.2)
 
 
+def sentinel(f, state, t):
+    """A watcher of the people before: an iron ball that hangs in the air, with one eye."""
+    down = t if state == "die" else 0.0
+    bob = {"idle": 0.9 * t, "walk": wave(t) * 0.8}.get(state, 0.0)
+    z = (13.0 + bob) * (1 - down) + 4.6 * down
+    go = {"windup": -2.0 * t, "strike": 2.5, "hurt": -2.0}.get(state, 0.0)
+    lean = -0.5 * down
+    f.egg((go, 0, z), (5.6, 5.6, 5.4), "gun", "ball", grain=0.06)
+    f.egg((go, 0, z + 2.6), (4.8, 4.8, 3.2), "gun", "ball", tone=0.14)
+    for k in range(18):                                       # a belt of brass round it
+        a = k / 18 * math.tau
+        f.egg((go + math.cos(a) * 5.7, math.sin(a) * 5.7, z - 0.4 + lean * math.sin(a) * 4), (1.2, 1.2, 1.0), "brass", "belt")
+    f.egg((go + 4.4, 0, z + 1.2), (2.2, 2.9, 2.7), "brass", "rim")
+    eye = "cinder" if down > 0.3 else "hot"
+    f.egg((go + 5.7, 0, z + 1.2), (1.5, 2.0, 1.9), eye, "eye", tone={"windup": 0.5 * t, "strike": 0.7}.get(state, 0.25))
+    f.tube([(go - 0.5, 0, z + 5), (go - 1.0, 0, z + 8.6)], 0.7, 0.5, "brass", "rod")
+    f.egg((go - 1.0, 0, z + 9.2), 1.1, eye, "rod", tone=0.3)
+    for s in (1, -1):                                         # two thin arms hang down
+        swing = wave(t, 0.25 * s) * 1.4 if state == "walk" else 0.0
+        reach = {"windup": 2.0 * t, "strike": 3.5}.get(state, 0.0)
+        low = max(0.8, z - 9.5)
+        f.tube([(go, s * 5.0, z - 2.4), (go - 0.6 + swing * 0.5, s * (6.8 + down * 2), z - 5.4), (go + 1.0 + swing + reach, s * (5.6 + down * 4), low)], 0.95, 0.7, "gun", "arm%d" % s)
+        f.egg((go + 1.2 + swing + reach, s * (5.6 + down * 4), low), 1.3, "brass", "arm%d" % s)
+
+
 # --- What creeps -------------------------------------------------------------------------------
 def slug(f, state, t, coat="slug", back="slugback", load=""):
     """Alone, under a shell ("shell") or with crystals on its back ("crystals")."""
@@ -552,13 +580,22 @@ CREATURES = {
     "stone_guard": (guard, 64),
     "wisp": (wisp, 48),
     "grave_hound": (bones, 64),
+    "ember_hound": (recoat(wolf, {"wolf": "cinder", "wolfdark": "hot", "pale": "hot"}), 64),
+    "magma_slug": (recoat(lambda f, s, t: slug(f, s, t, "hot", "cinder", "crystals"), {"crystal": "cinder", "crystalrose": "hot"}), 48),
+    "cinder_bat": (recoat(bat, {"bat": "cinder", "wing": "hot"}), 40),
+    "obsidian_golem": (lambda f, s, t: golem(f, s, t, "obsidian", "obsidianlight", "void", True), 64),
+    "glass_crawler": (recoat(shell_crab, {"crystal": "obsidian", "crystalrose": "void", "violet": "obsidian", "violetlight": "obsidianlight"}), 48),
+    "shade": (recoat(wisp, {"ghost": "void", "flame": "void"}), 48),
+    "sentinel": (sentinel, 48),
+    "automaton": (giant(recoat(guard, {"statue": "gun", "statuelight": "gun", "ruby": "hot", "bonedark": "cinder"}), 1.12), 72),
+    "clockwork_beetle": (lambda f, s, t: beetle(f, s, t, "brass", "gun", False, "hot", 0.9), 40),
     "bandit": (bandit, 64),
     "raider": (recoat(bandit, {"hood": "raidhood", "leather": "raidcoat"}), 64),
     "raid_chief": (giant(recoat(bandit, {"leather": "raidplate", "trousers": "raidcoat"}), 1.25), 72),
 }
 base.CREATURES.update({k: (kind, cell, False) for k, (kind, cell) in CREATURES.items()})
 base.FLOATS += ("shard_bat", "frost_moth", "salt_jelly", "lantern_jelly", "wisp", "rock_golem", "ice_golem", "capling",
-                "sporeling", "sand_worm", "bog_slug", "cave_snail", "crystal_slug")
+                "sporeling", "obsidian_golem", "cinder_bat", "shade", "sentinel", "magma_slug", "sand_worm", "bog_slug", "cave_snail", "crystal_slug")
 
 
 if __name__ == "__main__":
