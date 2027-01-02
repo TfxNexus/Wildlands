@@ -332,7 +332,7 @@ static func _check(data: Variant) -> String:
 	if typeof(racks) != TYPE_ARRAY or not racks.all(func(row: Variant) -> bool: return _is_row(row, 6)):
 		return DAMAGED
 	var finds: Variant = data.get("finds", [])   # optional (3.4)
-	if typeof(finds) != TYPE_ARRAY or not finds.all(func(row: Variant) -> bool: return _is_row(row, 2)) or not _is_number(data.get("finds_of", -1)):
+	if typeof(finds) != TYPE_ARRAY or not finds.all(func(row: Variant) -> bool: return _is_row(row, 2)) or not _is_number(data.get("finds_of", -1)) or not _is_number(data.get("star_day", -1)):
 		return DAMAGED
 	var sprinklers: Variant = data.get("sprinklers", [])
 	if typeof(sprinklers) != TYPE_ARRAY or not sprinklers.all(func(row: Variant) -> bool: return _is_row(row, 4)):

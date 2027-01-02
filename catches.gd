@@ -48,7 +48,7 @@ static func at(world: Node2D, cell: Vector2i) -> String:
 	if world.player.boating and water == "pond":
 		biome = _shore_biome(world, here)
 	return pick(water, biome, water == "sea" and _is_deep(world, cell),
-		has_good_rod(world) or world.survival.worn_value("fish_luck") > 0.0)
+		has_good_rod(world) or world.survival.worn_value("fish_luck") > 0.0 or world.events.is_on("aurora"))
 
 
 static func has_good_rod(world: Node2D) -> bool:

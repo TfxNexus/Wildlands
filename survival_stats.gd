@@ -36,6 +36,7 @@ var water_saved := 0.0     # shares, from what you wear
 var stamina_saved := 0.0   # only of sprinting
 var poison_resisted := 0.0
 var regen_scale := 1.0     # in a hall
+var stamina_scale := 1.0   # under northern lights
 var air := Balance.num("diving", "air")   # seconds, see diving.gd
 var max_air := Balance.num("diving", "air")
 var invincible := false   # creative mode: nothing drains or hurts
@@ -120,7 +121,7 @@ func _tick_stamina(delta: float, sprinting: bool) -> void:
 		var waiting := minf(_rest, delta)
 		_rest -= waiting
 		delta -= waiting
-	var rate := Balance.num("stamina", "regen")
+	var rate := Balance.num("stamina", "regen") * stamina_scale
 	if is_weak():
 		rate *= Balance.num("stamina", "weak_regen_factor")
 	if well_fed > 0.0:

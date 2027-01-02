@@ -97,6 +97,7 @@ func apply() -> void:
 		weather = ""
 		season = ""
 		feast = false
+		_world.events.start("")
 		growth = 1.0
 		danger = -1
 	if _world.seasons.forced != season or _world.seasons.forced_feast != feast:
@@ -290,6 +291,15 @@ func set_time(time: float) -> void:
 	if not clock.is_night():
 		_world.spawner.despawn_all()
 	_world.audio.play_music("night" if clock.is_night() else "day")
+
+
+## A world event right now, at an hour that suits it; "" stops it.
+func start_event(kind: String) -> void:
+	_world.events.start(kind)
+	if kind != "":
+		var night: bool = WorldEvents.rule(kind)["night"]
+		if night != _world.clock.is_night():
+			set_time(NIGHT if night else NOON)
 
 
 func next_day(days: int = 1) -> void:

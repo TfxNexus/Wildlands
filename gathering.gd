@@ -220,7 +220,7 @@ func on_slime_slain(elite: bool = false, at: Vector2 = Vector2.INF, table: Strin
 ## An elite drops its table twice, plus something from the "elite" table.
 func _loot(table: String, elite: bool) -> Array:
 	var drops := DropTables.roll(table)
-	if randf() < _world.survival.worn_share("luck") or (table != "elite" and _world.seasons.is_feast_of("winter") and _world.clock.is_night()):
+	if randf() < _world.survival.worn_share("luck") or (table == "slime" and _world.events.is_on("slimes")) or (table != "elite" and _world.seasons.is_feast_of("winter") and _world.clock.is_night()):
 		drops.append_array(DropTables.roll(table))
 	if elite:
 		GameState.count("elites")

@@ -245,6 +245,7 @@ func _build_world() -> void:
 	_choices(_row(), "Days pass", PACES, "pace")
 	_build_seasons(_row())
 	_build_weather(_row())
+	_build_events(_row())
 	_choices(_row(), "Growing back", GROWTHS, "growth")
 	_choices(_row(), "Danger", DANGERS, "danger")
 	var come := _row()
@@ -285,6 +286,23 @@ func _build_weather(row: HBoxContainer) -> void:
 			picture.region = Rect2(Weather.kinds().find(which) * Hud.SKY, 0, Hud.SKY, Hud.SKY)
 			button.icon = picture
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## One button for each world event: it begins at once.
+func _build_events(row: HBoxContainer) -> void:
+	_label(row, "Event")
+	_button(row, "Own", func() -> void:
+		_creative.start_event("")
+		_build.call_deferred()).disabled = _world.events.forced == ""
+	for which: String in WorldEvents.kinds():
+		var button := _button(row, String(WorldEvents.rule(which)["short"]), func() -> void:
+			_creative.start_event(which)
+			_build.call_deferred())
+		button.tooltip_text = WorldEvents.rule(which)["name"]
+		var picture := AtlasTexture.new()
+		picture.atlas = load(WorldEvents.SHEET)
+		picture.region = Rect2(WorldEvents.kinds().find(which) * Hud.SKY, 0, Hud.SKY, Hud.SKY)
+		button.icon = picture
 
 
 func _build_go() -> void:

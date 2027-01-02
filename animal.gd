@@ -24,6 +24,11 @@ var trust := 0             # meals it took from your hand (companions.gd)
 var chews := 0.0           # seconds until it wants more
 var look_id := 0           # which of its looks it has
 var herd: Array = []       # all of them, the leader first; shared by the whole herd
+var travels := Vector2.ZERO   # the way its herd goes today (world_events.gd)
+var trek := 1.0            # and how fast, in times its walk
+var _trek_from := Vector2.ZERO
+var _trek_wait := 0.0
+var _around := 0.0         # seconds it still walks round something
 var _waking := 0.0         # seconds until it is up
 var _dir := Vector2.ZERO
 var _think := 0.0
@@ -115,6 +120,9 @@ func _physics_process(delta: float) -> void:
 		speed = maxf(speed, LURED_SPEED)
 		_dir = to_player.normalized() if to_player.length() > CLOSE else Vector2.ZERO
 		_face(to_player)
+	elif travels != Vector2.ZERO and trust == 0:
+		speed *= trek
+		_travel(delta)
 	elif _think <= 0.0:
 		_think = randf_range(0.8, 2.0)
 		_dir = Vector2.ZERO if randf() < 0.5 else Vector2.from_angle(randf() * TAU)
@@ -133,6 +141,20 @@ func _physics_process(delta: float) -> void:
 		_show("windup", 0.3 if fmod(chews, 0.5) > 0.25 else 0.9)   # its head goes up and down
 	else:
 		_pose(delta, _dir != Vector2.ZERO)
+
+
+## On its way with the herd. Where it can't go on, it walks round.
+func _travel(delta: float) -> void:
+	_around -= delta
+	_trek_wait -= delta
+	if _trek_wait <= 0.0:
+		if position.distance_to(_trek_from) < 5.0:
+			_around = randf_range(0.6, 1.4)
+			_dir = travels.orthogonal() * (1.0 if randf() < 0.5 else -1.0)
+		_trek_from = position
+		_trek_wait = 0.5
+	if _around <= 0.0:
+		_dir = travels
 
 
 ## Sleeps until something wakes it, and then takes a moment to get up. True meanwhile.

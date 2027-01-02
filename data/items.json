@@ -217,6 +217,8 @@
 		{"id": "work_gloves", "name": "Work gloves", "max": 1, "slot": "ring", "work": 1, "info": "Trees, rocks and digging take one blow less", "hide_empty": true},
 		{"id": "ice_pendant", "name": "Ice pendant", "max": 1, "slot": "ring", "keep_cool": 0.5, "info": "Keeps out half the heat", "hide_empty": true},
 		{"id": "thorn_pendant", "name": "Thorn pendant", "max": 1, "slot": "ring", "thorns": 4, "info": "Whoever hits you close up is hurt for 4", "hide_empty": true},
+		{"id": "star_iron", "name": "Star iron", "info": "Metal of a fallen star. For a pendant, or to enchant a weapon", "hide_empty": true},
+		{"id": "star_pendant", "name": "Star pendant", "max": 1, "slot": "ring", "light": 104, "strength": 1, "luck": 0.1, "info": "Lights up the dark, +1 damage, and some luck", "hide_empty": true},
 		{"id": "lucky_scarab", "name": "Lucky scarab", "max": 1, "slot": "ring", "luck": 0.25, "info": "One kill in four drops twice as much", "hide_empty": true},
 		{"id": "swift_boots", "name": "Swift boots", "max": 1, "slot": "feet", "defense": 1, "speed": 0.12, "info": "You walk and run 12% faster", "hide_empty": true},
 		{"id": "cotton", "name": "Cotton", "group": "fiber", "material": "cotton", "info": "From white bushes in grassland", "hide_empty": true},

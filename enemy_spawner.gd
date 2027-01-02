@@ -30,11 +30,11 @@ func _process(delta: float) -> void:
 		return
 	if _world.seasons.is_feast_of("summer") and _world.level == 0:
 		return   # Midsummer: a quiet night
-	_timer += delta * (2.0 if _world.seasons.is_feast_of("winter") else 1.0)
+	_timer += delta * (2.0 if _world.seasons.is_feast_of("winter") else 1.0) * (_world.events.value("slimes", "rush") if _world.level == 0 else 1.0)
 	var level: int = _world.difficulty_level()
 	if _timer >= Difficulty.spawn_seconds(level):
 		_timer = 0.0
-		if _enemies.size() < Difficulty.max_slimes(level):
+		if _enemies.size() < _most(level):
 			_try_spawn()
 	for e in _enemies:
 		if not e is Raider and e.global_position.distance_to(_world.player.global_position) > ViewZoom.far_distance():
@@ -70,9 +70,14 @@ func _try_spawn() -> void:
 		if _world.settlement.owns(cell):
 			continue  # nor on your own land
 		var level: int = _world.difficulty_level()
-		var size := mini(Families.pack_size(level), maxi(1, Difficulty.max_slimes(level) - _enemies.size()))
-		if not spawn_pack(cell, Families.pick(_world.biome_at(cell)), Families.pack(size, level)).is_empty():
+		var size := mini(Families.pack_size(level), maxi(1, _most(level) - _enemies.size()))
+		if not spawn_pack(cell, Families.of_biome("grassland") if _world.level == 0 and _world.events.is_on("slimes") else Families.pick(_world.biome_at(cell)), Families.pack(size, level)).is_empty():
 			return
+
+
+## How many there can be: more on a night of slimes.
+func _most(level: int) -> int:
+	return ceili(Difficulty.max_slimes(level) * (_world.events.value("slimes", "crowd") if _world.level == 0 else 1.0))
 
 
 ## Some of one family that come together and help each other. Returns those that found room.

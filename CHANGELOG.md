@@ -10,6 +10,16 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - When something can't be built, the game says why ("Clear what grows or lies there first").
 - Walls, doors and other pieces you still carry keep working and are used up first. Paving is now called bricks, and brick walls are built from it.
 
+**World events (3.4)**
+- One day in three or so, from day 3, something special happens. You are told when it begins, and a small picture beside the clock shows it.
+- **Falling stars:** small ones cross the night sky, and one comes down a walk away from you. It shines in its crater and is on your map. Dig it up with a copper pickaxe or better for **star iron**. If you slept through it, it is there in the morning.
+- **Northern lights:** green and violet light moves over the land. Crops grow three times as fast, rare fish bite more often, and you get your breath back twice as fast. Most often in winter.
+- **Herds on the move:** by day, herds of stags, horses, donkeys or camels walk past in one direction.
+- **Night of slimes:** only slimes, more of them and sooner, but they leave twice as much. Not before day 6.
+- New: star iron, a star pendant (light, +1 damage, some luck), and the enchantment Starlit for weapons and bows (1 in 4 hits counts twice).
+- Settings, Play, World: "World events" turns them off.
+- Creative mode: page "World", row "Event" starts any of them at once.
+
 **Animals that come along (3.4)**
 - **Win wild animals over:** hold food they like, let them come, and feed them a few times with a right click. Wait while they chew. A hit, and you start again. Then give them a name.
 - **Fox** (forests): runs to loot that lies far away and sends it into your bag.

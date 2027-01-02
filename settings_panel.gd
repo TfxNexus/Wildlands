@@ -20,7 +20,7 @@ const PAGES := {
 	"Play": [["aim_help", "Aim help", Aim.HELP_NAMES], ["run_toggle", "Press once to run"], ["pause_away", "Pause when away"],
 		["lean", "Camera leans"], ["shake", "Screen shake"]],
 	"World": [["break_walls", "Slimes break wood"], ["food_spoils", "Food goes bad"], ["raids", "Raids on your town", GameSettings.RAIDS],
-		["seasons", "Four seasons"]],
+		["seasons", "Four seasons"], ["events", "World events"]],
 	"HUD": [["minimap", "Corner map"], ["places", "Found places on maps"], ["coordinates", "Coordinates"], ["hint", "Controls hint"],
 		["vignette", "Dark screen edge"]],
 }

@@ -285,7 +285,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Rain, fog, storms, snowfall, sandstorms, heat; effects on farming, fire, travel and sailing (D-161)
 - [x] Four seasons with their own colours, crops and events (can be switched off) (D-162)
 - [x] Tame animals: pets that help, mounts, pack animals (D-163)
-- [ ] World events: meteor, aurora, migration, night of slimes
+- [x] World events: meteor, aurora, migration, night of slimes (D-164)
 
 **Done when:** the same valley is worth visiting in every season.
 

@@ -496,7 +496,7 @@ func speed(cell: Vector2i) -> float:
 	if not rule(field["crop"]).get("flower", false) and AROUND.any(func(step: Vector2i) -> bool:
 			return is_ripe(cell + step) and rule(crop_at(cell + step)).get("flower", false)):
 		fast += Balance.num("farm", "flower")
-	return fast * _world.weather.effect(cell, "grows") * _world.seasons.grows(field["crop"], cell)
+	return fast * _world.events.value("aurora", "grows") * _world.weather.effect(cell, "grows") * _world.seasons.grows(field["crop"], cell)
 
 
 ## A crow ate from it: a share of its time to grow again (field_things.gd).

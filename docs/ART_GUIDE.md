@@ -51,6 +51,8 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../isle_things.png` | 128×32 | Four rocks of cooled lava. `tools/draw_isles.py`, which also adds row 18 (black sand) to `ground.png` |
 | `../creatures/<family>_<role>.png` | 15×3 cells of 56 px (slimes 48) | As other creatures. One small figure per family in its own skin, and one outline per role: club, pipe, big claws, shield, staff with a light. Keep those outlines when you add a family. `tools/draw_families.py` |
 | `mound.png` | 4×3 cells of 32 px | A digger on its way: 4 steps; rows earth, snow, sand. Same script |
+| `../fallen_star.png` | 2 cells of 48 × 64 | A fallen star in its crater, the tile at (16, 46). `tools/draw_events.py` |
+| `../events.png` | 4 cells of 13 | Pictures of the world events beside the clock: star, lights, herds, slimes |
 | `../season_finds.png` | 3 × 4 cells of 32 | The plant of each season. `tools/draw_seasons.py` |
 | `../seasons.png` | 4 × 2 cells of 13 | The season beside the clock; below with a star for the special day |
 | `../weather.png` | 9 cells of 13 | The weather beside the clock, in the order of `data/weather.json`. `tools/draw_weather.py` |

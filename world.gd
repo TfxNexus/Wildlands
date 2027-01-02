@@ -59,6 +59,7 @@ var clock: DayNight
 var spawner: EnemySpawner
 var weather: Weather
 var seasons := Seasons.new(self)
+var events := WorldEvents.new(self)   # falling stars, herds and so on (3.4)
 var bosses: BossManager
 var lights: CampfireLights
 var landmarks: Landmarks
@@ -339,6 +340,7 @@ func _ready() -> void:
 	audio.play_music("night" if clock.is_night() else "day")
 	weather = Weather.new(self)
 	add_child(weather)
+	add_child(events)
 	tile_changed.connect(lights.on_tile_changed)
 	animals = AnimalSpawner.new()
 	add_child(animals)
@@ -904,6 +906,7 @@ func _on_dawn_started() -> void:
 		audio.play_music("day")
 	siege.at_dawn()
 	raids.at_dawn()
+	events.at_dawn()
 	var bad := kitchen.spoil() if GameSettings.food_spoils else 0
 	var level := difficulty_level()
 	if level == Siege.from_level() and siege.is_on():

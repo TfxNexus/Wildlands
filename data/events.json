@@ -1,0 +1,18 @@
+{
+	"_about": "World events (3.4, world_events.gd). One day in three or so has one; which follows from the seed and the day. \"weight\": how likely, \"winter\": times that in winter, \"from_day\": not before.",
+	"from_day": 3, "chance": 0.34,
+	"kinds": {
+		"meteor": {"name": "Falling stars", "short": "Stars", "weight": 3, "night": true, "say": "Stars are falling tonight. Watch where one comes down",
+			"from_hour": 0.3, "spread": 0.35, "tiles": [22, 38], "every": [1.2, 4.0]},
+		"aurora": {"name": "Northern lights", "short": "Lights", "weight": 2, "winter": 3, "night": true, "say": "Northern lights! Crops shoot up, rare fish bite and you hardly tire",
+			"grows": 3.0, "stamina": 2.0},
+		"migration": {"name": "Herds on the move", "short": "Herds", "weight": 3, "night": false, "say": "Herds are on the move today. Let them pass, hunt, or win one over",
+			"hours": [0.28, 0.72], "every": [22, 38], "most": 16, "size": [5, 8], "pace": 2.0},
+		"slimes": {"name": "Night of slimes", "short": "Slimes", "weight": 2, "from_day": 6, "night": true, "say": "The ground wobbles: a night of slimes! They leave twice as much",
+			"rush": 2.5, "crowd": 1.6}
+	},
+	"herds": {
+		"grassland": [["horse", "horse"], ["stag", "deer"]], "forest": [["stag", "deer"]], "swamp": [["stag", "deer"]], "snow": [["stag", "deer"]],
+		"mountains": [["donkey", "donkey"]], "desert": [["camel", "camel"]], "beach": [["stag", "deer"]]
+	}
+}

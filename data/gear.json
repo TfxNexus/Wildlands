@@ -21,7 +21,8 @@
 		{"n": 11, "id": "mend", "name": "Mending", "color": "ff9ab8", "for": ["armour", "shield"], "gives": {"mend": 1}, "words": "Heals 1 each 8 seconds", "inputs": {"ruby_gem": 1, "herb": 6}},
 		{"n": 12, "id": "feather", "name": "Feathered", "color": "f4efe6", "for": ["armour", "shield"], "gives": {"save_stamina": 0.25}, "words": "Sprinting tires less", "inputs": {"quartz_gem": 2, "fiber": 10}},
 		{"n": 13, "id": "snug", "name": "Snug", "color": "ffc04a", "for": ["armour"], "gives": {"keep_warm": 0.3, "keep_cool": 0.3}, "words": "Against heat and cold", "inputs": {"amber_gem": 1, "cloth": 2}},
-		{"n": 14, "id": "pure", "name": "Pure", "color": "8fe07a", "for": ["armour"], "gives": {"resist_poison": 0.4}, "words": "Poison hurts less", "inputs": {"emerald_gem": 1, "herb": 6}}
+		{"n": 14, "id": "pure", "name": "Pure", "color": "8fe07a", "for": ["armour"], "gives": {"resist_poison": 0.4}, "words": "Poison hurts less", "inputs": {"emerald_gem": 1, "herb": 6}},
+		{"n": 15, "id": "star", "name": "Starlit", "color": "84ccfa", "for": ["weapon", "shot"], "gives": {"crit": 0.25}, "words": "1 in 4 hits counts twice", "inputs": {"star_iron": 3}, "made_only": true}
 	],
 	"sets": [
 		{"id": "hunter", "name": "Hunter", "pieces": ["hide_cap", "coat", "plain_vest", "thick_vest", "hide_boots"], "two": {"draw": 0.15}, "three": {"save_arrows": 0.25, "speed": 0.06},

@@ -1421,3 +1421,15 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **At a gallop you jump off ledges at once;** at a walk you push against the edge for a moment, as on foot. Jumping up or over fences is not possible: gates and slopes would lose their use.
 - **At most 8.**
 - **Rejected:** health and death of companions; stamina of a mount apart from yours (one bar more); breeding mounts; animals on boats.
+
+## D-164: World events follow from the seed and the day
+
+- **Date:** 2027-01-02
+- **Status:** Accepted, built in 3.4
+- **Context:** The plan asked for a meteor, an aurora, a migration and a night of slimes.
+- **Decision:** About one day in three has one event, from day 3. Which one follows from the seed and the day, like the weather, so it isn't saved. Only the last night a star fell is (`star_day`), so that loading the game doesn't bring a second one.
+- **Each does one clear thing:** a star to walk to, a night that is good for farming and fishing, a day for hunting and taming, a night for fighting.
+- **A star falls 22 to 38 tiles from you,** on open ground, never on your land or in a village. It is marked on the map, and the mark goes when you dig it up. Slept through, it is there in the morning.
+- **Star iron comes from stars only.** It makes a pendant, and the strongest enchantment for weapons, which is never found on loot.
+- **None on a special day of a season:** that day has its own.
+- **Rejected:** a meteor that destroys buildings (a loss you can't prevent is no fun); events that are announced a day before (the surprise is the point).

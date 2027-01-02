@@ -38,6 +38,7 @@ var _end_tint := ColorRect.new()
 var _clock := Label.new()
 var _sky := TextureRect.new()   # the weather
 var _year := TextureRect.new()  # the season
+var _event := TextureRect.new() # what is going on in the world
 var _boss_box := VBoxContainer.new()
 var _boss_name: Label
 var _boss_fill := ColorRect.new()
@@ -175,6 +176,12 @@ func set_season(which: int, feast: bool) -> void:
 	(_year.texture as AtlasTexture).region = Rect2(maxi(0, which) * SKY, SKY if feast else 0, SKY, SKY)
 
 
+## The picture of a world event; -1: none.
+func set_event(which: int) -> void:
+	_event.visible = which >= 0
+	(_event.texture as AtlasTexture).region = Rect2(maxi(0, which) * SKY, 0, SKY, SKY)
+
+
 # --- Building the UI ----------------------------------------------------------
 
 static func title_font() -> FontFile:
@@ -309,6 +316,13 @@ func _build_clock() -> void:
 	_year.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_year.hide()
 	row.add_child(_year)
+	_event.texture = AtlasTexture.new()
+	(_event.texture as AtlasTexture).atlas = load(WorldEvents.SHEET)
+	_event.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_event.custom_minimum_size = Vector2(SKY, 10)
+	_event.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_event.hide()
+	row.add_child(_event)
 	_root.add_child(p)
 
 

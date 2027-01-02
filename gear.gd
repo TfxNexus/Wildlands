@@ -119,7 +119,7 @@ static func suffix(make: int) -> String:
 static func found(id: String, quality_level: int) -> int:
 	if quality_level <= 0 or kind(id) == "" or randf() >= float(data()["found_enchanted"]):
 		return quality_level
-	return make_of(quality_level, 0, int(spells_for(id).pick_random()["n"]))
+	return make_of(quality_level, 0, int(spells_for(id).filter(func(one: Dictionary) -> bool: return not one.has("made_only")).pick_random()["n"]))
 
 
 # --- Sets ------------------------------------------------------------------------------------

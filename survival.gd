@@ -37,6 +37,7 @@ func advance(delta: float) -> void:
 	stats.poison_resisted = minf(1.0, worn_share("resist_poison") + stats.boon_value("cleansing"))
 	stats.seated = _world.player.is_seated()
 	stats.regen_scale = Balance.num("rooms", "hall_regen") if _world.rooms.here("hall") or _world.landmarks.places.is_at("warm") else 1.0
+	stats.stamina_scale = _world.events.value("aurora", "stamina")
 	stats.tick(delta, ambient(), sprinting)
 	_warn("cold", stats.is_cold())
 	_warn("hot", stats.is_hot())

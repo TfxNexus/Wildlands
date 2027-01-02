@@ -4,7 +4,7 @@ extends Node
 ## (made by tools/generate_audio.py).
 
 const DIR := "res://assets/audio/"
-const SFX_NAMES := ["chop", "mine", "eat", "hurt", "craft", "chime", "splash", "bite", "thunder", "growl", "whistle"]
+const SFX_NAMES := ["chop", "mine", "eat", "hurt", "craft", "chime", "splash", "bite", "thunder", "growl", "whistle", "boom"]
 const TRACK_NAMES := ["day", "night"]
 const AMBIENCE := {"rain": -15.0, "wind": -17.0}   # loops, and how loud they get
 const SFX_DB := -11.0      # raise or lower to taste (0 = full volume)
