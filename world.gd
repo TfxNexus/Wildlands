@@ -54,6 +54,8 @@ var favors: Favors
 var talk_menu: TalkMenu
 var journal: JournalMenu
 var discoveries: Discoveries
+var collection: Collection
+var collection_menu: CollectionMenu
 var fishing: Fishing
 var clock: DayNight
 var spawner: EnemySpawner
@@ -410,6 +412,10 @@ func _ready() -> void:
 	journal = JournalMenu.new(self)
 	add_child(journal)
 	journal.toggled.connect(_on_storage_toggled)
+	collection = Collection.new(self)
+	collection_menu = CollectionMenu.new(self)
+	add_child(collection_menu)
+	collection_menu.toggled.connect(_on_storage_toggled)
 	fishing = Fishing.new(self)
 	add_child(fishing)
 	player.hooked.connect(fishing.press)
@@ -495,6 +501,7 @@ func _process(delta: float) -> void:
 	landmarks.old.update(delta)
 	landmarks.places.update(delta)
 	discoveries.update(delta)
+	collection.update(delta)
 	settlement.update(delta)
 	settlers.update()
 	raids.update(delta)

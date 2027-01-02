@@ -171,6 +171,7 @@ func _stop_the_world() -> void:
 	_world.portal_menu.set_open(false)
 	_world.forge_menu.set_open(false)
 	_world.journal.set_open(false)
+	_world.collection_menu.set_open(false)
 	_world.pause_menu.enabled = false
 	_world.stats_screen.enabled = false
 	_world.stats_screen.set_open(false)

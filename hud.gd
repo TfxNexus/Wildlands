@@ -120,6 +120,11 @@ func discovered(icon: Texture2D, text: String) -> void:
 	_found_tween.tween_callback(func() -> void: _found.visible = false)
 
 
+## True while it says so.
+func is_telling() -> bool:
+	return _found.visible
+
+
 func show_death(reason: String, text: String) -> void:
 	_death_title.text = reason
 	_end_text.text = text
@@ -404,7 +409,7 @@ func _fill_help() -> void:
 		["%s / %s" % [k.call("build_shape"), k.call("build_kind")], "Hammer: shape / material"],
 		["%s / %s" % [k.call("build_page"), k.call("restart")], "Furniture / turn it"],
 		["1-9 / wheel", "Hotbar"]]
-	for action: String in ["interact", "attack", "drop", "inventory", "craft", "map", "journal", "dive", "smart_aim", "stats"]:
+	for action: String in ["interact", "attack", "drop", "inventory", "craft", "map", "journal", "collection", "dive", "smart_aim", "stats"]:
 		for entry: Array in Keybinds.ACTIONS:
 			if entry[0] == action:
 				rows.append([k.call(action), entry[1]])

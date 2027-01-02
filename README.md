@@ -63,6 +63,7 @@ One swing hits everything in reach, so a creature and the tree behind it both ta
 | Space | Swing, like left click |
 | M | Full map: drag to pan, wheel to zoom, right click to add a waypoint (pink ruin, orange wreck, black cave, yellow chest) |
 | J | Journal: every place you found, what it is good for, and when to come back |
+| K | Collection: every fish, plant, creature, place and blueprint there is to find, with prizes |
 | X | Zoom the corner map (or use its + / - buttons or the wheel over it) |
 | + / - | See less or more of the world (also in Settings, with the interface size) |
 | Tab | Stats screen |

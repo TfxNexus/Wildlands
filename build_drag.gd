@@ -228,6 +228,7 @@ func _finish_plan() -> int:
 		_world.hud.toast("That is there already")
 		return 0
 	note(steps)
+	_world.collection.add("blueprints", plans.chosen, 1)   # not in it if it is your own
 	for corner in [Vector2i.ZERO, Vector2i(what.size.x - 1, 0), Vector2i(0, what.size.y - 1), what.size - Vector2i.ONE]:
 		_world.effects.puff(at + corner)
 	_world.audio.play(_world.building.best_tool(what.things.values()[0]))

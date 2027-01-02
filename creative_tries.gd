@@ -115,6 +115,12 @@ func all() -> Array[Dictionary]:
 
 	_add("Other", "Furnish this room", "Bed, fire, pot, oven, furnace, anvil, chest and lights. Stand inside a house.", _leave_for(_creative.furnish))
 	_add("Other", "Two portals", "One beside you and one where your game began. Right click one to go to the other.", _make(func(at: Vector2i) -> bool: return _world.portals.make_pair(at), "open ground", "Right click the portal beside you"))
+	_add("Other", "Fill the collection book", "Three of every four things are in it then, and prizes wait.", _leave_for(func() -> void:
+		_world.collection.fill()
+		_world.collection_menu.set_open(true)))
+	_add("Other", "Empty the collection book", "As on your first day, its prizes too.", _leave_for(func() -> void:
+		_world.collection.empty()
+		_toast("The book is empty. %s opens it" % Keybinds.name_of("collection"))))
 	_add("Other", "Solve the ruin near you", "Its stones turn as they should, and its chest opens.", _leave_for(_solve_ruin))
 	_add("Other", "Reset the ground", "10 tiles each way, as the world was made. Ctrl+Z while building brings it back.", _leave_for(func() -> void:
 		_creative.tools.reset(BuildTools.square(_here(), 21))

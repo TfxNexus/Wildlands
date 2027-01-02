@@ -1,0 +1,29 @@
+{
+	"about": "The collection book (collection.gd). fish and plants: [group, item ids in order]; the other pages come from the data of the creatures, places and plans. prizes, per page: [share of the page, item, amount]. wait for it: a page counts what you have found once, in this game.",
+	"fish": [
+		["Fish", ["fish", "sardine", "trout", "catfish", "cave_fish", "tuna"]],
+		["From the sea floor", ["seaweed", "shell", "coral", "sponge", "pearl"]]
+	],
+	"plants": [
+		["Wild plants", ["berries", "mushroom", "herb", "cotton", "coconut"]],
+		["Of one season", ["wild_garlic", "raspberry", "chestnut", "winterberry"]],
+		["Under the ground", ["pale_cap", "sweet_root", "frost_bell", "stone_pear", "puffball", "sea_grapes", "glowcap", "glass_lily", "ghost_orchid", "cinder_melon"]],
+		["Fields", ["wheat", "carrot", "potato", "pumpkin", "corn", "tomato", "cabbage", "onion", "beetroot", "strawberry", "melon", "rice"]],
+		["Flowers", ["sunflower", "tulip", "rose", "lavender", "poppy", "iris"]],
+		["Fruit trees", ["apple", "pear", "cherry", "orange", "plum", "fig"]]
+	],
+	"prizes": {
+		"fish": [[0.3, "fish_soup", 3], [0.6, "iron_rod", 1], [1.0, "pearl_ring", 1]],
+		"plants": [[0.25, "fruit_salad", 3], [0.6, "work_gloves", 1], [1.0, "lucky_scarab", 1]],
+		"creatures": [[0.25, "steel_sword", 1], [0.6, "runners_belt", 1], [1.0, "star_pendant", 1]],
+		"places": [[0.2, "gold_ingot", 5], [0.5, "miners_lamp", 1], [1.0, "adamant_ingot", 10]],
+		"blueprints": [[0.25, "bricks", 40], [0.6, "steel_ingot", 10], [1.0, "gold_ingot", 20]]
+	},
+	"lands": {"beach": "On beaches", "grassland": "On grassland", "forest": "In forests", "desert": "In deserts", "snow": "In the snow", "swamp": "In swamps", "mountains": "In the mountains",
+		"herd": "In a herd that passes by", "camp": "In camps of bandits", "sea": "In the sea", "pond": "In ponds and lakes", "cave": "In the caves"},
+	"biomes": {"beach": ["Beach", "Sand between the land and the sea, with palms and crabs."], "grassland": ["Grassland", "Open and green. A good place to begin."],
+		"forest": ["Forest", "Trees close together. There is wood and game."], "desert": ["Desert", "Hot by day. Bring water."], "snow": ["Snow", "Cold, and colder at night. Wear something warm."],
+		"swamp": ["Swamp", "Mud and dark water, and herbs that heal."], "mountains": ["Mountains", "High and rocky, with ore on the slopes."]},
+	"depths": ["right below the surface.", "in the Deeps.", "in the Core.", "a dungeon."],
+	"levels": ["In the caves right below the surface.", "In the Deeps, below the caves.", "In the Core, the third level below ground.", "Inside a dungeon."]
+}

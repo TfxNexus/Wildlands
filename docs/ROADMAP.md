@@ -293,7 +293,7 @@ Design: `docs/WORLD_LAYERS.md`, section 5.
 - [x] Level -3: magma, obsidian, ancient machines, its own metals and creatures (D-165)
 - [x] Dungeons made of rooms, with keys, traps and a boss (D-167)
 - [x] Portals between places you have built (D-168)
-- [ ] A collection book: fish, plants, creatures, places, blueprints
+- [x] A collection book: fish, plants, creatures, places, blueprints (D-169)
 
 **Done when:** a player with the best surface gear still has somewhere to be afraid of.
 

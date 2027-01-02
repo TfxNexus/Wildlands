@@ -20,6 +20,13 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - The unsorted test buttons are now the page **Try out**: a list in groups, each line explained, and searchable. Blueprints have a page of their own, and cheats are tick boxes.
 - Both windows react faster to what you pick up or craft.
 
+**The collection book (3.5)**
+- **Press K for a book of everything there is to find:** 11 fish and things of the sea floor, 43 plants, 119 creatures, 119 kinds of places and 18 blueprints. They go in by themselves the first time you catch, pick, meet, discover or build them, and a line below the map tells you.
+- **What you haven't found is a dark shape** with a hint where to look. What you have found shows its name, the day, where it lives, how many you caught, beat or built, and what a creature leaves.
+- **Three prizes for each page,** the last for all of it. A page with a prize waiting has a "!".
+- Search, a button for only what is missing, and a way to the journal (J) and back. The book comes along to other islands and is in your save; older saves start with an empty one, apart from the places in the journal and the old plans you know.
+- The crafting window now also says where to find coral, cotton, and six plants from the caves and below.
+
 **Portals (3.5)**
 - **Build portals and step from one to another**, however far apart, also between the surface, the caves, the Deeps and the Core. Made from stone, gold, crystal and obsidian from the Core (crafting, Build).
 - **Right click one** and its page lists all your others, the nearest first, with how far and which way. Click where you want to go, stand still for a moment, and you are there. Walking away or being hit stops it.

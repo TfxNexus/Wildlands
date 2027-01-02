@@ -36,6 +36,8 @@ var finds := {}          # block of the map -> where its plant of the season sta
 var finds_of := -1       # the season they belong to
 var star_day := -1       # the last night a star fell (world_events.gd)
 var dungeons := {}        # area -> what you did in the dungeon there (dungeons.gd)
+var collected := {}       # "page:id" -> the day and how often: the collection book (collection.gd)
+var prizes := {}          # "page:number" -> true: the prizes of the book you took
 var portals := {}         # cell -> the name and colour of the portal there (portals.gd)
 var pinned := ""         # the recipe kept on the screen (pinned_recipe.gd)
 var regrow := {}         # Vector2i -> seconds until a picked bush regrows
@@ -145,6 +147,8 @@ func new_run() -> void:
 	homes = {}
 	people = {}
 	plans = {}
+	collected = {}
+	prizes = {}
 	waypoints = []
 	found = {}
 	settlements = {}
@@ -287,6 +291,8 @@ func save_game() -> bool:
 		"explored": Marshalls.raw_to_base64(explored.compress()) if not explored.is_empty() else "",
 		"chests": chests,
 		"plans": plans.keys(),
+		"collected": Collection.to_rows(),
+		"prizes": prizes.keys(),
 		"people": people.keys().map(func(area: Vector2i) -> Array: return [area.x, area.y, people[area]]),
 		"homes": homes.keys().map(func(area: Vector2i) -> Array: return [area.x, area.y]),
 		"waypoints": Waypoints.to_rows(),
@@ -439,6 +445,9 @@ func load_game() -> String:
 	for id in data.get("plans", []):  # optional (2.8)
 		if Plans.ready_made().has(String(id)):
 			plans[String(id)] = true
+	collected = Collection.from_rows(data.get("collected", []))   # optional (3.5)
+	for key in data.get("prizes", []):   # optional (3.5)
+		prizes[String(key)] = true
 	waypoints = Waypoints.from_rows(data.get("waypoints", []))  # optional
 	found = Discoveries.from_rows(data.get("found", []))  # optional (2.8)
 	Settlement.from_rows(data.get("settlements", []))  # optional (3.0)

@@ -147,6 +147,7 @@ func _twelve() -> void:
 			var kinds: Array = w.rooms.look(from + plan.rooms()[0][0]).kinds
 			words += ", a " + ", ".join(kinds)
 			right = right and rooms[named] in kinds
+		right = right and state.collected.has("blueprints:" + named)   # in the collection book
 		_check(right, "%s (%s)" % [plan.title, words])
 		w.building.drag.undo()
 		if not _grass():

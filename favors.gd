@@ -418,6 +418,7 @@ func active() -> Array:
 func fell(one: Creature) -> void:
 	if one is Person:
 		return
+	_world.collection.fell(one)
 	var id := Creative.kind_of(one)
 	if one is Enemy and Families.family(id).get("id", "") == "slime":
 		id = "slime"   # any of them will do

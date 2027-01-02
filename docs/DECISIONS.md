@@ -1487,3 +1487,18 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **One alone sleeps,** and its picture, a line on the screen and its page all say so: nobody should wonder why it does nothing.
 - **`GameState.portals`** holds only name and colour. The portal itself is a tile like any other; `tile_changed` keeps both in step, also for raids, blueprints and undo.
 - **Rejected:** pairs that belong together (two items to keep apart, and a new pair for each way); paying for each trip (you would save up trips instead of using them); walking into it (you choose where to go anyway).
+
+---
+
+## D-169: The collection book fills itself and hints at what is missing
+
+- **Date:** 2027-01-02
+- **Status:** Accepted, built
+- **Context:** 3.5 asks for a book of fish, plants, creatures, places and blueprints. The journal (D-132) lists the places themselves; nothing showed how much there is to discover.
+- **Decision:** A book of its own with a key of its own (K), next to the journal. Things go in the first time, without a button to press or an item to hand in.
+- **Dark shapes with a hint, not blanks:** you see that something is missing and where to look, but not its name. Searching doesn't give names away either.
+- **Blueprints are the plans of the hammer:** build one of the twelve once, or learn one of the six old ones in a ruin. There are no blueprint items in the game, and the book is no reason to add any.
+- **A fish has to be caught,** not bought. Plants may be bought or found: many players will meet them as food first.
+- **Three prizes a page,** the first after a quarter or so, because a full page of creatures takes very long. Prizes are things that exist already, so nobody misses out on something special.
+- **It belongs to the game you play** and is in its save, like the journal, and stays when you travel to another island.
+- **Rejected:** a museum to bring things to (a building of its own, later maybe); the book as part of the journal (its tabs are full); counting by size or quality; one book for all your games (the pages would be full on the first day of the next one).

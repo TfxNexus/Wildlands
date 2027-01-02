@@ -335,6 +335,8 @@ static func _check(data: Variant) -> String:
 	var finds: Variant = data.get("finds", [])   # optional (3.4)
 	if typeof(finds) != TYPE_ARRAY or not finds.all(func(row: Variant) -> bool: return _is_row(row, 2)) or not _is_number(data.get("finds_of", -1)) or not _is_number(data.get("star_day", -1)):
 		return DAMAGED
+	if not _is_collected(data.get("collected", [])) or not _are_names(data.get("prizes", [])):   # optional (3.5)
+		return DAMAGED
 	if not _are_dungeons(data.get("dungeons", [])) or not _are_portals(data.get("portals", [])):   # optional (3.5)
 		return DAMAGED
 	var sprinklers: Variant = data.get("sprinklers", [])
@@ -439,6 +441,16 @@ static func _are_dungeons(value: Variant) -> bool:
 	return typeof(value) == TYPE_ARRAY and value.all(func(row: Variant) -> bool:
 		return typeof(row) == TYPE_ARRAY and row.size() == 8 and _is_row(row.slice(0, 5), 5) and typeof(row[5]) == TYPE_ARRAY and _is_number(row[7]) \
 			and typeof(row[6]) == TYPE_ARRAY and row[6].all(func(at: Variant) -> bool: return _is_row(at, 2)))
+
+
+## ["page:id", day, how often] per thing in the collection book
+static func _is_collected(value: Variant) -> bool:
+	return typeof(value) == TYPE_ARRAY and value.all(func(row: Variant) -> bool:
+		return typeof(row) == TYPE_ARRAY and row.size() == 3 and typeof(row[0]) == TYPE_STRING and _is_number(row[1]) and _is_number(row[2]))
+
+
+static func _are_names(value: Variant) -> bool:
+	return typeof(value) == TYPE_ARRAY and value.all(func(one: Variant) -> bool: return typeof(one) == TYPE_STRING)
 
 
 ## [x, y, level, name, colour] per portal

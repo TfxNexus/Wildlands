@@ -202,6 +202,8 @@ func on_fishing_finished(caught: bool) -> void:
 	var fish: Array = []
 	for i in (2 if shoal != null else 1):
 		fish.append({"item": _world.fishing.fish if i == 0 and _world.fishing.fish != "" else Catches.at(_world, _world.fishing.cell), "min": 1, "max": 1})
+	for one: Dictionary in fish:
+		_world.collection.add("fish", one["item"], 1)
 	_give(fish, water, true)
 	if shoal != null:
 		shoal.scatter()

@@ -456,6 +456,8 @@ Life and finds:
 
 - **Portals (D-168, built):** 20 stone, 6 obsidian, 2 gold ingots, 4 crystal each; no cost to travel. 1.2 seconds of standing still ("portals" in `data/balance.json`); more than 5 px away, or a hit, stops it. Names up to 20 letters, six colours. Not in dungeons, in hills, upstairs or on docks. Not with a boss awake, not from a boat. Mounts and animals that follow come along as they do through any way down.
 
+- **Collection book (D-169, built):** key K, or the button in the journal. A fish counts once caught, a plant or thing of the sea floor once in your bag, a creature within 7 tiles on your level, a place once it is in the journal (lands and regions once you stand in them), a blueprint once built with the hammer or, for the old ones, learned in a ruin. Three prizes a page (`data/collection.json`).
+
 ## 3.6 Cloud saves
 Free options checked on 2026-12-25 (check again before building):
 

@@ -78,6 +78,9 @@ func _ready() -> void:
 		_nearest = not _nearest
 		_fill())
 	_order.custom_minimum_size.x = 82
+	_button(tools, "Collection", func() -> void:
+		set_open(false)
+		_world.collection_menu.set_open(true)).tooltip_text = "Fish, plants, creatures and more that you found (%s)" % Keybinds.name_of("collection")
 	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tools.add_child(_count)

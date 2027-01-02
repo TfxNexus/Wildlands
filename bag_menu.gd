@@ -395,6 +395,8 @@ func _close_other_screen() -> bool:
 		_world.forge_menu.set_open(false)
 	elif _world.settlement_menu.is_open:
 		_world.settlement_menu.set_open(false)
+	elif _world.collection_menu.is_open:
+		_world.collection_menu.set_open(false)
 	elif _world.journal.is_open:
 		_world.journal.set_open(false)
 	elif _world.minimap.full_open:

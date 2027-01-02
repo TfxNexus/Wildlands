@@ -82,6 +82,8 @@ func set_open(value: bool) -> void:
 		_world.boat_menu.set_open(false)
 		_world.companion_menu.set_open(false)
 		_world.portal_menu.set_open(false)
+		_world.journal.set_open(false)
+		_world.collection_menu.set_open(false)
 		_world.forge_menu.set_open(false)
 		_world.minimap.set_full(false)
 		refresh()
