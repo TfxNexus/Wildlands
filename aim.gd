@@ -104,7 +104,7 @@ func is_usable(cell: Vector2i) -> bool:
 	var def := TileDefs.get_def(_world.get_tile(cell))
 	if _world.works.at(cell) != Works.NONE:
 		return true
-	if def.has("seat") or def.has("holds") or def.has("keep") or def.has("cooks") or def.has("rack") or def.has("sprinkler") or def.has("power") or def.has("machine") or def.has("tower") or def.has("trade") or def.has("calls"):
+	if def.has("seat") or def.has("holds") or def.has("keep") or def.has("cooks") or def.has("rack") or def.has("sprinkler") or def.has("power") or def.has("machine") or def.has("tower") or def.has("trade") or def.has("calls") or def.has("portal"):
 		return true
 	return _world.landmarks.is_usable(cell)
 

@@ -168,6 +168,7 @@ func _stop_the_world() -> void:
 	_world.settlement_menu.set_open(false)
 	_world.boat_menu.set_open(false)
 	_world.companion_menu.set_open(false)
+	_world.portal_menu.set_open(false)
 	_world.forge_menu.set_open(false)
 	_world.journal.set_open(false)
 	_world.pause_menu.enabled = false

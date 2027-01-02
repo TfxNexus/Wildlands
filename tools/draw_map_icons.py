@@ -17,6 +17,7 @@ ICONS = {
     # yours
     "settlement": "g........ nrrrr.rrr nrrhrrrr. nrhhhrr.. nrhRhrRR. nRRRR.RRR n........ n........ N........",
     # what stands there: holdings.gd
+    "portal": "..ttttt.. .ttgggtt. .tPPPPPt. ttPppPPtt tsPpwpPst tsPPwpPst tsPpppPst tsPPPPPst sssssssss",
     "beds": "......... n........ nww...... nwwbbbbb. nbbbbbbbn nBBBBBBBn nnnnnnnnn n.......n .........",
     "chests": "......... .nnnnnnn. nyyyyyyyn nnnnnnnnn NNNggNNNN nnnghgnnn nnnggnnnn nnnnnnnnn NNNNNNNNN".replace("NNNggNNNN", "NNNgggNNN").replace("nnnggnnnn", "nnngggnnn"),
     "workshop": "......... sssssss.. tsssssssh .tsssssTT ...sst... ...sst... ..ssstt.. .ssssttt. .TTTTTTT.",

@@ -442,5 +442,6 @@
 	{"id": 440, "name": "SARCOPHAGUS", "walkable": false, "terrain": 9, "biome": "cave", "map": "9a929c", "object": {"sheet": "dungeon_things", "row": 0, "col": 9, "variants": 1, "solid": [20, 12, 1], "shadow": 24}},
 	{"id": 441, "name": "BONE_CANDLES", "walkable": false, "terrain": 9, "biome": "cave", "map": "d8f0a0", "glow": [84, "b8e88c", 0.75], "object": {"sheet": "dungeon_things", "row": 0, "col": 10, "variants": 1, "solid": [12, 7, 1], "shadow": 14}},
 	{"id": 442, "name": "TEMPLE_IDOL", "walkable": false, "terrain": 9, "biome": "cave", "map": "5a9a90", "object": {"sheet": "dungeon_things", "row": 0, "col": 11, "variants": 1, "solid": [18, 10, 1], "shadow": 22}},
-	{"id": 443, "name": "TIDE_LAMP", "walkable": false, "terrain": 9, "biome": "cave", "map": "7ae0f0", "glow": [88, "66d4ec", 0.75], "object": {"sheet": "dungeon_things", "row": 0, "col": 12, "variants": 1, "solid": [10, 7, 1], "shadow": 12}}
+	{"id": 443, "name": "TIDE_LAMP", "walkable": false, "terrain": 9, "biome": "cave", "map": "7ae0f0", "glow": [88, "66d4ec", 0.75], "object": {"sheet": "dungeon_things", "row": 0, "col": 12, "variants": 1, "solid": [10, 7, 1], "shadow": 12}},
+	{"id": 444, "name": "PORTAL", "portal": true, "walkable": false, "terrain": 5, "biome": "", "map": "9464f0", "built": true, "object": {"sheet": "portal", "row": 0, "col": 0, "variants": 1, "frames": 6, "solid": [30, 11, 1], "shadow": 42}}
 ]

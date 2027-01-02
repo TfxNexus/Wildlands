@@ -60,6 +60,7 @@ Every file can be replaced with hand-drawn art (Pixelorama, LibreSprite, Piskel)
 | `../<mount>_front.png` | 15 cells in one row | Head and neck of a mount that looks at you, drawn over the rider |
 | `../creatures/<boss>.png` | 15×3 cells of 104 to 136 | Yeti, dune worm, bog toad, stone giant, tide crab, spider queen: `tools/draw_bosses.py` |
 | `../boss_things.png` | 4×3 cells of 48 | Icicle, boulder (falling, then three steps of breaking), moving sand (4 steps). Foot at three quarters of the cell. `tools/draw_bosses.py` |
+| `../portal.png` | 288×448 | 48×64 cells: six frames in a row, a row for each of the six colours, the last asleep (`tools/draw_portal.py`; same order as `Portals.COLOURS`) |
 | `../calling_stone.png` | 48×64 | `tools/draw_boss_prizes.py`, with the icons of the prizes |
 | `../creatures/kraken.png`, `kraken_arm.png` | 15×3 cells | As other creatures; "die" is sinking, and played backwards it is coming up. `tools/draw_isle_creatures.py` |
 | `../shoal.png` | 64×272 | Pale sand under water, laid out like `water.png` (run it again when the deep patches there change). `tools/draw_seabed.py` |

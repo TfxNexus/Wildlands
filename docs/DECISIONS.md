@@ -1474,3 +1474,16 @@ A crafted lure calls a boss, so you choose when to fight. The lure is used up on
 - **You keep what you did:** open doors, beaten rooms. Only 20 days after its boss fell, a dungeon is as it was at first.
 - **Older worlds:** everything depends on `world_gen` 21. In older saves nothing changes, and there are no dungeons.
 - **Rejected:** dungeons cut into the caves (they collide with rivers, chasms and special places, and you could dig past every door); a new dungeon at each visit (you could not come back for what you left); keys as items.
+
+---
+
+## D-168: Portals are a list to choose from, free to use, and cost things from the Core
+
+- **Date:** 2027-01-02
+- **Status:** Accepted, built
+- **Context:** 3.5 asks for portals between places you have built. By then the world has four levels, settlements far apart and boats, and walking back is no longer an adventure.
+- **Decision:** Every portal leads to every other. Right click opens a list, one click travels. No pairs to match, no fuel, no wait between two trips: the price is paid once, and its obsidian only comes from magma, so it is a reward for reaching the Core.
+- **It can't save you from a fight:** you stand still for 1.2 seconds, a hit stops it, and it does nothing while a boss is awake.
+- **One alone sleeps,** and its picture, a line on the screen and its page all say so: nobody should wonder why it does nothing.
+- **`GameState.portals`** holds only name and colour. The portal itself is a tile like any other; `tile_changed` keeps both in step, also for raids, blueprints and undo.
+- **Rejected:** pairs that belong together (two items to keep apart, and a new pair for each way); paying for each trip (you would save up trips instead of using them); walking into it (you choose where to go anyway).

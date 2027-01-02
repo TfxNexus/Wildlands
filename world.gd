@@ -73,9 +73,11 @@ var currents: Currents
 var boat_menu: BoatMenu
 var companions: Companions        # animals that come along (3.4)
 var companion_menu: CompanionMenu
+var portal_menu: PortalMenu
 var forge: Forge                  # upgrades and enchantments (3.3)
 var forge_menu: ForgeMenu
 var lifts: Lifts
+var portals: Portals
 var hazards: Hazards
 var cave_ins: CaveIns
 var minimap: Minimap
@@ -266,6 +268,8 @@ func _ready() -> void:
 	companions = Companions.new(self)
 	add_child(companions)
 	lifts = Lifts.new(self)
+	portals = Portals.new(self)
+	add_child(portals)
 	refresh_view()
 	player.interacted.connect(_gathering.interact)
 	player.ate.connect(_actions.eat)
@@ -378,6 +382,9 @@ func _ready() -> void:
 	companion_menu = CompanionMenu.new(self)
 	add_child(companion_menu)
 	companion_menu.toggled.connect(_on_storage_toggled)
+	portal_menu = PortalMenu.new(self)
+	add_child(portal_menu)
+	portal_menu.toggled.connect(_on_storage_toggled)
 	forge = Forge.new(self)
 	add_child(forge)
 	forge_menu = ForgeMenu.new(self)

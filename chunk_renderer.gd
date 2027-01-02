@@ -11,7 +11,7 @@ const CORNER_OFFSET := Vector2(-8, -8)  # the half-tile shift of the rounded gro
 const QUAD: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]
 const FADE_ALPHA := 0.45   # a tree in front of the player turns see-through
 const FRAME_SECONDS := 0.16  # campfire flicker
-const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "core_rock", "dungeon_rock", "dungeon_things", "deeps", "deep_things", "core_things", "fallen_star", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "power_big", "power_small", "machines", "electric_sprinkler", "settlement", "guard_tower", "defence", "calling_stone", "signals", "electric_door", "trade", "works", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
+const BUILT_SHEETS: Array[String] = ["walls", "build", "cave", "cave_rock", "deep_rock", "core_rock", "dungeon_rock", "dungeon_things", "deeps", "deep_things", "core_things", "fallen_star", "cave_places", "prison", "carts", "lift", "signpost", "orchard", "keeping", "kitchen", "field_things", "power_big", "power_small", "machines", "electric_sprinkler", "settlement", "guard_tower", "defence", "calling_stone", "portal", "signals", "electric_door", "trade", "works", "chasm", "bridges", "cave_stairs", "camp", "stations", "torch", "climbs", "climbs_tall",
 	"windows", "fences", "halfwalls", "gates", "pillars", "low_walls", "steps", "joinery"]  # sit exactly on the grid
 const RAILS := 6         # "cover" of the rails, which only join each other (carts.gd)
 const CLIMB_FOOT := 8     # px of a ladder that stand below its tile
@@ -23,6 +23,7 @@ const ROCK_AROUND: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(
 	Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
 const GLOW_TILES := 2       # tiles each way that an ore lights the rock around it
 const GLOW_SIZE := 80
+const PORTAL_GLOW := 74.0
 const GLOW_ENERGY := 1.0   # of plants that shine
 const MAGMA_GLOW := 104.0   # px
 const MAGMA_LIT := 6        # tiles between its lights: 16 is all that a patch of ground can show
@@ -725,6 +726,8 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		col += _world.defence.column(cell)
 	elif def.has("claim") and _world.settlement != null:
 		row = _world.settlement.row(cell)
+	elif def.has("portal") and _world.portals != null:
+		row = _world.portals.row(cell)
 	var size: int = _sheet(sheet_name)["cell"]
 	var high: int = _sheets[sheet_name].get("high", size)
 	var s := Sprite2D.new()
@@ -768,6 +771,10 @@ func _set_object(cell: Vector2i, def: Dictionary) -> void:
 		var glow: PointLight2D = _world.lights.make_light(float(def["glow"][0]), GLOW_ENERGY * (float(def["glow"][2]) if def["glow"].size() > 2 else 1.0), Color(String(def["glow"][1])))
 		glow.position = Vector2(0, -12)
 		s.add_child(glow)
+	if def.has("portal") and _world.portals != null and _world.portals.is_lit(cell) and _world.lights != null:
+		var shine: PointLight2D = _world.lights.make_light(PORTAL_GLOW, GLOW_ENERGY * 0.55, _world.portals.light(cell))
+		shine.position = Vector2(0, -20)
+		s.add_child(shine)
 	if sheet_name == "cave_rock" and not rock & 4:   # a wall throws a shadow on the floor below it
 		var foot := Sprite2D.new()
 		foot.texture = _foot

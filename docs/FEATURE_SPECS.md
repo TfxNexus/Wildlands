@@ -454,6 +454,8 @@ Life and finds:
 - Planned, not built: a way straight down through the volcano.
 - **Dungeons (D-167, built):** built from the room blueprints in `data/dungeons.json`, always with a way back out. Thirteen rooms: entry, three with a key, one with treasure, the rest fights and traps, and the hall of the boss. Keys: copper, silver, great, each behind the door of the one before. Strength on top of the day: crypt +4, temple +5, vault +7. Spikes: 16 damage, out 0.7 of every 2.6 seconds, with 0.3 seconds of warning. Statues: 12 damage, every 2.2 seconds. A beaten one rests 20 days. Numbers: "dungeons" in `data/balance.json`.
 
+- **Portals (D-168, built):** 20 stone, 6 obsidian, 2 gold ingots, 4 crystal each; no cost to travel. 1.2 seconds of standing still ("portals" in `data/balance.json`); more than 5 px away, or a hit, stops it. Names up to 20 letters, six colours. Not in dungeons, in hills, upstairs or on docks. Not with a boss awake, not from a boat. Mounts and animals that follow come along as they do through any way down.
+
 ## 3.6 Cloud saves
 Free options checked on 2026-12-25 (check again before building):
 

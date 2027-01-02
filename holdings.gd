@@ -11,6 +11,7 @@ const APART := 9.0              # px: others wait for you to zoom in
 ## In the order in which they keep their place on a crowded map.
 const GROUPS: Array[Dictionary] = [
 	{"id": "works", "icon": "great hall", "name": "Great works", "one": "great work", "many": "great works"},
+	{"id": "portal", "icon": "portal", "name": "Portals", "one": "portal", "many": "portals"},
 	{"id": "bed", "icon": "beds", "name": "Beds", "one": "bed", "many": "beds"},
 	{"id": "store", "icon": "chests", "name": "Chests", "one": "chest", "many": "chests"},
 	{"id": "craft", "icon": "workshop", "name": "Fires and workplaces", "one": "workplace", "many": "workplaces"},
@@ -42,7 +43,7 @@ static func group_of(tile: int) -> String:
 	if not _of_tile.has(tile):
 		var def := TileDefs.get_def(tile)
 		_of_tile[tile] = "animal" if def.has("room") or (def.has("keep") and def["name"] == "HIVE") else "field" if def.has("orchard") \
-			else "defence" if def.has("tower") or def.has("trap") else "trade" if def.has("trade") else "works" if def.has("work") else ""
+			else "defence" if def.has("tower") or def.has("trap") else "trade" if def.has("trade") else "works" if def.has("work") else "portal" if def.has("portal") else ""
 	return _of_tile[tile]
 
 
@@ -288,4 +289,6 @@ static func words_of(mark: Array) -> String:
 		for kind: String in WORK_ICONS:
 			if WORK_ICONS[kind] == mark[1]:
 				return Works.def(kind)["name"]
+	if mark[0] == "portal" and mark[3] == 1 and GameState.portals.has(Vector2i(mark[2])):
+		return "Portal: %s" % GameState.portals[Vector2i(mark[2])]["name"]
 	return _count(mark[0], mark[3])

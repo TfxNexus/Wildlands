@@ -16,7 +16,7 @@ const BASIC := {"campfire": "CAMPFIRE", "leanto": "LEANTO", "wall": "WALL", "doo
 	"water_wheel": "WATER_WHEEL", "windmill": "WINDMILL", "burner": "BURNER", "solar_panel": "SOLAR_PANEL", "battery": "BATTERY",
 	"power_switch": "POWER_SWITCH", "electric_lamp": "ELECTRIC_LAMP", "street_lamp": "STREET_LAMP",
 	"auto_miner": "AUTO_MINER", "sawmill": "SAWMILL", "auto_furnace": "AUTO_FURNACE", "harvester": "HARVESTER", "electric_sprinkler": "ELECTRIC_SPRINKLER", "hopper": "HOPPER",
-	"electric_door": "ELECTRIC_DOOR", "pressure_plate": "PRESSURE_PLATE", "electric_rails": "ELECTRIC_RAILS", "shock_trap": "SHOCK_TRAP", "calling_stone": "CALLING_STONE",
+	"electric_door": "ELECTRIC_DOOR", "pressure_plate": "PRESSURE_PLATE", "electric_rails": "ELECTRIC_RAILS", "shock_trap": "SHOCK_TRAP", "calling_stone": "CALLING_STONE", "portal": "PORTAL",
 	"trading_post": "TRADING_POST", "boat_landing": "BOAT_LANDING",
 	"harbour": "HARBOUR", "market": "MARKET", "great_hall": "GREAT_HALL", "lighthouse": "LIGHTHOUSE"}
 ## With the walls, doors and floors of every wood and stone added.
@@ -25,13 +25,13 @@ static var PIECES: Dictionary = _all_pieces()
 const HITS := {"campfire": 2, "leanto": 3, "wall": 4, "door": 4, "floor": 3, "bed": 3, "storage": 3,
 	"furnace": 5, "torch": 2, "anvil": 5, "stepping_stones": 2, "boardwalk": 2, "dock": 2, "cobbles": 2, "bricks": 2, "ladder": 2, "stairs": 3, "rope": 2, "bridge": 4, "mine_shaft": 5,
 	"rails": 2, "mine_cart": 3, "chest_cart": 3, "lift": 5, "signpost": 2, "hen_house": 4, "goat_shed": 5, "trough": 3, "hive": 3, "cooking_pot": 3, "oven": 5, "drying_rack": 3,
-	"scarecrow": 2, "sprinkler": 3, "large_sprinkler": 4, "settlement_banner": 6, "guard_tower": 7, "spike_trap": 3, "sticky_trap": 2, "auto_miner": 5, "sawmill": 5, "auto_furnace": 6, "harvester": 4, "electric_sprinkler": 3, "hopper": 3, "pressure_plate": 2, "electric_rails": 2, "shock_trap": 3, "calling_stone": 5, "water_wheel": 5, "windmill": 6, "burner": 5, "solar_panel": 3, "battery": 4, "power_switch": 2, "electric_lamp": 2, "street_lamp": 3, "trading_post": 5, "boat_landing": 5, "harbour": 14, "market": 14, "great_hall": 14, "lighthouse": 14,
+	"scarecrow": 2, "sprinkler": 3, "large_sprinkler": 4, "settlement_banner": 6, "guard_tower": 7, "spike_trap": 3, "sticky_trap": 2, "auto_miner": 5, "sawmill": 5, "auto_furnace": 6, "harvester": 4, "electric_sprinkler": 3, "hopper": 3, "pressure_plate": 2, "electric_rails": 2, "shock_trap": 3, "calling_stone": 5, "portal": 6, "water_wheel": 5, "windmill": 6, "burner": 5, "solar_panel": 3, "battery": 4, "power_switch": 2, "electric_lamp": 2, "street_lamp": 3, "trading_post": 5, "boat_landing": 5, "harbour": 14, "market": 14, "great_hall": 14, "lighthouse": 14,
 	"window": 3, "halfwall": 3, "fence": 2, "gate": 3, "pillar": 4, "staircase": 3,
 	"table": 3, "counter": 3, "bench": 3, "chair": 2, "stool": 2, "bookshelf": 3, "cupboard": 3, "barrel": 3, "planter": 2, "lamp": 2}
 const HAMMER_HITS := 2     # for anything it can build
 const STONE_ROWS := [6, 14]   # of walls.png: stone and brick
 const STONE_EXTRA := 3     # hits more than the same piece of wood takes
-const STONE_PIECES: Array[String] = ["furnace", "oven", "anvil", "stepping_stones", "cobbles", "bricks", "rails", "mine_cart", "chest_cart", "lift", "sprinkler", "large_sprinkler", "spike_trap", "auto_miner", "auto_furnace", "harvester", "electric_sprinkler", "hopper", "pressure_plate", "electric_rails", "shock_trap", "burner", "solar_panel", "battery", "power_switch", "electric_lamp", "street_lamp", "calling_stone"]
+const STONE_PIECES: Array[String] = ["furnace", "oven", "anvil", "stepping_stones", "cobbles", "bricks", "rails", "mine_cart", "chest_cart", "lift", "sprinkler", "large_sprinkler", "spike_trap", "auto_miner", "auto_furnace", "harvester", "electric_sprinkler", "hopper", "pressure_plate", "electric_rails", "shock_trap", "burner", "solar_panel", "battery", "power_switch", "electric_lamp", "street_lamp", "calling_stone", "portal"]
 const ROOM_LIMIT := 400    # tiles: a bigger space than this does not count as indoors
 const WAKE_REACH := 8      # tiles searched around the bed for somewhere to stand
 
@@ -294,6 +294,8 @@ func why_not(id: String, cell: Vector2i) -> String:
 		return _world.trade.landing_problem(cell)
 	if id == "mine_shaft" and _world.caves.shaft_problem(cell) != "":
 		return _world.caves.shaft_problem(cell)
+	if id == "portal" and Portals.problem(cell) != "":
+		return Portals.problem(cell)
 	if id == "lift":
 		if _world.lifts.problem(cell) != "":
 			return _world.lifts.problem(cell)

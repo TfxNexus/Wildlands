@@ -93,6 +93,7 @@
 		{"id": "mine_cart", "tab": "Build", "inputs": {"wood": 4, "iron_ingot": 3}, "output": {"mine_cart": 1}},
 		{"id": "chest_cart", "tab": "Build", "inputs": {"mine_cart": 1, "storage": 1}, "output": {"chest_cart": 1}},
 		{"id": "lift", "tab": "Build", "inputs": {"wood": 12, "iron_ingot": 4, "rope": 3}, "output": {"lift": 1}},
+		{"id": "portal", "tab": "Build", "inputs": {"stone": 20, "obsidian": 6, "gold_ingot": 2, "crystal": 4}, "output": {"portal": 1}},
 		{"id": "dock", "tab": "Build", "best": {"item": "mangrove_log", "makes": 4}, "inputs": {"wood": 2}, "output": {"dock": 2}},
 		{"id": "boardwalk", "tab": "Build", "best": {"item": "mangrove_log", "makes": 4}, "inputs": {"wood": 1}, "output": {"boardwalk": 2}},
 		{"id": "cobbles", "tab": "Build", "inputs": {"stone": 2}, "output": {"cobbles": 3}},

@@ -114,6 +114,7 @@ func all() -> Array[Dictionary]:
 	_add("Fights", "Drop test loot", "On the ground around you, one of every rarity.", _creative.drop_loot)
 
 	_add("Other", "Furnish this room", "Bed, fire, pot, oven, furnace, anvil, chest and lights. Stand inside a house.", _leave_for(_creative.furnish))
+	_add("Other", "Two portals", "One beside you and one where your game began. Right click one to go to the other.", _make(func(at: Vector2i) -> bool: return _world.portals.make_pair(at), "open ground", "Right click the portal beside you"))
 	_add("Other", "Solve the ruin near you", "Its stones turn as they should, and its chest opens.", _leave_for(_solve_ruin))
 	_add("Other", "Reset the ground", "10 tiles each way, as the world was made. Ctrl+Z while building brings it back.", _leave_for(func() -> void:
 		_creative.tools.reset(BuildTools.square(_here(), 21))

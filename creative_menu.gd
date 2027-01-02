@@ -425,6 +425,8 @@ func _build_travel() -> void:
 	for site in Creative.sites():
 		var named := String(Landmarks.CALLED.get(site, site))
 		_named_card(grid, CreativePictures.site(site), named.left(1).to_upper() + named.substr(1), "site:" + site, _travel.bind(_creative.find_site.bind(site)), kind_of_site(site), "To the nearest one.")
+	for cell: Vector2i in GameState.portals:
+		_named_card(grid, Icons.texture("portal"), GameState.portals[cell]["name"], "portal:%s" % cell, _travel.bind(_creative.teleport.bind(cell + Vector2i.DOWN)), "Marked", "A portal you have built.")
 	for i in GameState.waypoints.size():
 		var point: Dictionary = GameState.waypoints[i]
 		_named_card(grid, Discoveries.picture_of("settlement"), String(point["name"]), "mark:%s" % point["cell"], _travel.bind(_creative.teleport.bind(point["cell"])), "Marked", "A mark you put on the map.")

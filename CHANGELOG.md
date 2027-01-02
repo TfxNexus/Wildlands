@@ -20,6 +20,12 @@ All notable changes to Wildlands are documented here. Format based on [Keep a Ch
 - The unsorted test buttons are now the page **Try out**: a list in groups, each line explained, and searchable. Blueprints have a page of their own, and cheats are tick boxes.
 - Both windows react faster to what you pick up or craft.
 
+**Portals (3.5)**
+- **Build portals and step from one to another**, however far apart, also between the surface, the caves, the Deeps and the Core. Made from stone, gold, crystal and obsidian from the Core (crafting, Build).
+- **Right click one** and its page lists all your others, the nearest first, with how far and which way. Click where you want to go, stand still for a moment, and you are there. Walking away or being hit stops it.
+- **Name and colour:** each portal gets the name of its land or settlement and a colour of its own, and you can change both. One portal alone sleeps until you build a second.
+- Your portals are on the map under "Yours". Not in dungeons, upstairs or on docks, and not while a boss is after you.
+
 **Dungeons (3.5)**
 - **Three kinds of dungeon**, each built by the world out of rooms, so no two are alike: the **forgotten crypt** (look for an old crypt on the surface), the **drowned temple** (a gate with blue light in the caves) and the **clockwork vault** (a brass door in the Deeps). They need a new world.
 - **Keys and locked doors.** The copper key opens the way to the silver one, that one the way to the great key, and the great key opens the hall of the boss. The keys you have show under the small map. They belong to the dungeon, so you can't lose them.
