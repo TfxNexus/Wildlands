@@ -9,7 +9,7 @@
 - **Tests:** 106 files in `tests/`, passing on Windows with Godot 4.8 (2027-01-02), except that `raids_test.gd` fails about one run in three (see Known issues).
 
 ## Next up (do this first)
-1. **[owner]** The check list below, in the game (F5). Tick or note what is wrong.
+1. **[owner]** The big playtest: follow `docs/PLAYTEST.md` (170 steps in playing order, covering everything since 2026-12-29). The check list below has the same things in full detail. When the owner sends results, tick them here too.
 2. Fix what it finds and release it as `v2.4.1`.
 3. **[owner]** Answer the question under "Decisions needed".
 4. **2.2 One look** is built. Left: your approval of the reference scene (check list).
